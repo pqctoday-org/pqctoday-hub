@@ -6,7 +6,7 @@
  *           → { sessionId, baseUrl, expiresAt, ... }
  *
  * The user opens `baseUrl` in a new tab to exercise the full-fidelity
- * Docker-based VPN scenario (real strongSwan 6.0.5 + softhsmv3 + netns).
+ * Docker-based VPN scenario (real strongSwan + softhsmv3 + netns; the version is pinned in the sandbox image, not in this site).
  * See pqctoday-sandbox/docs/orchestrator-api.md for the full contract.
  */
 

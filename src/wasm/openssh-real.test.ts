@@ -4,7 +4,9 @@ import {
   mapRealEventsToResult,
   mapPkcs11Event,
   buildSshConfigArtifacts,
+  buildStockSshConfig,
   canBuildNativeSshRecipe,
+  PINNED_SANDBOX_SSH,
   isRealCombo,
   REAL_CLASSICAL,
   REAL_PQC,
@@ -88,10 +90,10 @@ describe('openssh-real mapping', () => {
     expect(r.wire_packets).toHaveLength(8)
     const types = r.wire_packets.map((p) => p.msgType)
     expect(types).toContain('SSH_MSG_KEXINIT')
-    expect(types).toContain('SSH_MSG_KEX_ECDH_REPLY')
+    expect(types).toContain('SSH_MSG_KEX_HYBRID_REPLY')
     expect(types).toContain('SSH_MSG_USERAUTH_SUCCESS')
     // The reply packet carries the genuine host signature size.
-    const reply = r.wire_packets.find((p) => p.msgType === 'SSH_MSG_KEX_ECDH_REPLY')!
+    const reply = r.wire_packets.find((p) => p.msgType === 'SSH_MSG_KEX_HYBRID_REPLY')!
     expect(reply.sizeBytes).toBeGreaterThan(3309)
     expect(reply.direction).toBe('S→C')
   })
@@ -130,7 +132,7 @@ describe('openssh-real mapping', () => {
     for (const changed of [
       { ...original, token_module: 'softhsmv3 (WASM)' },
       { ...original, connection_ok: false },
-      { ...original, kex_algorithm: 'mlkem512-curve25519-sha256' },
+      { ...original, kex_algorithm: 'mlkem768nistp256-sha256' },
       { ...original, client_auth_algorithm: 'ssh-ed25519' },
       { ...original, host_key_algorithm: 'unknown', client_auth_algorithm: 'unknown' },
     ]) {
@@ -145,14 +147,36 @@ describe('openssh-real mapping', () => {
     expect(output.authorizedKeys).not.toContain('AAAA')
   })
 
+  it('checks the Sandbox files against a complete list for each published architecture', () => {
+    const files = [
+      '/usr/local/lib/softhsm/libsofthsmv3.so',
+      '/usr/local/ssh/bin/ssh',
+      '/usr/local/ssh/bin/ssh-add',
+      '/usr/local/ssh/bin/ssh-agent',
+      '/usr/local/ssh/sbin/sshd',
+    ]
+    const { arm64, amd64 } = PINNED_SANDBOX_SSH.sha256
+    for (const list of [arm64, amd64]) {
+      expect(Object.keys(list).sort()).toEqual(files)
+      for (const hash of Object.values(list)) expect(hash).toMatch(/^[0-9a-f]{64}$/)
+    }
+    // Two builds: no file of one architecture has the other's hash.
+    expect(new Set([...Object.values(arm64), ...Object.values(amd64)]).size).toBe(10)
+
+    const { setupScript } = buildSshConfigArtifacts(mapRealEventsToResult(pqcEvents, 0, 200))
+    const arm = setupScript.slice(
+      setupScript.indexOf('aarch64|arm64)'),
+      setupScript.indexOf('x86_64|amd64)')
+    )
+    const amd = setupScript.slice(setupScript.indexOf('x86_64|amd64)'), setupScript.indexOf('esac'))
+    for (const [path, hash] of Object.entries(arm64)) expect(arm).toContain(`${hash}  ${path}`)
+    for (const [path, hash] of Object.entries(amd64)) expect(amd).toContain(`${hash}  ${path}`)
+    expect(setupScript).toMatch(/\*\) echo "No published Sandbox image for .*exit 1 ;;/)
+  })
+
   it('knows the real combos', () => {
-    expect(
-      isRealCombo(
-        REAL_PQC.kex === 'mlkem768x25519-sha256' ? 'mlkem768-curve25519-sha256' : '',
-        'ssh-mldsa-65'
-      )
-    ).toBe(true)
-    expect(isRealCombo('mlkem512-curve25519-sha256', 'ssh-mldsa-65')).toBe(false)
+    expect(isRealCombo(REAL_PQC.kex, 'ssh-mldsa-65')).toBe(true)
+    expect(isRealCombo('mlkem1024nistp384-sha384', 'ssh-mldsa-65')).toBe(false)
     expect(REAL_CLASSICAL.hostalg).toBe('ecdsa-sha2-nistp256')
   })
 
@@ -161,11 +185,11 @@ describe('openssh-real mapping', () => {
   // ML-DSA host key the panel offers now drives the real binary, not just
   // ssh-mldsa-65.
   it('treats ssh-mldsa-44 and ssh-mldsa-87 as real combos too', () => {
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-mldsa-44')).toBe(true)
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-mldsa-87')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-mldsa-44')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-mldsa-87')).toBe(true)
     // Still gated on the real KEX — an unsupported KEX stays modeled even
     // with a real-capable host key.
-    expect(isRealCombo('mlkem512-curve25519-sha256', 'ssh-mldsa-44')).toBe(false)
+    expect(isRealCombo('mlkem1024nistp384-sha384', 'ssh-mldsa-44')).toBe(false)
   })
 
   // 2026-08-31: SLH-DSA UI wiring. All 8 real SLH-DSA parameter sets
@@ -173,18 +197,108 @@ describe('openssh-real mapping', () => {
   // too, exactly like the 3 ML-DSA sets above — same HOSTKEY_VARIANTS[]
   // dispatch table, same set_handshake_config() selection path.
   it('treats all 8 real SLH-DSA host keys as real combos', () => {
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-slh-dsa-sha2-128s')).toBe(true)
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-slh-dsa-sha2-128f')).toBe(true)
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-slh-dsa-shake-128s')).toBe(true)
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-slh-dsa-shake-128f')).toBe(true)
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-slh-dsa-sha2-256s')).toBe(true)
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-slh-dsa-sha2-256f')).toBe(true)
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-slh-dsa-shake-256s')).toBe(true)
-    expect(isRealCombo('mlkem768-curve25519-sha256', 'ssh-slh-dsa-shake-256f')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-sha2-128s')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-sha2-128f')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-shake-128s')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-shake-128f')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-sha2-256s')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-sha2-256f')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-shake-256s')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-slh-dsa-shake-256f')).toBe(true)
     // Still gated on the real KEX, same as ML-DSA.
-    expect(isRealCombo('mlkem512-curve25519-sha256', 'ssh-slh-dsa-sha2-128s')).toBe(false)
+    expect(isRealCombo('mlkem1024nistp384-sha384', 'ssh-slh-dsa-sha2-128s')).toBe(false)
     // 192-bit SLH-DSA has no standalone SSH wire name (draft-josefsson-ssh-sphincs-02)
     // and isn't a member of SshHostKeyAlg at all, so there's nothing to assert here —
     // TypeScript itself refuses a call with an invalid id.
+  })
+
+  // OpenSSH 10.6p2 build: the second real hybrid KEX and the hybrid host key.
+  it('treats sntrup761x25519-sha512 and ssh-mldsa44-ed25519 as real choices', () => {
+    expect(isRealCombo('sntrup761x25519-sha512', 'ssh-mldsa-65')).toBe(true)
+    expect(isRealCombo('mlkem768nistp256-sha256', 'ssh-mldsa-65')).toBe(true)
+    expect(isRealCombo('mlkem768nistp256-sha256', 'ssh-mldsa44-ed25519')).toBe(true)
+    expect(isRealCombo('sntrup761x25519-sha512', 'ssh-mldsa44-ed25519')).toBe(true)
+    expect(isRealCombo('mlkem768x25519-sha256', 'ssh-mldsa44-ed25519')).toBe(true)
+    expect(isRealCombo('sntrup761x25519-sha512', 'ecdsa-sha2-nistp256')).toBe(true)
+    // The model has no sntrup761 and the binary has no modeled-only names.
+    expect(isRealCombo('sntrup761x25519-sha512', 'ssh-ed25519')).toBe(false)
+    expect(isRealCombo('mlkem1024-sha384', 'ssh-mldsa44-ed25519')).toBe(false)
+  })
+
+  it('maps a real sntrup761 run with the hybrid host key from the negotiated names', () => {
+    const r = mapRealEventsToResult(
+      [
+        { evType: 'host_key_sign', payload: '{"sig_len":2484}' },
+        // The requested names differ on purpose: the negotiated ones must win.
+        { evType: 'kex_start', payload: '{"kex":"requested-kex","hostkey":"requested-key"}' },
+        {
+          evType: 'newkeys',
+          payload:
+            '{"hostsign":"C_Sign","kex_negotiated":"sntrup761x25519-sha512","hostkey_negotiated":"ssh-mldsa44-ed25519"}',
+        },
+        { evType: 'user_key_sign', payload: '{"user_sig_len":2511}' },
+        { evType: 'userauth_success', payload: '{"user":"pqcuser","usersign":"C_Sign"}' },
+      ],
+      0,
+      300
+    )
+    expect(r.connection_ok).toBe(true)
+    expect(r.kex_algorithm).toBe('sntrup761x25519-sha512')
+    expect(r.host_key_algorithm).toBe('ssh-mldsa44-ed25519')
+    expect(r.quantum_safe).toBe(true)
+    expect(r.kex_share_bytes).toBe(1190) // RFC 9941: 1158-byte public key + 32
+    expect(r.kex_reply_share_bytes).toBe(1071) // RFC 9941: 1039-byte ciphertext + 32
+    expect(r.host_pubkey_bytes).toBe(1344)
+    expect(r.host_sig_bytes).toBe(2484)
+    // RFC 9941 keeps the ECDH message names.
+    expect(r.wire_packets.map((p) => p.msgType)).toContain('SSH_MSG_KEX_ECDH_INIT')
+    expect(canBuildNativeSshRecipe(r)).toBe(false)
+  })
+
+  it('gives a stock OpenSSH 10.6 configuration only for pairings that release implements', () => {
+    const real = mapRealEventsToResult(pqcEvents, 0, 200)
+    const hybridKey = {
+      ...real,
+      host_key_algorithm: 'ssh-mldsa44-ed25519',
+      client_auth_algorithm: 'ssh-mldsa44-ed25519',
+    }
+    for (const kex of [
+      'mlkem768x25519-sha256',
+      'mlkem768nistp256-sha256',
+      'sntrup761x25519-sha512',
+    ]) {
+      const c = buildStockSshConfig({ ...hybridKey, kex_algorithm: kex })
+      expect(c?.sshdConfig).toContain(`KexAlgorithms ${kex}`)
+      expect(c?.sshdConfig).toContain('HostKeyAlgorithms ssh-mldsa44-ed25519')
+      expect(c?.sshConfig).toContain('IdentityFile ~/.ssh/id_mldsa44_ed25519')
+      expect(c?.commands).toContain('ssh-keygen -t mldsa44-ed25519')
+    }
+    // Standalone ML-DSA keys, modeled runs, failed runs and unimplemented methods get none.
+    expect(buildStockSshConfig(real)).toBeNull()
+    expect(buildStockSshConfig({ ...hybridKey, token_module: 'softhsmv3 (WASM)' })).toBeNull()
+    expect(buildStockSshConfig({ ...hybridKey, connection_ok: false })).toBeNull()
+    expect(
+      buildStockSshConfig({ ...hybridKey, kex_algorithm: 'mlkem1024nistp384-sha384' })
+    ).toBeNull()
+  })
+
+  it('marks a post-quantum key exchange with a classical host key as not quantum-safe', () => {
+    const r = mapRealEventsToResult(
+      [
+        { evType: 'host_key_sign', payload: '{"sig_len":64}' },
+        {
+          evType: 'kex_start',
+          payload: '{"kex":"mlkem768x25519-sha256","hostkey":"ecdsa-sha2-nistp256"}',
+        },
+        { evType: 'newkeys', payload: '{"hostsign":"C_Sign"}' },
+        { evType: 'user_key_sign', payload: '{"user_sig_len":100}' },
+        { evType: 'userauth_success', payload: '{"user":"pqcuser","usersign":"C_Sign"}' },
+      ],
+      0,
+      100
+    )
+    expect(r.connection_ok).toBe(true)
+    expect(r.quantum_safe).toBe(false)
+    expect(canBuildNativeSshRecipe(r)).toBe(false)
   })
 })

@@ -1,15 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import {
-  Key,
-  Shield,
-  AlertTriangle,
-  CheckCircle,
-  ChevronRight,
-  ChevronDown,
-  Info,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Key, Shield, AlertTriangle, CheckCircle, Info } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 
 interface TPMKey {
   id: string
@@ -78,7 +70,8 @@ const TPM_KEYS: TPMKey[] = [
       'EK certificate for remote attestation',
       'Privacy CA interactions',
     ],
-    standardsRef: 'TCG TPM Library Part 1, Section 7 (Key Hierarchy)',
+    standardsRef:
+      'TCG TPM Library Part 1, Section 11 (Primary Seeds) and Section 20 (Protected Storage Hierarchy)',
   },
   {
     id: 'srk',
@@ -97,7 +90,7 @@ const TPM_KEYS: TPMKey[] = [
       'Protecting ML-DSA software signing keys (hybrid)',
       'BitLocker key sealing',
     ],
-    standardsRef: 'TCG TPM Library Part 2, Section 20 (Primary Key Creation)',
+    standardsRef: 'TCG TPM Library Part 1, Section 24 (Object Creation)',
   },
   {
     id: 'aik',
@@ -110,13 +103,13 @@ const TPM_KEYS: TPMKey[] = [
     keySize: 'RSA: 256 B pub / P-256: 65 B pub',
     pqcStatus: 'spec-defined',
     pqcNote:
-      "TPM 2.0 Library v185 adds ML-DSA (TPM_ALG_MLDSA, 0x00A1, FIPS 204), and TCG's announcement names it for Attestation Keys; new sequence commands sign and verify messages of any size. A TPM that implements v185 can sign with an ML-DSA attestation key. On a TPM built to an earlier library version the interim path is hybrid: the TPM AIK signs a binding token that includes an ML-DSA software key's public key, and the relying party verifies the TPM RSA quote (proves hardware binding) and then the ML-DSA signature (quantum-safe).",
+      "TPM 2.0 Library v185 adds ML-DSA (TPM_ALG_MLDSA, 0x00A1, FIPS 204), and TCG's announcement names it for Attestation Keys; new sequence commands sign and verify messages of any size. A TPM that implements v185 can sign with an ML-DSA attestation key. On a TPM built to an earlier library version the interim path is hybrid: the TPM AIK signs a binding token that includes an ML-DSA software key's public key, and the relying party verifies the TPM RSA quote and then the ML-DSA signature. The binding is itself RSA-signed, so a CRQC could forge it: this is not quantum-safe attestation.",
     usedFor: [
       'TPM Quote (PCR attestation)',
       'Remote attestation',
       'Confidential computing attestation',
     ],
-    standardsRef: 'TCG TPM Library Part 2, Section 23 (Key Attestation)',
+    standardsRef: 'TCG TPM Library Part 1, Section 28 (Attestation)',
   },
   {
     id: 'devid',
@@ -129,7 +122,7 @@ const TPM_KEYS: TPMKey[] = [
     keySize: 'RSA: 256 B pub / P-256: 65 B pub',
     pqcStatus: 'roadmap',
     pqcNote:
-      'IEEE 802.1AR PQC amendment (in progress) adds ML-DSA as a supported DevID algorithm. New device provisioning pipelines can issue ML-DSA-65 IDevID certs. Existing devices cannot migrate DevID (it is factory-provisioned in hardware) — requires hardware refresh.',
+      'The IEEE 802.1AR amendment P802.1AReg adds ML-DSA for DevIDs; draft 2.1 (3 June 2026) is approved and in pre-publication editing. Once it is published, new device provisioning pipelines can issue ML-DSA IDevID certificates to it. Existing devices cannot migrate DevID (it is factory-provisioned in hardware) — requires hardware refresh.',
     usedFor: [
       'Network access control (802.1X)',
       'Device onboarding (FDO)',
@@ -150,23 +143,23 @@ const TPM_KEYS: TPMKey[] = [
     pqcNote:
       'This authorization path uses a symmetric key or authorization value. Evaluate its entropy, protection and authorization policy separately from the 256-bit hash output and from attestation signatures.',
     usedFor: ['TPM initialization', 'Hierarchy control', 'OEM platform management'],
-    standardsRef: 'TCG TPM Library Part 1, Section 9 (Platform Authorization)',
+    standardsRef: 'TCG TPM Library Part 1, Section 10.3 (Platform Controls)',
   },
 ]
 
 const HYBRID_APPROACH: HybridApproach = {
   name: 'Hybrid RSA TPM + ML-DSA Software Key',
   description:
-    'On a TPM built to a library version earlier than 185, ML-DSA is not available inside the TPM, so the practical short-term solution is a hybrid binding: use the TPM RSA AIK to attest the binding of an ML-DSA software signing key. This adds a quantum-safe signature while keeping hardware-backed proof of authenticity.',
+    'On a TPM built to a library version earlier than 185, ML-DSA is not available inside the TPM, so the practical short-term solution is a hybrid binding: use the TPM RSA AIK to attest the binding of an ML-DSA software signing key. This adds a post-quantum signature next to the hardware-backed quote. The binding itself is RSA-signed, so this is not quantum-safe attestation.',
   steps: [
-    'Generate ML-DSA-65 key pair in software (using OpenSSL 3.3+ with ML-DSA provider)',
+    'Generate ML-DSA-65 key pair in software (using OpenSSL 3.5 or later, which has native ML-DSA)',
     'Use TPM AIK to sign a "key binding attestation" containing the ML-DSA-65 public key + TPM platform state',
     'Issue a certificate binding the ML-DSA public key to the device identity (signed by Privacy CA)',
-    'For attestation: produce both a TPM RSA quote (hardware proof) and ML-DSA signature (quantum-safe)',
-    'Relying party validates: RSA quote proves hardware binding, ML-DSA signature is quantum-safe',
+    'For attestation: produce both a TPM RSA quote (hardware proof) and an ML-DSA signature (post-quantum)',
+    'Relying party validates both: the RSA quote and binding show the hardware link, the ML-DSA signature is post-quantum. The hardware link still rests on RSA, so the pair is not quantum-safe',
   ],
   tradeoffs: [
-    'The RSA AIK is the hardware proof and stays quantum-vulnerable: once a CRQC exists, a quote could be forged, leaving the software ML-DSA signature as the only quantum-safe evidence (a forgery risk, not harvest-now-decrypt-later)',
+    'The RSA AIK is the hardware proof and stays quantum-vulnerable: once a CRQC exists, both the quote and the key binding it signed could be forged, so a verifier could no longer tell that the ML-DSA key belongs to this device (a forgery risk, not harvest-now-decrypt-later)',
     'Extra complexity: verifiers must validate two signatures',
     'Certificate management: need PKI for ML-DSA binding certs',
   ],
@@ -185,7 +178,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">TPM 2.0 Key Hierarchy Explorer</h3>
+        <h3 className="type-block-title mb-2">TPM 2.0 Key Hierarchy Explorer</h3>
         <p className="text-sm text-muted-foreground">
           Explore TPM 2.0 key hierarchies and understand the path to post-quantum attestation. TPM
           2.0 Library v185 adds ML-DSA and ML-KEM — see how each key type changes, and learn the
@@ -215,106 +208,102 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
       </div>
 
       {/* Key Hierarchy Visualization */}
-      <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-4">TPM Key Hierarchy</h4>
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <h4 className="type-block-title mb-4">TPM Key Hierarchy</h4>
 
         <div className="space-y-4">
           {groupedByHierarchy.map(({ hierarchy, keys }) => (
             <div key={hierarchy}>
               <div
-                className={`text-[10px] font-bold uppercase px-2 py-1 rounded mb-2 inline-block ${HIERARCHY_COLORS[hierarchy]}`}
+                className={`type-chip px-2 py-1 rounded mb-2 inline-block ${HIERARCHY_COLORS[hierarchy]}`}
               >
                 {hierarchy} hierarchy
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 divide-y divide-border">
                 {keys.map((tpmKey) => {
                   const isExpanded = expandedKey === tpmKey.id
                   const statusConf = STATUS_CONFIG[tpmKey.pqcStatus]
                   const StatusIcon = statusConf.icon
 
                   return (
-                    <div
-                      key={tpmKey.id}
-                      className="rounded-lg border border-border bg-muted/30 overflow-hidden"
-                    >
-                      <Button
-                        variant="ghost"
-                        onClick={() => setExpandedKey(isExpanded ? null : tpmKey.id)}
-                        className="flex items-center gap-3 w-full p-3 text-left"
-                      >
-                        <div
-                          className={`p-1.5 rounded shrink-0 ${HIERARCHY_COLORS[tpmKey.hierarchy]}`}
-                        >
-                          <Key size={14} aria-hidden="true" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-medium text-foreground">
-                              {tpmKey.name}
-                            </span>
-                            <code className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-muted-foreground">
-                              {tpmKey.abbreviation}
-                            </code>
+                    <div key={tpmKey.id} className="overflow-hidden">
+                      <Expander
+                        className="px-4 border-b-0"
+                        open={isExpanded}
+                        onOpenChange={(open) => setExpandedKey(open ? tpmKey.id : null)}
+                        title={
+                          <span className="min-w-0 flex-1 flex items-start gap-3 py-2 text-left whitespace-normal">
                             <span
-                              className={`text-[10px] flex items-center gap-1 ${statusConf.color}`}
+                              className={`p-1.5 rounded shrink-0 ${HIERARCHY_COLORS[tpmKey.hierarchy]}`}
                             >
-                              <StatusIcon size={12} className={statusConf.color} />
-                              {statusConf.label}
+                              <Key size={14} aria-hidden="true" />
                             </span>
+                            <span className="flex-1 min-w-0">
+                              <span className="flex items-center gap-2 flex-wrap">
+                                <span className="text-sm font-medium text-foreground">
+                                  {tpmKey.name}
+                                </span>
+                                <code className="type-code px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-muted-foreground">
+                                  {tpmKey.abbreviation}
+                                </code>
+                                <span
+                                  className={`type-small flex items-center gap-1 ${statusConf.color}`}
+                                >
+                                  <StatusIcon size={12} className={statusConf.color} />
+                                  {statusConf.label}
+                                </span>
+                              </span>
+                              <span className="block type-small text-muted-foreground mt-0.5">
+                                {tpmKey.currentAlgorithm} — {tpmKey.keySize}
+                              </span>
+                            </span>
+                          </span>
+                        }
+                      >
+                        {isExpanded && (
+                          <div className="pb-4 border-t border-border/50 pt-3 space-y-3">
+                            <p className="text-xs text-foreground/80">{tpmKey.description}</p>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div className="p-2">
+                                <div className="type-small font-bold text-muted-foreground mb-1">
+                                  Used For
+                                </div>
+                                <ul className="space-y-0.5">
+                                  {tpmKey.usedFor.map((use) => (
+                                    <li
+                                      key={use}
+                                      className="type-small text-foreground/80 flex gap-1"
+                                    >
+                                      <span className="text-primary shrink-0">•</span> {use}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                              <div
+                                className={`rounded p-2 border ${
+                                  tpmKey.pqcStatus === 'quantum-safe'
+                                    ? 'bg-status-success/5 border-status-success/20'
+                                    : tpmKey.pqcStatus === 'spec-defined'
+                                      ? 'bg-status-warning/5 border-status-warning/20'
+                                      : 'bg-muted/50 border-border'
+                                }`}
+                              >
+                                <div className={`type-small font-bold mb-1 ${statusConf.color}`}>
+                                  PQC Migration Note
+                                </div>
+                                <p className="type-small text-foreground/80">{tpmKey.pqcNote}</p>
+                              </div>
+                            </div>
+
+                            <div className="type-small text-muted-foreground">
+                              <span className="font-bold">Standards ref:</span>{' '}
+                              {tpmKey.standardsRef}
+                            </div>
                           </div>
-                          <div className="text-[10px] text-muted-foreground mt-0.5">
-                            {tpmKey.currentAlgorithm} — {tpmKey.keySize}
-                          </div>
-                        </div>
-                        {isExpanded ? (
-                          <ChevronDown size={14} className="text-muted-foreground shrink-0" />
-                        ) : (
-                          <ChevronRight size={14} className="text-muted-foreground shrink-0" />
                         )}
-                      </Button>
-
-                      {isExpanded && (
-                        <div className="px-4 pb-4 border-t border-border/50 pt-3 space-y-3">
-                          <p className="text-xs text-foreground/80">{tpmKey.description}</p>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div className="bg-background rounded p-2 border border-border">
-                              <div className="text-[10px] font-bold text-muted-foreground mb-1">
-                                Used For
-                              </div>
-                              <ul className="space-y-0.5">
-                                {tpmKey.usedFor.map((use) => (
-                                  <li
-                                    key={use}
-                                    className="text-[10px] text-foreground/80 flex gap-1"
-                                  >
-                                    <span className="text-primary shrink-0">•</span> {use}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                            <div
-                              className={`rounded p-2 border ${
-                                tpmKey.pqcStatus === 'quantum-safe'
-                                  ? 'bg-status-success/5 border-status-success/20'
-                                  : tpmKey.pqcStatus === 'spec-defined'
-                                    ? 'bg-status-warning/5 border-status-warning/20'
-                                    : 'bg-muted/50 border-border'
-                              }`}
-                            >
-                              <div className={`text-[10px] font-bold mb-1 ${statusConf.color}`}>
-                                PQC Migration Note
-                              </div>
-                              <p className="text-[10px] text-foreground/80">{tpmKey.pqcNote}</p>
-                            </div>
-                          </div>
-
-                          <div className="text-[10px] text-muted-foreground">
-                            <span className="font-bold">Standards ref:</span> {tpmKey.standardsRef}
-                          </div>
-                        </div>
-                      )}
+                      </Expander>
                     </div>
                   )
                 })}
@@ -325,34 +314,27 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
       </div>
 
       {/* Hybrid Approach */}
-      <div className="glass-panel p-6">
-        <Button
-          variant="ghost"
-          onClick={() => setShowHybrid(!showHybrid)}
-          className="h-auto whitespace-normal flex items-center gap-2 w-full text-left"
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <Expander
+          className="border-b-0"
+          open={showHybrid}
+          onOpenChange={setShowHybrid}
+          title={
+            <span className="flex items-center gap-2 py-1">
+              <Shield size={18} className="text-primary shrink-0" aria-hidden="true" />
+              <span className="type-block-title">
+                Hybrid Approach: RSA TPM + ML-DSA Software Key
+              </span>
+            </span>
+          }
         >
-          <Shield size={18} className="text-primary shrink-0" aria-hidden="true" />
-          <h4 className="text-sm font-bold text-foreground flex-1">
-            Hybrid Approach: RSA TPM + ML-DSA Software Key
-          </h4>
-          {showHybrid ? (
-            <ChevronDown size={16} className="text-muted-foreground" />
-          ) : (
-            <ChevronRight size={16} className="text-muted-foreground" />
-          )}
-        </Button>
-
-        {showHybrid && (
           <div className="mt-4 space-y-4">
             <p className="text-sm text-foreground/80">{HYBRID_APPROACH.description}</p>
 
-            <div className="space-y-2">
+            <div className="space-y-2 divide-y divide-border">
               <div className="text-xs font-bold text-foreground">Implementation Steps:</div>
               {HYBRID_APPROACH.steps.map((step, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
-                >
+                <div key={idx} className="flex items-start gap-3 p-3">
                   <span className="text-xs font-bold text-primary shrink-0 w-4">{idx + 1}</span>
                   <p className="text-xs text-foreground/80">{step}</p>
                 </div>
@@ -377,9 +359,9 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
               </ul>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="p-4">
               <div className="text-xs font-bold text-foreground mb-2">TCG TPM PQC Timeline</div>
-              <div className="space-y-2">
+              <div className="space-y-2 divide-y divide-border">
                 {[
                   {
                     year: 'Mar 2026',
@@ -392,20 +374,17 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
                       'PC Client Platform TPM Profile (PTP) 1.07, listed by TCG as 23 March 2026, adds larger data transport to the CRB interface and defines which ML-KEM Endorsement Key certificates are required.',
                   },
                 ].map((item) => (
-                  <div
-                    key={item.event}
-                    className="flex items-start gap-3 bg-background rounded p-2 border border-border"
-                  >
+                  <div key={item.event} className="flex items-start gap-3 p-2">
                     <span className="text-xs font-bold text-primary shrink-0 w-16">
                       {item.year}
                     </span>
-                    <p className="text-[10px] text-foreground/80">{item.event}</p>
+                    <p className="type-small text-foreground/80">{item.event}</p>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-        )}
+        </Expander>
       </div>
     </div>
   )

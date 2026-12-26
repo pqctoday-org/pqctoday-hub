@@ -11,7 +11,13 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { resetJourneyWorld, saveTlsObjective } from '@/components/Journey/journeyTestUtils'
 
 const renderMyPath = (
-  personaId: 'developer' | 'architect' | 'researcher' | 'cert-engineer' | 'executive' = 'developer'
+  personaId:
+    | 'developer'
+    | 'architect'
+    | 'researcher'
+    | 'cert-engineer'
+    | 'executive'
+    | 'curious' = 'developer'
 ) =>
   render(
     <MemoryRouter initialEntries={['/learn']}>
@@ -150,6 +156,29 @@ describe('MyPathView — Essentials tier (A1)', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Full track/i }))
     fireEvent.click(screen.getByRole('button', { name: /Checkpoint quizzes/ }))
     expect(screen.getByRole('heading', { name: 'Checkpoint quizzes' })).toBeInTheDocument()
+  })
+  it('hides empty 0-module stage pills on Curious Explorer Essentials', () => {
+    renderMyPath('curious')
+    const strip = screen.getByRole('list', { name: 'The five stages' })
+    expect(within(strip).queryByText(/\b0 modules\b/)).toBeNull()
+    const items = within(strip).getAllByRole('listitem')
+    expect(items.length).toBeGreaterThan(0)
+    expect(items.length).toBeLessThan(5)
+  })
+
+  it('shows all 9 Developer Essentials grouped by stage on one screen without clicking stage pills (P2-3)', () => {
+    renderMyPath('developer')
+    const expectedIds = PERSONAS.developer.essentials
+    expect(expectedIds).toHaveLength(9)
+    const visibleTags = Array.from(document.querySelectorAll('[data-record-tag]')).map((el) =>
+      el.getAttribute('data-record-tag')
+    )
+    for (const id of expectedIds) {
+      expect(visibleTags, `Developer Essential ${id} should be visible immediately`).toContain(id)
+    }
+    expect(screen.getByRole('heading', { name: 'Basics' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Core concepts' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Practitioner' })).toBeInTheDocument()
   })
 })
 

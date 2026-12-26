@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useMemo, useState } from 'react'
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import type { ComplianceRecord } from './types'
 import type { CertificationXref, SoftwareItem } from '@/types/MigrateTypes'
 import {
@@ -170,22 +170,18 @@ export function PqcCertificationTrendChart({
   return (
     <div className="glass-panel rounded-2xl p-3" data-testid="fips-stage-chart">
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="text-sm font-medium font-display text-heading">
-          PQC progress along the FIPS 140-3 track, by month
-        </h3>
+        <h3 className="type-block-title">PQC progress along the FIPS 140-3 track, by month</h3>
         <div className="flex items-center gap-1" role="group" aria-label="Chart view">
           {(['products', 'listings'] as View[]).map((v) => (
-            <Button
+            <RoleButton
               key={v}
-              type="button"
-              size="sm"
-              variant={view === v ? 'secondary' : 'ghost'}
+              emphasis={view === v ? 'secondary' : 'quiet'}
+              dense
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className="h-6 px-2 text-xs"
             >
-              {v === 'products' ? 'Catalogue products' : 'NIST listings'}
-            </Button>
+              {v === 'products' ? 'Catalog products' : 'NIST listings'}
+            </RoleButton>
           ))}
         </div>
       </div>
@@ -204,10 +200,10 @@ export function PqcCertificationTrendChart({
         ))}
       </div>
 
-      <p className="mb-2 text-[10.5px] text-muted-foreground">
+      <p className="mb-2 type-small text-muted-foreground">
         {view === 'products' ? (
           <>
-            Catalogue evidence scope: catalogue products, their certification cross-references and
+            Catalog evidence scope: catalog products, their certification cross-references and
             matched in-process listings. The surrounding current/historical record filter does not
             restrict this product evidence set. Open the underlying evidence to check the specific
             module and configuration scope.
@@ -276,10 +272,10 @@ export function PqcCertificationTrendChart({
         </ResponsiveContainer>
       )}
 
-      <p className="mt-1.5 text-[11px] text-muted-foreground" data-testid="fips-stage-note">
+      <p className="mt-1.5 type-small text-muted-foreground" data-testid="fips-stage-note">
         {view === 'products' ? (
           <>
-            How many of the {productTimeline?.universe.toLocaleString() ?? '…'} catalogue products
+            How many of the {productTimeline?.universe.toLocaleString() ?? '…'} catalog products
             that ship PQC had reached each stage that month; the rest have no PQC validation yet —
             dated from the product&apos;s own first PQC CAVP validation, NIST listing and
             PQC-covering certificate. A CAVP validation is the prerequisite for FIPS 140-3, not a

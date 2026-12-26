@@ -1,8 +1,8 @@
 Third-party notices for the openssh-pkcs11 engine bundle
 ============================================================
 
-Built from https://github.com/pqctoday-org/pqctoday-hsm at commit bc92034d12d32b3a1b32111d2114e6a1fb8a6205
-(source: https://github.com/pqctoday-org/pqctoday-hsm/tree/bc92034d12d32b3a1b32111d2114e6a1fb8a6205).
+Built from https://github.com/pqctoday-org/pqctoday-hsm at commit fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c
+(source: https://github.com/pqctoday-org/pqctoday-hsm/tree/fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c).
 Code written by PQC Today, LLC is under the licence in that repository.
 This file lists the third-party code compiled into the bundle, its
 licence and where its full licence text is (LICENSES/ next to this file).
@@ -11,13 +11,15 @@ Components
 ----------
 
 OpenSSH portable
-  Version:   10.3p1 (tag V_10_3_P1, commit 2d98db98331803cbb820211b2fb0d31a6e71e58e)
-  Licence:   LicenseRef-OpenSSH (BSD-style and ISC terms, see the text)
+  Version:   10.6p2 (tag V_10_6_P2, commit d449e662b6b8b8cb20e852d8084c269af1c5e8f1)
+  Licence:   LicenseRef-OpenSSH (BSD-style and ISC terms, see the text); bundled libcrux code is MIT
   Copyright: Tatu Ylonen, the OpenBSD project and the other authors named in the licence text
+  Copyright: Copyright (c) 2024 Cryspen (libcrux ML-KEM and ML-DSA code bundled in OpenSSH as libcrux_internal.h, MIT)
   Source:    https://github.com/openssh/openssh-portable
-  Changes:   ML-DSA and SLH-DSA key types and PKCS#11 signing, by PQC Today, LLC; see openssh-pkcs11/NOTICE
+  Changes:   ML-DSA and SLH-DSA key types and PKCS#11 signing, and PKCS#11 signing for the ssh-mldsa44-ed25519 key type, by PQC Today, LLC; see openssh-pkcs11/NOTICE
   Text:      LICENSES/openssh/LICENSE
   Text:      LICENSES/openssh/NOTICE
+  Text:      LICENSES/openssh/LICENSE-MIT.txt
 
 SoftHSMv3, the PQC Today fork of SoftHSM2
   Version:   SoftHSM2 2.7.0 base
@@ -29,7 +31,7 @@ SoftHSMv3, the PQC Today fork of SoftHSM2
   Copyright: Copyright (c) 2024-2026 PQC Today, LLC
   Source:    https://github.com/softhsm/SoftHSMv2 (upstream); this repository (fork)
   Changes:   OpenSSL 3 EVP-only backend, PKCS#11 v3.2, ML-KEM, ML-DSA, SLH-DSA, HSS/LMS, XMSS; the SoftHSM2 files keep BSD-2-Clause, the files written by PQC Today, LLC are AGPL-3.0-only; see COPYRIGHT.md and CHANGELOG.md
-  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/bc92034d12d32b3a1b32111d2114e6a1fb8a6205. It stays available there, and on request from PQC Today, LLC (pqctoday@proton.me), for at least three years after this bundle is published.
+  Source:    Complete corresponding source: https://github.com/pqctoday-org/pqctoday-hsm/tree/fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c. It stays available there, and on request from PQC Today, LLC (pqctoday@proton.me), for at least three years after this bundle is published.
   Text:      LICENSES/softhsmv3/AGPL-3.0-only.txt
   Text:      LICENSES/softhsmv3/BSD-2-Clause.txt
 
@@ -41,10 +43,10 @@ OASIS PKCS#11 v3.2 headers
   Text:      LICENSES/oasis-pkcs11-headers/NOTICE.txt
 
 OpenSSL
-  Version:   3.6.3
+  Version:   3.5.10
   Licence:   Apache-2.0
   Copyright: Copyright (c) 1998-2026 The OpenSSL Project Authors
-  Source:    https://www.openssl.org/source/openssl-3.6.3.tar.gz (SHA-256 243a86649cf6f23eeb6a2ff2456e09e5d77dd9018a54d3d96b0c6bdd6ba6c7f1), unmodified; built by scripts/build-openssl-wasm.sh
+  Source:    https://www.openssl.org/source/openssl-3.5.10.tar.gz (SHA-256 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03), unmodified; built by scripts/build-openssl-wasm.sh
   Text:      LICENSES/openssl/LICENSE.txt
 
 hash-sigs (HSS/LMS), PQC Today fork of cisco/hash-sigs

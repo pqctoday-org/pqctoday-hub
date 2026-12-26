@@ -9,6 +9,7 @@
 // refresh — the eager glob below bundles every match into the JS chunk).
 
 import { loadLatestCSV, splitSemicolon, type CSVMetadata } from './csvUtils'
+import { STANDALONE_CONSTRUCTION } from './cryptoConstructions'
 
 export interface IndustryUseCase {
   industry: string
@@ -107,6 +108,19 @@ export interface IndustryUseCase {
    */
   classicalConstructions: string[]
   pqcConstructions: string[]
+  /**
+   * True when the row's `pqc_constructions` cell says `Standalone`: the PQC side uses
+   * its algorithms directly, with no wrapper construction. The value is taken out of
+   * `pqcConstructions`, so an empty list with this false still means "not assessed".
+   */
+  pqcStandalone: boolean
+  /**
+   * ALGORITHM_REGISTRY keys (e.g. `ECDSA P-256`, `ML-KEM-768`): the parameter
+   * sets the sources name for this use case's classical side and PQC side.
+   * Empty when no source names one; nothing is guessed.
+   */
+  classicalParameters: string[]
+  pqcParameters: string[]
   migrationStatus: 'none' | 'draft' | 'pilot' | 'production'
   summary: string
   /** standard_ids in the standards CSV. */
@@ -115,7 +129,7 @@ export interface IndustryUseCase {
    * Learn module id (PKILearning ModuleManifest.id) for THIS ROW, e.g.
    * 'healthcare-pqc'. Per row since 2026-09-17: most rows of an industry
    * carry the industry's module, and a row whose topic has an exact module
-   * names it instead (cross-web-tls → tls-basics, it-ssh → vpn-ssh-pqc).
+   * names it instead (cross-web-tls → tls-basics, it-ssh → ssh-pqc).
    * The rollup lists every distinct module, the industry's most common one
    * first, and the tile shows a per-row Learn chip where they differ. Empty
    * when no module honestly covers the row (validated non-empty values only;
@@ -366,6 +380,9 @@ interface RawLandscapeRow {
   /** Absent in generations before 2026-11-13; read as empty. */
   classical_constructions?: string
   pqc_constructions?: string
+  /** Absent in generations before parameter sets were recorded; read as empty. */
+  classical_parameters?: string
+  pqc_parameters?: string
   migration_status: string
   summary: string
   related_standards: string
@@ -477,7 +494,14 @@ function loadLandscape(): IndustryUseCase[] {
             classicalMechanisms: splitSemicolon(r.classical_mechanisms),
             pqcMechanisms: splitSemicolon(r.pqc_mechanisms),
             classicalConstructions: splitSemicolon(r.classical_constructions ?? ''),
-            pqcConstructions: splitSemicolon(r.pqc_constructions ?? ''),
+            pqcConstructions: splitSemicolon(r.pqc_constructions ?? '').filter(
+              (c) => c !== STANDALONE_CONSTRUCTION
+            ),
+            pqcStandalone: splitSemicolon(r.pqc_constructions ?? '').includes(
+              STANDALONE_CONSTRUCTION
+            ),
+            classicalParameters: splitSemicolon(r.classical_parameters ?? ''),
+            pqcParameters: splitSemicolon(r.pqc_parameters ?? ''),
             migrationStatus: r.migration_status as IndustryUseCase['migrationStatus'],
             summary: r.summary,
             relatedStandards: splitSemicolon(r.related_standards),

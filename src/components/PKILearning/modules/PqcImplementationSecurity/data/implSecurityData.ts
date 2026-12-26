@@ -26,15 +26,16 @@ export const TIMING_LEAK_PATTERNS: TimingLeakPattern[] = [
     id: 'kyberslash-division',
     title: 'KyberSlash-Class Secret-Dependent Division (t / q)',
     algorithm: 'ML-KEM',
-    standardRef: 'FIPS 203 (Compress_1 / Decompress_1)',
+    standardRef: 'FIPS 203 (Compress_1)',
     leakClass: 'Variable-Latency Division',
     severity: 'Critical',
-    vulnerableTitle: 'Vulnerable: Compiler emits variable-time DIV / SDIV instruction',
+    vulnerableTitle:
+      'Vulnerable: A secret is divided by q, which may compile to a variable-time division',
     vulnerableCode: `// Vulnerable C pattern during ML-KEM message decoding / compression
 // On many x86, ARM, and RISC-V cores, integer division latency depends on operand magnitude.
 uint16_t compress_1_vuln(uint16_t coeff) {
-  uint32_t t = ((uint32_t)coeff << 1) + 1665;
-  return (uint16_t)((t / 3329) & 1); // LEAK: secret-dependent dividend in hardware DIV
+  uint32_t t = ((uint32_t)coeff << 1) + 1664;
+  return (uint16_t)((t / 3329) & 1); // LEAK risk: secret dividend; the compiler may emit a hardware DIV
 }`,
     fixedTitle: 'Constant-Time: Barrett multiply-shift reduction (no division instruction)',
     fixedCode: `// Constant-Time Barrett-style multiply-shift for q = 3329
@@ -59,26 +60,27 @@ uint16_t compress_1_ct(uint16_t coeff) {
   },
   {
     id: 'mldsa-rejection-branch',
-    title: 'ML-DSA Rejection-Sampling Early-Exit Branching',
+    title: 'ML-DSA Norm Check: Branch on a Coefficient Sign',
     algorithm: 'ML-DSA',
     standardRef: 'FIPS 204 (ML-DSA.Sign_internal)',
     leakClass: 'Secret-Dependent Branch',
     severity: 'High',
-    vulnerableTitle: 'Vulnerable: Short-circuit loop reveals which coefficient failed norm bound',
+    vulnerableTitle: 'Vulnerable: Branching abs() leaks the sign of a secret-dependent coefficient',
     vulnerableCode: `// Vulnerable norm check in ML-DSA signing loop
-// Returning immediately on the first failing coefficient leaks its index and magnitude.
+// The branch inside abs() depends on the sign of a secret-dependent coefficient.
 int check_norm_vuln(const int32_t *z, size_t len, int32_t bound) {
   for (size_t i = 0; i < len; i++) {
-    int32_t abs_val = (z[i] < 0) ? -z[i] : z[i]; // LEAK: branchy abs()
+    int32_t abs_val = (z[i] < 0) ? -z[i] : z[i]; // LEAK: branch on the coefficient sign
     if (abs_val >= bound) {
-      return 1; // LEAK: early exit reveals failing coefficient index i
+      return 1; // Safe to reveal: the failing index does not depend on the secret
     }
   }
   return 0;
 }`,
     fixedTitle: 'Constant-Time: Branchless absolute value + full-vector mask accumulation',
     fixedCode: `// Constant-time infinity-norm check across all coefficients
-// Only the final single-bit rejection decision (publicly visible as retry count) is branched on.
+// No branch depends on a coefficient. Scanning the whole vector is simple to audit, although
+// stopping at the first failing index would also be safe.
 uint32_t check_norm_ct(const int32_t *z, size_t len, int32_t bound) {
   uint32_t fail_mask = 0;
   for (size_t i = 0; i < len; i++) {
@@ -90,16 +92,16 @@ uint32_t check_norm_ct(const int32_t *z, size_t len, int32_t bound) {
   return fail_mask & 1u;
 }`,
     leakMechanism:
-      'In ML-DSA signing, the rejection count itself is an inherent public side-effect of Fiat-Shamir with Aborts, but leaking *which* coefficient index `i` or *which* of the four checks (`||z||_∞`, `||r0||_∞`, `||ct0||_∞`, hint weight) triggered the abort leaks partial information about masking polynomial `y` and secret vectors `s1`/`s2`.',
+      'In ML-DSA signing, the retry count, which check failed (`||z||_∞`, `||r0||_∞`, `||ct0||_∞`, hint weight) and which coefficient broke a norm bound are safe to reveal, because the rejection probability of each coefficient does not depend on the secret (Dilithium specification §5.5). The value or sign of the tested coefficient does depend on secrets, so a branch or memory access that follows it can leak through timing.',
     remediationRule:
-      'Evaluate all norm and hint checks branchlessly over the full polynomial vector, combine the per-check failure bits with bitwise OR, and only branch once on the aggregated rejection bit to restart the signing loop.',
+      'Compute each absolute value and bound comparison without branching on the coefficient value or sign. Branching on the final pass or fail result, to restart the signing loop, is safe.',
     verificationTooling: [
       'Dynamic taint checking (`Timecop` / Valgrind memcheck on secret-tainted `y`, `s1`, `s2`)',
       'Compiler barrier / `cmov` inspection to ensure `-O2`/`-O3` does not fold masks back into `if` branches',
       'Cycle-accurate simulation or trace alignment on embedded targets',
     ],
     limitationNote:
-      'Constant-time software norm checks stop timing leaks of failing indices, but single-trace power/EM attacks during `y` generation or `c * s1` still require hardware masking or shuffling.',
+      'Constant-time software norm checks stop timing leaks of coefficient signs, but single-trace power/EM attacks during `y` generation or `c * s1` still require hardware masking or shuffling.',
   },
   {
     id: 'fo-early-exit-memcmp',
@@ -172,7 +174,7 @@ int16_t decode_secret_ct(uint8_t secret_nibble) {
   int16_t acc = 0;
   for (uint8_t i = 0; i < 16; i++) {
     uint32_t eq = (uint32_t)(i ^ idx);
-    int16_t mask = (int16_t)(~((eq | (~eq + 1u)) >> 31) + 1u); // -1 if i == idx, else 0
+    int16_t mask = (int16_t)(((eq | (~eq + 1u)) >> 31) - 1u); // -1 if i == idx, else 0
     acc |= (int16_t)(NOISE_LUT[i] & mask);
   }
   return acc;
@@ -218,8 +220,9 @@ export const FO_TRACE_STEPS: FoTraceStep[] = [
     stage: 'IND-CPA Decryption (K-PKE.Decrypt)',
     operation: "Decrypt c using secret vector s to obtain candidate 32 B message m'",
     validState: "m' = original 32 B message m (0x7a4f...9c12)",
-    tamperedState: "m' = corrupted 32 B message m_bad (0xd108...4e7b) due to bit flip in c",
-    brokenState: "m' = corrupted 32 B message m_bad (0xd108...4e7b)",
+    tamperedState:
+      "m' = the same message m (0x7a4f...9c12): one flipped bit usually decrypts unchanged, because decryption tolerates small noise",
+    brokenState: "m' = the same message m (0x7a4f...9c12)",
     securityNote:
       'Must execute in strict constant time (no secret-dependent division or cache indexing) so K-PKE.Decrypt leaks nothing about s.',
   },
@@ -230,7 +233,7 @@ export const FO_TRACE_STEPS: FoTraceStep[] = [
     validState:
       "K' = 0x3b91...a02e, r' = valid coins; K̄ = J(z || c) = 0x8f22...11c4 (computed unconditionally)",
     tamperedState:
-      "K' = 0x9e14...77f0, r' = wrong coins; K̄ = J(z || c) = 0xc4a1...5b09 (computed unconditionally)",
+      "K' = 0x3b91...a02e, r' = the same coins as before; K̄ = J(z || c) = 0xc4a1...5b09 (computed unconditionally)",
     brokenState: "Computes (K', r') = G(m' || h); skips J(z || c) unless mismatch occurs",
     securityNote:
       'Computing K̄ = J(z || c) unconditionally prevents power/timing traces from revealing whether the rejection path was taken.',
@@ -240,9 +243,9 @@ export const FO_TRACE_STEPS: FoTraceStep[] = [
     stage: 'Deterministic Re-Encryption (K-PKE.Encrypt)',
     operation: "Re-encrypt m' under ek with coins r' to produce candidate ciphertext c'",
     validState: "c' matches received c on all 1,088 B (diff_mask = 0x00000000)",
-    tamperedState: "c' differs from received c (diff_mask = 0xFFFFFFFF after scanning all 1,088 B)",
-    brokenState:
-      "c' differs from received c; memcmp() exits early at byte 0 (4 cycles instead of 1,088)",
+    tamperedState:
+      "c' is the original ciphertext, so it differs from the tampered c received (diff_mask = 0xFFFFFFFF after scanning all 1,088 B)",
+    brokenState: "c' differs from received c; memcmp() stops at the first differing byte",
     securityNote:
       'Re-encryption checks ciphertext integrity without requiring an explicit MAC, forming the core of the Fujisaki-Okamoto IND-CCA2 transform.',
   },
@@ -252,7 +255,7 @@ export const FO_TRACE_STEPS: FoTraceStep[] = [
     operation:
       "Select K_out = cmov(K', K̄, diff_mask), zeroize m' and r', return K_out with OK status",
     validState:
-      "Returns K' (0x3b91...a02e); status = OK; timing = constant (100% identical trace shape)",
+      "Returns K' (0x3b91...a02e); status = OK; timing = constant (the same steps run in both cases)",
     tamperedState:
       'Returns K̄ (0xc4a1...5b09); status = OK; timing = constant (indistinguishable from valid decaps)',
     brokenState:
@@ -325,7 +328,7 @@ export const MASKING_TARGET_PROFILES: MaskingTargetProfile[] = [
       'second-order': 'Very High (fresh randomness per non-linear gadget per retry loop)',
     },
     nonLinearCostNote:
-      'Because ML-DSA signing repeats on rejection (~4–5 iterations on average for ML-DSA-65), masked non-linear bound checks and masked SHAKE multiply across every loop attempt.',
+      'Because ML-DSA signing repeats on rejection (~5.1 iterations on average for ML-DSA-65), masked non-linear bound checks and masked SHAKE multiply across every loop attempt.',
   },
   {
     id: 'ntt-core',
@@ -391,23 +394,25 @@ export const FAULT_DEFENSE_PROFILES: FaultDefenseProfile[] = [
     cycleOverhead: '+0%',
     protectsAgainst: 'None — passive masking alone does not stop active fault injection.',
     residualRisk:
-      'Single clock/voltage glitch or laser pulse skipping a rejection check in ML-DSA, corrupting an SLH-DSA WOTS+ hash chain, or forcing an FO branch flip can recover the secret key in a handful of faults.',
+      'A clock or voltage glitch or a laser pulse that skips an ML-DSA rejection check or nonce step, corrupts an SLH-DSA hash computation, or flips the FO branch can help an attacker recover a key or forge signatures.',
   },
   {
     id: 'redundant-verify',
-    label: 'Redundant Verification (Verify-After-Sign / Dual Check)',
-    cycleOverhead: '+15% – 40% (signature verify is much faster than masked sign)',
+    label: 'Redundancy Checks (Verify-After-Sign / Sign Twice / Dual Check)',
+    cycleOverhead:
+      '+15% – 40% for verify-after-sign (example figure); signing twice roughly doubles signing time',
     protectsAgainst:
-      'Single-fault key-recovery attacks on deterministic/hedged ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) signing, plus loop-skip faults in FO comparison.',
+      'Verify-after-sign: faults that make an ML-DSA signature invalid. Signing twice with the same randomness and comparing: faults that change an SLH-DSA signature. Dual checks: loop-skip faults in the FO comparison.',
     residualRisk:
-      'Verify-after-sign catches corrupted outputs before release, but double-fault attacks targeting the final equality check or fault-induced leakage prior to output still require hardware sensors or dual-rail logic.',
+      'Verify-after-sign does not protect SLH-DSA (RFC 9814), and some ML-DSA nonce faults produce signatures that verify, so check the nonce and compute critical steps twice. Double faults on the final comparison still need hardware sensors or dual-rail logic.',
   },
   {
     id: 'shuffling-plus-redundancy',
-    label: 'Operation Shuffling + Redundant Verification',
-    cycleOverhead: '+25% – 60% (+ fresh shuffle permutation entropy)',
+    label: 'Operation Shuffling + Redundancy Checks',
+    cycleOverhead:
+      '+25% – 60% with verify-after-sign (example figure), plus fresh shuffle randomness; signing twice costs more',
     protectsAgainst:
-      'Single-trace template/horizontal SCA attacks on NTT/sampling (by randomizing butterfly/coefficient order) AND single-fault glitch attacks via redundant verification.',
+      'Single-trace template/horizontal SCA attacks on NTT/sampling (by randomizing butterfly/coefficient order), plus the faults covered by the redundancy checks.',
     residualRisk:
       'Effective only when shuffle permutations use unpredictable fresh randomness and physical glitch/EM detectors protect the control-flow integrity of the final check.',
   },
@@ -452,7 +457,7 @@ export const TVLA_EVIDENCE_ITEMS: TvlaChecklistItem[] = [
       'Are TVLA (Welch’s t-test, |t| > 4.5 threshold) reports complete with trace count, fixed-vs-random test vectors, probe setup, and explicit acknowledgement of TVLA limitations?',
     whyItMatters:
       'TVLA detects statistically significant leakage points, but |t| > 4.5 alone does not quantify key-recovery exploitability — and passing a first-order univariate t-test does not rule out higher-order, multivariate, or horizontal template attacks.',
-    drivers: ['ISO/IEC 17825', 'NIST SP 800-140F'],
+    drivers: ['ISO/IEC 17825'],
     evidenceRequest:
       'Lab TVLA test report listing trace count (e.g., 10k–1M+), sampling rate, fixed-vs-random vectors, t-statistic plots across NTT/Keccak/sampling windows, and follow-up key-recovery analysis for any peaks exceeding |t| = 4.5.',
   },
@@ -460,9 +465,9 @@ export const TVLA_EVIDENCE_ITEMS: TvlaChecklistItem[] = [
     id: 'masking-fault-coverage',
     domainLabel: 'Masking & Fault-Injection Defenses',
     question:
-      'Are non-linear layers (A2B/B2A conversions, Keccak/SHAKE Chi, rejection sampling) masked with approved fresh randomness, and are ML-DSA/SLH-DSA protected by redundant verification against fault injection?',
+      'Are non-linear layers (A2B/B2A conversions, Keccak/SHAKE Chi, rejection sampling) masked with fresh, unpredictable randomness, and are ML-DSA/SLH-DSA signing protected against fault injection?',
     whyItMatters:
-      'Masking only the linear NTT leaves Keccak and rejection sampling exposed to power/EM recovery; omitting redundant verification leaves deterministic or hedged signing vulnerable to single-glitch fault attacks.',
+      'Masking only the linear NTT leaves Keccak and rejection sampling exposed to power/EM recovery; a single glitch can break unprotected signing, and verify-after-sign alone does not protect SLH-DSA (RFC 9814).',
     drivers: ['FIPS 202', 'FIPS 204', 'FIPS 205'],
     evidenceRequest:
       'Countermeasure design specification mapping shares and DRBG randomness budgets per primitive, plus fault-injection test summary (voltage/clock glitch or EMFI campaign results).',
@@ -471,12 +476,12 @@ export const TVLA_EVIDENCE_ITEMS: TvlaChecklistItem[] = [
     id: 'fips-140-3-non-invasive',
     domainLabel: 'FIPS 140-3 Non-Invasive Mitigation',
     question:
-      'Does the cryptographic module hold an active FIPS 140-3 CMVP validation covering PQC algorithms and applicable non-invasive attack mitigation (ISO/IEC 19790 / NIST SP 800-140F / IG PQC)?',
+      'Does the cryptographic module hold an active FIPS 140-3 CMVP validation covering PQC algorithms, and is there evidence of side-channel mitigation (a section 7.12 claim or separate lab results)?',
     whyItMatters:
-      'FIPS 140-2 moved to Historical status in September 2026. ACVP functional certificates alone do not prove module-level physical or non-invasive side-channel security.',
-    drivers: ['FIPS 140-3', 'ISO/IEC 19790:2025', 'FIPS 140-3 IG PQC'],
+      'FIPS 140-2 moved to Historical status in September 2026. ACVP functional certificates alone do not prove module-level physical or non-invasive side-channel security, and a FIPS 140-3 certificate does not test non-invasive (side-channel) requirements until SP 800-140F defines them.',
+    drivers: ['FIPS 140-3', 'ISO/IEC 19790:2012', 'FIPS 140-3 IG'],
     evidenceRequest:
-      'Active CMVP FIPS 140-3 certificate number, Security Policy confirming ML-KEM/ML-DSA/SLH-DSA in Approved mode, and non-invasive test evidence (ISO/IEC 17825 / SP 800-140F where required by security level).',
+      'Active CMVP FIPS 140-3 certificate number, Security Policy confirming ML-KEM/ML-DSA/SLH-DSA in Approved mode, any mitigation claimed under section 7.12 (Mitigation of other attacks), and separate lab evidence for side-channel resistance (e.g. ISO/IEC 17825 testing).',
   },
   {
     id: 'eucc-ava-van-scope',
@@ -484,7 +489,7 @@ export const TVLA_EVIDENCE_ITEMS: TvlaChecklistItem[] = [
     question:
       'For high-assurance hardware (HSMs, smart cards, secure elements), is there an EUCC or Common Criteria certificate at AVA_VAN.4 or AVA_VAN.5 bound to the exact shipping firmware and silicon revision?',
     whyItMatters:
-      'EUCC (CIR (EU) 2024/482) high-level assurance requires independent lab vulnerability analysis (AVA_VAN.4/5) scoring attack potential across side-channel and fault-injection vectors; firmware updates outside the certified TOE invalidate coverage.',
+      'EUCC (CIR (EU) 2024/482) assurance level “high” covers AVA_VAN.3, 4 or 5; the highest-resistance hardware domains use AVA_VAN.4/5, with independent lab vulnerability analysis scoring attack potential across side-channel and fault-injection vectors; firmware updates outside the certified TOE invalidate coverage.',
     drivers: ['EUCC CIR (EU) 2024/482', 'AVA_VAN.4 / AVA_VAN.5'],
     evidenceRequest:
       'EUCC / CC certificate and Certification Report confirming TOE version, Protection Profile, AVA_VAN level (4 or 5), and PQC algorithm inclusion in the evaluated TOE scope.',

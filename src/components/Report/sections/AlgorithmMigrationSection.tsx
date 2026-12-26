@@ -2,7 +2,7 @@
 // /report's "Algorithm Migration Priority" section (REPORT_SECTION_ORDER:
 // 'algorithmMigration'). Extracted from ReportContent.tsx — see
 // reportSectionToCswp39.ts.
-import { roleButtonClass } from '@/components/grammar'
+import { Chip, DataTable, roleButtonClass, type DataColumn } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { Link } from 'react-router'
 import {
@@ -13,15 +13,17 @@ import {
   BookOpen,
   ArrowRight,
 } from 'lucide-react'
-import clsx from 'clsx'
 import type { AlgorithmMigration, MigrationEffortItem } from '../../../hooks/assessmentTypes'
 import { AskAssistantButton } from '../../ui/AskAssistantButton'
-import {
-  CollapsibleSection,
-  complexityConfig,
-  scopeConfig,
-  getLearnLink,
-} from './reportContentShared'
+import { algorithmMigrationQuestion } from './reportAssistantQuestions'
+import { CollapsibleSection, scopeConfig, getLearnLink } from './reportContentShared'
+
+const COMPLEXITY_SEVERITY: Record<string, 'Low' | 'Medium' | 'High' | 'Critical'> = {
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  critical: 'Critical',
+}
 
 export const AlgorithmMigrationSection = ({
   algorithmMigrations,
@@ -43,134 +45,128 @@ export const AlgorithmMigrationSection = ({
     infoTip="algorithmMigration"
     headerExtra={
       <AskAssistantButton
-        question={`What are the recommended PQC algorithm migrations for ${industry}?`}
+        question={algorithmMigrationQuestion(industry)}
         className="print:hidden"
       />
     }
   >
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border text-left">
-            <th scope="col" className="py-2 pr-3 text-muted-foreground font-medium">
-              Current
-            </th>
-            <th scope="col" className="py-2 pr-3 text-muted-foreground font-medium">
-              Vulnerable?
-            </th>
-            <th scope="col" className="py-2 pr-3 text-muted-foreground font-medium">
-              Candidate transition
-            </th>
-            {migrationEffort && (
-              <>
-                <th scope="col" className="py-2 pr-3 text-muted-foreground font-medium">
-                  Effort
-                </th>
-                <th scope="col" className="py-2 pr-3 text-muted-foreground font-medium">
-                  Scope
-                </th>
-              </>
-            )}
-            <th scope="col" className="py-2 text-muted-foreground font-medium">
-              Notes
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {algorithmMigrations.map((algo) => {
-            const effort = migrationEffort?.find((e) => e.algorithm === algo.classical)
-            return (
-              <tr key={algo.classical} className="border-b border-border/50">
-                <td className="py-2.5 pr-3 font-medium text-foreground">{algo.classical}</td>
-                <td className="py-2.5 pr-3">
-                  {algo.quantumVulnerable ? (
-                    <span className="flex items-center gap-1 text-destructive">
-                      <AlertTriangle size={14} /> Yes
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1 text-success">
-                      <CheckCircle size={14} /> No
-                    </span>
+    <div>
+      <DataTable
+        title="Candidate Algorithm Transitions"
+        hideTitle
+        rows={algorithmMigrations}
+        printAll
+        getTag={(algo) => algo.classical}
+        emptyThing="algorithm transitions"
+        columns={
+          [
+            {
+              key: 'classical',
+              header: 'Current',
+              phone: 'title',
+              render: (algo: AlgorithmMigration) => (
+                <span className="font-medium text-foreground">{algo.classical}</span>
+              ),
+            },
+            {
+              key: 'quantumVulnerable',
+              header: 'Vulnerable?',
+              phone: 'status',
+              render: (algo: AlgorithmMigration) =>
+                algo.quantumVulnerable ? (
+                  <span className="flex items-center gap-1 text-destructive">
+                    <AlertTriangle size={14} aria-hidden="true" /> Yes
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1 text-success">
+                    <CheckCircle size={14} aria-hidden="true" /> No
+                  </span>
+                ),
+            },
+            {
+              key: 'replacement',
+              header: 'Candidate transition',
+              render: (algo: AlgorithmMigration) => (
+                <div className="flex items-center gap-2 text-primary">
+                  <span>{algo.replacement}</span>
+                  {algo.quantumVulnerable && !algo.replacement.includes('No change') && (
+                    <>
+                      <Link
+                        to="/playground"
+                        className="inline-flex items-center gap-0.5 type-small text-muted-foreground hover:text-primary transition-colors whitespace-nowrap print:hidden"
+                        aria-label={`Try ${algo.replacement} in Playground`}
+                      >
+                        <FlaskConical size={10} aria-hidden="true" />
+                        <span className="hidden lg:inline">Try</span>
+                      </Link>
+                      {(() => {
+                        const learnLink = getLearnLink(algo.replacement)
+                        if (!learnLink) return null
+                        return (
+                          <Link
+                            to={learnLink.path}
+                            className="inline-flex items-center gap-0.5 type-small text-muted-foreground hover:text-primary transition-colors whitespace-nowrap print:hidden"
+                            aria-label={`Learn about ${learnLink.label}`}
+                          >
+                            <BookOpen size={10} aria-hidden="true" />
+                            <span className="hidden lg:inline">{learnLink.label}</span>
+                          </Link>
+                        )
+                      })()}
+                    </>
                   )}
-                </td>
-                <td className="py-2.5 pr-3 text-primary">
-                  <div className="flex items-center gap-2">
-                    <span>{algo.replacement}</span>
-                    {algo.quantumVulnerable && !algo.replacement.includes('No change') && (
-                      <>
-                        <Link
-                          to="/playground"
-                          className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-primary transition-colors whitespace-nowrap print:hidden"
-                          title="Try in Playground"
-                        >
-                          <FlaskConical size={10} />
-                          <span className="hidden lg:inline">Try</span>
-                        </Link>
-                        {(() => {
-                          const learnLink = getLearnLink(algo.replacement)
-                          if (!learnLink) return null
-                          return (
-                            <Link
-                              to={learnLink.path}
-                              className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-primary transition-colors whitespace-nowrap print:hidden"
-                              title={`Learn about ${learnLink.label}`}
-                            >
-                              <BookOpen size={10} />
-                              <span className="hidden lg:inline">{learnLink.label}</span>
-                            </Link>
-                          )
-                        })()}
-                      </>
-                    )}
+                </div>
+              ),
+            },
+            ...(migrationEffort
+              ? [
+                  {
+                    key: 'effort',
+                    header: 'Effort',
+                    render: (algo: AlgorithmMigration) => {
+                      const effort = migrationEffort.find((e) => e.algorithm === algo.classical)
+                      if (!effort) return <span className="text-xs text-muted-foreground">—</span>
+                      const sev = COMPLEXITY_SEVERITY[effort.complexity]
+                      return sev ? (
+                        <Chip family="severity" word={sev} />
+                      ) : (
+                        <Chip family="category" word={effort.complexity} />
+                      )
+                    },
+                  },
+                  {
+                    key: 'scope',
+                    header: 'Scope',
+                    render: (algo: AlgorithmMigration) => {
+                      const effort = migrationEffort.find((e) => e.algorithm === algo.classical)
+                      if (!effort) return <span className="text-xs text-muted-foreground">—</span>
+                      return (
+                        <Chip
+                          family="category"
+                          word={scopeConfig[effort.estimatedScope]?.label ?? effort.estimatedScope}
+                        />
+                      )
+                    },
+                  },
+                ]
+              : []),
+            {
+              key: 'notes',
+              header: 'Notes',
+              phone: 'meta',
+              render: (algo: AlgorithmMigration) => {
+                const effort = migrationEffort?.find((e) => e.algorithm === algo.classical)
+                return (
+                  <div className="text-muted-foreground text-xs">
+                    <p>{algo.notes}</p>
+                    {effort && <p className="mt-1">Effort model: {effort.rationale}</p>}
                   </div>
-                </td>
-                {migrationEffort && (
-                  <>
-                    <td className="py-2.5 pr-3">
-                      {effort ? (
-                        <span
-                          className={clsx(
-                            'text-xs font-bold px-2 py-0.5 rounded-full',
-
-                            complexityConfig[effort.complexity]?.bg ?? 'bg-muted',
-
-                            complexityConfig[effort.complexity]?.color ?? 'text-muted-foreground'
-                          )}
-                        >
-                          {effort.complexity}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 pr-3">
-                      {effort ? (
-                        <span
-                          className={clsx(
-                            'text-xs font-bold px-2 py-0.5 rounded-full',
-
-                            scopeConfig[effort.estimatedScope]?.bg ?? 'bg-muted',
-
-                            scopeConfig[effort.estimatedScope]?.color ?? 'text-muted-foreground'
-                          )}
-                        >
-                          {scopeConfig[effort.estimatedScope]?.label ?? effort.estimatedScope}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      )}
-                    </td>
-                  </>
-                )}
-                <td className="py-2.5 text-muted-foreground text-xs">
-                  <p>{algo.notes}</p>
-                  {effort && <p className="mt-1">Effort model: {effort.rationale}</p>}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+                )
+              },
+            },
+          ] satisfies DataColumn<AlgorithmMigration>[]
+        }
+      />
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         These are educational starting points based on the selected primitive. Confirm the actual
         function, protocol profile, security category, interoperability needs and applicable

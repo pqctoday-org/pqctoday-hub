@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { claimText, analysisText } from '../data/sourceClaims'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface CustodyGovernanceWorkshopConfig {
   step: number
@@ -37,7 +38,7 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
       id: 'eu-vs-hk-policy-free-hsm',
       title: '1. Audit a Policy-Free HSM Hot Wallet Across EU (MiCA/DORA) & Hong Kong (SFC)',
       description:
-        'Load Preset A (Single-cluster policy-free HSM + host broker) in W11 with EU (MiCA + DORA) and Hong Kong (SFC) side by side. Inspect which controls report "no mapped control found (reviewer analysis)" and compare binding "shall" rules against SFC "should" expectations.',
+        'Load Preset A (Single-cluster policy-free HSM + host broker) in W11 with EU (MiCA + DORA) and Hong Kong (SFC) side by side. Inspect which controls report "no mapped control found (reviewer analysis)" and compare binding EU "shall" rules with the SFC’s "should" guidelines and the minimum requirements of Circular 25EC44.',
       badge: 'W11 · GRC',
       badgeColor: 'bg-primary/15 text-primary border-primary/40',
       observe:
@@ -74,7 +75,7 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
       badge: 'W11 · Cert-Engineer',
       badgeColor: 'bg-status-success/15 text-status-success border-status-success/40',
       observe:
-        'Even when every control row maps in the preset, W11 issues no compliance verdict — you must still check Rule G1 authority assumptions and assurance-report boundaries. ' +
+        'Even when every control row maps in the preset, W11 issues no compliance verdict — you must still check authority assumptions and assurance-report boundaries. ' +
         analysisText('DA-19.11'),
       config: {
         step: 0,
@@ -92,11 +93,11 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Scenarios</h2>
+        <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
           Work through these three fictional governance and assurance scenarios in Workshop W11
-          (Regulation &amp; Assurance Control Mapper). Click &ldquo;Load &amp; Run&rdquo; to open
-          the matching preset and jurisdiction comparison.
+          (Regulation &amp; Assurance Control Mapper). Click &ldquo;Open step&rdquo; to open the
+          matching preset and jurisdiction comparison.
         </p>
       </div>
 
@@ -106,25 +107,21 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" aria-hidden="true" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -135,20 +132,20 @@ export const CustodyGovernanceExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary shrink-0" aria-hidden="true" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Practice the Digital Assets quiz to test custody evaluation questions, regulatory
                 applicability gates, insurance exclusions, and assurance boundaries.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => navigate('/learn/quiz?category=digital-assets')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Digital Assets Quiz <ArrowRight size={14} aria-hidden="true" />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

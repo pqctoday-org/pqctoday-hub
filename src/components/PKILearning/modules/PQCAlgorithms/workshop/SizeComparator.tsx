@@ -9,7 +9,7 @@
  */
 import { useState } from 'react'
 import { Ruler } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { ClaimLine } from '../components/ClaimLine'
 import { SIZE_COLUMNS, sizeRows, type SizeColumn } from '../data/workshopData'
 
@@ -22,16 +22,16 @@ export const SizeComparator = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Ruler size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Size comparator</h3>
+            <h3 className="type-block-title">Size comparator</h3>
             <p className="text-sm text-muted-foreground">
-              Compare sizes in bytes across the parameter sets and two classical entries. Values
-              come from the Hub&rsquo;s algorithm registry.
+              Compare sizes in bytes across ML-KEM, ML-DSA, SLH-DSA, single-tree LMS, and two
+              classical entries. Values come from the Hub&rsquo;s algorithm registry.
             </p>
           </div>
         </div>
@@ -71,20 +71,25 @@ export const SizeComparator = () => {
             </tbody>
           </table>
         </div>
+        <p className="text-xs text-muted-foreground">
+          The LMS public key and signature sizes include HSS (multi-level LMS) framing: without it
+          they are 56 B and 1,772 B. RSA key sizes are typical lengths of DER-encoded keys. The LMS
+          private key length depends on the implementation.
+        </p>
 
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Show bars for</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Bar column">
             {SIZE_COLUMNS.map((c) => (
-              <Button
+              <RoleButton
                 key={c.id}
-                type="button"
-                variant={column === c.id ? 'gradient' : 'outline'}
+                dense
+                emphasis={column === c.id ? 'primary' : 'secondary'}
+                aria-pressed={column === c.id}
                 onClick={() => setColumn(c.id)}
-                className="text-xs"
               >
                 {c.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -92,7 +97,7 @@ export const SizeComparator = () => {
         <ul className="space-y-1.5" aria-label="Size bars">
           {ROWS.map((r) => (
             <li key={r.name} className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground w-28 shrink-0">{r.name}</span>
+              <span className="text-xs text-muted-foreground w-44 shrink-0">{r.name}</span>
               <div className="flex-1 bg-muted rounded-full h-2 overflow-hidden">
                 <div
                   className="h-2 rounded-full bg-primary"
@@ -107,14 +112,16 @@ export const SizeComparator = () => {
         </ul>
       </section>
 
-      <section className="glass-panel p-6 space-y-3">
-        <h3 className="text-lg font-bold text-gradient">Where the sizes are stated</h3>
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
+        <h3 className="type-block-title">Where the sizes are stated</h3>
         <p className="text-sm text-muted-foreground">
-          Compare the ML-KEM and ML-DSA rows with these sentences.
+          Compare the ML-KEM, ML-DSA, and SLH-DSA rows with these primary-source sentences.
         </p>
         {ROWS.filter((r) => r.claim).map((r) => (
           <ClaimLine key={r.name} id={r.claim!} />
         ))}
+        <ClaimLine id="ALG-C07" />
+        <ClaimLine id="ALG-C08" />
       </section>
     </div>
   )

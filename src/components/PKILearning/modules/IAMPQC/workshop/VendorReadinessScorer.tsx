@@ -10,6 +10,7 @@ import {
   getVendorPqcStatus,
   type IAMVendorStatus,
 } from '../data/iamProviderData'
+import { TagChip } from '@/components/grammar'
 
 const VENDOR_OPTIONS = IAM_VENDORS.map((v) => ({ id: v.id, label: v.vendor + ' — ' + v.product }))
 
@@ -17,25 +18,21 @@ function VendorCard({ vendor }: { vendor: IAMVendorStatus }) {
   const status = PQC_STATUS_LABELS[getVendorPqcStatus(vendor)]
 
   return (
-    <div className="glass-panel p-5 space-y-4">
+    <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="text-sm font-bold text-foreground">{vendor.vendor}</div>
           <div className="text-xs text-muted-foreground">{vendor.product}</div>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border uppercase">
+            <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
               {vendor.category}
-            </span>
-            <span
-              className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
-            >
+            </TagChip>
+            <span className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}>
               {status.label}
             </span>
             {vendor.roadmapYear && (
-              <span className="text-[10px] text-muted-foreground">
-                Target: {vendor.roadmapYear}
-              </span>
+              <span className="type-small text-muted-foreground">Target: {vendor.roadmapYear}</span>
             )}
           </div>
         </div>
@@ -43,28 +40,28 @@ function VendorCard({ vendor }: { vendor: IAMVendorStatus }) {
 
       {/* Detail Panels */}
       <div className="space-y-2 pt-2 border-t border-border">
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
-          <div className="text-[10px] font-bold text-primary mb-1">Token Signing</div>
-          <p className="text-[10px] text-muted-foreground">{vendor.tokenSigning}</p>
+        <div>
+          <div className="type-small font-bold text-primary mb-1">Token Signing</div>
+          <p className="type-small text-muted-foreground">{vendor.tokenSigning}</p>
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
-          <div className="text-[10px] font-bold text-secondary mb-1">MFA / Attestation</div>
-          <p className="text-[10px] text-muted-foreground">{vendor.mfaPqc}</p>
+        <div className="border-t border-border pt-3">
+          <div className="type-small font-bold text-secondary mb-1">MFA / Attestation</div>
+          <p className="type-small text-muted-foreground">{vendor.mfaPqc}</p>
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
-          <div className="text-[10px] font-bold text-accent mb-1">API Security</div>
-          <p className="text-[10px] text-muted-foreground">{vendor.apiSecurity}</p>
+        <div className="border-t border-border pt-3">
+          <div className="type-small font-bold text-accent mb-1">API Security</div>
+          <p className="type-small text-muted-foreground">{vendor.apiSecurity}</p>
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
-          <div className="text-[10px] font-bold text-muted-foreground mb-1">Notes</div>
-          <p className="text-[10px] text-muted-foreground">{vendor.notes}</p>
+        <div className="border-t border-border pt-3">
+          <div className="type-small font-bold text-muted-foreground mb-1">Notes</div>
+          <p className="type-small text-muted-foreground">{vendor.notes}</p>
         </div>
         {vendor.certifications.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {vendor.certifications.map((cert) => (
               <span
                 key={cert}
-                className="text-[9px] px-1.5 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20"
+                className="type-small px-1.5 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20"
               >
                 {cert}
               </span>
@@ -111,7 +108,7 @@ export const VendorReadinessScorer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">IAM Vendor PQC Status</h3>
+        <h3 className="type-section-title mb-2">IAM Vendor PQC Status</h3>
         <p className="text-sm text-muted-foreground">
           Review IAM vendor PQC readiness across token signing, MFA/attestation, and API security.
           Select a vendor to see published status and roadmap details.
@@ -119,7 +116,7 @@ export const VendorReadinessScorer: React.FC = () => {
       </div>
 
       {/* Vendor Selector */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="text-xs font-bold text-foreground mb-2">Select Vendor</div>
         <FilterDropdown
           items={VENDOR_OPTIONS}

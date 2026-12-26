@@ -7,6 +7,7 @@
 
 import { softwareData, vendorMap, retiredProductSuccessors } from '@/data/migrateData'
 import { classifyProductDomain, DOMAINS, type DomainId } from '@/data/migrationAssets'
+import { documentsForVendor } from '@/data/productDocumentsData'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
 import { enrichmentByVendorId } from '@/data/vendorRoadmapEnrichmentData'
 import type { SoftwareItem } from '@/types/MigrateTypes'
@@ -16,7 +17,7 @@ import { PQC_STATUS_RANK, productPqcStatus } from './productStatus'
 const INDEX = new Map<DomainId, SoftwareItem[]>()
 
 for (const item of softwareData) {
-  const domain = classifyProductDomain(item.categoryName, item.infrastructureLayer)
+  const domain = classifyProductDomain(item.categoryName, item.infrastructureLayer, item)
   if (!domain) continue // coverage test forbids this for active rows
   const list = INDEX.get(domain)
   if (list) list.push(item)
@@ -53,7 +54,7 @@ export const allCatalogProducts: SoftwareItem[] = sortProducts([...INDEX.values(
 
 /** The domain a product is filed under (null when none: the coverage test forbids that for active rows). */
 export const domainOfProduct = (p: SoftwareItem): DomainId | null =>
-  classifyProductDomain(p.categoryName, p.infrastructureLayer)
+  classifyProductDomain(p.categoryName, p.infrastructureLayer, p)
 
 /** Products whose domain === the given domain id (already status-sorted). */
 export function productsForDomain(domain: DomainId): SoftwareItem[] {
@@ -81,9 +82,119 @@ export function productsForVendor(vendorId: string): SoftwareItem[] {
   return VENDOR_INDEX.get(vendorId) ?? []
 }
 
-/** Count of products per domain (for sidebar/section counts). */
+/** The vendor's catalogue products that ship PQC today (Available or Partial), Available first.
+ *  Most open-source projects publish release notes rather than a PQC roadmap, so this is what a
+ *  vendor record shows when it has no roadmap row. */
+export function shippedPqcProducts(vendorId: string): SoftwareItem[] {
+  const rank = (p: SoftwareItem) => (productPqcStatus(p).status === 'ga' ? 0 : 1)
+  return productsForVendor(vendorId)
+    .filter((p) => {
+      const s = productPqcStatus(p).status
+      return s === 'ga' || s === 'partial'
+    })
+    .sort((a, b) => rank(a) - rank(b) || a.softwareName.localeCompare(b.softwareName))
+}
+
+/** Names that mark a list as post-quantum algorithms, not a review note left in the support field. */
+const PQC_ALGORITHM_RE =
+  /\b(ML-KEM|ML-DSA|SLH-DSA|FN-DSA|LMS|HSS|XMSS|FrodoKEM|McEliece|HQC|Falcon|Kyber|Dilithium|SPHINCS|NTRU|BIKE)\b|MLKEM/i
+
+/** "Yes (ML-KEM, ML-DSA)" → "ML-KEM, ML-DSA". A bare "Yes", or a parenthesis that names no
+ *  post-quantum algorithm (a review note), gives nothing to list. */
+export function shippedAlgorithms(pqcSupport: string | undefined): string | undefined {
+  const list = /\(([^)]+)\)/.exec(pqcSupport ?? '')?.[1]?.trim()
+  return list && PQC_ALGORITHM_RE.test(list) ? list : undefined
+}
+
+/**
+ * Matches CPU/architecture build suffixes appended to otherwise-identical
+ * catalogue rows (e.g. `Chainguard FIPS Provider for OpenSSL (NEON)`,
+ * `(SHA3_AVX2)`, `(SHA3_AVX512)`, etc.) so page 1 isn't crowded by 9 near-identical rows.
+ */
+const ARCH_VARIANT_RE =
+  /^(.*?)\s*\((NEON|SHA3_ASM|SHA3_AVX2|SHA3_AVX512|SHA3_AVX512VL|SHA3_CE|SHA_AVX|SHA_SHANI|SHA_SSSE3|ARM64|ARMv\d+|x86_64|AMD64|AVX2|AVX-?512|SSE\d*|SSSE3)\)$/i
+
+export interface ProductListEntry {
+  /** Primary representative item opened by default. */
+  product: SoftwareItem
+  /** Display name (base product name when 2+ CPU/arch variants are grouped). */
+  displayName: string
+  /** All grouped variants (length 1 for ungrouped rows). */
+  variants: SoftwareItem[]
+  /** Extracted architecture/build labels when grouped, empty for single rows. */
+  variantLabels: string[]
+}
+
+/**
+ * Groups near-identical CPU/architecture sub-variants of the same product
+ * (same base name, vendor, and category) into one list row when 2+ variants
+ * are present, preserving first-seen sort position and all individual variants.
+ */
+export function groupArchitectureVariants(items: readonly SoftwareItem[]): ProductListEntry[] {
+  const byKey = new Map<string, { baseName: string; variants: SoftwareItem[]; labels: string[] }>()
+  const out: Array<
+    | { kind: 'single'; item: SoftwareItem }
+    | { kind: 'group'; key: string; fallbackItem: SoftwareItem }
+  > = []
+
+  for (const item of items) {
+    const match = ARCH_VARIANT_RE.exec(item.softwareName.trim())
+    if (!match) {
+      out.push({ kind: 'single', item })
+      continue
+    }
+    const baseName = match[1].trim()
+    const archLabel = match[2].trim()
+    const key = `${baseName.toLowerCase()}|${(item.vendorId ?? '').toLowerCase()}|${(item.categoryName ?? '').toLowerCase()}`
+    const existing = byKey.get(key)
+    if (existing) {
+      existing.variants.push(item)
+      existing.labels.push(archLabel)
+    } else {
+      byKey.set(key, { baseName, variants: [item], labels: [archLabel] })
+      out.push({ kind: 'group', key, fallbackItem: item })
+    }
+  }
+
+  return out.map((slot) => {
+    if (slot.kind === 'single') {
+      return {
+        product: slot.item,
+        displayName: slot.item.softwareName,
+        variants: [slot.item],
+        variantLabels: [],
+      }
+    }
+    const group = byKey.get(slot.key)!
+    if (group.variants.length < 2) {
+      return {
+        product: slot.fallbackItem,
+        displayName: slot.fallbackItem.softwareName,
+        variants: [slot.fallbackItem],
+        variantLabels: [],
+      }
+    }
+    return {
+      product: group.variants[0],
+      displayName: group.baseName,
+      variants: group.variants,
+      variantLabels: group.labels,
+    }
+  })
+}
+
+/** The products an area lists. Cryptographic hardware also lists the HSM products, so a search
+ * for "HSM" inside it is never empty. */
+export function productsInArea(domain: DomainId): SoftwareItem[] {
+  const own = INDEX.get(domain) ?? []
+  if (domain !== 'hardware') return own
+  const byId = new Map([...own, ...(INDEX.get('hsm') ?? [])].map((p) => [p.productId, p]))
+  return [...byId.values()]
+}
+
+/** Count of the products an area lists (for sidebar/section counts). */
 export function domainProductCount(domain: DomainId): number {
-  return INDEX.get(domain)?.length ?? 0
+  return productsInArea(domain).length
 }
 
 /** A query may include the exact version label alongside the name or vendor. */
@@ -161,10 +272,12 @@ export function applyProductFacets(
           : s === 'roadmap' || s === 'planned'
             ? 'planned'
             : 'unknown'
-      // 'unsupported' is the stat tile's "none or not determined": both buckets together.
+      // 'unsupported' is the stat tile's "none or not determined (incl. PSK)":
+      // pre-shared key (psk) is not post-quantum algorithm support, so all three
+      // non-PQC buckets sit together and the 4 At-a-glance tiles sum to every product.
       if (
         facets.pqc === 'unsupported'
-          ? bucket !== 'none' && bucket !== 'unknown'
+          ? bucket !== 'none' && bucket !== 'unknown' && bucket !== 'psk'
           : bucket !== facets.pqc
       )
         return false
@@ -352,7 +465,7 @@ export function migrateLinkKey(get: (key: string) => string | null): string {
 }
 
 const productDomain = (p: SoftwareItem) =>
-  classifyProductDomain(p.categoryName, p.infrastructureLayer)
+  classifyProductDomain(p.categoryName, p.infrastructureLayer, p)
 
 /** The domain at least half of `items` classify into, else null. */
 function majorityDomain(items: SoftwareItem[]): DomainId | null {
@@ -553,7 +666,11 @@ export function resolveMigrateLink(get: (key: string) => string | null): Migrate
     const vendorId = resolveVendorRef(vendor)
     if (!vendorId) {
       notices.push(`No vendor matching “${vendor}” is in the catalog.`)
-    } else if (!vendorHasRoadmapCard(vendorId)) {
+    } else if (
+      !vendorHasRoadmapCard(vendorId) &&
+      documentsForVendor(vendorId).length === 0 &&
+      shippedPqcProducts(vendorId).length === 0
+    ) {
       notices.push(`${roadmapVendorName(vendorId)} has no published PQC roadmap yet.`)
     } else {
       out.vendorId = vendorId

@@ -15,6 +15,7 @@ import {
 } from '../data/pqcSupportData'
 import { CRYPTO_APIS } from '../data/apiData'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 type FamilyFilter = 'All' | 'KEM' | 'Signature' | 'Hash-based Sig'
 type StatusFilter = 'All' | MatrixStatus
@@ -71,7 +72,7 @@ export const PQCSupportMatrix: React.FC = () => {
               variant="ghost"
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${activeTab === tab ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`max-md:min-h-touch px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${activeTab === tab ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
             >
               {TAB_LABELS[tab]}
             </Button>
@@ -101,7 +102,7 @@ export const PQCSupportMatrix: React.FC = () => {
           <div className="flex flex-wrap gap-2">
             {(Object.entries(SUPPORT_STATUS_COLORS) as [MatrixStatus, string][]).map(
               ([status, cls]) => (
-                <div key={status} className={`text-xs px-2 py-1 rounded border ${cls}`}>
+                <div key={status} className={`type-chip px-2 py-1 rounded border ${cls}`}>
                   {SUPPORT_STATUS_LABELS[status]}
                 </div>
               )
@@ -148,7 +149,7 @@ export const PQCSupportMatrix: React.FC = () => {
                           <Button
                             variant="ghost"
                             onClick={() => setSelectedCell({ apiId: api.id, algorithmId: algo.id })}
-                            className={`text-xs px-2 py-1 rounded border transition-all hover:opacity-80 cursor-pointer ${SUPPORT_STATUS_COLORS[status]}`}
+                            className={`max-md:min-h-touch text-xs px-2 py-1 rounded border transition-all hover:opacity-80 cursor-pointer ${SUPPORT_STATUS_COLORS[status]}`}
                           >
                             {SUPPORT_STATUS_LABELS[status]}
                           </Button>
@@ -163,15 +164,15 @@ export const PQCSupportMatrix: React.FC = () => {
 
           {/* Cell detail panel */}
           {selectedDetail && selectedCell && (
-            <div className="glass-panel p-4 border-l-4 border-primary">
+            <div className="rounded-2xl border border-border bg-card p-4 border-l-4 border-primary">
               <div className="flex items-start justify-between">
                 <div>
-                  <h4 className="font-bold text-foreground">
+                  <h4 className="type-block-title">
                     {CRYPTO_APIS.find((a) => a.id === selectedCell.apiId)?.name} ×{' '}
                     {PQC_ALGORITHMS.find((a) => a.id === selectedCell.algorithmId)?.label}
                   </h4>
                   <div
-                    className={`inline-block text-xs px-2 py-0.5 rounded border mt-1 ${SUPPORT_STATUS_COLORS[selectedDetail.status]}`}
+                    className={`inline-block type-chip px-2 py-0.5 rounded border mt-1 ${SUPPORT_STATUS_COLORS[selectedDetail.status]}`}
                   >
                     {SUPPORT_STATUS_LABELS[selectedDetail.status]}
                   </div>
@@ -179,7 +180,8 @@ export const PQCSupportMatrix: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => setSelectedCell(null)}
-                  className="text-muted-foreground hover:text-foreground"
+                  aria-label="Close cell detail"
+                  className="text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                 >
                   <X size={18} />
                 </Button>
@@ -276,7 +278,7 @@ export const PQCSupportMatrix: React.FC = () => {
       {activeTab === 'runtimes' && (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Standardised PQC primitives in each language runtime or library, with the backend each
+            Standardized PQC primitives in each language runtime or library, with the backend each
             one depends on. Primitive availability and protocol (TLS, X.509) support are listed
             separately because they often ship in different releases. Table reviewed{' '}
             {TABLE_REVIEW_DATE}.
@@ -304,11 +306,11 @@ export const PQCSupportMatrix: React.FC = () => {
                     </td>
                     <td className="p-2 whitespace-nowrap text-foreground">{row.algorithm}</td>
                     <td className="p-2">
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded border whitespace-nowrap ${SUPPORT_STATUS_COLORS[row.status]}`}
+                      <TagChip
+                        className={`px-2 py-0.5 rounded border whitespace-nowrap ${SUPPORT_STATUS_COLORS[row.status]}`}
                       >
                         {SUPPORT_STATUS_LABELS[row.status]}
-                      </span>
+                      </TagChip>
                     </td>
                     <td className="p-2 text-muted-foreground">{row.minVersion}</td>
                     <td className="p-2 text-xs text-muted-foreground space-y-1">
@@ -376,7 +378,7 @@ export const PQCSupportMatrix: React.FC = () => {
                 return (
                   <div key={i} className="relative mb-4">
                     <div className="absolute left-[-29px] w-3 h-3 rounded-full bg-primary border-2 border-background top-1.5" />
-                    <div className="glass-panel p-3">
+                    <div className="rounded-2xl border border-border bg-card p-3">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-mono text-xs text-muted-foreground">
                           {event.date}
@@ -388,12 +390,12 @@ export const PQCSupportMatrix: React.FC = () => {
                       <p className="text-sm text-muted-foreground mt-1">{event.event}</p>
                       <div className="flex flex-wrap gap-1 mt-2">
                         {event.algorithms.map((a) => (
-                          <span
+                          <TagChip
                             key={a}
-                            className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
+                            className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
                           >
                             {a}
-                          </span>
+                          </TagChip>
                         ))}
                       </div>
                     </div>

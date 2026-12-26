@@ -99,7 +99,7 @@ export const ConstrainedHandshakeVisualizer: React.FC<{ initial?: HandshakeConfi
               result={edhoc}
             />
           </div>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground max-md:min-h-touch">
             <input
               type="checkbox"
               checked={credByValue}
@@ -145,12 +145,13 @@ export const ConstrainedHandshakeVisualizer: React.FC<{ initial?: HandshakeConfi
               </p>
             </div>
           )}
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Model estimate with no stated error band, not a packet capture. Datagrams use the IPv6
             minimum MTU (1,280 B); radio frames assume 6LoWPAN header compression and ~
             {IEEE802154_PAYLOAD} B of payload per IEEE 802.15.4 frame (draft-ietf-iotops-7228bis,
-            size class S1). PQ EDHOC follows draft-ietf-lake-pqsuites (KEM key in message_1,
-            ciphertext in message_2).
+            size class S1). The PQ EDHOC message layout follows draft-ietf-lake-pqsuites (KEM key in
+            message_1, ciphertext in message_2). The draft defines suites with ML-KEM-512 and
+            ML-KEM-1024; other choices here are illustrations.
           </p>
         </>
       ) : (
@@ -174,7 +175,7 @@ function ProvisioningView({ kemId, sigId }: { kemId: string; sigId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-2">
           Bluetooth Mesh provisioning over PB-ADV
         </div>
@@ -200,16 +201,14 @@ function ProvisioningView({ kemId, sigId }: { kemId: string; sigId: string }) {
             warn={!ctSeg.fits}
           />
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Mesh Protocol 1.1 also adds certificate-based provisioning: the device&apos;s X.509
           certificate is read from provisioning records rather than trusted from an OOB value. With
-          a PQC certificate those records grow by the key and signature sizes below. A practical PQC
-          path today is out of band: bootstrap over NFC or a QR code, or over a GATT bearer with a
-          larger MTU, then provision with keys that already fit. Model estimate.
+          a PQC certificate those records grow by the key and signature sizes below. Model estimate.
         </p>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-2">Matter commissioning</div>
         <p className="text-xs text-muted-foreground mb-3">
           A commissioner first runs PASE (SPAKE2+ over P-256 with the setup passcode), then checks
@@ -235,7 +234,7 @@ function ProvisioningView({ kemId, sigId }: { kemId: string; sigId: string }) {
             note={`≈ ${matterMessages} IPv6-MTU message${matterMessages === 1 ? '' : 's'}; the PAA is not sent`}
           />
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Certificate sizes use the module&apos;s X.509 model (≈300 B of structure + subject key +
           issuer signature). Model estimate.
         </p>
@@ -256,7 +255,7 @@ function Picker({
   onChange: (id: string) => void
 }) {
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <div className="text-sm font-bold text-foreground mb-3">{title}</div>
       <div className="space-y-2">
         {options.map((o) => (
@@ -290,13 +289,13 @@ function FlowPanel({
 }) {
   const max = Math.max(...result.messages.map((m) => m.bytes))
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <div className="text-sm font-bold text-foreground">{title}</div>
-      <div className="text-[10px] text-muted-foreground mb-3">{subtitle}</div>
+      <div className="type-small text-muted-foreground mb-3">{subtitle}</div>
       <div className="space-y-2">
         {result.messages.map((m, i) => (
           <div key={`${m.label}-${i}`}>
-            <div className="flex justify-between text-[10px] mb-0.5">
+            <div className="flex justify-between type-small mb-0.5">
               <span className="text-muted-foreground">
                 {m.from === 'client' ? 'Device → server' : 'Server → device'} — {m.label}
               </span>
@@ -337,9 +336,9 @@ function Stat({
     <div
       className={`rounded-lg p-3 border ${warn ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-muted/50'}`}
     >
-      <div className="text-[10px] text-muted-foreground">{label}</div>
+      <div className="type-small text-muted-foreground">{label}</div>
       <div className="text-sm font-bold font-mono text-foreground">{value}</div>
-      {note && <div className="text-[10px] text-muted-foreground">{note}</div>}
+      {note && <div className="type-small text-muted-foreground">{note}</div>}
     </div>
   )
 }

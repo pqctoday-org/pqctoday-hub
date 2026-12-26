@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Lock } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { ClaimLine } from '../components/ClaimLine'
 import { FILES, KEM_COMMANDS, KEM_PARAMETER_SETS, type KemParameterSet } from '../data/workshopData'
@@ -133,37 +133,33 @@ export const MLKEMRoundTrip = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Lock size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">ML-KEM round trip</h3>
+            <h3 className="type-block-title">ML-KEM round trip</h3>
             <p className="text-sm text-muted-foreground">
               Generate a key pair, encapsulate, decapsulate, then change the ciphertext.
             </p>
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          Educational use only. Do not use keys generated here for any real purpose.
-        </p>
-
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Parameter set</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Parameter set">
             {KEM_PARAMETER_SETS.map((p) => (
-              <Button
+              <RoleButton
                 key={p}
-                type="button"
-                variant={alg === p ? 'gradient' : 'outline'}
+                dense
+                emphasis={alg === p ? 'primary' : 'secondary'}
+                aria-pressed={alg === p}
                 onClick={() => chooseAlgorithm(p)}
                 disabled={busy}
-                className="text-xs"
               >
                 {p}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -173,33 +169,28 @@ export const MLKEMRoundTrip = () => {
         <ClaimLine id="ALG-A07" />
 
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="gradient" onClick={generate} disabled={busy}>
+          <RoleButton emphasis="primary" onClick={generate} disabled={busy}>
             1. Generate a key pair
-          </Button>
-          <Button type="button" variant="outline" onClick={encapsulate} disabled={busy || !keys}>
+          </RoleButton>
+          <RoleButton emphasis="secondary" onClick={encapsulate} disabled={busy || !keys}>
             2. Encapsulate
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={decapsulate}
-            disabled={busy || !ciphertext}
-          >
+          </RoleButton>
+          <RoleButton emphasis="secondary" onClick={decapsulate} disabled={busy || !ciphertext}>
             3. Decapsulate
-          </Button>
+          </RoleButton>
         </div>
 
         {error ? <ErrorAlert message={error} /> : null}
 
         <dl className="grid gap-2 text-sm" aria-live="polite">
           {keys ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border">
+            <div className="space-y-1.5">
               <dt className="text-xs text-muted-foreground">Key pair</dt>
               <dd className="text-foreground">Generated for {alg}</dd>
             </div>
           ) : null}
           {ciphertext && secret ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1">
+            <div className="space-y-1">
               <dt className="text-xs text-muted-foreground">Encapsulation returned</dt>
               <dd className="text-foreground">Ciphertext: {ciphertext.length} B</dd>
               <dd className="text-foreground">Shared secret: {secret.length} B</dd>
@@ -207,7 +198,7 @@ export const MLKEMRoundTrip = () => {
             </div>
           ) : null}
           {decapsulated ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1">
+            <div className="space-y-1">
               <dt className="text-xs text-muted-foreground">Decapsulation returned</dt>
               <dd className="font-mono text-xs break-all text-foreground">
                 {decapsulated.secretHex}
@@ -221,40 +212,30 @@ export const MLKEMRoundTrip = () => {
         </dl>
       </section>
 
-      <section className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gradient">Change the ciphertext</h3>
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
+        <h3 className="type-block-title">Change the ciphertext</h3>
         <p className="text-sm text-muted-foreground">
           Change one byte of the ciphertext and decapsulate again.
         </p>
 
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={alterCiphertext}
-            disabled={busy || !ciphertext}
-          >
+          <RoleButton emphasis="secondary" onClick={alterCiphertext} disabled={busy || !ciphertext}>
             4. Change one byte of the ciphertext
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={decapsulateAltered}
-            disabled={busy || !altered}
-          >
+          </RoleButton>
+          <RoleButton emphasis="secondary" onClick={decapsulateAltered} disabled={busy || !altered}>
             5. Decapsulate the changed ciphertext
-          </Button>
+          </RoleButton>
         </div>
 
         <dl className="grid gap-2 text-sm" aria-live="polite">
           {altered ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border">
+            <div className="space-y-1.5">
               <dt className="text-xs text-muted-foreground">Changed ciphertext</dt>
               <dd className="text-foreground">Byte {altered.index} was flipped.</dd>
             </div>
           ) : null}
           {alteredOutcome ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1">
+            <div className="space-y-1">
               <dt className="text-xs text-muted-foreground">Decapsulation returned</dt>
               <dd className="text-foreground">The command finished without an error.</dd>
               <dd className="font-mono text-xs break-all text-foreground">

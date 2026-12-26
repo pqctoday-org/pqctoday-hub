@@ -14,11 +14,11 @@ import {
   Shield,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { HEALTHCARE_DATA_PROFILES } from '../data/healthcareConstants'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
+import { RoleButton } from '@/components/grammar'
 
 // -- Local CollapsibleSection ------------------------------------------------
 
@@ -71,9 +71,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  Case Study: OPM Breach (2015)
-                </h3>
+                <h3 className="type-block-title mb-1">Case Study: OPM Breach (2015)</h3>
                 <p className="text-xs text-muted-foreground">
                   The U.S. Office of Personnel Management&apos;s September 2015 update said that the
                   fingerprints of approximately <strong>5.6 million</strong> of the 21.5 million
@@ -91,13 +89,13 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </div>
 
           {/* Revocable vs permanent comparison */}
-          <h3 className="text-sm font-bold text-foreground">Revocable vs. Permanent Credentials</h3>
+          <h3 className="type-block-title">Revocable vs. Permanent Credentials</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h4 className="type-block-title mb-2 flex items-center gap-2">
                 <ShieldCheck size={16} className="text-status-success" />
                 Revocable Credentials
-              </h3>
+              </h4>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Passwords &mdash; reset immediately after breach</li>
                 <li>&bull; X.509 certificates &mdash; revoke via CRL or OCSP</li>
@@ -107,10 +105,10 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               </ul>
             </div>
             <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h4 className="type-block-title mb-2 flex items-center gap-2">
                 <AlertTriangle size={16} className="text-status-error" />
                 Biometric Traits (Hard to Change)
-              </h3>
+              </h4>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Fingerprints &mdash; cannot be changed</li>
                 <li>&bull; Iris patterns &mdash; stable for life</li>
@@ -123,7 +121,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* Key insight */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+            <h3 className="type-block-title mb-2 flex items-center gap-2">
               <Shield size={16} className="text-primary" />
               Key Insight
             </h3>
@@ -139,10 +137,10 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               often be obtained without consent, so it allows biometrics only as part of
               multi-factor authentication with a physical authenticator, expects presentation attack
               detection (PAD) and an alternative non-biometric option, and prefers comparison on the
-              user&apos;s own device over a central store. Pre-quantum encryption of biometric data
-              stores remains a strong candidate for early PQC migration, because the confidentiality
-              harm cannot be undone by the individual, but PAD, a second factor and local comparison
-              are what limit the authentication risk.
+              user&apos;s own device over a central store. Biometric stores that still rely on RSA
+              or elliptic curves are strong candidates for early PQC migration, because the
+              confidentiality harm cannot be undone by the individual, but PAD, a second factor and
+              local comparison are what limit the authentication risk.
             </p>
           </div>
         </div>
@@ -156,10 +154,11 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Bringing a new drug to market costs <strong>billions of dollars</strong> and takes
-            10&ndash;15 years from discovery to FDA approval. Every stage of this pipeline generates
-            data that represents billions of dollars in competitive advantage &mdash; from molecular
-            structures and synthesis routes to clinical trial results and regulatory submissions.
+            As an illustration, bringing a new drug to market can cost{' '}
+            <strong>billions of dollars</strong> and take 10&ndash;15 years from discovery to FDA
+            approval. Every stage of this pipeline generates data that represents billions of
+            dollars in competitive advantage &mdash; from molecular structures and synthesis routes
+            to clinical trial results and regulatory submissions.
           </p>
 
           <p>
@@ -173,7 +172,9 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           {/* Drug pipeline data assets */}
-          <h3 className="text-sm font-bold text-foreground">Data Assets by Pipeline Phase</h3>
+          <h3 className="type-block-title">
+            Data Assets by Pipeline Phase (illustrative durations and costs)
+          </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
               {
@@ -206,7 +207,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               <div key={item.phase} className="bg-muted/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center justify-between mb-2">
                   <div className="text-sm font-bold text-foreground">{item.phase}</div>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30 font-medium">
+                  <span className="type-small px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30 font-medium">
                     {item.years}
                   </span>
                 </div>
@@ -218,7 +219,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* 21 CFR Part 11 */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+            <h3 className="type-block-title mb-2 flex items-center gap-2">
               <Shield size={16} className="text-primary" />
               <InlineTooltip term="21 CFR Part 11">
                 <strong>FDA 21 CFR Part 11</strong>
@@ -242,9 +243,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <Clock size={16} className="text-status-warning shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  Mosca Inequality for Pharma
-                </h3>
+                <h3 className="type-block-title mb-1">Mosca Inequality for Pharma</h3>
                 <p className="text-xs text-muted-foreground">
                   Take a sample drug whose trial data needs 20 years of confidentiality (a US patent
                   term runs 20 years from filing and much of it is used during development, so real
@@ -290,7 +289,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           {/* Privacy categories */}
-          <h3 className="text-sm font-bold text-foreground">Privacy-Sensitive Data Categories</h3>
+          <h3 className="type-block-title">Privacy-Sensitive Data Categories</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -333,13 +332,13 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                     category: 'Mental Health',
                     regulation: 'HIPAA + State Laws',
                     profile: 'mental-health',
-                    risk: 'high',
+                    risk: 'critical',
                   },
                   {
                     category: 'Reproductive Health',
                     regulation: 'HIPAA + State Laws',
                     profile: 'reproductive-health',
-                    risk: 'high',
+                    risk: 'critical',
                   },
                 ].map((row) => (
                   <tr key={row.category} className="border-b border-border/50">
@@ -352,7 +351,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                     </td>
                     <td className="p-2 text-center">
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                        className={`type-small px-2 py-0.5 rounded border font-bold ${
                           row.risk === 'critical'
                             ? 'bg-status-error/20 text-status-error border-status-error/50'
                             : 'bg-status-warning/20 text-status-warning border-status-warning/50'
@@ -370,7 +369,9 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             The horizons above are the same sample planning assumptions the Patient Privacy Mapper
             uses, not legal retention periods. HIPAA&apos;s 6-year rule covers required compliance
             documentation; medical-record retention is set mainly by state law and varies by record
-            type.
+            type. HIPAA also keeps a deceased person&apos;s health information protected for 50
+            years after death (45 CFR 164.502(f)), a limit on use and disclosure rather than a
+            retention period.
           </p>
 
           {/* Stigma amplifier */}
@@ -378,9 +379,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  The Stigma Amplifier Effect
-                </h3>
+                <h3 className="type-block-title mb-1">The Stigma Amplifier Effect</h3>
                 <p className="text-xs text-muted-foreground">
                   Certain health data categories &mdash; substance abuse treatment, mental health
                   diagnoses, HIV status, reproductive decisions &mdash; carry significant social
@@ -396,7 +395,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* Generational risk */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+            <h3 className="type-block-title mb-2 flex items-center gap-2">
               <HeartPulse size={16} className="text-primary" />
               Genomic Data: A Generational Risk
             </h3>
@@ -430,9 +429,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           {/* FDA device classes */}
-          <h3 className="text-sm font-bold text-foreground">
-            FDA Device Classification &amp; PQC Impact
-          </h3>
+          <h3 className="type-block-title">FDA Device Classification &amp; PQC Impact</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
               {
@@ -464,7 +461,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* Constrained devices */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+            <h3 className="type-block-title mb-2 flex items-center gap-2">
               <Activity size={16} className="text-primary" />
               Constrained Device Challenge
             </h3>
@@ -474,15 +471,16 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               <strong>ARM Cortex-M0+</strong> with only <strong>32 KB of RAM</strong> and a 48 MHz
               clock. This module assumes that ML-DSA-44, the smallest ML-DSA parameter set, needs
               more RAM than the whole 32 KB in the portable implementation it models (a planning
-              assumption, not a measurement; a published Cortex-M4F measurement of a stack-optimised
+              assumption, not a measurement; a published Cortex-M4F measurement of a stack-optimized
               build is far lower, so the result depends on the implementation chosen).
             </p>
             <p className="text-xs text-muted-foreground">
               In a firmware update the device only verifies, so the question is the cost of
               verification. In this module&apos;s model, <strong>hash-based signatures</strong> like
               LMS (H5/W8) and XMSS (H10) fit, with verification needing a few KB of RAM (also a
-              planning assumption). FN-DSA (Falcon) is modelled as feasible for verification too:
-              its floating-point cost is in signing, which the manufacturer&apos;s signing system
+              planning assumption). FN-DSA (Falcon) is modeled as feasible for verification too:
+              FIPS 206, its standard, is not yet final, so do not plan firmware on it until it is.
+              Its floating-point cost is in signing, which the manufacturer&apos;s signing system
               bears, while verification is integer-only. The hash-based schemes are stateful, but
               the state belongs to the signer: its signing system must make sure that no one-time
               key ever signs two messages (NIST SP 800-208) and must update its stored state before
@@ -497,7 +495,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
+                <h3 className="type-block-title mb-1">
                   Real-World Medical Device Security Incidents
                 </h3>
                 <ul className="text-xs text-muted-foreground space-y-1">
@@ -519,9 +517,10 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
                   </li>
                   <li>
                     &bull; <strong>MedJack attacks</strong> &mdash; attackers compromise medical
-                    devices (infusion pumps, X-ray systems, blood gas analyzers) to establish
-                    persistent network footholds within hospital networks. These devices often run
-                    outdated operating systems with no crypto agility.
+                    devices (in the cases TrapX reported in 2015: blood gas analyzers, X-ray
+                    equipment and image archive systems) to establish persistent network footholds
+                    within hospital networks. These devices often run outdated operating systems
+                    with no crypto agility.
                   </li>
                   <li>
                     &bull; <strong>Insulin pump vulnerabilities</strong> &mdash; FDA has described a
@@ -541,15 +540,13 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <Shield size={16} className="text-primary shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  IoT &amp; Embedded Device PQC module
-                </h3>
+                <h3 className="type-block-title mb-1">IoT &amp; Embedded Device PQC module</h3>
                 <p className="text-xs text-muted-foreground">
                   For general IoT/OT PQC challenges including constrained device cryptography, OTA
                   update signing, and industrial control system migration, see the{' '}
                   <Link
                     to="/learn/iot-pqc"
-                    className="text-primary hover:text-primary/80 transition-colors font-medium"
+                    className="text-primary hover:text-primary-hover transition-colors font-medium"
                   >
                     IoT &amp; Embedded Device PQC
                   </Link>{' '}
@@ -575,57 +572,57 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           {/* 7-layer architecture */}
-          <h3 className="text-sm font-bold text-foreground">7-Layer Hospital Architecture</h3>
+          <h3 className="type-block-title">7-Layer Hospital Architecture</h3>
           <div className="space-y-2">
             {[
               {
-                layer: '1. Patient Portal & Web',
+                layer: '1. Patient Portal & Telehealth',
                 desc: 'TLS termination, OAuth/OIDC tokens, session cookies',
-                priority: 'Highest',
+                priority: 'Critical',
                 color: 'bg-status-error/10 border-status-error/20',
               },
               {
-                layer: '2. EHR / EMR Systems',
+                layer: '2. Clinical Workstations & EHR',
                 desc: 'HL7v2 MLLP, FHIR REST APIs, database encryption at rest',
-                priority: 'High',
+                priority: 'Critical',
                 color: 'bg-status-error/10 border-status-error/20',
               },
               {
-                layer: '3. Clinical Applications',
-                desc: 'CPOE, pharmacy, lab systems, clinical decision support',
+                layer: '3. Medical Imaging (PACS/DICOM)',
+                desc: 'DICOM TLS, image integrity signatures, archive encryption',
                 priority: 'High',
                 color: 'bg-status-warning/10 border-status-warning/20',
               },
               {
-                layer: '4. Medical Imaging (PACS/DICOM)',
-                desc: 'DICOM TLS, image integrity signatures, archive encryption',
-                priority: 'Medium',
+                layer: '4. Laboratory Information Systems',
+                desc: 'Lab orders and results, instrument interfaces, HL7 v2 and FHIR exchange',
+                priority: 'High',
                 color: 'bg-status-warning/10 border-status-warning/20',
               },
               {
-                layer: '5. Medical Devices & IoMT',
+                layer: '5. Pharmacy Systems',
+                desc: 'Medication dispensing, controlled substance tracking, e-prescribing',
+                priority: 'High',
+                color: 'bg-status-warning/10 border-status-warning/20',
+              },
+              {
+                layer: '6. Medical Devices & IoMT',
                 desc: 'Firmware signing, device authentication, telemetry encryption',
                 priority: 'Critical',
                 color: 'bg-status-error/10 border-status-error/20',
               },
               {
-                layer: '6. Research & Genomics',
+                layer: '7. Research & Genomics Infrastructure',
                 desc: 'Genomic data encryption, clinical trial databases, research collaboration',
                 priority: 'Critical',
                 color: 'bg-status-error/10 border-status-error/20',
-              },
-              {
-                layer: '7. Administrative & Billing',
-                desc: 'Claims processing (X12/EDI), payment systems, HR/credentialing',
-                priority: 'Medium',
-                color: 'bg-status-warning/10 border-status-warning/20',
               },
             ].map((item) => (
               <div key={item.layer} className={`rounded-lg p-3 border ${item.color}`}>
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-sm font-bold text-foreground">{item.layer}</div>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${
                       item.priority === 'Critical'
                         ? 'bg-status-error/20 text-status-error border-status-error/50'
                         : item.priority === 'Highest' || item.priority === 'High'
@@ -643,9 +640,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* Interoperability */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2">
-              Interoperability: HL7, FHIR &amp; DICOM
-            </h3>
+            <h3 className="type-block-title mb-2">Interoperability: HL7, FHIR &amp; DICOM</h3>
             <p className="text-xs text-muted-foreground mb-2">
               Healthcare data exchange relies on standards that were designed decades before PQC was
               a consideration. <strong>HL7 v2</strong> messages often travel over MLLP (Minimal
@@ -674,7 +669,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           {/* Regulatory delays */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Clock size={14} className="text-primary" />
                 Planning Medical-Device Changes
               </h3>
@@ -695,15 +690,14 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Building2 size={14} className="text-primary" />
                 Device Lifetimes
               </h3>
               <p className="text-xs text-muted-foreground">
-                Medical devices have operational lifetimes of <strong>15&ndash;20 years</strong>,
-                with some MRI machines and radiation therapy systems lasting 25+ years. Many of
-                these devices cannot be remotely updated and will never receive PQC firmware. The
-                migration strategy for these legacy devices must focus on network segmentation and
+                Medical devices often stay in service for <strong>many years</strong>. Many of them
+                cannot be updated remotely and may never receive PQC firmware. The migration
+                strategy for these legacy devices must focus on network segmentation and
                 cryptographic gateways rather than device-level upgrades. FDA&apos;s premarket
                 cybersecurity guidance recommends cryptography that is expected to stay
                 cryptographically strong throughout the service life of the device, which is why
@@ -714,9 +708,7 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
 
           {/* HSCC and H-ISAC */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2">
-              Sector Coordination: HSCC &amp; H-ISAC
-            </h3>
+            <h3 className="type-block-title mb-2">Sector Coordination: HSCC &amp; H-ISAC</h3>
             <p className="text-xs text-muted-foreground">
               The <strong>Health Sector Coordinating Council (HSCC)</strong> and the{' '}
               <strong>Health Information Sharing and Analysis Center (H-ISAC)</strong> are the
@@ -734,16 +726,16 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Ready to assess healthcare PQC risks?</h3>
+            <h2 className="type-block-title">Ready to assess healthcare PQC risks?</h2>
             <p className="text-sm text-muted-foreground">
               Explore biometric threat assessments, pharma IP exposure calculators, patient privacy
               mapping, device safety simulations, and hospital migration planning in the interactive
               workshop.
             </p>
           </div>
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="shrink-0">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">
             Start Workshop <ArrowRight size={14} className="ml-1" />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

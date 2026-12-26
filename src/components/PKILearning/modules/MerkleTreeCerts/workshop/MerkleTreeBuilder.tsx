@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useMemo, useRef, useLayoutEffect } from 'react'
-import { Plus, TreePine, Loader2, Trash2, Info, AlertTriangle } from 'lucide-react'
+import { Plus, TreePine, Loader2, Trash2, Info } from 'lucide-react'
 import { ToolOutput } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { buildMerkleTree, type MerkleNode, type CertLeaf } from '../utils/merkleTree'
 import { bindSubjectKeys, generateSubjectKey } from '../utils/subjectKeys'
-import { SAMPLE_CERTS, truncateHash, formatBytes } from '../data/mtcConstants'
+import { SAMPLE_CERTS, rollingCertValidity, truncateHash, formatBytes } from '../data/mtcConstants'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 
@@ -35,11 +35,11 @@ const MERKLE_KAT_SPECS: KatTestSpec[] = [
   },
   {
     id: 'merkle-tree-sign',
-    useCase: 'Tree root certificate signing (ML-DSA-44)',
+    useCase: 'Signing a Merkle tree hash (ML-DSA-44)',
     standard: 'FIPS 204',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/204/final',
     kind: { type: 'mldsa-functional', variant: 44 },
-    message: 'Merkle tree root certificate hash for IETF PLANTS WG batch signing',
+    message: 'Merkle tree hash, signed as a test message',
   },
 ]
 
@@ -65,7 +65,6 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
   const [certs, setCerts] = useState<CertLeaf[]>(initialCerts ?? SAMPLE_CERTS.slice(0, 4))
   const [levels, setLevels] = useState<MerkleNode[][] | null>(null)
   const [isBuilding, setIsBuilding] = useState(false)
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null)
   /** Tap/keyboard-pinned node — touch devices never fire hover, so the full
    *  hash was unreachable on mobile and by keyboard before this. */
   const [pinnedNode, setPinnedNode] = useState<string | null>(null)
@@ -107,8 +106,8 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       issuer: 'MTC Authority',
       algorithm: newAlgo,
       publicKeySize: algoInfo.keySize,
-      notBefore: '2026-01-01',
-      notAfter: '2026-03-01',
+      // Seven-day validity, as in the samples (draft §6.5 assumes short lifetimes)
+      ...rollingCertValidity(),
     }
     setCerts((prev) => [...prev, cert])
     setNewSubject('')
@@ -220,8 +219,11 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
   const stats = useMemo(() => {
     if (!levels) return null
     const depth = levels.length - 1
+    // Longest proof in this tree: leaves on a short right edge need fewer hashes.
     const proofBytes = depth * 32
-    const chainSigBytes = 2420 * 3 // 3× ML-DSA-44 signatures
+    // The proof replaces the two certificate signatures (leaf and intermediate).
+    // The server's CertificateVerify signature is still sent with an MTC.
+    const chainSigBytes = 2420 * 2 // 2× ML-DSA-44 certificate signatures
     const reductionPercent = Math.round(((chainSigBytes - proofBytes) / chainSigBytes) * 100)
     return { depth, leafCount: levels[0].length, proofBytes, chainSigBytes, reductionPercent }
   }, [levels])
@@ -229,20 +231,20 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Interactive Merkle Tree Builder</h3>
+        <h3 className="type-block-title mb-2">Interactive Merkle Tree Builder</h3>
         <p className="text-sm text-muted-foreground">
           Add certificate leaves, then build the tree to see SHA-256 hashes computed at each level.
-          Tap (or hover, or focus with the keyboard and press Enter) on any node to see its full
-          hash. For non-power-of-two sample sizes, this visualization duplicates the last leaf. RFC
-          9162 logs use an unbalanced construction instead, so their roots are not interchangeable.
+          Tap (or focus with the keyboard and press Enter) on any node to see its full hash. Any
+          number of leaves works: like an MTC issuance log (RFC 9162), the tree is not padded, so
+          with an odd count the right edge is shorter.
         </p>
       </div>
 
       <p className="text-xs text-muted-foreground">
         Each leaf binds the exact generated subject public SPKI through its recomputed SHA-256
-        digest, plus the displayed metadata in an escaped version1 tuple. Subject keys are separate
-        from the CA signing key. This is an internal teaching encoding, not standard MTC wire format
-        or proof of key possession.
+        digest, plus the displayed metadata, in a simple format made for this lesson. Subject keys
+        are separate from the CA signing key. This is an internal teaching encoding, not standard
+        MTC wire format or proof of key possession.
       </p>
       {error && (
         <ToolOutput
@@ -255,12 +257,12 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       {/* Certificate list */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-bold text-foreground">Certificate Leaves ({certs.length})</h4>
+          <h4 className="type-block-title">Certificate Leaves ({certs.length})</h4>
           <Button
             onClick={handleLoadSample}
             disabled={isBuilding}
             variant="link"
-            className="text-xs h-auto p-0"
+            className="text-xs h-auto p-0 max-md:min-h-touch"
           >
             Load 8 sample certs
           </Button>
@@ -274,10 +276,10 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
             >
               <div className="min-w-0">
                 <div className="text-xs font-medium text-foreground truncate">{cert.subject}</div>
-                <div className="text-[10px] text-muted-foreground">{cert.algorithm}</div>
+                <div className="type-small text-muted-foreground">{cert.algorithm}</div>
                 {cert.publicKeyDigest && (
                   <div
-                    className="text-[10px] break-all"
+                    className="type-small break-all"
                     aria-label={`Subject key digest for ${cert.subject}`}
                   >
                     {cert.publicKeyDigest}
@@ -285,7 +287,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                 )}
                 <Button
                   variant="link"
-                  className="h-auto p-0 text-xs whitespace-normal"
+                  className="h-auto p-0 text-xs whitespace-normal max-md:min-h-touch"
                   disabled={isBuilding}
                   onClick={() => handleReplaceKey(cert)}
                 >
@@ -295,7 +297,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               <Button
                 onClick={() => handleRemoveCert(cert.id)}
                 variant="ghost"
-                className="h-auto p-0 text-muted-foreground hover:text-destructive shrink-0 ml-1 opacity-0 group-hover:opacity-100"
+                className="h-auto p-0 text-muted-foreground hover:text-destructive shrink-0 ml-1 max-md:min-h-touch max-md:min-w-touch"
                 aria-label={`Remove ${cert.subject}`}
               >
                 <Trash2 size={12} />
@@ -307,10 +309,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
         {/* Add cert form */}
         <div className="flex flex-wrap items-end gap-2">
           <div className="flex-1 min-w-[160px]">
-            <label
-              htmlFor="mtc-subject-cn"
-              className="text-[10px] text-muted-foreground block mb-1"
-            >
+            <label htmlFor="mtc-subject-cn" className="type-small text-muted-foreground block mb-1">
               Subject CN
             </label>
             <Input
@@ -319,7 +318,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               value={newSubject}
               onChange={(e) => setNewSubject(e.target.value)}
               placeholder="e.g. app.example.com"
-              className="w-full px-2 py-1.5 text-xs h-auto"
+              className="w-full px-2 py-1.5 text-xs h-auto max-md:min-h-touch"
               onKeyDown={(e) => e.key === 'Enter' && handleAddCert()}
             />
           </div>
@@ -347,7 +346,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       {/* Build controls */}
       <div className="flex flex-wrap items-center gap-4">
         <Button
-          variant="gradient"
+          variant="default"
           onClick={handleBuildTree}
           disabled={certs.length < 2 || isBuilding}
           className="flex items-center gap-2 font-bold text-sm"
@@ -368,18 +367,18 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
 
         {/* Animation speed selector */}
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-muted-foreground">Build speed:</span>
+          <span className="type-small text-muted-foreground">Build speed:</span>
           <div className="flex gap-1">
             {SPEED_OPTIONS.map((opt, idx) => (
               <Button
                 key={opt.label}
                 onClick={() => setSpeedIdx(idx)}
                 variant="ghost"
-                className={`px-2 py-1 h-auto rounded text-[10px] font-medium transition-colors ${
+                className={`px-2 py-1 h-auto rounded type-small font-medium transition-colors ${
                   speedIdx === idx
                     ? 'bg-primary/20 text-primary border border-primary/50'
                     : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {opt.label}
               </Button>
@@ -392,11 +391,11 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       {levels && (
         <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
           <div className="flex items-center justify-between mb-3">
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="type-block-title">
               Merkle Tree (height {treeHeight}, {levels[0].length} leaves)
             </h4>
-            <span className="text-[10px] text-muted-foreground">
-              Hover for full hash &bull; SHA-256
+            <span className="type-small text-muted-foreground">
+              Click a node for its full hash &bull; SHA-256
             </span>
           </div>
 
@@ -413,47 +412,33 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                   key={levelIdx}
                   className={`transition-all duration-300 ${isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                 >
-                  <div className="text-[10px] text-muted-foreground mb-1">
+                  <div className="type-small text-muted-foreground mb-1">
                     {isRoot ? 'Root' : isLeaf ? 'Leaves' : `Level ${levelIdx}`}
                   </div>
                   <div className="flex justify-center gap-1 flex-wrap">
                     {level.map((node) => {
-                      const isHovered = hoveredNode === node.hash || pinnedNode === node.hash
+                      const isHovered = pinnedNode === node.hash
                       return (
-                        <div
+                        <Button
                           key={`${levelIdx}-${node.index}`}
-                          role="button"
-                          tabIndex={0}
-                          aria-expanded={isHovered}
-                          aria-label={`${node.label} — ${isHovered ? node.hash : 'show full hash'}`}
-                          className={`relative px-2 py-1.5 rounded text-[10px] font-mono border transition-all cursor-pointer ${
+                          type="button"
+                          variant="ghost"
+                          aria-pressed={isHovered}
+                          aria-label={`${node.label}${node.carried ? ' (carried up)' : ''} — ${isHovered ? node.hash : 'show full hash'}`}
+                          className={`relative h-auto flex-col items-stretch px-2 py-1.5 rounded type-code font-mono font-normal border transition-colors max-md:min-h-touch ${
                             isRoot
                               ? 'bg-accent/20 text-accent border-accent/50 font-bold'
                               : isLeaf
                                 ? 'bg-primary/10 text-primary border-primary/30'
                                 : 'bg-muted text-foreground border-border'
                           } ${isHovered ? 'ring-2 ring-primary shadow-lg' : ''}`}
-                          onMouseEnter={() => setHoveredNode(node.hash)}
-                          onMouseLeave={() => setHoveredNode(null)}
                           onClick={() => setPinnedNode((p) => (p === node.hash ? null : node.hash))}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault()
-                              setPinnedNode((p) => (p === node.hash ? null : node.hash))
-                            }
-                          }}
                         >
-                          <div className="text-[9px] text-muted-foreground mb-0.5">
-                            {node.label}
-                          </div>
-                          <div>{truncateHash(node.hash, 6)}</div>
-                          {/* Tooltip showing full hash */}
-                          {isHovered && (
-                            <div className="absolute bottom-full left-1/2 z-10 mb-2 max-w-[70vw] -translate-x-1/2 whitespace-normal break-all rounded border border-border bg-background px-2 py-1 text-[9px] text-foreground shadow-lg sm:max-w-none sm:whitespace-nowrap">
-                              {node.hash}
-                            </div>
-                          )}
-                        </div>
+                          <span className="block type-code text-muted-foreground mb-0.5">
+                            {node.carried ? `${node.label} ↑` : node.label}
+                          </span>
+                          <span className="block">{truncateHash(node.hash, 6)}</span>
+                        </Button>
                       )
                     })}
                   </div>
@@ -462,38 +447,43 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
             })}
           </div>
 
+          {pinnedNode && (
+            <p className="mt-3 type-code font-mono text-foreground break-all">
+              <span className="text-muted-foreground">Full hash: </span>
+              {pinnedNode}
+            </p>
+          )}
+
           {/* Root hash callout */}
           <div className="mt-4 bg-accent/10 rounded-lg p-3 border border-accent/30">
             <div className="text-xs font-bold text-foreground mb-1">
               Computed Root Hash — Unsigned
             </div>
-            <div className="text-[10px] font-mono text-accent break-all">
+            <div className="type-code font-mono text-accent break-all">
               {levels[levels.length - 1][0].hash}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-1">
-              This builder computes an unsigned root. In the MTC model, the root is signed by the CA
-              &mdash; one PQ signature covers all {certs.length} certificates in the batch.
+            <p className="type-small text-muted-foreground mt-1">
+              This builder computes an unsigned root. In the MTC model, the CA signs a checkpoint of
+              its log and the subtrees that cover new entries: a few signatures, however many
+              certificates were added.
             </p>
           </div>
 
-          {/* Padding notice — shown when cert count is not a power of two */}
-          {levels[0].length > certs.length && (
-            <div className="mt-3 bg-warning/5 rounded-lg p-3 border border-warning/20 space-y-1">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-warning">
-                <AlertTriangle size={12} className="shrink-0" />
-                Padding added ({levels[0].length - certs.length} duplicate{' '}
-                {levels[0].length - certs.length === 1 ? 'leaf' : 'leaves'})
+          {/* Uneven-tree notice — shown when a level had a node with no partner */}
+          {levels.some((level) => level.some((node) => node.carried)) && (
+            <div className="mt-3 bg-primary/5 rounded-lg p-3 border border-primary/20 space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                <Info size={12} className="shrink-0" />
+                Uneven tree: {certs.length} leaves, no padding
               </div>
-              <p className="text-[10px] text-muted-foreground">
-                Binary Merkle trees require a power-of-two leaf count. This demo pads by duplicating
-                the last leaf until the count reaches {levels[0].length}. The actual{' '}
-                <span className="font-mono">draft-ietf-plants-merkle-tree-certs</span> spec (and RFC
-                9162) instead uses an{' '}
-                <strong className="text-foreground">unbalanced binary tree</strong> via a recursive
-                split at <span className="font-mono">k = largest power of 2 &lt; n</span>. For
-                non-power-of-two leaf counts the two approaches produce{' '}
-                <strong className="text-foreground">different root hashes</strong>. Use a
-                power-of-two count (2, 4, 8, 16 …) for spec-accurate results.
+              <p className="type-small text-muted-foreground">
+                When a level has an odd number of nodes, the last one has no partner. It is carried
+                up unchanged (marked &uarr;) instead of being hashed with a copy of itself. This is
+                the Merkle tree of RFC 9162 that{' '}
+                <span className="font-mono">draft-ietf-plants-merkle-tree-certs</span> uses for its
+                issuance logs. A real log hashes a different entry format, so its root would differ
+                from the one shown here. Proofs for leaves on the short right edge need fewer
+                sibling hashes.
               </p>
             </div>
           )}
@@ -504,13 +494,13 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               <Info size={12} className="text-primary shrink-0" />
               Why two different hash prefixes?
             </div>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               <strong className="text-foreground">Leaf nodes</strong> are hashed as{' '}
               <span className="font-mono">SHA-256(0x00 ‖ data)</span> and{' '}
               <strong className="text-foreground">internal nodes</strong> as{' '}
               <span className="font-mono">SHA-256(0x01 ‖ left ‖ right)</span>.
             </p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Without these <strong className="text-foreground">domain-separation</strong> prefixes,
               a leaf containing the concatenated child hashes would use the same hash input as the
               internal node. The 0x00/0x01 prefixes distinguish those input encodings. They do not
@@ -534,28 +524,26 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <div className="flex items-start gap-2 mb-3">
             <Info size={14} className="text-primary mt-0.5 shrink-0" />
-            <h4 className="text-sm font-bold text-foreground">Tree Statistics</h4>
+            <h4 className="type-block-title">Tree Statistics</h4>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
             <div className="bg-background rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">{stats.depth}</div>
-              <div className="text-[10px] text-muted-foreground">Tree Height</div>
+              <div className="type-stat">{stats.depth}</div>
+              <div className="type-small text-muted-foreground">Tree Height</div>
             </div>
             <div className="bg-background rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">{stats.leafCount}</div>
-              <div className="text-[10px] text-muted-foreground">Leaves</div>
+              <div className="type-stat">{stats.leafCount}</div>
+              <div className="type-small text-muted-foreground">Leaves</div>
             </div>
             <div className="bg-background rounded-lg p-3 border border-success/30 text-center">
-              <div className="text-lg font-bold text-success">{formatBytes(stats.proofBytes)}</div>
-              <div className="text-[10px] text-muted-foreground">Inclusion Proof</div>
+              <div className="type-stat text-success">{formatBytes(stats.proofBytes)}</div>
+              <div className="type-small text-muted-foreground">Longest Inclusion Proof</div>
             </div>
             <div className="bg-background rounded-lg p-3 border border-destructive/30 text-center">
-              <div className="text-lg font-bold text-destructive">
-                {formatBytes(stats.chainSigBytes)}
-              </div>
-              <div className="text-[10px] text-muted-foreground">
-                3&times; ML-DSA-44 Sigs (sig bytes only)
+              <div className="type-stat text-destructive">{formatBytes(stats.chainSigBytes)}</div>
+              <div className="type-small text-muted-foreground">
+                2&times; ML-DSA-44 certificate sigs
               </div>
             </div>
           </div>
@@ -563,33 +551,34 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
           {/* Comparison bar */}
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground w-20 shrink-0">MTC Proof</span>
+              <span className="type-small text-muted-foreground w-20 shrink-0">MTC Proof</span>
               <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                 <div
                   className="h-full bg-success/60 rounded-full transition-all duration-500"
                   style={{ width: `${(stats.proofBytes / stats.chainSigBytes) * 100}%` }}
                 />
               </div>
-              <span className="text-[10px] font-mono text-muted-foreground w-12 text-right shrink-0">
+              <span className="type-code font-mono text-muted-foreground w-12 text-right shrink-0">
                 {formatBytes(stats.proofBytes)}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] text-muted-foreground w-20 shrink-0">3&times; Sigs</span>
+              <span className="type-small text-muted-foreground w-20 shrink-0">2&times; Sigs</span>
               <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                 <div className="h-full bg-destructive/60 rounded-full" style={{ width: '100%' }} />
               </div>
-              <span className="text-[10px] font-mono text-muted-foreground w-12 text-right shrink-0">
+              <span className="type-code font-mono text-muted-foreground w-12 text-right shrink-0">
                 {formatBytes(stats.chainSigBytes)}
               </span>
             </div>
           </div>
 
-          <p className="text-[10px] text-muted-foreground mt-2">
-            Comparing signature bytes only. The full chain also includes public keys, SCTs, and
-            metadata &mdash; see Step 4 for a complete breakdown.{' '}
-            <strong className="text-success">{stats.reductionPercent}% smaller</strong> than 3
-            individual ML-DSA-44 signatures alone.
+          <p className="type-small text-muted-foreground mt-2">
+            The proof stands in for the two certificate signatures of a leaf-plus-intermediate
+            chain; the server&apos;s CertificateVerify signature is still sent either way. Public
+            keys, SCTs and metadata are left out here &mdash; see Step 4 for the full breakdown.{' '}
+            <strong className="text-success">{stats.reductionPercent}% smaller</strong> than those
+            two ML-DSA-44 signatures.
           </p>
         </div>
       )}

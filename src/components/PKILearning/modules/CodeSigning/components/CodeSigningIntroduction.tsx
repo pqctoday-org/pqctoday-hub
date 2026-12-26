@@ -16,7 +16,7 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { CODE_SIGNING_ALGORITHMS, PACKAGE_MANAGERS, SIGSTORE_STEPS } from '../constants'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface CodeSigningIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -37,7 +37,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldAlert size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why Code Signing Matters</h2>
+          <h2 className="type-section-title">Why Code Signing Matters</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -76,10 +76,10 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            These attacks exploited trust in code signing infrastructure. Post-quantum code signing
-            must protect not only against today&apos;s threats but also against future signature
-            forgery: once a quantum computer can derive private keys from public keys, an attacker
-            could sign code that verifiers still accept. Unlike{' '}
+            These attacks abused the trust users place in how software is built, signed and
+            delivered. Post-quantum code signing must protect not only against today&apos;s threats
+            but also against future signature forgery: once a quantum computer can derive private
+            keys from public keys, an attacker could sign code that verifiers still accept. Unlike{' '}
             <InlineTooltip term="HNDL">harvest-now-decrypt-later</InlineTooltip>, which concerns
             encrypted data recorded today, this risk needs nothing to be collected in advance,
             because public keys and certificates are already public.
@@ -93,9 +93,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Boxes size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            Supply Chain Risk &amp; the Quantum Amplifier
-          </h2>
+          <h2 className="type-section-title">Supply Chain Risk &amp; the Quantum Amplifier</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -106,7 +104,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           </p>
 
           {/* Part A: Supply Chain Attack Surface */}
-          <div className="text-xs font-bold text-foreground uppercase tracking-wide">
+          <div className="type-eyebrow text-foreground">
             The Software Supply Chain Attack Surface
           </div>
           <div className="space-y-2">
@@ -143,7 +141,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           </div>
 
           {/* Part B: How Quantum Computing Changes the Equation */}
-          <div className="text-xs font-bold text-foreground uppercase tracking-wide mt-6">
+          <div className="type-eyebrow text-foreground mt-6">
             How Quantum Computing Changes the Equation
           </div>
 
@@ -241,7 +239,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-secondary/10">
             <ShieldCheck size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Classical vs PQC Code Signing</h2>
+          <h2 className="type-section-title">Classical vs PQC Code Signing</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -311,7 +309,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 { name: 'SLH-DSA-128s', size: 7856, pct: 100, color: 'bg-primary/60' },
               ].map((item) => (
                 <div key={item.name}>
-                  <div className="flex justify-between text-[10px] mb-0.5">
+                  <div className="flex justify-between type-small mb-0.5">
                     <span className="text-muted-foreground">{item.name}</span>
                     <span className="font-mono text-foreground">
                       {item.size.toLocaleString()} B
@@ -326,7 +324,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Raw signature sizes vary by algorithm: ML-DSA-44 is 2,420 B and SLH-DSA-SHA2-128s is
               7,856 B, about 38&ndash;123 times a 64 B raw ECDSA P-256 signature. These ratios
               exclude certificates, artifact framing, and transparency proofs. Signatures may be
@@ -346,7 +344,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Link2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Code Signing Certificate Chains</h2>
+          <h2 className="type-section-title">Code Signing Certificate Chains</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -387,6 +385,12 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             ))}
           </div>
 
+          <p className="text-xs text-muted-foreground">
+            The CA/Browser Forum rules for publicly trusted code signing (Baseline Requirements
+            3.12.0, December 2026) allow only RSA, ECDSA or DSA keys, so an ML-DSA chain like this
+            one is for private PKI and testing.
+          </p>
+
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-xs font-bold text-foreground mb-1">Timestamping</div>
             <p className="text-xs text-muted-foreground">
@@ -408,15 +412,16 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Package size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Package Manager Signing</h2>
+          <h2 className="type-section-title">Package Manager Signing</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Every major package manager uses code signing to verify package authenticity. Migration
-            to PQC varies widely &mdash; RPM supports hybrid ML-DSA-87+Ed448 signatures in RHEL
-            10.1. npm registry signatures use ECDSA P-256; npm&apos;s separate provenance
-            attestations and PyPI attestations use Sigstore. Sigstore&apos;s ML-DSA identifiers
-            remain experimental.
+            to PQC varies widely &mdash; since RHEL 10.1, Red Hat signs its own RPM packages with
+            hybrid ML-DSA-87+Ed448 signatures; signing your own packages this way is a Technology
+            Preview, which Red Hat does not intend for production use. npm registry signatures use
+            ECDSA P-256; npm&apos;s separate provenance attestations and PyPI attestations use
+            Sigstore. Sigstore&apos;s ML-DSA identifiers remain experimental.
           </p>
 
           <div className="overflow-x-auto">
@@ -469,11 +474,12 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-xs font-bold text-foreground mb-1">Hybrid Signing</div>
             <p className="text-xs text-muted-foreground">
-              <strong>Hybrid signing</strong> (also called composite signing) attaches both a
-              classical and PQC signature to the same artifact. This provides backward compatibility
-              &mdash; older tools verify the classical signature, while PQC-aware tools verify both.
-              Red Hat&apos;s RPM PQC signing uses OpenPGP v6 (RFC 9580, via Sequoia) with the RPM v6
-              package format.
+              <strong>Hybrid signing</strong> attaches both a classical and a PQC signature to the
+              same artifact. One form is composite signing, where the two are bound into a single
+              signature, as in ML-DSA-87+Ed448 (RFC 9980 for OpenPGP). Red Hat keeps a separate RSA
+              signature in the package alongside the composite signature, so older tools validate
+              only the RSA signature while PQC-aware tools verify both. Red Hat&apos;s RPM PQC
+              signing uses OpenPGP v6 (RFC 9580, via Sequoia) with RPM v6 signatures.
             </p>
           </div>
         </div>
@@ -485,7 +491,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Globe size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Sigstore &amp; Keyless Signing</h2>
+          <h2 className="type-section-title">Sigstore &amp; Keyless Signing</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -549,7 +555,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Cpu size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Secure Boot &amp; Firmware Signing</h2>
+          <h2 className="type-section-title">Secure Boot &amp; Firmware Signing</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -572,7 +578,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           <div className="space-y-3">
             {[
               {
-                level: 'Root of Trust (ROM / TPM)',
+                level: 'Root of Trust (boot ROM)',
                 desc: 'Immutable hardware anchor. Public key burned into OTP fuses or stored in TPM NVRAM. If compromised, the entire chain collapses.',
                 color: 'border-primary/50 bg-primary/5',
               },
@@ -627,14 +633,14 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 },
               ].map((m) => (
                 <div key={m.year} className="flex items-start gap-2">
-                  <span className="text-[10px] font-bold text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
+                  <TagChip className="text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
                     {m.year}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">{m.text}</span>
+                  </TagChip>
+                  <span className="type-small text-muted-foreground">{m.text}</span>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Separate general dates, not specific to signing (NSA CNSA 2.0 FAQ v2.2, October 2026):
               CNSA 2.0 required in new NSS acquisitions from 1 January 2027; NSS equipment and
               services that cannot support CNSA 2.0 phased out by 31 December 2030 unless excepted;
@@ -654,11 +660,13 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 Why Stateful (LMS) for Firmware?
               </div>
               <p className="text-xs text-muted-foreground">
-                Compact signatures (2,512 B, about 2.5 KB) and tiny public keys (56 B), per RFC 8554
-                &mdash; ideal for hardware-constrained boot ROM. Fast verification (~0.1 ms). CNSA
-                2.0 compliant. Security derives solely from hash functions (minimal cryptographic
-                assumptions). Trade-off: the signer must manage a monotonic state counter, typically
-                in an HSM; verification keeps no state.
+                Compact signatures (LMS-SHA256 H20/W8: 1,776 B in the one-level HSS encoding, 1,772
+                B as a bare LMS signature) and tiny public keys (60 B and 56 B), per RFC 8554
+                &mdash; ideal for hardware-constrained boot ROM. Fast verification (~0.1 ms,
+                indicative). CNSA 2.0 compliant. Security derives solely from hash functions
+                (minimal cryptographic assumptions). Trade-off: the signer must manage a monotonic
+                state counter, and SP 800-208 requires a hardware cryptographic module to hold the
+                key and its state; verification keeps no state.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-success/20">
@@ -690,13 +698,13 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Try it in the Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Sign binaries, build certificate chains, explore Sigstore keyless signing, and verify
           secure boot trust chains.

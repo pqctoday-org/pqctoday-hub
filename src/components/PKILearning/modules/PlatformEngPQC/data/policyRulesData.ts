@@ -10,7 +10,7 @@ export const POLICY_RULES: PolicyRule[] = [
     engine: 'opa',
     name: 'Check the Pinned ML-DSA Certificate Profile',
     description:
-      'Native OPA/Rego v1 policy for cert-manager source fcecd8377a59b44d1daf4b9ac1401eaa2a6f76b0, an unreleased snapshot. Require algorithm MLDSA, parameter set 44/65/87 or its omitted default, and no explicit signatureAlgorithm. Enable MLDSAPrivateKeys on both controller and webhook. Released v1.21.3 cannot issue this request. A policy match is not certificate issuance; test the actual issuer, Secret and renewal using the accompanying sample.',
+      'Native OPA/Rego v1 policy for cert-manager source fcecd8377a59b44d1daf4b9ac1401eaa2a6f76b0, a pre-release snapshot. Require algorithm MLDSA, parameter set 44/65/87 or its omitted default, and no explicit signatureAlgorithm. Enable MLDSAPrivateKeys on both controller and webhook. Released v1.21.3 cannot issue this request; 1.22.0 added ML-DSA as an alpha feature, and this sample was not run on it. A policy match is not certificate issuance; test the actual issuer, Secret and renewal using the accompanying sample.',
     targetResource: 'AdmissionReview-shaped Certificate input',
     blockedAlgorithms: ['RSA', 'ECDSA', 'Ed25519'],
     requiredAlgorithms: ['MLDSA; size 44, 65 or 87'],
@@ -22,39 +22,46 @@ export const POLICY_RULES: PolicyRule[] = [
     engine: 'kyverno',
     name: 'Require PQC-Signed Container Images',
     description:
-      'Blocks any Pod that references a container image without a valid ML-DSA cosign or Notation signature. Prevents unsigned or ECDSA-only signed images from running in production namespaces.',
+      'Illustrative target state only: no current Cosign, Notation or Kyverno release documents ML-DSA image signature verification. The goal is to block Pods whose images lack a valid ML-DSA signature.',
     targetResource: 'Pod',
     blockedAlgorithms: ['ECDSA-P256', 'RSA-PSS'],
     requiredAlgorithms: ['ML-DSA-65', 'ML-DSA-44'],
-    slsaLevel: 3,
     severity: 'error',
-    rule: `# Kyverno ClusterPolicy
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+    rule: `# Kyverno ImageValidatingPolicy (Kyverno 1.20 no longer runs ClusterPolicy)
+# Illustrative target state, do not apply: current Cosign and Kyverno releases
+# do not document ML-DSA image signing or verification.
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
 metadata:
   name: require-pqc-image-signature
 spec:
-  validationFailureAction: Enforce
-  rules:
-  - name: check-pqc-signature
-    match:
-      any:
-      - resources:
-          kinds: [Pod]
-          namespaces: [production, staging]
-    verifyImages:
-    - imageReferences: ["*"]
-      attestors:
-      - count: 1
-        entries:
-        - keys:
-            # ML-DSA-65 cosign public key
-            publicKeys: |-
-              -----BEGIN PUBLIC KEY-----
-              <ML-DSA-65 PUBLIC KEY>
-              -----END PUBLIC KEY-----
-            signatureAlgorithm: ml-dsa-65
-      mutateDigest: true`,
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [pods]
+    namespaceSelector:
+      matchExpressions:
+      - key: kubernetes.io/metadata.name
+        operator: In
+        values: [production, staging]
+  matchImageReferences:
+  - glob: "*"
+  attestors:
+  - name: mldsa
+    cosign:
+      key:
+        # ML-DSA-65 cosign public key
+        data: |-
+          -----BEGIN PUBLIC KEY-----
+          <ML-DSA-65 PUBLIC KEY>
+          -----END PUBLIC KEY-----
+  validations:
+  - expression: >-
+      images.containers.map(image, verifyImageSignatures(image, [attestors.mldsa])).all(e, e > 0)
+    message: The image has no valid ML-DSA-65 signature.`,
   },
   {
     id: 'kyverno-tls-cipher',
@@ -66,53 +73,58 @@ spec:
     blockedAlgorithms: [],
     requiredAlgorithms: ['X25519MLKEM768', 'X25519', 'P-256'],
     severity: 'warning',
-    rule: `# Kyverno ClusterPolicy: the existing sample's exact controller group list.
+    rule: `# Kyverno ValidatingPolicy: the Helm sample's exact controller group list.
+# Kyverno 1.20 no longer runs ClusterPolicy.
 # Match controller ConfigMaps, not application-owned Ingress annotations.
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: require-pqc-tls-groups
 spec:
-  validationFailureAction: Audit
-  rules:
-  - name: check-controller-groups
-    match:
-      any:
-      - resources:
-          kinds: [ConfigMap]
-          selector:
-            matchLabels:
-              app.kubernetes.io/name: ingress-nginx
-              app.kubernetes.io/component: controller
-    validate:
-      message: >
-        The sample controller requires ssl-ecdh-curve: X25519MLKEM768:X25519:P-256.
-        A group name in ssl-ciphers does not configure key exchange.
-      pattern:
-        data:
-          ssl-ecdh-curve: "X25519MLKEM768:X25519:P-256"`,
+  validationActions: [Audit]
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [configmaps]
+    objectSelector:
+      matchLabels:
+        app.kubernetes.io/name: ingress-nginx
+        app.kubernetes.io/component: controller
+  validations:
+  - expression: >-
+      object.?data[?"ssl-ecdh-curve"].orValue("") == "X25519MLKEM768:X25519:P-256"
+    message: >-
+      The sample controller requires ssl-ecdh-curve: X25519MLKEM768:X25519:P-256.
+      A group name in ssl-ciphers does not configure key exchange.`,
   },
   {
     id: 'opa-helm-sig',
     engine: 'opa',
-    name: 'Require ML-DSA Helm Chart Provenance',
+    name: 'Require Chart Signature Verification',
     description:
-      'OPA policy evaluated by the Helm admission webhook. Rejects Helm release installations where the chart provenance file (chart.prov) is absent or signed with RSA/ECDSA.',
+      'OPA policy for Flux HelmRelease objects. Rejects a release that does not enable chart signature verification with the cosign or notation provider. It reads no signature algorithm, so an ECDSA-signed chart passes.',
     targetResource: 'HelmRelease (Flux)',
-    blockedAlgorithms: ['RSA-4096', 'ECDSA-P256'],
-    requiredAlgorithms: ['ML-DSA-87', 'ML-DSA-65'],
+    blockedAlgorithms: [],
+    requiredAlgorithms: ['No algorithm is checked'],
     severity: 'error',
     rule: `# OPA policy for Flux HelmRelease
 package flux.helmrelease.pqc
 
-violation[{"msg": msg}] {
+# Flux verify providers are cosign or notation; confirm ML-DSA support in the
+# chosen verifier before relying on this rule for algorithm enforcement.
+violation contains {"msg": msg} if {
   input.review.object.kind == "HelmRelease"
-  verify := input.review.object.spec.chart.spec.verify
-  verify.provider != "cosign-pqc"
+  not chart_verification_enabled
   msg := sprintf(
-    "HelmRelease %v must use cosign-pqc ML-DSA provider for chart verification.",
+    "HelmRelease %v must enable chart signature verification.",
     [input.review.object.metadata.name]
   )
+}
+
+chart_verification_enabled if {
+  input.review.object.spec.chart.spec.verify.provider in {"cosign", "notation"}
 }`,
   },
   {

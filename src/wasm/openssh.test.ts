@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('./softhsm', () => {
   let ecKeyPairCallCount = 0
+  const mlkemPublicKeyBytes: Record<number, number> = { 512: 800, 768: 1184, 1024: 1568 }
+  let mlkemVariant = 768
   return {
     hsm_generateEdDSAKeyPair: vi.fn().mockReturnValue({ pubHandle: 1, privHandle: 2 }),
     hsm_generateECKeyPair: vi.fn().mockImplementation(() => {
@@ -12,7 +14,10 @@ vi.mock('./softhsm', () => {
         : { pubHandle: 5, privHandle: 6 }
     }),
     hsm_generateMLDSAKeyPair: vi.fn().mockReturnValue({ pubHandle: 8, privHandle: 9 }),
-    hsm_generateMLKEMKeyPair: vi.fn().mockReturnValue({ pubHandle: 10, privHandle: 11 }),
+    hsm_generateMLKEMKeyPair: vi.fn().mockImplementation((_m, _h, variant: number) => {
+      mlkemVariant = variant
+      return { pubHandle: 10, privHandle: 11 }
+    }),
     hsm_generateSLHDSAKeyPair: vi.fn().mockReturnValue({ pubHandle: 13, privHandle: 14 }),
     hsm_ecdhDerive: vi.fn().mockReturnValue(7),
     hsm_decapsulate: vi.fn().mockReturnValue(15),
@@ -27,9 +32,15 @@ vi.mock('./softhsm', () => {
       secretHandle: 12,
     }),
     hsm_extractECPoint: vi.fn().mockReturnValue(new Uint8Array(32).fill(0x01)),
-    hsm_extractKeyValue: vi.fn().mockReturnValue(new Uint8Array(32).fill(0x02)),
+    // Handle 10 is the ML-KEM public key, at its real size; every other value is a 32-byte secret.
+    hsm_extractKeyValue: vi
+      .fn()
+      .mockImplementation((_m, _h, handle: number) =>
+        new Uint8Array(handle === 10 ? mlkemPublicKeyBytes[mlkemVariant] : 32).fill(0x02)
+      ),
     hsm_digest: vi.fn().mockReturnValue(new Uint8Array(32).fill(0x07)),
     CKM_SHA256: 0x250,
+    CKM_SHA384: 0x260,
     CKD_NULL: 0x00000001,
     // Real values from softhsm.ts (pkcs11t.h ordering) — the modeled engine's
     // hostKeyAlgInfo() switch keys off these to pick the SLH-DSA param set.
@@ -45,7 +56,13 @@ vi.mock('./softhsm', () => {
   }
 })
 
-import { SshEngine } from './openssh'
+import {
+  SshEngine,
+  SSH_KEX_OPTIONS,
+  SSH_KEX_LEGACY_IDS,
+  SSH_CNSA2_PRESET,
+  mlkemClientShareProblem,
+} from './openssh'
 import {
   hsm_generateEdDSAKeyPair,
   hsm_generateECKeyPair,
@@ -56,6 +73,8 @@ import {
   hsm_signBytesMLDSA,
   hsm_signBytesSLHDSA,
   hsm_encapsulate,
+  hsm_extractKeyValue,
+  hsm_digest,
 } from './softhsm'
 
 const fakeModule = { _C_Verify: () => 0, _C_VerifyMessage: () => 0 } as Parameters<
@@ -170,7 +189,7 @@ describe('SshEngine', () => {
       const result = await engine.runHandshake('pqc')
       // Legacy 'pqc' mode now maps to the canonical IETF KEX name used by the
       // structured-config refactor (Fix 2).
-      expect(result.kex_algorithm).toBe('mlkem768-curve25519-sha256')
+      expect(result.kex_algorithm).toBe('mlkem768x25519-sha256')
       expect(result.host_key_algorithm).toBe('ssh-mldsa-65')
       expect(result.quantum_safe).toBe(true)
     })
@@ -188,9 +207,9 @@ describe('SshEngine', () => {
     })
 
     it('pure ML-KEM-768 + ML-DSA-87 skips classical EC keygen', async () => {
-      const result = await engine.runHandshake({ kex: 'mlkem768', hostKey: 'ssh-mldsa-87' })
+      const result = await engine.runHandshake({ kex: 'mlkem768-sha256', hostKey: 'ssh-mldsa-87' })
       expect(result.connection_ok).toBe(true)
-      expect(result.kex_algorithm).toBe('mlkem768')
+      expect(result.kex_algorithm).toBe('mlkem768-sha256')
       expect(result.host_key_algorithm).toBe('ssh-mldsa-87')
       expect(result.quantum_safe).toBe(true)
       // Pure ML-KEM: no classical EC keypair is generated.
@@ -209,10 +228,39 @@ describe('SshEngine', () => {
       )
     })
 
+    it('pure ML-KEM refuses a client key of the wrong length or out of range, before encapsulating', async () => {
+      const good = new Uint8Array(1184).fill(0x02)
+      expect(mlkemClientShareProblem(good, 1184)).toBeNull()
+      expect(mlkemClientShareProblem(good.slice(1), 1184)).toMatch(/1183 B, expected 1184 B/)
+      // 3329 (0xd01) is the first value that is not below q; 3328 (0xd00) is the last that is.
+      const atQ = good.slice()
+      atQ.set([0x01, 0x0d])
+      expect(mlkemClientShareProblem(atQ, 1184)).toMatch(/encapsulation key check/)
+      const belowQ = good.slice()
+      belowQ.set([0x00, 0x0d])
+      expect(mlkemClientShareProblem(belowQ, 1184)).toBeNull()
+      // The second value of a pair, and the 32-byte seed, which is not a coefficient.
+      const second = good.slice()
+      second.set([0x02, 0x10, 0xd0])
+      expect(mlkemClientShareProblem(second, 1184)).toMatch(/encapsulation key check/)
+      expect(mlkemClientShareProblem(good.slice().fill(0xff, 1152), 1184)).toBeNull()
+
+      vi.mocked(hsm_encapsulate).mockClear()
+      const readKey = vi.mocked(hsm_extractKeyValue).getMockImplementation()!
+      vi.mocked(hsm_extractKeyValue).mockImplementation((m, h, handle) =>
+        handle === 10 ? atQ : readKey(m, h, handle)
+      )
+      const result = await engine.runHandshake({ kex: 'mlkem768-sha256', hostKey: 'ssh-mldsa-87' })
+      vi.mocked(hsm_extractKeyValue).mockImplementation(readKey)
+      expect(result.connection_ok).toBe(false)
+      expect(hsm_encapsulate).not.toHaveBeenCalled()
+      expect(JSON.stringify(result)).toContain('SSH_DISCONNECT_KEY_EXCHANGE_FAILED')
+    })
+
     it('pure ML-KEM-1024 + ML-DSA-44 uses requested parameter sets', async () => {
-      const result = await engine.runHandshake({ kex: 'mlkem1024', hostKey: 'ssh-mldsa-44' })
+      const result = await engine.runHandshake({ kex: 'mlkem1024-sha384', hostKey: 'ssh-mldsa-44' })
       expect(result.connection_ok).toBe(true)
-      expect(result.kex_algorithm).toBe('mlkem1024')
+      expect(result.kex_algorithm).toBe('mlkem1024-sha384')
       expect(result.host_key_algorithm).toBe('ssh-mldsa-44')
       expect(hsm_generateMLDSAKeyPair).toHaveBeenCalledWith(
         expect.anything(),
@@ -228,21 +276,68 @@ describe('SshEngine', () => {
       )
     })
 
-    it('hybrid ML-KEM-512 + nistp256 still generates a classical EC keypair', async () => {
+    it('hybrid ML-KEM-768 + nistp256 still generates a classical EC keypair', async () => {
       const result = await engine.runHandshake({
-        kex: 'mlkem512-nistp256-sha256',
+        kex: 'mlkem768nistp256-sha256',
         hostKey: 'ssh-mldsa-65',
       })
       expect(result.connection_ok).toBe(true)
-      expect(result.kex_algorithm).toBe('mlkem512-nistp256-sha256')
+      expect(result.kex_algorithm).toBe('mlkem768nistp256-sha256')
       // Hybrid path: server + client EC keypair generation (2 calls).
       expect(hsm_generateECKeyPair).toHaveBeenCalledTimes(2)
+      expect(hsm_generateECKeyPair).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        'P-256',
+        false
+      )
       expect(hsm_generateMLKEMKeyPair).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),
-        512,
+        768,
         true
       )
+    })
+
+    // RFC 10042's third method: ML-KEM-1024 with P-384, hashed with SHA-384.
+    it('hybrid ML-KEM-1024 + nistp384 uses P-384 and SHA-384', async () => {
+      const result = await engine.runHandshake({
+        kex: 'mlkem1024nistp384-sha384',
+        hostKey: 'ssh-mldsa-87',
+      })
+      expect(result.connection_ok).toBe(true)
+      expect(result.kex_algorithm).toBe('mlkem1024nistp384-sha384')
+      expect(hsm_generateECKeyPair).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        'P-384',
+        false
+      )
+      expect(hsm_generateMLKEMKeyPair).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        1024,
+        true
+      )
+      const digestMechs = vi.mocked(hsm_digest).mock.calls.map((c) => c[3])
+      expect(digestMechs.length).toBeGreaterThan(0)
+      expect(digestMechs.every((m) => m === 0x260)).toBe(true)
+    })
+
+    it('offers only method names the IANA SSH registry carries', () => {
+      expect(SSH_KEX_OPTIONS.map((o) => o.id)).toEqual([
+        'curve25519-sha256',
+        'mlkem768x25519-sha256',
+        'mlkem768nistp256-sha256',
+        'mlkem1024nistp384-sha384',
+        'mlkem512-sha256',
+        'mlkem768-sha256',
+        'mlkem1024-sha384',
+      ])
+      for (const target of Object.values(SSH_KEX_LEGACY_IDS)) {
+        expect(SSH_KEX_OPTIONS.some((o) => o.id === target)).toBe(true)
+      }
+      expect(SSH_CNSA2_PRESET).toEqual({ kex: 'mlkem1024-sha384', hostKey: 'ssh-mldsa-87' })
     })
   })
 
@@ -260,7 +355,7 @@ describe('SshEngine', () => {
 
     it('ssh-slh-dsa-sha2-128s dispatches to SLH-DSA gen/sign, not ML-DSA', async () => {
       const result = await engine.runHandshake({
-        kex: 'mlkem768-curve25519-sha256',
+        kex: 'mlkem768x25519-sha256',
         hostKey: 'ssh-slh-dsa-sha2-128s',
       })
       expect(result.connection_ok).toBe(true)
@@ -280,7 +375,7 @@ describe('SshEngine', () => {
 
     it('ssh-slh-dsa-shake-256f resolves the correct CKP_SLH_DSA_SHAKE_256F param set', async () => {
       await engine.runHandshake({
-        kex: 'mlkem1024',
+        kex: 'mlkem1024-sha384',
         hostKey: 'ssh-slh-dsa-shake-256f',
       })
       expect(hsm_generateSLHDSAKeyPair).toHaveBeenCalledWith(
@@ -295,7 +390,7 @@ describe('SshEngine', () => {
 
     it('reports the real signature bytes returned by hsm_signBytesSLHDSA', async () => {
       const result = await engine.runHandshake({
-        kex: 'mlkem768-curve25519-sha256',
+        kex: 'mlkem768x25519-sha256',
         hostKey: 'ssh-slh-dsa-sha2-256s',
       })
       // Mock always returns a 7856-byte signature regardless of param set —

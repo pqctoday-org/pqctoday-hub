@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The two collapsed panels and the visible note added to "PQC under EUCC today (ACM v2)", and the
+ * The two collapsed panels and the visible note added to "PQC under EUCC today (ACM v3)", and the
  * one-line pointer to them in "The Common Criteria model": that the panels start closed with their
  * summaries showing, open on a click, keep the module's own reading marked, carry the pinned
  * identifiers and figures, link where they should, and leave no drafting tags in the page text.
@@ -45,8 +45,8 @@ describe('worked example and AVA_VAN.5 panels: collapsed by default', () => {
   it('both panels start closed, with their summaries showing outside them', () => {
     renderToday()
     for (const panel of [st(), av()]) {
-      expect(panel.tagName).toBe('DETAILS')
-      expect(panel).not.toHaveAttribute('open')
+      const toggle = within(panel).getByRole('button')
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
     }
     const stSummary = screen.getByText(/This invented excerpt shows how a Security Target/)
     expect(stSummary).toBeVisible()
@@ -78,27 +78,27 @@ describe('worked example and AVA_VAN.5 panels: collapsed by default', () => {
     expect(within(av()).getByText('Show the full AVA_VAN.5 text')).toBeVisible()
   })
 
-  it('opens on a click of its native summary, which a keyboard and a screen reader can operate', async () => {
+  it('opens on a click of its expander button, which a keyboard and a screen reader can operate', async () => {
     const user = userEvent.setup()
     renderToday()
-    const stToggle = within(st()).getByText('Show the full worked example')
-    const avToggle = within(av()).getByText('Show the full AVA_VAN.5 text')
-    expect(stToggle.tagName).toBe('SUMMARY')
-    expect(avToggle.tagName).toBe('SUMMARY')
+    const stToggle = within(st()).getByRole('button', { name: 'Show the full worked example' })
+    const avToggle = within(av()).getByRole('button', { name: 'Show the full AVA_VAN.5 text' })
+    expect(stToggle).toHaveAttribute('aria-expanded', 'false')
+    expect(avToggle).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(stToggle)
-    expect(st()).toHaveAttribute('open')
+    expect(stToggle).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText(/Earlier sections say that adding ML-KEM or ML-DSA/)).toBeVisible()
-    expect(av()).not.toHaveAttribute('open')
+    expect(avToggle).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(avToggle)
-    expect(av()).toHaveAttribute('open')
+    expect(avToggle).toHaveAttribute('aria-expanded', 'true')
     expect(
       screen.getByText(/The evaluator tests as an attacker with High attack potential/)
     ).toBeVisible()
 
     await user.click(stToggle)
-    expect(st()).not.toHaveAttribute('open')
+    expect(stToggle).toHaveAttribute('aria-expanded', 'false')
   })
 })
 
@@ -156,7 +156,7 @@ describe('the visible note and the lesson pointer', () => {
 
   it('places the example, the box and the note where the lesson put them', () => {
     renderToday()
-    const table = screen.getByRole('table', { name: 'ACM v2 applied to the Orrin N7 change' })
+    const table = screen.getByRole('table', { name: 'ACM v3 applied to the Orrin N7 change' })
     const heading = screen.getByRole('heading', {
       name: 'What changes in the evaluation when PQC enters',
     })
@@ -177,14 +177,14 @@ describe('the Common Criteria model points to the worked example', () => {
         <CcModel />
       </MemoryRouter>
     )
-    const link = screen.getByRole('link', { name: /PQC under EUCC today \(ACM v2\)/ })
+    const link = screen.getByRole('link', { name: /PQC under EUCC today \(ACM v3\)/ })
     const href = link.getAttribute('href') ?? ''
     expect(href).toBe('/learn/cc-eucc-certification?tab=learn&section=eucc-pqc-today')
     expect(unresolvedInAppLinks([href])).toEqual([])
     // eslint-disable-next-line testing-library/no-node-access -- the sentence is the link's paragraph
     const sentence = link.closest('p')
     expect(sentence).toHaveTextContent(
-      'For a worked example of how three post-quantum requirements could be written in a Security Target, see the section “PQC under EUCC today (ACM v2)” on the EUCC path.'
+      'For a worked example of how three post-quantum requirements could be written in a Security Target, see the section “PQC under EUCC today (ACM v3)” on the EUCC path.'
     )
     const callout = screen.getByText('So: is ML-KEM in the certificate?')
     const next = screen.getByRole('heading', { name: 'Conformance to a Protection Profile' })
@@ -348,7 +348,7 @@ describe('the panels’ tables and citations', () => {
       'NIST SP 800-227',
       'RFC 5869',
       'ANSSI-CC-PP-2016-05-EN-419221-5',
-      'EUCC v2.0 ACM',
+      'ECCG-Agreed-Cryptographic-Mechanisms-version-3',
       'NIST-FIPS140-3-IG-PQC',
       'CIR-EU-2025-2462-EUCC-Amendment',
       'ENISA-EUCC-HSM-PP-FPT-PHP-Interpretation',

@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { act, render, screen, within, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import type { SearchResult } from '@/services/search/SearchIndex'
 import type { PaletteHiddenHit } from '@/services/search/UnifiedSearchService'
 import { CommandPalette } from './CommandPalette'
@@ -17,8 +17,17 @@ type Out = { results: SearchResult[]; hidden: PaletteHiddenHit[] }
 const mocks = vi.hoisted(() => ({
   searchWithHidden: vi.fn(),
   getSearchIndex: vi.fn(),
+  searchInstant: vi.fn(),
+  prewarmInstantSearch: vi.fn(),
 }))
-vi.mock('@/services/search/SearchIndex', () => mocks)
+vi.mock('@/services/search/SearchIndex', () => ({
+  searchWithHidden: mocks.searchWithHidden,
+  getSearchIndex: mocks.getSearchIndex,
+}))
+vi.mock('@/services/search/instantSearch', () => ({
+  searchInstant: mocks.searchInstant,
+  prewarmInstantSearch: mocks.prewarmInstantSearch,
+}))
 
 function hit(id: string, source: string, title = id): SearchResult {
   return { id, source, title, content: `${title} content`, score: 1, match: {} }
@@ -54,6 +63,10 @@ beforeEach(() => {
   mocks.searchWithHidden.mockReset()
   mocks.getSearchIndex.mockReset()
   mocks.getSearchIndex.mockResolvedValue({})
+  mocks.searchInstant.mockReset()
+  mocks.searchInstant.mockResolvedValue([])
+  mocks.prewarmInstantSearch.mockReset()
+  mocks.prewarmInstantSearch.mockResolvedValue(undefined)
 })
 
 describe('CommandPalette — search recovery', () => {
@@ -237,7 +250,8 @@ describe('CommandPalette — Authoritative-only hint', () => {
 describe('CommandPalette — loading line', () => {
   it('shows a polite "Loading search index…" status while the index builds, then the results', async () => {
     let resolve!: (o: Out) => void
-    mocks.getSearchIndex.mockReturnValue(new Promise(() => undefined))
+    let resolvePrewarm!: (v: unknown) => void
+    mocks.getSearchIndex.mockReturnValue(new Promise((r) => (resolvePrewarm = r)))
     mocks.searchWithHidden.mockReturnValue(new Promise<Out>((r) => (resolve = r)))
     renderPalette()
     await type('zzz')
@@ -247,6 +261,7 @@ describe('CommandPalette — loading line', () => {
     expect(status).toHaveAttribute('aria-live', 'polite')
     expect(screen.queryByText(/No results for/)).toBeNull()
 
+    resolvePrewarm({})
     resolve({ results: [hit('glossary-383', 'glossary', 'Purdue Model')], hidden: [] })
     await screen.findByText('Purdue Model')
     expect(screen.queryByText('Loading search index…')).toBeNull()
@@ -258,5 +273,323 @@ describe('CommandPalette — loading line', () => {
     await type('zzzzqqqq')
     expect(await screen.findByText(/No results for/)).toBeInTheDocument()
     expect(screen.queryByText('Loading search index…')).toBeNull()
+  })
+
+  it('shows a non-destructive slow-load notice with Retry after 8s without aborting the in-flight load', async () => {
+    vi.useFakeTimers()
+    let resolvePrewarm!: (v: unknown) => void
+    try {
+      let resolveFirst!: (out: Out) => void
+      mocks.getSearchIndex.mockReturnValue(
+        new Promise((resolve) => {
+          resolvePrewarm = resolve
+        })
+      )
+      mocks.searchWithHidden
+        .mockReturnValueOnce(
+          new Promise<Out>((resolve) => {
+            resolveFirst = resolve
+          })
+        )
+        .mockResolvedValueOnce({
+          results: [hit('glossary-605', 'glossary', 'Known-Answer Test')],
+          hidden: [],
+        })
+      renderPalette()
+      fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), {
+        target: { value: 'KAT' },
+      })
+
+      expect(screen.getByText('Loading search index…')).toBeInTheDocument()
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(8_000)
+      })
+
+      expect(screen.getByText('Still loading search index…')).toBeInTheDocument()
+      const retryBtn = screen.getByRole('button', { name: 'Retry search' })
+      expect(retryBtn).toBeInTheDocument()
+
+      // Clicking Retry recovers immediately
+      fireEvent.click(retryBtn)
+      await act(async () => {
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+
+      expect(screen.getByText('Known-Answer Test')).toBeInTheDocument()
+      // Resolving the earlier superseded promise afterward has no effect
+      resolveFirst({ results: [], hidden: [] })
+    } finally {
+      resolvePrewarm?.({})
+      await act(async () => {
+        await Promise.resolve()
+      })
+      vi.useRealTimers()
+    }
+  })
+
+  it('renders results if a slow search finishes after the 8s slow-load notice appears', async () => {
+    vi.useFakeTimers()
+    let resolvePrewarm!: (v: unknown) => void
+    try {
+      let resolveSlow!: (out: Out) => void
+      mocks.getSearchIndex.mockReturnValue(
+        new Promise((resolve) => {
+          resolvePrewarm = resolve
+        })
+      )
+      mocks.searchWithHidden.mockReturnValueOnce(
+        new Promise<Out>((resolve) => {
+          resolveSlow = resolve
+        })
+      )
+      renderPalette()
+      fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), {
+        target: { value: 'KAT' },
+      })
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(8_000)
+      })
+      expect(screen.getByText('Still loading search index…')).toBeInTheDocument()
+
+      await act(async () => {
+        resolveSlow({
+          results: [hit('glossary-605', 'glossary', 'Known-Answer Test')],
+          hidden: [],
+        })
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+
+      expect(screen.getByText('Known-Answer Test')).toBeInTheDocument()
+    } finally {
+      resolvePrewarm?.({})
+      await act(async () => {
+        await Promise.resolve()
+      })
+      vi.useRealTimers()
+    }
+  })
+
+  it('shares a single in-flight pre-warm promise across rapid open/close cycles', async () => {
+    let finishPrewarm!: () => void
+    mocks.getSearchIndex.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishPrewarm = () => resolve({})
+        })
+    )
+    const onClose = vi.fn()
+    const { rerender } = render(
+      <MemoryRouter>
+        <CommandPalette isOpen onClose={onClose} />
+      </MemoryRouter>
+    )
+    await waitFor(() => expect(mocks.getSearchIndex).toHaveBeenCalledTimes(1))
+
+    rerender(
+      <MemoryRouter>
+        <CommandPalette isOpen={false} onClose={onClose} />
+      </MemoryRouter>
+    )
+    rerender(
+      <MemoryRouter>
+        <CommandPalette isOpen onClose={onClose} />
+      </MemoryRouter>
+    )
+
+    // Still only 1 in-flight call while the first pre-warm has not settled
+    expect(mocks.getSearchIndex).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      finishPrewarm()
+      await Promise.resolve()
+    })
+  })
+})
+
+describe('CommandPalette — instant cold-start results and snippet sanitization', () => {
+  it('renders instant entity/glossary results before the full RAG corpus finishes, then appends deep RAG results without jumping focus', async () => {
+    let resolvePrewarm!: (v: unknown) => void
+    let resolveFull!: (out: Out) => void
+    mocks.getSearchIndex.mockReturnValue(new Promise((r) => (resolvePrewarm = r)))
+    mocks.searchWithHidden.mockReturnValue(new Promise<Out>((r) => (resolveFull = r)))
+    mocks.searchInstant.mockResolvedValue([
+      hit('instant:glossary:kat', 'glossary', 'Known-Answer Test'),
+      hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+    ])
+
+    renderPalette()
+    await type('KAT')
+
+    // Instant results appear immediately while full RAG search is still pending
+    expect(await screen.findByText('Known-Answer Test')).toBeInTheDocument()
+    expect(screen.getByText('ML-KEM-768')).toBeInTheDocument()
+    expect(screen.getByText(/instant · loading full corpus/i)).toBeInTheDocument()
+    expect(screen.queryByText('Loading search index…')).toBeNull()
+
+    // User arrows down to the second instant row before hydration completes
+    const dialog = screen.getByRole('dialog')
+    fireEvent.keyDown(dialog, { key: 'ArrowDown' })
+    expect(screen.getByText('ML-KEM-768').closest('[role="option"]')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+
+    // Full RAG results hydrate asynchronously: existing instant rows stay in place
+    // (no reorder, no focus jump), and new deep RAG results append below.
+    await act(async () => {
+      resolvePrewarm({})
+      resolveFull({
+        results: [
+          hit('mc-apisecurityjwt-5b4a2def-0', 'module-content', 'API Security & JWT — Workshop'),
+          hit('glossary-605', 'glossary', 'Known-Answer Test'),
+        ],
+        hidden: [],
+      })
+      await Promise.resolve()
+    })
+
+    expect(await screen.findByText('API Security & JWT — Workshop')).toBeInTheDocument()
+    expect(screen.queryByText(/instant · loading full corpus/i)).toBeNull()
+
+    const rows = options()
+    expect(rows[0]).toHaveTextContent('Known-Answer Test')
+    expect(rows[1]).toHaveTextContent('ML-KEM-768')
+    expect(rows[1]).toHaveAttribute('aria-selected', 'true')
+    expect(rows[2]).toHaveTextContent('API Security & JWT — Workshop')
+    // Duplicate Known-Answer Test from full corpus was not appended twice
+    expect(rows).toHaveLength(3)
+  })
+
+  it('re-anchors the active row by id when full results insert a higher-priority group above it, so Enter opens the same item', async () => {
+    let resolvePrewarm!: (v: unknown) => void
+    let resolveFull!: (out: Out) => void
+    mocks.getSearchIndex.mockReturnValue(new Promise((r) => (resolvePrewarm = r)))
+    mocks.searchWithHidden.mockReturnValue(new Promise<Out>((r) => (resolveFull = r)))
+    mocks.searchInstant.mockResolvedValue([
+      {
+        ...hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+        deepLink: '/algorithms?highlight=ML-KEM-512',
+      },
+      {
+        ...hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+        deepLink: '/algorithms?highlight=ML-KEM-768',
+      },
+    ])
+
+    const LocationProbe = () => {
+      const loc = useLocation()
+      return <output data-testid="navigated-to">{`${loc.pathname}${loc.search}`}</output>
+    }
+    const onClose = vi.fn()
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <LocationProbe />
+        <CommandPalette isOpen onClose={onClose} />
+      </MemoryRouter>
+    )
+    await type('lattice')
+
+    expect(await screen.findByText('ML-KEM-768')).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog')
+    fireEvent.keyDown(dialog, { key: 'ArrowDown' })
+    expect(screen.getByText('ML-KEM-768').closest('[role="option"]')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+
+    // Full results add a higher-priority group (pages/glossary) that shifts algorithm rows down
+    await act(async () => {
+      resolvePrewarm({})
+      resolveFull({
+        results: [
+          {
+            ...hit('page:algorithms', 'pages', 'Algorithms Hub'),
+            deepLink: '/algorithms',
+          },
+          {
+            ...hit('glossary:ml-kem', 'glossary', 'ML-KEM'),
+            deepLink: '/glossary#ml-kem',
+          },
+        ],
+        hidden: [],
+      })
+      await Promise.resolve()
+    })
+
+    expect(await screen.findByText('Algorithms Hub')).toBeInTheDocument()
+    // Active selection stayed anchored to ML-KEM-768 even though its index shifted
+    expect(screen.getByText('ML-KEM-768').closest('[role="option"]')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+
+    fireEvent.keyDown(dialog, { key: 'Enter' })
+    expect(screen.getByTestId('navigated-to')).toHaveTextContent('/algorithms?highlight=ML-KEM-768')
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('resets active selection to the new top hit when the user refines the query instead of chasing the old row 0', async () => {
+    mocks.searchInstant.mockImplementation(async (q: string) =>
+      q.includes('768')
+        ? [
+            hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+            hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+          ]
+        : [
+            hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+            hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+          ]
+    )
+    mocks.searchWithHidden.mockImplementation(async (q: string) => ({
+      results: q.includes('768')
+        ? [
+            hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+            hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+          ]
+        : [
+            hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+            hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+          ],
+      hidden: [],
+    }))
+
+    renderPalette()
+    await type('lattice')
+    expect(await screen.findByText('ML-KEM-512')).toBeInTheDocument()
+    expect(options()[0]).toHaveTextContent('ML-KEM-512')
+    expect(options()[0]).toHaveAttribute('aria-selected', 'true')
+
+    // User refines query so ML-KEM-768 becomes the top hit while ML-KEM-512 stays at index 1
+    await type('lattice 768')
+    await waitFor(() => expect(options()[0]).toHaveTextContent('ML-KEM-768'))
+    expect(options()[0]).toHaveAttribute('aria-selected', 'true')
+    expect(options()[1]).toHaveAttribute('aria-selected', 'false')
+  })
+
+  it('scrubs leaked JS/TS code lines such as "const launched =" from rendered LEARN snippets', async () => {
+    mocks.searchWithHidden.mockResolvedValue({
+      results: [
+        {
+          id: 'mc-apisecurityjwt-3b71fc8b-0',
+          source: 'module-content',
+          title: 'API Security & JWT — Overview',
+          content:
+            "Module: API Security & JWT\nSection: Overview\n\nopens any stage and is kept in the address. const launched = Boolean(readAlgorithmLaunch('api-security-jwt')) return (\nFull API Security & JWT workshop — real PQC signing (ML-DSA, SLH-DSA, composite) and HPKE-based ML-KEM JWE encryption.",
+          score: 12,
+          match: {},
+        },
+      ],
+      hidden: [],
+    })
+
+    renderPalette()
+    await type('KAT')
+
+    expect(await screen.findByText('API Security & JWT — Overview')).toBeInTheDocument()
+    expect(screen.getByText(/Full API Security & JWT workshop/)).toBeInTheDocument()
+    expect(screen.queryByText(/const launched =/)).toBeNull()
   })
 })

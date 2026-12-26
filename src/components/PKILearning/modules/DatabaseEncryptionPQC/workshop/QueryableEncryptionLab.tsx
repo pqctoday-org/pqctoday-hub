@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { Search, CheckCircle, XCircle, Clock } from 'lucide-react'
 import { QUERYABLE_ENCRYPTION_SCHEMES } from '../data/databaseConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 type QueryType = 'equality' | 'range' | 'prefix' | 'substring' | 'regex' | 'aggregate' | 'groupby'
 
@@ -112,10 +113,7 @@ const SUPPORTED_STATES: CellState[] = ['yes', 'conditional']
 const MatrixCell: React.FC<{ entry?: MatrixEntry }> = ({ entry }) => {
   if (!entry || entry.state === 'unknown')
     return (
-      <span
-        className="text-muted-foreground text-xs font-bold mx-auto block text-center"
-        title={entry?.note}
-      >
+      <span className="text-muted-foreground text-xs font-bold mx-auto block text-center">
         Unknown
       </span>
     )
@@ -130,10 +128,7 @@ const MatrixCell: React.FC<{ entry?: MatrixEntry }> = ({ entry }) => {
     )
   if (entry.state === 'conditional')
     return (
-      <span
-        className="text-status-warning text-xs font-bold mx-auto block text-center"
-        title={entry.note}
-      >
+      <span className="text-status-warning text-xs font-bold mx-auto block text-center">
         {entry.label}
       </span>
     )
@@ -161,7 +156,7 @@ export const QueryableEncryptionLab: React.FC = () => {
             variant="ghost"
             key={s.id}
             onClick={() => setActiveTab(s.id)}
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
+            className={`max-md:min-h-touch px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
               activeTab === s.id
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
@@ -178,22 +173,18 @@ export const QueryableEncryptionLab: React.FC = () => {
           {/* Left: Details */}
           <div className="space-y-4">
             {/* Header */}
-            <div className="glass-panel p-5">
+            <div className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Search size={18} className="text-primary" />
-                <h3 className="text-base font-bold text-foreground">{scheme.name}</h3>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border font-bold">
+                <h3 className="type-block-title">{scheme.name}</h3>
+                <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {scheme.vendor}
-                </span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
-                    scheme.pqcCompatible
-                      ? 'bg-status-success/10 text-status-success border-status-success/30'
-                      : 'bg-status-error/10 text-status-error border-status-error/30'
-                  }`}
+                </TagChip>
+                <TagChip
+                  className={`px-1.5 py-0.5 rounded border ${scheme.pqcCompatible ? 'bg-status-success/10 text-status-success border-status-success/30' : 'bg-status-error/10 text-status-error border-status-error/30'}`}
                 >
                   {scheme.pqcCompatible ? 'PQC Compatible' : 'Not PQC'}
-                </span>
+                </TagChip>
               </div>
 
               {/* Query type badges */}
@@ -202,16 +193,12 @@ export const QueryableEncryptionLab: React.FC = () => {
                   const entry = MATRIX[scheme.id]?.[qt.id]
                   const supported = !!entry && SUPPORTED_STATES.includes(entry.state)
                   return (
-                    <span
+                    <TagChip
                       key={qt.id}
-                      className={`text-[10px] px-2 py-0.5 rounded border font-medium ${
-                        supported
-                          ? 'bg-primary/10 text-primary border-primary/30'
-                          : 'bg-muted text-muted-foreground border-border'
-                      }`}
+                      className={`px-2 py-0.5 rounded border ${supported ? 'bg-primary/10 text-primary border-primary/30' : 'bg-muted text-muted-foreground border-border'}`}
                     >
                       {qt.label}
-                    </span>
+                    </TagChip>
                   )
                 })}
               </div>
@@ -220,7 +207,7 @@ export const QueryableEncryptionLab: React.FC = () => {
             </div>
 
             {/* Limitations */}
-            <div className="glass-panel p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="text-xs font-bold text-status-warning mb-2 flex items-center gap-1">
                 <Clock size={12} />
                 Limitations
@@ -229,7 +216,7 @@ export const QueryableEncryptionLab: React.FC = () => {
             </div>
 
             {/* PQC Roadmap */}
-            <div className="glass-panel p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="text-xs font-bold text-primary mb-2 flex items-center gap-1">
                 <CheckCircle size={12} />
                 PQC Roadmap
@@ -240,7 +227,7 @@ export const QueryableEncryptionLab: React.FC = () => {
 
           {/* Right: Deep dive */}
           <div className="space-y-4">
-            <div className="glass-panel p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="text-xs font-bold text-foreground mb-3">
                 How It Works — Key Lifecycle
               </div>
@@ -249,9 +236,11 @@ export const QueryableEncryptionLab: React.FC = () => {
                   <div className="p-2 rounded bg-muted text-foreground text-xs">
                     Customer Master Key (CMK) in KMS
                   </div>
-                  <div className="text-muted-foreground text-xs">&darr; RSA-OAEP wrap</div>
+                  <div className="text-muted-foreground text-xs">
+                    &darr; wraps (method set by the KMS provider)
+                  </div>
                   <div className="p-2 rounded bg-primary/10 text-primary text-xs">
-                    Data Encryption Key (DEK) per collection
+                    Data Encryption Key (DEK) per encrypted field
                   </div>
                   <div className="text-muted-foreground text-xs">&darr; AES-CBC encrypt</div>
                   <div className="p-2 rounded bg-muted text-foreground text-xs">
@@ -332,7 +321,7 @@ export const QueryableEncryptionLab: React.FC = () => {
       )}
 
       {/* Compatibility Matrix */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">Query Compatibility Matrix</div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -375,7 +364,7 @@ export const QueryableEncryptionLab: React.FC = () => {
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Cells with a label (&ldquo;Enclave&rdquo;, &ldquo;8.0+&rdquo;, &ldquo;GA 9.0&rdquo;,
             &ldquo;Cond.&rdquo;) are supported only under the version, key-type or enclave condition
             in the notes below. &ldquo;Unknown&rdquo; means not verified here, not unsupported;
@@ -386,12 +375,12 @@ export const QueryableEncryptionLab: React.FC = () => {
           </p>
           {scheme && (
             <div className="mt-3">
-              <div className="text-[10px] font-bold text-foreground mb-1">
+              <div className="type-small font-bold text-foreground mb-1">
                 {scheme.name}: conditions per operation
               </div>
               <ul className="space-y-1">
                 {QUERY_TYPES.map((qt) => (
-                  <li key={qt.id} className="text-[10px] text-muted-foreground">
+                  <li key={qt.id} className="type-small text-muted-foreground">
                     <span className="font-medium text-foreground">{qt.label}:</span>{' '}
                     {MATRIX[scheme.id]?.[qt.id]?.note ?? 'Not verified here.'}
                   </li>

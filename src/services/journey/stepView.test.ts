@@ -33,7 +33,7 @@ describe('step view', () => {
     const gone = { ...o.steps[0], resourceTag: 'LM-999' }
     const v = describeStep(gone, o)
     expect(v.title).toBe('LM-999')
-    expect(v.groupLabel).toBe('Not in the catalogue')
+    expect(v.groupLabel).toBe('Not in the catalog')
   })
 
   it('builds Your journey addresses', () => {

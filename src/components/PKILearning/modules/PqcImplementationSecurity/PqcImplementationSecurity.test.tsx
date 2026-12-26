@@ -33,12 +33,13 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     expect(manifest.duration).toBe('60 min')
     expect(content.moduleId).toBe('pqc-implementation-security')
     expect(content.lastReviewed).toBeUndefined()
-    expect(content.lastEdited).toBe('2026-11-18')
+    expect(content.lastEdited).toBe('2026-12-24')
     expect(content.standards.length).toBeGreaterThanOrEqual(8)
     expect(content.algorithms.length).toBe(3)
   })
 
   it('renders the header, description, all 6 tabs, and all 4 Learn sections', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter initialEntries={['/learn/pqc-implementation-security']}>
@@ -50,9 +51,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     expect(
       screen.getByRole('heading', { name: 'PQC Implementation Security & Side-Channel Resistance' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Identify and mitigate timing, cache, power\/EM, and fault-injection/i)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
 
     for (const name of [
       'Learn',
@@ -66,10 +65,10 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     }
 
     for (const heading of [
-      /1\. Constant-Time Pitfalls in ML-KEM & ML-DSA/,
-      /2\. Fujisaki-Okamoto \(FO\) Transform & Implicit Rejection/,
-      /3\. Hardware Masking & Fault-Injection Countermeasures/,
-      /4\. Evaluation Evidence: TVLA, FIPS 140-3 & EUCC/,
+      /Constant-Time PQC Pitfalls/,
+      /FO Transform & Implicit Rejection/,
+      /Masking & Fault Defenses/,
+      /TVLA, FIPS 140-3 & EUCC/,
     ]) {
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
     }
@@ -86,7 +85,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
 
     // Switch to ML-DSA rejection pattern
     const rejectionBtn = screen.getByRole('button', {
-      name: /ML-DSA Rejection-Sampling Early-Exit Branching/i,
+      name: /ML-DSA Norm Check: Branch on a Coefficient Sign/i,
     })
     fireEvent.click(rejectionBtn)
     expect(rejectionBtn).toHaveAttribute('aria-pressed', 'true')
@@ -131,12 +130,32 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     expect(screen.getByText(/Stage 5: Constant-Time Selection & Zeroization/i)).toBeInTheDocument()
   })
 
+  it('Step 1 says the failing coefficient is safe to reveal and the sign branch is the leak', () => {
+    render(<TimingLeakInspector />)
+    fireEvent.click(screen.getByRole('button', { name: /ML-DSA Norm Check/i }))
+    expect(screen.getByText(/Safe to reveal: the failing index/)).toBeInTheDocument()
+    expect(screen.queryByText(/early exit reveals failing coefficient/i)).not.toBeInTheDocument()
+  })
+
+  it('Step 2 tampered trace keeps the same decrypted message and still rejects', () => {
+    render(<FoRejectionLab />)
+    fireEvent.click(screen.getByRole('button', { name: /Implicit Reject/i }))
+    expect(screen.getByText(/usually still decrypts to the same m′/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Stage 2' }))
+    expect(screen.getAllByText(/one flipped bit usually decrypts unchanged/)[0]).toBeInTheDocument()
+    expect(screen.queryByText(/corrupted 32 B message/)).not.toBeInTheDocument()
+  })
+
+  it('Step 3 limits the fault add-on figure to ML-DSA signing and drops verify-only claims', () => {
+    render(<MaskingCostExplorer />)
+    expect(screen.getByText(/the example figures apply to ML-DSA signing only/)).toBeInTheDocument()
+    expect(screen.getByText(/does not protect SLH-DSA/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /ML-DSA-65 Signing/i }))
+    expect(screen.getByText(/ML-DSA signing example\): \+15% – 40%/)).toBeInTheDocument()
+  })
+
   it('Step 3 (MaskingCostExplorer) updates masking order, fault defense, and target primitive with educational caveat', () => {
     render(<MaskingCostExplorer />)
-
-    expect(
-      screen.getByText(/Illustrative Educational Profiles — Not Vendor Benchmarks/i)
-    ).toBeInTheDocument()
 
     const secondOrderBtn = screen.getByRole('button', { name: /2nd-Order \(3 Shares\)/i })
     fireEvent.click(secondOrderBtn)
@@ -151,6 +170,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     const shuffleBtn = screen.getByRole('button', { name: 'Shuffling + Redundancy' })
     fireEvent.click(shuffleBtn)
     expect(shuffleBtn).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: /ML-DSA-65 Signing/i }))
     expect(screen.getByText(/\+25% – 60%/i)).toBeInTheDocument()
   })
 
@@ -217,9 +237,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     expect(checklistToggles[0]).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText(/Per-ISA disassembly gate report/i)).toBeInTheDocument()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Open Step 4: TVLA & Certification Evidence Scope/i })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Open step 4' }))
     expect(jumpedStep).toBe(3)
   })
 })

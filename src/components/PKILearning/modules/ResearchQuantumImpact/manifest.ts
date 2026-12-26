@@ -18,7 +18,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'self-assessment',
-    text: 'Score your exposure on the nine research-specific criteria in Research Readiness: data risk, publishing and institutional infrastructure ranked for action.',
+    text: 'Score your exposure on the nine research-specific criteria in Research Readiness (data risk, publishing and institutional infrastructure) to get an exposure score and a recommendation.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.ResearchQuantumImpactModule })),

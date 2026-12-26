@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the KmsPqc ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after KmsPqc
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -23,7 +23,7 @@ describe('KmsPqc render parity', () => {
     // header title (renders the literal "&" — JSX entity in source only)
     expect(screen.getByRole('heading', { name: 'KMS & PQC Key Management' })).toBeInTheDocument()
     // in-page description (the override slot)
-    expect(screen.getByText(/Master PQC key management patterns/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

@@ -6,11 +6,10 @@
 // page) + three alphabetical sections: Wire/API format, Protocol concepts,
 // Post-quantum concepts. Content comes from the active `GlossaryData`.
 import { useMemo, useState, type ReactNode } from 'react'
-import { ChevronDown, PanelRight, PanelRightClose, Search } from 'lucide-react'
+import { PanelRight, PanelRightClose, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Expander } from '@/components/grammar'
-import { cn } from '@/lib/utils'
+import { Expander, InlineCodeText } from '@/components/grammar'
 import { useGlossary } from './GlossaryContext'
 
 interface RailEntry {
@@ -26,12 +25,12 @@ function EntryList({ entries }: { entries: RailEntry[] }) {
   return (
     <ul className="mt-1 space-y-1.5">
       {entries.map((e) => (
-        <li key={e.key} className="text-[11.5px] leading-snug">
+        <li key={e.key} className="type-small leading-snug">
           <span className="font-semibold text-foreground">{e.label}</span>
-          {e.hex && (
-            <span className="ml-1 font-mono text-[10px] text-muted-foreground">{e.hex}</span>
-          )}
-          <span className="ml-1 text-muted-foreground">{e.def}</span>
+          {e.hex && <span className="ml-1 font-mono type-code text-muted-foreground">{e.hex}</span>}
+          <span className="ml-1 text-muted-foreground">
+            <InlineCodeText text={e.def} />
+          </span>
         </li>
       ))}
     </ul>
@@ -39,26 +38,19 @@ function EntryList({ entries }: { entries: RailEntry[] }) {
 }
 
 function GlossarySection({ title, entries }: { title: string; entries: RailEntry[] }) {
-  const [open, setOpen] = useState(true)
   if (entries.length === 0) return null
   return (
-    <div className="mt-3 border-t border-border pt-2">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="flex h-auto w-full items-center justify-between p-1"
-      >
-        <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+    <Expander
+      defaultOpen
+      className="mt-3 border-t border-b-0 border-border pt-1"
+      title={
+        <span className="type-eyebrow font-bold text-muted-foreground">
           {title} ({entries.length})
         </span>
-        <ChevronDown
-          size={12}
-          className={cn('text-muted-foreground transition-transform', !open && '-rotate-90')}
-        />
-      </Button>
-      {open && <EntryList entries={entries} />}
-    </div>
+      }
+    >
+      <EntryList entries={entries} />
+    </Expander>
   )
 }
 
@@ -166,17 +158,17 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
         )}
         {pinnedEntry && (
           <div className="mb-1 rounded-lg border border-primary/30 bg-primary/5 p-2.5">
-            <p className="text-[9px] font-bold uppercase tracking-wide text-primary">Now viewing</p>
-            <p className="mt-0.5 text-[12.5px] font-semibold text-foreground">
+            <p className="type-eyebrow font-bold text-primary">Now viewing</p>
+            <p className="mt-0.5 type-small font-semibold text-foreground">
               {pinnedEntry.label}
               {pinnedEntry.hex && (
-                <span className="ml-1.5 font-mono text-[10px] font-normal text-muted-foreground">
+                <span className="ml-1.5 font-mono type-code font-normal text-muted-foreground">
                   {pinnedEntry.hex}
                 </span>
               )}
             </p>
-            <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">
-              {pinnedEntry.def}
+            <p className="mt-1 type-small leading-snug text-muted-foreground">
+              <InlineCodeText text={pinnedEntry.def} />
             </p>
           </div>
         )}
@@ -216,7 +208,7 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
   return (
     <aside className="sticky top-0 max-h-[calc(100vh-2rem)] w-[300px] shrink-0 overflow-y-auto rounded-xl border border-border bg-card p-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xs font-bold uppercase tracking-wide text-foreground">Glossary</h3>
+        <h3 className="type-eyebrow">Glossary</h3>
         <Button
           variant="ghost"
           size="sm"
@@ -243,16 +235,16 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
 
       {pinnedEntry && (
         <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 p-2.5">
-          <p className="text-[9px] font-bold uppercase tracking-wide text-primary">Now viewing</p>
-          <p className="mt-0.5 text-[12.5px] font-semibold text-foreground">
+          <p className="type-eyebrow font-bold text-primary">Now viewing</p>
+          <p className="mt-0.5 type-small font-semibold text-foreground">
             {pinnedEntry.label}
             {pinnedEntry.hex && (
-              <span className="ml-1.5 font-mono text-[10px] font-normal text-muted-foreground">
+              <span className="ml-1.5 font-mono type-code font-normal text-muted-foreground">
                 {pinnedEntry.hex}
               </span>
             )}
           </p>
-          <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">{pinnedEntry.def}</p>
+          <p className="mt-1 type-small leading-snug text-muted-foreground">{pinnedEntry.def}</p>
         </div>
       )}
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { LucideIcon } from 'lucide-react'
-import type { WorkshopPart } from './ModuleShell'
+import type { WorkshopFrame, WorkshopPart } from './ModuleShell'
 import type { ModuleManifest, ResolvedModuleManifest } from '../manifest/types'
 
 /**
@@ -12,7 +12,9 @@ import type { ModuleManifest, ResolvedModuleManifest } from '../manifest/types'
 export function workshopPartsFromManifest(
   manifest: Pick<ModuleManifest | ResolvedModuleManifest, 'workshopSteps'>,
   icons: Readonly<Record<string, LucideIcon>>,
-  fallbackIcon: LucideIcon
+  fallbackIcon: LucideIcon,
+  /** R-Frame text per step id; every step needs one (grammar guard `workshopStepsWithoutFrame`). */
+  frames?: Readonly<Record<string, WorkshopFrame>>
 ): WorkshopPart[] {
   return (manifest.workshopSteps ?? []).map((step) => ({
     id: step.id,
@@ -20,5 +22,7 @@ export function workshopPartsFromManifest(
     description: '',
     // eslint-disable-next-line security/detect-object-injection
     icon: icons[step.id] ?? fallbackIcon,
+    // eslint-disable-next-line security/detect-object-injection
+    ...(frames?.[step.id] ? { frame: frames[step.id] } : {}),
   }))
 }

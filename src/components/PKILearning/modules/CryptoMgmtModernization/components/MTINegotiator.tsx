@@ -81,27 +81,27 @@ function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; r
     }
   }
 
-  // EU regulated + minimise-sig-size -> ML-DSA-65 + SLH-DSA
+  // EU regulated + minimize-sig-size -> ML-DSA-65 + SLH-DSA
   if (audience === 'eu-regulated' && signatureSizePreference === 'minimise-sig-size') {
     return {
       mti: 'ML-DSA-65 (FIPS 204, NIST Cat 3)',
       alternates: ['SLH-DSA-SHA2-128s'],
       rationale:
-        'BSI TR-02102-1 recommends ML-DSA-65 and ML-DSA-87 in the "hedged" variant and "a quantum-safe signature scheme only in combination with a classic signature scheme", with one exception: hash-based signatures such as SLH-DSA can in principle also be used alone if implementation security is carefully considered. ANSSI PG-083 v3 states that ML-DSA used without hybridisation does not satisfy RègleSécuAsym at any parameter set, so in France pair it with a classical signature. SLH-DSA is the size-tolerant defence-in-depth alternate.',
+        'BSI TR-02102-1 recommends ML-DSA-65 and ML-DSA-87 in the "hedged" variant and "a quantum-safe signature scheme only in combination with a classic signature scheme", with one exception: hash-based signatures such as SLH-DSA can in principle also be used alone if implementation security is carefully considered. ANSSI PG-083 v3 states that ML-DSA used without hybridisation does not satisfy RègleSécuAsym at any parameter set, so in France pair it with a classical signature. SLH-DSA is the size-tolerant defense-in-depth alternate.',
     }
   }
 
   // Embedded/IoT + low-RAM -> stateless hash-based first
   if (isEmbeddedAudience(audience, inputs.hardwareConstraints)) {
     return {
-      mti: 'SLH-DSA-SHAKE-128s (FIPS 205, stateless)',
+      mti: 'SLH-DSA-SHA2-128s (FIPS 205, stateless)',
       alternates: ['ML-DSA-44'],
       rationale:
         'Stateless hash-based signatures need no state tracking, so key reuse from mishandled state is not a risk; ML-DSA-44 is a lattice-based alternative.',
     }
   }
 
-  // Post-CRQC greenfield + minimise-sig-size -> ML-DSA-44 Cat 2
+  // Post-CRQC greenfield + minimize-sig-size -> ML-DSA-44 Cat 2
   if (audience === 'post-crqc-greenfield' && signatureSizePreference === 'minimise-sig-size') {
     return {
       mti: 'ML-DSA-44 (FIPS 204, NIST Cat 2)',
@@ -111,8 +111,8 @@ function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; r
     }
   }
 
-  // Default — ML-DSA-65 + SLH-DSA defence-in-depth
-  const alts = ['SLH-DSA-SHA2-128s (defence-in-depth)']
+  // Default — ML-DSA-65 + SLH-DSA defense-in-depth
+  const alts = ['SLH-DSA-SHA2-128s (defense-in-depth)']
   if (interopProfile.includes('non-pqc-peers')) {
     alts.unshift(
       'RSA-PSS-3072 + ML-DSA-65 (RFC 10073 X.509 / RFC 10082 CMS composite, transition period)'
@@ -122,7 +122,7 @@ function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; r
     mti: 'ML-DSA-65 (FIPS 204, NIST Cat 3)',
     alternates: alts,
     rationale:
-      'ML-DSA-65 is the broadest-support PQC signature; SLH-DSA-SHA2-128s is the conservative hash-based defence-in-depth alternate.',
+      'ML-DSA-65 is the broadest-support PQC signature; SLH-DSA-SHA2-128s is the conservative hash-based defense-in-depth alternate.',
   }
 }
 
@@ -239,12 +239,12 @@ const PROTOCOL_MTI_NOTES: Record<string, string> = {
     'IKEv2: carry ML-KEM via RFC 9370 (Multiple Key Exchanges) as an additional key-exchange transform alongside the classical DH group.',
   'IPsec ESP':
     'IPsec ESP protects data with symmetric crypto (AES-256 is quantum-resistant) - the PQC change lives in the IKEv2 key exchange that derives ESP keys, not ESP itself.',
-  SSH: 'SSH: use a hybrid KEX such as sntrup761x25519-sha512 today, moving to mlkem768x25519 as it standardises.',
+  SSH: 'SSH: prefer the ML-KEM hybrid key exchange mlkem768x25519-sha256 (or sntrup761x25519-sha512 only where older peers lack ML-KEM support).',
   'S/MIME':
     'S/MIME: signing uses the signature MTI (or RFC 10082 composite ML-DSA during hybrid transition); for encrypted mail carry the KEM via KEMRecipientInfo (RFC 9629).',
   CMS: 'CMS: use KEMRecipientInfo (RFC 9629) for KEM-based content encryption; signatures via the signature MTI (or RFC 10082 composite ML-DSA during hybrid transition).',
   'JOSE/COSE':
-    'JOSE/COSE: ML-DSA / SLH-DSA algorithm registrations are still in progress - pin the MTI in your application profile until registered.',
+    'JOSE/COSE: ML-DSA is standardized in RFC 9964 (May 2026); SLH-DSA algorithm registrations remain an Internet-Draft, so pin SLH-DSA in your application profile until registered.',
   'custom-binary':
     'Custom protocol: you own negotiation - pin the MTI explicitly, version your cipher list, and integrity-protect negotiation to prevent downgrade.',
   'custom-text':
@@ -281,7 +281,7 @@ function computeWatchOuts(
   // Protocol-specific carriage note — the `protocol` input shapes HOW the MTI is negotiated.
   if (inputs.protocol === 'SSH' && inFipsPosture) {
     out.push(
-      `SSH: sntrup761x25519-sha512 uses sntrup761, which no FIPS covers, so it is outside the "${postureLabel(inputs.standardsPosture)}" posture. Use an ML-KEM-based hybrid key exchange (mlkem768x25519) once your SSH implementation offers it, and check whether the certificate of the module that performs it covers the combination.`
+      `SSH: sntrup761x25519-sha512 uses sntrup761, which no FIPS covers, so it is outside the "${postureLabel(inputs.standardsPosture)}" posture. Use the ML-KEM hybrid key exchange (mlkem768x25519-sha256), and check whether the certificate of the module that performs it covers the combination.`
     )
   } else {
     const protocolNote = PROTOCOL_MTI_NOTES[inputs.protocol]
@@ -409,7 +409,7 @@ export function recommendMTI(inputs: MTIInputs): MTIRecommendation {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 §3.1.1 verbatim quote (sanitised to ASCII)
+// CSWP-39 §3.1.1 verbatim quote (sanitized to ASCII)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -428,7 +428,7 @@ export function recommendMTI(inputs: MTIInputs): MTIRecommendation {
  *    implementation security is carefully considered. So the BSI half was
  *    correct on the parameter sets, not on standalone use.
  *  - ANSSI PG-083 v3 (2026): "Utilise sans hybridation et quel que soit le jeu
- *    de parametres utilise, le mecanisme de signature numerique ML-DSA ne
+ *    de parametres utilize, le mecanisme de signature numerique ML-DSA ne
  *    respecte pas la regle RegleSecuAsym." ML-DSA alone fails ANSSI's rule at
  *    ANY parameter set; hybridisation with a classical mechanism is required.
  *    The old wording dropped the single most distinctive thing about the French
@@ -536,7 +536,6 @@ const SECTIONS: ArtifactSection[] = [
         label: 'Compliance deadline',
         type: 'select',
         options: [
-          { value: '2025', label: '2025' },
           { value: '2027', label: '2027' },
           { value: '2030', label: '2030' },
           { value: '2033', label: '2033' },
@@ -562,7 +561,7 @@ const SECTIONS: ArtifactSection[] = [
           { value: 'ietf-drafts-permitted', label: 'IETF drafts permitted' },
           {
             value: 'nist-alternates-permitted',
-            label: 'NIST alternates permitted (FrodoKEM / HQC / Falcon)',
+            label: 'NIST alternates permitted (FrodoKEM / HQC / FN-DSA (Falcon))',
           },
           { value: 'all-of-the-above', label: 'All of the above' },
         ],
@@ -587,10 +586,10 @@ const SECTIONS: ArtifactSection[] = [
         label: 'Signature size preference',
         type: 'select',
         options: [
-          { value: 'minimise-sig-size', label: 'Minimise signature size (favours ML-DSA)' },
+          { value: 'minimise-sig-size', label: 'Minimize signature size (favors ML-DSA)' },
           {
             value: 'minimise-verifier-state',
-            label: 'Minimise verifier state (favours stateless hash-based)',
+            label: 'Minimize verifier state (favors stateless hash-based)',
           },
           { value: 'no-preference', label: 'No preference' },
         ],
@@ -616,7 +615,7 @@ const SECTIONS: ArtifactSection[] = [
         label: 'Recommendation narrative',
         type: 'textarea',
         placeholder:
-          'e.g., For our TLS 1.3 server fleet we will adopt ML-KEM-768 as the KEM MTI and ML-DSA-65 as the signature MTI; SLH-DSA-SHA2-128s stays on the shelf as a defence-in-depth alternate.',
+          'e.g., For our TLS 1.3 server fleet we will adopt ML-KEM-768 as the KEM MTI and ML-DSA-65 as the signature MTI; SLH-DSA-SHA2-128s stays on the shelf as a defense-in-depth alternate.',
       },
       {
         id: 'adoptionNotes',
@@ -676,9 +675,9 @@ function postureLabel(v: string): string {
 function sigPrefLabel(v: string): string {
   switch (v) {
     case 'minimise-sig-size':
-      return 'Minimise signature size'
+      return 'Minimize signature size'
     case 'minimise-verifier-state':
-      return 'Minimise verifier state (stateless)'
+      return 'Minimize verifier state (stateless)'
     case 'no-preference':
       return 'No preference'
     default:
@@ -838,7 +837,7 @@ const MTI_DEMO_FILL: Record<string, Record<string, string | string[]>> = {
   standardsConstraints: { standardsPosture: 'fips-validated-only' },
 }
 
-export const MTINegotiator: React.FC = () => {
+export const MTINegotiator: React.FC<{ hideHeader?: boolean }> = ({ hideHeader = false }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
 
   // Read half of WS6's autosave: ArtifactBuilder now writes a draft on every
@@ -869,19 +868,19 @@ export const MTINegotiator: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
-        <Scale size={20} className="text-status-info mt-0.5 shrink-0" />
-        <div>
-          <h2 className="text-base font-semibold text-foreground">
-            Mandatory-to-Implement (MTI) Negotiator
-          </h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            Protocol-designer + architect decision tool from NIST CSWP 39 Section 3.1.1 -
-            Mandatory-to-Implement Algorithms. Picks a balanced MTI per cryptographic role
-            (signature / KEM / hash) and emits an editable recommendation document.
-          </p>
+      {!hideHeader && (
+        <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
+          <Scale size={20} className="text-status-info mt-0.5 shrink-0" />
+          <div>
+            <h2 className="type-section-title">Mandatory-to-Implement (MTI) Negotiator</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Protocol-designer + architect decision tool from NIST CSWP 39 Section 3.1.1 -
+              Mandatory-to-Implement Algorithms. Picks a balanced MTI per cryptographic role
+              (signature / KEM / hash) and emits an editable recommendation document.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div className="glass-panel p-3 flex items-start gap-2">

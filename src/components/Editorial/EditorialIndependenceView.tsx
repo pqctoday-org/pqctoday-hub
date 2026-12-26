@@ -13,6 +13,7 @@ import {
   PageHeader,
   ReadingPage,
 } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 
 const EFFECTIVE_DATE = '9 May 2026'
 const POLICY_VERSION = '1.0'
@@ -29,20 +30,24 @@ export function EditorialIndependenceView() {
       className={cn('gap-6 md:gap-8', phoneGutter)}
       header={
         <PageHeader
-          eyebrow="Policy"
           title="Editorial Independence"
           titleClassName="page-title"
+          decision={PILOT_SITE_PAGES.editorial.decision}
+          takeaway={PILOT_SITE_PAGES.editorial.takeaway}
           count={{
             value: EDITORIAL_SECTION_COUNT,
             unit: 'sections',
             title: `Version ${POLICY_VERSION} · Effective ${EFFECTIVE_DATE} · Last updated ${EFFECTIVE_DATE}`,
           }}
           forYou={forYou}
-          summary={`The binding policy that governs how sponsorship and editorial content interact at PQC Today · Version ${POLICY_VERSION} · effective ${EFFECTIVE_DATE} · last updated ${EFFECTIVE_DATE}`}
+          summary={`Version ${POLICY_VERSION} · effective ${EFFECTIVE_DATE} · last updated ${EFFECTIVE_DATE}`}
         />
       }
       notice={
-        <NoticeLine text="This policy is binding on PQC Today maintainers and supersedes any contrary representation made in sponsor agreements." />
+        <NoticeLine
+          compact
+          text="This policy is binding on PQC Today maintainers and supersedes any contrary representation made in sponsor agreements."
+        />
       }
       body={
         <div className="flex flex-col gap-6 md:gap-8">

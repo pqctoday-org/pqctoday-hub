@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import clsx from 'clsx'
 import type { ComplianceImpact } from '@/hooks/assessmentTypes'
+import { TagChip } from '@/components/grammar'
 
 /**
  * Compact list of compliance frameworks with PQC-requirement status + deadline.
@@ -39,31 +40,26 @@ export function ComplianceImpactList({
         >
           <div className="flex items-center justify-between mb-1 gap-2">
             <span className="font-semibold text-foreground">{c.framework}</span>
-            <span
-              className={clsx(
-                'text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full shrink-0',
+            <TagChip
+              tone={c.requiresPQC === true ? 'warn' : 'neutral'}
+              word={
                 c.requiresPQC === true
-                  ? 'bg-warning/10 text-warning'
+                  ? 'Source states PQC required'
                   : c.requiresPQC === null
-                    ? 'bg-muted/20 text-muted-foreground'
-                    : 'bg-muted text-muted-foreground'
-              )}
-            >
-              {c.requiresPQC === true
-                ? 'Source states PQC required'
-                : c.requiresPQC === null
-                  ? 'Unknown'
-                  : 'No mandate yet'}
-            </span>
+                    ? 'Unknown'
+                    : 'No mandate yet'
+              }
+              className="shrink-0"
+            />
           </div>
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Deadline:</strong> {c.deadline}
           </p>
-          {c.notes && <p className="text-[11px] text-muted-foreground/80 mt-1">{c.notes}</p>}
+          {c.notes && <p className="type-small text-muted-foreground/80 mt-1">{c.notes}</p>}
         </div>
       ))}
       {maxItems && impacts.length > maxItems && (
-        <p className="text-[11px] text-muted-foreground italic">
+        <p className="type-small text-muted-foreground italic">
           +{impacts.length - maxItems} more — see Report for full list.
         </p>
       )}

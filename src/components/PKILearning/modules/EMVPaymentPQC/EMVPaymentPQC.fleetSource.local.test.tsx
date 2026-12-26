@@ -27,7 +27,7 @@ describe('dated fleet context and distinct payment key roles', () => {
     expect(source.parentElement).toHaveTextContent('over 15.6 billion')
     expect(source.parentElement).toHaveTextContent('end of 2025')
     expect(source.parentElement).toHaveTextContent(
-      'not a count of cards using RSA-2048 or offline authentication'
+      'not a count of cards using RSA or offline authentication'
     )
     expect(source.parentElement).not.toHaveTextContent(/largest deployed PKI|14\.7/)
   })
@@ -44,7 +44,7 @@ describe('dated fleet context and distinct payment key roles', () => {
     expect(context.vulnerability).toMatch(
       /does not count the RSA-dependent or offline-authentication subset/
     )
-    expect(content.lastReviewed).toBe('2026-08-24') // A source edit is not a whole-module review.
+    expect(content.lastReviewed).toBe('2026-12-24') // The whole lesson was reviewed on this day.
   })
   it('preserves the issuer/static-data distinction from ICC dynamic signatures and the BDK custody boundary', () => {
     const sda = CARD_AUTH_SPECS.find((x) => x.id === 'sda')!,
@@ -55,7 +55,7 @@ describe('dated fleet context and distinct payment key roles', () => {
     expect(injection).toBeDefined()
     expect(injection.description).toMatch(/ICC public key certificate is created/)
     expect(JSON.stringify(KEY_INJECTION_CEREMONY)).toMatch(/derived initial key/)
-    expect(JSON.stringify(KEY_INJECTION_CEREMONY)).toMatch(/BDK stays inside the authorised HSM/)
+    expect(JSON.stringify(KEY_INJECTION_CEREMONY)).toMatch(/BDK stays inside the authorized HSM/)
   })
   it('rounds only the existing raw signature byte ratio to about52, without treating it as a token ratio', () => {
     const ml = JOSE_SIGNING_ALGORITHMS.find((x) => x.jose === 'ML-DSA-65')!,

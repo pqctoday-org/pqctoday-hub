@@ -12,7 +12,7 @@ import {
   type FipsStatus,
   type RiskColor,
 } from '../data/cryptoLibraries'
-import type { HsmVendorRecord } from '../data/hsmVendors'
+import { getHsmPqcPosture, type HsmVendorRecord } from '../data/hsmVendors'
 import type { FileArtifactRecord } from '../data/fileArtifacts'
 import {
   cbomBomRef,
@@ -84,14 +84,31 @@ export function matchLibrary(name: string, version: string): CryptoLibrary | und
     )
   })
   if (candidates.length <= 1) return candidates[0]
+  // Several release lines share the name: a version on none of them has no record.
   const cv = numericVersion(version)
-  if (cv) {
-    const byVersion = candidates.find(
-      (l) => majorMinor(numericVersion(l.latestVersion)) === majorMinor(cv)
-    )
-    if (byVersion) return byVersion
+  return candidates.find((l) => majorMinor(numericVersion(l.latestVersion)) === majorMinor(cv))
+}
+
+/** True when the version is one the library's certificate names. */
+function isCertifiedVersion(lib: CryptoLibrary, version: string): boolean {
+  return Boolean(lib.moduleVersions?.includes(version.trim().replace(/^v/i, '')))
+}
+
+/**
+ * The FIPS status and note for one SBOM component. A certificate names specific module
+ * versions, so another version of the same library does not inherit its status.
+ */
+export function componentValidation(
+  lib: CryptoLibrary,
+  version: string
+): { fipsStatus: FipsStatus; notes: string } {
+  if (!lib.cmvpCertNumber || isCertifiedVersion(lib, version)) {
+    return { fipsStatus: lib.fipsStatus, notes: lib.notes }
   }
-  return candidates[0]
+  return {
+    fipsStatus: 'unknown',
+    notes: `Version ${version || '(not given)'} is not a module version on the certificate listed for this library, so its FIPS status is not established. ${lib.notes}`,
+  }
 }
 
 // ── Adapters: each catalog shape → a neutral CBOM component input ────────────
@@ -137,7 +154,7 @@ export function hsmToCbomInput(h: HsmVendorRecord): CbomComponentInput {
       { name: 'pqctoday:fipsLevel', value: `Reported level ${h.fipsLevel}` },
       { name: 'pqctoday:fipsStatus', value: h.fipsStatus },
       { name: 'pqctoday:platformBinding', value: h.platformBinding },
-      { name: 'pqctoday:posture', value: h.posture },
+      { name: 'pqctoday:posture', value: getHsmPqcPosture(h) },
       ...(h.cmvpCertNumber
         ? [{ name: 'pqctoday:cmvpEditionScope', value: CMVP_EDITION_SCOPE }]
         : []),

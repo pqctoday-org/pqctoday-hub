@@ -199,7 +199,7 @@ export const HsmKeyTable = () => {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-semibold text-sm flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <KeyIcon size={14} className="text-primary" /> HSM Key Registry
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5 ml-5">
@@ -209,9 +209,7 @@ export const HsmKeyTable = () => {
           </div>
           <div className="flex items-center gap-2">
             {discoverCount !== null && (
-              <span className="text-xs text-status-success animate-fade-in">
-                +{discoverCount} discovered
-              </span>
+              <span className="text-xs text-status-success">+{discoverCount} discovered</span>
             )}
             <Button
               variant="ghost"
@@ -227,7 +225,7 @@ export const HsmKeyTable = () => {
             <Button
               variant="ghost"
               onClick={() => clearHsmKeys({ slotId: slotRef.current })}
-              className="text-[10px] px-2 py-0.5 rounded border border-border hover:bg-muted text-muted-foreground transition-colors"
+              className="type-small px-2 py-0.5 rounded border border-border hover:bg-muted text-muted-foreground transition-colors"
               title="Clear all key objects from this slot's registry"
             >
               Clear Keys
@@ -290,7 +288,7 @@ export const HsmKeyTable = () => {
                             variant="ghost"
                             type="button"
                             onClick={() => destroyKey(k)}
-                            className="text-status-error text-[10px] font-sans font-medium hover:underline"
+                            className="text-status-error type-small font-sans font-medium hover:underline"
                             aria-label={`Confirm destroy key ${k.handle}`}
                           >
                             destroy?
@@ -299,7 +297,7 @@ export const HsmKeyTable = () => {
                             variant="ghost"
                             type="button"
                             onClick={() => setConfirmHandle(null)}
-                            className="text-muted-foreground text-[10px] font-sans hover:underline"
+                            className="text-muted-foreground type-small font-sans hover:underline"
                           >
                             cancel
                           </Button>

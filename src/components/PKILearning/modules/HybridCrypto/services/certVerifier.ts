@@ -270,17 +270,21 @@ export function altSignatureInput(tbs: TBSCertificate): Uint8Array {
   return derSequence([children[0], children[1], ...children.slice(3)])
 }
 
-/** Verify both the conventional and the alternative signature of an Alt-Sig cert. */
-export function verifyAltSigCert(cert: Certificate): VerificationCheck[] {
-  const checks = verifyIssuedBy(cert, cert)
-  const altKey = findExtension(cert, OID.altSigPubKey)
+/** Verify both the conventional and the alternative signature of an Alt-Sig cert (self-signed or CA-issued). */
+export function verifyAltSigCert(
+  cert: Certificate,
+  issuer: Certificate = cert
+): VerificationCheck[] {
+  const checks = verifyIssuedBy(cert, issuer)
+  const subjectAltKey = findExtension(cert, OID.altSigPubKey)
   const altAlg = findExtension(cert, OID.altSigAlg)
   const altVal = findExtension(cert, OID.altSigValue)
-  if (!altKey || !altAlg || !altVal) {
+  const issuerAltKey = findExtension(issuer, OID.altSigPubKey)
+  if (!subjectAltKey || !altAlg || !altVal || !issuerAltKey) {
     checks.push({ name: 'Alternative-signature extensions present', ok: false })
     return checks
   }
-  const spki = AsnConvert.parse(altKey.extnValue.buffer, SubjectPublicKeyInfo)
+  const spki = AsnConvert.parse(issuerAltKey.extnValue.buffer, SubjectPublicKeyInfo)
   const algOid = readAlgorithmOid(new Uint8Array(altAlg.extnValue.buffer))
   const sigBits = new Uint8Array(altVal.extnValue.buffer)
   // AltSignatureValue ::= BIT STRING — skip tag, length and the unused-bits byte.

@@ -365,7 +365,7 @@ export function ObjectiveChangesList({ className }: { className?: string }) {
       className={className}
       data-testid="objective-changes-list"
     >
-      <h2 id="objective-changes-heading" className="text-xl font-extrabold text-heading">
+      <h2 id="objective-changes-heading" className="type-section-title">
         Changes in your objectives
         {groups.length > 0 ? (
           <span className="ml-2 align-middle text-sm font-bold text-muted-foreground">

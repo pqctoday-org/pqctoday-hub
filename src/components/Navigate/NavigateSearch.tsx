@@ -2,6 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 import type { ForceClusterGraph } from '@/data/forceClusterGraph'
+import { loadKnowledgeText, type KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import { GRAPH_TOKEN, TYPE_LABEL } from './graphVisuals'
 import { searchNodes } from './graphFilters'
 
@@ -11,21 +12,50 @@ interface NavigateSearchProps {
   onPick: (nodeId: string) => void
   /** Focus the box when it appears — only when the reader pressed "Search", which asks for it. */
   focusOnMount?: boolean
+  /** Lazy-loads the on-demand patents shard when the reader starts searching. */
+  onEnsurePatents?: () => void
 }
 
 /**
- * Find a record by name across the whole graph, including the records the node-count cap or the
- * category filters leave out of the scene. A combobox: arrow keys move through the results, Enter
- * opens the highlighted one, Escape clears the box.
+ * Find a record by name or knowledge-model alias across the whole graph, including the records
+ * the node-count cap or the category filters leave out of the scene. A combobox: arrow keys
+ * move through the results, Enter opens the highlighted one, Escape clears the box.
  */
-export function NavigateSearch({ graph, onPick, focusOnMount }: NavigateSearchProps) {
+export function NavigateSearch({
+  graph,
+  onPick,
+  focusOnMount,
+  onEnsurePatents,
+}: NavigateSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (focusOnMount) inputRef.current?.focus()
   }, [focusOnMount])
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const results = useMemo(() => searchNodes(graph, query), [graph, query])
+  const [knowledgeText, setKnowledgeText] = useState<KnowledgeTextFile | null>(null)
+  const textRequestedRef = useRef(false)
+  const results = useMemo(
+    () => searchNodes(graph, query, 8, knowledgeText),
+    [graph, query, knowledgeText]
+  )
+  // Lazily fetch `knowledge-text.json` only when label + alias search returns few hits.
+  useEffect(() => {
+    if (textRequestedRef.current || knowledgeText) return
+    if (query.trim().length < 3 || results.length >= 4) return
+    textRequestedRef.current = true
+    let alive = true
+    void loadKnowledgeText()
+      .then((file) => {
+        if (alive) setKnowledgeText(file)
+      })
+      .catch(() => {
+        textRequestedRef.current = false
+      })
+    return () => {
+      alive = false
+    }
+  }, [query, results.length, knowledgeText])
   const listId = useId()
   const optionId = (i: number) => `${listId}-opt-${i}`
   const open = query.trim().length >= 2
@@ -51,12 +81,14 @@ export function NavigateSearch({ graph, onPick, focusOnMount }: NavigateSearchPr
           aria-controls={open && results.length > 0 ? listId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={open && results.length > 0 ? optionId(active) : undefined}
-          placeholder="Find a record (e.g. ML-KEM-768, FIPS 203, OpenSSL)"
+          placeholder="Find a record or alias (e.g. Kyber, FIPS 203, OpenSSL)"
           value={query}
           ref={inputRef}
           onChange={(e) => {
-            setQuery(e.target.value)
+            const val = e.target.value
+            setQuery(val)
             setActive(0)
+            if (val.trim().length >= 2) onEnsurePatents?.()
           }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') {
@@ -75,7 +107,7 @@ export function NavigateSearch({ graph, onPick, focusOnMount }: NavigateSearchPr
               setQuery('')
             }
           }}
-          className="h-8 w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+          className="max-md:min-h-touch md:h-9 w-full bg-transparent type-field text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
       </div>
       {/* Read out as the result count changes, so a screen-reader user hears the matches. */}
@@ -83,7 +115,7 @@ export function NavigateSearch({ graph, onPick, focusOnMount }: NavigateSearchPr
         {open ? `${results.length} matching record${results.length === 1 ? '' : 's'}` : ''}
       </p>
       {open && results.length === 0 && (
-        <p className="mt-1 px-2 py-1 text-xs text-muted-foreground">No record matches.</p>
+        <p className="mt-1 px-2 py-1 type-small text-muted-foreground">No record matches.</p>
       )}
       {open && results.length > 0 && (
         <ul
@@ -104,7 +136,7 @@ export function NavigateSearch({ graph, onPick, focusOnMount }: NavigateSearchPr
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(i)}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs ${
+              className={`flex cursor-pointer items-center gap-2 rounded px-2 py-1 max-md:min-h-touch type-small ${
                 i === active ? 'bg-muted text-foreground' : 'text-foreground'
               }`}
             >

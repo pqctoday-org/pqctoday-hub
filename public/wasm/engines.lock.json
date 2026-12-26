@@ -3,16 +3,16 @@
   "producer": "pqctoday-org/pqctoday-hsm",
   "bundles": {
     "cacp-kmip": {
-      "hsmCommit": "48967aeeb31aadf487238c4102894a779377ba20",
+      "hsmCommit": "1767f444f6eb5b0ce489e7c4620103e7efe85859",
       "release": {
-        "tag": "engines-5",
-        "asset": "cacp-kmip-48967aee.tar.gz",
-        "tarballSha256": "3df8ac3525e4e0009538e3800ddb27bdd31c994dcf0be24b37b9df9b5ed1a34d"
+        "tag": "engines-11",
+        "asset": "cacp-kmip-1767f444.tar.gz",
+        "tarballSha256": "1a047b83c2e2caaaeb00de7b0557a2375b957eaa923a44263a02636f526859f7"
       },
       "files": {
         "public/wasm/rust-kmip/pqctoday_kmip_wasm_bg.wasm": {
-          "sha256": "77fd95ff3b72e7cc91450a4755dae1f05d774f570c0e5cc5a392076207fc1dab",
-          "bytes": 6061866
+          "sha256": "b0af6829ef4ae4df8234c059e42e7870f36a3fb458a4842bf6783020c614b12c",
+          "bytes": 6076586
         },
         "src/wasm/kmip/pqctoday_kmip_wasm.d.ts": {
           "sha256": "a451e8abf7e279cde030f8e5354ac46c09984051e10435a784d6708d2c5b8eb6",
@@ -31,11 +31,11 @@
           "bytes": 79836
         },
         "src/wasm/kmip/pqctoday_kmip_wasm_bg.wasm": {
-          "sha256": "77fd95ff3b72e7cc91450a4755dae1f05d774f570c0e5cc5a392076207fc1dab",
-          "bytes": 6061866
+          "sha256": "b0af6829ef4ae4df8234c059e42e7870f36a3fb458a4842bf6783020c614b12c",
+          "bytes": 6076586
         },
         "src/wasm/kmip/pqctoday_kmip_wasm_bg.wasm.d.ts": {
-          "sha256": "ff4b211e6c4190367cb41c655d157fdb7edc9c452b1afb4f657cc8c1434742bd",
+          "sha256": "786b7c238ae46c8f4ce2ff87e6c8a7554584bfbee58f03430df78db2c14bd7b6",
           "bytes": 12703
         }
       }
@@ -117,38 +117,38 @@
       }
     },
     "openssh-pkcs11": {
-      "hsmCommit": "bc92034d12d32b3a1b32111d2114e6a1fb8a6205",
+      "hsmCommit": "fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c",
       "release": {
-        "tag": "engines-5",
-        "asset": "openssh-pkcs11-bc92034d.tar.gz",
-        "tarballSha256": "7959697c3d786376d070f25ac1716297f63fa597fc581b298a29230ede9d424e"
+        "tag": "engines-9",
+        "asset": "openssh-pkcs11-fe5cada8.tar.gz",
+        "tarballSha256": "549d33093b8c02ed2e36805343dbe6be6da571c60122cbe09a55965380e47db0"
       },
       "files": {
         "public/wasm/openssh-server.js": {
-          "sha256": "8edb152cf41ff50fd04a864630006f36d8e15e4b087f612fd14d4c1e95a9ab16",
-          "bytes": 264312
+          "sha256": "c58f68f834d7faefe42384a0419e9bf35baddcd2006dcf2cc1f8cce8476a6b77",
+          "bytes": 265036
         },
         "public/wasm/openssh-server.wasm": {
-          "sha256": "bcdef08aae1879433cd735548e1564d7664c8c41945056ffce64c4c3a11bcb70",
-          "bytes": 11227345
+          "sha256": "55d0349f22b3789a8668806e52290dbbf95c5f863d42a2d74f4d28ff2bc34811",
+          "bytes": 11452413
         }
       }
     },
     "openssl-pkcs11": {
-      "hsmCommit": "fd2a7bad0878fd2fdef77cfe6ed6c76a03e1a697",
+      "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
       "release": {
-        "tag": "engines-8",
-        "asset": "openssl-pkcs11-fd2a7bad.tar.gz",
-        "tarballSha256": "3d516ed3f854f397f951d7fcc6e71585d655e636a21d73a962e1ad556d98ae0d"
+        "tag": "engines-9",
+        "asset": "openssl-pkcs11-defcff88.tar.gz",
+        "tarballSha256": "f7bb288be1ffa1b60903001ffffc51346cb779e0d893c43c91516488b0114205"
       },
       "files": {
         "public/wasm/openssl.js": {
-          "sha256": "a040907d611ff8e33cfebb119ac76dfb7c152ef884ad2e1a84ff55b26fdcdebe",
-          "bytes": 268592
+          "sha256": "48768200c54163f50565c6de385b018ad9ff299fa03381d3fa9ba9d83c1448af",
+          "bytes": 270091
         },
         "public/wasm/openssl.wasm": {
-          "sha256": "14018bc6a684babf4c1db381de73e226cc73f6f6b51a2d29fa52ea051203ee29",
-          "bytes": 8389239
+          "sha256": "9f688e080551a491fc2c31bac022bcb2237e9ad0518eb2cdb2d320b8a7b2c6c5",
+          "bytes": 8524917
         }
       }
     },
@@ -169,37 +169,37 @@
       }
     },
     "softhsm-cpp-engine": {
-      "hsmCommit": "d1f62a418ce02d6d4aa90fc32674b7aad1a5f2a0",
+      "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
       "release": {
-        "tag": "engines-5",
-        "asset": "softhsm-cpp-engine-d1f62a41.tar.gz",
-        "tarballSha256": "e25ca4a0bef036ea17ac7f20a7b9d992619176a29ad40f86bf071ad26501537b"
+        "tag": "engines-9",
+        "asset": "softhsm-cpp-engine-defcff88.tar.gz",
+        "tarballSha256": "09daf6523d17d52a7e644e455f55df3964a4c6fe88da643a4d63ed5b9f301423"
       },
       "files": {
         "public/wasm/libsofthsmv3.wasm": {
-          "sha256": "9ce56d71c324a4893b7fd0080a63ff8ec379b9bf654ee6216915587ff13ad83b",
-          "bytes": 2474377
+          "sha256": "d9c090cda553504e03ecac7492adeccff5401a807cb82f4e23a850ab0d5905c5",
+          "bytes": 2432063
         },
         "public/wasm/softhsm.wasm": {
-          "sha256": "9ce56d71c324a4893b7fd0080a63ff8ec379b9bf654ee6216915587ff13ad83b",
-          "bytes": 2474377
+          "sha256": "d9c090cda553504e03ecac7492adeccff5401a807cb82f4e23a850ab0d5905c5",
+          "bytes": 2432063
         },
         "src/vendor/softhsm-wasm/wasm/softhsm.wasm": {
-          "sha256": "9ce56d71c324a4893b7fd0080a63ff8ec379b9bf654ee6216915587ff13ad83b",
-          "bytes": 2474377
+          "sha256": "d9c090cda553504e03ecac7492adeccff5401a807cb82f4e23a850ab0d5905c5",
+          "bytes": 2432063
         }
       }
     },
     "softhsmrustv3-engine": {
-      "hsmCommit": "5443f045961e32ced16fdecc48b2700a4a1bc015",
+      "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
       "release": {
-        "tag": "engines-6",
-        "asset": "softhsmrustv3-engine-5443f045.tar.gz",
-        "tarballSha256": "1973135e2a105707fdc139dc35a2293f09eea6aedad25e53155e4a7d73cbe975"
+        "tag": "engines-9",
+        "asset": "softhsmrustv3-engine-defcff88.tar.gz",
+        "tarballSha256": "beb05757c447c1d2d019ef1165286fa7183c7bd6a85217a09f3866354b618438"
       },
       "files": {
         "public/wasm/rust/build-profile.json": {
-          "sha256": "a01d4624281554b5b5e7601387b3fff5f2f445bc71120e167ec74ef13c47d744",
+          "sha256": "fa44a3b1aa1ba90a6b7e6920ea34d9a23f6c18580816a24c6692b6953368f77e",
           "bytes": 190
         },
         "public/wasm/rust/softhsmrustv3.d.ts": {
@@ -215,11 +215,11 @@
           "bytes": 61467
         },
         "public/wasm/rust/softhsmrustv3_bg.wasm": {
-          "sha256": "fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0",
-          "bytes": 4136081
+          "sha256": "9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd",
+          "bytes": 4138227
         },
         "public/wasm/rust/softhsmrustv3_bg.wasm.d.ts": {
-          "sha256": "e81dc63eb9171067cd3cb9e519d840bb70331e5af9feaddde41be2b2617286c2",
+          "sha256": "1ea72a4e6db7f6bc4e81a77c71e99ab78a5ef7753a34e1de93160b3a85100967",
           "bytes": 11918
         },
         "src/vendor/softhsm-wasm/wasm/softhsmrustv3.d.ts": {
@@ -235,11 +235,11 @@
           "bytes": 61467
         },
         "src/vendor/softhsm-wasm/wasm/softhsmrustv3_bg.wasm": {
-          "sha256": "fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0",
-          "bytes": 4136081
+          "sha256": "9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd",
+          "bytes": 4138227
         },
         "src/vendor/softhsm-wasm/wasm/softhsmrustv3_bg.wasm.d.ts": {
-          "sha256": "e81dc63eb9171067cd3cb9e519d840bb70331e5af9feaddde41be2b2617286c2",
+          "sha256": "1ea72a4e6db7f6bc4e81a77c71e99ab78a5ef7753a34e1de93160b3a85100967",
           "bytes": 11918
         },
         "src/wasm/softhsmrustv3.d.ts": {
@@ -255,26 +255,26 @@
           "bytes": 61467
         },
         "src/wasm/softhsmrustv3_bg.wasm": {
-          "sha256": "fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0",
-          "bytes": 4136081
+          "sha256": "9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd",
+          "bytes": 4138227
         },
         "src/wasm/softhsmrustv3_bg.wasm.d.ts": {
-          "sha256": "e81dc63eb9171067cd3cb9e519d840bb70331e5af9feaddde41be2b2617286c2",
+          "sha256": "1ea72a4e6db7f6bc4e81a77c71e99ab78a5ef7753a34e1de93160b3a85100967",
           "bytes": 11918
         }
       }
     },
     "strongswan": {
-      "hsmCommit": "bf53023b78b42078b5936dab91809eaeb9f756e3",
+      "hsmCommit": "babee40eeb7c06708c17c7a58ece498b06aea788",
       "release": {
-        "tag": "engines-5",
-        "asset": "strongswan-bf53023b.tar.gz",
-        "tarballSha256": "1e006b30f8af82710c01274c7791b2fa749d3731d3be6f603a539150c2337dda"
+        "tag": "engines-10",
+        "asset": "strongswan-babee40e.tar.gz",
+        "tarballSha256": "d594f39daf42cda59fd23be3664698736345b7d966554f3ffb3758a030a10f43"
       },
       "files": {
         "public/wasm/strongswan.wasm": {
-          "sha256": "43a5e9cede0c399c2ccc40daa8281f22be55a9e93bc8250fbf2f6c579abd72db",
-          "bytes": 14052322
+          "sha256": "e8b2cb373eda953bffa41f9b76519955f3f142e082afe80c69b76c1bd2e367f6",
+          "bytes": 13557815
         }
       }
     }

@@ -137,7 +137,7 @@ export const KeyTable: React.FC<KeyTableProps> = ({
       <div className="hidden md:flex flex-1 min-h-[300px] overflow-hidden rounded-xl border border-border bg-card flex-col">
         <div className="overflow-x-auto overflow-y-auto flex-1 custom-scrollbar">
           <table className="w-full text-left text-sm border-collapse table-fixed">
-            <thead className="bg-muted text-muted-foreground uppercase text-xs sticky top-0 backdrop-blur-md z-10">
+            <thead className="type-eyebrow bg-muted text-muted-foreground sticky top-0 backdrop-blur-md z-10">
               <tr>
                 {(['name', 'type', 'algorithm', 'size', 'id', 'timestamp'] as SortColumn[]).map(
                   (col) => (
@@ -202,7 +202,7 @@ export const KeyTable: React.FC<KeyTableProps> = ({
                     <td className="p-4">
                       <span
                         className={clsx(
-                          'px-2 py-0.5 rounded text-[10px] uppercase font-bold',
+                          'type-eyebrow px-2 py-0.5 rounded font-bold',
                           key.type === 'public'
                             ? 'bg-primary/20 text-primary'
                             : key.type === 'private'
@@ -257,7 +257,7 @@ export const KeyTable: React.FC<KeyTableProps> = ({
                   </span>
                   <span
                     className={clsx(
-                      'px-2 py-0.5 rounded text-[10px] uppercase font-bold shrink-0',
+                      'type-eyebrow px-2 py-0.5 rounded font-bold shrink-0',
                       key.type === 'public'
                         ? 'bg-primary/20 text-primary'
                         : key.type === 'private'

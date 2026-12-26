@@ -180,8 +180,16 @@ export interface SoftwareItem {
   /** Composite (classical + PQC) signature support, from `hybrid_sig_support`.
    *  Undefined = not assessed. */
   hybridSigSupport?: HybridSigToken
+  /** Merkle Tree Certificate support, from `mtc_support` (browsers, PKI,
+   *  certificate lifecycle, TLS and edge products). Undefined = not assessed;
+   *  `['none']` = assessed, no MTC support (or only planned). */
+  mtcSupport?: MtcToken[]
   status?: 'New' | 'Updated' | 'Deleted'
 }
+
+/** One `mtc_support` token: accepts Merkle Tree Certificates, issues them,
+ *  either one as an experiment or preview, or none. */
+export type MtcToken = 'verify' | 'verify-experimental' | 'issue' | 'issue-experimental' | 'none'
 
 /** One `hybrid_kem_support` token: hybrid TLS on by default, hybrid TLS the
  *  user must turn on, a hybrid KEM programming API, an experimental one, or none. */

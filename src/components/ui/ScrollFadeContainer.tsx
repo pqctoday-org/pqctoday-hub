@@ -96,7 +96,7 @@ const ScrollFadeContainer = React.forwardRef<HTMLDivElement, ScrollFadeContainer
           aria-hidden="true"
         />
         {showScrollHint && overflows && (
-          <p className="mt-1.5 text-[11px] font-medium text-muted-foreground sm:hidden">
+          <p className="mt-1.5 type-small font-medium text-muted-foreground sm:hidden">
             {scrollHint}
           </p>
         )}

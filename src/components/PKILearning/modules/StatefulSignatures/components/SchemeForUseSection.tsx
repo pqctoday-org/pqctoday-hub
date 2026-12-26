@@ -34,12 +34,12 @@ export const SchemeForUseSection: React.FC = () => {
   }))
 
   return (
-    <section className="glass-panel p-6" data-testid="scheme-for-use">
+    <section className="rounded-xl border border-border bg-card p-6" data-testid="scheme-for-use">
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2 rounded-lg bg-primary/10">
           <ListChecks size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Which scheme for which use</h2>
+        <h2 className="type-section-title">Which scheme for which use</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>

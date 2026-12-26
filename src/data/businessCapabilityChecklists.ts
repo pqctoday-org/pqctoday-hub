@@ -112,7 +112,7 @@ const BUSINESS_CAPABILITY_SEEDS: Record<string, RawBusinessCapabilitySeed> = {
   'compliance-checklist': {
     productionToolCategory: 'Regulatory Compliance Management & Control Mapping Suites',
     requiredCapabilities: [
-      'Multi-framework control cross-walking across CNSA 2.0, NIST IR 8547 / SP 800-131A (Rev. 2; Rev. 3 draft), EU DORA / NIS2 (no explicit PQC mandate; read through ICT-risk and state-of-the-art-cryptography duties), PCI DSS v4.0.1, ISO/IEC 27001, and the EU coordinated PQC roadmap.',
+      'Multi-framework control cross-walking across CNSA 2.0, NIST IR 8547 / SP 800-131A (Rev. 2; Rev. 3 draft), EU DORA / NIS2 (no explicit PQC mandate; read through ICT-risk duties, and NIS2’s reference to the state of the art), PCI DSS v4.0.1, ISO/IEC 27001, and the EU coordinated PQC roadmap.',
       'Per-obligation evidence attachment slots distinguishing policy documents from technical configuration exports.',
       'Jurisdiction-aware filtering based on the geographic footprint and regulated sectors of each business unit.',
     ],

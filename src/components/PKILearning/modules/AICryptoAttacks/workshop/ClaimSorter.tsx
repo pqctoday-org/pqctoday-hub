@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { ListChecks, CheckCircle2, XCircle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { CLAIM_SORTER_ITEMS } from '../data/claimSorterData'
+import {
+  CLAIM_SORTER_ITEMS,
+  CLAIM_SORTER_SCOPES,
+  type ClaimSorterScope,
+} from '../data/claimSorterData'
 import type { ClaimMaturity } from '../data/sourceClaims'
 import { ClaimLine } from '../components/ClaimLine'
+import { RoleButton } from '@/components/grammar'
 
 interface AnswerState {
   maturity?: ClaimMaturity
-  scope?: 'full' | 'reduced'
+  scope?: ClaimSorterScope
   revealed?: boolean
 }
 
@@ -34,21 +38,24 @@ export const ClaimSorter: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
               <ListChecks size={20} className="text-primary" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gradient">
-                Step 4: Claim &amp; Rubric Sorter (12 Statements)
+              <h3 className="type-block-title">
+                Step 4: Claim &amp; Rubric Sorter ({CLAIM_SORTER_ITEMS.length} Statements)
               </h3>
               <p className="text-sm text-muted-foreground">
                 Classify each statement by evidence maturity (<code>demonstrated</code>,{' '}
-                <code>reported</code>, or <code>hypothesised</code>) and target scope (
-                <code>full</code> vs <code>reduced</code>), then check your classification against
-                the primary source and Capability Rubric.
+                <code>reported</code>, or <code>hypothesized</code>) and target scope:{' '}
+                <code>full</code> (a complete production target), <code>reduced</code>{' '}
+                (round-reduced, sparse-secret or test-range variants), <code>conceptual</code> (an
+                asymptotic result with no practical attack at standard parameters), or{' '}
+                <code>synthesis</code> (an analyst view built from several claims). Then check your
+                classification against the primary source and Capability Rubric.
               </p>
             </div>
           </div>
@@ -74,7 +81,7 @@ export const ClaimSorter: React.FC = () => {
 
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="space-y-1">
-                    <span className="text-[11px] text-muted-foreground block">
+                    <span className="type-small text-muted-foreground block">
                       Maturity classification
                     </span>
                     <div
@@ -82,55 +89,62 @@ export const ClaimSorter: React.FC = () => {
                       role="group"
                       aria-label={`Maturity ${idx + 1}`}
                     >
-                      {(['demonstrated', 'reported', 'hypothesised'] as const).map((m) => (
-                        <Button
-                          key={m}
-                          type="button"
-                          size="sm"
-                          variant={ans.maturity === m ? 'gradient' : 'outline'}
-                          onClick={() => updateAnswer(item.id, { maturity: m, revealed: false })}
-                          className="text-xs"
-                          aria-pressed={ans.maturity === m}
-                        >
-                          {m}
-                        </Button>
-                      ))}
+                      {(['demonstrated', 'reported', 'hypothesised'] as const).map((m) => {
+                        const isSelected = ans.maturity === m
+                        return (
+                          <RoleButton
+                            emphasis={isSelected ? 'primary' : 'secondary'}
+                            key={m}
+                            type="button"
+                            dense
+                            onClick={() => updateAnswer(item.id, { maturity: m, revealed: false })}
+                            className="text-xs"
+                            aria-pressed={isSelected}
+                          >
+                            {m}
+                          </RoleButton>
+                        )
+                      })}
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[11px] text-muted-foreground block">Target scope</span>
+                    <span className="type-small text-muted-foreground block">Target scope</span>
                     <div
-                      className="flex gap-1.5"
+                      className="flex flex-wrap gap-1.5"
                       role="group"
                       aria-label={`Target scope ${idx + 1}`}
                     >
-                      {(['full', 'reduced'] as const).map((sc) => (
-                        <Button
-                          key={sc}
-                          type="button"
-                          size="sm"
-                          variant={ans.scope === sc ? 'gradient' : 'outline'}
-                          onClick={() => updateAnswer(item.id, { scope: sc, revealed: false })}
-                          className="text-xs"
-                          aria-pressed={ans.scope === sc}
-                        >
-                          {sc}
-                        </Button>
-                      ))}
+                      {CLAIM_SORTER_SCOPES.map((sc) => {
+                        const isSelected = ans.scope === sc
+                        return (
+                          <RoleButton
+                            emphasis={isSelected ? 'primary' : 'secondary'}
+                            key={sc}
+                            type="button"
+                            dense
+                            onClick={() => updateAnswer(item.id, { scope: sc, revealed: false })}
+                            className="text-xs"
+                            aria-pressed={isSelected}
+                          >
+                            {sc}
+                          </RoleButton>
+                        )
+                      })}
                     </div>
                   </div>
 
                   <div className="self-end">
-                    <Button
+                    <RoleButton
+                      emphasis="secondary"
                       type="button"
-                      size="sm"
-                      variant="secondary"
+                      dense
                       disabled={!ans.maturity || !ans.scope}
                       onClick={() => updateAnswer(item.id, { revealed: true })}
+                      className="text-xs"
                     >
                       Check &amp; Reveal Source
-                    </Button>
+                    </RoleButton>
                   </div>
                 </div>
 

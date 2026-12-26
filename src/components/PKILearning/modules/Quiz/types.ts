@@ -28,7 +28,8 @@ export const QUIZ_CATEGORIES = [
   'quantum-threats',
   'hybrid-crypto',
   'crypto-agility',
-  'vpn-ssh-pqc',
+  'vpn-pqc',
+  'ssh-pqc',
   'stateful-signatures',
   'email-signing',
   'kms-pqc',
@@ -100,6 +101,8 @@ export const QUIZ_CATEGORIES = [
   'media-drm-pqc',
   // 11-21: LM-087, AI as an Attacker of Cryptography.
   'ai-crypto-threats',
+  // 12-18: Trust Services (eIDAS / ETSI) post-quantum migration.
+  'trust-services-pqc',
 ] as const
 
 export type QuizCategory = (typeof QUIZ_CATEGORIES)[number]

@@ -163,7 +163,7 @@ export const DocumentTable = ({
     <div className="glass-panel p-4 space-y-4">
       {/* Header bar */}
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-sm font-bold font-display text-heading">
+        <h3 className="type-block-title">
           {title ?? `Documents`}
           <span className="ml-2 text-xs font-normal text-muted-foreground">
             — {rows.length} {rows.length === 1 ? 'entry' : 'entries'}
@@ -190,7 +190,7 @@ export const DocumentTable = ({
 
       {/* Table view */}
       {viewMode === 'table' && (
-        <div className="glass-panel glass-panel-row overflow-hidden">
+        <div className="rounded-lg border border-border bg-card/50 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <caption className="sr-only">
@@ -262,7 +262,7 @@ export const DocumentTable = ({
                       {/* Phase */}
                       <td className="p-4">
                         <span
-                          className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-black whitespace-nowrap"
+                          className="type-eyebrow inline-flex items-center px-2 py-0.5 rounded font-bold text-primary-foreground whitespace-nowrap"
                           style={{ backgroundColor: colors.start }}
                         >
                           {row.phase}
@@ -328,7 +328,7 @@ export const DocumentTable = ({
                             className={clsx(
                               'p-1.5 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-primary',
                               rowIsEnriched
-                                ? 'text-primary hover:text-primary/80 hover:bg-primary/10'
+                                ? 'text-primary hover:text-primary-hover hover:bg-primary/10'
                                 : 'text-muted-foreground hover:text-primary hover:bg-primary/10'
                             )}
                             title={

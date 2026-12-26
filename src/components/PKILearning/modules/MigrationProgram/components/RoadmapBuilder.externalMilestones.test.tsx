@@ -85,12 +85,13 @@ describe('RoadmapBuilder: external milestones keep their own classification and 
     const target = screen.getByRole('button', { name: /Target: migrate key exchange/ })
     const scoped = screen.getByRole('button', { name: /Regulated sector deadline/ })
     expect(policy).toHaveTextContent('Recommendation / guidance')
-    expect(policy.getAttribute('title')).toMatch(
-      /Agency A · Policy publication · .*example\.test\/policy/
-    )
+    expect(policy).toHaveTextContent('Agency A · Policy publication')
+    expect(
+      screen.getByRole('link', { name: /^source for .*National PQC policy statement/ })
+    ).toHaveAttribute('href', expect.stringMatching(/example\.test\/policy/))
     expect(target).toHaveTextContent('Official target (planning)')
     expect(scoped).toHaveTextContent('Mandatory for its stated scope')
-    expect(scoped.getAttribute('title')).toMatch(/Regulator C · Deadline/)
+    expect(scoped).toHaveTextContent('Regulator C · Deadline')
     fireEvent.click(scoped)
     expect(screen.getByText(/External milestones \(1\/3 selected\)/)).toBeVisible()
   })
@@ -100,7 +101,9 @@ describe('RoadmapBuilder: external milestones keep their own classification and 
     expect(
       screen.getByText(/mixes policy publications, advisory targets, and binding deadlines/)
     ).toBeVisible()
-    expect(screen.getByText(/A country listing does not tell you which apply to you/)).toBeVisible()
+    expect(
+      screen.getByText(/Seeing a country in the list does not mean its dates apply to you/)
+    ).toBeVisible()
   })
 
   it('exports a policy publication, an advisory target and a scoped deadline each with its own type, issuer and status', () => {

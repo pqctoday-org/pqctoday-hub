@@ -2,10 +2,10 @@
 /**
  * Render-parity golden test for the ResearchQuantumImpact ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after the module
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -20,6 +20,7 @@ describe('ResearchQuantumImpact render parity', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     // header title
     expect(screen.getByRole('heading', { name: 'Researcher Quantum Impact' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)

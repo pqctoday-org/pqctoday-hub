@@ -11,8 +11,8 @@ export const EvidenceCite: React.FC<{ of: CkksEvidenceKey; children: React.React
     href={ckksEvidenceUrl(of)}
     target="_blank"
     rel="noopener noreferrer"
-    title={`Evidence record ${CKKS_EVIDENCE[of]}`}
-    className="text-primary underline underline-offset-2 hover:text-primary/80"
+    data-evidence-record={CKKS_EVIDENCE[of]}
+    className="text-primary underline underline-offset-2 hover:text-primary-hover"
   >
     {children}
   </a>

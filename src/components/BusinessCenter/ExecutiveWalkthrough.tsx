@@ -9,7 +9,7 @@
  */
 import { X, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
 import { useCommandCenterOnboardingStore } from '@/store/useCommandCenterOnboardingStore'
 
@@ -18,7 +18,13 @@ import { useCommandCenterOnboardingStore } from '@/store/useCommandCenterOnboard
 // don't exist; see the plan's §3.1 correction.
 const WALKTHROUGH_TOOL_IDS = ['board-pitch', 'roi-calculator', 'policy-generator']
 
-export function ExecutiveWalkthrough({ onJumpToZoneMap }: { onJumpToZoneMap: () => void }) {
+export function ExecutiveWalkthrough({
+  onJumpToZoneMap,
+  hideHeading = false,
+}: {
+  onJumpToZoneMap: () => void
+  hideHeading?: boolean
+}) {
   const dismiss = useCommandCenterOnboardingStore((s) => s.dismissExecWalkthrough)
   const steps = WALKTHROUGH_TOOL_IDS.map((id) => BUSINESS_TOOLS.find((t) => t.id === id)).filter(
     (t): t is (typeof BUSINESS_TOOLS)[number] => Boolean(t)
@@ -27,27 +33,27 @@ export function ExecutiveWalkthrough({ onJumpToZoneMap }: { onJumpToZoneMap: () 
   if (steps.length === 0) return null
 
   return (
-    <div className="glass-panel p-5 md:p-6 mb-6 relative">
-      <Button
-        variant="ghost"
-        size="sm"
+    <div className="rounded-2xl border border-border bg-card p-5 md:p-6 relative">
+      <RoleButton
+        emphasis="quiet"
+        dense
         onClick={dismiss}
         aria-label="Dismiss walkthrough"
-        className="absolute right-3 top-3 h-7 w-7 p-0"
+        className="absolute right-3 top-3 size-touch md:h-8 md:w-8 p-0 justify-center"
       >
-        <X size={14} />
-      </Button>
-      <h2 className="text-base font-bold mb-1 font-display text-heading">Board pack in 3 steps</h2>
-      <p className="text-sm text-muted-foreground mb-4 max-w-lg">
+        <X size={14} aria-hidden="true" />
+      </RoleButton>
+      {!hideHeading && <h2 className="type-section-title mb-1">Board pack in 3 steps</h2>}
+      <p className="text-sm text-muted-foreground mb-4 max-w-lg pr-8">
         The fastest path to a board-ready package — build these in order, or{' '}
-        <Button
-          variant="link"
-          size="sm"
+        <RoleButton
+          emphasis="quiet"
+          dense
           onClick={onJumpToZoneMap}
-          className="h-auto p-0 align-baseline text-sm font-normal"
+          className="inline-flex h-auto p-0 align-baseline text-sm font-normal underline underline-offset-2"
         >
-          jump straight to the full zone map below
-        </Button>
+          jump straight to the full zone map
+        </RoleButton>
         .
       </p>
       <div className="grid gap-3 sm:grid-cols-3">
@@ -58,10 +64,10 @@ export function ExecutiveWalkthrough({ onJumpToZoneMap }: { onJumpToZoneMap: () 
               key={tool.id}
               to={`/business/tools/${tool.id}`}
               onClick={dismiss}
-              className="glass-panel glass-panel-row p-4 hover:border-primary/40 transition-colors group flex flex-col gap-2"
+              className="rounded-lg border border-border bg-card/50 p-4 hover:border-primary/40 transition-colors group flex flex-col gap-2"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 type-small font-bold text-primary">
                   {i + 1}
                 </span>
                 <Icon className="w-4 h-4 text-primary shrink-0" />

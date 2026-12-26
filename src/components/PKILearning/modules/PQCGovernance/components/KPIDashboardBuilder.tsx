@@ -63,9 +63,11 @@ measure; reporting-only budget utilization is excluded from both score and score
 withheld until at least 70% of the weight of the KPIs that can be scored has
 entered or calculated sample values; KPIs marked data unavailable are left out of that total. Missing rows remain visible and never improve the result by disappearing. This 70% coverage threshold is a Hub worksheet display rule, not a NIST-prescribed maturity or readiness criterion.
 
-The KPI set follows the Applied Quantum framework's Board-Level KPI Pack —
-Coverage, Trust, Inventory, Vendors, and Agility, each with year-1/2/3 targets
-(see Program Foundations · Metrics, KPIs & Reporting). Catalog-wide figures are
+The KPI rows are this worksheet's own set, chosen and weighted by role. They are
+not the five KPIs of the Applied Quantum framework's Board-Level KPI Pack —
+Coverage, Trust, Inventory, Vendors, and Agility — which has its own year-1/2/3
+targets (see the framework's Metrics, KPIs & Reporting section).
+Catalog-wide figures are
 shown only as an educational comparison and never enter the organization score.
 `
 
@@ -141,6 +143,7 @@ export function buildKpiDashboardMarkdown(
     '| KPI | Score | Weight | Target | Value origin | Period | Sample owner | Sample reference | Learner-recorded review label |\n'
   md +=
     '|-----|-------|--------|--------|--------------|--------|-------|----------|--------------|\n'
+  const measurementNotes: string[] = []
   for (const d of dimensions) {
     const observation = observations[d.id]
     const lineage = ` | ${kpiValueOriginLabel(valueOrigins?.[d.id] ?? (touchedIds === undefined ? 'unrecorded' : currentKpiValueOrigin(d, touchedIds.has(d.id))), d.disabled)} | ${observation?.reportingPeriod || 'not provided'} | ${observation?.owner || 'not provided'} | ${observation?.evidenceReference || 'not provided'} | ${observation?.verificationState ?? 'not-verified'} |`
@@ -151,13 +154,22 @@ export function buildKpiDashboardMarkdown(
     const value = scores[d.id] ?? d.autoScore
     if (d.reportingOnly) {
       md += `| ${d.label} | ${reportingOnlyScoreCell(value, isPending(d))} | 0% | —${lineage}\n`
-      md += `\nRaw measure: ${observation?.numerator || 'not provided'} / ${observation?.denominator || 'not provided'} ${observation?.unit || ''}; scope: ${observation?.scope?.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ') || 'Unknown'}; as of ${observation?.asOfDate || 'not provided'}.\n`
+      measurementNotes.push(
+        `- **${d.label}** — Raw measure: ${observation?.numerator || 'not provided'} / ${observation?.denominator || 'not provided'} ${observation?.unit || ''}; scope: ${observation?.scope?.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ') || 'Unknown'}; as of ${observation?.asOfDate || 'not provided'}.`
+      )
       continue
     }
     md += `| ${d.label} | ${value === undefined ? '_not yet scored_' : isPending(d) ? `${value}/100 — not assessed for current use` : `${value}/100`} | ${Math.round(ew(d) * 100)}% | ${d.target ?? '—'}${lineage}\n`
-    md += `\nRaw measure: ${observation?.numerator || 'not provided'} / ${observation?.denominator || 'not provided'} ${observation?.unit || ''}; as of ${observation?.asOfDate || 'not provided'}.\n`
+    measurementNotes.push(
+      `- **${d.label}** — Raw measure: ${observation?.numerator || 'not provided'} / ${observation?.denominator || 'not provided'} ${observation?.unit || ''}; as of ${observation?.asOfDate || 'not provided'}.`
+    )
     const coverageText = inventoryCoverageText(d.id, observation)
-    if (coverageText) md += `\nInventory coverage from sample counts: ${coverageText}\n`
+    if (coverageText) {
+      measurementNotes.push(`  - Inventory coverage from sample counts: ${coverageText}`)
+    }
+  }
+  if (measurementNotes.length > 0) {
+    md += '\n### Measurement Notes\n\n' + measurementNotes.join('\n') + '\n'
   }
 
   // Honest methodology — the weighted-average score the dashboard computes.

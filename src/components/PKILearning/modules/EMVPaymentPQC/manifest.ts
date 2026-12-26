@@ -30,8 +30,8 @@ const manifest: ModuleManifest = {
   /**
    * Three industries deep-link into this module (Payment Card Industry,
    * Financial Services / Banking, Retail / E-Commerce). Each lands on its own
-   * entry section and completes on its own sections — 110 minutes is the whole
-   * module, not what any one learner is asked for.
+   * entry section and completes on its own sections — the full module length
+   * is not what any one learner is asked for.
    *
    * 'quantum-threats' and 'migration-landscape' are deliberately in every
    * path: they are the payoff, and no audience should skip them.

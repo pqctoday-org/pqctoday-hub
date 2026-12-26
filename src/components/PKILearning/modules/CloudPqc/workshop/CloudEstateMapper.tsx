@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Layers, Shield, AlertTriangle, CheckCircle2, Info } from 'lucide-react'
+import { StatTiles, TagChip, RoleButton } from '@/components/grammar'
+import { Layers, Shield, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CLOUD_WORKLOAD_SURFACES, type ControlOwner } from '../data/cloudPqcData'
 
@@ -56,45 +57,36 @@ export const CloudEstateMapper: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Sample Disclaimer */}
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Sample Mapper:</strong> Use this fictional multi-cloud estate to
-          separate customer-controlled crypto surfaces from provider-managed layers and distinguish
-          cloud services from protected assets. In production, reconcile this map against live cloud
-          inventories (AWS Config, Azure Resource Graph, GCP Cloud Asset Inventory).
-        </span>
-      </div>
-
       {/* Summary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-panel p-4">
-          <p className="text-xs text-muted-foreground">In-Scope Surfaces</p>
-          <p className="text-2xl font-bold text-foreground mt-1">{inEstateSurfaces.length}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {customerOrSharedCount} customer/shared · {providerCount} provider-controlled
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <p className="text-xs text-muted-foreground">High HNDL Urgency</p>
-          <p className="text-2xl font-bold text-status-error mt-1">{highHndlCount}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Surfaces carrying long-lived confidentiality assets
-          </p>
-        </div>
-        <div className="glass-panel p-4">
-          <p className="text-xs text-muted-foreground">Actionable Split</p>
-          <p className="text-sm font-semibold text-foreground mt-1">
-            {customerOrSharedCount > 0
-              ? 'Direct TLS/KMS config required'
-              : 'Vendor evidence scope only'}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Provider-controlled layers still require verification evidence
-          </p>
-        </div>
-      </div>
+      <StatTiles
+        title="Summary"
+        columns={3}
+        tiles={[
+          {
+            id: 'inscope',
+            label: 'In-Scope Surfaces',
+            value: String(inEstateSurfaces.length),
+            hint: `${customerOrSharedCount} customer/shared · ${providerCount} provider-controlled`,
+          },
+          {
+            id: 'hndl',
+            label: 'High HNDL Urgency',
+            value: String(highHndlCount),
+            hint: 'Surfaces carrying long-lived confidentiality assets',
+          },
+          {
+            id: 'split',
+            label: 'What you need to do',
+            value:
+              inEstateSurfaces.length === 0
+                ? 'No surfaces in scope'
+                : customerOrSharedCount > 0
+                  ? 'Direct TLS/KMS config required'
+                  : 'Vendor evidence scope only',
+            hint: 'Provider-controlled layers still require verification evidence',
+          },
+        ]}
+      />
 
       {/* Owner Filter */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -115,15 +107,15 @@ export const CloudEstateMapper: React.FC = () => {
               { id: 'provider', label: 'Provider-Controlled' },
             ] as const
           ).map((opt) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={opt.id}
-              variant={ownerFilter === opt.id ? 'gradient' : 'outline'}
-              size="sm"
+              dense
               aria-pressed={ownerFilter === opt.id}
               onClick={() => setOwnerFilter(opt.id)}
             >
               {opt.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </div>
@@ -149,7 +141,7 @@ export const CloudEstateMapper: React.FC = () => {
                     size="sm"
                     onClick={() => setActiveSurfaceId(surface.id)}
                     aria-pressed={isActive}
-                    className="h-auto p-0 text-left font-semibold text-foreground hover:bg-transparent whitespace-normal"
+                    className="max-md:min-h-touch h-auto p-0 text-left font-semibold text-foreground hover:bg-transparent whitespace-normal"
                   >
                     {surface.layer}
                   </Button>
@@ -166,16 +158,16 @@ export const CloudEstateMapper: React.FC = () => {
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">{surface.serviceExample}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
-                  <span
-                    className={`text-[11px] font-medium px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
                   >
                     {OWNER_LABELS[surface.owner]}
-                  </span>
-                  <span
-                    className={`text-[11px] font-medium px-2 py-0.5 rounded border uppercase ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
+                  </TagChip>
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
                   >
                     HNDL: {surface.hndlUrgency}
-                  </span>
+                  </TagChip>
                 </div>
               </div>
             )
@@ -183,17 +175,17 @@ export const CloudEstateMapper: React.FC = () => {
         </div>
 
         {/* Inspector Panel */}
-        <div className="lg:col-span-3 glass-panel p-5 space-y-4">
+        <div className="lg:col-span-3 rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
             <div>
-              <h3 className="text-base font-bold text-foreground">{activeSurface.layer}</h3>
+              <h3 className="type-block-title">{activeSurface.layer}</h3>
               <p className="text-xs text-muted-foreground">{activeSurface.serviceExample}</p>
             </div>
-            <span
-              className={`text-xs font-semibold px-2.5 py-1 rounded border ${OWNER_BADGE_CLASSES[activeSurface.owner]}`}
+            <TagChip
+              className={`px-2.5 py-1 rounded border ${OWNER_BADGE_CLASSES[activeSurface.owner]}`}
             >
               {OWNER_LABELS[activeSurface.owner]}
-            </span>
+            </TagChip>
           </div>
 
           {/* Service vs Protected Asset Callout */}

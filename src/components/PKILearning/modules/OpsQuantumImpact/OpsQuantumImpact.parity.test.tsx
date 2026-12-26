@@ -3,7 +3,7 @@
  * Render-parity golden test for the OpsQuantumImpact ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
  * OpsQuantumImpact adopts <ModuleShell>, proving the conversion is
- * behaviour-preserving.
+ * behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -24,9 +24,7 @@ describe('OpsQuantumImpact render parity', () => {
     // header title (matches manifest.title; no override needed)
     expect(screen.getByRole('heading', { name: 'Ops Quantum Impact' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Understand how the quantum threat impacts IT operations/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

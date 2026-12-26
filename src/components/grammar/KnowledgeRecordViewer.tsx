@@ -23,12 +23,14 @@ import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import { buildEndorsementUrl, buildFlagUrl, type EndorsementCategory } from '@/utils/endorsement'
 import { relatedFromLinks, relationTableOf } from './relatedAdapter'
 import type { ChipProps } from './Chip'
+import type { NextActionProps } from './LearningFrame'
 import {
   RecordViewer,
   type ViewerFact,
   type ViewerNavigation,
   type ViewerRecord,
 } from './RecordViewer'
+import { askAboutRecord, readerNameLookup } from './askAboutRecord'
 import { goPath } from './url/recordUrl'
 
 /** What a page may add to the generic viewer for one record. */
@@ -46,6 +48,8 @@ export interface ViewerExtra {
   chips?: ChipProps[]
   /** V4: the summary, for a record whose file entry has none. */
   summary?: string
+  /** Ladder level 3: optional next action (one Hub step + one own-tools step). */
+  nextAction?: NextActionProps
   /** V3: one more line under the identity line. */
   identityNote?: string
   /** V9: whether the page already keeps this record (Save then shows as pressed). */
@@ -53,6 +57,8 @@ export interface ViewerExtra {
   /** The Endorse and Flag addresses the page prepared (they carry the record's own details); without them the viewer builds the plain ones. */
   endorseUrl?: string
   flagUrl?: string
+  /** The document itself, when the record has a public link to it: the viewer's first, primary action. */
+  openSource?: { href: string; label: string }
   /** What Ask Assistant sends, when the record's title alone is not the question to ask. */
   assistantQuestion?: string
   /** Own fields of the record the viewer leaves out of the key facts (the page shows its own version). */
@@ -76,6 +82,8 @@ export interface KnowledgeRecordViewerProps {
   /** Save (to My work): shows the Save action when given. */
   onSave?: (tag: string) => void
   navigation?: ViewerNavigation
+  /** The document itself (the Library's public link): the viewer's first, primary action. */
+  openSource?: { href: string; label: string }
 }
 
 /** Fields that stand for the identity line, so the facts list does not repeat them. */
@@ -156,6 +164,7 @@ export function toViewerRecord(
     saved: extra?.saved,
     // The page's own summary wins when it gives one (a page holds the full text; the file's extract is cut short).
     summary: extra?.summary || rec.extract,
+    nextAction: extra?.nextAction,
     provenance: {
       reviewed: Boolean(rec.verified),
       verified: rec.verified ?? null,
@@ -179,6 +188,7 @@ export function KnowledgeRecordViewer({
   pagePath,
   onSave,
   navigation,
+  openSource,
 }: KnowledgeRecordViewerProps) {
   const navigate = useNavigate()
   const ask = useAskAssistant()
@@ -254,14 +264,38 @@ export function KnowledgeRecordViewer({
     )
   }
 
+  const fallbackHref = extras?.sourceHref?.trim()
+  const resolvedOpenSource =
+    openSource ??
+    extras?.openSource ??
+    (fallbackHref
+      ? {
+          href: fallbackHref,
+          label: /^(PAT|ALG|LIB|CMP|THR|TIM):/i.test(tag ?? '') ? 'Open document' : 'Open source',
+        }
+      : undefined)
+
   return (
     <RecordViewer
       record={missing ? null : record}
       relations={loaded ? relationTableOf(loaded.reader) : undefined}
       onClose={onClose}
-      onAskAssistant={() => ask(extras?.assistantQuestion ?? record?.title ?? tag ?? '')}
+      onAskAssistant={() => {
+        const question = extras?.assistantQuestion ?? record?.title ?? tag ?? ''
+        ask(
+          rec && loaded
+            ? askAboutRecord(
+                question,
+                [rec.label, record?.title],
+                rec.id,
+                readerNameLookup(loaded.reader)
+              )
+            : question
+        )
+      }}
       onSave={onSave}
       navigation={navigation}
+      openSource={resolvedOpenSource}
       onCopyLink={copyLink}
       onOpenRelated={(t) => (onOpenRelated ? onOpenRelated(t) : navigate(goPath(t)))}
       onEndorse={feedbackCategory ? feedback('endorse') : undefined}

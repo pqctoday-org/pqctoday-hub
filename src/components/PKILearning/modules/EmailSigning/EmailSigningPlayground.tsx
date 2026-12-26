@@ -23,13 +23,13 @@ const SECTIONS: Omit<SectionSpec, 'render'>[] = [
   {
     id: 'cms-encryption',
     title: 'Step 3 — CMS Encryption Protocol',
-    description: 'CMS AuthEnvelopedData with KEMRecipientInfo key transport',
+    description: 'CMS AuthEnvelopedData with KEM recipient information',
   },
   {
     id: 'live-hsm',
     title: 'Step 4 — Live HSM Demos (ML-DSA · ML-KEM · Dual-Sign)',
     description:
-      'Real OpenSSL 3.6 WASM sign+verify and encrypt+decrypt with optional softhsmv3 PKCS#11 HSM routing. Provider init banner gates the HSM toggle.',
+      'Real OpenSSL 4.1.1 WASM sign+verify and encrypt+decrypt with optional softhsmv3 PKCS#11 HSM routing. Provider init banner gates the HSM toggle.',
   },
 ]
 
@@ -43,7 +43,7 @@ const DEMOS: Record<string, () => React.ReactNode> = {
 export const EmailSigningPlayground: React.FC<{ initialStep?: number }> = ({ initialStep }) => (
   <div className="space-y-4">
     <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm text-foreground/80">
-      Full S/MIME &amp; CMS workshop — real OpenSSL 3.6 WASM sign+verify and encrypt+decrypt with
+      Full S/MIME &amp; CMS workshop — real OpenSSL 4.1.1 WASM sign+verify and encrypt+decrypt with
       optional softhsmv3 PKCS#11 HSM routing.{' '}
       <Link
         to="/learn/email-signing?tab=workshop"

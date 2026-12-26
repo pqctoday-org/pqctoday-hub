@@ -12,7 +12,7 @@ workshop_steps: 7
 ## Topics Covered
 
 - PQC key management fundamentals (algorithm separation, key size explosion)
-- NIST SP 800-227 KEM guidance for key wrapping
+- NIST SP 800-227 guidance on key-encapsulation mechanisms
 - Envelope encryption with ML-KEM vs RSA-OAEP
 - Complete envelope sizes in the module's HKE1 project sample format (not a standard): 284 B for RSA-2048, 1,191 B for ML-KEM-768 and 1,218 B for X25519+ML-KEM-768, counted from one layout (18 B header, key ID, salt, info, ephemeral key, KEM ciphertext, 40 B AES-KW wrapped DEK); the older 1,088 + 40 = 1,128 and 32 + 1,088 = 1,120 figures count data fields only, not a complete envelope
 - Hybrid key wrapping (X25519+ML-KEM-768, ECDH P-256+ML-KEM-768, ECDH P-384+ML-KEM-1024, X-Wing); these KMS key-wrap combiners differ from the TLS hybrid groups of RFC 10024
@@ -21,7 +21,7 @@ workshop_steps: 7
 - Enterprise architecture patterns for multi-cloud PQC key management
 - KMIP v3.0 (Committee Specification Draft 02; KMIP 2.1 is the OASIS Standard) protocol operations and PQC key type enumerations; Re-key vs Re-key Key Pair and the key lifecycle
 - Cross-provider key sync via KMIP orchestration
-- Exchanging keys with a third-party HSM or KMS: AWS KMS import is RSA wrapping only, ML-KEM Decapsulate returns the secret to the caller, Google Cloud KMS quantum-safe import uses HPKE (Preview), Azure BYOK uses CKM_RSA_AES_KEY_WRAP; no quantum-safe import path is described for AWS KMS or Azure Key Vault
+- Exchanging keys with a third-party HSM or KMS: AWS KMS import is RSA wrapping (plus SM2 in China Regions only), ML-KEM Decapsulate returns the secret to the caller, Google Cloud KMS quantum-safe import uses HPKE (generally available since 17 December 2026, software-protected keys only), Azure BYOK uses CKM_RSA_AES_KEY_WRAP; no quantum-safe import path is described for AWS KMS or Azure Key Vault
 - AWS KMS policy controls for PQC keys (kms:KeySpec, kms:KeyUsage on CreateKey); hybrid post-quantum TLS to KMS is a client setting, verified in CloudTrail (tlsDetails.keyExchange)
 - Key release to an attested workload: Azure Key Vault Secure Key Release (Managed HSM and Premium) releases an HSM-protected, exportable key to an attested trusted execution environment when the Microsoft Azure Attestation claims satisfy a release policy set when the key is created; AWS KMS works with AWS Nitro Enclaves, and its key-policy condition keys (kms:RecipientAttestation:ImageSha384 and kms:RecipientAttestation:PCR) make KMS allow operations with a key only if the enclave provides a signed attestation document whose measurements match the policy. In both cases the key service relies on the attestation and on the hardware behind it (see the Confidential Computing module). Compare the other trust hardware in Step 6 of Architect Quantum Impact (/learn/arch-quantum-impact?tab=workshop&step=5).
 

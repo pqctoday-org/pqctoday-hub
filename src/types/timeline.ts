@@ -88,10 +88,15 @@ export interface TimelineEvent {
   // `related_standards` (free-text standard labels), ";"-delimited.
   libraryRefs?: string[]
   relatedStandards?: string[]
+  // CSV `industries` and `module_ids` (Learn module slugs), ";"-delimited.
+  industries?: string[]
+  moduleIds?: string[]
 
   // Derived fields — populated at load time, not from CSV (FR-T-05)
   complianceRefs?: string[]
   xwalkEdgeIds?: string[]
+  /** Optional role-relevance tags (`emphasis_personas`, written `persona:rank`). */
+  emphasisPersonas?: { persona: string; rank: number }[]
 
   // Denormalized fields for convenient access
   orgName: string

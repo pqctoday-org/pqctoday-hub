@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Trash2 } from 'lucide-react'
-import { StoryButton } from '@/components/storybook'
+import { Eyebrow, StoryButton } from '@/components/storybook'
+import { useFocusedObjective, useIsDone } from '@/hooks/useJourney'
+import { computeObjectiveFollowUp } from '@/services/journey/followUpSignals'
+import { useJourneyStore } from '@/store/useJourneyStore'
 import { useChatStore } from '@/store/useChatStore'
 import { useAssistantSessionStore, type AssistantTurn } from '@/store/useAssistantSessionStore'
 import { useAssistantReturnStore } from '@/store/useAssistantReturnStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
 import type { AssistantRow } from '@/services/assistant/contract'
+import { warmAssistant } from '@/services/assistant'
 import { saveAnswer } from '@/services/assistant/drawerSaves'
 import { AssistantInput } from './AssistantInput'
 import { RecordViewer } from './RecordViewer'
@@ -22,6 +26,8 @@ import { COPY } from './copy'
 import { describeCurrentPage } from './returnTarget'
 import { useAssistantContext } from './useAssistantContext'
 import { useAssistantLayout } from './useAssistantLayout'
+import { usePersonaStore } from '@/store/usePersonaStore'
+import { roleDefaultLearnDepth, useLearnDepthStore } from '@/store/useLearnDepthStore'
 
 /**
  * The Assistant view of the drawer: conversation, suggestions, input. It reads and clears the
@@ -33,6 +39,13 @@ export function AssistantConversation() {
   const navigate = useNavigate()
   const { pathname, search, key } = useLocation()
   const getContext = useAssistantContext()
+  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const experienceLevel = usePersonaStore((s) => s.experienceLevel)
+  const learnDepthOverride = useLearnDepthStore((s) => s.override)
+  const resetLearnDepth = useLearnDepthStore((s) => s.resetOverride)
+  const activeLearnDepth =
+    learnDepthOverride ?? roleDefaultLearnDepth(selectedPersona, experienceLevel)
+  const onLearnRoute = pathname.startsWith('/learn')
 
   const turns = useAssistantSessionStore((s) => s.turns)
   const draft = useAssistantSessionStore((s) => s.draft)
@@ -46,7 +59,16 @@ export function AssistantConversation() {
   const setCardNav = useAssistantSessionStore((s) => s.setCardNav)
   const removeTurn = useAssistantSessionStore((s) => s.removeTurn)
   const clearTurns = useAssistantSessionStore((s) => s.clearTurns)
+  const contextReset = useAssistantSessionStore((s) => s.contextReset)
+  const clearCarryover = useAssistantSessionStore((s) => s.clearCarryover)
   const [statusNotice, setStatusNotice] = useState('')
+  const focusedObjective = useFocusedObjective()
+  const isStepDone = useIsDone()
+  const journeyCompletions = useJourneyStore((s) => s.completions)
+  const objectiveFollowUp =
+    turns.length === 0
+      ? computeObjectiveFollowUp(focusedObjective, isStepDone, journeyCompletions)
+      : null
 
   const pendingQuestion = useChatStore((s) => s.pendingQuestion)
   const setPendingQuestion = useChatStore((s) => s.setPendingQuestion)
@@ -76,9 +98,14 @@ export function AssistantConversation() {
   }, [openedTag])
   const lessonsOfOpened = termLessons && termLessons.tag === openedTag ? termLessons.lessons : []
 
-  // On open, the input has focus.
+  // On open, the input has focus and the Assistant engine warms in the background
+  // (skipped when the browser requests reduced data usage via Save-Data).
   useEffect(() => {
     inputRef.current?.focus()
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (!conn?.saveData) {
+      void warmAssistant()
+    }
   }, [])
 
   // A question queued by another page is asked once the drawer is open, then cleared.
@@ -190,6 +217,10 @@ export function AssistantConversation() {
         note: answer.note,
         sourceTag: sourceTagOf(answer),
         rowTags: rowTagsOf(answer),
+        ...(answer.state === 'direct' && answer.direct.comparison
+          ? { comparison: answer.direct.comparison }
+          : {}),
+        ...(answer.state === 'direct' && answer.direct.steps ? { steps: answer.direct.steps } : {}),
       })
       if (!res.ok) return false
       removeTurn(turn.id)
@@ -228,7 +259,7 @@ export function AssistantConversation() {
   }, [setOpened])
 
   const openPage = useCallback(
-    (row: AssistantRow, to: string = row.link) => {
+    (row: Pick<AssistantRow, 'title' | 'link'> & { action: string }, to: string = row.link) => {
       // Every row that opens another page starts the way back: "Back to your answer" on a wide
       // screen, "Back to <page>" on a phone. (An open that stays on the same page starts none.)
       useAssistantReturnStore.getState().begin({
@@ -269,6 +300,7 @@ export function AssistantConversation() {
       {/* A pinned record card sits at the top of the phone sheet; the desktop viewer replaces the conversation. */}
       {opened && sheet && (
         <RecordViewer
+          key={opened.row.tag}
           row={opened.row}
           mode={opened.mode}
           variant="pinned"
@@ -281,6 +313,7 @@ export function AssistantConversation() {
       )}
       {opened && !sheet && (
         <RecordViewer
+          key={opened.row.tag}
           row={opened.row}
           mode={opened.mode}
           variant="drawer"
@@ -319,6 +352,7 @@ export function AssistantConversation() {
               onNav={(nav) => setCardNav(t.id, nav)}
               sheet={sheet}
               onAction={(r) => onAction(r, t.question)}
+              onOpenLink={(link, title) => openPage({ action: COPY.openSource, title, link })}
               onRemove={() => onDeleteTurn(t.id)}
               onArchive={() => onArchiveTurn(t)}
               onAskStandalone={
@@ -330,6 +364,11 @@ export function AssistantConversation() {
                     }
                   : undefined
               }
+              onAskFollowUp={(q) => {
+                setStatusNotice('')
+                setOpened(null)
+                void ask(q, getContext())
+              }}
             />
             {t.id === openId && !failedQuestion && t.status === 'done' && (
               <Suggestions suggestions={suggestions} onAsk={send} onEdit={edit} compact />
@@ -351,10 +390,29 @@ export function AssistantConversation() {
         )}
 
         {failedQuestion && (
-          <div role="alert" className="space-y-2 rounded-2xl border-2 border-ink bg-card p-3">
+          <div role="alert" className="space-y-2 rounded-[6px] border border-border bg-card p-3">
             <p className="text-sm font-bold text-foreground">{COPY.failData}</p>
             <p className="text-xs text-muted-foreground">{COPY.failDataKept}</p>
             <StoryButton onClick={() => void retry(getContext())}>{COPY.tryAgain}</StoryButton>
+          </div>
+        )}
+
+        {!failedQuestion && turns.length === 0 && objectiveFollowUp && (
+          <div
+            data-testid="assistant-objective-followup"
+            className="space-y-1.5 rounded-2xl border border-border bg-muted/40 p-3"
+          >
+            <Eyebrow as="p">Objective check-in</Eyebrow>
+            <p className="type-small font-semibold text-foreground">{objectiveFollowUp.message}</p>
+            <Link
+              to={objectiveFollowUp.to}
+              onClick={() => {
+                if (sheet) useRightPanelStore.getState().close()
+              }}
+              className="inline-flex min-h-[32px] items-center type-small font-semibold text-primary-legible underline underline-offset-4"
+            >
+              {objectiveFollowUp.actionLabel}
+            </Link>
           </div>
         )}
 
@@ -368,7 +426,30 @@ export function AssistantConversation() {
         {announcement}
       </p>
 
-      <div className="shrink-0 border-t border-border px-3 py-3 safe-bottom md:px-4">
+      <div className="shrink-0 border-t border-border px-3 py-1.5 safe-bottom md:px-4">
+        {onLearnRoute && (
+          <div
+            data-testid="assistant-context-depth"
+            className="mb-1 flex flex-wrap items-center justify-between gap-2 type-small text-muted-foreground"
+          >
+            <span>
+              Depth:{' '}
+              <strong className="font-medium text-foreground">
+                {activeLearnDepth === 'technical' ? 'Technical' : 'Plain-Language'}
+              </strong>
+              {learnDepthOverride ? ' (override)' : ' (role default)'}
+            </span>
+            {learnDepthOverride && (
+              <StoryButton
+                variant="quiet"
+                onClick={resetLearnDepth}
+                className="h-auto px-1.5 py-0.5 text-xs font-medium text-primary hover:underline"
+              >
+                Reset
+              </StoryButton>
+            )}
+          </div>
+        )}
         <AssistantInput
           ref={inputRef}
           value={draft}
@@ -376,6 +457,12 @@ export function AssistantConversation() {
           onSend={send}
           returnSends={!sheet}
           placeholder={sheet ? COPY.placeholderPhone : COPY.placeholder}
+          continuingSubject={
+            !contextReset && latestDone && latestDone.answer.state !== 'not-held'
+              ? latestDone.carriedSubject || latestDone.rootSubject || null
+              : null
+          }
+          onClearContinuing={clearCarryover}
         />
       </div>
     </div>

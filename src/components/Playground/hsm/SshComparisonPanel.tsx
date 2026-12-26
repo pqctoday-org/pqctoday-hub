@@ -11,6 +11,7 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { SshOperationChecks } from './SshOperationChecks'
+import { isClassicalHostKey } from '@/wasm/openssh-real'
 import type { SshHandshakeResult } from '@/wasm/openssh'
 
 interface Props {
@@ -27,12 +28,20 @@ const SPEC_CITATIONS = [
     href: 'https://www.rfc-editor.org/rfc/rfc10042',
   },
   {
-    label: 'draft-josefsson-ntruprime-ssh',
-    href: 'https://datatracker.ietf.org/doc/draft-josefsson-ntruprime-ssh/',
+    label: 'RFC 9941 (sntrup761x25519-sha512)',
+    href: 'https://www.rfc-editor.org/rfc/rfc9941',
   },
   {
-    label: 'draft-sfluhrer-ssh-mldsa-06',
+    label: 'draft-sfluhrer-ssh-mldsa-08',
     href: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/',
+  },
+  {
+    label: 'draft-harrison-sshm-mlkem-04',
+    href: 'https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/',
+  },
+  {
+    label: 'draft-ietf-sshm-composite-sigs-01',
+    href: 'https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/',
   },
   { label: 'FIPS 204 (ML-DSA)', href: 'https://doi.org/10.6028/NIST.FIPS.204' },
   { label: 'FIPS 186-5 (ECDSA)', href: 'https://doi.org/10.6028/NIST.FIPS.186-5' },
@@ -65,16 +74,16 @@ function SizeBar({ bytes, max, className }: { bytes: number; max: number; classN
 function Pill({ ok, label }: { ok?: boolean; label: string }) {
   if (ok === undefined)
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-border bg-muted/40 text-muted-foreground">
+      <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-border bg-muted/40 text-muted-foreground">
         ? {label}
       </span>
     )
   return ok ? (
-    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-status-success/30 bg-status-success/10 text-status-success">
+    <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-status-success/30 bg-status-success/10 text-status-success">
       <CheckCircle className="h-3 w-3" /> {label}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-status-error/30 bg-status-error/10 text-status-error">
+    <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-status-error/30 bg-status-error/10 text-status-error">
       <XCircle className="h-3 w-3" /> {label}
     </span>
   )
@@ -119,7 +128,7 @@ function LegCard({
         <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${accent.bar}`} />
         <div className="flex items-center gap-2 mb-3">
           <Icon className={`w-4 h-4 ${accent.text}`} />
-          <h4 className={`text-sm font-bold ${accent.text}`}>{title}</h4>
+          <h4 className={`type-block-title ${accent.text}`}>{title}</h4>
         </div>
         <p className="text-xs text-muted-foreground italic">
           Not executed — click the matching run button above.
@@ -134,7 +143,7 @@ function LegCard({
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-status-error to-status-warning" />
         <div className="flex items-center gap-2 mb-3">
           <XCircle className="w-4 h-4 text-status-error" />
-          <h4 className="text-sm font-bold text-status-error">{title}</h4>
+          <h4 className="type-block-title text-status-error">{title}</h4>
         </div>
         <p className="text-xs text-status-error font-mono">{result.error}</p>
         <SshOperationChecks checks={result.operation_checks} />
@@ -147,7 +156,7 @@ function LegCard({
       <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${accent.bar}`} />
       <div className="flex items-center gap-2 mb-4">
         <Icon className={`w-4 h-4 ${accent.text}`} />
-        <h4 className={`text-sm font-bold ${accent.text}`}>{title}</h4>
+        <h4 className={`type-block-title ${accent.text}`}>{title}</h4>
         <div className="ml-auto flex flex-wrap gap-1">
           {realResult ? (
             <>
@@ -157,7 +166,7 @@ function LegCard({
               <Pill ok={result.quantum_safe} label="quantum-safe" />
             </>
           ) : (
-            <span className="text-[10px] text-muted-foreground">
+            <span className="type-small text-muted-foreground">
               {modeledResult
                 ? 'Modeled operation trace — connection/authentication not assessed'
                 : 'Result origin unclassified — connection/authentication not assessed'}
@@ -239,7 +248,7 @@ function LegCard({
               {result.auth_ms.toFixed(1)} ms
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-[10px] text-muted-foreground font-mono">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 type-code text-muted-foreground font-mono">
             <span>keygen: {result.keygen_ms.toFixed(1)} ms</span>
             <span>kex: {result.kex_ms.toFixed(1)} ms</span>
             <span>host sig: {result.host_sig_ms.toFixed(1)} ms</span>
@@ -249,6 +258,33 @@ function LegCard({
       </div>
     </div>
   )
+}
+
+/** The key exchange of a run, in words. */
+function describeKex(kex: string): string {
+  if (kex.startsWith('sntrup761')) return 'a Streamlined NTRU Prime and X25519 hybrid (RFC 9941)'
+  if (/^mlkem\d+-sha\d+$/.test(kex)) return 'ML-KEM alone (FIPS 203)'
+  if (kex.startsWith('mlkem')) return 'an ML-KEM and elliptic-curve hybrid (RFC 10042)'
+  return kex
+}
+
+/** What the post-quantum run changed against the classical one, from the two results. */
+export function migrationSummary(classical: SshHandshakeResult, pqc: SshHandshakeResult): string {
+  const host = pqc.host_key_algorithm
+  const bytes = (n: number) => `${n.toLocaleString()} B`
+  const kexPart = `This run replaces the classical key exchange with ${describeKex(pqc.kex_algorithm)}.`
+  const tokenPart =
+    'Host and client signatures are made by C_Sign in softhsmv3, so the private keys stay in the token.'
+  if (isClassicalHostKey(host)) {
+    return `${kexPart} The host and client keys are still classical (${host}), so recorded traffic is protected but sign-in is not: an attacker with a quantum computer could forge these signatures. ${tokenPart}`
+  }
+  const family = host.includes('slh-dsa')
+    ? 'SLH-DSA (FIPS 205, hash-based)'
+    : host === 'ssh-mldsa44-ed25519'
+      ? 'ML-DSA-44 (FIPS 204, lattice-based) combined with Ed25519'
+      : 'ML-DSA (FIPS 204, lattice-based)'
+  const ratio = (pqc.host_sig_bytes / Math.max(classical.host_sig_bytes, 1)).toFixed(1)
+  return `${kexPart} Signatures move from ${classical.host_key_algorithm} to ${host}, which is ${family}. Each public key goes from ${bytes(classical.host_pubkey_bytes)} to ${bytes(pqc.host_pubkey_bytes)}, and each host signature from ${bytes(classical.host_sig_bytes)} to ${bytes(pqc.host_sig_bytes)}, ${ratio} times the size. ${tokenPart}`
 }
 
 export function SshComparisonPanel({ classical, pqc }: Props) {
@@ -287,9 +323,7 @@ export function SshComparisonPanel({ classical, pqc }: Props) {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Terminal className="w-4 h-4 text-muted-foreground" />
-        <h3 className="text-sm font-semibold text-foreground">
-          SSH sample operations and handshake telemetry
-        </h3>
+        <h3 className="type-block-title">SSH sample operations and handshake telemetry</h3>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <LegCard
@@ -318,7 +352,7 @@ export function SshComparisonPanel({ classical, pqc }: Props) {
             href={c.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
+            className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
           >
             <ExternalLink className="h-2.5 w-2.5" />
             {c.label}
@@ -326,31 +360,16 @@ export function SshComparisonPanel({ classical, pqc }: Props) {
         ))}
       </div>
 
-      {/* Migration analysis — dynamic once both legs have run, since the PQC
-          leg's actual byte sizes now range from ML-DSA-44 (2,420 B sigs) to
-          SLH-DSA-SHA2-256f (49,856 B sigs), not just the ML-DSA-65 default. */}
+      {/* Migration analysis: once both legs have run it describes those two runs. */}
       {classical && pqc && !classical.error && !pqc.error ? (
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Migrating SSH to post-quantum cryptography replaces classical key exchange (ECDH /
-          Curve25519) and signatures ({classical.host_key_algorithm}) with a NIST-standardised
-          ML-KEM hybrid or pure KEX and {pqc.host_key_algorithm} signatures (
-          {pqc.host_key_algorithm.includes('slh-dsa') ? 'FIPS 205' : 'FIPS 204'}). The host and
-          client keys grow from {classical.host_pubkey_bytes} B to{' '}
-          {pqc.host_pubkey_bytes.toLocaleString()} B, and signatures from {classical.host_sig_bytes}{' '}
-          B to {pqc.host_sig_bytes.toLocaleString()} B — a{' '}
-          {(pqc.host_sig_bytes / Math.max(classical.host_sig_bytes, 1)).toFixed(1)}× increase driven
-          by the security margin of{' '}
-          {pqc.host_key_algorithm.includes('slh-dsa')
-            ? 'hash-based FIPS 205 (stateless SLH-DSA has no lattice assumption, at the cost of much larger signatures)'
-            : 'lattice-based FIPS 204'}
-          . Both operations are delegated to softhsmv3 via PKCS#11 v3.2 C_Sign, ensuring private key
-          material never leaves the token boundary.
+          {migrationSummary(classical, pqc)}
         </p>
       ) : (
         <p className="text-xs text-muted-foreground leading-relaxed">
           Migrating SSH to post-quantum cryptography replaces classical key exchange (ECDH /
-          Curve25519) and signatures (ECDSA / Ed25519) with a NIST-standardised ML-KEM hybrid or
-          pure KEX and ML-DSA (FIPS 204) or SLH-DSA (FIPS 205) signatures — run the classical and
+          Curve25519) with a hybrid or ML-KEM-only exchange, and classical signatures (ECDSA /
+          Ed25519) with ML-DSA (FIPS 204) or SLH-DSA (FIPS 205) signatures — run the classical and
           PQC handshakes above to see the exact byte-size deltas for your selected combo. Both
           operations are delegated to softhsmv3 via PKCS#11 v3.2 C_Sign, ensuring private key
           material never leaves the token boundary.

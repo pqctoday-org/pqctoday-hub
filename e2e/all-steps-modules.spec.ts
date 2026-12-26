@@ -67,7 +67,7 @@ for (const moduleId of ALL_MODULE_IDS) {
     const spec = getModuleCapabilityChecklist(moduleId)
     expect(spec, `checklist entry for ${moduleId}`).toBeDefined()
 
-    await page.goto(`/learn/${moduleId}`)
+    await page.goto(`/learn/${moduleId}?tab=learn`)
     await expect(page.locator('h1').first()).toBeVisible({ timeout: 20_000 })
 
     // The checklist belongs to this module and opens to show its entries.
@@ -76,14 +76,19 @@ for (const moduleId of ALL_MODULE_IDS) {
       await expect(checklist).toHaveCount(0)
     } else {
       await expect(checklist).toHaveAttribute('data-module-id', moduleId)
-      await expect(checklist).not.toHaveAttribute('open', '')
-      // The checklist's own summary: it also holds the evidence worksheet, a nested
-      // <details> with a summary of its own.
-      await checklist.locator(':scope > summary').click()
-      await expect(checklist).toHaveAttribute('open', '')
+      // The checklist's own fold-out control: it also holds the evidence worksheet, a nested
+      // fold-out with a control of its own, so take the first one.
+      const toggle = checklist
+        .locator('[data-fixed-line="expander"] > button[aria-expanded]')
+        .first()
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      await toggle.click()
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
       const items = checklist.locator('ul > li')
       await expect(items).toHaveCount(spec!.productionCapabilities.length)
-      await expect(items).toHaveText(spec!.productionCapabilities)
+      await expect(items).toHaveText(
+        spec!.productionCapabilities.map((s) => s.replace(/`([^`\n]+)`/g, '$1'))
+      )
     }
 
     expect(runtimeErrors, `Runtime errors opening /learn/${moduleId}`).toEqual([])
@@ -130,11 +135,11 @@ test('pki-enrollment-protocols: each sidebar section link scrolls to its section
 }) => {
   test.skip(isMobile, 'Desktop anchor verification')
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/learn/pki-enrollment-protocols')
+  await page.goto('/learn/pki-enrollment-protocols?tab=learn')
   for (const anchor of ['enrollment-overview', 'est-protocol', 'cmp-protocol', 'pqc-enrollment']) {
     const section = page.locator(`#${anchor}`)
     await expect(section).toBeAttached({ timeout: 20_000 })
-    await page.goto(`/learn/pki-enrollment-protocols#${anchor}`)
+    await page.goto(`/learn/pki-enrollment-protocols?tab=learn#${anchor}`)
     await expect(section).toBeInViewport({ timeout: 10_000 })
   }
 })
@@ -143,7 +148,7 @@ test('learning module progress persists across page reload and fits mobile 390x8
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/learn/pki-enrollment-protocols')
+  await page.goto('/learn/pki-enrollment-protocols?tab=learn')
   await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 20_000 })
 
   const overflow = await page.evaluate(

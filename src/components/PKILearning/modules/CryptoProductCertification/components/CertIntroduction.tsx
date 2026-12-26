@@ -18,7 +18,6 @@ import {
   Landmark,
   ShieldCheck,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { CertificationContexts, CertificationContextsPointer } from './CertificationContexts'
@@ -27,6 +26,7 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { MODULE_LAST_EDITED, MODULE_LAST_REVIEWED } from '@/data/moduleContentRegistry'
 import { ownerReviewStatusText } from '@/components/PKILearning/common/moduleReviewStatus'
 import { PRACTITIONER_DISCLAIMER, type SectionEntry, type SectionGroup } from './sectionRegistry'
+import { RoleButton } from '@/components/grammar'
 
 const GROUP_ICON = new Map<SectionGroup, LucideIcon>([
   ['core', Compass],
@@ -153,11 +153,37 @@ export const CertIntroduction = ({
         )
       })}
 
+      {['crypto-product-certification', 'cc-eucc-certification'].includes(manifest.id) && (
+        <div className="rounded-lg border border-border bg-muted/30 p-4 text-xs text-muted-foreground space-y-1">
+          <p className="font-semibold text-foreground">
+            Procurement &amp; supplier evaluation templates (Business Center)
+          </p>
+          <p>
+            Translate certificate-boundary and scheme-scope checks into supplier questionnaires and
+            contractual requirements using the{' '}
+            <Link
+              to="/business/tools/vendor-scorecard"
+              className="text-primary underline-offset-2 hover:underline"
+            >
+              Vendor PQC Scorecard
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/business/tools/contract-clause"
+              className="text-primary underline-offset-2 hover:underline"
+            >
+              Contract Clause Builder
+            </Link>
+            .
+          </p>
+        </div>
+      )}
+
       <div className="flex items-center justify-start">
-        <Button variant="gradient" onClick={onNavigateToWorkshop}>
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
           <BadgeCheck size={16} className="mr-2" aria-hidden="true" />
           Start Workshop
-        </Button>
+        </RoleButton>
       </div>
       <ReadingCompleteButton />
     </div>

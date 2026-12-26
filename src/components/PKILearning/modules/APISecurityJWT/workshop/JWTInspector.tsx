@@ -2,12 +2,11 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo, useCallback, useRef } from 'react'
 import { Search, Copy, Check, AlertTriangle, ShieldCheck, Loader2 } from 'lucide-react'
-import { Verdict } from '@/components/grammar'
+import { RoleButton, TagChip, Verdict } from '@/components/grammar'
 import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js'
 import { SAMPLE_JWTS, JOSE_SIGNING_ALGORITHMS } from '../constants'
 import { decodeJWT, verifyJWS } from '../jwtUtils'
 import joseKat from '@/data/acvp/cose-dilithium-11-jose-kat.json'
-import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 
 // Map alg → IETF KAT seed → derived public key (for the "Verify against IETF KAT" button)
@@ -118,7 +117,7 @@ export const JWTInspector: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Interactive JWT Decoder</h3>
+        <h3 className="type-section-title mb-2">Interactive JWT Decoder</h3>
         <p className="text-sm text-muted-foreground">
           Paste a JWT or select a sample token. The decoder splits the three parts and analyzes the
           algorithm for quantum safety.
@@ -128,18 +127,15 @@ export const JWTInspector: React.FC = () => {
       {/* Sample Selector */}
       <div className="flex flex-wrap gap-2">
         {(Object.keys(SAMPLE_JWTS) as SampleKey[]).map((key) => (
-          <Button
-            variant="ghost"
+          <RoleButton
             key={key}
+            emphasis={selectedSample === key ? 'primary' : 'secondary'}
+            aria-pressed={selectedSample === key}
+            dense
             onClick={() => handleSampleChange(key)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              selectedSample === key
-                ? 'bg-primary/20 text-primary border border-primary/50'
-                : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-            }`}
           >
             {key}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 
@@ -149,14 +145,10 @@ export const JWTInspector: React.FC = () => {
           <label htmlFor="jwt-token-input" className="text-sm font-medium text-foreground">
             JWT Token
           </label>
-          <Button
-            variant="ghost"
-            onClick={handleCopy}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
+          <RoleButton emphasis="quiet" dense onClick={handleCopy}>
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? 'Copied' : 'Copy'}
-          </Button>
+          </RoleButton>
         </div>
         <Textarea
           id="jwt-token-input"
@@ -174,8 +166,8 @@ export const JWTInspector: React.FC = () => {
 
       {/* Color-coded Token Display */}
       {parts && (
-        <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Token Structure</h4>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h4 className="type-block-title mb-3">Token Structure</h4>
           <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
             <code className="text-xs break-all">
               <span className="text-primary">{parts.header}</span>
@@ -185,7 +177,7 @@ export const JWTInspector: React.FC = () => {
               <span className="text-destructive">{parts.signature}</span>
             </code>
           </div>
-          <div className="flex flex-wrap gap-3 mt-2 text-[10px]">
+          <div className="flex flex-wrap gap-3 mt-2 type-small">
             <span className="flex items-center gap-1">
               <span className="w-3 h-3 rounded bg-primary/20 border border-primary/50" />
               <span className="text-muted-foreground">Header ({parts.header.length} chars)</span>
@@ -207,19 +199,19 @@ export const JWTInspector: React.FC = () => {
       {/* Decoded Header & Payload */}
       {decoded && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <Search size={16} className="text-primary" />
-              <h4 className="text-sm font-bold text-foreground">Decoded Header</h4>
+              <h4 className="type-block-title">Decoded Header</h4>
             </div>
             <pre className="text-xs font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto">
               {JSON.stringify(decoded.header, null, 2)}
             </pre>
           </div>
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <Search size={16} className="text-success" />
-              <h4 className="text-sm font-bold text-foreground">Decoded Payload</h4>
+              <h4 className="type-block-title">Decoded Payload</h4>
             </div>
             <pre className="text-xs font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto">
               {JSON.stringify(decoded.payload, null, 2)}
@@ -230,8 +222,8 @@ export const JWTInspector: React.FC = () => {
 
       {/* Algorithm Analysis */}
       {decoded && (
-        <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Algorithm Analysis</h4>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h4 className="type-block-title mb-3">Algorithm Analysis</h4>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
@@ -241,23 +233,21 @@ export const JWTInspector: React.FC = () => {
                 </span>
                 {algorithmInfo ? (
                   algorithmInfo.broken ? (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
+                    <TagChip>
                       <AlertTriangle size={10} />
                       Classical: vulnerable to a future quantum computer
-                    </span>
+                    </TagChip>
                   ) : (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50 flex items-center gap-1">
+                    <TagChip>
                       <ShieldCheck size={10} />
                       Post-quantum algorithm
-                    </span>
+                    </TagChip>
                   )
                 ) : (
-                  <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border">
-                    Unknown Algorithm
-                  </span>
+                  <TagChip>Unknown Algorithm</TagChip>
                 )}
               </div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 The <code>alg</code> header is chosen by whoever made the token, so this describes
                 what the token claims, not what protects it. Nothing here is trustworthy until the
                 signature verifies against a key you already trust and whose algorithm you expect.
@@ -295,7 +285,14 @@ export const JWTInspector: React.FC = () => {
               <div className="text-xs text-muted-foreground">
                 <strong>Signature length:</strong> {parts.signature.length} base64url characters
                 {algorithmInfo?.sigBytes && (
-                  <span> (~{algorithmInfo.sigBytes.toLocaleString()} raw bytes)</span>
+                  <span>
+                    {' '}
+                    (
+                    {algorithmInfo.jose === 'ES256'
+                      ? `${algorithmInfo.sigBytes.toLocaleString()} B raw R || S per RFC 7518 §3.4`
+                      : `${algorithmInfo.sigBytes.toLocaleString()} B`}
+                    )
+                  </span>
                 )}
               </div>
               <div className="text-xs text-muted-foreground mt-1">
@@ -308,11 +305,11 @@ export const JWTInspector: React.FC = () => {
           {/* Verify against the IETF KAT public key (ML-DSA-44/65/87 only) */}
           {katPublicKey && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
+              <RoleButton
+                emphasis="secondary"
+                dense
                 onClick={() => void handleVerifyAgainstKat()}
                 disabled={verifying}
-                className="text-xs"
               >
                 {verifying ? (
                   <>
@@ -325,12 +322,12 @@ export const JWTInspector: React.FC = () => {
                     Verify against IETF KAT public key
                   </>
                 )}
-              </Button>
+              </RoleButton>
               {katResult && (
                 <Verdict word={katResult.valid ? 'Valid' : 'Invalid'} detail={katResult.alg} />
               )}
               {katError && <span className="text-xs text-destructive">{katError}</span>}
-              <span className="text-[10px] text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 Public key derived from the all-zeros AKP seed in RFC 9964 Appendix A.1
               </span>
             </div>
@@ -340,7 +337,7 @@ export const JWTInspector: React.FC = () => {
 
       {/* Error State */}
       {!decoded && jwtInput.trim().length > 0 && (
-        <div className="glass-panel p-4 border-destructive/20">
+        <div className="rounded-xl border border-border bg-card p-4 border-destructive/20">
           <div className="flex items-center gap-2 text-destructive">
             <AlertTriangle size={16} />
             <span className="text-sm font-medium">

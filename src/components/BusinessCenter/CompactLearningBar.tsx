@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useNavigate } from 'react-router'
-import { GraduationCap, ExternalLink, Bookmark, ChevronDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { GraduationCap, ExternalLink, Bookmark } from 'lucide-react'
+import { Expander, RoleButton } from '@/components/grammar'
 import type { ModuleProgressInfo } from './hooks/useBusinessMetrics'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -57,7 +57,7 @@ export function CompactLearningBar({
     <div className="space-y-1.5 pb-3 border-b border-border">
       <div className="flex items-center gap-2">
         <Bookmark size={14} className="text-muted-foreground" />
-        <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+        <span className="type-eyebrow font-semibold text-muted-foreground">
           Quick resume · {myLearnModules.length} bookmarked
         </span>
       </div>
@@ -67,19 +67,18 @@ export function CompactLearningBar({
           const mod = MODULE_CATALOG[id]
           if (!mod) return null
           return (
-            <Button
+            <RoleButton
               key={id}
-              variant="outline"
-              size="sm"
-              className="h-7 px-2 text-[11px]"
+              emphasis="secondary"
+              dense
               onClick={() => navigate(`/learn/${id}`)}
             >
               {mod.title}
-            </Button>
+            </RoleButton>
           )
         })}
         {myLearnModules.length > 6 && (
-          <span className="text-[10px] text-muted-foreground self-center">
+          <span className="type-small text-muted-foreground self-center">
             +{myLearnModules.length - 6} more
           </span>
         )}
@@ -88,32 +87,24 @@ export function CompactLearningBar({
   )
 
   const ctaButton = (
-    <Button
-      variant={allNotStarted ? 'gradient' : 'outline'}
-      size="sm"
+    <RoleButton
+      emphasis={allNotStarted ? 'primary' : 'secondary'}
+      dense
       className="shrink-0"
       onClick={() => navigate(nextModule ? `/learn/${nextModule.id}` : fallbackTo)}
     >
       {allNotStarted ? 'Start Learning' : completedCount === totalCount ? 'Review' : 'Continue'}
-      <ExternalLink size={12} className="ml-1" />
-    </Button>
+      <ExternalLink size={12} aria-hidden="true" />
+    </RoleButton>
   )
 
   if (defaultCollapsed) {
     // Collapsed by default (advanced density) — header stays visible in the
-    // <summary> so the section is legible even closed; only the bookmarks
+    // Expander title so the section is legible even closed; only the bookmarks
     // row, progress bar, and CTA are behind the toggle (no duplicated text).
     return (
-      <details className="glass-panel group [&[open]>summary>svg.chev]:rotate-180">
-        <summary className="p-4 cursor-pointer list-none select-none flex items-center gap-3">
-          {header}
-          <ChevronDown
-            size={16}
-            className="chev text-muted-foreground shrink-0 transition-transform"
-            aria-hidden
-          />
-        </summary>
-        <div className="px-4 pb-4 space-y-3">
+      <Expander title={header} className="rounded-2xl border border-border bg-card px-4 py-1">
+        <div className="pb-1 space-y-3">
           {bookmarksRow}
           <div className="flex items-center gap-4">
             <div className="flex-1 min-w-0">
@@ -127,12 +118,12 @@ export function CompactLearningBar({
             {ctaButton}
           </div>
         </div>
-      </details>
+      </Expander>
     )
   }
 
   return (
-    <div className="glass-panel p-4 space-y-3">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
       {bookmarksRow}
       <div className="flex items-center gap-4">
         <GraduationCap size={20} className="text-primary shrink-0" />

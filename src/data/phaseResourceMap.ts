@@ -51,7 +51,8 @@ export const LEARN_PHASES: Record<string, PhaseResource> = {
     legs: ['learn', 'practice', 'reference'],
   },
   'tls-basics': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
-  'vpn-ssh-pqc': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
+  'vpn-pqc': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
+  'ssh-pqc': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   'dnssec-pqc': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   'email-signing': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   'mls-group-messaging': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
@@ -77,6 +78,7 @@ export const LEARN_PHASES: Record<string, PhaseResource> = {
   'code-signing': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   'api-security-jwt': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   'crypto-dev-apis': { phasesServed: ['foundations'], legs: ['learn', 'reference'] },
+  'web-crypto-pqc': { phasesServed: ['foundations'], legs: ['learn', 'practice', 'reference'] },
   'web-gateway-pqc': { phasesServed: ['p6'], legs: ['learn', 'reference'] },
   'iot-pqc': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   'software-supply-chain-pqc': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
@@ -252,7 +254,7 @@ export const REFERENCE_PHASES: Record<string, ReferenceResource> = {
   },
   timeline: { phasesServed: ['p3', 'p4'], legs: ['reference'], deepUrl: '/timeline' },
   compliance: {
-    phasesServed: ['foundations', 'p3', 'p4', 'p7'],
+    phasesServed: ['foundations', 'p3', 'p4', 'p7', 'verify-close'],
     legs: ['reference', 'output'],
     deepUrl: '/compliance',
   },
@@ -275,7 +277,11 @@ export const REFERENCE_PHASES: Record<string, ReferenceResource> = {
     legs: ['practice', 'output'],
     deepUrl: '/assess',
   },
-  report: { phasesServed: ['foundations', 'p3', 'p4'], legs: ['output'], deepUrl: '/report' },
+  report: {
+    phasesServed: ['foundations', 'p3', 'p4', 'verify-close'],
+    legs: ['output'],
+    deepUrl: '/report',
+  },
   // 09-28 content integration (WP-E / Q3, Q5): optional references. The
   // landscape link is narrowed to the run's sector by resLinks().
   'industry-landscape': {
@@ -291,6 +297,11 @@ export const REFERENCE_PHASES: Record<string, ReferenceResource> = {
   leaders: { phasesServed: ['p0', 'p7'], legs: ['reference'], deepUrl: '/leaders' },
   patents: { phasesServed: ['p7'], legs: ['reference'], deepUrl: '/patents' },
   explore: { phasesServed: ['foundations'], legs: ['reference'], deepUrl: '/explore' },
+  'migration-verification': {
+    phasesServed: ['verify-close'],
+    legs: ['reference', 'practice'],
+    deepUrl: '/business/tools/migration-verification',
+  },
 }
 
 export type ResourceKind = 'learn' | 'business' | 'playground' | 'reference'

@@ -25,6 +25,7 @@ import {
 import { softwareData } from '@/data/migrateData'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { MODULE_STEP_COUNTS, MODULE_CATALOG } from '@/components/PKILearning/moduleData'
+import { PERSONAS } from '@/data/learningPersonas'
 import { PILLAR_FOR_TYPE, type PillarKey } from '../lib/cswp39StepMapping'
 import { extractYear } from '@/utils/deadlineUrgency'
 import type { LucideIcon } from 'lucide-react'
@@ -42,28 +43,11 @@ import {
 
 const GOVERNANCE_MODULES = ['pqc-governance', 'compliance-strategy', 'pqc-risk-management'] as const
 
-const EXECUTIVE_MODULES = [
-  'exec-quantum-impact',
-  'pqc-business-case',
-  'pqc-governance',
-  'pqc-risk-management',
-  'compliance-strategy',
-  'vendor-risk',
-] as const
+const EXECUTIVE_MODULES = PERSONAS.executive.essentials.filter((id) => id !== 'quiz')
 
-// GRC's own Essentials (2026-09-07 split) — mirrors EXECUTIVE_MODULES' role in
-// gating the "begin your learning path" action item, so switching persona
-// doesn't point a GRC reader at Executive's module list (or vice versa).
-const GRC_MODULES = [
-  'pqc-101',
-  'pqc-risk-management',
-  'data-asset-sensitivity',
-  'pqc-grc',
-  'compliance-strategy',
-  'pqc-governance',
-  'vendor-risk',
-  'verification-closure',
-] as const
+// GRC's own Essentials (2026-09-07 split) — derived from PERSONAS.grc.essentials
+// so Command Center, Home, and /learn always agree on module counts.
+const GRC_MODULES = PERSONAS.grc.essentials.filter((id) => id !== 'quiz')
 
 // ── Pillar → Artifact type mapping ────────────────────────────────────────
 
@@ -340,6 +324,11 @@ export interface BusinessMetrics {
   // rather than merged, since the two roles' module lists overlap only
   // partially and a shared count would misrepresent either one's progress.
   grcModuleProgress: ModuleProgressInfo[]
+
+  // Active persona's own learning path (essentials), falling back to Executive when unset.
+  roleModuleProgress: ModuleProgressInfo[]
+  roleLearningPathTitle: string
+  roleLearningFallbackTo: string
 
   // Artifacts (grouped by GRC pillar)
   artifactsByPillar: ArtifactsByPillar
@@ -688,7 +677,11 @@ export function useBusinessMetrics(): BusinessMetrics {
   return useMemo(() => {
     // ── Risk overview ───────────────────────────────────────────
     const input = assessmentStore.getInput()
-    const result = input ? computeAssessment(input) : null
+    const result = input
+      ? computeAssessment(input)
+      : assessmentStore.assessmentStatus === 'complete'
+        ? assessmentStore.lastResult
+        : null
 
     const history = assessmentStore.assessmentHistory
     const prevSnapshot = history.length >= 2 ? history[history.length - 2] : null
@@ -781,7 +774,9 @@ export function useBusinessMetrics(): BusinessMetrics {
       .filter((s): s is SoftwareItem => s !== undefined)
 
     const uniqueVendors = new Set(
-      resolvedProducts.map((p) => p.softwareName.split(' ')[0]).filter(Boolean)
+      resolvedProducts
+        .map((p) => p.vendorId?.trim() || p.softwareName.split(' ')[0])
+        .filter(Boolean)
     )
 
     // ── Migration pipeline ──────────────────────────────────────
@@ -818,6 +813,28 @@ export function useBusinessMetrics(): BusinessMetrics {
     // ── GRC learning (2026-09-07 split) ──────────────────────────
     const grcModuleProgress = GRC_MODULES.map((id) => getModuleProgress(moduleStore, id))
     const grcLearningStarted = grcModuleProgress.some((m) => m.status !== 'not-started')
+
+    // ── Active persona learning path ─────────────────────────────
+    let roleModuleProgress: ModuleProgressInfo[] = execModuleProgress
+    let roleLearningPathTitle = 'Executive Learning Path'
+    let roleLearningFallbackTo = '/learn/exec-quantum-impact'
+    if (personaStore.selectedPersona === 'grc') {
+      roleModuleProgress = grcModuleProgress
+      roleLearningPathTitle = 'GRC Learning Path'
+      roleLearningFallbackTo = '/learn/pqc-grc'
+    } else if (
+      personaStore.selectedPersona &&
+      personaStore.selectedPersona !== 'executive' &&
+      PERSONAS[personaStore.selectedPersona]
+    ) {
+      const persona = PERSONAS[personaStore.selectedPersona]
+      const essentials = (persona.essentials ?? []).filter((id) => id !== 'quiz')
+      if (essentials.length > 0) {
+        roleModuleProgress = essentials.map((id) => getModuleProgress(moduleStore, id))
+        roleLearningPathTitle = `${persona.label} Learning Path`
+        roleLearningFallbackTo = `/learn/${essentials[0]}`
+      }
+    }
 
     // ── Action items ────────────────────────────────────────────
     const actionItems = computeActionItems(
@@ -905,6 +922,9 @@ export function useBusinessMetrics(): BusinessMetrics {
 
       execModuleProgress,
       grcModuleProgress,
+      roleModuleProgress,
+      roleLearningPathTitle,
+      roleLearningFallbackTo,
 
       artifactsByPillar,
 

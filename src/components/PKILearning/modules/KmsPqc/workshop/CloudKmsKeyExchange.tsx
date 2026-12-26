@@ -206,8 +206,8 @@ export const CloudKmsKeyExchange: React.FC = () => {
               result = {
                 flowId: flow.id,
                 observations: observeAwsHybrid(r),
-                sentBytes: r.wrappedBytes,
-                sentLabel: 'AES-KW output (plus the ML-KEM ciphertext and the ECDH public key)',
+                sentBytes: r.mlkemCiphertextBytes + r.ecdhPublicKeyBytes + r.wrappedBytes,
+                sentLabel: 'ML-KEM ciphertext + ECDH public key + AES-KW output',
                 verified: r.matches && r.ecdhSecretsMatch && r.mlkemSecretsMatch,
               }
               break
@@ -242,19 +242,19 @@ export const CloudKmsKeyExchange: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gradient mb-2">Exchanging keys with a cloud KMS</h2>
+        <h2 className="type-section-title mb-2">Exchanging keys with a cloud KMS</h2>
         <p className="text-sm text-muted-foreground">
           Move a key from a third-party HSM into AWS KMS, Google Cloud KMS or Azure, first the way
           the providers document it today, then with HPKE and a post-quantum KEM. At each step you
-          see which call is modelled, which PKCS#11 mechanism runs, how many bytes cross the wire
-          and where the key sits.
+          see which call is modeled, which PKCS#11 mechanism runs, how many bytes cross the wire and
+          where the key sits.
         </p>
       </div>
 
       <div
         role="note"
         aria-label="Simulation notice"
-        className="glass-panel border border-status-warning/40 bg-status-warning/5 p-3 text-sm"
+        className="rounded-xl border border-border bg-card border border-status-warning/40 bg-status-warning/5 p-3 text-sm"
       >
         <strong>Simulation.</strong> {SIMULATION_NOTICE}
       </div>
@@ -262,7 +262,7 @@ export const CloudKmsKeyExchange: React.FC = () => {
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
 
       <SetupSheet count={isHpke ? 4 : 2} current={`${provider.name} · ${flow.tabLabel}`}>
-        <div className="glass-panel space-y-4 p-4">
+        <div className="rounded-xl border border-border bg-card-row space-y-4 p-4">
           <CloudKmsRadioGroup
             legend="Provider"
             value={providerId}
@@ -404,7 +404,7 @@ function FlowCard({ flow, observations }: { flow: ExchangeFlow; observations?: S
   return (
     <section aria-labelledby={`flow-${flow.id}`} className="space-y-3">
       <div>
-        <h3 id={`flow-${flow.id}`} className="text-base font-bold">
+        <h3 id={`flow-${flow.id}`} className="type-block-title">
           {flow.title}
         </h3>
         <p className="mt-1 inline-block rounded bg-muted px-2 py-0.5 text-xs font-semibold">

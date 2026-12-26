@@ -3,12 +3,17 @@ import { LIBRARY_CSV_SNAPSHOTS } from './generated/librarySnapshots.generated'
 import { MOCK_LIBRARY_CSV_CONTENT } from './mockTimelineData'
 import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV, splitSemicolon } from './csvUtils'
+import { AI_DOCUMENTS } from './aiReferencesData'
+import { QUANTUM_DOCUMENTS } from './quantumReferencesData'
+import { PRODUCT_DOCUMENTS } from './productDocumentsData'
+import { parseEmphasisPersonas, type EmphasisPersona } from './emphasisPersonas'
 import { parseResearchTopics } from './researchTopics'
 import { resolveLifecycleLabel, type LifecycleLabel } from '../utils/libraryLifecycle'
 import {
   citableReferenceIds,
   citationIndexFromRows,
   resolveCitation,
+  withMovedDocuments,
   type CitationIndex,
   type CitationRow,
   type CitationVerdict,
@@ -118,6 +123,8 @@ export interface LibraryItem {
    *  multi-label), keeping only ids in `research_topics_vocabulary.json`. Empty
    *  when the column is absent or blank — most rows are not tagged yet. */
   researchTopics: string[]
+  /** Optional role-relevance tags (`emphasis_personas`, written `persona:rank`). */
+  emphasisPersonas?: EmphasisPersona[]
   /** Number of other library items that name this item in their `dependencies`
    *  field. Derived in a single pass over `libraryData` at module load and
    *  used by the "Most referenced in this catalog" sort. This is internal
@@ -367,6 +374,8 @@ export interface RawLibraryRow {
   /** Optional research-topic ids, `;`-separated (see `researchTopics.ts`). Older
    *  CSVs have no such column; the loader then gives every row no topics. */
   research_topics?: string
+  /** Optional role-relevance tags (`persona:rank`, `;`-separated). */
+  emphasis_personas?: string
 }
 
 /**
@@ -519,6 +528,7 @@ export function transformLibraryRow(row: RawLibraryRow): LibraryItem | null {
       row.math_family && row.math_family.trim() ? splitSemicolon(row.math_family) : undefined,
     pqcRound: row.pqc_round?.trim() || undefined,
     researchTopics: parseResearchTopics(row.research_topics),
+    emphasisPersonas: parseEmphasisPersonas(row.emphasis_personas),
   }
 
   // Multi-category Logic: Combine manual_category WITH auto-detected categories
@@ -717,7 +727,13 @@ if (import.meta.env.VITE_MOCK_DATA === 'true') {
           }
         : null
   )
-  citationIndex = citationIndexFromRows(citationResult.data)
+  // A document moved to the AI or Quantum references keeps its id there (owner, 9 Dec 2026).
+  const movedIds = new Set(
+    [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS, ...PRODUCT_DOCUMENTS].map((doc) =>
+      doc.referenceId.trim()
+    )
+  )
+  citationIndex = citationIndexFromRows(withMovedDocuments(citationResult.data, movedIds))
   citableIds = citableReferenceIds(citationIndex)
   previousItems = result.previousData ? result.previousData : []
   parsedMetadata = result.metadata
@@ -869,10 +885,50 @@ function refsBySeparatorInsensitiveKey(): Map<string, LibraryItem[]> {
  * `FIPS 203` — the form hand-written links and the Assistant tend to produce).
  * The fallback only answers when exactly one document matches.
  */
+let _movedItemsById: Map<string, LibraryItem> | null = null
+/** The AI and Quantum documents in the Library's record shape, for readers that resolve a cited
+ *  id. They are not part of `libraryData`: the Library page does not list them. */
+function movedItemsById(): Map<string, LibraryItem> {
+  if (_movedItemsById) return _movedItemsById
+  _movedItemsById = new Map()
+  for (const doc of [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS, ...PRODUCT_DOCUMENTS]) {
+    const item = transformLibraryRow({
+      reference_id: doc.referenceId,
+      document_title: doc.title,
+      download_url: doc.url,
+      initial_publication_date: doc.date,
+      last_update_date: doc.date,
+      document_status: '',
+      short_description: doc.summary,
+      document_type: ('documentType' in doc && doc.documentType) || doc.kind,
+      applicable_industries: '',
+      authors_or_organization: doc.publisher,
+      local_file: doc.localFile,
+      module_ids: doc.moduleIds.join(';'),
+      trusted_source_id: doc.trustedSourceId,
+    } as RawLibraryRow)
+    if (item) _movedItemsById.set(doc.referenceId, item)
+  }
+  return _movedItemsById
+}
+
+/** The documents a list of cited ids names, once each: Library rows and moved documents. */
+export function citedDocuments(refs: readonly string[]): LibraryItem[] {
+  const found = new Set<LibraryItem>()
+  for (const ref of refs) {
+    const item = libraryData.find((it) => it.referenceId === ref) ?? movedItemsById().get(ref)
+    if (item) found.add(item)
+  }
+  return [...found]
+}
+
 export function findLibraryItemByRef(ref: string): LibraryItem | undefined {
   const resolved = REFERENCE_ID_ALIASES[ref] ?? ref
   const exact = libraryData.find((item) => item.referenceId === resolved)
   if (exact) return exact
+  // A document moved to the AI or Quantum references keeps its id and is answered from its list.
+  const moved = movedItemsById().get(resolved)
+  if (moved) return moved
   const loose = refsBySeparatorInsensitiveKey().get(separatorInsensitiveKey(resolved))
   if (loose?.length === 1) return loose[0]
   return findRfcByNumber(resolved, libraryData)
@@ -930,7 +986,8 @@ export function citableLibraryReferenceIds(): ReadonlySet<string> {
  *  or undefined when the citation is refused. */
 export function resolveCitedLibraryItem(ref: string): LibraryItem | undefined {
   const verdict = resolveLibraryCitation(ref)
-  return verdict.ok ? liveItemsById().get(verdict.activeId) : undefined
+  if (!verdict.ok) return undefined
+  return liveItemsById().get(verdict.activeId) ?? movedItemsById().get(verdict.activeId)
 }
 
 export function findLibrarySuccessor(ref: string): LibraryItem | undefined {

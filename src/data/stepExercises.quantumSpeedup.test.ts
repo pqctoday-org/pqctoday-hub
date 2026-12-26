@@ -2,8 +2,8 @@
 import { describe, it, expect } from 'vitest'
 import { STEP_EXERCISES } from './stepExercises'
 
-describe('pqc-101 algorithm-families exercise: resistance is not zero speedup', () => {
-  const ex = STEP_EXERCISES['pqc-101/algorithm-families']
+describe('pqc-101 which-locks-break exercise: resistance is not zero speedup', () => {
+  const ex = STEP_EXERCISES['pqc-101/which-locks-break']
 
   it('feedback separates "no efficient quantum break known" from "no quantum speedup whatsoever"', () => {
     expect(ex.why).toMatch(/No efficient quantum algorithm is known/)

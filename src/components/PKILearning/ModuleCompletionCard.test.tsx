@@ -18,9 +18,9 @@ const base: ModuleCompletionCardProps = {
 }
 
 describe('ModuleCompletionCard', () => {
-  it('renders the module completion moment with belt, score, progress and next CTA', () => {
+  it('renders the inline completion line and the module completion moment with belt, score, progress and next CTA', () => {
     render(<ModuleCompletionCard {...base} />)
-    expect(screen.getByRole('dialog', { name: /module complete/i })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: /module complete/i })).toBeInTheDocument()
     expect(screen.getByText('HSM & PQC Operations')).toBeInTheDocument()
     expect(screen.getByText('Yellow Belt')).toBeInTheDocument()
     expect(screen.getByText('22 pts')).toBeInTheDocument()
@@ -31,11 +31,11 @@ describe('ModuleCompletionCard', () => {
 
   it('the path variant labels itself "Journey complete"', () => {
     render(<ModuleCompletionCard {...base} variant="path" title="Architect Journey" />)
-    expect(screen.getByRole('dialog', { name: /journey complete/i })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: /journey complete/i })).toBeInTheDocument()
     expect(screen.getByText('Architect Journey')).toBeInTheDocument()
   })
 
-  it('fires onNext from the CTA and onClose from Escape', async () => {
+  it('fires onNext from the CTA and onClose from the dismiss button', async () => {
     const onNext = vi.fn()
     const onClose = vi.fn()
     render(<ModuleCompletionCard {...base} onNext={onNext} onClose={onClose} />)
@@ -44,7 +44,7 @@ describe('ModuleCompletionCard', () => {
     await user.click(screen.getByRole('button', { name: /Next: KMS & PQC/i }))
     expect(onNext).toHaveBeenCalledOnce()
 
-    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(onClose).toHaveBeenCalled()
   })
 

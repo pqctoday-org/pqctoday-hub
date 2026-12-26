@@ -565,16 +565,28 @@
         "duration": "40 min"
       },
       {
-        "id": "vpn-ssh-pqc",
-        "title": "VPN/IPsec & SSH",
+        "id": "vpn-pqc",
+        "title": "VPN/IPsec PQC",
         "difficulty": "advanced",
-        "duration": "60 min"
+        "duration": "45 min"
+      },
+      {
+        "id": "ssh-pqc",
+        "title": "SSH PQC",
+        "difficulty": "advanced",
+        "duration": "35 min"
       },
       {
         "id": "web-gateway-pqc",
         "title": "Web Gateway PQC",
         "difficulty": "intermediate",
         "duration": "65 min"
+      },
+      {
+        "id": "web-crypto-pqc",
+        "title": "Web Crypto & PQC",
+        "difficulty": "intermediate",
+        "duration": "45 min"
       }
     ],
     "playgroundTools": [
@@ -773,7 +785,7 @@
       {
         "id": "api-security-jwt",
         "name": "API Security & JWT Workshop",
-        "category": "OpenSSL Studio",
+        "category": "Tokens & APIs",
         "difficulty": "intermediate"
       },
       {

@@ -49,12 +49,17 @@ const ROWS = [
     xmss: bytesLabel(COMPARED_SIZES.xmss.signature),
     slhdsa: `${bytesLabel(COMPARED_SIZES.slhdsa192s.signature)} (-s) / ${bytesLabel(COMPARED_SIZES.slhdsa192f.signature)} (-f)`,
   },
-  { label: 'Signing speed', lms: 'Fast (ms)', xmss: 'Fast (ms)', slhdsa: 'Slower (10s ms to ~1s)' },
+  {
+    label: 'Signing speed',
+    lms: 'Fast (ms)',
+    xmss: 'Fast (ms)',
+    slhdsa: 'Slower (varies widely by set and platform)',
+  },
   { label: 'Verification speed', lms: 'Fast', xmss: 'Fast', slhdsa: 'Moderate' },
   {
     label: 'State management risk',
-    lms: 'High — key exhaustion fatal',
-    xmss: 'High — key exhaustion fatal',
+    lms: 'High — reusing a leaf index lets an attacker forge; running out stops signing',
+    xmss: 'High — reusing a leaf index lets an attacker forge; running out stops signing',
     slhdsa: 'None',
   },
   {
@@ -73,7 +78,7 @@ const ROWS = [
     label: 'Best use cases',
     lms: 'HSM, firmware signing',
     xmss: 'Offline root CA, code signing',
-    slhdsa: 'General PQC signing, code signing, certificates',
+    slhdsa: 'Low-frequency signing: roots, code signing, firmware',
   },
 ]
 
@@ -111,7 +116,7 @@ export const SLHDSAComparison: React.FC = () => (
       </table>
     </div>
 
-    <p className="text-[10px] text-muted-foreground leading-relaxed">
+    <p className="type-small text-muted-foreground leading-relaxed">
       Sizes: LMS public key 4 + 4 + 16 + m bytes and signature 12 + n(p + 1) + m·h bytes (RFC 8554
       &sect;5.3 and &sect;5.4, with the SP 800-208 SHA-256/192 parameters n = m = {COMPARED_LMS.n},
       p = {COMPARED_LMS.p}, h = {COMPARED_LMS.h}); XMSS public key 4 + 2n bytes and signature 4 + n

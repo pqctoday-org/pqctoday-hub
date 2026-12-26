@@ -34,7 +34,7 @@ const OMITTED_TYPES = new Set([
   'roleboard',
   'persona',
 ])
-const OMITTED_IDS = new Set(['PAGE:changelog', 'PAGE:quiz', 'LM:quiz'])
+const OMITTED_IDS = new Set(['PAGE:changelog', 'PAGE:revisions', 'PAGE:quiz', 'LM:quiz'])
 const OMITTED_PREFIXES = [
   'CHG:',
   'QZ:',
@@ -47,9 +47,9 @@ const OMITTED_PREFIXES = [
   'roleboard:',
   'persona:',
 ]
-const OMITTED_PATH = /^\/(?:changelog|learn\/quiz)(?:$|[/?#])/
+const OMITTED_PATH = /^\/(?:changelog|revisions|learn\/quiz)(?:$|[/?#])/
 
-/** Release notes, standalone quizzes and generic curriculum overview wrappers are omitted from Assistant answers. */
+/** Release notes, the Content Revisions log, standalone quizzes and generic curriculum overview wrappers are omitted from Assistant answers. */
 export function isOmittedFromAssistant(r: Pick<KnowledgeRecord, 'id' | 'type' | 'link'>): boolean {
   return (
     OMITTED_TYPES.has(r.type) ||
@@ -77,7 +77,8 @@ const TEXT_KINDS: [keyof KnowledgeTextEntry, string | null][] = [
 ]
 
 /**
- * The newest dated data file of each family names its revision in the evidence line ("Data file compliance_11182026_r3").
+ * The newest dated data file of each family: a record whose family has one counts as checked against a source document in the
+ * evidence line. The file name itself is never shown.
  * Family of the record -> the file name prefix in `src/data/`. A test checks every prefix against the file's own inputs.
  */
 export const FAMILY_FILE_PREFIX: Record<string, string> = {
@@ -86,6 +87,7 @@ export const FAMILY_FILE_PREFIX: Record<string, string> = {
   timeline: 'timeline',
   product: 'pqc_product_catalog',
   algorithm: 'pqc_complete_algorithm_reference',
+  algorithmfamily: 'pqc_complete_algorithm_reference',
   country: 'jurisdictions',
   usecase: 'industry_landscape',
   vendor: 'vendors',
@@ -110,8 +112,28 @@ export const FAMILY_FILE_PREFIX: Record<string, string> = {
  * Which record names an address that several records share: lower comes first. A page is what its address opens, then a
  * lesson; a known-answer test comes last. Every other kind keeps the order of the file.
  */
-const ADDRESS_OWNER_RANK: Record<string, number> = { page: 0, module: 1, kat: 3 }
+const ADDRESS_OWNER_RANK: Record<string, number> = { page: 0, module: 1, tool: 1, kat: 3 }
 const ADDRESS_OWNER_DEFAULT = 2
+
+const RECORD_KEY_MARKER = '#rec='
+
+/**
+ * Unique resource key for `Catalogue.resources` / `Catalogue.passages`.
+ * The address owner keeps its canonical route so `Answerer` lookups by route (`pin`, `page_words`,
+ * `learnForConcept`, `resByLink`) continue resolving to the page or module. Every other active record
+ * sharing that route receives a deterministic `#rec=<id>` suffix so its own title, type, extract and
+ * passages are preserved individually and deduplicated only at final card assembly.
+ */
+export function resourceKeyFor(link: string, id: string, isOwner: boolean): string {
+  if (isOwner) return link
+  return `${link}${RECORD_KEY_MARKER}${encodeURIComponent(id)}`
+}
+
+/** Strips any synthetic `#rec=<id>` suffix added by `resourceKeyFor`. */
+export function stripRecordKey(link: string): string {
+  const idx = link.indexOf(RECORD_KEY_MARKER)
+  return idx >= 0 ? link.slice(0, idx) : link
+}
 
 /** Families whose records of one label may be the same thing under two ids (their one value is then not a clash). */
 const SAME_LABEL_SAME_THING = ['standard_row']
@@ -120,9 +142,15 @@ const SAME_LABEL_SAME_THING = ['standard_row']
 export function groupOf(link: string, type = ''): string {
   const path = link.split('?')[0]
   if (link.startsWith('/learn?glossary=') || type === 'term') return 'References'
+  if (type === 'step' || type === 'exercise') return 'Tools' // a lesson's workshop step or practice exercises are hands-on: they sit with the tools, not the lessons
   if (path.startsWith('/learn')) return 'Learn'
   if (TOOL_PATHS.some((p) => path.startsWith(p))) return 'Tools'
-  if (path.startsWith('/library') || link.startsWith('http')) return 'References'
+  if (
+    path.startsWith('/library') ||
+    ((path === '/ai' || path === '/quantum') && type !== 'page') ||
+    link.startsWith('http')
+  )
+    return 'References'
   return 'Data pages'
 }
 
@@ -248,9 +276,50 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
       fields,
     }
   })
+  // Count how often each normalized 1-, 2-, or 3-word phrase appears in active record labels so
+  // domain-generic phrases ("migration", "post quantum", "post quantum cryptography") never let a
+  // narrow vendor/toolitem/industry/book hijack unrelated queries.
+  const labelPhraseFreq = new Map<string, number>()
+  const activeTermLabels = new Set<string>()
+  for (const r of keptRecords) {
+    if (!ACTIVE(r)) continue
+    const nl = normName(r.label)
+    if (!nl) continue
+    if (r.type === 'term') activeTermLabels.add(nl)
+    const toks = nl.split(' ').filter(Boolean)
+    const seen = new Set<string>()
+    for (let i = 0; i < toks.length; i++) {
+      seen.add(toks[i])
+      if (i + 1 < toks.length) seen.add(`${toks[i]} ${toks[i + 1]}`)
+      if (i + 2 < toks.length) seen.add(`${toks[i]} ${toks[i + 1]} ${toks[i + 2]}`)
+    }
+    for (const p of seen) labelPhraseFreq.set(p, (labelPhraseFreq.get(p) ?? 0) + 1)
+  }
   const aliases: Model['aliases'] = Object.create(null)
   for (const [name, list] of Object.entries(core.aliases)) {
-    const kept = list.filter(([id]) => byId.has(id)).map(([id, kind]) => ({ id, kind }))
+    const freq = labelPhraseFreq.get(name) ?? 0
+    const wordCount = name.split(' ').filter(Boolean).length
+    const hasDigits = /\d/.test(name)
+    const isGenericToolitem = (wordCount <= 2 && freq >= 25) || (wordCount === 1 && freq >= 15)
+    // Vendors can legitimately appear in 15–50 product titles (e.g. Cloudflare, Thales, IBM),
+    // so only suppress vendor aliases that collide with ultra-high-frequency domain phrases
+    // (e.g. "post quantum" appearing in hundreds of record titles).
+    const isGenericVendor = wordCount <= 2 && freq >= 80
+    const kept = list
+      .filter(([id]) => {
+        const rec = byId.get(id)
+        if (!rec) return false
+        if (rec.type === 'toolitem' && isGenericToolitem) return false
+        if (rec.type === 'vendor' && isGenericVendor) return false
+        // A library document/book whose title is literally a generic non-numbered glossary concept
+        // (e.g. a book titled "Post-Quantum Cryptography") should not shadow the glossary concept
+        // across every query containing that phrase.
+        if (rec.family === 'library' && !hasDigits && activeTermLabels.has(name) && freq >= 15) {
+          return false
+        }
+        return true
+      })
+      .map(([id, kind]) => ({ id, kind }))
     if (kept.length) aliases[name] = kept
   }
   // A glossary term and an algorithm family can share one name ("ML-KEM"). The core file's name table maps that name to the
@@ -262,6 +331,38 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
     if (!key) continue
     const list = (aliases[key] ??= [])
     if (!list.some((e) => e.id === r.id)) list.push({ id: r.id, kind: 'label' })
+  }
+  // Forward-compatibility bridge for Greek/Cyrillic/CJK record labels when running against an older
+  // ASCII-folded `knowledge-core.json` snapshot prior to a knowledge-map refresh.
+  for (const r of keptRecords) {
+    if (!ACTIVE(r)) continue
+    const key = normName(decodeCodes(r.label))
+    if (!key || !/[\u0370-\u052f\u4e00-\u9fff]/.test(key)) continue
+    const list = (aliases[key] ??= [])
+    if (!list.some((e) => e.id === r.id)) list.push({ id: r.id, kind: 'label' })
+  }
+  // Products whose labels carry a platform/qualifier suffix ("BitLocker (Windows)", "FileVault (macOS)",
+  // "Linux LUKS / dm-crypt") should also resolve by their distinctive base name or uppercase acronym
+  // when unclaimed and non-generic.
+  for (const r of keptRecords) {
+    if (r.type !== 'product' || !ACTIVE(r)) continue
+    const raw = decodeCodes(r.label).trim()
+    const head = raw
+      .replace(/\s*\([^)]*\)\s*$/, '')
+      .split(/\s*\/\s*/)[0]
+      .trim()
+    if (!head || head === raw) continue
+    const candidates: string[] = []
+    const headKey = normName(head)
+    if (headKey && headKey.length >= 4 && headKey.split(' ').length <= 2) candidates.push(headKey)
+    for (const m of head.matchAll(/\b([A-Z][A-Z0-9]{3,})\b/g)) {
+      candidates.push(m[1].toLowerCase())
+    }
+    for (const key of candidates) {
+      if ((labelPhraseFreq.get(key) ?? 0) >= 10) continue
+      if (aliases[key]) continue
+      aliases[key] = [{ id: r.id, kind: 'label' }]
+    }
   }
   const model: Model = {
     records,
@@ -276,10 +377,11 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
     },
   }
 
-  // ---------------------------------------------------------------- resources: one per address
-  // An address several records share is one resource, named by the record the address opens: the page, else the lesson,
-  // else the first record of the file. A known-answer test shares its lesson's address and never names it, whatever
-  // the order of the file ("/learn/tls-basics" is the lesson TLS Basics, not the first test that runs in it).
+  // ---------------------------------------------------------------- resources: one per active record
+  // Every active non-omitted record with a link keeps its own Resource entry keyed by `r.id`.
+  // When several records share one route, the address owner (page, else module, else first record;
+  // known-answer tests last) keeps the canonical `r.link` so `Answerer` route lookups resolve to it,
+  // while non-owner records get a deterministic `#rec=<id>` key stripped back at card assembly.
   const resources = new Map<string, Resource>()
   const rankOf = (r: KnowledgeRecord) => ADDRESS_OWNER_RANK[r.type] ?? ADDRESS_OWNER_DEFAULT
   const owner = new Map<string, KnowledgeRecord>()
@@ -288,31 +390,21 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
     const cur = owner.get(r.link)
     if (!cur || rankOf(r) < rankOf(cur)) owner.set(r.link, r)
   }
-  const sharing = new Map<string, KnowledgeRecord[]>()
   for (const r of keptRecords) {
     if (!r.link || !ACTIVE(r)) continue
-    const list = sharing.get(r.link)
-    if (!list) sharing.set(r.link, r === owner.get(r.link) ? [r] : [owner.get(r.link)!, r])
-    else if (r !== owner.get(r.link)) list.push(r)
-  }
-  for (const r of [...sharing.values()].flat()) {
-    const cur = resources.get(r.link)
-    const extract = recordExtract(r, extractOf(definitionOf(r, entries[r.id]?.full)))
-    if (!cur) {
-      resources.set(r.link, {
-        link: r.link,
-        title: decodeCodes(r.label),
-        type: r.type,
-        group: groupOf(r.link, r.type),
-        extract,
-        record_ids: [r.id],
-        passages: [],
-      })
-    } else {
-      cur.record_ids.push(r.id)
-      // a test or single checklist line never stands for the page
-      if (!cur.extract && r.type !== 'kat' && r.type !== 'checklistitem') cur.extract = extract
-    }
+    const isOwner = owner.get(r.link) === r
+    const resKey = resourceKeyFor(r.link, r.id, isOwner)
+    const extract =
+      r.type === 'kat' ? '' : recordExtract(r, extractOf(definitionOf(r, entries[r.id]?.full)))
+    resources.set(r.id, {
+      link: resKey,
+      title: decodeCodes(r.label),
+      type: r.type,
+      group: groupOf(r.link, r.type),
+      extract,
+      record_ids: [r.id],
+      passages: [],
+    })
   }
 
   // ---------------------------------------------------------------- passages: each active record's own text
@@ -320,22 +412,23 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
   const addPassage = (r: KnowledgeRecord, rawTitle: string, rawContent: string, source: string) => {
     const title = decodeCodes(rawTitle)
     const content = decodeCodes(rawContent)
-    let res = resources.get(r.link)
+    let res = resources.get(r.id)
     if (!res) {
+      const isOwner = owner.get(r.link) === r
       res = {
-        link: r.link,
+        link: resourceKeyFor(r.link, r.id, isOwner),
         title: decodeCodes(r.label),
         type: r.kind,
-        group: groupOf(r.link),
+        group: groupOf(r.link, r.type),
         extract: '',
-        record_ids: [],
+        record_ids: [r.id],
         passages: [],
       }
-      resources.set(r.link, res)
+      resources.set(r.id, res)
     }
     res.passages.push(passages.length)
     if (!res.extract && source !== TEST_SOURCE) res.extract = extractOf(content)
-    passages.push({ link: r.link, title, text: content, source })
+    passages.push({ link: res.link, title, text: content, source })
   }
   for (const [id, entry] of Object.entries(entries)) {
     const r = byId.get(id)
@@ -404,9 +497,11 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
       }
   }
 
-  // a workshop step the Hub holds no words on (its text was only its place in the lesson) is not offered: its lesson is
-  for (const [link, r] of resources) {
-    if (r.type === 'step' && !r.extract) resources.delete(link)
+  // A workshop step with no body lines of its own keeps its Hub title as its extract so it remains directly discoverable.
+  for (const [, r] of resources) {
+    if (r.type === 'step' && !r.extract) {
+      r.extract = r.title
+    }
   }
 
   const catalogue: Catalogue = {

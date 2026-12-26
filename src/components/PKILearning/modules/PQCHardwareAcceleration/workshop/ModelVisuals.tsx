@@ -509,13 +509,13 @@ const AsicVisual: React.FC = () => {
           ✓ high clock
         </text>
         <text x={500} y={112} className="fill-foreground text-[9px]">
-          ✓ side-channel
+          – side-channel
         </text>
         <text x={512} y={124} className="fill-foreground text-[9px]">
-          hardening
+          depends on design
         </text>
         <text x={500} y={140} className="fill-destructive text-[9px]">
-          ✗ cannot be patched
+          ✗ hard to patch
         </text>
         <text x={20} y={192} className="fill-muted-foreground text-[9px]">
           Every core that wants a signature waits its turn for the single engine — the same sharing
@@ -587,7 +587,7 @@ const NpuVisual: React.FC = () => {
           {
             y: 160,
             ok: true,
-            text: 'What we use it for instead: watching the appliance’s behaviour',
+            text: 'What we use it for instead: watching the appliance’s behavior',
           },
         ].map((r) => (
           <motion.g

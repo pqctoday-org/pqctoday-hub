@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { motion } from 'framer-motion'
-import { ArrowRight, ChevronDown, Flame, GraduationCap, Info, Sparkles } from 'lucide-react'
+import { ArrowRight, Flame, GraduationCap, Info, Sparkles } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { Button } from '../ui/button'
 import { buttonVariants } from '../ui/button-variants'
 import { ScoringModal } from './ScoringModal'
@@ -11,12 +11,8 @@ import { getBeltTierLabel } from '@/data/personaConfig'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { PERSONAS, pathModuleCount, type PersonaId } from '@/data/learningPersonas'
 import { homeFunnelFor } from '@/data/nextSteps'
+import { logPersonaSelected } from '@/utils/analytics'
 import { AchievementBadgeGrid } from './AchievementBadgeGrid'
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-}
 
 // ── BeltSwatch ──────────────────────────────────────────────────────────────
 
@@ -27,7 +23,7 @@ interface BeltSwatchProps {
 
 function BeltSwatch({ belt, size = 'md' }: BeltSwatchProps) {
   const dims = { sm: 'w-8 h-3', md: 'w-12 h-4', lg: 'w-20 h-6' }
-  const isWhite = belt.color === '#F5F5F5'
+  const isWhite = belt.name === 'White Belt'
   return (
     <div
       role="img"
@@ -35,8 +31,8 @@ function BeltSwatch({ belt, size = 'md' }: BeltSwatchProps) {
       className={`${dims[size]} rounded-sm shrink-0`}
       style={{
         backgroundColor: belt.color,
-        border: isWhite ? '1px solid #D1D5DB' : 'none',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+        border: isWhite ? '1px solid hsl(var(--border))' : 'none',
+        boxShadow: '0 1px 3px hsl(var(--scrim) / 0.3)',
       }}
     />
   )
@@ -77,12 +73,12 @@ function BeltProgressBar({
       aria-valuemax={100}
       aria-label={`Progress toward ${nextBelt.name}`}
     >
-      <motion.div
+      <div
         className="h-full rounded-full"
-        style={{ backgroundColor: belt.color === '#F5F5F5' ? '#9CA3AF' : belt.color }}
-        initial={{ width: 0 }}
-        animate={{ width: `${progress}%` }}
-        transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
+        style={{
+          width: `${progress}%`,
+          backgroundColor: belt.name === 'White Belt' ? 'hsl(var(--muted-foreground))' : belt.color,
+        }}
       />
     </div>
   )
@@ -104,10 +100,10 @@ function BeltLadder({ currentBelt }: { currentBelt: BeltRank }) {
             style={{
               backgroundColor: isEarned ? belt.color : undefined,
               border: isEarned
-                ? belt.color === '#F5F5F5'
-                  ? '1px solid #D1D5DB'
+                ? belt.name === 'White Belt'
+                  ? '1px solid hsl(var(--border))'
                   : 'none'
-                : '1px solid rgba(156,163,175,0.3)',
+                : '1px solid hsl(var(--muted-foreground) / 0.3)',
               opacity: isEarned ? 1 : 0.35,
             }}
           />
@@ -158,14 +154,17 @@ function GraduateCTA() {
           <Button
             variant="ghost"
             key={id}
-            onClick={() => setPersona(id)}
+            onClick={() => {
+              setPersona(id)
+              logPersonaSelected(id, 'switch')
+            }}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-colors text-left group"
           >
             <span className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">
               {/* eslint-disable-next-line security/detect-object-injection */}
               {PERSONAS[id].label}
             </span>
-            <span className="text-[10px] text-muted-foreground hidden sm:inline">{pitch}</span>
+            <span className="type-small text-muted-foreground hidden sm:inline">{pitch}</span>
           </Button>
         ))}
       </div>
@@ -186,30 +185,25 @@ export function ScoreCard({ embedded = false }: { embedded?: boolean }) {
   const moduleCount = pathModuleCount(selectedPersona)
   return (
     <section aria-label="Optional learning path" data-testid="scorecard-optional">
-      <div className="glass-panel p-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-expanded={expanded}
-          aria-controls="scorecard-optional-body"
-          onClick={() => setExpanded((v) => !v)}
-          className="w-full justify-between gap-2 text-sm"
+      <div className="glass-panel px-4 py-2">
+        <Expander
+          open={expanded}
+          onOpenChange={setExpanded}
+          className="border-b-0"
+          title={
+            <span className="inline-flex items-center gap-2 text-sm">
+              <GraduationCap size={14} aria-hidden="true" />
+              Optional learning path ({moduleCount} modules)
+            </span>
+          }
+          panelProps={{ id: 'scorecard-optional-body' }}
         >
-          <span className="flex items-center gap-2">
-            <GraduationCap size={14} aria-hidden="true" />
-            Optional learning path ({moduleCount} modules)
-          </span>
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={expanded ? 'rotate-180 transition-transform' : 'transition-transform'}
-          />
-        </Button>
-        {expanded && (
-          <div id="scorecard-optional-body" className="mt-4">
-            <ScoreCardBody embedded />
-          </div>
-        )}
+          {expanded && (
+            <div className="mt-3">
+              <ScoreCardBody embedded />
+            </div>
+          )}
+        </Expander>
       </div>
     </section>
   )
@@ -251,7 +245,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
                   style={{
                     height: `${8 + BELT_RANKS.indexOf(b) * 2}px`,
                     backgroundColor: b.color,
-                    border: b.color === '#F5F5F5' ? '1px solid #D1D5DB' : 'none',
+                    border: b.name === 'White Belt' ? '1px solid hsl(var(--border))' : 'none',
                     opacity: 0.6,
                   }}
                 />
@@ -261,7 +255,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
           </div>
           <div className="flex-1 text-center sm:text-left">
             <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-              <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow font-extrabold text-heading">
                 Learning Journey
                 {personaLabel && (
                   <span className="ml-2 normal-case tracking-normal text-secondary font-medium">
@@ -282,10 +276,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
                 </Button>
               </span>
             </div>
-            <h2
-              id="scorecard-heading"
-              className="text-lg font-bold mb-1.5 font-display text-heading"
-            >
+            <h2 id="scorecard-heading" className="type-section-title mb-1.5">
               Earn your first belt
             </h2>
             <p className="text-sm text-muted-foreground mb-4 max-w-md">
@@ -305,16 +296,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
 
     if (embedded) return teaserContent
 
-    return (
-      <motion.section
-        initial="hidden"
-        animate="visible"
-        variants={fadeUp}
-        aria-labelledby="scorecard-heading"
-      >
-        {teaserContent}
-      </motion.section>
-    )
+    return <section aria-labelledby="scorecard-heading">{teaserContent}</section>
   }
 
   // ── Active scorecard (compact) ─────────────────────────────────────────────
@@ -325,7 +307,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
         <div className="flex items-center gap-4">
           <BeltSwatch belt={belt} size="md" />
           <div className="flex-1 min-w-0">
-            <p className="uppercase mb-0.5 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow mb-0.5 font-extrabold text-heading">
               Learning Journey
               {personaLabel && (
                 <span className="ml-2 normal-case tracking-normal text-secondary font-medium">
@@ -335,7 +317,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
             </p>
             <div className="flex items-baseline gap-2 flex-wrap">
               <span
-                className="text-2xl font-bold text-heading"
+                className="type-stat text-heading"
                 aria-label={`Awareness score: ${score} out of 100`}
               >
                 {score}
@@ -383,14 +365,14 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
           {/* Next belt hint */}
           {nextBelt && (
             <div className="text-right shrink-0">
-              <p className="text-[10px] sm:text-xs text-muted-foreground">
+              <p className="type-small sm:text-xs text-muted-foreground">
                 {pointsToNextBelt > 0
                   ? `${pointsToNextBelt} pts to`
                   : thresholdGates.length > 0
                     ? 'Unlock'
                     : '0 pts to'}
               </p>
-              <p className="text-[10px] sm:text-xs font-medium text-foreground">{nextBelt.name}</p>
+              <p className="type-small sm:text-xs font-medium text-foreground">{nextBelt.name}</p>
             </div>
           )}
         </div>
@@ -443,14 +425,5 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
 
   if (embedded) return activeContent
 
-  return (
-    <motion.section
-      initial="hidden"
-      animate="visible"
-      variants={fadeUp}
-      aria-labelledby="scorecard-heading"
-    >
-      {activeContent}
-    </motion.section>
-  )
+  return <section aria-labelledby="scorecard-heading">{activeContent}</section>
 }

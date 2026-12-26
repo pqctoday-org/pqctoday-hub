@@ -3,7 +3,7 @@
 // Combining Sources workshop — Entropy remediation plan P0.3 and P0.5
 // (2026-09-24). Health tests now run on the RAW source samples, before
 // conditioning (SP 800-90B §4.3 item 6); diagnostics on the final output are
-// labelled "demonstration only — not entropy validation"; HKDF is not presented
+// labeled "demonstration only — not entropy validation"; HKDF is not presented
 // as a DRBG or an SP 800-90C construction; and the old "remains secure"
 // conclusion is replaced by an assessment driven by stated assumptions that
 // can end in "not enough evidence" or "construction is unsafe".
@@ -144,7 +144,7 @@ const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: stri
   badLabel,
 }) => (
   <div
-    className={`glass-panel p-3 space-y-1 border ${
+    className={`rounded-xl border border-border bg-card p-3 space-y-1 border ${
       result.passed ? 'border-success' : 'border-destructive'
     }`}
   >
@@ -154,7 +154,7 @@ const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: stri
     </div>
     <p className="text-xs text-muted-foreground">{result.description}</p>
     <p className="text-xs font-mono text-foreground">{result.detail}</p>
-    <p className="text-[10px] text-muted-foreground border-t border-border pt-1">
+    <p className="type-small text-muted-foreground border-t border-border pt-1">
       <strong>Limit:</strong> {result.sampleLimit}
     </p>
   </div>
@@ -166,19 +166,19 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
   const maxCount = Math.max(...bins, 1)
 
   return (
-    <div className="flex items-end gap-1 h-[48px] px-1">
+    <div className="flex items-end gap-1 h-[64px] pt-4 px-1">
       {bins.map((count, i) => {
         const heightPct = (count / maxCount) * 100
         return (
-          <div
-            key={i}
-            className="flex-1 flex flex-col items-center justify-end h-full"
-            title={`Bin ${i}: ${count} B`}
-          >
+          <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
             <div
-              className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
+              className="relative w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
               style={{ height: `${Math.max(heightPct, 3)}%` }}
-            />
+            >
+              <span className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground whitespace-nowrap">
+                {count}
+              </span>
+            </div>
           </div>
         )
       })}
@@ -284,6 +284,7 @@ export const SourceCombiningDemo: React.FC = () => {
   // Mode selection — defaults: 90C §3.1 concatenation, 90A §10.3.1 Hash_df
   const [combinationMode, setCombinationMode] = useState<CombinationMode>('concat')
   const [conditioningMode, setConditioningMode] = useState<ConditioningMode>('hash-df')
+  const [opError, setOpError] = useState<string | null>(null)
 
   // HSM lifecycle
   const { phase: hsmPhase, error: hsmError, moduleRef, hSessionRef, initialize: initHsm } = useHSM()
@@ -408,34 +409,48 @@ export const SourceCombiningDemo: React.FC = () => {
 
   const handleCombine = useCallback(() => {
     if (includedInputs.length === 0) return
-    if (includedInputs.length === 1) {
-      setCombinedResult(includedInputs[0])
-    } else {
-      if (combinationNeedsHsm(combinationMode) && !hsmReady) return
-      setCombinedResult(
-        combine(
-          combinationMode,
-          moduleRef.current,
-          hSessionRef.current,
-          includedInputs[0],
-          includedInputs[1]
+    setOpError(null)
+    try {
+      if (includedInputs.length === 1) {
+        setCombinedResult(includedInputs[0])
+      } else {
+        if (combinationNeedsHsm(combinationMode) && !hsmReady) return
+        setCombinedResult(
+          combine(
+            combinationMode,
+            moduleRef.current,
+            hSessionRef.current,
+            includedInputs[0],
+            includedInputs[1]
+          )
         )
+      }
+      setConditionedResult(null)
+      setExpandedResult(null)
+      setDiagnostics(null)
+    } catch (err) {
+      setOpError(
+        translateCryptoError(`Combine failed: ${err instanceof Error ? err.message : String(err)}`)
       )
     }
-    setConditionedResult(null)
-    setExpandedResult(null)
-    setDiagnostics(null)
   }, [includedInputs, combinationMode, hsmReady, moduleRef, hSessionRef])
 
   const handleCondition = useCallback(() => {
     if (!combinedResult || !hsmReady) return
     setIsRunning(true)
+    setOpError(null)
     try {
       setConditionedResult(
         condition(conditioningMode, moduleRef.current!, hSessionRef.current, combinedResult)
       )
       setExpandedResult(null)
       setDiagnostics(null)
+    } catch (err) {
+      setOpError(
+        translateCryptoError(
+          `Conditioning failed: ${err instanceof Error ? err.message : String(err)}`
+        )
+      )
     } finally {
       setIsRunning(false)
     }
@@ -444,10 +459,17 @@ export const SourceCombiningDemo: React.FC = () => {
   const handleExpand = useCallback(async () => {
     if (!conditionedResult) return
     setIsRunning(true)
+    setOpError(null)
     try {
       const info = new TextEncoder().encode('entropy-demo')
       setExpandedResult(await hkdfExpand(conditionedResult, info, 64, 'SHA-256'))
       setDiagnostics(null)
+    } catch (err) {
+      setOpError(
+        translateCryptoError(
+          `HKDF expansion failed: ${err instanceof Error ? err.message : String(err)}`
+        )
+      )
     } finally {
       setIsRunning(false)
     }
@@ -557,6 +579,7 @@ export const SourceCombiningDemo: React.FC = () => {
         useFailedSource,
         combinationMode,
         conditioningMode,
+        seedPath,
         assessment.verdict,
       ])
     : undefined
@@ -584,7 +607,7 @@ export const SourceCombiningDemo: React.FC = () => {
       <div className="flex items-center gap-3">
         <Combine size={24} className="text-primary" />
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Source Combining Pipeline</h2>
+          <h2 className="type-section-title">Source Combining Pipeline</h2>
           <p className="text-sm text-muted-foreground">
             Where health tests, conditioning and a combined construction sit — with two simulated
             raw sources. Hashing, HMAC, CMAC and Hash_df run in{' '}
@@ -612,7 +635,7 @@ export const SourceCombiningDemo: React.FC = () => {
       </div>
 
       {/* Pipeline */}
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-2">
         <p className="text-xs font-medium text-muted-foreground">Where each check belongs</p>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {PIPELINE.map((label, i) => (
@@ -644,10 +667,8 @@ export const SourceCombiningDemo: React.FC = () => {
       <RbgConstructionPanel />
 
       {/* Step 1: Raw samples */}
-      <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">
-          Step 1: Raw noise-source samples (simulated)
-        </h3>
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Step 1: Raw noise-source samples (simulated)</h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Each source produces {TOTAL_SAMPLES} raw 8-bit samples: {SP800_90B_STARTUP_SAMPLES} for
           the startup test and {SAMPLES_PER_REQUEST} for this entropy request. A
@@ -686,7 +707,7 @@ export const SourceCombiningDemo: React.FC = () => {
             />
           </div>
         </div>
-        <Button variant="gradient" onClick={() => collectRaw(conditionA, conditionB)}>
+        <Button variant="default" onClick={() => collectRaw(conditionA, conditionB)}>
           <Play size={16} className="mr-2" />
           Collect raw samples
         </Button>
@@ -724,8 +745,8 @@ export const SourceCombiningDemo: React.FC = () => {
 
       {/* Step 2: Health tests at the raw boundary */}
       {healthA && healthB && (
-        <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <h3 className="type-block-title">
             Step 2: Health tests on the raw samples — before conditioning
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
@@ -763,11 +784,11 @@ export const SourceCombiningDemo: React.FC = () => {
 
       {/* Step 3: Assembly + entropy accounting */}
       {healthA && healthB && (
-        <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <h3 className="type-block-title">
             Step 3: Assemble the request samples ({combineLabel})
           </h3>
-          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1 text-xs">
+          <div className="space-y-1 text-xs">
             <p className="text-foreground" data-testid="entropy-credited">
               <strong>Entropy credited to the assembled bitstring:</strong> {credited} bits.
             </p>
@@ -803,11 +824,11 @@ export const SourceCombiningDemo: React.FC = () => {
                   credited >= REQUIRED_ENTROPY ? 'text-status-success' : 'text-status-error'
                 }
               >
-                {credited >= REQUIRED_ENTROPY ? 'meet it' : 'not meet it'}
+                {credited >= REQUIRED_ENTROPY ? 'be enough' : 'be too little'}
               </strong>
-              ; one {conditionerBound.outputBits}-bit conditioned block (Step 4) never can. A
-              256-bit full-entropy conditioned block needs {FULL_ENTROPY_256} bits (output_len + 64,
-              SP 800-90C §3.2.2.2):{' '}
+              ; one {conditionerBound.outputBits}-bit conditioned block (Step 4) is always too
+              little. A 256-bit full-entropy conditioned block needs {FULL_ENTROPY_256} bits
+              (output_len + 64, SP 800-90C §3.2.2.2):{' '}
               <strong
                 className={
                   credited >= FULL_ENTROPY_256 ? 'text-status-success' : 'text-status-error'
@@ -860,12 +881,12 @@ export const SourceCombiningDemo: React.FC = () => {
             <>
               <ValueCard
                 label="Assembled input"
-                note="Health-tested samples from Source A and Source B combined using SP 800-90C concatenation."
+                note="Samples from the included source(s), assembled with the combination mode selected above."
                 value={combinedResult}
                 onCopy={copyHex}
               />
               {includedInputs.length === 2 && (
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <div className="border-t border-border pt-3">
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     {COMBINATION_DESCRIPTIONS[combinationMode]}
                   </p>
@@ -878,10 +899,8 @@ export const SourceCombiningDemo: React.FC = () => {
 
       {/* Step 4: Conditioning */}
       {combinedResult && (
-        <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            Step 4: Conditioning ({conditionLabel})
-          </h3>
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <h3 className="type-block-title">Step 4: Conditioning ({conditionLabel})</h3>
           <FilterDropdown
             items={CONDITIONING_MODES}
             selectedId={conditioningMode}
@@ -910,6 +929,7 @@ export const SourceCombiningDemo: React.FC = () => {
             </div>
           )}
           {hsmError && <ErrorAlert message={translateCryptoError(`HSM error: ${hsmError}`)} />}
+          {opError && <ErrorAlert message={opError} />}
           {conditionedResult && (
             <>
               <ValueCard
@@ -918,7 +938,7 @@ export const SourceCombiningDemo: React.FC = () => {
                 value={conditionedResult}
                 onCopy={copyHex}
               />
-              <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+              <div className="border-t border-border pt-3 space-y-1">
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {CONDITIONING_DESCRIPTIONS[conditioningMode]}
                 </p>
@@ -944,10 +964,8 @@ export const SourceCombiningDemo: React.FC = () => {
 
       {/* Step 5: Expand (demonstration only) */}
       {conditionedResult && (
-        <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            Step 5: Expand with HKDF — demonstration only
-          </h3>
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+          <h3 className="type-block-title">Step 5: Expand with HKDF — demonstration only</h3>
           <p className="text-xs text-muted-foreground">
             HKDF-Expand (RFC 5869) stretches the block to 64 B so the diagnostics have something to
             look at. HKDF is not an SP 800-90A DRBG, and this pipeline is not an SP 800-90C RBG
@@ -998,12 +1016,10 @@ export const SourceCombiningDemo: React.FC = () => {
       )}
 
       {/* Step 6: Assumption-driven assessment (P0.5) */}
-      <div className="glass-panel p-4 space-y-4 border border-border">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-4 border border-border">
         <div className="flex items-center gap-2">
           <Scale size={18} className="text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">
-            Step 6: Is the combined construction justified?
-          </h3>
+          <h3 className="type-block-title">Step 6: Is the combined construction justified?</h3>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Whether combining sources protects you when one fails depends on assumptions, not on how
@@ -1130,10 +1146,10 @@ export const SourceCombiningDemo: React.FC = () => {
       </div>
 
       {/* Standards Referenced */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2">
           <BookOpen size={16} className="text-muted-foreground" />
-          <h3 className="text-sm font-semibold text-foreground">Standards Referenced</h3>
+          <h3 className="type-block-title">Standards Referenced</h3>
         </div>
         <ul className="space-y-1.5 text-xs text-muted-foreground">
           <li>

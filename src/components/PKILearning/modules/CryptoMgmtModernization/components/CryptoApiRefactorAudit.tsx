@@ -76,7 +76,7 @@ function classifyPhase(inputs: CryptoApiInputs): { phase: string; rationale: str
     return {
       phase: 'Phase 1 - Wrap, do not refactor',
       rationale:
-        'A large fully-hardcoded surface cannot be refactored in one pass. Introduce a thin facade module that intercepts current calls and exposes algorithm-parameterised methods; migrate call sites incrementally behind that facade.',
+        'A large fully-hardcoded surface cannot be refactored in one pass. Introduce a thin facade module that intercepts current calls and exposes algorithm-parameterized methods; migrate call sites incrementally behind that facade.',
     }
   }
   if (cryptoAgilityNow === 'fully-hardcoded') {
@@ -115,7 +115,7 @@ const UNIVERSAL_PATTERNS: string[] = [
   'Replace hardcoded algorithm names with run-time-selected algorithm parameters',
   'Push provider selection above the call sites (config or dependency injection) - the call site should not know whether the provider is software, HSM, TPM, or KMS',
   'Enforce the application policy at the facade before dispatch. Test loss of the primary provider and record the reason for the result.',
-  'Centralise algorithm IDs (OIDs, IANA codepoints, JWA names) in one constant table - the facade reads from this table, never inlines literals',
+  'Centralize algorithm IDs (OIDs, IANA codepoints, JWA names) in one constant table - the facade reads from this table, never inlines literals',
   'Wrap the facade with a feature flag so a problematic algorithm can be hot-disabled without redeploy',
 ]
 
@@ -123,7 +123,7 @@ const LANGUAGE_CHECKLISTS: Record<string, string[]> = {
   Go: [
     'Grep for `crypto/rsa`, `crypto/ecdsa`, `crypto/ed25519` direct imports outside the facade package',
     'Replace `rsa.SignPKCS1v15` / `ecdsa.Sign` call sites with a `crypto.Signer` interface dispatched via the facade',
-    'For PQC: use Go 1.24+ native `crypto/mlkem` (ML-KEM-768 / ML-KEM-1024; `crypto/tls` supports `X25519MLKEM768`) for KEM, and wire an ML-DSA provider (e.g. CIRCL, liboqs-go) behind the same `crypto.Signer` / KEM interfaces',
+    'For PQC: use Go 1.24+ native `crypto/mlkem` (ML-KEM-768 / ML-KEM-1024; `crypto/tls` supports `X25519MLKEM768`) for KEM, and wire an ML-DSA provider (e.g. CIRCL; liboqs-go is prototyping-only) behind the same `crypto.Signer` / KEM interfaces',
     'Add a `golangci-lint` forbidigo rule banning direct `crypto/rsa` and `crypto/ecdsa` imports outside `internal/cryptofacade/`',
   ],
   Java: [
@@ -147,13 +147,13 @@ const LANGUAGE_CHECKLISTS: Record<string, string[]> = {
   Python: [
     'Grep for `cryptography.hazmat.primitives.asymmetric.rsa`, `...asymmetric.ec`, `...asymmetric.ed25519` direct imports',
     'Replace `rsa.generate_private_key(...)` with `cryptofacade.generate_key(algorithm=cfg.algorithm)`',
-    'For PQC use `pqcrypto` (PyPI) or the `liboqs-python` binding; both expose ML-KEM and ML-DSA',
+    'For PQC use `pqcrypto` (PyPI) or the `liboqs-python` binding (liboqs is for prototyping, not production); both expose ML-KEM and ML-DSA',
     'Add a `flake8-tidy-imports` rule banning direct `cryptography.hazmat.primitives.asymmetric.*` imports outside the facade package',
   ],
   Rust: [
     'Grep for direct `rsa`, `ed25519-dalek`, `p256`, `k256` crate references outside the facade module',
     'Define a `Signer` / `Verifier` / `Encapsulator` trait set and dispatch via `Box<dyn Signer>` trait objects',
-    'For PQC use the `pqcrypto-mldsa`, `pqcrypto-mlkem`, or `liboqs-rust` crates behind the trait set',
+    'For PQC use the `pqcrypto-mldsa`, `pqcrypto-mlkem`, or `liboqs-rust` (prototyping only) crates behind the trait set',
     'Add a clippy lint or a custom build-time check banning the underlying crates outside the facade crate',
   ],
   C: [
@@ -178,7 +178,7 @@ const LANGUAGE_CHECKLISTS: Record<string, string[]> = {
     'Grep for `SecKeyCreate*`, `SecKeyRawSign`, `CryptoKit` `P256.Signing.PrivateKey` direct uses',
     'Wrap with a `CryptoFacade` protocol; the rest of the app speaks the protocol, not the underlying framework',
     'CryptoKit provides MLDSA65 and MLKEM768 on iOS 26 and macOS 26 or later. Gate their use on the deployment target and runtime availability; older supported systems need a separately evaluated compatible provider. References: [MLDSA65](https://developer.apple.com/documentation/cryptokit/mldsa65) and [MLKEM768](https://developer.apple.com/documentation/cryptokit/mlkem768)',
-    'Use `SecKey` attribute parameterisation rather than hardcoding `kSecAttrKeyType` values',
+    'Use `SecKey` attribute parameterization rather than hardcoding `kSecAttrKeyType` values',
   ],
   Kotlin: [
     'Grep for direct JCA calls (`Signature.getInstance`, `KeyPairGenerator.getInstance`) outside the facade module',
@@ -393,7 +393,7 @@ export function auditCryptoApi(inputs: CryptoApiInputs): CryptoApiRecommendation
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 Section 4 quote (sanitised to ASCII) — two verbatim sentences from
+// CSWP-39 Section 4 quote (sanitized to ASCII) — two verbatim sentences from
 // the Section 4 introduction (opening and closing sentences of that intro,
 // separated by several other sentences), joined with an ellipsis rather than
 // presented as one contiguous quotation. Note: this text precedes the 4.1
@@ -757,7 +757,9 @@ export function renderCryptoApiMarkdown(
 // Component
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const CryptoApiRefactorAudit: React.FC = () => {
+export const CryptoApiRefactorAudit: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
 
   // Read half of WS6's autosave: ArtifactBuilder now writes a draft on every
@@ -788,17 +790,19 @@ export const CryptoApiRefactorAudit: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
-        <Code2 size={20} className="text-status-info mt-0.5 shrink-0" />
-        <div>
-          <h2 className="text-base font-semibold text-foreground">Crypto API Refactor Audit</h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            Architect + senior-developer decision tool from NIST CSWP 39 Section 4.1 - Using an API
-            in a Crypto Library Application. Grades the application's current crypto-agility state
-            and emits a phased refactor checklist with language-specific call-site guidance.
-          </p>
+      {!hideHeader && (
+        <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
+          <Code2 size={20} className="text-status-info mt-0.5 shrink-0" />
+          <div>
+            <h2 className="type-section-title">Crypto API Refactor Audit</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Architect + senior-developer decision tool from NIST CSWP 39 Section 4.1 - Using an
+              API in a Crypto Library Application. Grades the application's current crypto-agility
+              state and emits a phased refactor checklist with language-specific call-site guidance.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div className="glass-panel p-3 flex items-start gap-2">

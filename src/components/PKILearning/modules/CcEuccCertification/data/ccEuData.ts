@@ -11,7 +11,7 @@
  * Core certificate fixtures were read on 24 September 2026 from the document named next
  * to it (plan r2 §0).
  * Items the plan marks UNVERIFIED are carried as `openQuestion` text and must
- * stay labelled as open questions in the UI.
+ * stay labeled as open questions in the UI.
  */
 import type { StepExercise } from '@/data/stepExercises'
 import type { ExerciseItem } from '@/components/PKILearning/modules/CryptoProductCertification/data/types'
@@ -130,7 +130,7 @@ export const ASSURANCE_COMPONENTS: ReadonlyMap<string, AssuranceComponent> = new
         code: 'ASE_SPD.1',
         name: 'Security problem definition',
         plain:
-          'The Security Target states the threats, organisational policies and assumptions explicitly.',
+          'The Security Target states the threats, organizational policies and assumptions explicitly.',
         vsEal4:
           'Already in EAL2 and above (so in EAL4); EAL1 omits it, which is why EAL1 claims add it.',
       },
@@ -234,13 +234,13 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       {
         label: 'Recognition',
         value:
-          'SOG-IS (European recognition for hardware devices with security boxes) and CCRA — but the certificate states that under the CCRA it is recognised only at “EAL2 augmented with ALC_FLR.3”.',
+          'SOG-IS (European recognition for hardware devices with security boxes) and CCRA — but the certificate states that under the CCRA it is recognized only at “EAL2 augmented with ALC_FLR.3”.',
       },
       { label: 'Validity', value: 'Five years from the signature date (to 31 March 2030)' },
       {
         label: 'Cryptography',
         value:
-          'ANSSI analysed the mechanisms against its cryptographic guide and found non-conformities, which the evaluator’s vulnerability analysis took into account without finding an exploitable vulnerability (report §3.3). The Security Target’s algorithm list names no post-quantum mechanism.',
+          'ANSSI analyzed the mechanisms against its cryptographic guide and found non-conformities, which the evaluator’s vulnerability analysis took into account without finding an exploitable vulnerability (report §3.3). The Security Target’s algorithm list names no post-quantum mechanism.',
       },
     ],
     datasetNote:
@@ -254,9 +254,9 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       },
       {
         id: 'p-ccra-eal4',
-        text: 'Every CCRA member country recognises this certificate at EAL4 augmented.',
+        text: 'Every CCRA member country recognizes this certificate at EAL4 augmented.',
         verdict: 'not-supported',
-        why: 'CCRA recognition stops at EAL2 plus ALC_FLR (or a collaborative PP). The certificate itself says that under the CCRA it is recognised at EAL2 augmented with ALC_FLR.3. The higher claim is recognised under SOG-IS for this technical domain.',
+        why: 'CCRA recognition stops at EAL2 plus ALC_FLR (or a collaborative PP). The certificate itself says that under the CCRA it is recognized at EAL2 augmented with ALC_FLR.3. The higher claim is recognized under SOG-IS for this technical domain.',
       },
       {
         id: 'p-pp',
@@ -324,7 +324,7 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       {
         label: 'Recognition',
         value:
-          'CCRA — the report says the certification “is partially covered by the CCRA”, because the arrangement recognises EAL1–2 and ALC_FLR (or cPPs).',
+          'CCRA — the report says the certification “is partially covered by the CCRA”, because the arrangement recognizes EAL1–2 and ALC_FLR (or cPPs).',
       },
       { label: 'Validity', value: 'Valid till 23 September 2029 (five years from issuance)' },
       {
@@ -390,7 +390,7 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       {
         label: 'Certification body / NCCA',
         value:
-          'TrustCB B.V. (a commercial CB), authorised by the Dutch Authority for Digital Infrastructure (RDI)',
+          'TrustCB B.V. (a commercial CB), authorized by the Dutch Authority for Digital Infrastructure (RDI)',
       },
       { label: 'ITSEF', value: 'SGS Brightsight B.V., Delft' },
       {
@@ -429,7 +429,7 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
       },
       {
         id: 'c-ccra-mark',
-        text: 'Being an EUCC certificate, it is automatically recognised by all CCRA members.',
+        text: 'Being an EUCC certificate, it is automatically recognized by all CCRA members.',
         verdict: 'not-shown',
         why: 'EUCC certificates can carry the CCRA mark only through the optional per-certificate oversight described in CCMC-011. Nothing on this certificate shows that mark, so recognition outside EUCC is not established by this record.',
       },
@@ -650,7 +650,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
           {
             id: 'fpt-php',
             label:
-              'How the PP’s physical-protection (FPT_PHP) requirements are tested: meet the ISO/IEC 19790 Security Level 3 physical-security requirements; physical attacks by anyone other than authorised administrators are out of scope because the environment objective OE.ENV limits physical access',
+              'How the PP’s physical-protection (FPT_PHP) requirements are tested: meet the ISO/IEC 19790 Security Level 3 physical-security requirements; physical attacks by anyone other than authorized administrators are out of scope because the environment objective OE.ENV limits physical access',
             correct: true,
             feedback:
               'Right. “Hardware assessment in EN 419221-5 (HSM PP)”, version 1 (endorsed by the ECCG 11 March 2025, made final in Annex I by CIR 2025/2462) interprets FPT_PHP. The evaluator still tests — a FIPS certificate does not replace that.',
@@ -678,22 +678,22 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
         id: 'algorithms',
         title: 'Algorithms',
         question:
-          'The vendor adds ML-DSA for qualified signatures. What does the applicable EUCC cryptography guidance (ACM v2) say?',
+          'The vendor adds ML-DSA for qualified signatures. What does the EUCC cryptography guidance (ACM v3, published 3 December 2026) say?',
         options: [
           {
             id: 'hybrid',
             label:
-              'ML-DSA is an agreed mechanism, preferably ML-DSA-87 or ML-DSA-65, and lattice-based schemes should be combined with a classical mechanism rather than used standalone',
+              'ML-DSA is an agreed mechanism, preferably ML-DSA-87 or ML-DSA-65, and it should be combined with a classical signature rather than used standalone',
             correct: true,
             feedback:
-              'Right. ACM v2 lists ML-DSA and recommends the highest standardised parameter set (ML-DSA-87 or -65). Its Note 51 says these novel primitives “shouldn’t be used in a standalone way” — hybridise, for example by concatenating signatures that must all verify.',
+              'Right. ACM v3 lists ML-DSA as recommended and recommends the highest standardized parameter set (ML-DSA-87 or -65, Note 57). Its Note 52 says these novel primitives “shouldn’t be used in a standalone way” — hybridise, for example by concatenating signatures that must all verify.',
           },
           {
             id: 'v3',
-            label: 'ACM v3 applies, so follow its PQC list',
+            label: 'ACM v2 is still the applicable version, so ignore v3',
             correct: false,
             feedback:
-              'ACM v3 is a draft (public review until end of July 2026). As of 24 September 2026 the applicable version is ACM v2 (document dated April 2025; ENISA lists it on 6 May 2025).',
+              'ACM v3 was in public review until end of July 2026 and was published on 3 December 2026 as the applicable version (v2: document dated April 2025, ENISA listed it on 6 May 2025). Check the current ENISA page before relying on either list.',
           },
           {
             id: 'fips-enough',
@@ -701,11 +701,11 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'Any parameter set NIST approved in FIPS 204 is agreed, standalone — ML-DSA-44 is fine',
             correct: false,
             feedback:
-              'ACM is the EU’s own list. It recommends ML-DSA-65/87 and hybridisation; NIST approval does not import NIST’s parameter choices into EUCC.',
+              'ACM is the EU’s own list. It recommends ML-DSA-65/87 and hybridization; NIST approval does not import NIST’s parameter choices into EUCC.',
           },
         ],
-        link: 'Algorithms: EUCC Guidelines on Cryptography v2 / ECCG ACM v2 — ML-DSA-65/87, hybridised with a classical signature',
-        sourceIds: ['EUCC v2.0 ACM'],
+        link: 'Algorithms: ECCG ACM v3 — ML-DSA-65/87, hybridised with a classical signature',
+        sourceIds: ['ECCG-Agreed-Cryptographic-Mechanisms-version-3'],
       },
       {
         id: 'validity',
@@ -753,7 +753,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'The holder submits an impact analysis report; the CB classifies the change. Adding a signature service changes the claimed SFRs, which is typically major → re-evaluation reusing prior results, then a new certificate',
             correct: true,
             feedback:
-              'Right. Under Annex IV (as amended by 2025/2462) the CB decides minor vs major. CCDB-015 lists “changes to the set of claimed functional requirements” as a typical major change. Only a minor change keeps the certificate — with a maintenance report and no new certificate.',
+              'Right. Under Annex IV (as amended by 2025/2462) the CB decides minor vs major. CCDB-015 lists “changes to the set of claimed functional requirements” as a typical major change. Only a minor change keeps the certificate — with a maintenance report and no new certificate. ENISA’s change-scenarios guideline (v1, October 2025) classes adding post-quantum support as major.',
           },
           {
             id: 'minor-new-cert',
@@ -911,7 +911,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
         id: 'algorithms',
         title: 'Algorithms',
         question:
-          'The card vendor wants a standalone post-quantum signature for long-lived qualified signatures. What does ACM v2 allow?',
+          'The card vendor wants a standalone post-quantum signature for long-lived qualified signatures. What does ACM v3 allow?',
         options: [
           {
             id: 'hash-based',
@@ -919,25 +919,25 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'Hash-based signatures (SLH-DSA at security level 3 or 5, LMS, XMSS) may be used standalone; stateful LMS/XMSS need their state protected against rollback',
             correct: true,
             feedback:
-              'Right. ACM v2 Note 53 makes hybridisation optional for hash-based schemes, Note 52 agrees the SLH-DSA parameter sets at security levels 3 and 5, and Note 54 treats the LMS/XMSS state as critical data.',
+              'Right. ACM v3 Note 54 makes hybridization optional for hash-based schemes, Note 53 lists the SLH-DSA parameter sets at security levels 3 and 5 as agreed, and Note 55 treats the LMS/XMSS state as critical data.',
           },
           {
             id: 'mldsa-standalone',
             label: 'ML-DSA-44 standalone, because it is the smallest',
             correct: false,
             feedback:
-              'ACM v2 recommends ML-DSA-87 or -65 and says lattice schemes should not be used standalone.',
+              'ACM v3 recommends ML-DSA-87 or -65 and says ML-DSA should not be used standalone.',
           },
           {
             id: 'rsa',
             label: 'RSA-4096 standalone, because larger RSA keys resist quantum attack',
             correct: false,
             feedback:
-              'ACM v2 says RSA falls to Shor’s algorithm whatever its size. Where quantum resistance is required, RSA must be combined with a quantum-resistant mechanism.',
+              'ACM v3 says RSA falls to Shor’s algorithm whatever its size. Where quantum resistance is required, RSA must be combined with a quantum-resistant mechanism.',
           },
         ],
-        link: 'Algorithms: ACM v2 — hash-based signatures (SLH-DSA L3/L5, LMS, XMSS) may be standalone; lattice schemes hybrid',
-        sourceIds: ['EUCC v2.0 ACM'],
+        link: 'Algorithms: ACM v3 — hash-based signatures (SLH-DSA L3/L5, LMS, XMSS) may be standalone; lattice schemes hybrid',
+        sourceIds: ['ECCG-Agreed-Cryptographic-Mechanisms-version-3'],
       },
       {
         id: 'validity',
@@ -984,8 +984,12 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'Series members are declared and evaluated before the certificate is issued (the reference TOE plus the other declared products). For a certified product that is changed, Annex IV.3 of Regulation (EU) 2024/482 requires an impact analysis report, and the certification body decides what follows.',
           },
         ],
-        link: 'Change: product series (CIR 2025/2462) + impact analysis; the CB decides whether a new PQC implementation is minor or major',
-        sourceIds: ['CIR-EU-2025-2462-EUCC-Amendment', 'ENISA-EUCC-Product-Series-Methodology'],
+        link: 'Change: product series (CIR 2025/2462) + impact analysis; the CB decides minor or major. ENISA guidance (October 2025) classes adding post-quantum support as major',
+        sourceIds: [
+          'CIR-EU-2025-2462-EUCC-Amendment',
+          'ENISA-EUCC-Product-Series-Methodology',
+          'ENISA-EUCC-Assurance-Continuity-Change-Scenarios',
+        ],
       },
     ],
   },
@@ -1013,9 +1017,9 @@ export const exercises: ExerciseItem[] = [
     paths: ['cc'],
     title: 'Where does the recognition stop?',
     description:
-      'In the Proteccio record, find the recognition field and decide whether every CCRA country recognises the certificate at EAL4 augmented.',
+      'In the Proteccio record, find the recognition field and decide whether every CCRA country recognizes the certificate at EAL4 augmented.',
     observe:
-      'Recognition scope: the CCRA mutually recognises only up to EAL2 plus ALC_FLR (or a collaborative PP). Higher claims rely on SOG-IS or the issuing scheme.',
+      'Recognition scope: the CCRA mutually recognizes only up to EAL2 plus ALC_FLR (or a collaborative PP). Higher claims rely on SOG-IS or the issuing scheme.',
     stepId: 'cc-claim-decoder',
     config: { recordId: 'proteccio', focus: 'claims' },
   },
@@ -1088,11 +1092,11 @@ export const exercises: ExerciseItem[] = [
   {
     id: 'eucc-acm-hybrid',
     paths: ['eucc-eidas'],
-    title: 'What does ACM v2 expect of ML-DSA?',
+    title: 'What does ACM v3 expect of ML-DSA?',
     description:
       'Jump to the algorithms layer of the remote-signing trace and pick what the applicable EUCC cryptography guidance says.',
     observe:
-      'Current vs draft: ACM v2 (document dated April 2025) already lists ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS and FrodoKEM, and expects lattice schemes hybridised; ACM v3 is still a draft.',
+      'v2 vs v3: ACM v3 (published 3 December 2026, the applicable version) lists ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS and FrodoKEM as recommended and expects lattice schemes hybridised; v2 (document dated April 2025) is archived.',
     stepId: 'eidas-trace',
     config: { scenario: 'remote-signing', layer: 'algorithms' },
   },

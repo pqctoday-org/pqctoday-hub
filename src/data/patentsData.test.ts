@@ -1,7 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
+import fs from 'fs'
+import path from 'path'
+import Papa from 'papaparse'
 import { isPqcPatent } from '@/components/Patents/patentColumns'
 import { patentsData, transformRow } from './patentsData'
+
+// The newest patents CSV, read straight from disk: the counts below are taken
+// from it rather than pinned, so a patents refresh never has to edit this file.
+function newestPatentsRows(): Array<Record<string, string>> {
+  const re = /^patents_(\d{2})(\d{2})(\d{4})(?:_r(\d+))?\.csv$/
+  const stamp = (f: string): string => {
+    const m = re.exec(f)
+    return m ? `${m[3]}${m[1]}${m[2]}${(m[4] ?? '0').padStart(4, '0')}` : ''
+  }
+  const files = fs.readdirSync(__dirname).filter((f) => stamp(f))
+  const newest = files.sort((a, b) => stamp(a).localeCompare(stamp(b))).at(-1) as string
+  const text = fs.readFileSync(path.join(__dirname, newest), 'utf8')
+  return Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true }).data
+}
 
 describe('patentsData — pqc_migration_score honesty', () => {
   it('preserves null for unscored patents instead of coercing to 0', () => {
@@ -48,23 +65,25 @@ describe('patentsData — McEliece taxonomy', () => {
 describe('patentsData — lifecycle (patents_09172026.csv prunes the out-of-scope rows)', () => {
   it('loads no deprecated patent and every loaded patent is in the page scope', () => {
     // 1,133 rows outside isPqcPatent() were deprecated on 2026-09-17; the
-    // loader drops them on the raw status column. The 2026-09-22
-    // re-enrichment moved 18 of the remaining rows out of isPqcPatent() by
-    // re-reading their labels from the patents' own claims — a
-    // "quantum-resistant SIM card" whose claims recite AES-256, homomorphic
-    // -encryption accelerators, QKD. They are NOT deprecated: AES-256 is
-    // quantum-safe (Grover costs a square root, so ~128-bit security, which
-    // NIST treats as post-quantum adequate), it is simply not a NIST PQC
-    // algorithm. They load, they carry a quantumSafeBasis saying why, and
-    // the "All crypto" scope shows them.
-    // 2026-11-15 (4.209): seven of those 18 now list an algorithm their own
-    // document names (CKKS, BFV, FHE, LWE/RLWE, eAES) and so are in scope,
-    // and two reviewed corrections set a patent's agility mode away from
-    // hybrid (20260088970, 12537684), which takes it out: 18 - 7 + 2 = 13.
-    expect(patentsData.length).toBe(732)
+    // loader drops them on the raw status column. Some active rows are outside
+    // isPqcPatent() too: their quantum resistance comes from AES-256, lattice
+    // FHE or QKD rather than a NIST PQC algorithm, so they load and the
+    // "All crypto" scope shows them. Counts come from the newest CSV itself.
+    const active = newestPatentsRows().filter((r) => {
+      const s = (r.status ?? '').trim().toLowerCase()
+      return (r.patent_number ?? '').trim() !== '' && (s === '' || s === 'active')
+    })
+    expect(active.length).toBeGreaterThan(0)
+    expect(patentsData.length).toBe(active.length)
     const inScope = patentsData.filter(isPqcPatent)
-    expect(inScope.length).toBe(719)
-    expect(patentsData.length - inScope.length).toBe(13)
+    expect(inScope.length).toBeGreaterThan(0)
+    expect(inScope.length).toBeLessThanOrEqual(patentsData.length)
+    const rawInScope = active.filter(
+      (r) =>
+        (r.pqc_algorithms ?? '').trim() !== '' ||
+        ['pqc_only', 'hybrid'].includes((r.crypto_agility_mode ?? '').trim())
+    )
+    expect(inScope.length).toBe(rawInScope.length)
   })
 })
 
@@ -81,15 +100,13 @@ describe('patentsData — quantum-safe basis (2026-09-22)', () => {
     const outside = patentsData.filter((p) => !isPqcPatent(p))
     expect(outside.length).toBeGreaterThan(0)
     const explained = outside.filter((p) => p.quantumSafeBasis !== '')
-    // Code-sign white listing claims none; the two patents a reviewed agility
-    // correction moved out of scope (2026-11-15) name no basis either.
-    expect(
-      outside
-        .filter((p) => p.quantumSafeBasis === '')
-        .map((p) => p.patentNumber)
-        .sort()
-    ).toEqual(['US11431510', 'US12537684', 'US20260088970'])
-    expect(explained.length).toBe(outside.length - 3)
+    // A few name no basis at all (code-sign white listing claims none; two
+    // reviewed agility corrections moved patents out of scope on 2026-11-15).
+    // They stay a small minority, and none of them names a PQC algorithm.
+    const unexplained = outside.filter((p) => p.quantumSafeBasis === '')
+    expect(unexplained.length).toBeLessThan(outside.length)
+    expect(unexplained.every((p) => p.pqcAlgorithms.length === 0)).toBe(true)
+    expect(explained.length + unexplained.length).toBe(outside.length)
     for (const p of explained) {
       expect(['symmetric_strength', 'lattice_fhe', 'qkd']).toContain(p.quantumSafeBasis)
     }

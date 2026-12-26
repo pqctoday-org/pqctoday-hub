@@ -2,7 +2,7 @@
 /**
  * The phone shell (below 1,024 px) shows the same page composition as a wide screen for Threats,
  * Compliance, Timeline, Library, Algorithms, Patents, Community, Migrate, Command Center, Assess and
- * Report: one H1 in the Page title style (20 px, Fredoka), no horizontal spill, at most six tabs, a
+ * Report: one H1 in the Page title style (20 px, the Hub's Helvetica / Inter text face), no horizontal spill, at most six tabs, a
  * record that opens as a bottom sheet capped at min(40dvh, 340px) and sitting above the bottom bar,
  * and axe clean in both themes. The mobile shell is ON here: this is the real phone.
  */
@@ -68,7 +68,8 @@ for (const theme of ['light', 'dark'] as const) {
       })
       expect(title.count).toBe(1)
       expect(title.size).toBe('20px')
-      expect(title.family).toMatch(/Fredoka/)
+      expect(title.family).toMatch(/Helvetica|Inter/)
+      expect(title.family).not.toMatch(/Fredoka/)
       expect(Number(title.weight)).toBeGreaterThanOrEqual(700)
 
       // No element sticks out past the screen unless it sits inside its own sideways scroller.
@@ -115,7 +116,7 @@ const SHEET_PAGES = [
 ]
 
 for (const p of SHEET_PAGES) {
-  test(`${p.name} on a phone: a row opens a bottom sheet of at most min(40dvh, 340px), above the bottom bar`, async ({
+  test(`${p.name} on a phone: a row opens a bottom sheet of at most min(78dvh, 680px)`, async ({
     page,
   }) => {
     test.setTimeout(120_000)
@@ -131,11 +132,9 @@ for (const p of SHEET_PAGES) {
     const sheet = page.getByRole('complementary', { name: /^Record:/ })
     await expect(sheet).toBeVisible()
     const box = await sheet.boundingBox()
-    const bar = await page.locator('[data-mobile-bottom-bar]').boundingBox()
     expect(box).not.toBeNull()
-    expect(bar).not.toBeNull()
-    expect(box!.height).toBeLessThanOrEqual(Math.min(0.4 * PHONE.height, 340) + 1)
-    expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y + 1)
+    expect(box!.height).toBeLessThanOrEqual(Math.min(0.78 * PHONE.height, 680) + 1)
+    expect(box!.y + box!.height).toBeLessThanOrEqual(PHONE.height + 1)
     await page.keyboard.press('Escape')
     await expect(sheet).toHaveCount(0)
   })

@@ -14,6 +14,7 @@ import {
 import { vendorMap, softwareData } from '@/data/migrateData'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { productQuestion, vendorQuestion } from '@/utils/askAssistantQuestions'
 import {
   EmptyState,
   RecordViewer,
@@ -23,7 +24,14 @@ import {
 } from '@/components/grammar'
 import { VendorRoadmapPanel } from '../VendorRoadmapPanel'
 import { ProductDetail } from './ProductDetail'
+import { ProductDocumentsList } from './ProductDocumentsList'
+import { VendorShippedPqc } from './VendorShippedPqc'
+import { shippedPqcProducts } from './workbenchCatalog'
+import { documentsForProduct, documentsForVendor } from '@/data/productDocumentsData'
 import { productViewerRecord, vendorViewerRecord } from './migrateViewerRecords'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { hasWorldProduct, hasWorldVendor } from '@/components/World/worldCoverage'
+import { worldGlobeVendorHref, worldProductHref } from '@/components/World/worldHref'
 
 const PRODUCT_BY_ID = new Map(softwareData.map((p) => [p.productId, p]))
 
@@ -46,7 +54,17 @@ function recordFor(
       detail: (
         <div className="flex flex-col gap-3">
           {productActions?.(product)}
+          {hasWorldProduct(product.productId) && (
+            <div>
+              <WorldLinkPill
+                to={worldProductHref(product.productId)}
+                title="Open the City building and service that uses this product"
+                testId="migrate-product-world-link"
+              />
+            </div>
+          )}
           <ProductDetail product={product} />
+          <ProductDocumentsList documents={documentsForProduct(product.productId)} />
         </div>
       ),
     })
@@ -54,10 +72,28 @@ function recordFor(
   const roadmaps = roadmapByVendorId.get(tag) ?? []
   const analyses = enrichmentByVendorId.get(tag) ?? []
   const website = vendorMap.get(tag)?.website
+  const vendorInWorld = hasWorldVendor(tag)
+  const vendorDocuments = documentsForVendor(tag)
+  // No roadmap and no analysis: show what the vendor's products ship today, if anything.
+  const shipped = roadmaps.length === 0 && analyses.length === 0 ? shippedPqcProducts(tag) : []
   return vendorViewerRecord(tag, {
     detail:
-      roadmaps.length > 0 || analyses.length > 0 ? (
+      roadmaps.length > 0 ||
+      analyses.length > 0 ||
+      shipped.length > 0 ||
+      vendorInWorld ||
+      vendorDocuments.length > 0 ? (
         <div className="flex flex-col gap-4">
+          {vendorInWorld && (
+            <div>
+              <WorldLinkPill
+                to={worldGlobeVendorHref(tag)}
+                label="See headquarters on the World Globe"
+                title="Open this vendor's site on the World Globe"
+                testId="migrate-vendor-world-link"
+              />
+            </div>
+          )}
           {roadmaps.length > 0 ? (
             roadmaps.map((r) => (
               <VendorRoadmapPanel
@@ -67,9 +103,14 @@ function recordFor(
                 crossSource={crossSourceEnrichmentForRoadmap(r.vendorId, r.roadmapUrl)}
               />
             ))
-          ) : (
+          ) : analyses.length > 0 ? (
             <VendorRoadmapPanel roadmap={undefined} enrichment={analyses[0]} />
+          ) : shipped.length > 0 ? (
+            <VendorShippedPqc products={shipped} />
+          ) : (
+            <EmptyState thing="roadmaps" reason="not-recorded" />
           )}
+          <ProductDocumentsList documents={vendorDocuments} />
         </div>
       ) : (
         <EmptyState thing="roadmaps" reason="not-recorded" />
@@ -100,11 +141,25 @@ export function MigrateRecordViewer({ tag, onOpen, productActions }: MigrateReco
   const askAssistant = useAskAssistant()
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the actions are re-read when the tag changes, not on every render
   const record = useMemo(() => (tag ? recordFor(tag, productActions) : null), [tag])
+  const openSource = useMemo(() => {
+    if (!tag) return undefined
+    const product = PRODUCT_BY_ID.get(tag)
+    const href = product
+      ? product.authoritativeSource?.trim() || product.repositoryUrl?.trim()
+      : vendorMap.get(tag)?.website?.trim()
+    return href ? { href, label: 'Open source' } : undefined
+  }, [tag])
   return (
     <RecordViewer
       record={record}
       onClose={() => onOpen(null)}
-      onAskAssistant={() => record && askAssistant(record.title ?? record.tag)}
+      onAskAssistant={() => {
+        if (!record) return
+        const name = record.title ?? record.tag
+        const ask = migrateRecordKind(record.tag) === 'vendor' ? vendorQuestion : productQuestion
+        askAssistant(ask(name))
+      }}
+      openSource={openSource}
       onCopyLink={(t) => {
         void navigator.clipboard?.writeText(`${window.location.origin}${goPath(t)}`)
       }}

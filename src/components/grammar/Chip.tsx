@@ -11,7 +11,8 @@ import {
 } from './chipRegistry'
 
 /** Tailwind needs whole class names, so each tone lists its three. */
-const TONE_CLASS: Record<ChipTone, string> = {
+/** The chip tone colours, shared with TagChip. */
+export const TONE_CLASS: Record<ChipTone, string> = {
   critical: 'bg-chip-critical-bg text-chip-critical-fg border-chip-critical-border',
   high: 'bg-chip-high-bg text-chip-high-fg border-chip-high-border',
   medium: 'bg-chip-medium-bg text-chip-medium-fg border-chip-medium-border',
@@ -24,7 +25,7 @@ const TONE_CLASS: Record<ChipTone, string> = {
 }
 
 const BORDER_CLASS: Record<ChipBorder, string> = {
-  solid: '',
+  solid: 'border-transparent',
   highlight: 'border-highlight-border',
   dashed: 'border-dashed',
 }
@@ -73,9 +74,9 @@ export function chipLabel(
 }
 
 /**
- * The one chip: a pill, 11 px, Nunito 800, a 1.5 px border, the word always visible. The family
- * and word come from the registry (chipRegistry.ts); a word the family does not hold renders
- * nothing and fails the type check.
+ * The one chip: slightly rounded square corners, 11 px, Nunito 800, a 1.5 px border, the word
+ * always visible. The family and word come from the registry (chipRegistry.ts); a word the family
+ * does not hold renders nothing and fails the type check.
  */
 export function Chip(props: ChipProps) {
   const { family, word, className, title, tone } = props
@@ -88,7 +89,7 @@ export function Chip(props: ChipProps) {
       data-chip-tone={spec.tone}
       title={title}
       className={cn(
-        'type-chip inline-flex items-center gap-1 rounded-full border-[1.5px] px-2.5 py-1 whitespace-nowrap',
+        'type-chip inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 font-medium whitespace-nowrap',
         TONE_CLASS[spec.tone],
         BORDER_CLASS[spec.border ?? 'solid'],
         className

@@ -16,6 +16,8 @@ import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { conceptXwalkData } from '@/data/conceptXwalkData'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { revisionAssistantQuestion } from './revisionAssistantQuestions'
 import { PERSONA_REVISION_DOMAINS } from '@/data/personaConfig'
 import { applyPersonaSort } from './applyPersonaSort'
 import { formatDate } from '@/lib/format'
@@ -32,6 +34,7 @@ import {
   verbLabel,
   type DataColumn,
   type ViewerRecord,
+  Expander,
 } from '@/components/grammar'
 
 // Label lookup: pt_id / moduleId / xwalkId → human-readable name. Built lazily to avoid circular dependency crashes.
@@ -148,16 +151,23 @@ export function ReferenceCell({ r }: { r: RevisionEntry }) {
     )
   if (hasCommitReference(r.merge_sha))
     return (
-      <a
-        href={`https://github.com/pqctoday-org/pqctoday-hub/commit/${r.merge_sha}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`${link} type-code`}
-        title="Recorded Git reference; commit availability is not checked here."
-        onClick={(e) => e.stopPropagation()}
-      >
-        {r.merge_sha.slice(0, 7)}
-      </a>
+      <>
+        <a
+          href={`https://github.com/pqctoday-org/pqctoday-hub/commit/${r.merge_sha}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${link} type-code`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {r.merge_sha.slice(0, 7)}
+        </a>
+        {/* The row opens the record on click: this toggle must not. */}
+        <div role="presentation" onClick={(e) => e.stopPropagation()}>
+          <Expander compact title="What this means">
+            Recorded Git reference; commit availability is not checked here.
+          </Expander>
+        </div>
+      </>
     )
   return <span className="[overflow-wrap:anywhere]">{nonCommitReferenceLabel(r.merge_sha)}</span>
 }
@@ -320,6 +330,15 @@ export function useRevisionLog({
 
   const openRevision =
     visible.find((r) => tagOf(r) === openTag) ?? revisions.find((r) => tagOf(r) === openTag)
+  // Ask Assistant: about the one lesson or tool the open revision changed; otherwise it only opens the chat.
+  const askAssistant = useAskAssistant()
+  const askAboutOpen = () => {
+    const question = openRevision
+      ? revisionAssistantQuestion(openRevision, (id) => getEntityLabels().get(id))
+      : null
+    if (question) askAssistant(question)
+    else useRightPanelStore.getState().open('chat')
+  }
   const viewerRecord: ViewerRecord | null = openRevision
     ? (() => {
         const r = openRevision
@@ -398,6 +417,7 @@ export function useRevisionLog({
     setOpenTag,
     columns,
     viewerRecord,
+    askAboutOpen,
     navigate,
   }
 }
@@ -431,6 +451,7 @@ export function GlobalRevisionsFeed({
     setOpenTag,
     columns,
     viewerRecord,
+    askAboutOpen,
     navigate,
   } = useRevisionLog({ domains, pageSize, entityFilter, domainFilter, urlState })
 
@@ -483,7 +504,7 @@ export function GlobalRevisionsFeed({
                 aria-label="Persona ranking active"
               >
                 <span>
-                  Prioritised for{' '}
+                  Prioritized for{' '}
                   <span className="capitalize text-foreground">{selectedPersona}</span>:{' '}
                   <span className="text-foreground">{personaDomains.join(' · ')}</span>
                 </span>
@@ -532,7 +553,7 @@ export function GlobalRevisionsFeed({
       <RecordViewer
         record={viewerRecord}
         onClose={() => setOpenTag(null)}
-        onAskAssistant={() => useRightPanelStore.getState().open('chat')}
+        onAskAssistant={askAboutOpen}
         onCopyLink={(tag) =>
           void navigator.clipboard
             ?.writeText(`${window.location.origin}/revisions?open=${encodeURIComponent(tag)}`)

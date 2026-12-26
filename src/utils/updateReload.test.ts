@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  classifyModuleLoadError,
   failingUrlOf,
   hasReloadedForUpdate,
   installPreloadErrorReload,
+  isEngineLoadError,
+  isModuleLoadError,
   isNetworkFetchError,
   isStaleBuildError,
+  MODULE_LOAD_ERROR_MESSAGE,
+  MODULE_LOAD_ERROR_TITLE,
   reloadOnceForUpdate,
+  RESET_CACHE_PARAM,
+  resetSavedFilesUrl,
   UPDATE_RELOAD_KEY,
   UPDATE_RELOAD_WINDOW_MS,
 } from './updateReload'
@@ -70,6 +77,36 @@ describe('isStaleBuildError', () => {
       'https://www.pqctoday.com/assets/WorkshopOverlayHost-Bt8-dkI5.js'
     )
     expect(failingUrlOf(new Error('nothing here'))).toBe('')
+  })
+
+  it('does not misclassify HTTP 500, runtime, or dev-source module errors as stale-build', () => {
+    const server500 = new Error(
+      'Failed to fetch dynamically imported module: https://www.pqctoday.com/assets/Report-abc123.js (500 Internal Server Error)'
+    )
+    const status500 = Object.assign(
+      new Error(
+        'Failed to fetch dynamically imported module: https://www.pqctoday.com/assets/Report-abc123.js'
+      ),
+      { status: 500 }
+    )
+    const devSrc = new Error(
+      'Failed to fetch dynamically imported module: http://localhost:5173/src/components/Report/ReportView.tsx'
+    )
+    const runtimeSyntax = new Error(
+      'Importing a module script failed: SyntaxError: Unexpected token'
+    )
+
+    for (const err of [server500, status500, devSrc, runtimeSyntax]) {
+      expect(isStaleBuildError(err)).toBe(false)
+      expect(isModuleLoadError(err)).toBe(true)
+      expect(classifyModuleLoadError(err)).toBe('module-load')
+      // Neutral reload fallback: ErrorBoundary retries via reloadPage() instead of "Still loading an older version".
+      expect(isNetworkFetchError(err)).toBe(true)
+    }
+    expect(classifyModuleLoadError(MISSING)).toBe('stale-build')
+    expect(classifyModuleLoadError(new Error('Cannot read properties of undefined'))).toBe('other')
+    expect(MODULE_LOAD_ERROR_TITLE).not.toMatch(/older version/i)
+    expect(MODULE_LOAD_ERROR_MESSAGE).toMatch(/reload/i)
   })
 })
 
@@ -139,5 +176,38 @@ describe('vite:preloadError listener', () => {
     remove()
     firePreloadError()
     expect(reloads).toBe(0)
+  })
+})
+
+describe('isEngineLoadError', () => {
+  it.each([
+    'WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 21 64 6f @+0',
+    'WebAssembly.instantiate(): Import #3 "env" "invoke_vii": function import requires a callable',
+    'wasm validation error: at offset 4: failed to match magic number',
+  ])('treats "%s" as an engine that could not start', (message) => {
+    expect(isEngineLoadError(new Error(message))).toBe(true)
+  })
+
+  it('recognises WebAssembly CompileError and LinkError by name', () => {
+    for (const name of ['CompileError', 'LinkError']) {
+      const e = new Error('x')
+      e.name = name
+      expect(isEngineLoadError(e)).toBe(true)
+    }
+  })
+
+  it("does not treat an engine's own abort, a split file or a data request as one", () => {
+    expect(isEngineLoadError(new Error('Aborted(Assertion failed)'))).toBe(false)
+    expect(isEngineLoadError(MISSING)).toBe(false)
+    expect(isEngineLoadError(new Error('Failed to fetch'))).toBe(false)
+  })
+})
+
+describe('resetSavedFilesUrl', () => {
+  it('adds the reset parameter and keeps path, query and hash', () => {
+    expect(resetSavedFilesUrl('https://www.pqctoday.com/playground?alg=ml-kem#run')).toBe(
+      `/playground?alg=ml-kem&${RESET_CACHE_PARAM}=1#run`
+    )
+    expect(resetSavedFilesUrl('https://www.pqctoday.com/')).toBe(`/?${RESET_CACHE_PARAM}=1`)
   })
 })

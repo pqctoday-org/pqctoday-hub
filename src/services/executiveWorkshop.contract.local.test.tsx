@@ -137,7 +137,6 @@ it('executes the published reset URL from previous answers through the real repo
   expect(state.infrastructureUnknown).toBe(false)
   expect(state.timelineUnknown).toBe(false)
   expect(state.assessmentMode).toBe('quick')
-  fireEvent.click(await screen.findByRole('button', { name: 'View my risk report' }))
   await waitFor(() =>
     expect(screen.getByRole('heading', { name: 'PQC Assessment Report' })).toBeVisible()
   )
@@ -156,8 +155,8 @@ it('executes the published reset URL from previous answers through the real repo
     screen.getByRole('img', { name: new RegExp(`^Risk score: ${result?.riskScore} out of 100,`) })
   ).toBeVisible()
   expect(result?.assessmentProfile?.mode).toBe('quick')
-  expect(screen.getByText('HNDL Window Not Modelled')).toBeVisible()
-  expect(screen.getByText('Signature Window Not Modelled')).toBeVisible()
+  expect(screen.getByText('HNDL Window Not Modeled')).toBeVisible()
+  expect(screen.getByText('Signature Window Not Modeled')).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: /^Next steps/ }))
   fireEvent.click(screen.getByRole('link', { name: /Open the executive tools/ }))
   const before = useModuleStore.getState().artifacts.executiveDocuments?.length ?? 0

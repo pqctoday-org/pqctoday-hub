@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 export type PageId =
+  | 'home'
+  | 'world'
   | 'timeline'
   | 'algorithms'
   | 'library'
+  | 'ai'
+  | 'quantum'
   | 'playground'
   | 'openssl-studio'
   | 'threats'
@@ -16,12 +20,21 @@ export type PageId =
   | 'business-center'
   | 'learn'
   | 'navigate'
+  | 'explore'
+  | 'revisions'
+  | 'about'
   | 'faq'
   | 'changelog'
+  | 'simulation'
 
 export interface ManualSection {
   heading: string
   body: string
+}
+
+export interface ManualLink {
+  label: string
+  to: string
 }
 
 export interface PageManual {
@@ -29,9 +42,80 @@ export interface PageManual {
   summary: string
   sections: ManualSection[]
   tips?: string[]
+  /** Related Hub routes shown at the bottom of the guide for one-click navigation. */
+  relatedLinks?: ManualLink[]
 }
 
 export const pageManuals: Record<PageId, PageManual> = {
+  home: {
+    title: 'PQC Today Home',
+    summary:
+      'Start your post-quantum cryptography journey by picking a role, reviewing your learning progress and score card, and jumping into the Hub catalogues, tools, or Risk Assessment.',
+    sections: [
+      {
+        heading: 'Pick Your Role & Scope',
+        body: 'Select your role, region, and industry from the top bar so the Hub highlights the most relevant modules, deadlines, threats, and standards for your responsibilities. You can switch roles at any time without losing saved progress.',
+      },
+      {
+        heading: 'At a Glance & Progress',
+        body: 'The Home overview surfaces live counts across the Hub catalogues, your current learning progress and badge collection, and direct links to continue where you left off. Progress is stored locally in this browser and can be exported or restored via Backup & Restore.',
+      },
+      {
+        heading: 'Where to Go Next',
+        body: 'Use Learn for structured courses and workshops, Assess for a guided risk priority model, Playground and OpenSSL Studio for hands-on browser cryptography, or Explore and World to survey the Hub visually.',
+      },
+    ],
+    tips: [
+      'Choose a role first so every catalogue and journey starts tailored to the decisions you need to make.',
+      'Use Backup & Restore to save a local copy of your progress before switching browsers or devices.',
+    ],
+    relatedLinks: [
+      { label: 'Explore the Hub', to: '/explore' },
+      { label: 'Learning Center', to: '/learn' },
+      { label: 'Risk Assessment', to: '/assess' },
+      { label: 'World Globe', to: '/world' },
+    ],
+  },
+
+  world: {
+    title: 'World: City & Globe',
+    summary:
+      'See how cryptography protects everyday life and global infrastructure — across an interactive Austin-to-Texas-Coast miniature City of 24 places and a 3D Globe of verified infrastructure sites, routes, and national PQC presence.',
+    sections: [
+      {
+        heading: 'City View: Everyday Life & Shared Trust',
+        body: 'The City places all 23 Industry Landscape sectors plus the 8-role PQC Today tower across an Austin-to-Gulf miniature (UT & Capitol to the north, Downtown along Congress Avenue, Lady Bird Lake crossed by the MoPac, Congress Ave, and I-35 bridges, South Congress, Austin-Bergstrom Airport, and the Gulf Coast port and launch pad). Select any building to inspect what cryptography protects there — tagged as Service, Long-lived records, Hardware / ID, or Policy — along with its protocols, classical mechanisms, PQC replacements, certifications, dependencies, and role-specific decision takeaways.',
+      },
+      {
+        heading: 'Break Modes, Quantum Focus & Critical Threats Tour',
+        body: 'Use the top mode switch to compare Protected, Quantum breaks it, and AI-assisted attack views. In Quantum mode, filter by Decrypt later (harvest-now-decrypt-later confidentiality risk), Forge later (signature and root-of-trust forgery risk), or Already PQC. Launch Tour the critical threats from Map controls to glide stop-by-stop across every Critical attack record on the Threats page, or open five-step illustrated picture stories (Works → Break → Gain → Impact → Fix) tied to real Hub records.',
+      },
+      {
+        heading: 'Globe View: Infrastructure Layers & Country Presence',
+        body: 'Switch to Globe to inspect real-world infrastructure pins and corridors (submarine cables, QKD backbones, HSM sites, PKI authorities, chip fabs, quantum hardware makers, and AI security labs). The Globe opens with a clean core infrastructure preset and a one-click Show all 61 layers toggle. Click any highlighted jurisdiction — including national drawers, the European Union drawer, or Global & International — to inspect its Timeline milestones, Compliance frameworks, and Leaders, or open any pin to read its verified source quote.',
+      },
+      {
+        heading: 'Phone 2D Atlas, Map, Tour & Sites',
+        body: 'On phones, World opens a lightweight zero-WebGL interface with four tabs: Places (illustrated cards with search and role filtering), Map (pan/zoom 2D schematic map with dependency arcs), Tour (interactive mini-map and Critical Threats deck), and Sites (all layers, verified sites, corridors, source quotes, and country switcher). Tap any illustration to enlarge and pinch-zoom.',
+      },
+      {
+        heading: 'Educational Scope & Production Tool Guidance',
+        body: 'World scenarios and sample stories teach which cryptographic risks apply to your sector and what capabilities to verify in your own production tools (such as hybrid KEM handshake telemetry, CMVP/CC module scope, or stateful hash-signature counter management). Inspecting a building or map pin does not audit a live deployment; open each card’s What this view establishes & its limits section and linked primary sources before making operational changes.',
+      },
+    ],
+    tips: [
+      'Choose your role in the top bar and toggle For your role in Map controls (or Places on mobile) to highlight the buildings and decisions that belong to your responsibilities.',
+      'Every deep link (?level=, ?building=, ?usecase=, ?mode=, ?focus=, ?country=, ?site=, ?vendor=, ?layer=) is shareable and works across desktop and mobile.',
+      'Prefer a relationship graph over a spatial map? Open Navigate for the 3D knowledge graph.',
+    ],
+    relatedLinks: [
+      { label: 'Quantum Threats', to: '/threats' },
+      { label: 'Global Timeline', to: '/timeline' },
+      { label: 'PQC Algorithms', to: '/algorithms?tab=landscape' },
+      { label: 'Knowledge Graph', to: '/navigate' },
+    ],
+  },
+
   timeline: {
     title: 'Global Migration Timeline',
     summary:
@@ -39,7 +123,7 @@ export const pageManuals: Record<PageId, PageManual> = {
     sections: [
       {
         heading: 'Region & Country Filters',
-        body: 'Use the region dropdown, or a Coverage-by-region tile, to show Americas, EU (the Europe group, including the UK, Norway and Switzerland), MENA, APAC or Global (international bodies such as the G7, IETF, ITU-T and ETSI). Pick a country to narrow further and to open its Documents panel. Filters are kept in the URL (?region=, ?country=, ?q=) so a filtered view can be shared.',
+        body: 'Use the region dropdown, the At a glance tiles, or the Events by region chart to show Americas, EU (the Europe group, including the UK, Norway and Switzerland), MENA, APAC or Global (international bodies such as the G7, IETF, ITU-T and ETSI). Pick a country to narrow further and to open its Documents panel. Filters are kept in the URL (?region=, ?country=, ?q=) so a filtered view can be shared.',
       },
       {
         heading: 'Gantt Chart',
@@ -65,6 +149,11 @@ export const pageManuals: Record<PageId, PageManual> = {
     tips: [
       'Bookmark a filtered URL to quickly return to a specific region view.',
       'A country-level record does not establish that a milestone applies to your organization; open its source to check scope.',
+    ],
+    relatedLinks: [
+      { label: 'Compliance Frameworks', to: '/compliance' },
+      { label: 'PQC Library', to: '/library' },
+      { label: 'World Globe', to: '/world' },
     ],
   },
 
@@ -95,6 +184,11 @@ export const pageManuals: Record<PageId, PageManual> = {
       'The compare panel is great for preparing algorithm selection reports.',
       'Toggle Browse ↔ Compare mode on the Detailed tab, or open the Validation tab for implementation attacks and live KAT tests.',
     ],
+    relatedLinks: [
+      { label: 'Interactive Playground', to: '/playground' },
+      { label: 'PQC Library', to: '/library' },
+      { label: 'Migration Workbench', to: '/migrate' },
+    ],
   },
 
   library: {
@@ -104,15 +198,15 @@ export const pageManuals: Record<PageId, PageManual> = {
     sections: [
       {
         heading: 'Where to start',
-        body: 'Three purpose doors (Learn, Reference, Plan migration) narrow the catalogue by why you are here. With a role selected, Start here suggests three documents for it, and the New & updated strip lists documents added or revised recently.',
+        body: 'Three purpose doors (Learn, Reference, Plan migration) narrow the catalogue by why you are here. With a role selected, Start here suggests three documents for it, and the New & updated strip lists documents added or revised recently. Companion collections for AI and Quantum live at /ai and /quantum.',
       },
       {
         heading: 'Search & Filters',
-        body: 'Type in the search bar to search titles, summaries, reference IDs and tags. The left rail filters by quick view (All, New & updated, Certification starter set, Bookmarked), by the 13 categories and by lifecycle status; the toolbar adds organization, geography, sector, trust tier, algorithm family and research topic. With a role selected, the list starts narrowed to that role\'s focus areas; "Show all documents" turns that off.',
+        body: 'Type in the search bar to search titles, summaries, reference IDs and tags. The left rail filters by quick view (All, New & updated, Certification starter set, Bookmarked), by categories and by lifecycle status; the toolbar adds organization, geography, sector, trust tier, algorithm family and research topic. Clear active filters or switch roles in the top bar to widen the list.',
       },
       {
-        heading: 'View Toggle',
-        body: 'Switch between Card view and Tree Table view in the toolbar. Card view shows document summaries; the Tree Table lists the documents that match your filters, with sortable columns and nests, under each document, the documents that build on it.',
+        heading: 'View Switch',
+        body: 'Switch between Rows (default), Cards, and Table views in the toolbar, or toggle Advanced search. Rows and Cards show document summaries and status chips; Table lists matching documents with sortable columns.',
       },
       {
         heading: 'Document Details',
@@ -124,20 +218,83 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
     ],
     tips: [
-      'Use ?ref=REFERENCE_ID to deep-link directly to a document; a retired ID opens the document that replaced it.',
-      'URL params: ?purpose=, ?cat=, ?org=, ?geo=, ?sector=, ?tier=, ?algo=, ?topic=, ?lifecycle=, ?cswp39=1, ?q=, ?sort= and ?view=cards|table combine into shareable filtered views.',
+      'Use ?ref=REFERENCE_ID (or ?open=) to deep-link directly to a document; a retired ID opens the document that replaced it.',
+      'URL params: ?purpose=, ?cat=, ?org=, ?geo=, ?sector=, ?tier=, ?algo=, ?topic=, ?lifecycle=, ?cswp39=1, ?q=, ?sort= and ?view=rows|cards|table combine into shareable filtered views.',
       'On other pages, ?spec=REFERENCE_ID opens a document in place without leaving the page.',
+    ],
+    relatedLinks: [
+      { label: 'AI Library', to: '/ai' },
+      { label: 'Quantum Library', to: '/quantum' },
+      { label: 'PQC Algorithms', to: '/algorithms' },
+      { label: 'Compliance Frameworks', to: '/compliance' },
+    ],
+  },
+
+  ai: {
+    title: 'AI in Cybersecurity Library',
+    summary:
+      'Browse curated standards, guidance, and research on AI security, AI-assisted cyber threats, and how AI intersects with cryptographic modernization.',
+    sections: [
+      {
+        heading: 'At a Glance & Most Recent',
+        body: 'Use the At a glance tiles to jump straight to key document groups, and check Most recent for newly added or revised publications.',
+      },
+      {
+        heading: 'Search, Filters & Views',
+        body: 'Filter by topic, issuing body, lifecycle status, or keyword, and open any record in the detail viewer to inspect its summary, provenance, related records, and primary source link.',
+      },
+      {
+        heading: 'World Integration',
+        body: 'Direct links on the page open World City in AI-assisted attack mode or World Globe filtered to AI security model labs.',
+      },
+    ],
+    tips: [
+      'Use the Library side menu in the navigation rail to switch between Crypto, AI, and Quantum collections.',
+    ],
+    relatedLinks: [
+      { label: 'Crypto Library', to: '/library' },
+      { label: 'Quantum Library', to: '/quantum' },
+      { label: 'World Globe', to: '/world' },
+    ],
+  },
+
+  quantum: {
+    title: 'Quantum Computing & Cryptography Library',
+    summary:
+      'Track primary papers, roadmaps, and technical reports on quantum hardware milestones, cryptanalytic resource estimates, and quantum cryptography.',
+    sections: [
+      {
+        heading: 'Filtering by Area, Side & Topic',
+        body: 'Narrow records by area, side, direction, or topic (?area=, ?side=, ?direction=, ?topic=), or search across titles, summaries, and identifiers.',
+      },
+      {
+        heading: 'At a Glance & Record Details',
+        body: 'Use At a glance tiles and Most recent to spot high-signal updates. Select any record to open its full metadata, source provenance, and related Hub links.',
+      },
+      {
+        heading: 'World Integration',
+        body: 'Jump directly to World City in Quantum mode or World Globe filtered to quantum computer manufacturers to see how research maps to hardware ecosystems.',
+      },
+    ],
+    tips: [
+      'Cross-reference quantum hardware milestones with the Threats page Horizon view to understand cryptanalytic timelines.',
+    ],
+    relatedLinks: [
+      { label: 'Crypto Library', to: '/library' },
+      { label: 'AI Library', to: '/ai' },
+      { label: 'Quantum Threats', to: '/threats' },
+      { label: 'World Globe', to: '/world' },
     ],
   },
 
   playground: {
     title: 'Interactive Playground',
     summary:
-      'Generate real post-quantum cryptographic keys, encrypt data, and sign messages directly in your browser using WebAssembly. 34 workshop tools, an interactive crypto lab, and a full PKCS#11 HSM emulator — all running locally.',
+      'Generate real post-quantum cryptographic keys, encrypt data, and sign messages directly in your browser using WebAssembly. 34 workshop tools across 7 index categories plus four full playgrounds — Interactive Crypto Lab, PKCS#11 HSM, KMIP 3.0 Control Plane, and Developer Sandbox.',
     sections: [
       {
         heading: 'Workshop Grid',
-        body: 'The main /playground view shows a searchable catalog of 34 workshop tools across 7 categories: HSM / PKCS#11, Entropy & Random, Certificates & Proofs, Protocol Simulations, Blockchain & Digital Assets, Digital Identity, and OpenSSL Studio (includes TLS 1.3 Simulator). Persona-aware filtering highlights recommended tools with difficulty badges (beginner/intermediate/advanced).',
+        body: 'The main /playground view lists 34 workshop tools across 6 index categories: HSM / PKCS#11, Entropy & Random, Certificates & Proofs, Protocol Simulations, Digital identity and digital assets (combining Digital Identity with Blockchain & Digital Assets), OpenSSL Studio, and Tokens & APIs. Each card shows how it runs (Real cryptography, Protocol model, Calculator, Simulation, or Sandbox only) and role-aware recommendations.',
       },
       {
         heading: 'Interactive Crypto Lab',
@@ -152,8 +309,12 @@ export const pageManuals: Record<PageId, PageManual> = {
         body: 'The /playground/cacp route is a KMIP 3.0 key-management control plane running in the browser, with Learn, Policy, Operate, Inspect, Dev and Migration Estate tabs. Switch a crypto-agility policy and watch new keys and operations move to post-quantum algorithms.',
       },
       {
+        heading: 'Developer Sandbox',
+        body: 'The /playground/docker route lets you inspect and run containerized PQC developer scenarios and toolchains, showing exact commands, configuration files, and expected outputs you can adapt in your own environment.',
+      },
+      {
         heading: 'Individual Tools',
-        body: 'Each workshop tool has its own route at /playground/:toolId with lazy-loaded components, breadcrumb navigation, and community endorse/flag buttons. Step-based tools open at a given step with ?step=N (counting from 0), and the TPM 2.0 Playground keeps its open tab in ?tab=.',
+        body: 'Each workshop tool has its own route at /playground/:toolId with lazy-loaded components, a shared Learning Frame (What this shows, Its limits, With your own tools), breadcrumb navigation, and community endorse/flag buttons. Step-based tools open at a given step with ?step=N (counting from 0), and the TPM 2.0 Playground keeps its open tab in ?tab=.',
       },
       {
         heading: 'Command Palette',
@@ -165,62 +326,79 @@ export const pageManuals: Record<PageId, PageManual> = {
       'The Inspect tab records every operation with timestamps for review.',
       'Use the HSM Playground to understand how real HSMs handle PQC operations via PKCS#11.',
     ],
+    relatedLinks: [
+      { label: 'Interactive Crypto Lab', to: '/playground/interactive' },
+      { label: 'HSM Playground', to: '/playground/hsm' },
+      { label: 'KMIP Control Plane', to: '/playground/cacp' },
+      { label: 'Developer Sandbox', to: '/playground/docker' },
+      { label: 'OpenSSL Studio', to: '/openssl' },
+    ],
   },
 
   'openssl-studio': {
     title: 'OpenSSL Studio',
     summary:
-      'Interactive OpenSSL v3.6.3 environment running entirely in your browser via WebAssembly. Build and execute real OpenSSL commands with a visual workbench.',
+      'Interactive OpenSSL v4.1.1 environment running entirely in your browser via WebAssembly. Learn PQC CLI workflows, explore supported algorithms, and execute real OpenSSL commands in a visual workbench.',
     sections: [
       {
+        heading: 'Three Tabs: Learn, Explore & Workbench',
+        body: 'Switch between Learn (guided step-by-step lessons running real OpenSSL 4.1.1 commands), Explore (the Algorithm Explorer showing native PQC and classical algorithms, OIDs, and provider support in this build), and Workbench (visual command builder, file manager, and terminal).',
+      },
+      {
         heading: 'Command Categories',
-        body: 'Select a command category from the top menu: genpkey (key generation), req (certificate requests), x509 (certificates), enc (encryption), dgst (digests), hash, rand (random), kem (key encapsulation), and more.',
+        body: 'In Workbench, select a command category: genpkey (key generation), req (certificate requests), x509 (certificates), enc (encryption), dgst (digests), hash, rand (random), kem (key encapsulation), pkcs12, and more.',
       },
       {
-        heading: 'Workbench',
-        body: 'The workbench provides a file manager and code editor. Upload or create input files, edit command parameters, and see the generated OpenSSL command. Click Run to execute against the in-browser OpenSSL instance.',
-      },
-      {
-        heading: 'Terminal Output',
-        body: 'Command output appears in the terminal panel below the workbench. View generated keys, certificates, and operation results. Collapsible sections help navigate long outputs.',
+        heading: 'Workbench & Terminal Output',
+        body: 'Upload or create input files, edit command parameters, inspect the exact OpenSSL command line, and click Run to execute against the in-browser OpenSSL 4.1.1 WASM instance. Outputs appear in the terminal panel below, and the Logs view records raw execution output.',
       },
       {
         heading: 'File Viewer',
-        body: 'Generated files (keys, certificates, CSRs) appear in the file manager. Click to inspect file contents, copy to clipboard, or use them as inputs for subsequent commands.',
+        body: 'Generated files (keys, certificates, CSRs) appear in the file manager. Select any file to inspect its contents, copy to clipboard, or chain it as input to subsequent commands.',
       },
     ],
     tips: [
-      'Use the URL parameter ?cmd= to deep-link to a specific command category.',
-      'Start with genpkey to generate a PQC key, then use req to create a certificate request.',
-      'The Logs tab shows raw OpenSSL output for debugging.',
+      'Use the URL parameter ?cmd= (e.g. ?cmd=genpkey, ?cmd=kem) to deep-link to a specific command category.',
+      'Start with the Learn tab if you are new to OpenSSL 3.5/3.6 native ML-KEM and ML-DSA flags.',
+      'Remember that the pending FIPS 140-3 submission covers OpenSSL 3.5.4, not the 3.6.x build running here — use Studio for learning and syntax rehearsal, not FIPS-validated signing.',
+    ],
+    relatedLinks: [
+      { label: 'Interactive Playground', to: '/playground' },
+      { label: 'PQC Algorithms', to: '/algorithms' },
+      { label: 'PQC Library', to: '/library' },
     ],
   },
 
   threats: {
     title: 'Quantum Threats',
     summary:
-      'Explore industry-specific threat analysis showing which cryptographic assets are at risk from quantum computers and the recommended PQC replacements.',
+      'Explore industry-specific quantum threat records showing which cryptographic assets and protocols are at risk, cryptanalytic horizon estimates, and candidate PQC replacements.',
     sections: [
       {
-        heading: 'Industry Filters',
-        body: 'Filter threats by industry using the multi-select dropdown — select multiple industries simultaneously (e.g., Finance + Healthcare). Each industry shows its specific threat landscape and affected cryptographic protocols. A persona-aware summary card highlights the most impactful threats for your role.',
+        heading: 'Industry, Severity & Protocol Filters',
+        body: 'Filter threats by industry, severity level (Critical, High, Medium-High, Medium, Low), threat class, record type, trust tier, or affected protocol lens. Use the search bar to match across titles, IDs, algorithms, and descriptions.',
       },
       {
-        heading: 'Criticality & Search',
-        body: 'Filter by criticality level (Critical, High, Medium-High, Medium, Low) to focus on the most urgent threats. Use the search bar to find threats by keyword across all fields.',
+        heading: 'Rows, Table & Horizon Views',
+        body: 'Switch between Rows and Table views for the threat catalogue, or open the Horizon view to inspect CRQC capability trajectories and sector exposure estimates. Select any threat row to open its full dossier in the shared Record Viewer.',
       },
       {
-        heading: 'Threat Details',
-        body: 'Click any threat card to expand full details: affected algorithms, at-risk protocols, timeline to quantum risk, recommended PQC replacements, trust score badges, and references to compliance frameworks.',
+        heading: 'Threat Record Viewer',
+        body: 'The Record Viewer displays affected classical algorithms, at-risk protocols, candidate PQC replacements, evidence lineage and trust score badges, linked compliance frameworks, and related Hub records.',
       },
       {
-        heading: 'Sort Options',
-        body: 'Sort threats by industry, threat ID, or criticality level. The default view groups threats by industry with the most critical items first. URL params: ?industry= (comma-separated), ?criticality=, ?q=, ?sort=, ?dir=, ?id=.',
+        heading: 'Sorting & Shareable URLs',
+        body: 'Sort threats by relevance to your role, severity, industry, or evidence lineage. URL params: ?industry= (comma-separated), ?severity= (legacy ?criticality= also works), ?open= (legacy ?id= also works), ?class=, ?protocol=, ?q=, ?sort=, ?dir=, and ?view=.',
       },
     ],
     tips: [
-      'Use Endorse/Flag buttons to provide community feedback on threat assessments.',
-      'Threats link to related compliance frameworks — click through to see requirements.',
+      'Use Endorse or Flag inside the Record Viewer to provide community feedback on threat assessments.',
+      'Threats link directly to related compliance frameworks and Library sources — open them to verify primary evidence.',
+    ],
+    relatedLinks: [
+      { label: 'Compliance Frameworks', to: '/compliance' },
+      { label: 'PQC Algorithms', to: '/algorithms' },
+      { label: 'Quantum Library', to: '/quantum' },
     ],
   },
 
@@ -231,19 +409,19 @@ export const pageManuals: Record<PageId, PageManual> = {
     sections: [
       {
         heading: 'Curated profiles and document contributors',
-        body: 'The directory opens on the hand-curated profiles. "Show all contributors" adds the document-contributor profiles, created from the author lists of documents in the Library (the link form is ?all=1). The page shows the current count of each.',
+        body: 'The directory opens on the hand-curated profiles. You can include document-contributor profiles built from the author lists of documents in the Library (URL form ?all=1); the page header shows the current count.',
       },
       {
         heading: 'Filters and views',
-        body: 'Filter by category, region and country, or sector (Public, Private, Academic), or search by name, role, organization or bio. Three views show the same results: Sector Stack (people grouped by sector; choose a sector to narrow the list), Cards, and Table (sortable columns, including Category). Name order ignores titles such as "Dr." and "Prof.", and people with no recorded country sort last.',
+        body: 'Filter by category, region and country, or sector (Public, Private, Academic), or search by name, role, organization or bio. Four views show the same results: Rows, Cards, Table (sortable columns), and By sector (grouped by sector). Name order ignores titles such as "Dr." and "Prof.", and people with no recorded country sort last.',
       },
       {
         heading: 'What a profile links to',
-        body: 'Open a card or a table row to read the full role, organizations and bio, and the cited evidence: "Cited in the Library" opens each document in the Library, "External sources" opens the cited pages, "View patents" opens the person\'s patent records, and catalog products open in Migrate. "Events from <country>" appears when the Timeline has events for that country.',
+        body: 'Open a row or card in the Record Viewer to read the full role, organizations and bio, and the cited evidence: "Cited in the Library" opens each document in the Library, "External sources" opens the cited pages, "View patents" opens the person\'s patent records, and catalog products open in Migrate. "Events from <country>" appears when the Timeline has events for that country.',
       },
       {
         heading: 'Links you can share',
-        body: '?leader=<id> opens one profile (old links to merged or renamed profiles forward to the current one). Filters are kept in the address too: ?cat=, ?region=, ?country=, ?sector=, ?q=, ?mode=stack|cards|table, ?layer= (a Sector Stack sector) and ?sort=.',
+        body: '?leader=<id> (or ?open=) opens one profile (old links to merged or renamed profiles forward to the current one). Filters are kept in the address too: ?cat=, ?region=, ?country=, ?sector=, ?q=, ?mode=rows|cards|table|sector, ?layer= and ?sort=.',
       },
       {
         heading: 'Reading a profile critically',
@@ -253,6 +431,11 @@ export const pageManuals: Record<PageId, PageManual> = {
     tips: [
       'Profiles are compiled from cited public sources and from people who ask to be listed; anyone listed can ask for a correction or removal from the page.',
       "Export CSV includes each profile's Library refs, external sources, patents and catalog products, so you can check them in bulk.",
+    ],
+    relatedLinks: [
+      { label: 'PQC Library', to: '/library' },
+      { label: 'PQC Patents', to: '/patents' },
+      { label: 'Global Timeline', to: '/timeline' },
     ],
   },
 
@@ -286,42 +469,52 @@ export const pageManuals: Record<PageId, PageManual> = {
       'In the detail panel, click an algorithm, protocol or hardware tag to see every record that names it; a standard the Library holds opens there.',
       'The role panel above the list links a holder to /migrate only when the holder is a vendor in the Migrate catalogue.',
     ],
+    relatedLinks: [
+      { label: 'PQC Algorithms', to: '/algorithms' },
+      { label: 'Migration Workbench', to: '/migrate' },
+      { label: 'Community', to: '/leaders' },
+    ],
   },
 
   compliance: {
     title: 'Compliance Frameworks',
     summary:
-      'Use this educational reference to learn which rules, standards and certification records may be relevant to a country and sector, why they were included, what their sources say about post-quantum cryptography, and the dates they state. It is not a GRC system, legal advice, an applicability decision or proof of compliance. The page has eight views: Rules & Standards, Sources & Practices, Progress, Products, Landscape, Product Records, For You and CSWP.39 Agility.',
+      'Use this educational reference to learn which rules, standards and certification records may be relevant to a country and sector, why they were included, what their sources say about post-quantum cryptography, and the dates they state. It is not a GRC system, legal advice, an applicability decision or proof of compliance. The page has six views: Rules & standards, Sources & practices, Certified products, Progress & landscape, For you and CSWP.39 agility.',
     sections: [
       {
-        heading: 'Eight Views',
-        body: 'The tab bar has eight views: Rules & Standards, Sources & Practices, Progress, Products, Landscape, Product Records, For You and CSWP.39 Agility. Rules & Standards opens first for most roles, and operations roles open on Progress. A link that carries a certificate, a source passage, a product or a CSWP.39 reference opens the view it belongs to. On a narrow screen the tab bar scrolls sideways.',
+        heading: 'Six Views',
+        body: 'The tab bar has six views: Rules & standards, Sources & practices, Certified products, Progress & landscape, For you and CSWP.39 agility. Rules & standards opens first for most roles, and operations roles open on Progress & landscape. A link carrying a certificate, a source passage, a product or a CSWP.39 reference opens the view it belongs to.',
       },
       {
-        heading: 'Rules & Standards, Sources & Practices and Progress',
-        body: 'Rules & Standards lists instruments associated with the selected country and sector, why each one was included, and what its source says about post-quantum cryptography. Each item carries a tier (Binding, Relevant / recognized, Cross-border, Advisory, Related via IR 8477 or Informational) from the same educational applicability model as For You. Binding requires a reviewed binding status and a stated basis; an issuer match alone is not enough, and the site does not decide whether an instrument applies to a real organisation. Sources & Practices shows machine-extracted source passages, where they appear and which model extracted them. Verify the primary passage and obtain the appropriate legal or assurance review before treating it as an obligation. Progress compares dates stated by scoped sources; a date does not by itself prove implementation is overdue.',
+        heading: 'Rules & standards and Sources & practices',
+        body: 'Rules & standards lists instruments associated with the selected country and sector, why each one was included, and what its source says about post-quantum cryptography. Each item carries a tier (Binding, Relevant / recognized, Cross-border, Advisory, Related via IR 8477 or Informational) from the same educational applicability model as For you. Binding requires a reviewed binding status and a stated basis; the site does not decide whether an instrument applies to a real organisation. Sources & practices shows machine-extracted source passages, where they appear and which model extracted them. Verify the primary passage and obtain legal or assurance review before treating it as an obligation.',
       },
       {
-        heading: 'Products and Product Records',
-        body: 'Products maps the inventory you keep on Migrate to reviewed evidence. It distinguishes NIST CAVP/ACVP algorithm validation, FIPS 140 module validation, and algorithms named in evaluated-product documentation; those evidence classes are not interchangeable. Product Records is a searchable snapshot of NIST CMVP module validations, NIST CAVP algorithm validations, NIST entropy source validations (the Entropy (ESV) tab), Common Criteria and EUCC certificates, and ANSSI CSPN certificates. Search by product, vendor or type, filter by source and status, and use the source and freshness fields before relying on a record. A link with ?cert= opens one specific record.',
+        heading: 'Certified products',
+        body: 'Certified products brings together two views: mapping your Migrate product inventory to reviewed evidence (distinguishing NIST CAVP/ACVP algorithm validation, FIPS 140 module validation, and evaluated-product documentation — evidence classes that are not interchangeable) and searching the certification snapshot (NIST CMVP modules, NIST CAVP algorithms, NIST Entropy (ESV), Common Criteria/EUCC, and ANSSI CSPN). A link with ?cert= opens one specific record.',
       },
       {
-        heading: 'Landscape',
-        body: 'Landscape lays the field out as a chain of three groups. Standardization Bodies define the algorithms and publish the standards. Certification Schemes (FIPS 140-3, ACVP, Common Criteria, EUCC) test that products implement them correctly. Compliance Frameworks (for example CNSA 2.0, NIS2 and DORA) set the requirements and deadlines. Switch between the three groups at the top, filter by organization, industry or search, and sort by name, deadline or finish date.',
+        heading: 'Progress & landscape',
+        body: 'Progress & landscape combines timeline deadline comparisons with the three-group ecosystem chain: Standardization Bodies (define algorithms and publish standards), Certification Schemes (FIPS 140-3, ACVP, Common Criteria, EUCC), and Compliance Frameworks (for example CNSA 2.0, NIS2 and DORA). A stated date does not by itself prove implementation is overdue.',
       },
       {
-        heading: 'For You and CSWP.39 Agility',
-        body: 'For You presents standards, threats, library documents and timeline milestones associated with the selected industry, country and region, tuned by the role selected in the top bar. The executive CSV is a learning worksheet, not an audit or management register. CSWP.39 Agility presents a PQC Today learning sequence based on NIST CSWP 39, with links to the source PDF and related Learn module; its steps are not NIST’s section structure.',
+        heading: 'For you and CSWP.39 agility',
+        body: 'For you presents standards, threats, library documents and timeline milestones associated with the selected industry, country and region, tuned by the role selected in the top bar. The executive CSV is a learning worksheet, not an audit or management register. CSWP.39 agility presents a PQC Today learning sequence based on NIST CSWP 39, with links to the source PDF and related Learn module; its steps are not NIST’s section structure.',
       },
       {
         heading: 'Framework Details',
-        body: 'Click any framework to open its details drawer: source and trust information, a Learn this link, the traceability chain, deadline phases, and related and overlapping frameworks.',
+        body: 'Click any framework to open its details viewer: source and trust information, a Learn this link, the traceability chain, deadline phases, and related and overlapping frameworks.',
       },
     ],
     tips: [
       'Framework entries cross-reference both Library documents and Timeline milestones.',
-      'Old links still work: ?tab=standards, ?tab=certification and ?tab=compliance open Landscape.',
-      'URL params: ?tab=obligations|requirements|progress|products|foryou|records|cswp39 chooses a view; ?framework=<id> opens a framework, ?cert=<id> a certification record, ?reqfw=<id> a framework in Requirements, ?prod=<id> a product, ?evref= a CSWP.39 reference; ?org=, ?ind=, ?q= and ?mcat= filter.',
+      'Canonical tab params: ?tab=rules-standards|sources-practices|certified-products|progress-landscape|for-you|cswp-39-agility. Legacy links (?tab=obligations|requirements|progress|products|records|foryou|cswp39|standards|certification|compliance) still resolve.',
+      'Deep-link params: ?framework=<id> opens a framework, ?cert=<id> a certification record, ?reqfw=<id> a framework in Sources & practices, ?prod=<id> a product, ?evref= a CSWP.39 reference; ?org=, ?ind=, ?q= and ?mcat= filter.',
+    ],
+    relatedLinks: [
+      { label: 'Global Timeline', to: '/timeline' },
+      { label: 'Migration Workbench', to: '/migrate' },
+      { label: 'Risk Assessment', to: '/assess' },
     ],
   },
 
@@ -343,18 +536,22 @@ export const pageManuals: Record<PageId, PageManual> = {
         body: 'Click any product to see its full migration profile: current PQC support, migration timeline, certification status (FIPS 140-3/CAVP/CC cross-references), vendor links, and product briefs.',
       },
       {
-        heading: 'My Products & Comparison',
-        body: 'Add products to your comparison list using the bookmark icon. The "My Products" panel lets you compare up to 3 products side-by-side via the sticky compare bar.',
+        heading: 'Bookmarks & Comparison',
+        body: 'Save products with the bookmark control to track them in your plan and compare up to 3 products side-by-side in the compare bar.',
       },
       {
         heading: 'View Modes',
-        body: 'Three view modes: Stack (grouped by infrastructure layer, default), Cards (flat grid), and Table (sortable columns). Hidden products can be managed via the settings icon.',
+        body: 'Switch between Stack (grouped by infrastructure layer), Cards, and Table (sortable columns) views depending on whether you are surveying layers or comparing individual products.',
       },
     ],
     tips: [
-      'Hidden products can be managed via the settings icon — useful for excluding irrelevant entries.',
       'Certification cross-references link directly to the Compliance page for each product.',
-      'Community members can submit product update requests via the contribution cards.',
+      'Community members can submit product update requests via the contribution controls.',
+    ],
+    relatedLinks: [
+      { label: 'Compliance Frameworks', to: '/compliance' },
+      { label: 'PQC Algorithms', to: '/algorithms' },
+      { label: 'Command Center', to: '/business' },
     ],
   },
 
@@ -381,12 +578,17 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'After You Finish',
-        body: 'The completion screen offers View my risk report, Retake and, on the Fast track, a Continue button for the remaining questions. Your industry and country answers also feed the For You view on the Compliance page and the context line on the Command Center.',
+        body: 'Your report opens straight away. A Fast track report also offers the full track, which asks the remaining questions. To change an answer, go back to the assessment, edit it and generate the report again. Your industry and country answers also feed the For You view on the Compliance page and the context line on the Command Center.',
       },
     ],
     tips: [
       'Your answers are saved in this browser (local storage), so they survive a page refresh; if you return to an unfinished assessment within 24 hours, a prompt offers to resume it.',
       'Under each question, "In your report" says what that answer changes, so you can see which answers matter before you choose.',
+    ],
+    relatedLinks: [
+      { label: 'Readiness Report', to: '/report' },
+      { label: 'Compliance Frameworks', to: '/compliance' },
+      { label: 'Command Center', to: '/business' },
     ],
   },
 
@@ -416,6 +618,11 @@ export const pageManuals: Record<PageId, PageManual> = {
       'Complete the Assessment first; a Full-track assessment fills in more of the report than a Fast-track one.',
       "A shared link shows the sender's report to the recipient without changing the recipient's own saved assessment.",
     ],
+    relatedLinks: [
+      { label: 'Risk Assessment', to: '/assess' },
+      { label: 'Migration Workbench', to: '/migrate' },
+      { label: 'Command Center', to: '/business' },
+    ],
   },
 
   'business-center': {
@@ -444,6 +651,10 @@ export const pageManuals: Record<PageId, PageManual> = {
         body: 'At Advanced density a toolbar above the page filters your artifacts by type and Export ZIP downloads the filtered artifacts as pqc-artifacts.zip. At other densities the same artifacts are reachable from their zone panels.',
       },
       {
+        heading: 'Business Tools (/business/tools)',
+        body: 'The Business Tools catalogue (/business/tools) holds 37 interactive planning and governance worksheets — including ROI calculators, RACI builders, vendor scorecards, risk registers, and board templates. Each tool runs locally in your browser with a Learning Frame explaining what the exercise shows, its limits, and what to carry into your own tools.',
+      },
+      {
         heading: 'Learning Bar',
         body: "The bar at the bottom tracks the six Executive Learning Path modules. For roles other than Executive it is labelled as optional context for your role, because it is the Executive path rather than your own; open Learn for your role's path. It starts collapsed at Advanced density.",
       },
@@ -452,12 +663,17 @@ export const pageManuals: Record<PageId, PageManual> = {
       'Complete the Assessment to fill the context line with your industry and country.',
       'The page is a worked example, not a live GRC console: use it to learn the structure, then build your own programme records off-platform.',
     ],
+    relatedLinks: [
+      { label: 'Business Tools Catalogue', to: '/business/tools' },
+      { label: 'Risk Assessment', to: '/assess' },
+      { label: 'Compliance Frameworks', to: '/compliance' },
+    ],
   },
 
   learn: {
     title: 'Learning Center',
     summary:
-      'Structured PQC education: 85 modules in nine tracks, from foundations through protocols, infrastructure, governance and industry topics, with hands-on workshops where a module has them. The Practice quiz is a separate entry.',
+      'Structured PQC education: 87 modules in nine tracks, from foundations through protocols, infrastructure, governance and industry topics, with hands-on workshops where a module has them. The Practice quiz is a separate entry.',
     sections: [
       {
         heading: 'Finding a Module',
@@ -481,13 +697,18 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'Achievements',
-        body: 'Badges are awarded for learning activity such as workshop steps, modules and tracks, and also for using other parts of the Hub; a toast appears when you unlock one. The badge collection is shown on the Home page score card and at the top of Role map in Learn › Your journey.',
+        body: 'Badges are awarded for learning activity such as workshop steps, modules and tracks, and also for using other parts of the Hub; inline completion lines confirm progress where each step finishes. The badge collection is shown on the Home page score card and at the top of Role map in Learn › Your journey.',
       },
     ],
     tips: [
       'Start with the Foundations track if you are new to PQC, or pick a role first so Your journey and Recommended order can order the modules for you.',
       'Workshop exercises that use WebAssembly cryptography run locally in your browser.',
       'The Practice quiz draws on questions across many topics, filtered by your role and the difficulty you choose.',
+    ],
+    relatedLinks: [
+      { label: 'Interactive Playground', to: '/playground' },
+      { label: 'Risk Assessment', to: '/assess' },
+      { label: 'PQC Library', to: '/library' },
     ],
   },
 
@@ -533,6 +754,90 @@ export const pageManuals: Record<PageId, PageManual> = {
       'A link records a reference in the dataset, not a validation. Before relying on one, open the cited document or the official register (for example CMVP for FIPS 140-3 certificates).',
       'If the canvas feels busy, spotlight one category or lower the Nodes slider, then follow connections from the details panel.',
     ],
+    relatedLinks: [
+      { label: 'World Globe', to: '/world' },
+      { label: 'PQC Library', to: '/library' },
+      { label: 'PQC Algorithms', to: '/algorithms' },
+      { label: 'Compliance Frameworks', to: '/compliance' },
+    ],
+  },
+
+  explore: {
+    title: 'Explore the Hub',
+    summary:
+      'A curated map of every PQC Today workspace, catalogue, and interactive tool grouped by goal so you can find the right starting point for your role.',
+    sections: [
+      {
+        heading: 'For You & Topic Doors',
+        body: 'The top section highlights the pages that match your selected role, followed by grouped cards across Learning, Catalogues, Hands-on Labs, and Planning tools.',
+      },
+      {
+        heading: 'Choosing a Starting Point',
+        body: 'Each card summarizes what the page helps you decide and opens it directly. Switch your role in the top bar to see how recommendations adapt.',
+      },
+    ],
+    tips: [
+      'Use ⌘K (Ctrl-K) from any page to jump straight to a specific standard, algorithm, module, or tool.',
+    ],
+    relatedLinks: [
+      { label: 'Learning Center', to: '/learn' },
+      { label: 'PQC Library', to: '/library' },
+      { label: 'Interactive Playground', to: '/playground' },
+      { label: 'Command Center', to: '/business' },
+    ],
+  },
+
+  revisions: {
+    title: 'Content Revisions',
+    summary:
+      'Inspect the transparent log of recorded additions, updates, and retirements across PQC Today datasets — standards, algorithms, threats, compliance frameworks, timelines, and products.',
+    sections: [
+      {
+        heading: 'Filtering by Domain & Entity',
+        body: 'Use the domain filter (?domain=) or entity filter (?entity=) and search box to trace when a specific catalogue or record was updated, added, or superseded.',
+      },
+      {
+        heading: 'At a Glance & Revision Feed',
+        body: 'At a glance tiles summarize recent revision activity by domain. Select any entry to see what changed and jump to the live record.',
+      },
+    ],
+    tips: [
+      'Revisions tracks content and dataset changes; open Changelog for platform features and engineering releases.',
+    ],
+    relatedLinks: [
+      { label: 'Changelog', to: '/changelog' },
+      { label: 'PQC Library', to: '/library' },
+      { label: 'About PQC Today', to: '/about' },
+    ],
+  },
+
+  about: {
+    title: 'About PQC Today',
+    summary:
+      'Learn what PQC Today holds, how its educational datasets are curated and reviewed, how privacy and local-only storage work, and where to inspect the open-source code and editorial policies.',
+    sections: [
+      {
+        heading: 'Educational Scope & Independence',
+        body: 'PQC Today is an open educational hub designed to help every role make better post-quantum migration decisions using their own production tools. Review our Editorial Independence policy and Terms for scope boundaries.',
+      },
+      {
+        heading: 'Data Sources & Verification',
+        body: 'Catalogue entries link back to primary standards bodies, government registers, and research publications. Each catalogue page exposes its Sources drawer and data freshness dates.',
+      },
+      {
+        heading: 'Privacy & Local Storage',
+        body: 'Assessments, bookmarks, learning progress, and planning artifacts stay in your browser (local storage) unless you explicitly export or share a link.',
+      },
+    ],
+    tips: [
+      'Use FAQ for quick answers to common questions, or open Revisions and Changelog to inspect recent updates.',
+    ],
+    relatedLinks: [
+      { label: 'Editorial Independence', to: '/editorial-independence' },
+      { label: 'Terms of Use', to: '/terms' },
+      { label: 'FAQ', to: '/faq' },
+      { label: 'Changelog', to: '/changelog' },
+    ],
   },
 
   faq: {
@@ -560,7 +865,13 @@ export const pageManuals: Record<PageId, PageManual> = {
     tips: [
       "Can't find your answer? The Assistant tab in the right-hand panel opens the PQC Assistant; the button at the bottom of this page opens the About page, which describes it.",
     ],
+    relatedLinks: [
+      { label: 'About PQC Today', to: '/about' },
+      { label: 'Learning Center', to: '/learn' },
+      { label: 'Risk Assessment', to: '/assess' },
+    ],
   },
+
   changelog: {
     title: 'Changelog',
     summary:
@@ -581,6 +892,38 @@ export const pageManuals: Record<PageId, PageManual> = {
     ],
     tips: [
       'Link directly to a release with /changelog#v<version>. The Revisions feed summarises what changed in the content itself.',
+    ],
+    relatedLinks: [
+      { label: 'Content Revisions', to: '/revisions' },
+      { label: 'About PQC Today', to: '/about' },
+    ],
+  },
+
+  simulation: {
+    title: 'PQC Migration Simulation',
+    summary:
+      'Rehearse a multi-year post-quantum migration scenario in Mission Control: balance budget, risk, vendor readiness, and regulatory deadlines across fictional enterprise endpoints.',
+    sections: [
+      {
+        heading: 'Choosing a Scenario',
+        body: 'Start from your Risk Assessment profile or choose a sector, country, organization size, and difficulty (?sector=, ?country=, ?size=, ?difficulty=, ?seed=). Unfinished runs can be restored locally.',
+      },
+      {
+        heading: 'Mission Control & Phases',
+        body: 'Step through migration phases, inspect endpoint capabilities, weigh trade-offs between hybrid and pure-PQC transitions, and watch how decisions affect exposure and schedule.',
+      },
+      {
+        heading: 'Educational Limitations',
+        body: 'Simulation outcomes illustrate programme dynamics and trade-offs using a fictional estate; they are not forecasts or measurements of your production systems.',
+      },
+    ],
+    tips: [
+      'Complete the Risk Assessment first to seed the simulation with your organization profile and compare outcomes in your Readiness Report.',
+    ],
+    relatedLinks: [
+      { label: 'Risk Assessment', to: '/assess' },
+      { label: 'Readiness Report', to: '/report' },
+      { label: 'Command Center', to: '/business' },
     ],
   },
 }

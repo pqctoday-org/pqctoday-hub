@@ -43,7 +43,7 @@ export const SCENARIO39_SOURCE = {
   dataset: 'Scenario 39 common PKCS#11 benchmark',
   recordedAt: '2026-10-25',
   dashboard: 'pqctoday-sandbox/pqc-performance-dashboard/dist/index.html',
-  evidence: 'pqctoday-sandbox/evidence/scenario39/20261025-oneworker-gap-closure/',
+
   note: 'One-active-worker uses two harness threads split over two tenants; the displayed tenant has one active worker. Whole-platform profiles use the worker count shown for that target. Results are TPS for one selected tenant, never a sum of tenant outputs.',
 } as const
 
@@ -211,7 +211,7 @@ export const SCENARIO39_OPERATIONS: Scenario39Operation[] = [
     label: 'ML-DSA-65 + ECDSA P-256 signing',
     category: 'hybrid',
     explanation:
-      'PKCS#11 v3.3 hybrid signature; the two signature components are combined inside the HSM.',
+      'OASIS PKCS#11 v3.3 working-draft hybrid signature; the two signature components are combined inside the HSM.',
     oneWorker: {
       x1Pro: 2970.74,
       mx95Pro: 354.79,
@@ -235,7 +235,8 @@ export const SCENARIO39_OPERATIONS: Scenario39Operation[] = [
     id: 'hybridKemEncap',
     label: 'ML-KEM-768 + X25519 encapsulation',
     category: 'hybrid',
-    explanation: 'PKCS#11 v3.3 hybrid KEM; the component secrets are combined inside the HSM.',
+    explanation:
+      'OASIS PKCS#11 v3.3 working-draft hybrid KEM; the component secrets are combined inside the HSM.',
     oneWorker: {
       x1Pro: 9056,
       mx95Pro: 979.57,
@@ -295,7 +296,7 @@ export const X1_ISA_RESULTS: X1IsaResult[] = [
   {
     feature: 'VAES-256 and VAES-512',
     result:
-      'Both candidate builds were correct but slower for tested AES paths; VAES-512 also regressed whole-platform hybrid KEM. Neither is deployed.',
+      'Both candidate builds were correct but slower for the tested AES paths at 16 KiB; a VAES-512 AES-GCM retest at 64 KiB to 1 MiB gave no useful gain. VAES-512 also regressed whole-platform hybrid KEM. Neither is deployed.',
     status: 'rejected',
   },
   {

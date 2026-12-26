@@ -64,10 +64,10 @@ export function SourceCoverageMapper() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <Layers size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">
+          <h3 className="type-block-title">
             Discovery coverage over the sample estate ({TOTAL} assets)
           </h3>
         </div>
@@ -85,7 +85,7 @@ export function SourceCoverageMapper() {
               key={tool.id}
               variant="ghost"
               onClick={() => toggle(tool.id)}
-              className={`glass-panel h-auto w-full flex-col items-start justify-start whitespace-normal border p-3 text-left ${
+              className={`rounded-2xl border border-border bg-card h-auto w-full flex-col items-start justify-start whitespace-normal border p-3 text-left ${
                 on ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/40'
               }`}
             >
@@ -96,7 +96,7 @@ export function SourceCoverageMapper() {
                 />
                 <span className="text-sm font-medium text-foreground">{tool.name}</span>
                 {tool.netNew && (
-                  <span className="rounded bg-status-info/15 px-1 text-[10px] text-status-info">
+                  <span className="rounded bg-status-info/15 px-1 type-small text-status-info">
                     ＋ net-new
                   </span>
                 )}
@@ -107,7 +107,7 @@ export function SourceCoverageMapper() {
         })}
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-semibold text-foreground">
             {found.size}/{TOTAL} assets discovered
@@ -134,7 +134,7 @@ export function SourceCoverageMapper() {
       </div>
 
       {bestNetNew && (
-        <div className="glass-panel border border-status-info/30 p-3 text-sm">
+        <div className="rounded-2xl border border-border bg-card border border-status-info/30 p-3 text-sm">
           <span className="flex items-center gap-1 font-medium text-status-info">
             <Plus size={14} /> Best next scanner
           </span>
@@ -147,7 +147,7 @@ export function SourceCoverageMapper() {
       )}
 
       {hidden.length > 0 && (
-        <div className="glass-panel border border-status-warning/30 p-3">
+        <div className="rounded-2xl border border-border bg-card border border-status-warning/30 p-3">
           <span className="mb-2 flex items-center gap-1 text-sm font-medium text-status-warning">
             <EyeOff size={14} /> {hidden.length} hidden ({ghosts.length} unfindable by any tool)
           </span>

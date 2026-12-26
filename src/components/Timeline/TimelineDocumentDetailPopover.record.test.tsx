@@ -54,7 +54,7 @@ describe('timeline record: binding force, status and revision history', () => {
         <TimelineDocumentDetailPopover isOpen row={row} onClose={vi.fn()} />
       </MemoryRouter>
     )
-    const dialog = screen.getByRole('dialog')
+    const dialog = screen.getByRole('complementary', { name: /^Record:/ })
     // The shared record facts render the binding force as a plain-language pill,
     // the mandate as its own pill and the review status as "Status: …".
     expect(within(dialog).getByText('Binding')).toBeInTheDocument()
@@ -95,5 +95,20 @@ describe('timeline record: binding force, status and revision history', () => {
     )
     // Without an event id no revision matches, so no Reviewed badge opens a history.
     expect(screen.queryByTitle(/^Reviewed by/)).not.toBeInTheDocument()
+  })
+
+  it('a phase summary row shows its summary without one record’s facts', () => {
+    render(
+      <MemoryRouter>
+        <TimelineDocumentDetailPopover
+          isOpen
+          onClose={vi.fn()}
+          row={{ ...row, type: 'Phase summary', description: 'Three records in this phase.' }}
+        />
+      </MemoryRouter>
+    )
+    const viewer = screen.getByRole('complementary', { name: /^Record:/ })
+    expect(viewer).toHaveTextContent('Three records in this phase.')
+    expect(within(viewer).queryByTestId('timeline-record-facts')).toBeNull()
   })
 })

@@ -34,9 +34,7 @@ export function JurisdictionPanel({ country, size }: { country: string; size: Si
     if (!partial) return null
     return (
       <div className="rounded-lg border border-border bg-card/40 p-4">
-        <h2 className="mb-2 text-sm font-semibold text-foreground">
-          Jurisdiction — {partial.authority}
-        </h2>
+        <h2 className="type-section-title mb-2">Jurisdiction — {partial.authority}</h2>
         <p className="text-sm text-muted-foreground">{partial.note}</p>
         <p className="mt-2 text-xs text-muted-foreground">
           No published hybrid/pure-end-state ruling yet — stance chips are omitted until guidance is
@@ -51,7 +49,7 @@ export function JurisdictionPanel({ country, size }: { country: string; size: Si
   return (
     <div className="rounded-lg border border-border bg-card/40 p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-foreground">Jurisdiction — {rule.authority}</h2>
+        <h2 className="type-section-title">Jurisdiction — {rule.authority}</h2>
         <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
           Migrate as: {recommendedChoice(rule)}
         </span>

@@ -32,6 +32,7 @@ import { resolveProductRef, resolveVendorRef, vendorHasRoadmapCard } from './wor
 import {
   SUPPORT_WORDS,
   emptyEntriesFor,
+  isPublishedRoadmapRow,
   roadmapEntries,
   supportCounts,
   supportFromSlug,
@@ -61,10 +62,15 @@ const COMMITTED_VENDOR_COUNT = [...vendorMap.values()].filter((vendor) =>
   ['Active', 'Partial', 'Announced'].includes(vendor.pqcCommitment)
 ).length
 
+const hasPublishedRoadmap = (vendorId: string): boolean =>
+  (roadmapByVendorId.get(vendorId) ?? []).some(isPublishedRoadmapRow)
+
+const publishedRoadmapCount = ROADMAP_ENTRIES.filter((e) => hasPublishedRoadmap(e.vendorId)).length
+
 // Vendors present only via enrichment (no real published roadmap page), counted separately so the
 // headline does not conflate the two.
-const enrichmentOnlyCount = [...enrichmentByVendorId.keys()].filter(
-  (id) => !roadmapByVendorId.has(id)
+const enrichmentOnlyCount = ROADMAP_ENTRIES.filter(
+  (e) => !hasPublishedRoadmap(e.vendorId) && enrichmentByVendorId.has(e.vendorId)
 ).length
 
 interface RoadmapsTabProps {
@@ -82,6 +88,13 @@ interface RoadmapsTabProps {
   /** The support facet (?support=) and its change, with the same rule. */
   support?: string | null
   onSupportChange?: (slug: string | null) => void
+}
+
+// A second chip says what the vendor's row rests on: a published roadmap, or only the analysis of
+// other sources. A vendor with neither (listed because the reader chose its products) has no chip.
+function basisOf(e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null {
+  if (hasPublishedRoadmap(e.vendorId)) return 'Published roadmap'
+  return enrichmentByVendorId.has(e.vendorId) ? 'Enrichment only' : null
 }
 
 export function RoadmapsTab({
@@ -164,15 +177,6 @@ export function RoadmapsTab({
   )
   const counts = useMemo(() => supportCounts(all), [all])
 
-  // A second chip says what the vendor's row rests on: a published roadmap, or only the analysis of
-  // other sources. A vendor with neither (listed because the reader chose its products) has no chip.
-  const basisOf = (e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null =>
-    roadmapByVendorId.has(e.vendorId)
-      ? 'Published roadmap'
-      : enrichmentByVendorId.has(e.vendorId)
-        ? 'Enrichment only'
-        : null
-
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
     return ordered.filter(
@@ -181,7 +185,6 @@ export function RoadmapsTab({
         (!basisFilter || basisOf(e) === basisFilter) &&
         (!q || e.vendorName.toLowerCase().includes(q) || e.vendorId.toLowerCase().includes(q))
     )
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- basisOf reads module-level maps only
   }, [ordered, query, supportWord, basisFilter])
 
   const facets: FacetOption[] = SUPPORT_WORDS.map((w) => ({
@@ -305,7 +308,7 @@ export function RoadmapsTab({
       tiles={[
         {
           id: 'published',
-          value: String(roadmapByVendorId.size),
+          value: String(publishedRoadmapCount),
           label: 'vendors with a published PQC roadmap',
           action: 'See the list ›',
           pressed: basisFilter === 'Published roadmap',
@@ -331,7 +334,7 @@ export function RoadmapsTab({
                 id: 'committed',
                 value: String(COMMITTED_VENDOR_COUNT),
                 label: 'vendors with a stated PQC commitment',
-                hint: 'the field this catalogue measures roadmaps against',
+                hint: 'the field this catalog measures roadmaps against',
               },
             ]
           : []),
@@ -423,7 +426,7 @@ export function RoadmapsTab({
       tabPanel={frame.tabPanel}
       filters={filters}
       activeFilters={{ filters: activeChips, onClearAll: clearFilters }}
-      tiles={tiles}
+      tiles={query.trim().length > 0 ? null : tiles}
       facets={frame.isPhone ? undefined : facetColumn}
       facetsLabel="Filter the vendors"
       main={main}

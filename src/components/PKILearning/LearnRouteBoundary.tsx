@@ -27,7 +27,7 @@ function LearnRouteState({ status }: { status: 'loading' | 'error' }) {
           title="Learn"
           titleClassName="page-title"
           summary={LEARN_SUMMARY}
-          count={{ value: LEARN_MODULES.length, unit: 'modules' }}
+          count={{ value: LEARN_MODULES.filter((m) => m.id !== 'quiz').length, unit: 'modules' }}
           forYou={forYou}
         />
       }
@@ -59,9 +59,9 @@ function LearnRouteState({ status }: { status: 'loading' | 'error' }) {
               window.open(
                 buildFlagUrl({
                   category: 'learn-module-endorsement',
-                  title: 'Flag: Learn catalogue',
+                  title: 'Flag: Learn catalog',
                   resourceType: 'Learn page',
-                  resourceId: 'Learn catalogue',
+                  resourceId: 'Learn catalog',
                   resourceDetails: 'The learning modules could not load.',
                   pageUrl: '/learn',
                 }),

@@ -16,10 +16,11 @@ import {
   type PreparedAnswer,
   type RenderableAnswer,
 } from '../answerRules'
-import { buildResourceTabs, tabOf } from '../resourceTabs'
+import { buildResourceTabs } from '../resourceTabs'
 import {
   dateWords,
   initialsOf,
+  answerRowsOf,
   leadOnTabs,
   leadRowOf,
   rowsOf,
@@ -52,7 +53,7 @@ export const NameCard: Recipe = ({ p, phone, onOpen }) => {
           {card.tag}
         </span>
       </HeadLine>
-      <p className="truncate text-[15px] font-bold leading-snug text-heading">{card.title}</p>
+      <p className="truncate type-body font-bold leading-snug text-heading">{card.title}</p>
       {card.extract.trim() && <Words lines={phone ? 1 : 2}>{card.extract}</Words>}
     </RecipeShell>
   )
@@ -111,7 +112,7 @@ export const DirectAnswerRecipe: Recipe = ({ p, onOpen }) => {
       <HeadLine action={lead ? <OpenLink row={lead} onOpen={onOpen} /> : null}>
         Direct answer
       </HeadLine>
-      <p className="line-clamp-2 text-[15px] font-bold leading-snug text-heading">{d.value}</p>
+      <p className="line-clamp-2 type-body font-bold leading-snug text-heading">{d.value}</p>
       <p className="truncate text-xs text-foreground/80" title={evidence}>
         {evidence}
       </p>
@@ -121,7 +122,7 @@ export const DirectAnswerRecipe: Recipe = ({ p, onOpen }) => {
 
 /** 5. list: how many records, and the first three by name. */
 export const CompactCountHeader: Recipe = ({ p }) => {
-  const rows = rowsOf(p)
+  const rows = answerRowsOf(p)
   if (!rows.length) return null
   const shown = rows.slice(0, 3)
   return (
@@ -145,7 +146,7 @@ export const CompactCountHeader: Recipe = ({ p }) => {
 
 /** 6. compare: up to three records side by side on a wide drawer; a one-line summary with "Open ›" on the phone. */
 export const CompareTable: Recipe = ({ p, phone, onOpen }) => {
-  const rows = rowsOf(p).slice(0, 3)
+  const rows = answerRowsOf(p).slice(0, 3)
   if (rows.length < 2) return null
   const attr = rows.some((r) => r.status) ? 'Status' : rows.some((r) => r.source) ? 'Source' : null
   const cell = (r: AssistantRow) => (attr === 'Status' ? r.status : r.source) ?? 'Not recorded'
@@ -161,7 +162,7 @@ export const CompareTable: Recipe = ({ p, phone, onOpen }) => {
   }
   return (
     <RecipeShell recipe="compare" label="Compare">
-      <table className="w-full table-fixed border-collapse text-[12.5px]">
+      <table className="w-full table-fixed border-collapse type-small">
         <thead>
           <tr>
             <th scope="col" className="w-[22%]" />
@@ -249,7 +250,7 @@ export const LaneTimeline: Recipe = ({ p, phone, onOpen }) => {
           {years.map((y) => (
             <span
               key={y}
-              className="absolute -translate-x-1/2 text-center text-[11px] font-extrabold text-heading"
+              className="absolute -translate-x-1/2 text-center type-small font-extrabold text-heading"
               style={{ left: `${8 + (span ? ((y - years[0]) / span) * 84 : 0)}%` }}
             >
               <span className="mx-auto mb-0.5 block size-2.5 rounded-full border-2 border-primary bg-card" />
@@ -260,7 +261,7 @@ export const LaneTimeline: Recipe = ({ p, phone, onOpen }) => {
       )}
       <p
         className={cn(
-          'text-[13px] font-bold leading-snug text-heading',
+          'type-body font-bold leading-snug text-heading',
           lane ? 'line-clamp-1' : 'line-clamp-2'
         )}
       >
@@ -298,7 +299,7 @@ export const RiskFactRow: Recipe = ({ p, phone, onOpen }) => {
         <Chip className="text-xs">{lead.kind}</Chip>
         {statusChip(lead)}
       </HeadLine>
-      <p className="truncate text-[15px] font-bold leading-snug text-heading">{lead.title}</p>
+      <p className="truncate type-body font-bold leading-snug text-heading">{lead.title}</p>
       {text && <Words lines={phone ? 1 : 2}>{text}</Words>}
     </RecipeShell>
   )
@@ -391,7 +392,7 @@ export const DocumentCitationBlock: Recipe = ({ p, phone, onOpen }) => {
       </HeadLine>
       <p
         className={cn(
-          'text-[13px] font-bold leading-snug text-heading',
+          'type-body font-bold leading-snug text-heading',
           phone ? 'line-clamp-1' : 'line-clamp-2'
         )}
       >
@@ -428,26 +429,15 @@ export const PersonCard: Recipe = ({ p, phone, onOpen }) => {
   )
 }
 
-/** 17. site: a page of the Hub or a release note, with its first words. */
+/** 17. site: a page of the Hub, with its first words. Release notes are never offered (the Assistant gives no revision information). */
 export const PageOrReleaseBlock: Recipe = ({ p, phone, onOpen }) => {
-  const lead = leadOnTabs(p, ['releases', 'pages'])
+  const lead = leadOnTabs(p, ['pages'])
   if (!lead) return null
-  const release = tabOf(lead) === 'releases'
   const text = textOf(lead)
   return (
-    <RecipeShell recipe="site" label={release ? 'Release note' : 'Page'}>
-      <HeadLine
-        action={
-          <OpenLink
-            row={lead}
-            onOpen={onOpen}
-            label={release ? 'Open the changelog' : 'Open page'}
-          />
-        }
-      >
-        <span className="truncate">
-          {release ? 'Release note' : 'Page'} · {lead.title}
-        </span>
+    <RecipeShell recipe="site" label="Page">
+      <HeadLine action={<OpenLink row={lead} onOpen={onOpen} label="Open page" />}>
+        <span className="truncate">Page · {lead.title}</span>
       </HeadLine>
       {text && <Words lines={phone ? 2 : 3}>{text}</Words>}
     </RecipeShell>
@@ -460,7 +450,7 @@ export const NotAFactNoteBlock: Recipe = ({ p }) => {
   if (!note) return null
   return (
     <RecipeShell recipe="not_fact" label="Note">
-      <Words lines={3} className="text-[13px] font-semibold text-foreground">
+      <Words lines={3} className="type-body font-semibold text-foreground">
         {note}
       </Words>
     </RecipeShell>

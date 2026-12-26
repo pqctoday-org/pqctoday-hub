@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -46,11 +47,11 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
       title:
         '2. GEO Satellite PQC Link Budget — Calculate handshake overhead for geostationary orbit',
       description:
-        'Configure the illustrative GEO model with Ka-band and a 10 Mbps data rate. Compare its classical and ML-KEM byte estimates and its 600 ms RTT assumption. Select Solar Minimum, then Solar Maximum, and compare the modelled refresh upper bound and handshake count.',
+        'Configure the illustrative GEO model with a 10 Mbps data rate, the rate a typical Ka-band terminal might reach (the model takes the data rate, not the band). Compare its classical and ML-KEM byte estimates and its 600 ms RTT assumption. Select Solar Minimum, then Solar Maximum, and compare the modeled refresh upper bound and handshake count.',
       badge: 'Satellite',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Both classical and PQC exchanges use the same three-round assumption: 3 x 600 ms gives a 1.8-second modelled propagation term. This term does not include transmission or processing time. Solar maximum multiplies the assumed SEU rate by 10; inspect the current refresh upper bound and handshakes per day rather than substituting fixed 4-8-hour intervals. These are model assumptions, not a measured TLS handshake or an operational key-rotation prescription.',
+        'Both classical and PQC exchanges use the same three-round assumption: 3 x 600 ms gives a 1.8-second modeled propagation term. This term does not include transmission or processing time. Solar maximum multiplies the assumed SEU rate by 10; inspect the current refresh upper bound and handshakes per day rather than substituting fixed 4-8-hour intervals. These are model assumptions, not a measured TLS handshake or an operational key-rotation prescription.',
       config: { step: 1 },
     },
     {
@@ -109,12 +110,12 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to explore avionics protocol constraints, satellite link
           budgets, certification costs, fleet interoperability, export controls, and mission
           lifecycle planning. Each exercise opens the matching Workshop step &mdash; click
-          &quot;Load &amp; Run&quot; to begin.
+          &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -124,25 +125,21 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -154,20 +151,20 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about aerospace and space PQC
                 challenges and migration strategies.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=aerospace-pqc')}
+            className="max-md:min-h-touch flex items-center gap-2 px-4 py-2"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

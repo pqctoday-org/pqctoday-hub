@@ -113,6 +113,40 @@ export const FAQ_DATA: FAQCategory[] = [
           'LMS (Leighton-Micali Signature) and XMSS (eXtended Merkle Signature Scheme) are stateful hash-based signature schemes standardized in NIST SP 800-208. They are highly efficient but require the signer to maintain reliable state — each private key can only be used a fixed number of times, and reusing a state breaks security. This makes them well-suited for controlled environments like firmware signing where state tracking is manageable. SLH-DSA (FIPS 205), by contrast, is stateless — it derives one-time keys internally and has no reuse risk, making it safer for general-purpose use at the cost of larger signatures. The Reference Library includes SP 800-208 alongside the FIPS 205 specification.',
         deepLink: '/algorithms?highlight=LMS,XMSS,SLH-DSA',
       },
+      {
+        id: 'hqc-and-alternative-kems',
+        question: 'What is HQC, and how do Classic McEliece and FrodoKEM fit in?',
+        answer:
+          'HQC (Hamming Quasi-Cyclic) is a code-based Key Encapsulation Mechanism selected by NIST on 11 March 2025 as a non-lattice backup to ML-KEM, with three parameter sets (HQC-128, HQC-192, and HQC-256) undergoing standardization as a future FIPS. Classic McEliece (a conservative code-based KEM with very large public keys and tiny ciphertexts) and FrodoKEM (a conservative unstructured-lattice KEM) are tracked alongside HQC in the Hub because agencies such as BSI, ANSSI, and ISO evaluate them for high-assurance or algorithm-diversity use cases. The Algorithms page compares their parameter sizes, standardization status, and maturity.',
+        deepLink: '/algorithms?highlight=hqc',
+      },
+      {
+        question: 'Is ML-KEM faster or slower than X25519, ECDH, and RSA?',
+        answer:
+          'In raw CPU execution on modern 64-bit processors (such as x86-64 with AVX2), ML-KEM-768 encapsulation (~35 microseconds) and decapsulation (~22 microseconds) are faster than classical X25519 key agreement (~53 microseconds) and orders of magnitude faster than RSA-2048 private-key operations. When deployed as the hybrid group X25519MLKEM768, both algorithms run (~80 microseconds combined CPU time), so network latency comes mainly from the larger 1,216-byte client key share and 1,120-byte server key share (occasionally splitting ClientHello across TCP packets) rather than CPU cost. For signatures, ML-DSA signing and verification are competitive with RSA and ECDSA in CPU speed (~2.4 to 4.6 KiB signatures) and much faster than hash-based SLH-DSA.',
+        deepLink: '/algorithms?highlight=ml-kem',
+      },
+      {
+        question:
+          'Why are post-quantum keys and signatures larger than RSA and ECC, and why did NIST choose lattices?',
+        answer:
+          "Classical RSA and elliptic-curve keys represent a single large integer or curve point (32 to 512 B), whereas post-quantum schemes must embed enough multidimensional structure to resist both Shor's algorithm and classical lattice-reduction or decoding attacks: lattice schemes (ML-KEM, ML-DSA) transmit vectors and matrices of polynomials with bounded noise over Module-LWE and Module-SIS (~0.8 to 4.6 KiB), stateless hash-based signatures (SLH-DSA) reveal many hash-chain authentication paths across a hypertree (~7.8 to 50 KiB), and code-based schemes like Classic McEliece publish large random-looking error-correcting generator matrices (~255 KiB to over 1 MiB). NIST selected module-lattice schemes as its primary standards because they provide the best balanced trade-off across both key establishment and digital signatures — combining kilobyte-scale keys and ciphertexts with sub-millisecond CPU speed — while standardizing hash-based SLH-DSA and selecting code-based HQC for non-lattice mathematical diversity.",
+        deepLink: '/algorithms',
+      },
+      {
+        question:
+          'How does ML-DSA generate a signature, and is there a non-interactive post-quantum Diffie-Hellman?',
+        answer:
+          'ML-DSA (FIPS 204) uses the lattice Fiat-Shamir with Aborts construction: the signer samples a short masking vector, hashes the commitment together with the message to derive a sparse challenge polynomial, computes a candidate response using the secret key, and repeats with a fresh mask ("aborts") if the response coefficients exceed safety bounds that would leak information about the private key. For key establishment, NIST standardized Key Encapsulation Mechanisms (ML-KEM, FIPS 203) rather than a static-static non-interactive Diffie-Hellman replacement: a sender encapsulates a fresh random secret to the recipient\'s public key and sends the resulting ciphertext, because no post-quantum non-interactive key exchange (such as isogeny-based CSIDH) offers standardized security and efficiency comparable to ML-KEM.',
+        deepLink: '/algorithms?highlight=ml-dsa,ml-kem',
+      },
+      {
+        question:
+          'Is there a difference between post-quantum, quantum-resistant, and quantum-safe cryptography?',
+        answer:
+          'Standards bodies use post-quantum cryptography (PQC) and quantum-resistant cryptography interchangeably for cryptographic algorithms that run on conventional classical computers and resist attacks from both classical and cryptographically relevant quantum computers (such as ML-KEM, ML-DSA, and SLH-DSA). Quantum-safe is used by ETSI, ENISA, and national cyber agencies largely as a synonym in migration guidance, though some frameworks use it more broadly to cover the entire defensive posture (PQC algorithms, symmetric key management, and physical-layer options). Standards bodies avoid the term "quantum-proof" because cryptographic security rests on computational hardness assumptions rather than absolute mathematical proof of unbreakability.',
+        deepLink: '/learn/pqc-101',
+      },
     ],
   },
 
@@ -176,6 +210,19 @@ export const FAQ_DATA: FAQCategory[] = [
         answer:
           "Physical qubits are hardware units; logical qubits use quantum error correction to make computations reliable. There is no universal physical-to-logical conversion ratio: code, physical error rate, connectivity, algorithm and target runtime matter. For a concrete comparison, Gidney's 2025 RSA-2048 resource estimate uses fewer than one million noisy physical qubits for less than a week, whereas the earlier Gidney-Ekera 2019 estimate used 20 million for eight hours. Both assume a square nearest-neighbor grid, 0.1% gate errors, 1 microsecond surface-code cycles and 10 microsecond control reaction time; the newer design changes arithmetic, storage codes and magic-state production. These are fault-tolerant resource estimates, not executed RSA attacks or hardware thresholds. Compare the full assumptions and runtime tradeoff when evaluating a resource claim; raw device qubit counts alone do not establish a CRQC.",
         deepLink: '/threats',
+      },
+      {
+        question:
+          "How do Shor's and Grover's algorithms work, and have quantum computers or Chinese D-Wave experiments broken RSA?",
+        answer:
+          "Shor's algorithm breaks RSA and elliptic-curve cryptography by turning factoring or discrete logarithms into a modular period-finding problem: a gate-based quantum computer evaluates modular exponentiation in superposition and applies the Quantum Fourier Transform so constructive interference reveals the period in polynomial time, from which classical continued fractions recover the factors. Grover's algorithm searches an unstructured space of N possibilities in O(sqrt(N)) serial iterations by repeatedly flipping the phase of the target state and inverting amplitudes about the mean (amplitude amplification). Neither threat exists at cryptographic scale today: gate-based Shor demonstrations without pre-compiled shortcuts remain limited to toy integers (such as 15 and 21), and widely reported 2024 Shanghai University experiments used a D-Wave quantum annealer (combinatorial optimization, not Shor's algorithm) to factor 22-bit to 50-bit integers — trivially small numbers far below 2048-bit RSA that do not scale polynomially to cryptographic key sizes.",
+        deepLink: '/threats',
+      },
+      {
+        question: 'Do quantum computers break passwords, or do I need longer passwords for PQC?',
+        answer:
+          'Quantum computers do not magically crack properly protected user passwords: online logins are bounded by server rate-limiting and multi-factor authentication, while stolen offline password databases are protected by salted, deliberately slow memory-hard password hashes (such as Argon2id, bcrypt, scrypt, or high-iteration PBKDF2) where each serial Grover iteration would have to evaluate the entire expensive hash circuit inside coherent quantum memory. Weak, short, or reused passwords remain vulnerable to ordinary classical GPU cracking first, so standard NIST SP 800-63B practices — unique high-entropy passphrases (for example, 15 or more characters) or phishing-resistant MFA — remain sound; note that FIDO2/WebAuthn passkeys currently use classical ECDSA or Ed25519 signatures and will transition through FIDO/WebAuthn updates over time before CRQCs exist.',
+        deepLink: '/learn/quantum-threats',
       },
     ],
   },
@@ -249,6 +296,18 @@ export const FAQ_DATA: FAQCategory[] = [
           'RFC 9881 defines algorithm identifiers for ML-DSA within the X.509 Public Key Infrastructure — specifying OIDs and SubjectPublicKeyInfo encodings for ML-DSA public keys and signatures in certificates. RFC 9882 covers the use of ML-DSA within the Cryptographic Message Syntax (CMS), enabling ML-DSA digital signatures in S/MIME, code signing, and timestamping. Together they provide the interoperability foundation for ML-DSA across PKI and messaging protocols. The Reference Library catalogs both alongside the broader suite of PQC-related RFCs.',
         deepLink: '/library',
       },
+      {
+        question: 'Are ML-KEM, ML-DSA, and SLH-DSA covered by patents or royalties?',
+        answer:
+          'NIST negotiated worldwide, royalty-free patent license agreements covering third-party lattice patents held by CNRS / University of Limoges (Gaborit and Aguilar-Melchor) and Jintai Ding so anyone can implement the official FIPS 203 (ML-KEM) specification without paying royalties or signing separate licenses; the royalty-free grant applies strictly to compliant implementations of the NIST standard. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) were standardized with royalty-free declarations from their submitter teams for standard-compliant implementations.',
+        deepLink: '/algorithms?highlight=ml-kem',
+      },
+      {
+        question: 'How and why did SIKE get broken?',
+        answer:
+          "In July 2022, Wouter Castryck and Thomas Decru broke SIDH and the NIST Round 4 candidate SIKE using a classical (non-quantum) algebraic attack based on Kani's reducibility criterion for higher-dimensional abelian surfaces (gluing elliptic curves via Richelot isogenies). Because SIKE transmitted images of auxiliary torsion points alongside its public isogeny curves and started from a curve with a known small endomorphism, the attack recovered the SIKEp434 private key in roughly 1 hour on a single CPU core (later optimized to about 10 minutes) and broke SIKEp751 in about 20 hours, leading the SIKE team and NIST to withdraw SIKE completely; lattice (ML-KEM, ML-DSA), hash-based (SLH-DSA), and code-based (HQC) standards use unrelated mathematics unaffected by the attack.",
+        deepLink: '/algorithms',
+      },
     ],
   },
 
@@ -268,7 +327,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'Which country has the most aggressive PQC deadline?',
         answer:
-          'France, through ANSSI, has set some of the most aggressive PQC timelines in Europe, requiring PQC support in qualified security products and mandating hybrid deployment as an immediate transitional measure. South Korea (KISA) and the United States (CNSA 2.0 for national security systems) also have aggressive timelines. The Timeline view lets you compare country deadlines side by side.',
+          "Deadlines depend on sector and legal authority rather than a single national cutoff. For regulated perimeters, several authorities set near-term milestones: the United States requires CNSA 2.0-compliant new National Security System acquisitions from 1 January 2027 (and full algorithm use by 31 December 2031); Singapore's CSA lists a 31 March 2027 migration-plan date and 31 December 2031 completion target for Critical Information Infrastructure owners; Australia's ASD ISM states classical public-key algorithms will not be approved beyond 2030; and France's ANSSI aims to add PQC requirements for product qualification from 2027 (while strongly recommending hybrid deployment generally, its guidance is mandatory only inside France's regulated perimeter). South Korea (KISA) also publishes an active national transition roadmap. The Timeline view lets you compare dated source milestones side by side.",
         deepLink: '/timeline',
       },
       {
@@ -390,6 +449,13 @@ export const FAQ_DATA: FAQCategory[] = [
         deepLink: '/compliance?framework=EO-14306-TLS-1-3-AGENCY-SUPPOR',
       },
       {
+        id: 'eo-14412-omb-m-26-15',
+        question: 'What are Executive Order 14412 and OMB M-26-15?',
+        answer:
+          'Executive Order 14412 (June 2026) and Office of Management and Budget Memorandum OMB M-26-15 establish the current binding post-quantum migration deadlines for US federal civilian agencies: post-quantum key establishment by 2030 and post-quantum digital signatures by 2031. They sit alongside — and have a different legal scope from — NSA CNSA 2.0 (which governs National Security Systems on a 2027/2030/2031 schedule) and NIST IR 8547 (which sets 2030 deprecation and 2035 disallowance horizons for NIST standards). The Compliance Tracker catalogs EO 14412 and OMB M-26-15 with their source dates and scope.',
+        deepLink: '/compliance?framework=EO-14412',
+      },
+      {
         question: "What is NERC-CIP's relevance to PQC?",
         answer:
           'NERC-CIP (North American Electric Reliability Corporation — Critical Infrastructure Protection) standards set mandatory security requirements for the bulk electric system, including electronic security perimeters and communications between control centers. The published text of CIP-003-9, CIP-005-7, CIP-007-6, CIP-012-1, CIP-012-2 and CIP-015-1 does not mention quantum computing or PQC and does not name cryptographic algorithms; CIP-012, for example, requires a documented plan to mitigate unauthorized disclosure and modification of real-time assessment and monitoring data in transit between control centers. So none of these adopted standards requires PQC today, and whether later revisions will address it is not settled. Upgrading energy-sector encryption and authentication to quantum-safe algorithms is a readiness recommendation for your own risk planning, and a prediction about future rules should not be read as a current obligation; check NERC for newer versions of these standards. The Compliance Tracker shows energy sector requirements.',
@@ -398,7 +464,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: "What is Common Criteria's role in PQC?",
         answer:
-          'Common Criteria (ISO/IEC 15408) is the international framework for evaluating IT product security, and the Common Criteria Recognition Arrangement (CCRA) supports recognition of certificates among participating nations (check the Common Criteria portal for the current member list). The framework is an evaluation method; which cryptographic mechanisms a certification scheme accepts is set by that scheme. In EU cybersecurity certification (EUCC), for example, the ECCG Agreed Cryptographic Mechanisms document recommends the mechanisms that should preferably be used in ICT products submitted to certification; version 2.0 was adopted in mid-2025 and a version 3 was under public review until the end of July 2026. Whether and when a scheme or protection profile will ask products to demonstrate quantum resilience is a prediction, not a settled requirement, so check the scheme you certify under rather than assuming a general PQC obligation. The Compliance Tracker includes Common Criteria PQC developments.',
+          'Common Criteria (ISO/IEC 15408) is the international framework for evaluating IT product security, and the Common Criteria Recognition Arrangement (CCRA) supports recognition of certificates among participating nations (check the Common Criteria portal for the current member list). The framework is an evaluation method; which cryptographic mechanisms a certification scheme accepts is set by that scheme. In EU cybersecurity certification (EUCC), for example, the ECCG Agreed Cryptographic Mechanisms document recommends the mechanisms that should preferably be used in ICT products submitted to certification; version 2.0 was adopted in mid-2025, and a version 3 draft underwent public review through July 2026 (check ENISA/ECCG for final adoption status). Whether and when a scheme or protection profile will ask products to demonstrate quantum resilience is a prediction, not a settled requirement, so check the scheme you certify under rather than assuming a general PQC obligation. The Compliance Tracker includes Common Criteria PQC developments.',
         deepLink: '/compliance?framework=COMMON-CRITERIA',
       },
       {
@@ -413,6 +479,20 @@ export const FAQ_DATA: FAQCategory[] = [
           'PCI DSS v4.0.1 is the only active version of the standard (v4.0 retired on 31 December 2024) and the new requirements of v4.0 have been effective since 31 March 2025 (PCI SSC announcement, 11 June 2024). The public PCI SSC pages used for this FAQ state no PQC algorithm, parameter set or deadline for PCI DSS, so organizations subject to PCI DSS should treat a cryptographic inventory as a sensible starting point for PQC migration planning. The Compliance Tracker cross-references PCI DSS requirements with NIST migration guidance.',
         deepLink: '/compliance?framework=PCI-DSS',
       },
+      {
+        question:
+          'Does China have its own post-quantum cryptography standards or a PQC migration deadline?',
+        answer:
+          'China is pursuing an independent domestic commercial PQC standardization track rather than adopting NIST FIPS 203, 204, and 205: the Institute of Commercial Cryptography Standards (ICCS) and Chinese Association for Cryptologic Research (CACR), under the State Cryptography Administration (OSCCA), launched the Next-Generation Commercial Cryptographic Algorithms (NGCC) solicitation (submissions closed June 2026, with Round 1 evaluations running into 2027) alongside domestic SM2, SM3, and SM4 commercial cryptography mandates. As of late 2026, OSCCA has not published a binding national PQC migration deadline for commercial organizations in China.',
+        deepLink: '/compliance',
+      },
+      {
+        question:
+          'Do the SWIFT Customer Security Controls Framework (CSCF) or HIPAA require post-quantum cryptography?',
+        answer:
+          "Neither framework mandates post-quantum algorithms by name today: SWIFT CSCF v2026 contains no mandatory PQC control for customer attestation (while SWIFT prepares network-level PQC readiness on its own SwiftNet Release 8.0 roadmap), and the HIPAA Security Rule (including HHS OCR's 2025 Security Rule NPRM strengthening encryption requirements for ePHI) does not prescribe a specific PQC cutoff date. However, HIPAA requires risk analysis of reasonably anticipated threats to long-lived electronic Protected Health Information (ePHI) and references NIST cryptographic guidance (which deprecates RSA and ECDSA after 2030 under NIST IR 8547), and financial institutions on SWIFT remain subject to jurisdictional ICT risk rules such as EU DORA, MAS, or OSFI.",
+        deepLink: '/compliance',
+      },
     ],
   },
 
@@ -426,13 +506,13 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What are the seven phases of PQC migration?',
         answer:
-          'The PQC migration lifecycle consists of seven phases: Discover (cryptographic inventory), Assess (risk evaluation), Prepare (architecture and planning), Test (validation and interoperability), Deploy/Launch (production rollout), Ramp Up (expand coverage), and Stay Agile (ongoing monitoring and algorithm updates). Each phase has specific deliverables and success criteria. The Migrate catalog organizes products and guidance by migration phase.',
+          'At an operational level, the Migrate catalog tags product actions across seven practical stages: Discover (cryptographic inventory), Assess (risk evaluation), Prepare (architecture and planning), Test (validation and interoperability), Deploy/Launch (production rollout), Ramp Up (expand coverage), and Stay Agile (ongoing monitoring and algorithm updates). For full program governance, the Hub maps those stages onto the Applied Quantum PQC Migration Framework v2.1 nine-phase lifecycle (P0–P7 plus Program Closure, aligned to NIST CSWP 39), which you can practice end to end in the Migration Simulation and Business Center.',
         deepLink: '/migrate',
       },
       {
         question: 'What infrastructure layers does the Migrate catalog cover?',
         answer:
-          'The Migrate catalog covers nine infrastructure layers — Cloud, Network, Application Servers, Libraries, Security Software, Database, Security Stack, OS, and Hardware. Each layer includes products with PQC readiness status and FIPS validation tiers. The catalog also tracks web browser PQC support as a separate category.',
+          'The Migrate catalog organizes products by asset domains — including TLS, VPN, SSH, Email, Messaging, Code Signing, Certificates, HSM, KMS, At-Rest Encryption, Identity, Blockchain, Network, Hardware, Platform, Discovery, and Programs — and tags each record by infrastructure layer (Cloud, Network, Application Servers, Application, Libraries, Security Software, Database, Security Stack, OS & Platform, and Hardware). Each entry records documented PQC support status and linked certification evidence where available.',
         deepLink: '/migrate',
       },
       {
@@ -450,26 +530,26 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'How does the PQC Risk Assessment wizard work?',
         answer:
-          'The PQC Risk Assessment is a 13-step wizard that evaluates your organization across dimensions including industry, country, cryptographic usage, data sensitivity, compliance requirements, migration readiness, infrastructure maturity, and vendor dependencies. It produces a scored report with risk categories, compliance gap analysis, and a prioritized migration roadmap. The report can be exported as a PDF.',
+          'The PQC Risk Assessment is a 13-step wizard (with a 6-step Fast Track option) that evaluates learner-entered inputs across industry, country, cryptographic usage, data sensitivity, compliance frameworks, retention, credential lifetime, migration readiness, scale, agility, infrastructure maturity, and timeline constraints. Answers auto-save in your browser (localStorage) with no account required, producing an educational scored report with a risk tier, compliance gap summary, and prioritized migration roadmap. Because it relies on self-reported inputs rather than scanning your environment, use it for planning and learning — not as an audit or formal risk sign-off.',
         deepLink: '/assess',
       },
       {
         question: 'How many PQC-ready products does the catalog track?',
         answer:
-          'The Migrate catalog tracks hundreds of products across nine infrastructure layers, each assessed for PQC readiness with specific algorithm support details and FIPS validation status. Products range from open-source libraries like OpenSSL and liboqs to commercial HSMs and cloud services from AWS, Azure, and GCP. The catalog is regularly updated as vendors announce new PQC capabilities.',
+          'The Migrate catalog tracks nearly 1,000 active products (985 active records in the current snapshot) across asset domains and infrastructure layers, each documenting PQC support status, algorithm details, and linked FIPS validation records where available. Products range from open-source libraries like OpenSSL and liboqs to commercial HSMs and cloud services from AWS, Azure, and GCP. Treat the catalog as an educational reference and verify current product documentation and CMVP certificates before procurement.',
         deepLink: '/migrate',
       },
       {
         question: 'Can the assessment report be exported as PDF?',
         answer:
-          'Yes, the PQC Risk Assessment report can be printed or saved as a PDF directly from your browser, preserving the full compliance gap analysis, threat landscape visualization, and prioritized migration roadmap. The print layout includes a professional header with your assessment parameters and a methodology explanation. The report is designed for board-level and audit presentations.',
-        deepLink: '/assess',
+          'Yes. The PQC Risk Assessment report can be printed or saved as a PDF directly from your browser, and the Report page (/report) also turns your saved learning inputs into a portable planning artifact with methodology notes, compliance gap context, and a prioritized roadmap. It is useful as a draft discussion document for stakeholder reviews, but it reflects learner-entered assumptions rather than verified audit evidence or formal compliance certification.',
+        deepLink: '/report',
       },
       {
         question: 'What is the Migration Workbench?',
         answer:
-          'The Migrate page is an asset-first workbench: you start from what you actually run, pick quantum-safe replacement products, and assemble a sequenced plan aligned to NIST IR 8547 and CNSA 2.0. Tabs cover "Replace what you own", "Plan & sequence", "Vendor roadmaps", and "Vendor risk". Your selection is saved in your browser, and a Share link lets a colleague open the same plan — they can restore their own selection with one click.',
-        deepLink: '/migrate?tab=plan',
+          'The Migrate page is an asset-first educational workbench: you start from what you run, inspect candidate quantum-safe replacements, and assemble a sequenced plan aligned to NIST IR 8547 and CNSA 2.0. Six tabs cover "Replace what you own", "Plan & sequence", "Vendor roadmaps", "Migration services", "Evidence gaps", and "Vulnerabilities". Your selection is saved in your browser, and a Share link lets a colleague open the same plan — they can restore their own selection with one click.',
+        deepLink: '/migrate?tab=plan-sequence',
       },
       {
         question: 'What is a Cryptography Bill of Materials (CBOM)?',
@@ -482,6 +562,20 @@ export const FAQ_DATA: FAQCategory[] = [
         answer:
           'The Decommissioning & Program Closure module covers the final phase: verifying that quantum-vulnerable algorithms are fully removed, retiring classical crypto without breaking interoperability, capturing evidence that the work is complete, and handing the program over to business-as-usual operations. It closes the loop so a migration does not quietly leave vulnerable cryptography in place.',
         deepLink: '/learn/verification-closure',
+      },
+      {
+        question:
+          'When should we move from hybrid to pure PQC, which hybrid group should we choose, and why migrate key exchange before signatures?',
+        answer:
+          'Migrate key exchange first because encrypted traffic recorded today is immediately exposed to Harvest Now, Decrypt Later (HNDL) attacks, whereas digital signatures generally cannot be forged retroactively until a cryptographically relevant quantum computer actually exists (except for long-lived trust anchors, root certificates, and immutable boot ROMs that cannot be rotated easily). During the 2020s transition, use X25519MLKEM768 for general TLS 1.3 interoperability (default across browsers, CDNs, Go, and OpenSSL 3.5), SecP256r1MLKEM768 or SecP384r1MLKEM1024 when a FIPS-validated classical NIST curve is required alongside ML-KEM, or pure ML-KEM-1024 where NSA CNSA 2.0 mandates non-hybrid NSS profiles. European authorities (ANSSI and BSI) advise keeping hybrid protection throughout the 2020s and only considering standalone pure PQC in Phase 3 (around or after 2030) once multi-year cryptanalytic and side-channel implementation maturity is established.',
+        deepLink: '/learn/hybrid-crypto',
+      },
+      {
+        question:
+          'What should small businesses and individuals do about quantum computing, and what PQC questions should we ask vendors?',
+        answer:
+          "Individual consumers and most small businesses that rely on modern browsers, auto-updating operating systems, and mainstream cloud or SaaS providers do not need to deploy custom cryptography themselves — keeping browsers, OSes, and VPN clients updated automatically enables hybrid post-quantum TLS and SSH (X25519MLKEM768). Small and mid-sized organizations should check three practical items: (1) identify any long-lived sensitive data (10+ year confidentiality) or self-managed VPN, firewall, or PKI appliances, (2) avoid signing multi-year hardware contracts for non-upgradable classical-only security appliances, and (3) ask critical SaaS, cloud, and security vendors — following ASD's Questions to ask your vendors checklist — which asymmetric algorithms protect your data today, when they will support NIST FIPS 203 and 204 (ML-KEM and ML-DSA) or hybrid TLS 1.3, whether existing hardware needs paid replacement or only a firmware update, and whether they can provide a Cryptographic Bill of Materials (CBOM).",
+        deepLink: '/migrate',
       },
     ],
   },
@@ -537,13 +631,13 @@ export const FAQ_DATA: FAQCategory[] = [
         question: 'What PQC algorithms work for VPN/IPsec?',
         answer:
           'For VPN and IPsec, RFC 9370 lets IKEv2 run multiple key exchanges when it builds a security association, which is how a post-quantum key exchange such as ML-KEM is added alongside a classical Diffie-Hellman group (strongSwan, for example, includes an ML-KEM key-exchange plugin). The ML-KEM profile for IKEv2 and PQC signature authentication for IKEv2 were still Internet-Drafts in the RFC Editor queue when this answer was last reviewed (November 2026), so check the IETF datatracker and your vendor for current status before relying on interoperability of ML-DSA certificate authentication for tunnel endpoints. A hybrid configuration lets peers that support only the classical exchange still connect: RFC 9370 notes that unless both peers support and agree to use the additional key exchanges, the result is the same shared secret as plain IKEv2. That is compatibility, not post-quantum protection, so confirm in testing that the additional exchange was actually negotiated and set policy to require it where you need it. The VPN/SSH module covers configuration for strongSwan, WireGuard, and OpenVPN.',
-        deepLink: '/learn/vpn-ssh-pqc',
+        deepLink: '/learn/vpn-pqc',
       },
       {
         question: 'What OpenSSH version supports PQC?',
         answer:
           'OpenSSH 8.5 (2021) introduced the sntrup761x25519-sha512 hybrid key exchange, and OpenSSH 9.0 made it the default. OpenSSH 9.9 added the NIST-standardized mlkem768x25519-sha256 hybrid key exchange (RFC 10042), and OpenSSH 10.0 made mlkem768x25519-sha256 the default key-exchange algorithm. Note that hybrid key exchange protects session confidentiality against Harvest Now, Decrypt Later attacks, while SSH host-key and user authentication remain classical (such as Ed25519 or ECDSA) unless separately configured; verify negotiated algorithms with ssh -vvv against your actual jump hosts and clients. The VPN/SSH module covers configuration and verification.',
-        deepLink: '/learn/vpn-ssh-pqc',
+        deepLink: '/learn/ssh-pqc',
       },
       {
         question: 'How does S/MIME support PQC?',
@@ -574,6 +668,26 @@ export const FAQ_DATA: FAQCategory[] = [
         answer:
           'The Algorithms page has a Protocol Support tab — a matrix showing post-quantum readiness across protocols (TLS 1.2/1.3, SSH, IKEv2/IPsec, S/MIME, DNSSEC, KMIP, MLS, and more) along four dimensions: pure and hybrid KEM, and pure and hybrid signatures. Open any protocol for a detail view of its standardization status and available implementations — each opens with its own shareable link.',
         deepLink: '/algorithms?tab=support',
+      },
+      {
+        question:
+          'How can I check whether my browser connection uses post-quantum encryption, and how much web traffic uses PQC today?',
+        answer:
+          "Browser address-bar icons do not display a separate post-quantum badge, so inspect the connection in developer tools: in Chrome or Edge (version 131+), press F12 (Inspect), open the Security panel, and check the Connection section — a hybrid post-quantum TLS 1.3 session lists X25519MLKEM768 as the key exchange group (you can also visit /cdn-cgi/trace on any Cloudflare-hosted domain and verify kex=X25519MLKEM768). Driven by default enablement in Chrome, Edge, Firefox, Safari/iOS 26, and major CDNs, Cloudflare Radar reports that over 70% of human HTTPS requests to Cloudflare's global edge already negotiate hybrid post-quantum key agreement (X25519MLKEM768), while peer certificate authentication remains classical RSA or ECDSA until public WebPKI post-quantum certificates roll out.",
+        deepLink: '/learn/tls-basics',
+      },
+      {
+        question:
+          'Is email in transit between mail servers (SMTP STARTTLS) protected by post-quantum cryptography?',
+        answer:
+          'Server-to-server email over SMTP (STARTTLS) automatically negotiates hybrid post-quantum TLS 1.3 key agreement (X25519MLKEM768) whenever both the sending and receiving Mail Transfer Agents run a PQC-capable TLS stack such as OpenSSL 3.5+ (for example, Postfix 3.10 or 3.11+ linked against OpenSSL 3.5) or BoringSSL. However, opportunistic STARTTLS alone can be stripped by an active network attacker and leaves stored messages readable on mail servers, so operators must enforce TLS transport with MTA-STS (RFC 8461) or DANE (RFC 7672) to prevent downgrade to cleartext, and use end-to-end message encryption (PQC S/MIME or OpenPGP) when stored mail confidentiality is required.',
+        deepLink: '/learn/email-signing',
+      },
+      {
+        question: 'Should I switch OpenSSH from sntrup761x25519-sha512 to mlkem768x25519-sha256?',
+        answer:
+          'sntrup761x25519-sha512 (Streamlined NTRU Prime + X25519, default from OpenSSH 9.0 through 9.9) remains cryptographically sound with no known quantum or classical weakness, so existing SSH sessions using it are already protected against harvest-now-decrypt-later attacks. OpenSSH 9.9 added mlkem768x25519-sha256 and OpenSSH 10.0 (April 2025) made mlkem768x25519-sha256 the new default key exchange (while keeping sntrup761x25519-sha512 enabled as a fallback), so organizations subject to NIST FIPS 203, CNSA 2.0, or government compliance baselines should prefer mlkem768x25519-sha256 (or mlkem1024 profiles where required) on OpenSSH 9.9 and 10.0+.',
+        deepLink: '/learn/ssh-pqc',
       },
     ],
   },
@@ -644,8 +758,20 @@ export const FAQ_DATA: FAQCategory[] = [
         id: 'pqc-implementation-security',
         question: 'Why is mathematical security not enough — what is PQC implementation security?',
         answer:
-          'Known-answer validation (such as ACVP vector testing) confirms that an implementation computes the right mathematical output, not that its compiled binary or silicon resists timing, power, electromagnetic, or fault-injection attacks. Real-world lattice vulnerabilities such as KyberSlash leaked ML-KEM secret keys through variable-latency hardware division instructions on modulus q = 3329, requiring constant-time Barrett or Montgomery reduction verified on compiled binaries via per-ISA disassembly scans (banning DIV/SDIV/UDIV), dudect timing statistics, and Timecop/ctgrind taint analysis. FIPS 203 Algorithm 18 also mandates Fujisaki-Okamoto implicit rejection in ML-KEM.Decaps — computing K_bar = J(z || c) unconditionally, comparing re-encrypted ciphertexts in constant time, selecting K or K_bar via branchless conditional move, and zeroizing intermediate values without returning a decryption error oracle. For HSMs, smart cards, and embedded targets, defenses combine arithmetic and boolean masking, operation shuffling, and verify-after-sign fault checks, evaluated with leakage screening such as ISO/IEC 17825 Welch’s t-test (TVLA |t| <= 4.5, noting that a first-order TVLA pass screens statistical leakage rather than proving higher-order or template-attack resistance). The PQC Implementation Security module covers each defense and its evaluation limits.',
+          'Known-answer validation (such as ACVP vector testing) confirms that an implementation computes the right mathematical output, not that its compiled binary or silicon resists timing, power, electromagnetic, or fault-injection attacks. Real-world lattice vulnerabilities such as KyberSlash leaked ML-KEM secret keys through variable-latency hardware division instructions on modulus q = 3329, requiring constant-time Barrett or Montgomery reduction verified on compiled binaries via per-ISA disassembly scans (banning DIV/SDIV/UDIV), dudect timing statistics, and Timecop/ctgrind taint analysis. FIPS 203 also requires Fujisaki-Okamoto implicit rejection in ML-KEM.Decaps: a mismatch returns K_bar = J(z || c) instead of an error, the reject flag is never output, and intermediate values are destroyed. NIST SP 800-227 adds that modules should resist timing attacks with constant-time code, so compare and select without branches. For HSMs, smart cards, and embedded targets, defenses combine arithmetic and boolean masking, operation shuffling, and fault checks (verify-after-sign does not protect SLH-DSA, where signing twice with the same randomness and comparing is used instead), evaluated with leakage screening such as ISO/IEC 17825 Welch’s t-test (TVLA |t| <= 4.5, noting that a first-order TVLA pass screens statistical leakage rather than proving higher-order or template-attack resistance). The PQC Implementation Security module covers each defense and its evaluation limits.',
         deepLink: '/learn/pqc-implementation-security',
+      },
+      {
+        question: 'Does YubiKey support post-quantum cryptography (ML-DSA or ML-KEM)?',
+        answer:
+          'Current production YubiKey 5 Series hardware tokens (including firmware 5.7 and 5.8) do not support ML-DSA or ML-KEM on their existing secure element and cannot gain PQC algorithms via firmware update because YubiKey firmware is non-field-upgradable by design; they perform classical RSA (up to 4096-bit), ECC (P-256 and P-384), and Ed25519/X25519 operations (with CTAP 2.3 capability-discovery plumbing added in 5.8). Yubico has introduced a separate next-generation PQC-ready YubiKey hardware beta with a redesigned secure element supporting ML-DSA (FIPS 204) and ML-KEM (FIPS 203) for early developer and enterprise testing.',
+        deepLink: '/learn/iam-pqc',
+      },
+      {
+        question: 'Do PHP, Ruby, and other scripting languages support post-quantum cryptography?',
+        answer:
+          'PHP and Ruby do not ship standalone pure-language PQC implementations in their core standard libraries, and built-in libsodium bindings (ext-sodium and rbnacl) remain classical (X25519 and Ed25519), but both languages inherit post-quantum TLS 1.3 hybrid key exchange (X25519MLKEM768) and EVP_PKEY support automatically when their OpenSSL extension (ext-openssl in PHP, openssl gem in Ruby) is compiled and linked against OpenSSL 3.5 or newer (or when TLS terminates at an updated Nginx, Envoy, Apache, or CDN reverse proxy). Verify the linked library version (OPENSSL_VERSION_TEXT in PHP or OpenSSL::OPENSSL_VERSION in Ruby) rather than the language version alone.',
+        deepLink: '/migrate',
       },
     ],
   },
@@ -678,7 +804,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'How does PQC affect healthcare data?',
         answer:
-          'Healthcare data faces among the highest HNDL risk because biometric records and genomic data have effective confidentiality requirements of 75 years or more — far exceeding the expected time until a CRQC is available. HIPAA security requirements will need to encompass PQC migration, and HL7 FHIR API security needs PQC-capable TLS and token signing. The Healthcare PQC module assesses sector-specific risks and regulatory requirements.',
+          'Healthcare data faces among the highest HNDL risk because biometric records and genomic data have effective confidentiality requirements of 75 years or more — far exceeding most published CRQC arrival scenarios. HIPAA security risk analyses will need to account for long-lived cryptographic exposure, and HL7 FHIR API security needs PQC-capable TLS and token signing. The Healthcare PQC module assesses sector-specific risks and regulatory boundaries.',
         deepLink: '/learn/healthcare-pqc',
       },
       {
@@ -717,6 +843,13 @@ export const FAQ_DATA: FAQCategory[] = [
           'Digital identity systems including the EU Digital Identity Wallet (EUDI), mobile driver licenses (mDL via ISO 18013-5), and FIDO2/WebAuthn passwordless authentication all rely on digital signatures that are quantum-vulnerable. These systems issue long-lived credentials that must remain trustworthy for years, making early PQC adoption critical. The Digital Identity module explores the PQC migration for each identity framework.',
         deepLink: '/learn/digital-id',
       },
+      {
+        question:
+          'Are there post-quantum cryptography requirements or deadlines for the rail sector?',
+        answer:
+          'There is no rail-specific binding post-quantum cutoff date published by railway safety regulators (such as ERA or the FRA) today, but rail operators are covered as essential transport entities under the EU NIS2 Directive and national critical-infrastructure roadmaps (whose EU Coordinated Implementation Roadmap targets high-risk critical-infrastructure PQC transition plans by 2026–2030). Because railway signalling and telecom assets such as ETCS and the 5G-based FRMCS (Future Railway Mobile Communication System, replacing GSM-R) have 25-to-40-year operational lifespans, procurement specifications should require cryptographic agility, firmware-upgradable HSMs and modules, and long-term symmetric or hybrid key management now.',
+        deepLink: '/compliance',
+      },
     ],
   },
 
@@ -730,26 +863,27 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'Can I test PQC algorithms in my browser?',
         answer:
-          "Yes. PQC Today's Playground provides 34 interactive WebAssembly and client-side cryptographic tools — including ML-KEM, ML-DSA, SLH-DSA, LMS/HSS, XMSS, dual-engine SoftHSMv3 (C++ and Rust) PKCS#11 v3.2, OpenSSL 3.6.3 WASM, KMIP, TPM 2.0, SP 800-90B entropy assessment, SSH/IKEv2/TLS/HPKE/Hybrid Certs labs, ACVP vector suites, and editable Pyodide (Python 3.14.2) PKCS#11 and KMIP workbenches — without sending keys or sample data to a server. Playground runs teach mechanism behavior, wire framing, and capability requirements using sample keys; they do not substitute for testing or certifying your own CMVP-validated production hardware and software.",
+          "Yes. PQC Today's Playground provides 35 interactive WebAssembly and client-side cryptographic tools — including ML-KEM, ML-DSA, SLH-DSA, LMS/HSS, XMSS, dual-engine SoftHSMv3 (C++ and Rust) PKCS#11 v3.2, OpenSSL 4.1.1 WASM, KMIP, TPM 2.0, SP 800-90B entropy assessment, SSH/IKEv2/TLS/HPKE/Hybrid Certs labs, ACVP vector suites, and editable Pyodide (Python 3.14.2) PKCS#11 and KMIP workbenches — without sending keys or sample data to a server (plus 23 separate local Docker sandbox scenarios for users running the optional sandbox runtime). Playground runs teach mechanism behavior, wire framing, and capability requirements using sample keys; they do not substitute for testing or certifying your own CMVP-validated production hardware and software.",
         deepLink: '/playground',
       },
       {
         question: 'What is OpenSSL WASM Studio?',
         answer:
-          'OpenSSL WASM Studio lets you run OpenSSL 3.6 commands directly in your browser via WebAssembly, enabling you to generate PQC key pairs, create X.509 certificates, perform hybrid encryption, and test algorithm performance without installing anything locally. All operations happen client-side — no keys or data leave your browser. The Studio includes pre-built command templates for common PQC workflows.',
+          'OpenSSL WASM Studio lets you run OpenSSL 4.1 commands directly in your browser via WebAssembly, enabling you to generate PQC key pairs, create X.509 certificates, perform hybrid encryption, and test algorithm performance without installing anything locally. All operations happen client-side — no keys or data leave your browser. The Studio includes pre-built command templates for common PQC workflows.',
         deepLink: '/openssl',
       },
       {
         question: 'How many learning modules does PQC Today offer?',
         answer:
-          'PQC Today offers 79 interactive learning modules (plus a 1,178-question adaptive quiz) organized across nine tracks: Foundations, Protocols, Applications, Hardware Infrastructure, Software Infrastructure, Strategy, Industries, Governance & Risk, and Role Guides. Each module includes an introduction with glossary-linked terms, a Storybook Blue visual summary, interactive workshop exercises, role capability checklists, decision scenarios, and Reference Library backlinks. Completing sample exercises builds decision readiness for your role; it does not verify a deployed production system.',
+          'PQC Today offers 86 interactive learning modules (plus a 1,313-question adaptive quiz and a 654-term glossary) organized across nine tracks: Foundations, Protocols, Applications, Hardware Infrastructure, Software Infrastructure, Strategy, Industries, Governance & Risk, and Role Guides. Each module includes an introduction with glossary-linked terms, a Storybook Blue visual summary, interactive workshop exercises, role capability checklists, decision scenarios, and Reference Library backlinks. Completing sample exercises builds decision readiness for your role; it does not verify a deployed production system.',
         deepLink: '/learn',
       },
       {
-        question: 'How does the PQC Risk Assessment work?',
+        id: 'progress-reports-drive-sync',
+        question: 'How does PQC Today save progress, build reports, and handle Google Drive sync?',
         answer:
-          'The PQC Risk Assessment is a 13-step comprehensive wizard (with a 6-step quick path) that evaluates your organization across industry context, country-specific regulations, cryptographic usage patterns, data sensitivity levels, compliance requirements, and infrastructure maturity. It produces a scored report with a risk classification (Critical, High, Moderate, or Low), compliance gap analysis, threat landscape visualization, and a prioritized migration roadmap. The report can be exported as a PDF for stakeholder presentations.',
-        deepLink: '/assess',
+          'By default, all Hub progress — completed lessons, quiz history, Risk Assessment answers, and Migration Workbench selections — stays locally in your browser (localStorage) with no account required. The Report page (/report) compiles your saved learning inputs into a portable planning artifact (not formal audit evidence). If you want to synchronize supported progress across devices, you can explicitly connect optional Google Drive sync; nothing is uploaded unless you opt in. For editorial and governance policies, see Editorial Independence (/editorial-independence) and Terms (/terms).',
+        deepLink: '/report',
       },
       {
         question: 'Is PQC Today open source?',
@@ -760,8 +894,36 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What is the PQC Reference Library?',
         answer:
-          'The PQC Reference Library is a curated collection of over 1,500 standards, RFCs, research papers, certification schemes, and national migration guides relevant to post-quantum cryptography, with cross-references linking related documents to Learn modules, compliance frameworks, and algorithms, plus enrichment summaries and PQC relevance assessments. The Library supports full-text search, topic filtering, and shareable deep links.',
+          'The PQC Reference Library is a curated collection of over 1,600 active standards, RFCs, research papers, certification schemes, and national migration guides relevant to post-quantum cryptography, with cross-references linking related documents to Learn modules, compliance frameworks, and algorithms, plus enrichment summaries and PQC relevance assessments. The Library supports full-text search, topic filtering, and shareable deep links, and sits alongside dedicated AI (/ai) and Quantum (/quantum) research libraries.',
         deepLink: '/library',
+      },
+      {
+        id: 'ai-and-quantum-libraries',
+        question: 'What are the AI (/ai) and Quantum (/quantum) libraries?',
+        answer:
+          'Alongside the main Crypto Reference Library (/library), PQC Today maintains two dedicated research sections: the AI library (/ai) tracks AI-assisted cryptanalysis, AI-security standards, and PQC-for-AI papers, while the Quantum library (/quantum) tracks quantum computing hardware milestones, fault-tolerance papers, and resource-estimation research. Each entry links directly to the primary source document and pairs reviewed summaries with clear scope boundaries.',
+        deepLink: '/ai',
+      },
+      {
+        id: 'world-globe',
+        question: 'What is the World page (/world)?',
+        answer:
+          'The World page (/world) opens on an interactive City of everyday buildings showing the cryptography behind each industry’s services, what a quantum computer or AI-assisted attack changes, and how far each has moved to post-quantum algorithms. You can switch to the 3D Globe (or a 2D atlas and sites directory on phones) to explore 637 verified real-world infrastructure sites and 72 routes across 61 layers, each backed by source quotes and linked to Hub timelines, compliance frameworks, leaders, vendors, and learning modules.',
+        deepLink: '/world',
+      },
+      {
+        id: 'leaders-directory',
+        question: 'What is the Community / PQC Leaders directory (/leaders)?',
+        answer:
+          'The Community directory (/leaders) is an evidence-linked catalog of over 360 active researchers, standards contributors, cryptographers, and organizations shaping post-quantum cryptography — linked to the specifications, algorithms, and publications they authored or maintain. It is a reference directory for tracing provenance, not an influence ranking.',
+        deepLink: '/leaders',
+      },
+      {
+        id: 'navigate-page',
+        question: 'What is the Navigate page (/navigate)?',
+        answer:
+          'The Navigate page (/navigate) lets you trace relationships across Hub records — connecting standards, algorithms, threats, compliance frameworks, products, and learning modules — so you can follow how a regulation or algorithm affects the rest of the ecosystem. Graph connections are teaching and discovery aids rather than statements of legal applicability or causal proof.',
+        deepLink: '/navigate',
       },
       {
         question: 'What does the Compliance Tracker show?',
@@ -808,7 +970,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'How does the adaptive PQC Quiz work?',
         answer:
-          'The PQC Quiz draws from a pool of 1,178 scenario- and decision-based questions spanning FIPS 203/204/205, NIST IR 8547, CNSA 2.0 FAQ v2.2, EO 14412 / OMB M-26-15, FIPS 140-3 and EUCC validation, cloud KMS boundaries, side-channel defenses, and sector-specific OT/grid constraints. Learners can take role-scoped Essentials checks or topic-filtered practice sets with detailed source-backed explanations.',
+          'The PQC Quiz draws from a pool of 1,313 scenario- and decision-based questions spanning FIPS 203/204/205, NIST IR 8547, CNSA 2.0 FAQ v2.2, EO 14412 / OMB M-26-15, FIPS 140-3 and EUCC validation, cloud KMS boundaries, side-channel defenses, and sector-specific OT/grid constraints. Learners can take role-scoped Essentials checks or topic-filtered practice sets with detailed source-backed explanations.',
         deepLink: '/learn/quiz',
       },
       {
@@ -844,7 +1006,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What PQC libraries should developers use?',
         answer:
-          "Treat sample and research libraries and production libraries as two different decisions. For learning, prototypes and interoperability tests, liboqs (C, with wrappers such as liboqs-python) and oqsprovider for OpenSSL are sample and research options: their own documentation says not to rely on them in a production environment or to protect sensitive data. For production, evaluate the supported library already in your platform and language stack. For example, OpenSSL 3.5 and later include ML-KEM, ML-DSA and SLH-DSA natively; Go's standard library has had crypto/mlkem since Go 1.24 and enables X25519MLKEM768 by default in crypto/tls; Node.js 24+ includes native node:crypto ML-KEM and ML-DSA APIs plus hybrid TLS groups; Java 24+ JCA provides standard KEM and ML-DSA Signature APIs alongside Bouncy Castle; and AWS-LC includes ML-KEM and ML-DSA implementations. The Rust pqcrypto crates are marked unmaintained by their maintainers, who advise against using them in new projects. For any library, evaluate before production: whether the release is supported and maintained, what validation applies (a FIPS 140-3 certificate covers a specific validated module, as with the FIPS module of AWS-LC, not every feature of a library), and whether the protocols you need interoperate with your peers. The Developer Quantum Impact and Crypto Dev APIs modules include side-by-side before-and-after migration code diffs across Go 1.24+, OpenSSL 3.5+, Node.js 24+ and Java 24+ JCA.",
+          "Treat sample and research libraries and production libraries as two different decisions. For learning, prototypes and interoperability tests, liboqs (C, with wrappers such as liboqs-python) and oqsprovider for OpenSSL are sample and research options: their own documentation says not to rely on them in a production environment or to protect sensitive data. For production, evaluate the supported library already in your platform and language stack. For example, OpenSSL 3.5 and later include ML-KEM, ML-DSA and SLH-DSA natively; Go's standard library has had crypto/mlkem since Go 1.24 and enables X25519MLKEM768 by default in crypto/tls; Node.js 24.7+ includes native node:crypto ML-KEM and ML-DSA APIs plus hybrid TLS groups; Java 24+ JCA provides standard KEM and ML-DSA Signature APIs alongside Bouncy Castle; and AWS-LC includes ML-KEM and ML-DSA implementations. The Rust pqcrypto crates are marked unmaintained by their maintainers, who advise against using them in new projects. For any library, evaluate before production: whether the release is supported and maintained, what validation applies (a FIPS 140-3 certificate covers a specific validated module, as with the FIPS module of AWS-LC, not every feature of a library), and whether the protocols you need interoperate with your peers. The Developer Quantum Impact and Crypto Dev APIs modules include side-by-side before-and-after migration code diffs across Go 1.24+, OpenSSL 3.5+, Node.js 24+ and Java 24+ JCA.",
         deepLink: '/learn/dev-quantum-impact',
         persona: 'developer',
       },
@@ -886,7 +1048,7 @@ export const FAQ_DATA: FAQCategory[] = [
         id: 'cert-engineer-quantum-impact',
         question: 'What should certification engineers know about PQC validation?',
         answer:
-          'Active FIPS 140-2 certificates moved to the CMVP Historical List on 21 September 2026, so adding ML-KEM, ML-DSA, or SLH-DSA runs through FIPS 140-3 and a congested Modules in Process (MIP) queue across new validations and 1SUB/3SUB/5SUB updates. PQC validation combines deterministic seed-driven ACVP Algorithm Functional Tests (AFT) for keyGen, FIPS 140-3 IG 10.3.A pre-operational CASTs and conditional PCTs inside the module boundary, and mandatory SP 800-90B Entropy Source Validation (ESV) paired with SP 800-90C seeding rules, alongside regional schemes such as EUCC (CIR (EU) 2024/482), NIAP Policy #33, and PCI PTS HSM v5.0 (kept separate from PCI DSS v4.0.1 operational rules). Never equate an ACVP validation record, a CAVP algorithm certificate, or a MIP queue listing with an active FIPS 140-3 module certificate — verify exact firmware, operating environment, and Security Policy, and record Unknown wherever evidence is missing. The Quantum Impact on Certification Engineers module maps these lab schedules and evidence boundaries.',
+          'Active FIPS 140-2 certificates moved to the CMVP Historical List on 21 September 2026, so adding ML-KEM, ML-DSA, or SLH-DSA runs through FIPS 140-3 and a congested Modules in Process (MIP) queue as a Full Submission or an Update. PQC validation combines deterministic seed-driven ACVP Algorithm Functional Tests (AFT) for keyGen, FIPS 140-3 IG 10.3.A conditional CASTs and conditional PCTs inside the module boundary, and SP 800-90B Entropy Source Validation (ESV) where the entropy source is inside the tested operational environment’s physical perimeter (SP 800-90C compliance is not required until 20 May 2028), alongside regional schemes such as EUCC (CIR (EU) 2024/482), NIAP Policy #33, and PCI PTS HSM v5.0 (kept separate from PCI DSS v4.0.1 operational rules). Never equate an ACVP validation record, a CAVP algorithm certificate, or a MIP queue listing with an active FIPS 140-3 module certificate — verify exact firmware, operating environment, and Security Policy, and record Unknown wherever evidence is missing. The Quantum Impact on Certification Engineers module maps these lab schedules and evidence boundaries.',
         deepLink: '/learn/cert-quantum-impact',
         persona: 'cert-engineer',
       },
@@ -943,7 +1105,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What is the PQC Configuration Generator?',
         answer:
-          'The PQC Configuration Generator produces ready-to-use server configuration snippets for deploying hybrid PQC TLS on nginx, Apache, and HAProxy, including the correct cipher suite strings, SSL/TLS protocol versions, and certificate paths. It accounts for your chosen security level and whether you want hybrid or pure PQC mode. The generator is accessible from the TLS Basics workshop tab.',
+          'The PQC Configuration Generator produces educational example server configuration snippets for hybrid PQC TLS on nginx, Apache, and HAProxy — showing supported-groups settings, TLS 1.3 protocol versions, and certificate paths for your chosen security level and hybrid or pure PQC mode. Use the examples to study configuration syntax before authoring, testing, and hardening configs in your own staging and production environments. The generator is accessible from the TLS Basics workshop tab.',
         deepLink: '/learn/tls-basics?tab=workshop',
       },
       {
@@ -965,10 +1127,18 @@ export const FAQ_DATA: FAQCategory[] = [
         deepLink: '/learn/hsm-pqc?tab=workshop',
       },
       {
-        question: 'How do I navigate the PQC Risk Assessment wizard?',
+        id: 'docker-sandbox-scenarios',
+        question: 'What are the local Docker Sandbox scenarios?',
         answer:
-          'The Risk Assessment wizard walks through 13 sequential steps, starting with your industry and country to anchor regulatory context, then progressing through cryptographic usage patterns, data sensitivity levels (you can select multiple), compliance frameworks you must meet, infrastructure maturity, vendor dependencies, and migration timeline constraints. Each step has an informational tooltip explaining why the question matters. Your answers are auto-saved to localStorage so you can pause and resume — no account needed. The final step previews your risk tier before generating the full scored report.',
-        deepLink: '/assess',
+          'Beyond the 35 browser-local Playground tools, PQC Today catalogs 23 Docker-backed sandbox scenarios for testing native OpenSSL, TLS/SSH/IPsec stacks, PKCS#11, and KMIP workflows outside the browser. Sandbox scenarios require running the separate local sandbox runtime on your own machine and are never silently contacted when you browse the public Hub. Like browser tools, sandbox runs use sample keys for learning and interoperability practice — not production deployment.',
+        deepLink: '/playground',
+      },
+      {
+        id: 'web-crypto-pqc-workshop',
+        question: 'What does the Web Crypto & PQC workshop cover?',
+        answer:
+          'The Web Crypto & PQC module explores how browser applications use the standard Web Crypto API alongside JavaScript/TypeScript post-quantum packages for ML-KEM, ML-DSA, and SLH-DSA, including key handling, encapsulation/signing round trips against standard test vectors, and the security boundaries of running cryptography in a browser runtime.',
+        deepLink: '/learn/web-crypto-pqc',
       },
       {
         question: 'What is the Entropy & Randomness module?',

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface SimulationConfig {
   part: number
@@ -36,7 +37,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       id: 'profile-a',
       title: '1. Profile A: Classical SUCI (X25519)',
       description:
-        'Run the full SUCI concealment flow using Profile A — Curve25519 (X25519) key exchange with AES-128-CTR encryption. This is the most common 5G privacy scheme deployed today.',
+        'Run the full SUCI concealment flow using Profile A — Curve25519 (X25519) key exchange with AES-128-CTR encryption.',
       badge: 'Classical',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
@@ -45,9 +46,8 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
     },
     {
       id: 'profile-b',
-      title: '2. Profile B: NIST-Compliant SUCI (P-256)',
-      description:
-        'Switch to Profile B — NIST P-256 (secp256r1) curve. This profile is common in legacy-compliant deployments and US federal 5G networks requiring FIPS-approved algorithms.',
+      title: '2. Profile B: Classical SUCI (P-256)',
+      description: 'Switch to Profile B, which uses the NIST P-256 (secp256r1) curve.',
       badge: 'NIST',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -58,7 +58,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       id: 'profile-c-hybrid',
       title: '3. Proposed Profile C: Post-Quantum SUCI (Hybrid — Research Proposal)',
       description:
-        'Use the proposed Profile C (not yet a normative 3GPP TS 33.501 Rel-19 profile; 3GPP Rel-20 TR 33.703 / SUCI PQC migration work is underway) in hybrid mode — combining X25519 classical ECDH with ML-KEM-768 lattice-based KEM. The shared secret is derived from both algorithms, providing quantum resistance with a classical fallback.',
+        'Use the proposed Profile C (not yet a normative 3GPP TS 33.501 Rel-19 profile; 3GPP’s Release 20 study TR 33.703 recommends adding post-quantum profiles, and that work is not finished) in hybrid mode — combining X25519 classical ECDH with ML-KEM-768 lattice-based KEM. The shared secret is derived from both algorithms. This sample’s simplified combiner is not analyzed, so it does not show that the secret stays safe if one part breaks.',
       badge: 'Hybrid',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
@@ -69,11 +69,11 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       id: 'profile-c-pure',
       title: '4. Proposed Profile C: Post-Quantum SUCI (Pure — Research Proposal)',
       description:
-        'Use the proposed Profile C (research proposal, not yet a normative 3GPP profile) in pure PQC mode — ML-KEM-768 only, with no classical component — modelling a pure post-quantum option with AES-256-CTR and HMAC-SHA3-256.',
+        'Use the proposed Profile C (research proposal, not yet a normative 3GPP profile) in pure PQC mode — ML-KEM-768 only, with no classical component — modeling a pure post-quantum option with AES-256-CTR and HMAC-SHA3-256.',
       badge: 'PQC',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'Compare with hybrid mode: no X25519 ephemeral key, only ML-KEM encapsulation. Notice AES-256 (vs AES-128 in Profile A/B) and SHA3-256 (vs SHA-256), chosen here for added resilience.',
+        'Compare with hybrid mode: no X25519 ephemeral key, only ML-KEM encapsulation. Notice AES-256 (vs AES-128 in Profile A/B) and SHA3-256 (vs SHA-256), which is this project’s choice and not a larger security margin.',
       config: { part: 0, profile: 'C', pqcMode: 'pure' },
     },
     {
@@ -84,14 +84,14 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
       badge: 'Authentication',
       badgeColor: 'bg-tertiary/20 text-tertiary border-tertiary/50',
       observe:
-        'A valid local attempt advances the UE next-expected counter and consumes its pending challenge only after both network comparisons. Bad MAC or malformed input cannot release a UE response; a genuine old challenge fails the fictional exact-next-sequence rule. A changed response fails its actual comparison, while restoring the current genuine response permits the defined local retry. Reset resets this sample, not a production resynchronization profile. With your own tools, evaluate separately scoped UE, serving-network and home-network results and replay behavior; this browser sample does not assess a deployed exchange.',
+        'A valid attempt moves the phone’s expected counter forward, and the challenge is used up only after both network checks pass. With a bad MAC or malformed input the phone sends no response, and a genuine but old challenge fails this example’s next-number rule. A changed response fails its comparison; restore the genuine one and you can try again. Reset resets this sample, not a production resynchronization profile. With your own tools, evaluate separately scoped UE, serving-network and home-network results and replay behavior; this browser sample does not assess a deployed exchange.',
       config: { part: 1 },
     },
     {
       id: 'sim-provisioning',
       title: '6. SIM Key Provisioning Supply Chain',
       description:
-        'Review a sample factory-to-operator key-provisioning process. The browser generates sample bytes, computes OPc, encrypts a sample record with AES-128-GCM, then authenticates, decrypts and validates it into an in-memory sample record; card personalization is a labelled walkthrough, and no card or subscriber database is written.',
+        'Review a sample factory-to-operator key-provisioning process. The browser generates sample bytes, computes OPc, encrypts a sample record with AES-128-GCM, then authenticates, decrypts and validates it into an in-memory sample record; card personalization is a labeled walkthrough, and no card or subscriber database is written.',
       badge: 'Supply Chain',
       badgeColor: 'bg-muted text-muted-foreground border-border',
       observe:
@@ -108,11 +108,11 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
-          Run these scenarios to compare classical, NIST-compliant, and post-quantum 5G security
-          configurations. Each exercise pre-configures the simulator — click &quot;Load &amp;
-          Run&quot; to apply the settings and switch to the Workshop tab.
+          Run these scenarios to compare classical and post-quantum 5G security configurations. Each
+          exercise pre-configures the simulator — click &quot;Open step&quot; to apply the settings
+          and switch to the Workshop tab.
         </p>
       </div>
 
@@ -122,25 +122,21 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.part ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load & Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -152,19 +148,19 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
-                Take the Protocol Integration quiz to test what you&apos;ve learned.
+                Take the 5G Security quiz to test what you&apos;ve learned.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=5g-security')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

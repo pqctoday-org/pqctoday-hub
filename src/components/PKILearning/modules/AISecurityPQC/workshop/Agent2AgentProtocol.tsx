@@ -27,7 +27,7 @@ const AUTH_ITEMS = [
 const SIGNING_ITEMS = [
   { id: 'ml-dsa-44', label: 'ML-DSA-44' },
   { id: 'ml-dsa-65', label: 'ML-DSA-65' },
-  { id: 'slh-dsa', label: 'SLH-DSA' },
+  { id: 'slh-dsa', label: 'SLH-DSA (128s sizes assumed)' },
   { id: 'none', label: 'None' },
 ]
 
@@ -60,11 +60,12 @@ function computeMetrics(
     custom: 6000,
   }
 
-  // KEM ciphertext sizes
+  // Both KEM messages of a handshake: the client's encapsulation key (or hybrid share)
+  // and the server's ciphertext (or share). FIPS 203 Table 3; RFC 10024.
   const kemSize: Record<SessionKEM, number> = {
-    'ml-kem-768': 1088,
-    'ml-kem-1024': 1568,
-    'hybrid-ml-kem-x25519': 1120,
+    'ml-kem-768': 1184 + 1088,
+    'ml-kem-1024': 1568 + 1568,
+    'hybrid-ml-kem-x25519': 1216 + 1120,
   }
 
   // Auth overhead
@@ -130,7 +131,7 @@ function computeMetrics(
 
 // Classical baseline for comparison
 const CLASSICAL_METRICS: Omit<ProtocolMetrics, 'quantumSafe'> = {
-  handshakeBytes: 4500 + 32 + 800, // TLS + X25519 + ECDSA mTLS
+  handshakeBytes: 4500 + 32 + 32 + 800, // TLS + both X25519 shares + ECDSA mTLS
   perMessageOverheadBytes: 64 + 200, // ECDSA sig + JSON
   handshakeLatencyMs: 8,
   securityLevel: 0,
@@ -152,7 +153,7 @@ export const Agent2AgentProtocol: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Agent-to-Agent Protocol</h3>
+        <h3 className="type-section-title mb-1">Agent-to-Agent Protocol</h3>
         <p className="text-sm text-muted-foreground">
           Explore a hypothetical agent-to-agent configuration. Bandwidth and latency are
           illustrative model estimates, not measured protocol results. No handshake, authentication,
@@ -161,8 +162,8 @@ export const Agent2AgentProtocol: React.FC = () => {
       </div>
 
       {/* Protocol config */}
-      <div className="glass-panel p-4 space-y-4">
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
+        <h4 className="type-block-title flex items-center gap-2">
           <Network size={16} className="text-primary" />
           Protocol Configuration
         </h4>
@@ -227,10 +228,8 @@ export const Agent2AgentProtocol: React.FC = () => {
 
       {/* Readiness matrix */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Illustrative configuration estimates
-        </h4>
-        <div className="glass-panel overflow-x-auto">
+        <h4 className="type-block-title mb-3">Illustrative configuration estimates</h4>
+        <div className="rounded-2xl border border-border bg-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
@@ -296,8 +295,8 @@ export const Agent2AgentProtocol: React.FC = () => {
         and channel authentication are not evaluated here.
       </p>
 
-      <div className="glass-panel p-4 space-y-3">
-        <h4 className="text-sm font-bold text-foreground">Selected security properties</h4>
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h4 className="type-block-title">Selected security properties</h4>
         <dl className="space-y-3 text-sm">
           <div>
             <dt className="font-medium">Message signing constituent</dt>
@@ -332,17 +331,15 @@ export const Agent2AgentProtocol: React.FC = () => {
       </div>
 
       {/* Throughput analysis */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Illustrative bandwidth at assumed message rates
-        </h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-3">Illustrative bandwidth at assumed message rates</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {THROUGHPUT_LEVELS.map((rate) => {
             const classicalBW = (rate * CLASSICAL_METRICS.perMessageOverheadBytes) / 1024
             const pqcBW = (rate * metrics.perMessageOverheadBytes) / 1024
             const overheadPct = classicalBW > 0 ? ((pqcBW - classicalBW) / classicalBW) * 100 : 0
             return (
-              <div key={rate} className="glass-panel p-3 text-center">
+              <div key={rate} className="rounded-lg border border-border bg-card p-3 text-center">
                 <p className="text-sm font-bold text-foreground">{rate.toLocaleString()} msg/s</p>
                 <div className="mt-2 text-xs space-y-1">
                   <p className="text-muted-foreground">
@@ -352,7 +349,7 @@ export const Agent2AgentProtocol: React.FC = () => {
                   <p className="text-muted-foreground">
                     PQC: <span className="text-primary">{pqcBW.toFixed(1)} KiB/s</span>
                   </p>
-                  <p className="text-status-warning font-medium">+{overheadPct.toFixed(0)}%</p>
+                  <p className="text-status-warning font-medium">{`${overheadPct > 0 ? '+' : ''}${overheadPct.toFixed(0)}%`}</p>
                 </div>
               </div>
             )

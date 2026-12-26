@@ -119,7 +119,7 @@ export function MobileLearnScreen() {
           data-testid="mobile-learn-nice-note"
           className="type-small mb-3 rounded-lg border border-border bg-card px-3 py-2 text-muted-foreground"
         >
-          The workforce (NICE) view is on the desktop site. Here is the full module catalogue.
+          The workforce (NICE) view is on the desktop site. Here is the full module catalog.
         </p>
       )}
       <PageTabBar

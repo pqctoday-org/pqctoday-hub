@@ -39,24 +39,25 @@ export const WASM_BUILD_FACTS: Record<
   }
 > = {
   cpp: {
-    implementation: 'pqctoday-hsm softhsmv3 C++ (OpenSSL 3.6 backend), Emscripten WASM',
+    implementation: 'pqctoday-hsm softhsmv3 C++ (OpenSSL 3.5 backend), Emscripten WASM',
     provenanceCommitField: 'softhsm-cpp-engine.hsmCommit',
     build: {
       buildSystem: 'hsm scripts/build-wasm.sh (CMake, SKIP_OPENSSL=1)',
       compiler: 'emcc 6.0.4 (workspace emsdk; its own clang)',
       flags: null,
       profile: 'Release (build-wasm.sh default)',
-      features: 'WITH_LIBOQS forced OFF for Emscripten (CMakeLists.txt D-4)',
+      features:
+        'no liboqs linked (Classic McEliece comes from a Rust implementation and is not offered in the browser build)',
       location:
         'host macOS via emsdk (no Xcode) — wasm-provenance.json softhsm-cpp-engine._rebuild20260923',
     },
     openssl: {
       linked: true,
-      version: 'OpenSSL 3.6.3 (static libcrypto.a for wasm32)',
+      version: 'OpenSSL 3.5.10 (static libcrypto.a for wasm32)',
       source:
-        'build record, not runtime: hsm scripts/build-openssl-wasm.sh OSSL_VERSION=3.6.3 at 7795799b; deps/openssl-wasm reused with libcrypto.a sha256 204eb4d7… verified (wasm-provenance.json _rebuild20260923). The module exports no OpenSSL_version().',
+        'build record, not runtime: hsm scripts/build-openssl-wasm.sh with OSSL_VERSION=3.5.10, engine built at hsm commit defcff88; the module exports no OpenSSL_version().',
     },
-    cryptoBackend: { name: 'OpenSSL libcrypto (EVP), statically linked', version: '3.6.3' },
+    cryptoBackend: { name: 'OpenSSL libcrypto (EVP), statically linked', version: '3.5.10' },
     entropy:
       'Emscripten getentropy() → host crypto RNG (Node 22 webcrypto); not exercised by decapsulation/verification',
     notes: [

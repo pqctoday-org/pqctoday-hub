@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Past PQC KEM-round history. Used by the Learn tab to anchor the thesis
- * that standardisation is a rolling process — the KEM track already shows
+ * that standardization is a rolling process — the KEM track already shows
  * one selection, one alternate, and likely further additions to come.
  */
 
@@ -11,8 +11,8 @@ export interface KemHistoryEntry {
   /** Family */
   family: 'Lattice' | 'Code' | 'Hash' | 'Isogeny' | 'Other'
   /** Where the scheme ended up */
-  outcome: 'standardised' | 'alternate' | 'broken' | 'eliminated' | 'monitoring'
-  /** Final / current standard name if standardised */
+  outcome: 'standardized' | 'alternate' | 'broken' | 'eliminated' | 'monitoring'
+  /** Final / current standard name if standardized */
   finalName?: string
   /** Short summary for the timeline */
   summary: string
@@ -22,7 +22,7 @@ export const KEM_HISTORY: KemHistoryEntry[] = [
   {
     name: 'Kyber',
     family: 'Lattice',
-    outcome: 'standardised',
+    outcome: 'standardized',
     finalName: 'ML-KEM (FIPS 203)',
     summary:
       'CRYSTALS-Kyber selected in 2022; published as ML-KEM under FIPS 203 in August 2024. The primary PQC KEM.',
@@ -60,7 +60,7 @@ export const KEM_HISTORY: KemHistoryEntry[] = [
     family: 'Lattice',
     outcome: 'eliminated',
     summary:
-      'Long-standing lattice KEM. Strong design but Kyber edged it out on a balance of size, speed, and IP clarity.',
+      'Long-standing lattice KEM. Strong design but Kyber edged it out on security-assumption confidence and performance (the IP situation of NTRU was actually clearer).',
   },
   {
     name: 'NTRU Prime',
@@ -73,7 +73,7 @@ export const KEM_HISTORY: KemHistoryEntry[] = [
     name: 'Saber',
     family: 'Lattice',
     outcome: 'eliminated',
-    summary: 'Module-LWR KEM. Eliminated in favour of Kyber.',
+    summary: 'Module-LWR KEM. Eliminated in favor of Kyber.',
   },
   {
     name: 'FrodoKEM',

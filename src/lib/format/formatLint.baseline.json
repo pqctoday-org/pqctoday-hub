@@ -520,12 +520,12 @@
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
     }
   },
-  "src/components/PKILearning/modules/TLSBasics/utils/defaultCertificates.ts": {
+  "src/components/PKILearning/modules/TLSBasics/utils/defaultCertificates-expired.ts": {
     "byteCount": {
       "encoded data (base64 certificate)": 1
     }
   },
-  "src/components/PKILearning/modules/VPNSSHModule/components/VPNSSHExercises.tsx": {
+  "src/components/PKILearning/modules/VpnPqcModule/components/VpnExercises.tsx": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }
@@ -574,6 +574,11 @@
   "src/data/moduleDecisionScenarios.ts": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 5
+    }
+  },
+  "src/data/moduleVideos.ts": {
+    "byteCount": {
+      "not bytes: step or section label": 1
     }
   },
   "src/data/playgroundCapabilityChecklists.ts": {

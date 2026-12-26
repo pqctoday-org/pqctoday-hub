@@ -1,4 +1,4 @@
-Whenever you download an app or a software update, your computer checks a hidden digital signature. Think of this signature like a tamper-evident wax seal from the software creator (like Microsoft or Apple). If the seal is unbroken, your computer knows the update is safe to install.
+Whenever you download an app or a software update, your computer checks a hidden digital signature. Think of this signature like a tamper-evident wax seal from the software creator (like Microsoft or Apple). If the seal is unbroken, your computer knows it was not changed since the publisher signed it.
 
 However, a sufficiently capable quantum computer could threaten the public-key algorithms used by some signing systems. If an attacker could recover a trusted publisher's private key from its public key, they could create a forged signature. Whether a device accepts that software still depends on its verification policy, trust store, revocation checks, and update controls.
 

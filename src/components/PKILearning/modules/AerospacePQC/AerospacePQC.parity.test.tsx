@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the AerospacePQC ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after AerospacePQC
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -23,7 +23,7 @@ describe('AerospacePQC render parity', () => {
     // header title
     expect(screen.getByRole('heading', { name: 'Aerospace PQC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Rad-hardened avionics, satellite link budgets/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

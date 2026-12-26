@@ -167,7 +167,7 @@ export function certSize(
 }
 
 export interface ChainSizes {
-  /** self-signed trust anchor — stored on the device, not sent (RFC 8446 §4.4.2) */
+  /** self-signed trust anchor — stored on the device, not sent (RFC 9846 §4.5.1) */
   root: number
   intermediate: number
   leaf: number

@@ -7,6 +7,7 @@ import {
 import { rowsToCsv } from '@/services/export/csvExport'
 import React, { useState, useMemo, useEffect } from 'react'
 import { AlertTriangle, Info, TrendingUp, Shield } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import {
   BreachCostModel,
   type BreachScenarioInputs,
@@ -48,7 +49,10 @@ function fmtCurrency(n: number): string {
 }
 
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
-import { BREACH_INDUSTRIES as AVAILABLE_INDUSTRIES } from '@/components/BusinessCenter/lib/breachIndustries'
+import {
+  BREACH_INDUSTRIES as AVAILABLE_INDUSTRIES,
+  breachThreatApplies,
+} from '@/components/BusinessCenter/lib/breachIndustries'
 
 interface BreachScenarioSimulatorProps {
   initialModelInput?: string
@@ -198,7 +202,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
     const sectorThreats = threatsData.filter(
       (threat) =>
         (threat.criticality === 'Critical' || threat.criticality === 'High') &&
-        matchesIndustry(threat.industry, selectedIndustry)
+        breachThreatApplies(threat.industry, selectedIndustry, matchesIndustry)
     ).length
     items.push(
       `The Hub threat catalogue lists ${sectorThreats} high or critical ${sectorThreats === 1 ? 'entry that applies' : 'entries that apply'} to ${selectedIndustry}, based on the Hub’s sector groups and including cross-industry entries.`
@@ -359,7 +363,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
         <div className="glass-panel p-6 space-y-4">
           <div className="flex items-center gap-2">
             <AlertTriangle size={20} className="text-status-warning" />
-            <h3 className="text-lg font-bold text-foreground">Key Findings</h3>
+            <h3 className="type-block-title">Key Findings</h3>
           </div>
           <div className="space-y-2">
             {findings.map((finding, idx) => (
@@ -377,12 +381,10 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
         <div className="glass-panel p-6 space-y-4">
           <div className="flex items-center gap-2">
             <Shield size={20} className="text-primary" />
-            <h3 className="text-lg font-bold text-foreground">
-              What This Means for Your Business Case
-            </h3>
+            <h3 className="type-block-title">What This Means for Your Business Case</h3>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="space-y-1.5">
               <div className="flex items-center gap-2 mb-2">
                 <TrendingUp size={16} className="text-status-error" />
                 <p className="text-sm font-medium text-foreground">Cost of Inaction</p>
@@ -394,7 +396,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
                 exposed ciphertext.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="space-y-1.5">
               <div className="flex items-center gap-2 mb-2">
                 <Shield size={16} className="text-status-success" />
                 <p className="text-sm font-medium text-foreground">Value of Early Action</p>
@@ -403,7 +405,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
             </div>
           </div>
           {scenarioFrameworks.length > 0 && (
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="space-y-1.5">
               <p className="text-xs text-muted-foreground">
                 <strong className="text-foreground">Compliance context:</strong> The catalogue lists{' '}
                 {scenarioFrameworks.length} compliance references for {selectedIndustry} and general
@@ -478,10 +480,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
           changed materially in the 2026-08-10 remediation, so the explanation
           has to describe the model that actually runs. (W4-1.) */}
       {breachCosts && (
-        <details className="glass-panel p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-foreground">
-            How this number is built
-          </summary>
+        <Expander title="How this number is built" className="glass-panel px-4">
           <div className="mt-3 space-y-2 text-xs text-muted-foreground leading-relaxed">
             <p>
               <strong className="text-foreground/80">1. Cost of one breach today (SLE).</strong> The
@@ -526,10 +525,10 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
             </p>
             <p className="pt-1 border-t border-border/50">
               Shelf-life presets, exposure settings and scenario curves are planning inputs. Treat
-              the output as a structured argument, not a measurement or programme approval.
+              the output as a structured argument, not a measurement or program approval.
             </p>
           </div>
-        </details>
+        </Expander>
       )}
     </div>
   )

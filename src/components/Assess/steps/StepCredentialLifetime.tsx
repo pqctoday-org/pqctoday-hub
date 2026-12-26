@@ -86,10 +86,10 @@ const StepCredentialLifetime = ({
         </>
       )}
 
-      <div className="glass-panel p-4 border-l-4 border-l-destructive mb-4">
+      <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-destructive mb-4">
         <div className="flex items-start gap-2">
-          <Info size={16} className="text-destructive shrink-0 mt-0.5" />
-          <p className="text-xs text-muted-foreground">
+          <Info size={16} className="text-destructive shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="type-small text-muted-foreground">
             <strong className="text-destructive">HNFL</strong>: Adversaries collect public keys and
             signed artifacts today and wait for quantum computers to forge signatures. Root CA
             certificates issued today with a 20-year validity period are a primary HNFL target.

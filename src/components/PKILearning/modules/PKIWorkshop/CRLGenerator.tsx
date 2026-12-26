@@ -8,6 +8,7 @@ import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { getCryptoErrorHint } from '@/utils/cryptoErrorHint'
+import { signingDigest } from './signingDigest'
 
 interface CRLGeneratorProps {
   onComplete: () => void
@@ -105,9 +106,12 @@ export const CRLGenerator: React.FC<CRLGeneratorProps> = ({ onComplete }) => {
 
       let serial = 'unknown'
       if (!serialResult.error) {
-        // Output: "serial=01234567ABCD..."
+        // Output: "serial=01234567ABCD..." — OpenSSL ca index.txt requires even-length hex serials
         const match = serialResult.stdout.match(/serial=([0-9A-Fa-f]+)/)
-        if (match) serial = match[1].toUpperCase()
+        if (match) {
+          const rawHex = match[1].toUpperCase()
+          serial = rawHex.length % 2 === 1 ? `0${rawHex}` : rawHex
+        }
       }
 
       const revocationDate = formatUtcTime()
@@ -169,12 +173,23 @@ export const CRLGenerator: React.FC<CRLGeneratorProps> = ({ onComplete }) => {
           const revDate = entry.revocationDate
           const reasonCode = entry.reason !== 'unspecified' ? entry.reason : ''
           const revField = reasonCode ? `${revDate},${reasonCode}` : revDate
-          // S5-B fix: use the cert's Subject DN from metadata, not its filename
+          // S5-B fix: use the cert's Subject DN from metadata (slash-separated for OpenSSL TXT_DB), not its filename
           const certArtifact = endEntityCerts.find((c) => c.id === entry.certId)
-          const subjectDN = certArtifact?.metadata?.subject || `/CN=${entry.certName}`
-          indexContent += `R\t${expiry}\t${revField}\t${entry.serial}\tunknown\t${subjectDN}\n`
+          const rawSubject = certArtifact?.metadata?.subject
+          const subjectDN =
+            rawSubject && rawSubject !== 'Extracted from CSR'
+              ? rawSubject.startsWith('/')
+                ? rawSubject
+                : `/${rawSubject}`
+              : `/CN=${entry.certName}`
+          const normalizedSerial =
+            entry.serial.length % 2 === 1 && /^[0-9A-Fa-f]+$/.test(entry.serial)
+              ? `0${entry.serial.toUpperCase()}`
+              : entry.serial
+          indexContent += `R\t${expiry}\t${revField}\t${normalizedSerial}\tunknown\t${subjectDN}\n`
           setOutput(
-            (prev) => prev + `  Serial ${entry.serial}: ${entry.reason} (subject: ${subjectDN})\n`
+            (prev) =>
+              prev + `  Serial ${normalizedSerial}: ${entry.reason} (subject: ${subjectDN})\n`
           )
         }
       } else {
@@ -212,7 +227,7 @@ default_ca = my_ca
 [ my_ca ]
 database = index.txt
 crlnumber = crlnumber
-default_md = sha256
+default_md = ${signingDigest(caKey.algorithm)}
 default_crl_days = 30
 preserve = no
 crl_extensions = crl_ext
@@ -295,20 +310,20 @@ authorityKeyIdentifier = keyid:always
             prev +
             `  thisUpdate: the time this CRL was issued by the CA\n` +
             `  nextUpdate: the deadline by which the CA will issue a new CRL\n` +
-            `    If a relying party holds no CRL newer than nextUpdate, it must treat the CRL as expired and fetch a fresh one.\n` +
+            `    Once the nextUpdate time has passed, the CRL is stale and the relying party should get a newer one.\n` +
             (revokedEntries.length > 0
               ? `  Revoked Certificates: each entry has a serial number, revocation date, and reason code\n` +
                 `    This is what a relying party checks: if the cert's serial appears here, reject it.\n\n`
               : '\n') +
             `  How do relying parties find this CRL? (S5-E — CDP & OCSP)\n` +
-            `    In production, every issued certificate contains a cRLDistributionPoints (CDP)\n` +
+            `    In production, most issued certificates contain a cRLDistributionPoints (CDP)\n` +
             `    extension (OID 2.5.29.31) that holds one or more URLs where the current CRL is hosted.\n` +
             `    Example CDP URL: http://pki.example.com/crl/root.crl\n` +
             `    Browsers and TLS stacks download the CRL from this URL to check revocation.\n\n` +
             `    OCSP (Online Certificate Status Protocol, RFC 6960) can provide revocation status instead of, or alongside, periodic CRL checks:\n` +
             `    instead of downloading a full CRL, the client queries an OCSP responder for a\n` +
             `    single certificate's status. The certificate's Authority Information Access (AIA)\n` +
-            `    extension (OID 1.3.6.1.5.5.7.48.1) contains the OCSP responder URL.\n` +
+            `    extension (OID 1.3.6.1.5.5.7.1.1) lists the OCSP responder URL (access method OID 1.3.6.1.5.5.7.48.1).\n` +
             `    OCSP Stapling (RFC 6066) lets the server pre-fetch and cache the OCSP response,\n` +
             `    eliminating the client's need to contact the OCSP responder directly.\n`
         )
@@ -338,10 +353,10 @@ authorityKeyIdentifier = keyid:always
       </div>
 
       {/* Panel 1: Revoke a Certificate */}
-      <div className="bg-card/80 border border-border rounded-2xl p-5">
+      <div>
         <div className="mb-4 border-b border-border pb-3">
-          <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
-            <span className="text-primary font-mono text-xl">01</span>
+          <h3 className="type-block-title flex items-center gap-3">
+            <span className="text-primary font-mono type-stat">01</span>
             <span className="text-muted-foreground">|</span>
             Revoke a certificate
           </h3>
@@ -373,18 +388,13 @@ authorityKeyIdentifier = keyid:always
               noContainer
               className="w-full"
             />
-            {selectedReason === 'removeFromCRL' && (
-              <p className="text-xs text-status-warning mt-1">
-                removeFromCRL (8) is only valid in delta CRLs — not applicable in a base CRL.
-              </p>
-            )}
           </div>
 
           <Button
             variant="ghost"
             onClick={handleAddToRevocationList}
             disabled={isExtractingSerial || !selectedCertToRevoke}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-status-warning/20 text-status-warning border border-status-warning/40 font-medium rounded hover:bg-status-warning/30 transition-colors disabled:opacity-50 text-sm"
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-status-warning/20 text-status-warning border border-status-warning/40 font-medium rounded hover:bg-status-warning/30 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
           >
             {isExtractingSerial ? (
               <Loader2 className="animate-spin" size={16} />
@@ -406,11 +416,11 @@ authorityKeyIdentifier = keyid:always
               <p className="text-xs text-muted-foreground mb-2 font-medium">
                 Queued for revocation ({revokedEntries.length}):
               </p>
-              <div className="space-y-2">
+              <div className="space-y-0 divide-y divide-border">
                 {revokedEntries.map((entry) => (
                   <div
                     key={entry.certId}
-                    className="flex items-center justify-between p-2 bg-muted/30 rounded border border-border/40 text-xs"
+                    className="flex items-center justify-between py-2 text-xs"
                   >
                     <div className="flex flex-col gap-0.5">
                       <span className="text-foreground font-medium">{entry.certName}</span>
@@ -421,8 +431,8 @@ authorityKeyIdentifier = keyid:always
                     <Button
                       variant="ghost"
                       onClick={() => handleRemoveEntry(entry.certId)}
-                      className="text-muted-foreground hover:text-status-error transition-colors ml-3"
-                      title="Remove from revocation list"
+                      className="text-muted-foreground hover:text-status-error transition-colors ml-3 max-md:min-h-touch max-md:min-w-touch"
+                      aria-label="Remove from revocation list"
                     >
                       <Trash2 size={14} />
                     </Button>
@@ -435,10 +445,10 @@ authorityKeyIdentifier = keyid:always
       </div>
 
       {/* Panel 2: Generate CRL */}
-      <div className="bg-card/80 border border-border rounded-2xl p-5">
+      <div className="border-t border-border pt-6">
         <div className="mb-4 border-b border-border pb-3">
-          <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
-            <span className="text-primary font-mono text-xl">02</span>
+          <h3 className="type-block-title flex items-center gap-3">
+            <span className="text-primary font-mono type-stat">02</span>
             <span className="text-muted-foreground">|</span>
             GENERATE REVOCATION LIST (CRL)
           </h3>
@@ -472,7 +482,7 @@ authorityKeyIdentifier = keyid:always
                 variant="ghost"
                 size="sm"
                 aria-label="Dismiss hint"
-                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground"
+                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                 onClick={() => setErrorHint(null)}
               >
                 <X size={12} />
@@ -483,7 +493,7 @@ authorityKeyIdentifier = keyid:always
             Select the CA key above; the CRL is signed with it.
           </GateReason>
           <Button
-            variant="gradient"
+            variant="default"
             onClick={handleGenerate}
             disabled={isGenerating || !selectedKeyId}
             className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 font-bold rounded transition-colors disabled:opacity-50"
@@ -497,7 +507,7 @@ authorityKeyIdentifier = keyid:always
 
       {/* Output Section */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">Console Output</h3>
+        <h3 className="type-block-title">Console Output</h3>
         <div className="bg-muted rounded-lg p-4 font-mono text-xs h-[300px] overflow-y-auto custom-scrollbar border border-border">
           <pre className="text-foreground whitespace-pre-wrap break-all break-words max-w-full">
             {output}
@@ -515,8 +525,8 @@ authorityKeyIdentifier = keyid:always
 
       {/* Parsed CRL tree view */}
       {parsedCrl && (
-        <div className="bg-card/80 border border-border rounded-2xl p-5">
-          <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+        <div className="border-t border-border pt-6">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             {revokedEntries.length > 0 ? (
               <AlertTriangle className="text-status-warning" size={18} />
             ) : (

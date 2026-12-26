@@ -4,7 +4,7 @@ const DATA_CACHE_NAME = 'data-cache'
 
 /**
  * Revalidate all entries in the Workbox data-cache by re-fetching from network.
- * Called when the app comes back online after Airplane Mode so that cached
+ * Called when the browser comes back online so that cached
  * JSON/CSV files are refreshed in the background. Fire-and-forget — failures
  * are silently ignored (Cache API may be unavailable in some contexts).
  */

@@ -83,7 +83,11 @@ export async function encryptMSIN(ctx: FiveGService) {
   // Determine algorithm based on key length (16 bytes = AES-128, 32 bytes = AES-256)
   const keyLen = ctx.state.kEncHex.length / 2
   const algo = keyLen === 32 ? 'aes-256-ctr' : 'aes-128-ctr'
-  const iv = '00000000000000000000000000000000' // Zero IV (demo choice; TS 33.501 Annex C.3.4 takes the ICB from the KDF output)
+  // Profiles A/B: the initial counter block comes from the KDF (TS 33.501 Annex C.3). Profile C
+  // is this project's sample and uses a zero IV.
+  const profileC = ctx.state.profile === 'C'
+  const iv = profileC ? '00'.repeat(16) : ctx.state.icbHex
+  if (!iv) return '[Error] No counter block derived. Please derive keys first.'
 
   // File names
   const msinFile = `msin_${ctx.getTimestamp()}.bin`
@@ -112,14 +116,14 @@ export async function encryptMSIN(ctx: FiveGService) {
     ctx.state.encryptedMSINHex = cipherHex
     ctx.state.cipherFile = cipherFile
 
-    return `[USIM] Encrypting MSIN via SoftHSM API...
+    return `[USIM] Encrypting MSIN with OpenSSL...
 Algorithm: ${algo.toUpperCase()}
 MSIN Digits: ${msinDigits}
 BCD Encoded: ${msinHex} (${msinBytes.length} B)
 Key: ${ctx.state.kEncHex}
-IV: ${iv} (zero IV in this demo; TS 33.501 Annex C.3.4 takes the ICB from the KDF output)
+IV: ${iv} (${profileC ? 'zero IV, a choice of this sample' : 'the ICB from the KDF output, TS 33.501 Annex C.3'})
 
-> C_Encrypt(CKM_AES_CTR)
+> openssl enc -${algo}
 
 [SUCCESS] Ciphertext: ${ctx.state.encryptedMSINHex} (${cipherHex.length / 2} B)`
   } catch (e) {
@@ -163,7 +167,7 @@ export async function computeMAC(ctx: FiveGService) {
     // Truncate to 8 bytes (64 bits) as per 5G spec
     ctx.state.macTagHex = fullMacHex.substring(0, 16) // 8 bytes = 16 hex chars
 
-    return `[USIM] Computing MAC Tag via SoftHSM API...
+    return `[USIM] Computing MAC Tag with OpenSSL...
 Algorithm: ${macAlgoName}
 Data: ${
       psc1
@@ -172,7 +176,7 @@ Data: ${
     }
 Integrity Key (K_mac): ${ctx.state.kMacHex}
 
-> C_Sign(${macAlgoName})
+> openssl dgst -${macAlgo} -mac HMAC
 
 [Intermediate Result]
 Full ${macAlgoName} Hash (32 B):
@@ -257,7 +261,7 @@ export async function visualizeStructure(ctx: FiveGService) {
     ${mac}
 ${profileBKeyNote}
 [3. Assembled SUCI (Privacy Preserving ID)]
-  Format per 3GPP TS 23.003 §8.3:
+  Format per 3GPP TS 23.003 §2.2B:
   suci-0-<mcc>-<mnc>-<routingIndicator>-<schemeID>-<keyId>-<schemeOutput>
   where schemeOutput = ${schemeOutputDesc}
 
@@ -280,7 +284,7 @@ export async function assembleSUCI(ctx: FiveGService, profile: 'A' | 'B' | 'C') 
   const mac = ctx.state.macTagHex || ''
   const ephSpki = ctx.state.ephemeralPubKeyHex || ''
 
-  // Per 3GPP TS 33.501 §C.3.2 and §C.3.4 + TS 23.003 §8.3:
+  // Per 3GPP TS 33.501 §C.3.2 and §C.3.4 + TS 23.003 §2.2B:
   // schemeOutput = rawEphemeralPublicKey || msinCiphertext || macTag (hex concat, no separators)
   // Profile A: raw 32-byte X25519 key (strip 12-byte SPKI header)
   // Profile B: COMPRESSED 33-byte P-256 key per spec (02/03 prefix + 32-byte x-coord)
@@ -339,7 +343,7 @@ export async function assembleSUCI(ctx: FiveGService, profile: 'A' | 'B' | 'C') 
             SUCI ASSEMBLY (Profile ${profile})
 ═══════════════════════════════════════════════════════════════
 
-Step 1: Gathering Components (per 3GPP TS 23.003 §8.3)
+Step 1: Gathering Components (per 3GPP TS 23.003 §2.2B)
   > MCC:              ${mcc}
   > MNC:              ${mnc}
   > Routing Indicator: ${routing}
@@ -354,14 +358,14 @@ Step 2: Scheme Output Fields (hex-concatenated, no separators)
 Step 3: schemeOutput = ${profile === 'B' ? 'compressedEphPub(33 B)' : 'rawX25519EphPub(32 B)'} || msinCipher || macTag
   ${schemeOutputHex.substring(0, 64)}${schemeOutputHex.length > 64 ? '...' : ''}
 
-Step 4: Final SUCI String (3GPP TS 23.003 §8.3 format)
+Step 4: Final SUCI String (3GPP TS 23.003 §2.2B format)
   suci-0-<mcc>-<mnc>-<routingIndicator>-<schemeID>-<keyId>-<schemeOutput>
   ${suciString.substring(0, 120)}${suciString.length > 120 ? '...' : ''}
 
 Step 5: SUCI Hex Encoding (${suciBytes.length} B)
   ${suciHex.substring(0, 64)}${suciHex.length > 64 ? '...' : ''}
 
-[SUCCESS] SUCI assembled per 3GPP TS 23.003 §8.3. Ready for transmission over the air interface.`
+[SUCCESS] SUCI assembled per 3GPP TS 23.003 §2.2B. Ready for transmission over the air interface.`
 }
 
 /** Profile C: lays out the PSC1 envelope from the sender's state and stores its exact bytes. */
@@ -634,11 +638,11 @@ export async function sidfDecrypt(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
   if (!macPassed) {
     decryptLine = '5. Decrypting MSIN...[ABORTED — MAC verification failed; SUCI rejected by SIDF]'
     recoveredSupi = '[REJECTED — MAC not verified]'
-  } else if (ctx.state.kEncHex && ctx.state.encryptedMSINHex) {
+  } else if (ctx.state.kEncHex && ctx.state.icbHex && ctx.state.encryptedMSINHex) {
     try {
       const keyLen = ctx.state.kEncHex.length / 2
       const algo = keyLen === 32 ? 'aes-256-ctr' : 'aes-128-ctr'
-      const iv = '00000000000000000000000000000000'
+      const iv = ctx.state.icbHex
       const cipherFile = `dec_cipher_${ctx.getTimestamp()}.bin`
       const decMsinFile = `dec_msin_${ctx.getTimestamp()}.bin`
       ctx.trackFile(cipherFile)
@@ -657,8 +661,8 @@ export async function sidfDecrypt(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
         const expectedMcc = parsedSupi.length >= 3 ? parsedSupi.slice(0, 3) : '310'
         const expectedMnc = parsedSupi.length >= 6 ? parsedSupi.slice(3, 6) : '260'
         recoveredSupi = `${expectedMcc}${expectedMnc}${msin}`
-        decryptLine = `5. Decrypting MSIN (${algo.toUpperCase()}, zero IV)...
-   > C_Decrypt(CKM_AES_CTR)
+        decryptLine = `5. Decrypting MSIN (${algo.toUpperCase()}, ICB from the KDF)...
+   > openssl enc -d -${algo}
    BCD decode → MSIN: ${msin}`
       } else {
         console.error('[FiveGService] Decrypt failed - no output file')
@@ -681,13 +685,12 @@ export async function sidfDecrypt(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
    > Ephemeral PubKey: ${usedMnPub}
    > Encrypted MSIN: ${usedCiphertext}
 
-2. Deriving Shared Secret (ECDH)...
-   Using: HN_PrivKey + Eph_PubKey
-   > C_DeriveKey(CKM_ECDH1_DERIVE)
-   > Shared Secret (Z) Recovered:
+2. Shared Secret (ECDH), reused from the earlier derivation step...
+   Equivalent to: HN_PrivKey + Eph_PubKey
+   > Shared Secret (Z) from session state:
    ${usedSharedSecret}
 
-3. Deriving Keys (ANSI X9.63-KDF, SHA-256)...
+3. Keys (ANSI X9.63-KDF, SHA-256), reused from session state...
    > K_enc: ${usedKenc}
    > K_mac: ${usedKmac}
 

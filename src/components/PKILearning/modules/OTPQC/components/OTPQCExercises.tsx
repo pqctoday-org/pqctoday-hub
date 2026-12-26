@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
 import type { SubstationProfile } from '../data/substationData'
 import type { RoadmapInputs } from '../data/roadmapData'
 import type { SigningPlanInputs } from '../data/signingLabData'
@@ -17,6 +16,8 @@ import {
   EXERCISE_ROADMAP,
   signingProjectLms,
 } from '../data/learnFigures'
+import { RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -59,7 +60,7 @@ export const OT_EXERCISES: OTExerciseScenario[] = [
     badge: 'Protocols',
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     observe:
-      'DNP3 SAv5 has three symmetric layers (HMAC challenge-response, AES key wrap of session keys, and the default symmetric update-key change). Only the optional asymmetric update-key change is exposed. GOOSE authenticates each frame with HMAC or GMAC; its exposure is the GDOI key-distribution channel (IEC 62351-9 / RFC 8052), not the frame. The KAT panel checks HMAC-SHA-256 against a NIST ACVP vector and AES-256 key wrap against RFC 3394.',
+      'DNP3 SAv5 has three symmetric layers (HMAC challenge-response, AES key wrap of session keys, and the default symmetric update-key change). Only the optional asymmetric update-key change is exposed. Where IEC 62351-6 is in use, GOOSE authenticates each frame with HMAC or GMAC; its exposure is the GDOI key-distribution channel (IEC 62351-9 / RFC 8052), not the frame. The KAT panel checks HMAC-SHA-256 against a NIST ACVP vector and AES-256 key wrap against RFC 3394.',
     config: { step: 0, protocols: ['dnp3-sav5', 'iec61850-goose'] },
   },
   {
@@ -74,12 +75,12 @@ export const OT_EXERCISES: OTExerciseScenario[] = [
   },
   {
     id: 'substation-transmission',
-    title: '3. Prioritise a high-impact transmission substation',
+    title: '3. Prioritize a high-impact transmission substation',
     description:
       'The Substation Planner opens with a transmission substation: 80 IEDs, utility fibre, IEC 62351 Parts 3/4/6/8/9, High impact. Which zone is first, and where does the process bus land?',
     badge: 'Substation',
     badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
-    observe: `WAN / control-centre links come first (${sub('wan-iccp').priority}), then the station bus (${sub('station-bus').priority}) and engineering access (${sub('engineering').priority}). The process bus scores only ${sub('process-bus').priority}: GOOSE and SV keep their symmetric MAC, so only the GDOI key channel needs work — even though it is the highest-complexity zone. The trip-message budget shows 3 ms (TT6).`,
+    observe: `WAN / control-center links come first (${sub('wan-iccp').priority}), then the station bus (${sub('station-bus').priority}) and engineering access (${sub('engineering').priority}). The process bus scores only ${sub('process-bus').priority}: GOOSE and SV keep their symmetric MAC, so only the GDOI key channel needs work — even though it is the highest-complexity zone. The trip-message budget shows 3 ms (TT6).`,
     config: { step: 2, substation: EXERCISE_SUBSTATION },
   },
   {
@@ -96,10 +97,10 @@ export const OT_EXERCISES: OTExerciseScenario[] = [
     id: 'roadmap-site-count',
     title: '5. When site count, not technology, sets the finish date',
     description:
-      'Open the Sector Roadmap with its defaults (energy, medium programme, 50 sites, US, planning year 2033), then raise the number of sites to 400.',
+      'Open the Sector Roadmap: it loads with 400 sites (energy, medium program, US, planning year 2033). Note the finish year, then lower the number of sites to the default 50 and compare.',
     badge: 'Roadmap',
     badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
-    observe: `With 50 sites the programme takes ${roadmapDefault.totalMonths} months and ends in ${roadmapDefault.finishYear}, with signing roots done by ${roadmapDefault.signingRootsFinish}. At 400 sites the site rollout alone runs ${roadmapLargeFleet.phases.find((p) => p.id === 'site-rollout')!.durationMonths} months and the programme ends in ${roadmapLargeFleet.finishYear} — ${roadmapLargeFleet.lateCount} phase lands after the 2033 planning year. Signing roots still finish in ${roadmapLargeFleet.signingRootsFinish}, which is why they are scheduled early.`,
+    observe: `With 50 sites the program takes ${roadmapDefault.totalMonths} months and ends in ${roadmapDefault.finishYear}, with signing roots done by ${roadmapDefault.signingRootsFinish}. At 400 sites the site rollout alone runs ${roadmapLargeFleet.phases.find((p) => p.id === 'site-rollout')!.durationMonths} months and the program ends in ${roadmapLargeFleet.finishYear} — ${roadmapLargeFleet.lateCount} phase lands after the 2033 planning year. Signing roots still finish in ${roadmapLargeFleet.signingRootsFinish}, which is why they are scheduled early.`,
     config: { step: 4, roadmap: EXERCISE_ROADMAP },
   },
   {
@@ -137,11 +138,11 @@ export const OTPQCExercises: React.FC<OTPQCExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
-          Six scenarios, one per workshop step. Each pre-configures its step — click &quot;Load
-          &amp; Run&quot; — and every number in &quot;What to observe&quot; is what that step
-          computes.
+          Six scenarios, one per workshop step. Each pre-configures its step — click the &quot;Open
+          step&quot; button on a card — and every number in &quot;What to observe&quot; is what that
+          step computes.
         </p>
       </div>
 
@@ -151,9 +152,9 @@ export const OTPQCExercises: React.FC<OTPQCExercisesProps> = ({
             <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -163,13 +164,11 @@ export const OTPQCExercises: React.FC<OTPQCExercisesProps> = ({
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -180,20 +179,20 @@ export const OTPQCExercises: React.FC<OTPQCExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz on OT protocols, IEC 62443, safety-critical timing and OT
                 regulations.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=ot-pqc')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

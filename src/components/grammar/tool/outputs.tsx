@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { BlockSkeleton } from '../BlockFrame'
 import { EmptyState } from '../FixedLines'
+import { CompletionLine } from '../LearningFrame'
 import { RoleButton } from '../RoleButton'
 import { verbLabel } from '../verbs'
 import {
@@ -55,6 +56,8 @@ export interface ToolOutputProps {
   error?: string
   /** Error: runs the same operation again. */
   onRetry?: () => void
+  /** Done: what the quiet inline line says ("Key pair generated"). Default "Done: <label>"; `false` leaves the line out. */
+  completion?: string | false
   /** The operation log, one line per call. */
   operations?: OperationEntry[]
   onCopyLog?: () => void
@@ -79,6 +82,7 @@ export function ToolOutput({
   readyLine,
   error,
   onRetry,
+  completion,
   operations,
   onCopyLog,
   values,
@@ -122,7 +126,7 @@ export function ToolOutput({
       {state === 'error' && (
         <div
           role="alert"
-          className="flex min-w-0 flex-col items-start gap-2 rounded-2xl border-2 border-chip-critical-border bg-card px-3 py-2.5"
+          className="flex min-w-0 flex-col items-start gap-2 rounded-[6px] border-2 border-chip-critical-border bg-card px-3 py-2.5"
         >
           <p className="type-body">
             <strong>The operation did not finish.</strong>{' '}
@@ -139,6 +143,10 @@ export function ToolOutput({
             </RoleButton>
           )}
         </div>
+      )}
+      {/* R-Restraint: a quiet inline line where the operation completes, not a pop-up. */}
+      {state === 'done' && completion !== false && (
+        <CompletionLine text={completion ?? `Done: ${label}`} />
       )}
       {shown && has(operations) && <OperationLog entries={operations ?? []} onCopy={onCopyLog} />}
       {state !== 'ready' && has(values) && (
@@ -217,7 +225,7 @@ export function DeltaTable({
             <tr
               key={r.id}
               role="row"
-              className="border-t border-border max-md:rounded-2xl max-md:border max-md:bg-card max-md:p-3"
+              className="border-t border-border max-md:rounded-[6px] max-md:border max-md:bg-card max-md:p-3"
             >
               <th
                 scope="row"

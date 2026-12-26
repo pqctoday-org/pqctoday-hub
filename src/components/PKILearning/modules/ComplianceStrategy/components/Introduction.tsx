@@ -14,7 +14,6 @@ import {
   Lock,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import {
@@ -22,6 +21,7 @@ import {
   CNSA_ACQUISITION_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -37,7 +37,7 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Scale size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">The PQC Compliance Landscape</h2>
+        <h2 className="type-section-title">The PQC Compliance Landscape</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -65,7 +65,8 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
             <p className="text-xs text-muted-foreground">
               NIST, NSA, ETSI, <InlineTooltip term="ANSSI">ANSSI</InlineTooltip>, and{' '}
               <InlineTooltip term="BSI">BSI</InlineTooltip> are all publishing PQC transition
-              guidance with concrete deadlines.
+              guidance. NIST, NSA, ANSSI and BSI give concrete dates, but they do not all bind the
+              same people.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -96,7 +97,7 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <ShieldCheck size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Key Frameworks</h2>
+        <h2 className="type-section-title">Key Frameworks</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -143,8 +144,8 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
               NIST&apos;s transition guidance for post-quantum cryptography standards (final,
               October 2026; it replaced the November 2024 draft). Deprecates RSA, ECC, and other
               quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST
-              standards and guidelines after 2035. Emphasizes cryptographic agility and hybrid
-              approaches during the transition period.
+              standards and guidelines after 2035. Allows hybrid solutions during the transition and
+              points to cryptographic agility.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -203,7 +204,7 @@ const Step2ApproachAndDeadlines: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <AlertTriangle size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Compliance-First vs Risk-First</h2>
+        <h2 className="type-section-title">Compliance-First vs Risk-First</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -244,7 +245,7 @@ const Step2ApproachAndDeadlines: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <CalendarRange size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Major Compliance Deadlines</h2>
+        <h2 className="type-section-title">Major Compliance Deadlines</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -270,6 +271,12 @@ const Step2ApproachAndDeadlines: React.FC = () => (
               source: 'NSA',
             },
             {
+              year: '2027',
+              event:
+                'France: ANSSI says its product qualification requirements will take the quantum threat into account from 2027 for the most critical products (from 2028 for other products). This affects products that seek an ANSSI qualification; it is not a general duty on organizations',
+              source: 'ANSSI notice, 4 December 2026',
+            },
+            {
               year: '2030',
               event: `${CNSA_PHASE_OUT_LABEL}; NIST RSA/ECC deprecated`,
               source:
@@ -278,20 +285,21 @@ const Step2ApproachAndDeadlines: React.FC = () => (
             {
               year: '2030',
               event:
-                'ANSSI Phase 3 begins — standalone PQC optional; may become mandatory for long-term security products',
-              source: 'ANSSI',
-            },
-            {
-              year: '2031',
-              event:
-                'CNSA 2.0 algorithms mandated for NSS unless otherwise noted (FAQ version 2.2); NSM-10 separately targets broader quantum-risk reduction by 2035',
-              source: 'NSA',
+                'ANSSI recommends having moved all sensitive systems to PQC by the end of 2030, and deploying no system or product without PQC after that',
+              source:
+                'ANSSI notice, 4 December 2026 (a recommendation). Its 2022 position paper expects hybridisation to become optional in a third phase, probably after 2030',
             },
             {
               year: '2030',
               event:
                 'EO 14412 — federal civilian HVAs and high-impact systems on PQC for key establishment (ML-KEM); a directed FAR rule would require covered contractors to comply with NIST’s FIPS by 31 Dec 2030',
               source: 'EO 14412',
+            },
+            {
+              year: '2031',
+              event:
+                'CNSA 2.0 algorithms mandated for NSS unless otherwise noted (FAQ version 2.2); NSM-10 separately targets broader quantum-risk reduction by 2035',
+              source: 'NSA',
             },
             {
               year: '2031',
@@ -337,7 +345,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
           <div className="p-2 rounded-lg bg-primary/10">
             <MapPin size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Country-Specific Deadlines</h2>
+          <h2 className="type-section-title">Country-Specific Deadlines</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -386,7 +394,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                     ASD recommends ceasing the use of traditional asymmetric cryptography (RSA, DH,
                     ECDH, ECDSA) by the end of 2030; the ISM states these algorithms &ldquo;will not
                     be approved beyond 2030&rdquo;. ASD&apos;s milestones: by end of 2026
-                    organisations should have a refined transition plan; by end of 2028 they should
+                    organizations should have a refined transition plan; by end of 2028 they should
                     have commenced the transition, starting with critical systems and data; by end
                     of 2030 they should have completed it.
                   </td>
@@ -396,8 +404,8 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                   <td className="py-2 px-2">CCCS</td>
                   <td className="py-2 px-2 font-mono text-primary">2026</td>
                   <td className="py-2 px-2">
-                    Federal departments submit PQC migration plans by April 2026; high-priority
-                    systems by 2031; full transition by 2035
+                    Federal departments were to submit PQC migration plans by April 2026;
+                    high-priority systems by 2031; full transition by 2035
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -431,17 +439,36 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                   <td className="py-2 px-2">EC</td>
                   <td className="py-2 px-2 font-mono text-primary">2030</td>
                   <td className="py-2 px-2">
-                    Coordinated Implementation Roadmap (v1.1, June 2025): high-risk systems by 2030,
-                    full transition by 2035 &mdash; aligned with NIST timelines
+                    Coordinated Implementation Roadmap (v1.1, June 2025), recommended to Member
+                    States: first national roadmaps in place and planning and pilots for high- and
+                    medium-risk uses started by the end of 2026; high-risk uses moved by the end of
+                    2030; medium-risk uses, and low-risk ones as far as feasible, by the end of 2035
+                  </td>
+                </tr>
+                <tr className="border-b border-border/50">
+                  <td className="py-2 px-2 font-medium text-foreground">France</td>
+                  <td className="py-2 px-2">ANSSI</td>
+                  <td className="py-2 px-2 font-mono text-primary">2027</td>
+                  <td className="py-2 px-2">
+                    <strong>Product vendors</strong>: ANSSI says its qualification requirements will
+                    take the quantum threat into account from 2027 for the most critical products
+                    and from 2028 for other products (notice of 4 December 2026).{' '}
+                    <strong>Organizations</strong>: ANSSI recommends having moved all sensitive
+                    systems to PQC by the end of 2030. Its FAQ says its PQC recommendations have no
+                    regulatory force today; inside the regulated perimeter it states that hybrid is
+                    obligatory.
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-2 font-medium text-foreground">Israel</td>
-                  <td className="py-2 px-2">INCD</td>
-                  <td className="py-2 px-2 font-mono text-primary">&mdash;</td>
+                  <td className="py-2 px-2">Bank of Israel</td>
+                  <td className="py-2 px-2 font-mono text-primary">2026</td>
                   <td className="py-2 px-2">
-                    No PQC deadline found: the INCD cybersecurity strategy document we hold does not
-                    mention quantum
+                    <strong>Banking corporations and licensed payment service providers</strong>:
+                    the Supervisor of Banks&rsquo; letter of 7 January 2025 requires an initial
+                    quantum preparedness plan, submitted to Banking Supervision within one year (by
+                    January 2026). It is a duty to plan, not a date for using PQC. We found no
+                    economy-wide PQC deadline.
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -460,17 +487,28 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-2 font-medium text-foreground">Singapore</td>
                   <td className="py-2 px-2">MAS</td>
-                  <td className="py-2 px-2 font-mono text-primary">Guidance</td>
+                  <td className="py-2 px-2 font-mono text-primary">2027</td>
                   <td className="py-2 px-2">
                     <strong>Financial institutions</strong>: MAS Circular MAS/TCRS/2024/01 (20
                     February 2024) is an advisory listing measures to consider, such as a
                     cryptographic inventory and crypto-agility; it sets no deadline. On 28 July 2026
                     MAS said it will issue supervisory expectations later in 2026 with milestones
-                    and timelines, aiming for quantum resilience before the end of this decade.
-                    Those expectations had not yet been issued as of that statement.{' '}
-                    <strong>CII owners, government agencies and other organisations</strong>: CSA,
-                    GovTech and IMDA released a draft Quantum-Safe Migration Handbook (version 0.1,
-                    23 October 2025) for public consultation; it is voluntary and not prescriptive.
+                    and timelines, aiming for quantum resilience before the end of this decade. It
+                    proposed them in a November 2026 consultation paper (comments closed 23 November
+                    2026). The proposal is not yet final and would not be legally binding: a
+                    migration plan by 31 December 2027, critical systems migrated by 31 December
+                    2030 and all remaining systems by 31 December 2034. Financial institutions that
+                    own critical information infrastructure (CII), domestic systemically important
+                    banks and NETS would also send MAS their plan by 30 June 2027, and those that
+                    own CII would migrate it by 31 December 2029.{' '}
+                    <strong>CII owners, government agencies and other organizations</strong>: CSA,
+                    GovTech and IMDA published Version 1 of the Quantum-Safe Migration Handbook (16
+                    July 2026). It states requirements for CII owners: a migration plan to CSA by 31
+                    March 2027, new CII systems able to support PQC or ready for it from 1 January
+                    2028, and migration complete by 31 December 2031. The handbook also says it is
+                    informational and not mandatory or prescriptive. On 14 October 2026 CSA repeated
+                    that CII systems should complete migration by 2031 and encouraged other
+                    organizations exposed to quantum risk to do so by 2035.
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -478,8 +516,9 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                   <td className="py-2 px-2">BSI/DLR</td>
                   <td className="py-2 px-2 font-mono text-primary">2030</td>
                   <td className="py-2 px-2">
-                    QUANTITY initiative (March 2025) for quantum cryptanalysis; critical
-                    applications PQC-protected by end of 2030
+                    QUANTITY initiative (March 2025) is quantum cryptanalysis research and sets no
+                    deadline. BSI TR-02102-1 (2026-01) recommends sole classical key agreement only
+                    to the end of 2031 (end of 2030 for very high protection needs)
                   </td>
                 </tr>
                 <tr>
@@ -500,11 +539,11 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
             <p className="text-xs text-muted-foreground">
               <strong className="text-foreground">Key takeaway:</strong> Organizations must meet the{' '}
               <em>earliest</em> deadline across all jurisdictions where they operate. A
-              multi-jurisdiction organisation can plan to the earliest date that applies to it. ASD
+              multi-jurisdiction organization can plan to the earliest date that applies to it. ASD
               recommends ceasing the use of traditional asymmetric cryptography by the end of 2030;
               the EU roadmap recommends that high-risk use cases be transitioned as soon as possible
-              and no later than the end of 2030, and that the transition be completed for as many
-              systems as practically feasible by 2035.
+              and no later than the end of 2030, that medium-risk use cases follow by the end of
+              2035, and low-risk ones by then as far as feasible.
             </p>
           </div>
         </div>
@@ -518,7 +557,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
           <div className="p-2 rounded-lg bg-secondary/10">
             <Lock size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Compliance Dependencies</h2>
+          <h2 className="type-section-title">Compliance Dependencies</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -600,11 +639,12 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                 <InlineTooltip term="DORA">DORA</InlineTooltip> (EU Digital Operational Resilience)
               </div>
               <p className="text-xs text-muted-foreground">
-                The EU&apos;s Digital Operational Resilience Act (enforcement January 2025) requires
-                financial institutions to implement robust ICT risk management including
-                cryptographic controls. While not PQC-specific yet, organizations subject to DORA
-                must demonstrate encryption resilience planning that will inevitably encompass
-                quantum threats.
+                The EU&apos;s Digital Operational Resilience Act (applies since January 2025)
+                requires financial institutions to implement robust ICT risk management including
+                cryptographic controls. Its technical standards (Delegated Regulation (EU)
+                2024/1774) require the encryption policy to provide for updating cryptography as
+                cryptanalysis develops, and mention threats from quantum advancements. Neither text
+                names a PQC algorithm or sets a PQC date.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -629,7 +669,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
             <p className="text-xs text-muted-foreground">
               <AlertTriangle size={12} className="inline text-status-warning mr-1" />
               <strong className="text-foreground">Industry finding:</strong> most financial-sector
-              organisations report being unprepared for post-quantum cybersecurity (Europol&apos;s
+              organizations report being unprepared for post-quantum cybersecurity (Europol&apos;s
               Quantum Safe Financial Forum, Call to Action, 2025).
             </p>
           </div>
@@ -644,11 +684,11 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
           <div className="p-2 rounded-lg bg-primary/10">
             <CheckSquare size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Workshop Overview</h2>
+          <h2 className="type-section-title">Workshop Overview</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            This workshop guides you through building a comprehensive compliance strategy in three
+            This workshop guides you through building a comprehensive compliance strategy in four
             steps:
           </p>
           <div className="space-y-2">
@@ -661,8 +701,8 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
               },
               {
                 n: 2,
-                t: 'Audit Readiness Checklist',
-                d: 'Build a comprehensive audit readiness checklist covering cryptographic inventory, policy, technical controls, vendor management, and documentation.',
+                t: 'Audit Planning Topics',
+                d: 'Select sample audit-planning topics covering cryptographic inventory, policy, technical controls, vendor management, and documentation. Selections do not establish audit readiness.',
                 icon: CheckSquare,
               },
               {
@@ -670,6 +710,12 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                 t: 'Compliance Timeline Builder',
                 d: 'Overlay regulatory deadlines with your migration milestones. Identify gaps and build a timeline to close them.',
                 icon: CalendarRange,
+              },
+              {
+                n: 4,
+                t: 'Regulatory Gap Case',
+                d: 'Work through a fictional records-service case with editable answers and dependencies. Jurisdiction catalogue topics do not establish compliance.',
+                icon: ShieldCheck,
               },
             ].map((step) => {
               const Icon = step.icon
@@ -694,9 +740,9 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
 
     {/* CTA */}
     <div className="text-center">
-      <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>
+      <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Map jurisdictions, build audit checklists, and construct compliance timelines.
       </p>

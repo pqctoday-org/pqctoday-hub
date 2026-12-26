@@ -179,6 +179,12 @@ export interface SimulationState {
    *  = max(0, securedBudgetM − spentBudgetM) — the pool floors at 0, it never
    *  goes negative or blocks an incident from being reported. */
   spentBudgetM: number
+  /** Per-phase spend recorded when the player explicitly delegates a phase via Auto-complete,
+   *  so `clearAuto` ("I'll do it") refunds the exact delegation cost and distinguishes explicit
+   *  delegation from background quarterly AI ticks. */
+  delegatedSpendByPhase: Partial<Record<PhaseId, number>>
+  /** True once the two-tier L2 Governance Floor win ceremony has been shown this run. */
+  l2CompleteSeen: boolean
   /** Wave 4 (WP4.2) — traps picked THIS run only, reset by reset(). Distinct from
    *  simTrapTally.ts's lifetime localStorage tally: a fresh run's grade must never
    *  be dragged down by a PAST run's mistakes. */
@@ -217,6 +223,8 @@ export interface SimulationState {
   markScenarioVisited: (id: string) => void
   /** Fire the run-end ceremony exactly once for this run (W2b). */
   markRunComplete: () => void
+  /** Mark the L2 governance-floor milestone ceremony seen for this run. */
+  markL2Complete: () => void
   /** Wave 4 (WP4.5) — update the lifetime achievement counters at run completion.
    *  Called once, alongside markRunComplete(), with the values already computed
    *  for the ceremony's own score card — no re-derivation, no new dependency. */
@@ -257,9 +265,9 @@ export interface SimulationState {
    *  of rework — advancing their OWN clock toward the FIXED Q-Day, which shrinks the
    *  Mosca runway. Deterministic (no RNG); Q-Day (crqcShift) is untouched. */
   applyDecisionSetback: (quarters: number, txt: string, revertEdgeId?: string) => void
-  /** Delegate (auto-complete) tree steps to the AI team by key. */
-  autoCompleteSteps: (keys: string[]) => void
-  /** Cancel auto-completion for a phase (remove its `${phase}::` keys). */
+  /** Delegate (auto-complete) tree steps to the AI team by key, optionally recording per-phase spend. */
+  autoCompleteSteps: (keys: string[], delegatedPhase?: { phase: PhaseId; costM: number }) => void
+  /** Cancel auto-completion for a phase (remove its `${phase}::` keys) and refund any delegation spend. */
   clearAuto: (phase: string) => void
   /** W7.5 — record that a return path failed. */
   noteReturnPathFailure: () => void
@@ -318,7 +326,7 @@ const SEED = {
   seat: 'executive',
   sel: 'p0' as PhaseId,
   edgeDecisions: {} as Record<string, 'hybrid' | 'pure'>,
-  year: 2026,
+  year: 2027,
   q: 1,
   crqcShift: 0,
   // W4.8: a run starts with an EMPTY history. This used to seed three
@@ -351,6 +359,8 @@ const SEED = {
   difficulty: 'realistic' as DifficultyId,
   securedBudgetM: 0,
   spentBudgetM: 0,
+  delegatedSpendByPhase: {} as Partial<Record<PhaseId, number>>,
+  l2CompleteSeen: false,
   trapsThisRun: 0,
 }
 
@@ -442,6 +452,8 @@ export function migrateSimulationState(persisted: unknown) {
     // migration resets the run, it doesn't try to reinterpret old numbers.
     securedBudgetM: SEED.securedBudgetM,
     spentBudgetM: SEED.spentBudgetM,
+    delegatedSpendByPhase: {},
+    l2CompleteSeen: false,
     trapsThisRun: SEED.trapsThisRun,
     // Wave 4 (WP4.5): lifetime like tourSeen above — preserved, not reset.
     simRunsCompleted: typeof s.simRunsCompleted === 'number' ? (s.simRunsCompleted as number) : 0,
@@ -484,6 +496,8 @@ const saveSlice = (s: SimulationState): SimulationData => ({
   difficulty: s.difficulty,
   securedBudgetM: s.securedBudgetM,
   spentBudgetM: s.spentBudgetM,
+  delegatedSpendByPhase: s.delegatedSpendByPhase,
+  l2CompleteSeen: s.l2CompleteSeen,
   trapsThisRun: s.trapsThisRun,
   evidence: s.evidence,
   attempts: s.attempts,
@@ -523,6 +537,10 @@ function fromSave(s: Record<string, unknown>) {
     difficulty: asDifficulty(s.difficulty),
     securedBudgetM: typeof s.securedBudgetM === 'number' ? (s.securedBudgetM as number) : 0,
     spentBudgetM: typeof s.spentBudgetM === 'number' ? (s.spentBudgetM as number) : 0,
+    delegatedSpendByPhase: isRecord(s.delegatedSpendByPhase)
+      ? (s.delegatedSpendByPhase as Partial<Record<PhaseId, number>>)
+      : {},
+    l2CompleteSeen: typeof s.l2CompleteSeen === 'boolean' ? (s.l2CompleteSeen as boolean) : false,
     trapsThisRun: typeof s.trapsThisRun === 'number' ? (s.trapsThisRun as number) : 0,
     evidence: Array.isArray(s.evidence) ? (s.evidence as SimEvidenceRecord[]) : [],
     attempts: isRecord(s.attempts) ? (s.attempts as Record<string, DecisionAttempt>) : {},
@@ -567,6 +585,7 @@ export const useSimulationStore = create<SimulationState>()(
           s.visitedScenarios.includes(id) ? s : { visitedScenarios: [...s.visitedScenarios, id] }
         ),
       markRunComplete: () => set({ runCompleteSeen: true }),
+      markL2Complete: () => set({ l2CompleteSeen: true }),
       recordSimRunCompletion: ({ country, difficulty, trapsThisRun, objectivesOnTime }) =>
         set((s) => ({
           simRunsCompleted: s.simRunsCompleted + 1,
@@ -643,10 +662,32 @@ export const useSimulationStore = create<SimulationState>()(
           }
           return { year, q, events: [event, ...s.events].slice(0, 30), edgeDecisions }
         }),
-      autoCompleteSteps: (keys) =>
-        set((s) => ({ auto: Array.from(new Set([...s.auto, ...keys])) })),
+      autoCompleteSteps: (keys, delegatedPhase) =>
+        set((s) => {
+          const nextAuto = Array.from(new Set([...s.auto, ...keys]))
+          if (!delegatedPhase) return { auto: nextAuto }
+          const prevCost = s.delegatedSpendByPhase[delegatedPhase.phase] ?? 0
+          const costDelta = Math.max(0, delegatedPhase.costM)
+          return {
+            auto: nextAuto,
+            spentBudgetM: Math.max(0, s.spentBudgetM + costDelta),
+            delegatedSpendByPhase: {
+              ...s.delegatedSpendByPhase,
+              [delegatedPhase.phase]: prevCost + costDelta,
+            },
+          }
+        }),
       clearAuto: (phase) =>
-        set((s) => ({ auto: s.auto.filter((k) => !k.startsWith(`${phase}::`)) })),
+        set((s) => {
+          const refund = s.delegatedSpendByPhase[phase as PhaseId] ?? 0
+          const nextDelegated = { ...s.delegatedSpendByPhase }
+          delete nextDelegated[phase as PhaseId]
+          return {
+            auto: s.auto.filter((k) => !k.startsWith(`${phase}::`)),
+            spentBudgetM: Math.max(0, Math.round((s.spentBudgetM - refund) * 10) / 10),
+            delegatedSpendByPhase: nextDelegated,
+          }
+        }),
       setActiveTab: (activeTab) => set({ activeTab }),
       setOpenStepRef: (openStepRef) => set({ openStepRef }),
       noteReturnPathFailure: () => set((st) => ({ returnPathFailures: st.returnPathFailures + 1 })),

@@ -8,8 +8,6 @@ import {
   X,
   Eye,
   Calendar,
-  ChevronDown,
-  ChevronRight,
   ExternalLink,
   Package,
 } from 'lucide-react'
@@ -18,6 +16,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { ExportableArtifact } from '../../../common/executive'
 import { rowsToCsv } from '@/services/export/csvExport'
 import { Button } from '@/components/ui/button'
+import { ExpanderIcon } from '@/components/grammar/ClosedSection'
 import { softwareData } from '@/data/migrateData'
 import type { ComplianceFramework } from '@/data/complianceData'
 import type { CountryData } from '@/data/timelineData'
@@ -28,6 +27,7 @@ import { productMatchesIndustry } from '@/data/industryMatch'
 import { JURISDICTIONS, type JurisdictionConfig } from '../data/jurisdictions'
 import { FipsStatusBadge } from '@/components/common/FipsStatusBadge'
 import { formatDateStamp } from '@/lib/format'
+import { TagChip } from '@/components/grammar'
 
 function getEarliestDeadline(country: CountryData): number | null {
   let earliest: number | null = null
@@ -95,7 +95,7 @@ function detectConflicts(
       const earliestLabel = JURISDICTIONS.find((j) => j.id === earliest?.id)?.label ?? ''
       const latestLabel = JURISDICTIONS.find((j) => j.id === latest?.id)?.label ?? ''
       conflicts.push({
-        description: `${earliestLabel} (${minYear}) has a deadline ${maxYear - minYear} years earlier than ${latestLabel} (${maxYear}). Your migration must meet the earliest deadline.`,
+        description: `${earliestLabel} (${minYear}) has a dated milestone ${maxYear - minYear} years earlier than ${latestLabel} (${maxYear}). Check which of the two binds you: a milestone can be a recommendation, a proposal or a deadline.`,
         jurisdictions: [earliestLabel, latestLabel],
         severity: 'high',
       })
@@ -118,8 +118,8 @@ function detectConflicts(
   if (hasUS && hasEU) {
     conflicts.push({
       description: nationalSecuritySystem
-        ? 'CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87 minimum security levels for U.S. NSS. ANSSI/BSI recommend a hybrid classical+PQC approach during transition. These requirements can be reconciled only where NSA has identified a hybrid for the protocol; otherwise they conflict, so check which authority governs the system.'
-        : 'If the system is a national security system, CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87 minimum security levels. ANSSI/BSI recommend a hybrid classical+PQC approach during transition. These requirements can be reconciled only where NSA has identified a hybrid for the protocol; otherwise they conflict, so check which authority governs the system.',
+        ? 'CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87 for U.S. NSS. ANSSI/BSI recommend a hybrid classical+PQC approach during transition. These requirements can be reconciled only where NSA has identified a hybrid for the protocol; otherwise they conflict, so check which authority governs the system.'
+        : 'If the system is a national security system, CNSA 2.0 requires ML-KEM-1024 and ML-DSA-87. ANSSI/BSI recommend a hybrid classical+PQC approach during transition. These requirements can be reconciled only where NSA has identified a hybrid for the protocol; otherwise they conflict, so check which authority governs the system.',
       jurisdictions: ['United States', 'EU/ANSSI/BSI'],
       severity: 'medium',
     })
@@ -144,7 +144,7 @@ function detectConflicts(
   if (hasCN && (hasUS || hasEU)) {
     conflicts.push({
       description:
-        "China's OSCCA/NGCC program may standardize domestic PQC algorithms (e.g., Aigis-Sig, Aigis-Enc) alongside NIST algorithms. Organizations operating in both jurisdictions may need to support dual algorithm sets. Monitor NGCC standardization progress.",
+        "China's OSCCA/NGCC program may standardize its own PQC algorithms alongside NIST's. Chinese designs such as Aigis-Sig and Aigis-Enc won a competition run by CACR (the Chinese Association for Cryptologic Research); that is not an OSCCA or NGCC standard. Organizations operating in both jurisdictions may need to support dual algorithm sets. Monitor NGCC standardization progress.",
       jurisdictions: ['China', hasUS ? 'United States' : 'EU'],
       severity: 'medium',
     })
@@ -164,7 +164,7 @@ function detectConflicts(
       ? 'US full transition (by 2035, NSM-10)'
       : 'EU full transition (2035)'
     conflicts.push({
-      description: `${earlyDeadlineCountries.join(', ')} have deadlines significantly earlier than ${latestTarget}. Your migration plan must meet the earliest deadline across all jurisdictions.`,
+      description: `${earlyDeadlineCountries.join(', ')} have dated milestones much earlier than ${latestTarget}. Check which of them bind you, and plan to the earliest that does.`,
       jurisdictions: [...earlyDeadlineCountries, hasUS ? 'United States' : 'EU'] as string[],
       severity: 'high',
     })
@@ -203,7 +203,6 @@ function ProductPreviewCard({ product }: { product: SoftwareItem }) {
           <Link
             to={migrateProductHref(product.productId)}
             className="text-sm font-medium text-foreground line-clamp-1 hover:text-primary hover:underline"
-            title={`Open ${product.softwareName} in the Migrate catalog`}
           >
             {product.softwareName}
           </Link>
@@ -214,26 +213,26 @@ function ProductPreviewCard({ product }: { product: SoftwareItem }) {
         )}
         <div className="flex items-center gap-1 shrink-0">
           {isFullPqc && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-status-success/15 text-status-success font-medium">
+            <TagChip className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-status-success/15 text-status-success">
               <CheckCircle2 size={10} /> PQC
-            </span>
+            </TagChip>
           )}
           {isLimited && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-status-warning/15 text-status-warning font-medium">
+            <TagChip className="px-1.5 py-0.5 bg-status-warning/15 text-status-warning">
               Limited
-            </span>
+            </TagChip>
           )}
           <FipsStatusBadge
             fipsValidated={product.fipsValidated}
             productId={product.productId}
             softwareName={product.softwareName}
             hideNegative
-            className="text-[10px]"
+            className="type-small"
           />
         </div>
       </div>
       <p className="text-xs text-muted-foreground line-clamp-2">{product.productBrief}</p>
-      <div className="text-[10px] text-muted-foreground">{product.infrastructureLayer}</div>
+      <div className="type-small text-muted-foreground">{product.infrastructureLayer}</div>
     </div>
   )
 }
@@ -388,7 +387,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
     for (const id of selectedJurisdictions) {
       const jur = JURISDICTIONS.find((j) => j.id === id)
       const deadline = countryDeadlineMap.get(id)
-      md += `- **${jur?.label}** — Earliest deadline: ${deadline ?? 'TBD'}\n`
+      md += `- **${jur?.label}** — Earliest dated milestone: ${deadline ?? 'TBD'}\n`
     }
     md += '\n## Applicable Frameworks\n\n'
     md += '| Framework | Jurisdictions | Deadline | PQC Required |\n'
@@ -441,25 +440,23 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
     <div className="space-y-6">
       {/* Jurisdiction Picker */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">
-          Select Your Operating Jurisdictions
-        </h3>
+        <h3 className="type-block-title">Select Your Operating Jurisdictions</h3>
         <p className="text-sm text-muted-foreground">
           Check each jurisdiction where your organization operates or must comply with regulations.
+          The year beside a jurisdiction is its earliest dated milestone in the Hub timeline. It may
+          be a recommendation, a proposal or a plan date rather than a binding deadline.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from(regions.entries()).map(([region, jurs]) => (
             <div key={region} className="space-y-2">
-              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                {region}
-              </div>
+              <div className="type-eyebrow text-muted-foreground">{region}</div>
               {jurs.map((jur) => {
                 const isSelected = selectedJurisdictions.includes(jur.id)
                 const fwCount = frameworkMap.get(jur.id)?.length ?? 0
                 return (
                   <label
                     key={jur.id}
-                    className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                    className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors max-md:min-h-touch ${
                       isSelected
                         ? 'border-primary/50 bg-primary/5'
                         : 'border-border bg-muted/30 hover:bg-muted/50'
@@ -491,7 +488,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
       </div>
 
       {selectedJurisdictions.includes('us') && (
-        <label className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted/30 cursor-pointer">
+        <label className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted/30 cursor-pointer max-md:min-h-touch">
           <input
             type="checkbox"
             checked={nationalSecuritySystem}
@@ -516,7 +513,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
         <div className="glass-panel p-5 border-status-warning/30">
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle size={18} className="text-status-warning" />
-            <h3 className="text-lg font-semibold text-foreground">Conflicts &amp; Overlaps</h3>
+            <h3 className="type-block-title">Conflicts &amp; Overlaps</h3>
           </div>
           <div className="space-y-3">
             {conflicts.map((conflict, idx) => (
@@ -531,17 +528,11 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <span
-                    className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
-                      conflict.severity === 'high'
-                        ? 'bg-status-error/20 text-status-error'
-                        : conflict.severity === 'medium'
-                          ? 'bg-status-warning/20 text-status-warning'
-                          : 'bg-muted text-muted-foreground'
-                    }`}
+                  <TagChip
+                    className={`px-1.5 py-0.5 rounded ${conflict.severity === 'high' ? 'bg-status-error/20 text-status-error' : conflict.severity === 'medium' ? 'bg-status-warning/20 text-status-warning' : 'bg-muted text-muted-foreground'}`}
                   >
                     {conflict.severity}
-                  </span>
+                  </TagChip>
                   <span className="text-xs text-muted-foreground">
                     {conflict.jurisdictions.join(' / ')}
                   </span>
@@ -557,11 +548,14 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
       {selectedJurisdictions.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">
-              Applicable Frameworks &amp; Deadlines
-            </h3>
+            <h3 className="type-block-title">Applicable Frameworks &amp; Deadlines</h3>
             {dismissedCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={restoreAllFrameworks}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="max-md:min-h-touch"
+                onClick={restoreAllFrameworks}
+              >
                 <Eye size={14} className="mr-1" />
                 Show {dismissedCount} hidden
               </Button>
@@ -611,26 +605,28 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                     return (
                       <React.Fragment key={fw.id}>
                         <tr
-                          className={`border-b border-border/50 hover:bg-muted/30 group cursor-pointer ${isExpanded ? 'bg-muted/20' : ''}`}
-                          onClick={() => setExpandedFramework(isExpanded ? null : fw.id)}
+                          className={`border-b border-border/50 ${isExpanded ? 'bg-muted/20' : ''}`}
                         >
                           <td className="py-2 px-3">
-                            <div className="flex items-center gap-2">
-                              {isExpanded ? (
-                                <ChevronDown size={14} className="text-primary shrink-0" />
-                              ) : (
-                                <ChevronRight
-                                  size={14}
-                                  className="text-muted-foreground shrink-0"
-                                />
-                              )}
-                              <div>
-                                <div className="font-medium text-foreground">{fw.label}</div>
-                                <div className="text-xs text-muted-foreground line-clamp-1">
+                            <Button
+                              variant="ghost"
+                              aria-expanded={isExpanded}
+                              aria-controls={
+                                isExpanded ? `jurisdiction-details-${fw.id}` : undefined
+                              }
+                              onClick={() => setExpandedFramework(isExpanded ? null : fw.id)}
+                              className="h-auto w-full justify-start gap-2 whitespace-normal px-0 py-0 text-left font-normal hover:bg-transparent max-md:min-h-touch"
+                            >
+                              <ExpanderIcon open={isExpanded} />
+                              <span>
+                                <span className="block font-medium text-foreground">
+                                  {fw.label}
+                                </span>
+                                <span className="block text-xs text-muted-foreground line-clamp-1">
                                   {fw.description}
-                                </div>
-                              </div>
-                            </div>
+                                </span>
+                              </span>
+                            </Button>
                           </td>
                           <td className="py-2 px-3 text-muted-foreground">
                             {fw.jurisdictionLabels.join(', ')}
@@ -659,30 +655,26 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                             </span>
                           </td>
                           <td className="py-2 px-2">
-                            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="flex items-center gap-1">
                               {timelineCountry && (
                                 <Button
                                   variant="ghost"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
+                                  onClick={() =>
                                     navigate(
                                       `/timeline?country=${encodeURIComponent(timelineCountry)}`
                                     )
-                                  }}
-                                  className="p-1 rounded text-muted-foreground hover:text-primary transition-colors"
-                                  title={`View ${timelineCountry} timeline`}
+                                  }
+                                  className="p-1 rounded text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
+                                  aria-label={`View ${timelineCountry} timeline`}
                                 >
                                   <Calendar size={14} />
                                 </Button>
                               )}
                               <Button
                                 variant="ghost"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  dismissFramework(fw.id)
-                                }}
-                                className="p-1 rounded text-muted-foreground hover:text-status-error transition-colors"
-                                title="Remove from list"
+                                onClick={() => dismissFramework(fw.id)}
+                                className="p-1 rounded text-muted-foreground hover:text-status-error transition-colors max-md:min-h-touch max-md:min-w-touch"
+                                aria-label={`Remove ${fw.label} from list`}
                               >
                                 <X size={14} />
                               </Button>
@@ -690,7 +682,7 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                           </td>
                         </tr>
                         {isExpanded && (
-                          <tr>
+                          <tr id={`jurisdiction-details-${fw.id}`}>
                             <td colSpan={6} className="px-3 py-4 bg-muted/10">
                               {!fw.requiresPQC ? (
                                 <div className="text-sm text-muted-foreground text-center py-2">
@@ -716,10 +708,8 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                                     <Button
                                       variant="ghost"
                                       size="sm"
-                                      onClick={(e) => {
-                                        e.stopPropagation()
-                                        navigate(migrateHrefForProducts(products))
-                                      }}
+                                      className="max-md:min-h-touch"
+                                      onClick={() => navigate(migrateHrefForProducts(products))}
                                     >
                                       <ExternalLink size={12} className="mr-1" />
                                       Browse Migrate Catalog

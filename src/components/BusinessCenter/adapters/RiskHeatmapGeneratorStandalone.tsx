@@ -64,13 +64,16 @@ export function RiskHeatmapGeneratorStandalone() {
   if (riskEntries.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-        <ToolStartBar seedFromAssessment={seedFromAssessment} />
+        <ToolStartBar
+          loadSample={() => setRiskEntries(DEFAULT_RISK_ENTRIES)}
+          seedFromAssessment={seedFromAssessment}
+        />
         <div className="text-muted-foreground">
           <Grid3X3 size={32} />
         </div>
         <p className="text-sm font-medium text-foreground">No risk entries yet</p>
         <p className="text-sm text-muted-foreground max-w-md">
-          The heatmap visualises entries from your Risk Register. Build your register first, or load
+          The heatmap visualizes entries from your Risk Register. Build your register first, or load
           sample entries to explore the treatment workflow.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2">
@@ -93,12 +96,15 @@ export function RiskHeatmapGeneratorStandalone() {
 
   return (
     <div className="space-y-3">
-      <ToolStartBar seedFromAssessment={seedFromAssessment} />
+      <ToolStartBar
+        loadSample={() => setRiskEntries(DEFAULT_RISK_ENTRIES)}
+        seedFromAssessment={seedFromAssessment}
+      />
       {seededFromAssessment && (
         <PreFilledBanner
           sources={['your Risk Register']}
           summary={`Heatmap reflects ${riskEntries.length} risk entr${riskEntries.length !== 1 ? 'ies' : 'y'} from your Risk Register${sources.length ? ` (seeded from ${sources.join(' + ')})` : ''}.`}
-          onClear={() => setRiskEntries(DEFAULT_RISK_ENTRIES)}
+          onClear={() => setRiskEntries([])}
         />
       )}
       <RiskHeatmapGenerator riskEntries={riskEntries} />

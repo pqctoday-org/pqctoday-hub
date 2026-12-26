@@ -73,7 +73,7 @@ describe('learnPathScope — rules (fixture)', () => {
   })
 })
 
-describe('learnPathScope — EMV (emv-payment-pqc) behaviour unchanged', () => {
+describe('learnPathScope — EMV (emv-payment-pqc) behavior unchanged', () => {
   const allSections = emv.learnSections!.map((s) => s.id)
   const allSteps = emv.workshopSteps!.map((s) => s.id)
 

@@ -4,9 +4,9 @@
 
 **Module ID**: `pqc-testing-validation`
 **Track**: Protocols
-**Duration**: 120 minutes
+**Duration**: 130 minutes
 **Difficulty**: Advanced
-**Prerequisites**: hybrid-crypto, network-security-pqc, vpn-ssh-pqc (recommended)
+**Prerequisites**: cbom, crypto-product-certification, pqc-101, tls-basics (recommended)
 
 This module teaches how to design and execute testing strategies for post-quantum cryptography deployments. It covers the full PQC testing lifecycle from initial crypto discovery through production monitoring — distinct from protocol migration modules which cover _what_ to migrate.
 
@@ -16,7 +16,7 @@ This module teaches how to design and execute testing strategies for post-quantu
 
 PQC testing introduces challenges absent from classical cryptography assessments:
 
-1. **Algorithm size explosion** — ML-KEM public keys (1,184 B), ciphertexts (1,088 B), and ML-DSA signatures (3,309 B) are orders of magnitude larger than ECDH/ECDSA equivalents. This causes TCP fragmentation, ClientHello oversize, and certificate chain size issues that standard TLS testing tools miss.
+1. **Algorithm size explosion** — ML-KEM public keys (1,184 B), ciphertexts (1,088 B), and ML-DSA signatures (3,309 B) are tens of times larger than ECDH/ECDSA equivalents. This causes TCP fragmentation, ClientHello oversize, and certificate chain size issues that standard TLS testing tools miss.
 
 2. **Hybrid scheme complexity** — Testing hybrid PQC (X25519+ML-KEM-768) requires validating that both the classical and PQC components complete successfully. Test practice: no silent downgrade — if either component fails, the shared secret is invalid. (RFC 9794 defines the hybrid terminology; it does not set this rule.)
 
@@ -37,9 +37,9 @@ PQC testing introduces challenges absent from classical cryptography assessments
 
 Key limitation: passive tools can only detect algorithms in _current_ flows. If no ML-KEM-capable connection is being made, ML-KEM support cannot be detected passively: report "hybrid not observed" and "support unknown", not "not supported". Confirming endpoint support needs an active probe, endpoint telemetry, or vendor documentation.
 
-**Tools**: CryptoNext COMPASS (commercial, NCCoE PQC migration project collaborator, NIST CAVP certified for all 3 PQC standards), pqc-flow (open source, CipherIQ), VIAVI Observer Analyzer (commercial, PQC detection in development) (not sourced in the Library).
+**Tools**: CryptoNext COMPASS (commercial, NCCoE PQC migration project collaborator; no CAVP certificate is stated for the probe itself), pqc-flow (open source, CipherIQ), VIAVI Observer Analyzer (commercial, no PQC detection described on the vendor's product page) (not sourced in the Library).
 
-**Active scanning** initiates TLS/SSH/IKEv2 connections to probe which algorithms an endpoint supports. Provides complete algorithm support matrix but generates detectable connection attempts — requires security operations coordination.
+**Active scanning** initiates TLS/SSH/IKEv2 connections to probe which algorithms an endpoint supports. Shows support for the algorithms the probe offers, but generates detectable connection attempts — requires security operations coordination.
 
 **Tools**: pqcscan (Anvil Secure, open source, Rust, BSD license), CryptoLyzer (community, multi-protocol), SSLyze (open source).
 
@@ -47,7 +47,7 @@ Key limitation: passive tools can only detect algorithms in _current_ flows. If 
 
 ## PQC Performance Benchmarking Methodology
 
-Key insight: **TCP-to-TLS overhead dominates, not crypto computation.** On a WAN link with 50ms RTT, the TCP handshake costs one round trip (50ms) and the TLS 1.3 handshake one more (RFC 9293 section 3.5; RFC 9846 section 2) before application data flows. ML-KEM key generation adds ~0.7ms — negligible. The real cost is message size.
+Key insight: **TCP-to-TLS overhead dominates, not crypto computation.** On a WAN link with 50ms RTT, the TCP handshake costs one round trip (50ms) and the TLS 1.3 handshake one more (RFC 9293 section 3.5; RFC 9846 section 2) before application data flows. In the module's model, key generation takes 0.4ms (hybrid) and 0.8ms (pure PQC), against 0.1ms classical. The real cost is message size.
 
 ### Illustrative benchmark model:
 
@@ -57,15 +57,15 @@ The table below is the module's stored illustrative performance model (the Perfo
 | ----------------------------------- | --------- | ------------ | ------------------ |
 | TLS handshake (WAN)                 | 68ms      | 82ms (+21%)  | 95ms (+40%)        |
 | IKEv2 SA setup (WAN)                | 240ms     | 380ms (+58%) | 12,626ms (+5,161%) |
-| Certificate size                    | 1.2KB     | 4.8KB        | 17.2KB             |
-| ClientHello size                    | 320 B     | ~1,504 B     | 1,536 B            |
+| Certificate size                    | 1.2KB     | 1.2KB        | 17.2KB             |
+| ClientHello size                    | 320 B     | ~1,504 B     | 1,472 B            |
 | Throughput (WAN)                    | 100%      | 87%          | 79%                |
 
 In this model, IKEv2 SA setup on WAN rises from 240ms to 12,626ms for pure PQC (about 52.6×) and to 380ms for hybrid (about 1.6×); pure-PQC TLS is about 1.4× on WAN. These modeled ratios are a reason to benchmark hybrid and pure-PQC VPN configurations on your own gateways; they do not establish a general rule, and RFC 9794 defines hybrid terminology without mandating hybrid deployment.
 
 **ClientHello size**: a hybrid ClientHello adds about 1.2 KB (the X25519MLKEM768 client key share is 1,216 B against 32 B for X25519 alone: a 1,184 B ML-KEM-768 encapsulation key plus 32 B of X25519, RFC 10024 §4.1; the 1,120 B figure is the server share). The ClientHello row above is the module's modeled baseline plus that increase, not a capture.
 
-**ClientHello size and TCP segments**: A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. Hybrid (~1,504 B) and pure PQC (1,536 B) ClientHellos both exceed one 1,460 B segment.
+**ClientHello size and TCP segments**: A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB pure ML-DSA-65 certificate chain (a planning assumption), takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. In the module's model, hybrid (~1,504 B) and pure PQC (1,472 B) ClientHellos both exceed one 1,460 B segment. Real sizes depend on what else the client sends: a hybrid ClientHello measured with OpenSSL 3.6.3 was 1,337 B and fits in one, so measure yours.
 
 **Tools**: VIAVI TeraVM (commercial, VPN benchmarking), PQC-LEO (open source, all NIST algorithms, x86+ARM), Keysight CyPerf (freemium, TLS, Community Edition free).
 
@@ -77,7 +77,7 @@ Lab benchmarks measure clean-path overhead, but enterprise networks amplify PQC 
 
 ### NGFW/SGW Double-Handshake Overhead
 
-Enterprise traffic flows through Next-Generation Firewalls (NGFWs) and Secure Web Gateways (SGWs) that decrypt, inspect, and re-encrypt every TLS session. Each inspection point completes a full PQC handshake with both the client and the destination server, **doubling** the cryptographic workload per hop. A typical NGFW → SGW → DLP proxy chain means each connection pays the PQC cost **three times**.
+Enterprise traffic flows through Next-Generation Firewalls (NGFWs) and Secure Web Gateways (SGWs) that decrypt, inspect, and re-encrypt every TLS session. Each inspection point completes a full PQC handshake with both the client and the destination server, **doubling** the cryptographic workload per hop. In an NGFW → SGW → DLP proxy chain where all three terminate TLS, one connection becomes four TLS legs, so it pays the PQC cost **four times**.
 
 ### Hardware Acceleration Gaps
 
@@ -89,7 +89,7 @@ PQC overhead hits hardest with short-lived, bursty connections: login storms, AP
 
 ### TLS Session Resumption Mitigation
 
-TLS session resumption (PSK reuse) allows returning clients to skip the expensive PQC key exchange. VIAVI's white paper says this eliminates **80–90%** of the PQC performance impact for returning users. Combined with hardware acceleration (AVX2/AVX-512, FPGA accelerators) and hybrid mode, organizations can reduce production impact to manageable levels.
+TLS session resumption (PSK reuse) lets returning clients skip the certificate and signature. VIAVI's white paper says this eliminates **80–90%** of the PQC performance impact for returning users. With the usual `psk_dhe_ke` mode the key exchange, ML-KEM included, still runs (RFC 9846). Combined with hardware acceleration (AVX2/AVX-512, FPGA accelerators) and hybrid mode, organizations can reduce production impact to manageable levels.
 
 ### Production-Scale KPIs (VIAVI TeraVM on Dell R6625)
 
@@ -102,9 +102,9 @@ TLS session resumption (PSK reuse) allows returning clients to skip the expensiv
 | Time to First Byte               | 2.04ms             | 85.045ms                   | 4,069% increase |
 | Time to Last Byte                | 2.72ms             | 98.553ms                   | 3,523% increase |
 | VPN Tunnel Rate                  | 17,768 tunnels/s   | 4,471 tunnels/s            | 75% drop        |
-| VPN Setup Time                   | 3.422ms            | 4.28ms                     | 20% increase    |
+| VPN Setup Time                   | 3.422ms            | 4.28ms                     | 25% increase    |
 
-These numbers represent **clean-path** overhead. Enterprise middlebox chains (NGFW, SGW, DLP proxy) multiply them by 2–3×. Bursty traffic patterns (login storms, microservice chatter) compound the impact further.
+These numbers represent **clean-path** overhead. Enterprise middlebox chains (NGFW, SGW, DLP proxy) multiply them (this module's model uses 2× and 3×). Bursty traffic patterns (login storms, microservice chatter) compound the impact further.
 
 **Environment simulation**: The workshop Performance Benchmark Designer supports three scenarios: Clean Path (1× baseline), NGFW Inspection (2× overhead), and Multi-Hop Proxy Chain (3× overhead), combined with traffic patterns: Steady State, Burst (Login Storm, 5× connection spike), and Microservice Chatter (10× multiplier).
 
@@ -115,11 +115,11 @@ These numbers represent **clean-path** overhead. Enterprise middlebox chains (NG
 RFC 9794 (IETF, June 2025, Informational) defines terminology for post-quantum/traditional hybrid schemes; it does not set protocol rules. This module tests against the following practice:
 
 1. Both classical and PQC components must run to completion
-2. Shared secret = KDF(classical_secret ∥ pqc_secret)
-3. At least one algorithm must be shared between peers
+2. The hybrid shared secret is the two component secrets concatenated, in the order the group defines
+3. Both peers must enable the same key-exchange group; sharing one component inside a hybrid is not enough
 4. Silent downgrade on failure is prohibited
 
-The mechanism sits in the protocol document, not in RFC 9794. For TLS 1.3, the hybrid key exchange construction (draft-ietf-tls-hybrid-design, published as RFC 9954, Informational, July 2026, section 3.3) concatenates the two component shared secrets (classical || post-quantum) and inserts the result into the TLS 1.3 key schedule in place of the (EC)DHE secret, so a session only gets a hybrid secret if both components completed. Section 1.4 describes a non-hybrid result with a non-hybrid-aware peer as expected only if the hybrid-aware endpoint is willing to downgrade, so a test should confirm that any fallback is a visible, intended outcome.
+The mechanism sits in the protocol document, not in RFC 9794. For TLS 1.3, the hybrid key exchange construction (draft-ietf-tls-hybrid-design, published as RFC 9954, Informational, July 2026, section 3.3) concatenates the two component shared secrets (for X25519MLKEM768 the ML-KEM secret comes first, RFC 10024 §4.3) and inserts the result into the TLS 1.3 key schedule in place of the (EC)DHE secret, so a session only gets a hybrid secret if both components completed. Section 1.4 describes a non-hybrid result with a non-hybrid-aware peer as expected only if the hybrid-aware endpoint is willing to downgrade, so a test should confirm that any fallback is a visible, intended outcome.
 
 ### Browser and endpoint support notes (checked 18 November 2026):
 
@@ -201,13 +201,13 @@ Focus: Enterprise-wide enforcement, continuous compliance scanning, policy autom
 
 | Tool (not sourced in the Library) | Category          | License     | PQC Support                                       |
 | --------------------------------- | ----------------- | ----------- | ------------------------------------------------- |
-| CryptoNext COMPASS                | Passive Discovery | Commercial  | ML-KEM, ML-DSA, SLH-DSA (NIST CAVP)               |
-| pqc-flow                          | Passive Discovery | Open Source | ML-KEM, ML-DSA in TLS/SSH/QUIC                    |
-| VIAVI Observer                    | Passive Discovery | Commercial  | In development                                    |
+| CryptoNext COMPASS                | Passive Discovery | Commercial  | Discovery only; no probe CAVP certificate stated  |
+| pqc-flow                          | Passive Discovery | Open Source | PQC/hybrid key exchange in TLS, SSH, QUIC         |
+| VIAVI Observer                    | Passive Discovery | Commercial  | None described by the vendor                      |
 | pqcscan                           | Active Scanning   | Open Source | Detects PQC, hybrid KEMs                          |
 | CryptoLyzer                       | Active Scanning   | Open Source | Experimental PQC OID detection                    |
-| VIAVI TeraVM                      | Benchmarking      | Commercial  | ML-KEM, ML-DSA, SLH-DSA                           |
-| Keysight CyPerf                   | Benchmarking      | Freemium    | X25519+ML-KEM-768 hybrid                          |
+| VIAVI TeraVM                      | Benchmarking      | Commercial  | PQC testing; exact algorithms not confirmed       |
+| Keysight CyPerf                   | Benchmarking      | Freemium    | Hybrid and pure ML-KEM; ML-DSA certificates       |
 | PQC-LEO                           | Benchmarking      | Open Source | All NIST PQC via OQS                              |
 | OQS Test Server                   | Interop           | Open Source | All NIST KEMs + signatures                        |
 | Keysight Inspector                | Side-Channel      | Commercial  | ML-DSA (prod), ML-KEM (pre-release)               |
@@ -235,6 +235,6 @@ Focus: Enterprise-wide enforcement, continuous compliance scanning, policy autom
 - **cc-eucc-certification** — Covers how a Common Criteria or EUCC evaluation looks at side-channel attacks on post-quantum code under AVA_VAN.5; the side-channel section here links to it
 - **hybrid-crypto** — Covers hybrid cert formats and composite certificates (distinct from testing methodology)
 - **network-security-pqc** — Covers NGFW cipher policy configuration (distinct from traffic scanning)
-- **vpn-ssh-pqc** — Covers IPSec migration planning (distinct from performance benchmarking methodology)
+- **vpn-pqc** — Covers IPsec migration planning (distinct from performance benchmarking methodology)
 - **platform-eng-pqc** — Covers CI/CD pipeline CBOM and OPA policy (complements test strategy builder)
 - **Migrate catalog** — CSC-061 products auto-render in module's Tools & Products tab

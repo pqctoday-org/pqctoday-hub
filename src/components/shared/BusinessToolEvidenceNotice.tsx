@@ -16,7 +16,7 @@ export function BusinessToolEvidenceNotice({
   if (compact) {
     return (
       <span
-        className="inline-flex rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-[10px] font-semibold text-primary"
+        className="inline-flex rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 type-small font-semibold text-primary"
         aria-label={`Output type: ${evidence.label}`}
       >
         {evidence.label}

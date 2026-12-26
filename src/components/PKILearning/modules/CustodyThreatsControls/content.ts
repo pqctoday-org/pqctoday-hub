@@ -11,7 +11,7 @@ import { BINANCE_INCIDENT_SOURCE_IDS } from '@/data/canonicalBinanceIncident'
 export const content: ModuleContent = {
   moduleId: 'custody-threats-controls',
   version: '1.0.0',
-  lastEdited: '2026-11-21',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('IETF RFC 6979'),
@@ -74,7 +74,7 @@ export const content: ModuleContent = {
   ],
 
   algorithms: [
-    getAlgorithm('ECDSA P-256'),
+    getAlgorithm('ECDSA secp256k1'),
     getAlgorithm('Ed25519'),
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('FN-DSA-1024'),
@@ -88,8 +88,8 @@ export const content: ModuleContent = {
     keyConcepts:
       'Keys never leaving an HSM or MPC cluster does not prevent asset loss if an attacker tricks signers via front-end manipulation (Bybit), collects durable-nonce pre-approvals (Drift), abuses an internal signing service via EIP-7702 delegations (Binance), or submits off-chain permit authorizations. PKCS#11 v3.2 C_Sign signs whatever hash an authorized session submits and defines no transaction parser or MPC/threshold signing mechanism, whereas KMIP models Split Key objects. Control combinations hold only under explicit authority assumptions: which signer, guardian, recovery, and upgrade authorities an attacker must not control.',
     workshopSummary:
-      'Five hands-on steps: (1) Blind vs Clear Signing in browser SoftHSMv3 using CKM_ECDSA on secp256k1, comparing blind signing, parse-only, and parse-plus-policy enforcement; (2) Quorum Approvals using three HSM ML-DSA-65 approvers gating one secp256k1 custody signer with tamper, expiry, and replay-nonce rejection; (3) Live 2-of-3 RFC 9591 FROST threshold signing in page JavaScript paired with HSM ML-DSA-65 party authentication, per-party policy refusal, and an explained conceptual diagram for in-HSM share execution; (4) Control Combination Builder evaluating HSM, MPC, enclave, trusted display, and time lock mixes across three account types; (5) Agent Wallet Scoping testing spend caps, allowlists, approval thresholds, credential TTLs, and key isolation against three agent mistake scenarios.',
+      'Five hands-on steps: (1) Blind vs Clear Signing in browser SoftHSMv3 using CKM_ECDSA on secp256k1, comparing blind signing, parse-only, and parse-plus-policy enforcement; (2) Quorum Approvals using three HSM ML-DSA-65 approvers gating one secp256k1 custody signer with tamper, expiry, and replay-nonce rejection; (3) Live 2-of-3 RFC 9591 FROST threshold signing in page JavaScript alongside a demonstration HSM ML-DSA-65 signature per approving party, per-party policy refusal, and an explained conceptual diagram for in-HSM share execution; (4) Control Combination Builder evaluating HSM, MPC, enclave, trusted display, and time lock mixes across three account types; (5) Agent Wallet Scoping testing spend caps, allowlists, approval thresholds, credential TTLs, and key isolation against three agent mistake scenarios.',
     relatedStandards:
-      'IETF RFC 6979, IETF RFC 9591 (FROST), OASIS PKCS#11 v3.2, OASIS KMIP 2.1 & 3.0 CSD02, NIST FIPS 140-3 Implementation Guidance, NIST IR 8320E (ipd), Confidential Computing Consortium v1.3, IETF RATS draft-ietf-rats-pkix-key-attestation-08, Ethereum EIP-2612, EIP-7702, ERC-7730, ERC-8176, Safe.sol, AP2 security guidance, and x402 post-quantum credential binding draft.',
+      'RFC 6979, IRTF RFC 9591 (FROST), OASIS PKCS#11 v3.2, OASIS KMIP 2.1 & 3.0 CSD02, NIST FIPS 140-3 Implementation Guidance, NIST IR 8320E (ipd), Confidential Computing Consortium v1.3, IETF RATS draft-ietf-rats-pkix-key-attestation-08, Ethereum EIP-2612, EIP-7702, ERC-7730, ERC-8176, Safe.sol, AP2 security guidance, and x402 post-quantum credential binding draft.',
   },
 }

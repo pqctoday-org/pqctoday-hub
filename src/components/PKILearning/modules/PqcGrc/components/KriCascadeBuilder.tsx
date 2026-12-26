@@ -106,6 +106,7 @@ export const KriCascadeBuilder: React.FC = () => {
   const exportMarkdown = useMemo(() => {
     let md = '# PQC GRC — KRI Cascade Dashboard\n\n'
     md += `Generated: ${formatDateStamp(new Date())}\n\n`
+    md += 'Educational sample; statuses are values set by hand, not data from any system.\n\n'
     for (const lvl of LEVEL_ORDER) {
       const meta = KRI_LEVELS[lvl]
       md += `## ${meta.label} (${meta.cadence})\n\n`
@@ -123,7 +124,7 @@ export const KriCascadeBuilder: React.FC = () => {
       md += '\n'
     }
     if (boardReds.length > 0) {
-      md += `> **Board intervention flagged:** ${boardReds.map((k) => k.name).join(', ')}.\n`
+      md += `> **Board-level KRIs in breach:** ${boardReds.map((k) => k.name).join(', ')}.\n`
     }
     return md
   }, [krisByLevel, statusOf, boardReds])
@@ -146,7 +147,7 @@ export const KriCascadeBuilder: React.FC = () => {
         Assign each Key Risk Indicator to a cascade level and set its current status. Use the level
         buttons to move a KRI between board, CISO, and operational reporting; click the status pill
         to cycle on track &rarr; watch &rarr; breach. Every level needs at least one indicator, and
-        a board KRI in breach trips the board-intervention threshold.
+        a board KRI in breach is flagged for the board.
       </p>
 
       <div className="space-y-5">
@@ -156,8 +157,8 @@ export const KriCascadeBuilder: React.FC = () => {
           return (
             <div key={lvl} className="glass-panel p-4">
               <div className="flex items-baseline justify-between mb-3">
-                <h3 className="text-base font-bold text-gradient">{meta.label}</h3>
-                <span className="text-[11px] text-muted-foreground">
+                <h3 className="type-block-title">{meta.label}</h3>
+                <span className="type-small text-muted-foreground">
                   {meta.audience} &mdash; {meta.cadence}
                 </span>
               </div>
@@ -172,7 +173,7 @@ export const KriCascadeBuilder: React.FC = () => {
                     >
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium text-foreground">{k.name}</div>
-                        <div className="text-[11px] text-muted-foreground truncate">
+                        <div className="type-small text-muted-foreground truncate">
                           {k.threshold}
                         </div>
                       </div>
@@ -181,7 +182,7 @@ export const KriCascadeBuilder: React.FC = () => {
                         type="button"
                         onClick={() => toggleStatus(k.id)}
                         aria-label={`${k.name} status: ${statusLabel(statusOf[k.id])}. Click to cycle.`}
-                        className={`text-xs font-bold rounded border px-2 py-1 min-h-[32px] min-w-[88px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${statusColor(statusOf[k.id])}`}
+                        className={`max-md:min-h-touch text-xs font-bold rounded border px-2 py-1 min-h-[32px] min-w-[88px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${statusColor(statusOf[k.id])}`}
                       >
                         {statusLabel(statusOf[k.id])}
                       </Button>
@@ -198,7 +199,7 @@ export const KriCascadeBuilder: React.FC = () => {
                             onClick={() => setLevel(k.id, target)}
                             aria-pressed={levelOf[k.id] === target}
                             aria-label={`Move ${k.name} to ${KRI_LEVELS[target].label}`}
-                            className={`text-[10px] font-bold rounded border px-2 py-1 min-h-[32px] uppercase focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+                            className={`max-md:min-h-touch type-chip rounded border px-2 py-1 min-h-[32px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
                               levelOf[k.id] === target
                                 ? 'bg-primary/20 text-primary border-primary/40'
                                 : 'bg-background text-muted-foreground border-border'
@@ -233,9 +234,9 @@ export const KriCascadeBuilder: React.FC = () => {
         <div className="flex items-start gap-2 p-3 rounded-lg bg-status-error/10 border border-status-error/30 text-sm">
           <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
           <div>
-            <p className="font-medium text-foreground">Board intervention threshold tripped</p>
+            <p className="font-medium text-foreground">Board-level KRI in breach</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              A board-level KRI in breach requires board notification, not just a SteerCo review:{' '}
+              Report it to the board and follow that indicator&apos;s own trigger:{' '}
               {boardReds.map((k) => k.name).join(', ')}.
             </p>
           </div>
@@ -251,7 +252,7 @@ export const KriCascadeBuilder: React.FC = () => {
         wideTable
       >
         <p className="text-sm text-muted-foreground">
-          Export the three-level cascade as a board-ready dashboard and save it to your learning
+          Export the three-level cascade as a sample dashboard and save it to your learning
           portfolio.
         </p>
       </ExportableArtifact>

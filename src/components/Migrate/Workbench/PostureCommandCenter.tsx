@@ -19,7 +19,7 @@ export function postureTiles(posture: MigrationPosture): StatTile[] {
       id: 'in-plan',
       label: 'assets in your plan',
       value: `${plannedAssets.length} / ${TOTAL_ASSETS}`,
-      hint: `${planningPct}% have a catalog example selected (${productSelectedN} with examples, ${needsProductN} to explore). Planning coverage, not readiness.`,
+      hint: `${productSelectedN} of ${plannedAssets.length} planned assets have a catalog example selected (${planningPct}%, ${needsProductN} left to pick). Planning coverage, not readiness.`,
     },
     {
       id: 'hndl',
@@ -45,7 +45,7 @@ export function NextMoveLine({ posture }: { posture: MigrationPosture }) {
       <span>
         <strong>Next move:</strong>{' '}
         {nextMove
-          ? `${nextMove.asset.label} is a ${DECISIONS[nextMove.asset.decision].label} — ${
+          ? `${nextMove.asset.label} (${DECISIONS[nextMove.asset.decision].label}) — ${
               nextMove.product ?? 'pick a product'
             }`
           : plannedAssets.length === 0

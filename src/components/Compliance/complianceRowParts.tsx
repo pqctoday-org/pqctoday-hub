@@ -8,8 +8,7 @@
  */
 import type { ReactNode } from 'react'
 import { Bookmark, ExternalLink } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Chip, firstSentence, type RecordRowProps } from '@/components/grammar'
+import { Chip, RoleButton, firstSentence, type RecordRowProps } from '@/components/grammar'
 import {
   cswp39Note,
   PQC_REQUIREMENT_LABEL,
@@ -99,20 +98,20 @@ export function FrameworkRowActions({
 }) {
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
+      <RoleButton
+        emphasis="quiet"
+        dense
         aria-label={saved ? 'Remove from My Frameworks' : 'Add to My Frameworks'}
         aria-pressed={saved}
         onClick={() => onToggleSaved(framework.id)}
-        className="h-auto px-1.5 py-1 max-md:min-h-touch max-md:min-w-touch"
+        className="px-1.5 py-1 max-md:min-h-touch max-md:min-w-touch"
       >
         <Bookmark
           size={15}
           aria-hidden="true"
           className={saved ? 'fill-primary text-primary' : 'text-muted-foreground'}
         />
-      </Button>
+      </RoleButton>
       {framework.website && (
         <a
           href={framework.website}
@@ -174,7 +173,7 @@ export function frameworkRichRow(
             Source relationship: {row.sourceContext.relationship}. Source type:{' '}
             {row.sourceContext.bodyType?.replaceAll('_', ' ') ?? 'not classified'}. Recorded scope:{' '}
             {fw.countries.length > 0 ? fw.countries.join(', ') : 'not stated'}. This explains why
-            the catalogue included the item; it is not an applicability or legal determination.
+            the catalog included the item; it is not an applicability or legal determination.
           </p>
         )}
         {milestones.length > 0 && (

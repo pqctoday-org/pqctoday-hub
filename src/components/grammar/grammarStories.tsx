@@ -10,14 +10,18 @@ import * as React from 'react'
 import { MemoryRouter, useInRouterContext } from 'react-router'
 import {
   AccordionGroup,
+  WorkshopSchematicView,
   CardGrid,
   ChartPanel,
   LanesChart,
+  LearningFrame,
+  NextAction,
   CheckYourself,
   Chip,
   ChipRow,
   ToneDot,
   CompareBlock,
+  CompletionLine,
   DataSourceLine,
   CodeSection,
   DeltaTable,
@@ -47,6 +51,7 @@ import {
   HeadingLevelBelow,
   HeadingLevelProvider,
   HowItRunsChip,
+  InlineCodeText,
   KnowledgeRecordViewer,
   KnownAnswerTable,
   LensBar,
@@ -88,6 +93,7 @@ import {
   ViewToggle,
   TagChip,
   ClosedSection,
+  ImageLightbox,
   ListPage,
   StepPage,
   ReadingPage,
@@ -226,7 +232,27 @@ const rows = [
   { tag: 'THR:B', title: 'Signature forgery', issuer: 'NIST', severity: 'Low' },
 ]
 
+function LightboxStory() {
+  const [open, setOpen] = React.useState(false)
+  return (
+    <>
+      <RoleButton onClick={() => setOpen(true)}>View picture</RoleButton>
+      <ImageLightbox
+        open={open}
+        onClose={() => setOpen(false)}
+        src="/apple-touch-icon.png"
+        alt="The site mark, shown full screen"
+      />
+    </>
+  )
+}
+
 export const GRAMMAR_STORIES: GrammarStory[] = [
+  {
+    id: 'image-lightbox',
+    covers: ['ImageLightbox'],
+    render: () => <LightboxStory />,
+  },
   {
     id: 'closed-section',
     covers: ['ClosedSection', 'ShapeSections'],
@@ -1247,6 +1273,86 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           language="javascript"
         />
       </div>
+    ),
+  },
+  {
+    id: 'evolution-parts',
+    covers: ['LearningFrame', 'NextAction', 'CompletionLine'],
+    render: () => (
+      <InRouter>
+        <div className="flex flex-col gap-4">
+          <PageHeader
+            title="ML-KEM key exchange"
+            decision="Your decision: whether ML-KEM-768 sizes fit your protocol messages."
+            takeaway="ML-KEM-768 adds a 1,184-byte public key and a 1,088-byte ciphertext to each key exchange."
+          />
+          <NoticeLine compact text="Educational sample: test keys in your browser." />
+          <LearningFrame
+            shows="Both sides derive the same 32-byte shared secret using test keys in your browser."
+            limits="Does not establish side-channel resistance or FIPS 140-3 validation of your module."
+            withYourTools="Check ML-KEM-768 support in your TLS library or HSM release notes."
+          />
+          <LearningFrame
+            variant="light"
+            establishes="Which standards exist, who published them, and their status."
+            doesNot="That a standard applies to your organisation or that a product complies."
+            defaultOpen
+          />
+          <NextAction
+            hubStep={{ label: 'Open the lesson: Key encapsulation', href: '/learn/hybrid-crypto' }}
+            ownToolsStep="Check your TLS library release notes for X25519MLKEM768."
+          />
+          <CompletionLine text="Step done: key exchange run" progress="3 of 5 in this path" />
+          <ShapeSections
+            sections={[
+              { id: 'rel', level: 'related', title: 'Related tools', content: <p>Hybrid TLS</p> },
+              { id: 'ev', level: 'evidence', title: 'Operation log', content: <p>3 steps</p> },
+              { id: 'lim', level: 'limits', title: 'Sources', content: <p>FIPS 203</p> },
+            ]}
+          />
+        </div>
+      </InRouter>
+    ),
+  },
+  {
+    id: 'inline-code-text',
+    covers: ['InlineCodeText'],
+    render: () => (
+      <p className="type-body">
+        <InlineCodeText text="Verify `ML-DSA-65` and `CKM_ML_KEM` support before migration." />
+      </p>
+    ),
+  },
+  {
+    id: 'workshop-schematic-view',
+    covers: ['WorkshopSchematicView'],
+    render: () => (
+      <WorkshopSchematicView
+        defaultMode="schematic"
+        steps={[
+          {
+            id: 'keygen',
+            label: 'Generate keypair',
+            standard: 'FIPS 203',
+            state: 'done',
+            detail: '1,184 B public key',
+          },
+          {
+            id: 'encaps',
+            label: 'Encapsulate secret',
+            standard: 'FIPS 203',
+            state: 'current',
+            detail: '1,088 B ciphertext',
+          },
+        ]}
+        terms={[
+          {
+            plain: 'Sealed envelope',
+            engineering: 'ML-KEM ciphertext',
+            note: 'Carries encapsulated secret',
+          },
+        ]}
+      />
     ),
   },
 ]

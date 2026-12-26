@@ -9,19 +9,13 @@ import { getAlgorithm } from '@/data/algorithmProperties'
 
 export const content: ModuleContent = {
   moduleId: 'cbom',
-  version: '1.0.1',
-  lastReviewed: '2026-08-22',
-  lastEdited: '2026-11-28',
+  version: '1.0.2',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('OWASP-CycloneDX-CBOM-Guide'),
     getStandard('CycloneDX-Cryptography-Registry'),
-    // Both added 2026-08-22. The module made two dated, checkable claims — the EU
-    // end-2026 inventory milestone and the CBOM-Profiles WG launch — against documents
-    // it never cited, so the accuracy spot-check could only return NOT-IN-EVIDENCE for
-    // each. Both are supported once the evidence is declared here; the EU one was also
-    // overstated and has been corrected. Four entries is the sampler's cap, so all four
-    // are read.
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('EO-2026-06-22-Securing-the-Nation'),
     getStandard('OMB-M-26-15'),
@@ -51,6 +45,7 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('RFC-7638'),
+    getStandard('RFC 5280'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
   ],
 
@@ -64,20 +59,21 @@ export const content: ModuleContent = {
 
   deadlines: [
     {
-      // NOT a requirement, and not on organisations — corrected 2026-08-22 against the
+      // NOT a requirement, and not on organizations — corrected 2026-08-22 against the
       // cached document. The NIS CG roadmap sets Milestone 1 at 31.12.2026 for MEMBER
       // STATES, whose First Steps include "Support mature cryptographic asset
       // management"; on inventories it says Member States "should promote and support"
-      // their creation, and that using a standardised format "like CBOM ... is
+      // their creation, and that using a standardized format "like CBOM ... is
       // recommended". The date was wrong too: the document is dated 11.06.2025.
-      label: 'EU milestone: Member States complete First Steps (incl. cryptographic inventories)',
+      label:
+        'EU milestone: Member States complete First Steps (incl. support for cryptographic inventories)',
       year: 2026,
       source: 'EU NIS CG Coordinated Implementation Roadmap v1.1 (11 Jun 2025)',
     },
     {
       label: 'CISA guidance on minimum CBOM elements due (19 March 2027, EO +270 days)',
       year: 2027,
-      source: 'EO 14412 (22 Jun 2026) & OMB M-26-15 (24 Jun 2026)',
+      source: 'EO 14412 (22 Jun 2026), Section 5(d)',
     },
     {
       label: 'Classical PKC deprecated (RSA/ECC)',

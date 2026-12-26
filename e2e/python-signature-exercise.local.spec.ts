@@ -28,14 +28,23 @@ for (const width of [1280, 390]) {
         if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.press('Enter')
         await expect(toggle).toHaveAttribute('aria-expanded', 'true')
       }
-      if (entry === 'Developer home') {
+      // A role row previews the role; "Use this role" commits it.
+      const chooseDeveloper = async () => {
         await page.goto('/')
-        await page.getByRole('button', { name: /^Developer \/ Engineer/ }).press('Enter')
+        await page
+          .getByRole('list', { name: 'Roles' })
+          .getByRole('button', { name: /^Developer \/ Engineer/ })
+          .press('Enter')
+        await page
+          .getByRole('button', { name: 'Use this role — Developer / Engineer' })
+          .press('Enter')
+      }
+      if (entry === 'Developer home') {
+        await chooseDeveloper()
         await openBoardStep()
         await page.getByRole('link', { name: 'Run Python in your browser' }).press('Enter')
       } else if (entry === 'Developer navigation') {
-        await page.goto('/')
-        await page.getByRole('button', { name: /^Developer \/ Engineer/ }).press('Enter')
+        await chooseDeveloper()
         if (width === 390) {
           await page
             .getByRole('navigation', { name: 'Main navigation', exact: true })
@@ -47,7 +56,8 @@ for (const width of [1280, 390]) {
             .press('Enter')
         } else {
           const nav = page.getByRole('navigation', { name: 'Primary navigation' })
-          const expand = nav.getByRole('button', { name: /^Show Practice/ })
+          // The icon rail shows Practice as one button ("Open Practice"); a wide rail as "Show Practice".
+          const expand = nav.getByRole('button', { name: /^(Show|Open) Practice/ })
           if (await expand.count()) await expand.press('Enter')
           await nav.getByRole('link', { name: 'Python signature lab' }).press('Enter')
         }
@@ -58,8 +68,8 @@ for (const width of [1280, 390]) {
         const task = page.getByRole('link', { name: 'Edit and run a Python signature check' })
         await expect(async () => {
           const note = page.locator('[data-for-you]')
-          if ((await note.getAttribute('open')) === null)
-            await note.locator('summary').press('Enter')
+          const toggle = note.getByRole('button', { name: /what this means/ })
+          if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.press('Enter')
           await expect(task).toBeVisible({ timeout: 2_000 })
         }).toPass({ timeout: 20_000 })
         await page
@@ -73,7 +83,7 @@ for (const width of [1280, 390]) {
         await expect(selectPython).toHaveAttribute('aria-pressed', 'true')
         await selectPython.press('Space')
         await expect(selectPython).toHaveAttribute('aria-pressed', 'false')
-        await page.getByRole('button', { name: 'Expand Python', exact: true }).click()
+        await page.getByRole('button', { name: 'Python details', exact: true }).click()
         await page
           .getByRole('link', { name: 'Edit and test Python signature verification' })
           .click()

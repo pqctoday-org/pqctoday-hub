@@ -241,7 +241,9 @@ export function filterPatents(patents: PatentItem[], params: URLSearchParams): P
     // Redesign-only filters (legacy never sets these params):
     if (pqcF && !hasPqcAlgorithm(p.pqcAlgorithms, pqcF)) return false
     if (fipsF && !p.nistRoundStatus.some((n) => n.status.startsWith('fips_'))) return false
-    if (filingYearF && p.filingYear !== Number(filingYearF)) return false
+    if (filingYearF === 'undated') {
+      if (Number.isInteger(p.filingYear) && p.filingYear > 0) return false
+    } else if (filingYearF && p.filingYear !== Number(filingYearF)) return false
     if (publicationF && p.publicationKind !== publicationF) return false
     if (quantumSafeBasisF && p.quantumSafeBasis !== quantumSafeBasisF) return false
     if (threatModelF && !hasTag(p.threatModel, threatModelF)) return false

@@ -49,6 +49,31 @@ import {
 import { withEffectiveCrypto, impliedAlgorithms } from './cryptoCategories'
 import { reframeActionsForPersona, generatePersonaNarrative } from './personas'
 
+/**
+ * True once a full-assessment answer is present. The retention answer is left out on purpose:
+ * the fast track offers it as an optional extra, and it must not turn a six-question run into
+ * a "comprehensive" one scored on answers nobody gave.
+ */
+function hasFullTrackInput(input: AssessmentInput): boolean {
+  return !!(
+    input.cryptoUseCases?.length ||
+    input.useCasesUnknown ||
+    input.retentionUnknown ||
+    input.credentialLifetime?.length ||
+    input.credentialLifetimeUnknown ||
+    input.cryptoAgility ||
+    input.infrastructure?.length ||
+    input.infrastructureUnknown ||
+    input.cryptoLibraries?.length ||
+    input.infraAutomation?.length ||
+    input.systemCount ||
+    input.teamSize ||
+    input.vendorDependency ||
+    input.vendorUnknown ||
+    input.timelinePressure
+  )
+}
+
 export function computeAssessment(rawInput: AssessmentInput): AssessmentResult {
   // A crypto family ticked without a specific algorithm stands for that family's
   // algorithms (the wizard's "none selected = all included"); score and list those.
@@ -89,7 +114,8 @@ export function computeAssessment(rawInput: AssessmentInput): AssessmentResult {
   const { kept: filteredCompliance, omitted: omittedCompliance } = splitComplianceRequirements(
     input.complianceRequirements,
     input.industry,
-    input.country
+    input.country,
+    input.additionalCountries
   )
   const complianceImpacts: ComplianceImpact[] = filteredCompliance.map((fw) => {
     // eslint-disable-next-line security/detect-object-injection
@@ -106,24 +132,7 @@ export function computeAssessment(rawInput: AssessmentInput): AssessmentResult {
   })
   const vulnerableCount = algorithmMigrations.filter((a) => a.quantumVulnerable).length
   const pqcCompliance = complianceImpacts.filter((c) => c.requiresPQC)
-  const hasExtendedInput = !!(
-    input.cryptoUseCases?.length ||
-    input.useCasesUnknown ||
-    input.dataRetention?.length ||
-    input.retentionUnknown ||
-    input.credentialLifetime?.length ||
-    input.credentialLifetimeUnknown ||
-    input.cryptoAgility ||
-    input.infrastructure?.length ||
-    input.infrastructureUnknown ||
-    input.cryptoLibraries?.length ||
-    input.infraAutomation?.length ||
-    input.systemCount ||
-    input.teamSize ||
-    input.vendorDependency ||
-    input.vendorUnknown ||
-    input.timelinePressure
-  )
+  const hasExtendedInput = hasFullTrackInput(input)
   let riskScore: number
   let categoryScores: CategoryScores | undefined
   let frameworkRisk: AssessmentResult['frameworkRisk']
@@ -219,6 +228,8 @@ export function computeAssessment(rawInput: AssessmentInput): AssessmentResult {
     additiveScore = { rows, total: score }
 
     riskScore = Math.max(0, Math.min(100, score))
+    // Only when the optional shelf-life question was answered; undefined otherwise.
+    hndlRiskWindow = computeHNDLRiskWindow(input)
 
     // Build legacy recommended actions — awareness gaps first
     recommendedActions = []
@@ -474,7 +485,13 @@ export async function computeAssessmentAsync(
   // Stage 2 — compliance impact filtering
   const { kept: filteredCompliance, omitted: omittedCompliance } = await stage(
     'Filtering compliance frameworks by industry/country',
-    () => splitComplianceRequirements(input.complianceRequirements, input.industry, input.country)
+    () =>
+      splitComplianceRequirements(
+        input.complianceRequirements,
+        input.industry,
+        input.country,
+        input.additionalCountries
+      )
   )
   const complianceImpacts: ComplianceImpact[] = filteredCompliance.map((fw) => {
     // eslint-disable-next-line security/detect-object-injection
@@ -492,24 +509,7 @@ export async function computeAssessmentAsync(
   const vulnerableCount = algorithmMigrations.filter((a) => a.quantumVulnerable).length
   const pqcCompliance = complianceImpacts.filter((c) => c.requiresPQC)
 
-  const hasExtendedInput = !!(
-    input.cryptoUseCases?.length ||
-    input.useCasesUnknown ||
-    input.dataRetention?.length ||
-    input.retentionUnknown ||
-    input.credentialLifetime?.length ||
-    input.credentialLifetimeUnknown ||
-    input.cryptoAgility ||
-    input.infrastructure?.length ||
-    input.infrastructureUnknown ||
-    input.cryptoLibraries?.length ||
-    input.infraAutomation?.length ||
-    input.systemCount ||
-    input.teamSize ||
-    input.vendorDependency ||
-    input.vendorUnknown ||
-    input.timelinePressure
-  )
+  const hasExtendedInput = hasFullTrackInput(input)
 
   let riskScore: number
   let categoryScores: CategoryScores | undefined
@@ -667,6 +667,9 @@ export function buildAssessmentProfile(
   return {
     industry: input.industry,
     country: input.country,
+    ...(input.additionalCountries?.length
+      ? { additionalCountries: input.additionalCountries }
+      : {}),
     algorithmsSelected: input.currentCrypto,
     algorithmCategories: input.currentCryptoCategories,
     algorithmsImplied: impliedAlgorithms(input),

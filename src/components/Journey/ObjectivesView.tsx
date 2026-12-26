@@ -43,6 +43,7 @@ import {
   stepReason,
   journeyHref,
 } from '@/services/journey/stepView'
+import { computeObjectiveFollowUp } from '@/services/journey/followUpSignals'
 import type { Objective } from '@/services/journey/types'
 import { roleLabel } from './RoleSwitch'
 
@@ -67,7 +68,7 @@ function ObjectiveCard({ objective, focused }: { objective: Objective; focused: 
         {objective.state === 'paused' ? <StatusChip status="active" label="Paused" /> : null}
         {objective.state === 'completed' ? <StatusChip status="completed" /> : null}
       </div>
-      <h3 className="text-lg font-extrabold text-heading">{objectiveTitle(objective)}</h3>
+      <h3 className="type-block-title">{objectiveTitle(objective)}</h3>
       <p className="text-sm text-muted-foreground">
         {done} of {total} required{last ? ` · Last step: ${last}` : ''}
       </p>
@@ -127,6 +128,7 @@ function Workspace({ objective }: { objective: Objective }) {
   const reopen = useJourneyStore((s) => s.reopenObjective)
   const deferStep = useJourneyStore((s) => s.deferStep)
   const restoreStep = useJourneyStore((s) => s.restoreStep)
+  const completions = useJourneyStore((s) => s.completions)
   const openStep = useOpenStep('journey')
   const [completeOpen, setCompleteOpen] = useState(false)
   const bar = barSteps(objective)
@@ -136,6 +138,10 @@ function Workspace({ objective }: { objective: Objective }) {
   const statuses = stepStatuses(objective, isDone)
   const nowIndex = now ? bar.findIndex((s) => s.id === now.id) : -1
   const nowView = now ? describeStep(now, objective) : null
+  const followUp = computeObjectiveFollowUp(objective, isDone, completions)
+  const followUpStep = followUp?.stepId
+    ? objective.steps.find((s) => s.id === followUp.stepId)
+    : undefined
   const currentId =
     objective.steps.find((s) => s.id === objective.checkpoint.stepId && s.required)?.id ??
     now?.id ??
@@ -152,7 +158,7 @@ function Workspace({ objective }: { objective: Objective }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <Eyebrow>Objective in focus</Eyebrow>
-          <h2 className="text-xl font-extrabold text-heading">{objectiveTitle(objective)}</h2>
+          <h2 className="type-section-title">{objectiveTitle(objective)}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <StatusChip
               status={objective.state === 'completed' ? 'completed' : 'active'}
@@ -188,6 +194,47 @@ function Workspace({ objective }: { objective: Objective }) {
         <span className="font-bold text-heading">Finish: </span>
         {finishCondition(objective)}.
       </p>
+
+      {objective.state === 'active' && followUp ? (
+        <StoryRow tone="highlight" className="space-y-2" data-testid="objective-followup-card">
+          <Eyebrow>Check-in</Eyebrow>
+          <p className="text-sm">{followUp.message}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {followUp.kind === 'ready-to-close' ? (
+              <StoryButton variant="primary" onClick={() => setCompleteOpen(true)}>
+                {followUp.actionLabel}
+              </StoryButton>
+            ) : followUp.kind === 'practice-after-reading' ? (
+              <Link
+                to={followUp.to}
+                state={{ journeyOrigin: 'journey' }}
+                className={storyButtonVariants({ variant: 'primary' })}
+              >
+                {followUp.actionLabel}
+              </Link>
+            ) : followUpStep ? (
+              <StoryButton variant="primary" onClick={() => openStep(objective, followUpStep)}>
+                {followUp.actionLabel}
+              </StoryButton>
+            ) : (
+              <Link
+                to={followUp.to}
+                state={{ journeyOrigin: 'journey' }}
+                className={storyButtonVariants({ variant: 'primary' })}
+              >
+                {followUp.actionLabel}
+              </Link>
+            )}
+            {followUpStep &&
+            followUpStep.kind !== 'self-assessed' &&
+            followUp.kind !== 'ready-to-close' ? (
+              <StoryButton variant="quiet" onClick={() => deferStep(objective.id, followUpStep.id)}>
+                Defer
+              </StoryButton>
+            ) : null}
+          </div>
+        </StoryRow>
+      ) : null}
 
       <ObjectiveChanges objective={objective} />
 

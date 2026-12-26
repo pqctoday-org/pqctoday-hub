@@ -14,7 +14,6 @@ import type { useSearchParams } from 'react-router'
 import { useEmbedSearchParams } from '@/hooks/useEmbedSearchParams'
 import { useUrlBackedText } from '@/hooks/useUrlBackedText'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { Award, ShieldX } from 'lucide-react'
 
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { leadersData, leadersMetadata, deprecatedLeaderSuccessors } from '../../data/leadersData'
@@ -35,8 +34,7 @@ import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { generateCsv, downloadCsv, csvFilename } from '@/utils/csvExport'
 import { LEADERS_CSV_COLUMNS } from '@/utils/csvExportConfigs'
-import { LeaderConsentModal } from './LeaderConsentModal'
-import { LeaderRemovalModal } from './LeaderRemovalModal'
+import { LeaderListingOptions } from './LeaderListingOptions'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
@@ -45,7 +43,7 @@ import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { leaderForwardedMessage, matchesLeaderSearch, planLeaderDeepLink } from './leaderDeepLink'
 import { compareLeaderCountries, compareLeaderNames, leaderMatchesIndustries } from './leadersSort'
 import { canonicalLeaderCountry } from '@/data/leaderCountry'
-import { formatDataSourceLine } from '@/lib/format'
+
 import {
   ChartPanel,
   CardGrid,
@@ -53,9 +51,11 @@ import {
   FacetColumn,
   FilterRow,
   KnowledgeRecordViewer,
+  LearningFrame,
   LensBar,
   ListFooter,
   ListPage,
+  NextAction,
   NoticeLine,
   PageHeader,
   RecordList,
@@ -77,6 +77,7 @@ import {
   leaderTag,
   leaderViewerExtra,
 } from './leadersPageParts'
+import { PILOT_COMMUNITY } from '@/data/pilotGrammarCopy'
 
 type FilterKey = 'region' | 'country' | 'sector' | 'category'
 
@@ -176,9 +177,8 @@ function useLeaderFilters(
 type LeaderSortOption = 'name' | 'country' | 'category' | 'relevance'
 type LeaderView = 'rows' | 'cards' | 'table' | 'sector'
 
-// Executive lens: rank governance-relevant categories (regulators, standards
-// authors, suppliers) ahead of pure research contributors when 'relevance' is the
-// chosen sort. Lower = higher. Selectable, not a float applied on top of every sort.
+// Executive lens: rank governance-relevant categories ahead of research contributors when
+// 'relevance' is selected. Other personas derive priority from PERSONA_LEADER_GUIDANCE.
 const EXEC_CATEGORY_PRIORITY: Record<string, number> = {
   Government: 0,
   Standards: 1,
@@ -190,13 +190,16 @@ const EXEC_CATEGORY_PRIORITY: Record<string, number> = {
   'Skeptic/Critic': 7,
 }
 
-// Spellings that name one country. When the data holds two of them, the chart says so.
-const COUNTRY_ALIASES: [string, string][] = [
-  ['US', 'United States'],
-  ['USA', 'United States'],
-  ['UK', 'United Kingdom'],
-  ['GB', 'United Kingdom'],
-]
+function personaCategoryPriority(persona: string | null): Record<string, number> {
+  if (persona === 'executive') return EXEC_CATEGORY_PRIORITY
+  const guided = persona ? PERSONA_LEADER_GUIDANCE[persona] : undefined
+  if (!guided || guided.length === 0) return EXEC_CATEGORY_PRIORITY
+  const map: Record<string, number> = {}
+  guided.forEach((g, idx) => {
+    map[g.category] = idx
+  })
+  return map
+}
 
 const VIEW_CHOICES: { value: LeaderView; label: string }[] = [
   { value: 'rows', label: 'Rows' },
@@ -205,12 +208,23 @@ const VIEW_CHOICES: { value: LeaderView; label: string }[] = [
   { value: 'sector', label: 'By sector' },
 ]
 
-/** Reads ?view=, with the 4.228 names (?mode=table, ?mode=stack) still working. */
+const LEADERS_VIEW_LS_KEY = 'pqc-dir-view:leaders'
+
+/** Reads ?view=, with the 4.228 names (?mode=table, ?mode=stack) and saved preference still working. */
 function viewOf(searchParams: URLSearchParams): LeaderView {
   const v = searchParams.get('view') ?? searchParams.get('mode')
   if (v === 'table') return 'table'
   if (v === 'cards') return 'cards'
   if (v === 'sector' || v === 'stack') return 'sector'
+  if (v === 'rows') return 'rows'
+  try {
+    const saved = localStorage.getItem(LEADERS_VIEW_LS_KEY)
+    if (saved === 'table' || saved === 'cards' || saved === 'sector' || saved === 'rows') {
+      return saved
+    }
+  } catch {
+    /* ignore */
+  }
   return 'rows'
 }
 
@@ -257,20 +271,20 @@ export const LeadersGrid = ({
     const s = searchParams.get('sort')
     return s === 'name' || s === 'country' || s === 'category' || s === 'relevance'
       ? s
-      : selectedPersona === 'executive'
+      : selectedPersona
         ? 'relevance'
         : 'name'
   })()
-  // Every person is listed by default (the owner's "All 361" default); ?curated=1 narrows to the
-  // hand-written profiles.
+  // Every person is listed by default; ?curated=1 narrows to the hand-written profiles.
   const curatedView =
     searchParams.get('curated') === '1'
       ? 'curated'
       : searchParams.get('curated') === '0'
         ? 'contributors'
         : null
-  const [isConsentModalOpen, setIsConsentModalOpen] = useState(false)
-  const [isRemovalModalOpen, setIsRemovalModalOpen] = useState(false)
+  const [listingOptionsOpen, setListingOptionsOpen] = useState(
+    () => window.location.hash === '#community-listing-options'
+  )
   const open = searchParams.get('open')
   const openLeader = useMemo(
     () => (open?.startsWith('LDR:') ? leadersData.find((l) => leaderTag(l) === open) : undefined),
@@ -381,7 +395,7 @@ export const LeadersGrid = ({
 
   // Country options scoped by the selected region
   const countryOptions = useMemo(() => {
-    // A blank country is no choice to offer (17 rows have none).
+    // A blank country is no choice to offer (rows with no recorded country).
     const unique = new Set(leadersData.map((l) => l.country).filter((c) => c.trim()))
     let countries = Array.from(unique).sort()
     if (selectedRegion !== 'All') {
@@ -474,22 +488,27 @@ export const LeadersGrid = ({
         )
         break
       case 'relevance': {
-        // Executive-only sort: governance-relevant categories first, then the reader's industries.
+        // Role-aware relevance (R-Sort): persona's priority categories first, then industry match,
+        // then newest verifiedDate, then name A–Z.
+        const priority = personaCategoryPriority(selectedPersona)
         const rank = (c: string) =>
           // eslint-disable-next-line security/detect-object-injection -- c is a leader category string
-          EXEC_CATEGORY_PRIORITY[c] ?? 99
+          priority[c] ?? 99
         const industryRank = (l: Leader) => (industryRelevant.has(l.id) ? 0 : 1)
+        const dateCmp = (a: Leader, b: Leader) =>
+          (b.verifiedDate ?? '').localeCompare(a.verifiedDate ?? '')
         items.sort(
           (a, b) =>
             rank(a.category) - rank(b.category) ||
             industryRank(a) - industryRank(b) ||
+            dateCmp(a, b) ||
             compareLeaderNames(a.name, b.name)
         )
         break
       }
     }
     return items
-  }, [filteredLeaders, sortBy, industryRelevant])
+  }, [filteredLeaders, sortBy, industryRelevant, selectedPersona])
 
   // The chart: people by country over the current filters, except the country itself.
   const countryCounts = useMemo(() => {
@@ -500,12 +519,6 @@ export const LeadersGrid = ({
     }
     return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   }, [filterLeaders])
-
-  // Two spellings of one country (the data as recorded): named in the chart, never merged silently.
-  const aliasSplit = useMemo(() => {
-    const names = new Set(countryCounts.map(([c]) => c))
-    return COUNTRY_ALIASES.find(([a, b]) => names.has(a) && names.has(b)) ?? null
-  }, [countryCounts])
 
   // Facet counts: the same scope as the list's quick view, not narrowed by the other facets.
   const categoryFacets = useMemo(
@@ -648,7 +661,7 @@ export const LeadersGrid = ({
     setPageActions({
       title: 'Community',
       dataSource: leadersMetadata
-        ? formatDataSourceLine(leadersMetadata.filename, leadersMetadata.lastUpdate)
+        ? { name: leadersMetadata.filename, updated: leadersMetadata.lastUpdate }
         : undefined,
       onExport: handleExportCsv,
       endorseUrl: buildEndorsementUrl({
@@ -682,14 +695,21 @@ export const LeadersGrid = ({
 
   const total = visibleLeaders.length
   const [cardsShown, setCardsShown] = useState(25)
-  const rowToggle = (v: LeaderView) => setParam('view', v === 'rows' ? null : v)
+  const rowToggle = (v: LeaderView) => {
+    try {
+      localStorage.setItem(LEADERS_VIEW_LS_KEY, v)
+    } catch {
+      /* ignore */
+    }
+    setParam('view', v === 'rows' ? null : v)
+  }
   const sortOptions = [
+    ...(sortBy === 'relevance' || selectedPersona
+      ? [{ id: 'relevance' as LeaderSortOption, label: 'Relevance' }]
+      : []),
     { id: 'name' as LeaderSortOption, label: 'Name A–Z' },
     { id: 'country' as LeaderSortOption, label: 'Country' },
     { id: 'category' as LeaderSortOption, label: 'Category' },
-    ...(sortBy === 'relevance' || selectedPersona === 'executive'
-      ? [{ id: 'relevance' as LeaderSortOption, label: 'Relevance' }]
-      : []),
   ]
   const peopleTools = (
     <>
@@ -896,12 +916,10 @@ export const LeadersGrid = ({
       ).size.toLocaleString('en-GB'),
       action: 'See the chart ›',
       onSelect: () => {
-        if (isPhone) {
-          setChartOpen(true)
-          document.querySelector<HTMLButtonElement>('#directory-chart button')?.focus()
-        } else {
+        setChartOpen(true)
+        requestAnimationFrame(() => {
           document.querySelector('[data-people-chart]')?.scrollIntoView?.({ block: 'start' })
-        }
+        })
       },
     },
   ]
@@ -932,40 +950,13 @@ export const LeadersGrid = ({
 
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Community"
       title="Community"
-      summary="People appearing in post-quantum research, standards, policy and implementation sources."
+      decision={PILOT_COMMUNITY.decision}
+      takeaway={PILOT_COMMUNITY.takeaway}
       count={{ value: total, unit: total === 1 ? 'person' : 'people' }}
       forYou={forYou}
       titleClassName="page-title"
     />
-  )
-
-  const consentActions = (
-    <div
-      id="community-listing-options"
-      data-testid="leader-consent-strip"
-      className="flex flex-wrap items-center gap-2"
-    >
-      <RoleButton
-        onClick={() => {
-          setIsConsentModalOpen(true)
-          logEvent('Leaders', 'Open Consent Modal')
-        }}
-      >
-        <Award size={16} aria-hidden="true" />I consent to be listed in the PQC Community
-      </RoleButton>
-      <RoleButton
-        emphasis="quiet"
-        onClick={() => {
-          setIsRemovalModalOpen(true)
-          logEvent('Leaders', 'Open Removal Modal')
-        }}
-      >
-        <ShieldX size={16} aria-hidden="true" />
-        Request removal
-      </RoleButton>
-    </div>
   )
 
   const notice = simEmbed ? null : (
@@ -977,7 +968,11 @@ export const LeadersGrid = ({
           <div className="flex flex-col gap-3">
             {guidance}
             {curiousNote}
-            <a href="#community-listing-options" className="text-primary-legible underline">
+            <a
+              href="#community-listing-options"
+              onClick={() => setListingOptionsOpen(true)}
+              className="text-primary-legible underline"
+            >
               Listing consent and removal options
             </a>
           </div>
@@ -1028,6 +1023,7 @@ export const LeadersGrid = ({
       title="At a glance"
       hideTitle={false}
       aside="people in the directory"
+      phoneLayout="two-column-actions"
       tiles={tiles}
     />
   )
@@ -1049,16 +1045,10 @@ export const LeadersGrid = ({
         title="Where they are"
         hideTitle={false}
         dataAttrs={{ 'data-people-chart': '' }}
-        aside={
-          aliasSplit
-            ? `country as recorded: "${aliasSplit[0]}" and "${aliasSplit[1]}" are separate values today`
-            : undefined
-        }
         bars={countryCounts.slice(0, 8).map(([label, value]) => ({ label, value }))}
         layout="columns"
         table={{ columns: ['Country', 'People'], rows: countryCounts }}
         source="From the Country field"
-        note={aliasSplit ? 'Two spellings of one country split the largest group.' : undefined}
         onSelectBar={(label) => filters.set({ country: selectedCountry === label ? 'All' : label })}
         selectedBar={selectedCountry === 'All' ? null : selectedCountry}
         status={countryCounts.length === 0 ? 'empty' : 'ready'}
@@ -1069,7 +1059,6 @@ export const LeadersGrid = ({
 
   const main = (
     <div className="flex min-w-0 flex-col gap-4">
-      {!isPhone && chartBlock}
       {view === 'table'
         ? tableBlock
         : view === 'cards'
@@ -1077,22 +1066,18 @@ export const LeadersGrid = ({
           : view === 'sector'
             ? sectorBlock
             : rowsBlock}
-      {!simEmbed && consentActions}
     </div>
   )
 
   const sections: ShapeSection[] = [
-    ...(isPhone
-      ? [
-          {
-            id: 'directory-chart',
-            title: 'Where they are',
-            content: chartBlock,
-            open: chartOpen,
-            onOpenChange: setChartOpen,
-          },
-        ]
-      : []),
+    {
+      id: 'directory-chart',
+      title: 'Where they are',
+      summary: 'Listed contributors by country and region',
+      content: chartBlock,
+      open: chartOpen,
+      onOpenChange: setChartOpen,
+    },
   ]
   if (!simEmbed && selectedPersona === 'executive')
     sections.push({
@@ -1107,44 +1092,58 @@ export const LeadersGrid = ({
         />
       ),
     })
+  if (!simEmbed)
+    sections.push({
+      id: 'community-listing-options',
+      title: 'Listing consent and removal',
+      summary: 'Request to be added, corrected, or removed from this directory',
+      content: <LeaderListingOptions />,
+      open: listingOptionsOpen,
+      onOpenChange: setListingOptionsOpen,
+    })
 
   return (
-    <>
-      <ListPage
-        className={cn(phoneGutter)}
-        header={header}
-        notice={notice}
-        filters={filtersRow}
-        activeFilters={{ filters: activeFilters, onClearAll: handleClearAll }}
-        tiles={tilesBlock}
-        facets={
-          isPhone ? undefined : <FacetColumn groups={facetGroups} label="Filter the people" />
-        }
-        facetsLabel="Filter the people"
-        main={main}
-        sections={sections}
-        viewer={
-          <KnowledgeRecordViewer
-            tag={openLeader ? leaderTag(openLeader) : null}
-            onClose={() => setOpen(null)}
-            onOpenRelated={(tag) => {
-              if (tag.startsWith('LDR:')) setOpen(tag)
-              else window.location.assign(`/go/${encodeURIComponent(tag)}`)
-            }}
-            extra={viewerExtra}
-            feedbackCategory="leader-endorsement"
-            pagePath="/leaders"
+    <ListPage
+      className={cn(phoneGutter)}
+      header={header}
+      notice={notice}
+      learningFrame={
+        simEmbed ? undefined : (
+          <LearningFrame
+            variant="light"
+            establishes={PILOT_COMMUNITY.learningFrame.establishes}
+            doesNot={PILOT_COMMUNITY.learningFrame.doesNot}
           />
-        }
-      />
-      <LeaderConsentModal
-        isOpen={isConsentModalOpen}
-        onClose={() => setIsConsentModalOpen(false)}
-      />
-      <LeaderRemovalModal
-        isOpen={isRemovalModalOpen}
-        onClose={() => setIsRemovalModalOpen(false)}
-      />
-    </>
+        )
+      }
+      filters={filtersRow}
+      activeFilters={{ filters: activeFilters, onClearAll: handleClearAll }}
+      tiles={tilesBlock}
+      facets={isPhone ? undefined : <FacetColumn groups={facetGroups} label="Filter the people" />}
+      facetsLabel="Filter the people"
+      main={main}
+      nextAction={
+        simEmbed ? undefined : (
+          <NextAction
+            hubStep={PILOT_COMMUNITY.nextAction.hubStep}
+            ownToolsStep={PILOT_COMMUNITY.nextAction.ownToolsStep}
+          />
+        )
+      }
+      sections={sections}
+      viewer={
+        <KnowledgeRecordViewer
+          tag={openLeader ? leaderTag(openLeader) : null}
+          onClose={() => setOpen(null)}
+          onOpenRelated={(tag) => {
+            if (tag.startsWith('LDR:')) setOpen(tag)
+            else window.location.assign(`/go/${encodeURIComponent(tag)}`)
+          }}
+          extra={viewerExtra}
+          feedbackCategory="leader-endorsement"
+          pagePath="/leaders"
+        />
+      }
+    />
   )
 }

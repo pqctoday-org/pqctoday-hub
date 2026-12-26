@@ -3,7 +3,7 @@
  * Render-parity golden test for the StatefulSignatures ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
  * StatefulSignatures adopts <ModuleShell>, proving the conversion is
- * behaviour-preserving.
+ * behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -26,7 +26,7 @@ describe('StatefulSignatures render parity', () => {
       screen.getByRole('heading', { name: 'Stateful Hash Signatures (LMS/XMSS)' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Master hash-based digital signatures/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

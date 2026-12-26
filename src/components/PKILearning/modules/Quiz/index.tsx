@@ -6,16 +6,19 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { PERSONAS } from '@/data/learningPersonas'
 import { QUIZ_QUESTIONS, quizMetadata, QUIZ_CATEGORIES } from '@/data/quizData'
+import { resolveModuleQuizCategory } from '@/data/moduleQuizCategory'
 import { QuizIntro } from './QuizIntro'
 import { OTHER_ROLES_SCORE_NOTE } from './roleScope'
 import { QuizWizard } from './QuizWizard'
 import type { QuizCompletionData } from './QuizWizard'
+import { MODULE_ID_RENAMES } from '@/components/PKILearning/manifest/contentVersion'
 import { QuizResults } from './QuizResults'
 import type { QuizCategory, QuizMode, QuizQuestion } from './types'
 import { logQuizSession } from '@/utils/analytics'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileQuizResults } from '@/components/Mobile/screens/MobileQuizResults'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 const MODULE_ID = 'quiz'
 const SECONDS_PER_QUESTION = 45
@@ -187,15 +190,16 @@ function sampleQuestions(questions: QuizQuestion[], count: number): QuizQuestion
   return shuffleArray(sampled)
 }
 
-/** Parse and validate ?category= comma-separated URL param */
+/** Parse and validate ?category= comma-separated URL param (resolving module aliases like ai-crypto-attacks → ai-crypto-threats) */
 function parseCategoryParam(param: string | null): QuizCategory[] | null {
   if (!param) return null
   const validIds = new Set<string>(QUIZ_CATEGORIES.map((c) => c.id))
   const parsed = param
     .split(',')
     .map((s) => s.trim())
+    .map((s) => resolveModuleQuizCategory(MODULE_ID_RENAMES[s] ?? s)) // an old link may name a retired lesson
     .filter((s) => validIds.has(s)) as QuizCategory[]
-  return parsed.length > 0 ? parsed : null
+  return parsed.length > 0 ? [...new Set(parsed)] : null
 }
 
 export const QuizModule: React.FC = () => {
@@ -208,7 +212,7 @@ export const QuizModule: React.FC = () => {
     checkpointLabel?: string
   } | null
   const urlCategories = useMemo(
-    () => parseCategoryParam(searchParams.get('category')),
+    () => parseCategoryParam(searchParams.get('category') ?? searchParams.get('categories')),
     [searchParams]
   )
 
@@ -235,6 +239,7 @@ export const QuizModule: React.FC = () => {
   }, [storeIndustry, selectedIndustries.length])
   const persona = selectedPersona ? PERSONAS[selectedPersona] : null
   const [view, setView] = useState<'intro' | 'quiz' | 'results'>('intro')
+  const [openFullSetup, setOpenFullSetup] = useState(false)
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([])
   const [completionData, setCompletionData] = useState<QuizCompletionData | null>(null)
   const [lastMode, setLastMode] = useState<QuizMode>('timed')
@@ -423,6 +428,7 @@ export const QuizModule: React.FC = () => {
   }, [handleStart, lastMode, lastCategories, lastTimeMin, lastLimit])
 
   const handleChangeTopics = useCallback(() => {
+    setOpenFullSetup(true)
     setView('intro')
     setCompletionData(null)
   }, [])
@@ -534,6 +540,7 @@ export const QuizModule: React.FC = () => {
 
   const introElement = (
     <QuizIntro
+      key={`${requestedTopics?.join(',') ?? 'plain'}-${openFullSetup ? 'custom' : 'scoped'}`}
       noticeNote={noMatchNotice}
       previousScores={previousScores}
       onStart={handleStart}
@@ -544,7 +551,11 @@ export const QuizModule: React.FC = () => {
         filteredQuestions.filter((q) => q.quizMode === 'quick' || q.quizMode === 'both').length
       }
       categories={filteredCategories}
+      allCategories={QUIZ_CATEGORIES}
       initialCategories={initialCategories}
+      scopedCategories={requestedTopics}
+      checkpointLabel={checkpointState?.checkpointLabel}
+      initialCustomizing={openFullSetup}
       personaLabel={checkpointState?.checkpointLabel ?? persona?.label}
       roleLabel={persona?.label}
       allRoles={allRoles}
@@ -600,7 +611,7 @@ export const QuizModule: React.FC = () => {
       body = (
         // px-4 pb-4 pt-4: the same 16 px side gutter the quiz and its results screen use.
         <div className="flex flex-col gap-3 px-4 pb-4 pt-4" data-testid="quiz-length-choice">
-          <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small leading-relaxed text-muted-foreground">
             {mobilePoolSize} questions across {mobileTopicCount}{' '}
             {mobileTopicCount === 1 ? 'topic' : 'topics'}.
             {allRoles && ` From all roles, for this quiz only. ${OTHER_ROLES_SCORE_NOTE}`}
@@ -615,8 +626,8 @@ export const QuizModule: React.FC = () => {
               Back to {persona.label} only
             </Button>
           )}
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={() => {
               mobileAutoStarted.current = true
               handleStart('category', initialCategories, undefined, QUICK_PICK_QUESTIONS)
@@ -624,7 +635,7 @@ export const QuizModule: React.FC = () => {
           >
             Quick pick ({QUICK_PICK_QUESTIONS} questions, about {aboutMinutes(QUICK_PICK_QUESTIONS)}{' '}
             min)
-          </Button>
+          </RoleButton>
           <Button
             variant="outline"
             onClick={() => {
@@ -641,8 +652,8 @@ export const QuizModule: React.FC = () => {
     } else {
       body = (
         <div className="mx-4 mt-4 flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-muted/20 px-4 py-6 text-center">
-          <p className="text-[12.5px] font-semibold text-foreground">Nothing to quiz here yet</p>
-          <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small font-semibold text-foreground">Nothing to quiz here yet</p>
+          <p className="type-small leading-relaxed text-muted-foreground">
             Open a checkpoint from a phase in Learn to take its quiz.
           </p>
         </div>

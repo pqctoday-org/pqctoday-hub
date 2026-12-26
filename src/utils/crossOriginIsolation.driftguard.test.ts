@@ -16,7 +16,7 @@ const SRC = path.join(process.cwd(), 'src')
 
 /** Import specifiers of code that needs SharedArrayBuffer. */
 const SAB_IMPORT =
-  /from\s+['"][^'"]*(hsm\/VpnSimulationPanel|hsm\/SshSimulationPanel|FiveG\/SuciFlow|\.\/SuciFlow|TpmPlayground|services\/python\/pyRuntime|wasm\/strongswan|wasm\/openssh-real)['"]|import\(\s*['"][^'"]*(hsm\/VpnSimulationPanel|hsm\/SshSimulationPanel|TpmPlayground|services\/python\/pyRuntime|wasm\/strongswan|wasm\/openssh-real)['"]/
+  /from\s+['"][^'"]*(hsm\/VpnSimulationPanel|FiveG\/SuciFlow|\.\/SuciFlow|TpmPlayground|services\/python\/pyRuntime|wasm\/strongswan)['"]|import\(\s*['"][^'"]*(hsm\/VpnSimulationPanel|TpmPlayground|services\/python\/pyRuntime|wasm\/strongswan)['"]/
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

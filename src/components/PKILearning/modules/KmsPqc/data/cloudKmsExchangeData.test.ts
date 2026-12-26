@@ -8,7 +8,7 @@
  *  - Four Library references are never cited by this step.
  *  - The headline facts the step teaches are pinned: no post-quantum key import
  *    into AWS KMS, Decapsulate returns the secret to the caller, Google's HPKE
- *    import is Preview, AWS and Azure HPKE are labelled as candidate designs.
+ *    import is documented, AWS and Azure HPKE are labeled as candidate designs.
  */
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
@@ -42,7 +42,7 @@ const EXPECTED: Record<string, string> = {
   'AWS-PQ-Readiness-Confidentiality':
     'AWS lists hybrid post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS Payment Cryptography and the AWS CloudHSM control plane.',
   'Google-Cloud-KMS-Quantum-Safe-Key-Import':
-    'Google Cloud KMS quantum-safe key import, in Preview, wraps imported key material with HPKE using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
+    'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
   'Google-Cloud-KMS-Key-Import':
     'Google Cloud KMS key import wraps key material for transfer using RSA-based import methods.',
   'Google-Cloud-KMS-Release-Notes':
@@ -142,13 +142,13 @@ describe('what the step teaches', () => {
     expect(f.verdict).toMatch(/outside any HSM/)
   })
 
-  it('Google: the HPKE import is labelled Preview and cites the Preview claim', () => {
+  it('Google: the HPKE import is labeled documented and cites its claim', () => {
     const f = flowById('gcp-hpke')
-    expect(f.availability).toBe('preview')
+    expect(f.availability).toBe('documented')
     expect(f.claimIds).toContain('Google-Cloud-KMS-Quantum-Safe-Key-Import')
   })
 
-  it('AWS and Azure: the HPKE flow is labelled a candidate design the provider does not offer', () => {
+  it('AWS and Azure: the HPKE flow is labeled a candidate design the provider does not offer', () => {
     for (const id of ['aws-hpke', 'azure-hpke']) {
       const f = flowById(id)
       expect(f.availability).toBe('candidate')
@@ -215,11 +215,9 @@ describe('what the step teaches', () => {
     expect(step.apiName).not.toMatch(/Import key \(BYOK\)/)
   })
 
-  it('the Google HPKE flow says software protection, Preview and pre-wrapped keys', () => {
+  it('the Google HPKE flow says software protection and pre-wrapped keys', () => {
     const f = flowById('gcp-hpke')
-    expect(f.verdict).toMatch(
-      /software-protected keys only, as Preview, and only with pre-wrapped keys/
-    )
+    expect(f.verdict).toMatch(/software-protected keys only, and only with pre-wrapped keys/)
     expect(f.steps.find((s) => s.id === 'publish')!.params).toContain('protection level = SOFTWARE')
   })
 
@@ -240,9 +238,9 @@ describe('what the step teaches', () => {
     )
   })
 
-  it('states what the two AWS pages say about GovCloud FIPS endpoints, as plain text with no claim id', () => {
+  it('states what the two AWS pages say about Regions, as plain text with no claim id', () => {
     expect(providerById('aws').note).toBe(
-      'AWS\u2019s readiness page lists hybrid post-quantum key exchange for AWS KMS on FIPS and non-FIPS endpoints in commercial and US GovCloud Regions, while its AWS KMS infrastructure security page says hybrid post-quantum TLS is not supported on FIPS endpoints in AWS GovCloud (US). Check the current AWS pages for your Region before relying on post-quantum TLS there.'
+      'AWS\u2019s readiness page lists hybrid post-quantum key exchange for AWS KMS on FIPS and non-FIPS endpoints in commercial and US GovCloud Regions, and its AWS KMS infrastructure security page says hybrid post-quantum TLS is supported in all Regions except the China Regions. Check the current AWS pages for your Region before relying on post-quantum TLS there.'
     )
   })
 

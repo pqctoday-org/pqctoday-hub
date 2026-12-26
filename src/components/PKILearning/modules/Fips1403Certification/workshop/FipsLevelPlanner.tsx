@@ -8,7 +8,7 @@
  * ML-DSA. The rubric scores FIT, never height: a level above what the threat
  * model needs is marked over-specified, not rewarded.
  *
- * Output: an inspectable plain-text plan the learner copies into the capstone.
+ * Output: an inspectable plain-text plan the learner copies to keep.
  */
 import { useMemo, useState, type FC, type ReactNode } from 'react'
 import {
@@ -43,6 +43,7 @@ import {
   type PlannerScenarioId,
   type RouteChoice,
 } from '../data/fipsData'
+import { RoleButton } from '@/components/grammar'
 
 type Focus = 'route' | 'claim'
 
@@ -200,7 +201,7 @@ const Step = ({
     className={`rounded-lg border p-4 ${highlight ? 'border-primary bg-primary/5' : 'border-border'}`}
     aria-labelledby={`fips-planner-step-${n}`}
   >
-    <h3 id={`fips-planner-step-${n}`} className="mb-3 text-sm font-bold text-foreground">
+    <h3 id={`fips-planner-step-${n}`} className="type-block-title mb-3">
       {n}. {title}
     </h3>
     {children}
@@ -284,7 +285,7 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
       }
     }
     lines.push(
-      `Basis: CMVP Management Manual v2.7 and FIPS 140-3 IG of 19 August 2026, as of ${FIPS_AS_OF_LABEL}.`,
+      `Basis: CMVP Management Manual v2.8 (20 November 2026) and FIPS 140-3 IG of 3 December 2026 (baseline read ${FIPS_AS_OF_LABEL}; cohort and guidance rechecked December 2026).`,
       'Practitioner orientation — not laboratory training.'
     )
     return lines.join('\n')
@@ -303,10 +304,10 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="min-w-0 max-w-full space-y-5 overflow-x-hidden">
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="mb-2 flex items-center gap-2">
           <ShieldCheck size={20} className="text-primary" aria-hidden="true" />
-          <h2 className="text-lg font-bold text-foreground">
+          <h2 className="type-section-title">
             {ANCHOR_SCENARIO.name}{' '}
             <span className="text-sm font-normal text-muted-foreground">
               ({ANCHOR_SCENARIO.fictionalLabel} network HSM)
@@ -476,10 +477,10 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
       </Step>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="gradient" disabled={!complete} onClick={() => setChecked(true)}>
+        <RoleButton emphasis="primary" disabled={!complete} onClick={() => setChecked(true)}>
           <ClipboardList size={16} className="mr-2" aria-hidden="true" />
           Check my plan
-        </Button>
+        </RoleButton>
         <Button variant="outline" onClick={reset}>
           <RotateCcw size={16} className="mr-2" aria-hidden="true" />
           Reset
@@ -492,7 +493,7 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
       </div>
 
       {checked ? (
-        <div className="glass-panel space-y-3 p-5" aria-live="polite">
+        <div className="rounded-2xl border border-border bg-card space-y-3 p-5" aria-live="polite">
           <p className="text-sm font-bold text-foreground">
             {score} of 5 decisions defensible for “{scenario.title}”
           </p>
@@ -545,11 +546,9 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
       ) : null}
 
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground">
-            Your plan (copy it into the capstone)
-          </h3>
+          <h3 className="type-block-title">Your plan (copy it to keep)</h3>
           <CopyButton text={planText} label="Copy plan" />
         </div>
         <CodeBlock

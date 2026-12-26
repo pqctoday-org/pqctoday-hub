@@ -7,7 +7,7 @@ import { QUIZ_QUESTIONS, QUIZ_CATEGORIES } from '@/data/quizData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
-/** The question on screen: the options of Check yourself are labelled with its prompt. */
+/** The question on screen: the options of Check yourself are labeled with its prompt. */
 const shownQuestion = () =>
   (screen.queryByRole('radiogroup') ?? screen.getByRole('group')).getAttribute('aria-label') ?? ''
 

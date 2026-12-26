@@ -7,7 +7,7 @@
  * same route→metadata tables the desktop top bar reads, rather than a
  * copy. MainLayout.tsx re-imports all of them under the same names.
  */
-import type { ViewType } from './authoritativeSourcesData'
+import type { ViewType } from './trustedSourcesData'
 import type { PageId } from './userManualData'
 
 // '/compliance' is deliberately ABSENT here — ux-standard.md P10 has a MUST
@@ -23,15 +23,22 @@ export const ROUTE_VIEW_TYPE: Partial<Record<string, ViewType>> = {
   '/migrate': 'Migrate',
   '/patents': 'Patents',
   // OpenSSL Studio's own (now-removed) PageHeader call passed viewType="Library"
-  // (it reuses the Library authoritative-sources list — there is no distinct
+  // (it reuses the Library trusted-sources list — there is no distinct
   // "OpenSSL" ViewType) — preserved here so /openssl keeps its Sources button.
   '/openssl': 'Library',
+  // World synthesizes Industry Landscape, Library, Threats, Timeline, Compliance, Leaders, and Migrate
+  // records; reuse the Library trusted-sources registry view so /world has a top-bar Sources drawer.
+  '/world': 'Library',
 }
 
 export const ROUTE_PAGE_ID: Partial<Record<string, PageId>> = {
+  '/': 'home',
+  '/world': 'world',
   '/timeline': 'timeline',
   '/algorithms': 'algorithms',
   '/library': 'library',
+  '/ai': 'ai',
+  '/quantum': 'quantum',
   '/playground': 'playground',
   '/openssl': 'openssl-studio',
   '/threats': 'threats',
@@ -48,17 +55,27 @@ export const ROUTE_PAGE_ID: Partial<Record<string, PageId>> = {
   '/business/tools': 'business-center',
   '/learn': 'learn',
   '/navigate': 'navigate',
+  '/explore': 'explore',
+  '/revisions': 'revisions',
+  '/about': 'about',
+  '/faq': 'faq',
   '/changelog': 'changelog',
+  '/simulation': 'simulation',
 }
 
 /**
  * Prefix fallback for `ROUTE_PAGE_ID`, which is an exact-path table. Nested
- * routes inherit their section's user-manual page — `/learn/pqc-101` and
- * `/learn/quiz` both document under `learn`. Deliberately a small explicit
- * list, not a generic "first path segment" rule: only sections whose nested
- * routes genuinely share one manual entry belong here.
+ * routes inherit their section's user-manual page — `/learn/pqc-101`,
+ * `/playground/hsm`, and `/business/tools/roi` all resolve to their parent
+ * section guide. Deliberately a small explicit list, not a generic "first path
+ * segment" rule: only sections whose nested routes genuinely share one manual
+ * entry belong here.
  */
-export const NESTED_ROUTE_PAGE_ID: ReadonlyArray<readonly [string, PageId]> = [['/learn/', 'learn']]
+export const NESTED_ROUTE_PAGE_ID: ReadonlyArray<readonly [string, PageId]> = [
+  ['/learn/', 'learn'],
+  ['/playground/', 'playground'],
+  ['/business/tools/', 'business-center'],
+]
 
 export const pageIdForNestedRoute = (pathname: string): PageId | undefined =>
   NESTED_ROUTE_PAGE_ID.find(([prefix]) => pathname.startsWith(prefix))?.[1]
@@ -119,8 +136,8 @@ export const ROUTE_SHARE: Partial<Record<string, { title: string; text?: string 
     text: 'Explore post-quantum cryptography standards, drafts, and key documents.',
   },
   '/openssl': {
-    title: 'OpenSSL Studio — Interactive OpenSSL v3.6.3 in Your Browser',
-    text: 'Run real OpenSSL 3.6.3 commands — key generation, certificates, KEM, PQC — entirely in your browser via WebAssembly.',
+    title: 'OpenSSL Studio — Interactive OpenSSL v4.1.1 in Your Browser',
+    text: 'Run real OpenSSL 4.1.1 commands — key generation, certificates, KEM, PQC — entirely in your browser via WebAssembly.',
   },
   '/patents': {
     title: 'PQC Patents — Post-Quantum Migration Patent Corpus',
@@ -137,5 +154,9 @@ export const ROUTE_SHARE: Partial<Record<string, { title: string; text?: string 
   '/timeline': {
     title: 'PQC Migration Timeline — Global Post-Quantum Cryptography Roadmap',
     text: 'Compare PQC migration timelines across nations — track phases from discovery to full migration.',
+  },
+  '/world': {
+    title: 'PQC World — Interactive City & Global Infrastructure Map',
+    text: 'See what cryptography protects daily life across 24 places in an interactive miniature city, test quantum and AI-assisted break scenarios, and inspect verified infrastructure sites and national PQC presence on the Globe.',
   },
 }

@@ -70,17 +70,56 @@ function entryFor(vendorId: string, empty: boolean): RoadmapEntry {
   }
 }
 
-/** Vendors with a roadmap row and/or an analysis, by name. */
+const NON_VENDOR_TYPE_RE = /\b(government|standards?\s*body|regulator|regulatory|agency)\b/i
+
+/**
+ * True when a roadmap row represents an actual published roadmap rather than a
+ * "no public PQC roadmap found" placeholder record.
+ */
+export function isPublishedRoadmapRow(row: {
+  roadmapType?: string
+  roadmapTitle?: string
+}): boolean {
+  const type = String(row.roadmapType ?? '')
+    .trim()
+    .toLowerCase()
+  if (type === 'no_public_roadmap') return false
+  if (/^no public pqc roadmap/i.test((row.roadmapTitle ?? '').trim())) return false
+  return true
+}
+
+/**
+ * True when a vendor belongs in the Vendor roadmaps list:
+ * - Excludes non-vendor regulators, government agencies, and standards bodies
+ *   that ship 0 catalogue products (e.g. ANSSI, NCSC UK, DST India, NICT).
+ * - Excludes entries whose only roadmap rows are `no_public_roadmap`
+ *   placeholders (e.g. AIMS).
+ */
+export function isEligibleRoadmapVendor(vendorId: string): boolean {
+  const products = productsForVendor(vendorId)
+  const vendor = vendorMap.get(vendorId)
+  if (products.length === 0 && NON_VENDOR_TYPE_RE.test(vendor?.vendorType ?? '')) {
+    return false
+  }
+  const roadmaps = roadmapByVendorId.get(vendorId) ?? []
+  const hasPublished = roadmaps.some(isPublishedRoadmapRow)
+  const hasEnrichment = enrichmentByVendorId.has(vendorId)
+  if (roadmaps.length > 0 && !hasPublished) return false
+  return hasPublished || hasEnrichment
+}
+
+/** Vendors with a published roadmap row and/or an analysis, excluding non-vendor regulators and no-public-roadmap placeholders. */
 export function roadmapEntries(): RoadmapEntry[] {
   const ids = new Set<string>([...roadmapByVendorId.keys(), ...enrichmentByVendorId.keys()])
   return [...ids]
+    .filter(isEligibleRoadmapVendor)
     .map((id) => entryFor(id, false))
     .sort((a, b) => a.vendorName.localeCompare(b.vendorName))
 }
 
 /** The reader's own vendors that have no roadmap row and no analysis. */
 export function emptyEntriesFor(vendorIds: Iterable<string>): RoadmapEntry[] {
-  const covered = new Set<string>([...roadmapByVendorId.keys(), ...enrichmentByVendorId.keys()])
+  const covered = new Set<string>(roadmapEntries().map((e) => e.vendorId))
   return [...new Set(vendorIds)]
     .filter((id) => !covered.has(id))
     .map((id) => entryFor(id, true))

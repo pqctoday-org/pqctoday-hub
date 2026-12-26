@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Runtime browser detection for the VPN / SSH simulators.
+ * Runtime browser detection for the VPN simulator. (The SSH simulator has no such gate: its
+ * single-threaded OpenSSH worker runs in Firefox and WebKit too.)
  *
- * The strongSwan WASM + cross-Worker KEM handshake + SharedArrayBuffer
+ * The strongSwan WASM + cross-Worker KEM handshake + SharedArrayBuffer (sab-optional)
  * workers were all engineered and tested on Chromium (Chrome, Edge,
  * Brave, Opera, Arc). Safari and Firefox have divergent support for:
- *   - `SharedArrayBuffer` gating by COEP/COOP headers (works but with
+ *   - `SharedArrayBuffer` gating by COEP/COOP headers (works but with (sab-optional)
  *     different quirks)
  *   - `Atomics.waitAsync`
  *   - `importScripts` inside module workers
@@ -67,7 +68,7 @@ export function detectBrowser(userAgent?: string): BrowserSupport {
       name: 'iOS',
       isIOS: true,
       reason:
-        'This live simulation needs browser-engine features (SharedArrayBuffer + WASM threads) that WebKit does not yet support — and Apple requires every browser on iPhone/iPad, including Chrome and Edge, to run on WebKit. There is no in-browser fix on this device; the walkthrough below still covers the same handshake step by step. On a desktop browser (Chrome, Edge, or Brave), the live version works.',
+        'This live simulation needs browser-engine features (SharedArrayBuffer + WASM threads) that WebKit does not yet support — and Apple requires every browser on iPhone/iPad, including Chrome and Edge, to run on WebKit. There is no in-browser fix on this device; the walkthrough below still covers the same handshake step by step. On a desktop browser (Chrome, Edge, or Brave), the live version works.', // sab-optional: message text
     }
   }
 
@@ -79,7 +80,7 @@ export function detectBrowser(userAgent?: string): BrowserSupport {
       supported: false,
       name: 'Firefox',
       reason:
-        'Firefox has divergent SharedArrayBuffer + COEP/COOP behaviour that we have not verified against the strongSwan WASM build. Please use Chrome, Edge, or Brave.',
+        'Firefox has divergent SharedArrayBuffer + COEP/COOP behavior that we have not verified against the strongSwan WASM build. Please use Chrome, Edge, or Brave.', // sab-optional: message text
     }
   }
   if (isSafari) {

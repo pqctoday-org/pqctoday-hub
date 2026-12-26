@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 import { useNavigate, Link } from 'react-router'
 import { BookOpen, Briefcase, Wrench } from 'lucide-react'
 import {
@@ -8,6 +9,7 @@ import {
   ChoiceChips,
   ClosedSection,
   ListPage,
+  NextAction,
   PageHeader,
   RecordList,
   RoleButton,
@@ -35,9 +37,19 @@ import { RoleToolsRow } from './RoleToolsRow'
 import { boardRelatedLinks } from '@/data/boardRelatedLinks'
 import { DeveloperPythonEntry } from './DeveloperPythonEntry'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useModuleStore } from '@/store/useModuleStore'
+import { useRightPanelStore } from '@/store/useRightPanelStore'
+import { useAssistantSessionStore } from '@/store/useAssistantSessionStore'
+import { useChatStore } from '@/store/useChatStore'
+import { RoleOpticGraphic } from '@/components/Landing/RoleOpticGraphic'
 import { REGION_LABELS } from '@/data/regionIndustryOptions'
-import { logRoleBoardVariantSelected, logRoleBoardCtaClick } from '@/utils/analytics'
+import {
+  logRoleBoardVariantSelected,
+  logRoleBoardCtaClick,
+  logPersonaSelected,
+} from '@/utils/analytics'
 import { useExecDecisionMode } from '@/services/featureFlags'
+import { PILOT_ROLE_BOARDS } from '@/data/pilotGrammarCopy'
 import {
   executiveDecisionStep,
   formatTrackMinutes,
@@ -132,9 +144,21 @@ function ProvenanceChip({ label }: { label: string }) {
   )
 }
 
-/** The path position of a step, "P3" from the framework phase id `p3`; none for a step with no phase. */
-const phaseMark = (phaseId: string): string | undefined =>
-  /^p\d+$/.test(phaseId) ? phaseId.toUpperCase() : undefined
+/** Plain-English migration phase shown inside the active board description (never as a P# suffix on path chips). */
+const PHASE_LABELS: Record<string, string> = {
+  p0: 'Migration phase 0 · Mandate & governance',
+  p1: 'Migration phase 1 · Discovery & posture',
+  p2: 'Migration phase 2 · Cryptography inventory',
+  p3: 'Migration phase 3 · Risk & compliance',
+  p4: 'Migration phase 4 · Architecture & roadmap',
+  p5: 'Migration phase 5 · Pilot & cutover',
+  p6: 'Migration phase 6 · Key infrastructure & capacity',
+  p7: 'Migration phase 7 · Suppliers & assurance',
+  'verify-close': 'Verification & closeout',
+}
+const phaseLabel = (phaseId: string): string | undefined =>
+  // eslint-disable-next-line security/detect-object-injection -- fixed phaseId lookup
+  PHASE_LABELS[phaseId]
 const phaseNumber = (phaseId: string): number =>
   /^p\d+$/.test(phaseId) ? Number(phaseId.slice(1)) : Number.MAX_SAFE_INTEGER
 
@@ -162,6 +186,17 @@ export function PersonaBoardView({
   const forYou = usePersonaForYou('/')
   const { setPersona } = usePersonaStore()
   const [stageFilter, setStageFilter] = useState<string | null>(null)
+  const chipRowRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = chipRowRef.current
+    if (!phone || !row) return
+    const chosen = row.querySelector<HTMLElement>('[aria-checked="true"]')
+    if (!chosen) return
+    const left = chosen.offsetLeft - row.offsetLeft
+    if (left < row.scrollLeft || left + chosen.offsetWidth > row.scrollLeft + row.clientWidth) {
+      row.scrollLeft = Math.max(0, left - 8)
+    }
+  }, [phone, active.id])
   // eslint-disable-next-line security/detect-object-injection -- personaId is the typed PersonaId union, not user input
   const persona = PERSONAS[personaId]
 
@@ -217,34 +252,52 @@ export function PersonaBoardView({
     </>
   )
 
+  const activePhaseLabel = phaseLabel(active.phaseId)
+
   // The one filter row: the role's steps, one chosen (they switch the whole board).
   const stepChoice = (
     <div data-filter-part className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <h2 className="type-block-title">Your path as {persona.label}</h2>
-        <span className="type-small hidden text-muted-foreground md:inline">
-          Role-board steps, by phase
-        </span>
+        <span className="type-small hidden text-muted-foreground md:inline">Recommended path</span>
       </div>
-      <ChoiceChips
-        arrows={!phone}
-        className="gap-x-1 gap-y-1 [&_button]:px-2 md:[&_button]:px-2.5"
-        label="Choose what you want to do"
-        testId="board-variant-chips"
-        value={active.id}
-        options={steps.map((v) => ({
-          value: v.id,
-          label: v.chipLabel,
-          suffix: phaseMark(v.phaseId),
-          title: v.chipDescription,
-          testId: `board-variant-chip-${v.id}`,
-        }))}
-        onChange={(id) => {
-          logRoleBoardVariantSelected(personaId, id)
-          onSelectVariant?.(id)
-        }}
-      />
-      <p className="type-small text-muted-foreground">{active.chipDescription}</p>
+      {/* On a phone the steps are one row that scrolls sideways, so they never push the next step
+          off the first screen; the chosen step is scrolled into view. */}
+      <div
+        ref={chipRowRef}
+        data-testid="board-variant-chip-row"
+        className={cn(phone && '-mx-1 overflow-x-auto px-1 pb-1')}
+      >
+        <ChoiceChips
+          arrows={!phone}
+          className={cn(
+            'gap-x-1 gap-y-1 [&_button]:px-2 md:[&_button]:px-2.5',
+            phone && 'flex-nowrap [&_button]:shrink-0 [&_button]:whitespace-nowrap'
+          )}
+          label="Choose what you want to do"
+          testId="board-variant-chips"
+          value={active.id}
+          options={steps.map((v) => ({
+            value: v.id,
+            label: v.chipLabel,
+            title: v.chipDescription,
+            testId: `board-variant-chip-${v.id}`,
+          }))}
+          onChange={(id) => {
+            logRoleBoardVariantSelected(personaId, id)
+            onSelectVariant?.(id)
+          }}
+        />
+      </div>
+      <p className="type-small text-muted-foreground">
+        {activePhaseLabel && (
+          <>
+            <span className="font-medium text-foreground">{activePhaseLabel}</span>
+            {' · '}
+          </>
+        )}
+        {active.chipDescription}
+      </p>
     </div>
   )
 
@@ -297,38 +350,53 @@ export function PersonaBoardView({
   // related pages, tools, the background track, then the page-level extras (switch role, doors, belt).
   const sections: ShapeSection[] = []
   const roleAndRegion = [persona.label, liveBadgeText].filter(Boolean).join(' · ')
+  const stepEvidenceBody = (
+    <div className="flex flex-col gap-3">
+      {phone && (
+        <>
+          <p className="type-eyebrow">{board.heroEyebrow}</p>
+          {forYou?.content}
+          <p>{board.sub}</p>
+        </>
+      )}
+      {liveBadgeText && (
+        <div className="w-fit">
+          <Chip family="category" word={liveBadgeText} />
+        </div>
+      )}
+      {personaId === 'developer' && <DeveloperPythonEntry />}
+      {decision && <div className="flex flex-wrap gap-2">{headerActions}</div>}
+      {proofChips}
+      {sideCard}
+    </div>
+  )
   const stepEvidence = (
     <ClosedSection
       id="this-step"
-      title={phone ? `For you, ${roleAndRegion}` : board.heroEyebrow}
+      title={board.heroEyebrow}
       className="w-full"
-      summary={phone ? 'Step actions and evidence' : board.proofChips[0]}
+      summary={board.proofChips[0]}
     >
-      <div className="flex flex-col gap-3">
-        {phone && (
-          <>
-            <p className="type-eyebrow">{board.heroEyebrow}</p>
-            {forYou?.content}
-            <p>{board.sub}</p>
-          </>
-        )}
-        {liveBadgeText && (
-          <div className="w-fit">
-            <Chip family="category" word={liveBadgeText} />
-          </div>
-        )}
-        {personaId === 'developer' && <DeveloperPythonEntry />}
-        {(decision || phone) && <div className="flex flex-wrap gap-2">{headerActions}</div>}
-        {proofChips}
-        {sideCard}
-      </div>
+      {stepEvidenceBody}
     </ClosedSection>
   )
+  // On a phone the step's own evidence sits in the first closed section, under the next
+  // step, instead of a second role line in the header (the role row above already names the role).
+  if (phone) {
+    sections.push({
+      id: 'this-step',
+      title: 'About this step',
+      summary: 'Step context and evidence',
+      level: 'evidence',
+      content: stepEvidenceBody,
+    })
+  }
   sections.push({
     id: 'walk-out',
     title: board.gridTitle,
     summary: board.gridSub,
     count: board.gridCards.length,
+    level: personaId === 'curious' ? undefined : 'evidence',
     content: (
       <CardGrid
         title={board.gridTitle}
@@ -352,12 +420,61 @@ export function PersonaBoardView({
       />
     ),
   })
+  if (!decision) {
+    sections.push({
+      id: 'role-modules',
+      title: 'Learning modules for your role',
+      summary: 'Background modules tagged for this role, Basics first',
+      count: roleModules.length,
+      level: 'related',
+      content: (
+        <div className="flex flex-col gap-4">
+          <StatTiles
+            title="Your background"
+            className="max-md:[&_ul]:grid-cols-2 max-md:[&_button]:grid max-md:[&_button]:grid-cols-[auto_1fr] max-md:[&_button]:items-baseline max-md:[&_button]:gap-x-2 max-md:[&_[data-tile-action]]:col-span-2 max-md:[&_[data-tile-action]]:inline"
+            hideTitle={false}
+            aside="modules tagged for this role"
+            tiles={[
+              tile('role-modules', 'modules for your role', roleModules.length, null),
+              tile('basics', 'at Basics', atStage('Basics'), 'Basics'),
+              tile('practitioner', 'at Practitioner', atStage('Practitioner'), 'Practitioner'),
+              {
+                id: 'all-modules',
+                label: 'modules in total',
+                value: LEARN_MODULE_COUNT.toLocaleString('en-GB'),
+                action: 'See the list ›',
+                onSelect: () => navigate('/learn?mode=browse'),
+              },
+            ]}
+          />
+          <RecordList
+            title="Start with these"
+            aside="modules for your role, Basics first"
+            rows={listed}
+            initialSize={12}
+            emptyThing="modules"
+            toRow={(m) => ({
+              tag: m.id,
+              title: MODULE_TITLE(m.id),
+              ladderOrder: true,
+              before: <Chip family="category" word="Module" />,
+              meta: [
+                `${m.meta?.stageName ?? ''} · ${MODULE_STEP_COUNTS[m.id] ?? 0} workshop steps`,
+              ],
+            })}
+            onOpen={(id) => navigate(`/learn/${id}`)}
+          />
+        </div>
+      ),
+    })
+  }
   if (relatedLinks.length > 0)
     sections.push({
       id: 'related',
       title: 'Related on this site',
       summary: 'Lessons, Playground tools and Command Center tools for this step',
       count: relatedLinks.length,
+      level: 'related',
       content: (
         <ul className="flex flex-wrap gap-2" aria-label="Related on this site">
           {relatedLinks.map((l) => (
@@ -392,6 +509,7 @@ export function PersonaBoardView({
       title: 'Tools for this role',
       summary: 'Every Playground and Command Center tool the role can reach',
       count: toolCount,
+      level: 'related',
       content: <RoleToolsRow personaId={personaId} />,
     })
   sections.push({
@@ -401,6 +519,7 @@ export function PersonaBoardView({
     summary: decision
       ? `${persona.essentials.length} essentials, ${formatTrackMinutes(persona.essentialsMinutes)}`
       : (board.trackNote ?? 'The essentials for your role; the full path is optional'),
+    level: 'related',
     content: (
       <div
         className="flex flex-col gap-3"
@@ -446,12 +565,14 @@ export function PersonaBoardView({
     title: 'Switch role',
     summary: 'The same board, led by another role',
     count: Object.keys(PERSONAS).length,
+    level: 'details',
     content: (
       <RoleCardGrid
         title="Switch role"
         hideTitle
         onSelect={(id) => {
           setPersona(id)
+          if (id !== personaId) logPersonaSelected(id, 'switch')
         }}
       />
     ),
@@ -509,78 +630,181 @@ export function PersonaBoardView({
     />
   ) : undefined
 
+  // eslint-disable-next-line security/detect-object-injection -- personaId is a typed PersonaId
+  const roleCopy = PILOT_ROLE_BOARDS[personaId]
+  const assistantTurns = useAssistantSessionStore((s) => s.turns)
+  const latestTurn = assistantTurns.length > 0 ? assistantTurns[assistantTurns.length - 1] : null
+  const defaultAssistantQuestion: Record<PersonaId, string> = {
+    executive: 'Which systems carry harvest-now, decrypt-later risk?',
+    grc: 'Which PQC deadlines apply to our compliance frameworks?',
+    developer: 'Which key can I share in hybrid ML-KEM + X25519?',
+    architect: 'How do hybrid certificates affect TLS handshake size?',
+    ops: 'Which HSM firmware versions support ML-KEM and ML-DSA?',
+    researcher: 'How do FIPS 203, 204 and 205 security categories map?',
+    'cert-engineer': 'Which ACVP test groups validate ML-DSA-65 sigVer?',
+    curious: 'Why do quantum computers break RSA but not lattice keys?',
+  }
+  // eslint-disable-next-line security/detect-object-injection -- personaId is a typed PersonaId
+  const threadQuestion = latestTurn?.question ?? defaultAssistantQuestion[personaId]
+
+  const completedOrStartedModules = Object.values(useModuleStore((s) => s.modules)).some(
+    (m) => m?.status === 'completed' || m?.status === 'in-progress'
+  )
+  const continuityHeading =
+    completedOrStartedModules || assistantTurns.length > 0
+      ? 'Continue where you left off'
+      : 'Start your first step'
+
   return (
     <div data-testid={decision ? 'exec-decision-mode' : undefined}>
       <ListPage
         header={
-          <PageHeader
-            eyebrow={`Home · ${persona.label}`}
-            title={board.headline}
-            titleClassName="page-title"
-            summary={phone ? undefined : board.sub}
-            count={phone ? undefined : { value: variants.length, unit: 'steps for your role' }}
-            forYou={
-              !phone && forYou
-                ? {
-                    ...forYou,
-                    role: roleAndRegion,
-                  }
-                : undefined
-            }
-            meta={phone ? stepEvidence : undefined}
-            actions={
-              phone ? undefined : (
-                <>
-                  {!decision && headerActions}
-                  {stepEvidence}
-                </>
-              )
-            }
-          />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)] lg:items-center">
+            <PageHeader
+              eyebrow={`${persona.label} · ${persona.subtitle}`}
+              title={board.headline}
+              titleClassName="page-title"
+              decision={roleCopy?.decision}
+              takeaway={roleCopy?.takeaway}
+              summary={phone || roleCopy ? undefined : board.sub}
+              count={phone ? undefined : { value: variants.length, unit: 'steps for your role' }}
+              forYou={
+                !phone && forYou
+                  ? {
+                      ...forYou,
+                      role: roleAndRegion,
+                    }
+                  : undefined
+              }
+              actions={phone ? undefined : stepEvidence}
+            />
+            <div className="max-md:hidden flex justify-end">
+              <RoleOpticGraphic personaId={personaId} className="max-w-[360px]" />
+            </div>
+          </div>
         }
         notice={notice}
         filters={stepChoice}
-        tiles={
-          decision ? undefined : (
-            <StatTiles
-              title="Your background"
-              className="max-md:[&_ul]:grid-cols-2 max-md:[&_button]:grid max-md:[&_button]:grid-cols-[auto_1fr] max-md:[&_button]:items-baseline max-md:[&_button]:gap-x-2 max-md:[&_[data-tile-action]]:col-span-2 max-md:[&_[data-tile-action]]:inline"
-              hideTitle={false}
-              aside="modules tagged for this role"
-              tiles={[
-                tile('role-modules', 'modules for your role', roleModules.length, null),
-                tile('basics', 'at Basics', atStage('Basics'), 'Basics'),
-                tile('practitioner', 'at Practitioner', atStage('Practitioner'), 'Practitioner'),
-                {
-                  id: 'all-modules',
-                  label: 'modules in total',
-                  value: LEARN_MODULE_COUNT.toLocaleString('en-GB'),
-                  action: 'See the list ›',
-                  onSelect: () => navigate('/learn?mode=browse'),
-                },
-              ]}
-            />
-          )
-        }
         main={
-          nextStep ?? (
-            <RecordList
-              title="Start with these"
-              aside="modules for your role, Basics first"
-              rows={listed}
-              initialSize={12}
-              emptyThing="modules"
-              toRow={(m) => ({
-                tag: m.id,
-                title: MODULE_TITLE(m.id),
-                before: <Chip family="category" word="Module" />,
-                meta: [
-                  `${m.meta?.stageName ?? ''} · ${MODULE_STEP_COUNTS[m.id] ?? 0} workshop steps`,
-                ],
-              })}
-              onOpen={(id) => navigate(`/learn/${id}`)}
-            />
-          )
+          <div className="flex flex-col gap-6">
+            {/* Editorial returning continuity block (Wave Equator Home-Light) */}
+            <section aria-label={continuityHeading} className="border-t border-border pt-5">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+                <h2 className="type-editorial text-foreground">{continuityHeading}</h2>
+                <Link
+                  to="/learn?mode=journey&jview=my-work"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-legible hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                >
+                  <span>My Work</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 border-l-[3px] border-l-primary bg-muted/60 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:divide-x md:divide-border">
+                <div className="p-5">
+                  {nextStep ?? (
+                    <div className="flex flex-col gap-3" data-testid="step-action-panel">
+                      <p className="type-eyebrow">
+                        {phaseLabel(active.phaseId) ?? `Active focus · ${persona.label}`}
+                      </p>
+                      {board.sub && <p className="type-body text-foreground">{board.sub}</p>}
+                      <NextAction
+                        className="border-y-0 py-1"
+                        hubStep={{
+                          label: board.ctaPrimary,
+                          onClick: () => {
+                            logRoleBoardCtaClick(
+                              personaId,
+                              active.id,
+                              'cta_primary_href',
+                              board.ctaPrimaryHref
+                            )
+                            navigate(board.ctaPrimaryHref)
+                          },
+                        }}
+                        secondaryStep={
+                          board.ctaSecondary && board.ctaSecondaryHref
+                            ? {
+                                label: board.ctaSecondary,
+                                onClick: () => {
+                                  logRoleBoardCtaClick(
+                                    personaId,
+                                    active.id,
+                                    'cta_secondary_href',
+                                    board.ctaSecondaryHref
+                                  )
+                                  navigate(board.ctaSecondaryHref)
+                                },
+                              }
+                            : undefined
+                        }
+                        ownToolsStep={roleCopy?.ownToolsStep ?? ''}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col justify-between border-t border-border p-5 md:border-t-0">
+                  <div>
+                    <p className="type-eyebrow">Assistant thread</p>
+                    <p className="mt-1.5 text-base font-bold text-foreground">
+                      {latestTurn ? 'Active session' : 'Role essentials'}
+                    </p>
+                    <p className="mt-1 font-serif italic text-base leading-snug text-foreground">
+                      {threadQuestion}
+                    </p>
+                  </div>
+                  <div className="mt-4">
+                    {/* eslint-disable-next-line no-restricted-syntax -- inline editorial text link action inside resume strip */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!latestTurn) {
+                          useChatStore.getState().setPendingQuestion(threadQuestion)
+                        }
+                        useRightPanelStore.getState().open('chat')
+                      }}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-primary-legible hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                    >
+                      <span>{latestTurn ? 'Resume conversation' : 'Ask in Assistant'}</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Swiss 1px-ruled direct action rows ("Choose what you want to do") */}
+            {relatedLinks.length > 0 && (
+              <section aria-label="Choose what you want to do">
+                <h2 className="type-section-title mb-2 text-foreground">
+                  Choose what you want to do
+                </h2>
+                <ul className="flex flex-col border-t border-border">
+                  {relatedLinks.slice(0, 4).map((l) => (
+                    <li key={l.to} className="border-b border-border">
+                      <Link
+                        to={l.to}
+                        className="grid min-h-[48px] grid-cols-[9rem_minmax(0,1fr)_auto] items-center gap-3 px-1 py-2.5 transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-sm:grid-cols-[minmax(0,1fr)_auto]"
+                      >
+                        <span className="type-eyebrow max-sm:hidden">
+                          {l.kind === 'module'
+                            ? 'Learn'
+                            : l.kind === 'business'
+                              ? 'Business tools'
+                              : 'Playground'}
+                        </span>
+                        <span className="type-body font-bold text-primary-legible">{l.name}</span>
+                        <span aria-hidden="true" className="text-primary-legible">
+                          →
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
         }
         sections={sections}
       />

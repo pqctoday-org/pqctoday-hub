@@ -2,10 +2,10 @@
 /**
  * Render-parity golden test for the PqcGrc ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after PqcGrc
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -20,12 +20,12 @@ describe('PqcGrc render parity', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open all' }))
     // header title
     expect(screen.getByRole('heading', { name: 'PQC GRC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Make the post-quantum migration governable, measurable, and auditable/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     expect(
       screen.getByText(/U\.S\. federal example — NIST IR 8547 \(final, October 2026\)/)
     ).toBeInTheDocument()

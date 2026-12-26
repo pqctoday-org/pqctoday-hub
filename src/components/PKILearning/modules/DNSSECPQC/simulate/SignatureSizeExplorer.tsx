@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import { getAlgorithm } from '@/data/algorithmProperties'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 const DNS_UDP_LIMIT_BYTES = 1232
 
@@ -26,7 +27,7 @@ const ROWS: SizeRow[] = [
     label: getAlgorithm('ECDSA P-256').name,
     bytes: getAlgorithm('ECDSA P-256').signatureOrCiphertextBytes ?? 0,
     pq: false,
-    note: 'Classical, quantum-vulnerable (RFC 6605). The most compact DNSSEC algorithm in use today.',
+    note: 'Classical, quantum-vulnerable (RFC 6605). One of the most compact DNSSEC algorithms in use today.',
   },
   {
     id: 'Ed25519',
@@ -47,7 +48,7 @@ const ROWS: SizeRow[] = [
     label: getAlgorithm('SLH-DSA-SHA2-128s').name,
     bytes: getAlgorithm('SLH-DSA-SHA2-128s').signatureOrCiphertextBytes ?? 0,
     pq: true,
-    note: 'Raw signature size shown. A separate SLH-DSA Merkle Tree Ladder proposal (draft-fregly-dnsop-slh-dsa-mtl-dnssec) amortizes this cost across queries using Merkle proofs.',
+    note: 'Raw signature size shown. A separate SLH-DSA Merkle Tree Ladder proposal (draft-fregly-dnsop-slh-dsa-mtl-dnssec, expired 1 October 2026) would amortize this cost across queries using Merkle proofs.',
   },
 ]
 
@@ -82,7 +83,7 @@ export const SignatureSizeExplorer: React.FC<SignatureSizeExplorerProps> = ({
               key={row.id}
               variant="ghost"
               onClick={() => setHighlighted(row.id)}
-              className={`w-full h-auto block text-left space-y-1 rounded-lg p-3 border transition-colors whitespace-normal ${
+              className={`w-full h-auto block text-left space-y-1 rounded-lg p-3 border transition-colors whitespace-normal max-md:min-h-touch ${
                 isHighlighted
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:bg-muted/50'
@@ -92,9 +93,9 @@ export const SignatureSizeExplorer: React.FC<SignatureSizeExplorerProps> = ({
                 <span className="font-bold text-foreground flex items-center gap-2">
                   {row.label}
                   {row.pq && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/20 text-foreground border border-secondary/40 font-bold">
+                    <TagChip className="px-1.5 py-0.5 rounded bg-secondary/20 text-foreground border border-secondary/40">
                       PQ
-                    </span>
+                    </TagChip>
                   )}
                 </span>
                 <span
@@ -113,7 +114,6 @@ export const SignatureSizeExplorer: React.FC<SignatureSizeExplorerProps> = ({
                 <div
                   className="absolute top-0 bottom-0 border-l-2 border-dashed border-destructive/70"
                   style={{ left: `${(DNS_UDP_LIMIT_BYTES / maxBytes) * 100}%` }}
-                  title={`DNS UDP ceiling: ${DNS_UDP_LIMIT_BYTES.toLocaleString()} B`}
                 />
               </div>
               {isHighlighted && <p className="text-xs text-muted-foreground pt-1">{row.note}</p>}

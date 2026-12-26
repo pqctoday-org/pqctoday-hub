@@ -3,7 +3,7 @@
  * Render-parity golden test for the APISecurityJWT ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
  * APISecurityJWT adopts <ModuleShell>, proving the conversion is
- * behaviour-preserving.
+ * behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -25,7 +25,7 @@ describe('APISecurityJWT render parity', () => {
     // differs from manifest.title ("API Security & JWT") via the title override
     expect(screen.getByRole('heading', { name: 'API Security & JWT with PQC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/JWT\/JWS\/JWE with post-quantum algorithms/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

@@ -50,7 +50,9 @@ test('certification engineer gets evidence-first planning without false readines
   await page.getByRole('tab', { name: /Plan & sequence/i }).click()
   const glance = page.getByRole('region', { name: /^At a glance/ })
   await expect(glance.getByText(/Planning coverage, not readiness/)).toBeVisible()
-  await expect(glance.getByText(/^0% have a catalog example selected/i)).toBeVisible()
+  await expect(
+    glance.getByText(/^0 of 1 planned assets have a catalog example selected \(0%/i)
+  ).toBeVisible()
   await expect(page.getByText(/Nearest CNSA deadline/i)).toHaveCount(0)
   await expect(page.getByText(/^2025$/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Export planning draft/i })).toBeVisible()

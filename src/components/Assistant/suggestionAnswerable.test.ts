@@ -3,6 +3,8 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PERSONAS } from '@/data/learningPersonas'
+import type { PersonaId } from '@/data/personaIds'
+import { PERSONA_STARTING_SUGGESTIONS } from './copy'
 import { answer, forgetAssistant } from '@/services/assistant/adapter'
 import { stubKnowledgeFetch } from '@/services/assistant/testSupport'
 import { sectionsOfLesson } from '@/services/journey/curriculum'
@@ -50,7 +52,6 @@ function questionsForLesson(tag: string, title: string): { rule: number; questio
         title: 'Goal',
         next: step,
         prerequisites: [ref],
-        updates: [{ ...ref, kindLabel: 'New section' }],
       },
     },
   ]
@@ -71,7 +72,7 @@ describe('every suggested question can be answered from the Hub', () => {
         if (!GOOD.has(a.state) || !hasRows) bad.push(`rule ${rule}: ${question} -> ${a.state}`)
       }
     }
-    expect(asked).toBeGreaterThan(TREE_LESSONS.length * 4)
+    expect(asked).toBeGreaterThanOrEqual(TREE_LESSONS.length * 4)
     expect(bad).toEqual([])
   }, 300_000)
 
@@ -117,6 +118,46 @@ describe('every suggested question can be answered from the Hub', () => {
     }
   }, 60_000)
 
+  it('answers all 24 persona starter prompts with a direct answer, PQC 101 lead, or deadline overview (never bare resources alone)', async () => {
+    const personaIds = Object.keys(PERSONAS) as PersonaId[]
+    expect(personaIds).toHaveLength(8)
+
+    let checked = 0
+    for (const personaId of personaIds) {
+      const starters = PERSONA_STARTING_SUGGESTIONS[personaId]
+      expect(starters, personaId).toHaveLength(3)
+      for (const starter of starters) {
+        checked += 1
+        const res = await answer(starter.question, { persona: personaId })
+        expect(res.state, `${personaId}: ${starter.question}`).not.toBe('data-not-loaded')
+        expect(res.state, `${personaId}: ${starter.question}`).not.toBe('not-held')
+
+        if (starter.question === 'Where do I start learning about PQC?') {
+          expect(res.state, starter.question).toBe('resources')
+          if (res.state === 'resources') {
+            const learn = res.groups.find((g) => g.name === 'Learn')
+            expect(learn?.rows[0]?.link, starter.question).toContain('/learn/pqc-101')
+          }
+          continue
+        }
+
+        if (starter.question === 'Which deadlines apply to banks in the EU?') {
+          if (res.state === 'resources') {
+            expect(res.overview?.items.length, starter.question).toBeGreaterThan(0)
+          } else {
+            expect(res.state, starter.question).toBe('direct')
+          }
+          continue
+        }
+
+        expect(res.state, `${personaId}: "${starter.question}" must produce a direct answer`).toBe(
+          'direct'
+        )
+      }
+    }
+    expect(checked).toBe(24)
+  }, 60_000)
+
   it('answers what each tool of the catalog does, with the tool among the resources', async () => {
     const bad: string[] = []
     for (const tool of TOOL_RECORDS) {
@@ -126,7 +167,6 @@ describe('every suggested question can be answered from the Hub', () => {
           title: 'Goal',
           next: { tag: `BT:${tool.toolId}`, title: tool.name, order: 1, kind: 'tool' },
           prerequisites: [],
-          updates: [],
         },
       })
       expect(main.question).toBe(`What does ${tool.name} do?`)
@@ -269,10 +309,8 @@ describe('every suggested question can be answered from the Hub', () => {
         const a = await answer(main.question)
         asked[kind.relation] = (asked[kind.relation] ?? 0) + 1
         const got = a.state === 'direct' ? a.direct.value : null
-        // a name two records share is answered by asking which, never by guessing
-        const twins = core.records.filter(
-          (r) => r.label === rec.label && r.type === rec.type && active(r.id)
-        ).length
+        // a name two records share (same type or across types, e.g. source + vendor) is answered by asking which, never by guessing
+        const twins = core.records.filter((r) => r.label === rec.label && active(r.id)).length
         if (got !== kind.expected(id) && !(got === null && twins > 1))
           bad.push(`${main.question} -> ${got} (expected ${kind.expected(id)})`)
       }

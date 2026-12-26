@@ -40,8 +40,29 @@ export function isCurrentStatus(status: unknown): boolean {
   return typeof status === 'string' && CURRENT_STATUSES.has(status.trim())
 }
 
-export function isCurrentRecord(record: Pick<ComplianceRecord, 'status'>): boolean {
-  return isCurrentStatus(record.status)
+export const SUNSET_PASSED_LABEL = 'Sunset passed — awaiting next NIST refresh'
+
+/**
+ * Display guard: true when a FIPS 140-3 record is still marked Active in the
+ * published snapshot, but its recorded NIST sunset date is strictly before
+ * today (UTC calendar day). Display logic only — invents no status change.
+ */
+export function isFipsSunsetPassed(
+  record: Partial<Pick<ComplianceRecord, 'type' | 'status' | 'sunsetDate'>>,
+  now: Date = new Date()
+): boolean {
+  if (record.type !== 'FIPS 140-3' || !isCurrentStatus(record.status)) return false
+  const raw = typeof record.sunsetDate === 'string' ? record.sunsetDate.trim() : ''
+  const m = /^(\d{4}-\d{2}-\d{2})/.exec(raw)
+  if (!m) return false
+  const todayUtc = now.toISOString().slice(0, 10)
+  return m[1] < todayUtc
+}
+
+export function isCurrentRecord(
+  record: Pick<ComplianceRecord, 'status'> & Partial<Pick<ComplianceRecord, 'type' | 'sunsetDate'>>
+): boolean {
+  return isCurrentStatus(record.status) && !isFipsSunsetPassed(record)
 }
 
 export type StatusTone = 'current' | 'historical' | 'revoked' | 'pending' | 'unknown'
@@ -72,11 +93,11 @@ export function statusBadgeClass(status: unknown): string {
 /** 'current' = Active + Validated only (the default view); 'all' adds historical / archived. */
 export type RecordScope = 'current' | 'all'
 
-export function applyRecordScope<T extends Pick<ComplianceRecord, 'status'>>(
-  records: readonly T[],
-  scope: RecordScope
-): T[] {
-  return scope === 'all' ? [...records] : records.filter(isCurrentRecord)
+export function applyRecordScope<
+  T extends Pick<ComplianceRecord, 'status'> &
+    Partial<Pick<ComplianceRecord, 'type' | 'sunsetDate'>>,
+>(records: readonly T[], scope: RecordScope): T[] {
+  return scope === 'all' ? [...records] : records.filter((r) => isCurrentRecord(r))
 }
 
 // ── Type ──────────────────────────────────────────────────────────────────
@@ -462,7 +483,7 @@ export function pqcStageSummaryLine(summary: PqcStageSummary): string | null {
 // ── Snapshot scope + retrieval (sidecar) ──────────────────────────────────
 
 export const DEFAULT_SCOPE_NOTICE =
-  'FIPS 140-3 modules only (NIST CMVP; FIPS 140-2 moved to Historical in September 2026 and is not included) · NIST CAVP validations for selected PQC families (ML-KEM, ML-DSA, SLH-DSA, LMS) · NIST CMVP entropy source validations (SP 800-90B) · Common Criteria Portal, ANSSI (CC and CSPN) and ENISA EUCC. Not every national certification programme is covered.'
+  'FIPS 140-3 modules only (NIST CMVP; FIPS 140-2 moved to Historical in September 2026 and is not included) · NIST CAVP validations for selected PQC families (ML-KEM, ML-DSA, SLH-DSA, LMS) · NIST CMVP entropy source validations (SP 800-90B) · Common Criteria Portal, ANSSI (CC and CSPN) and ENISA EUCC. Not every national certification program is covered.'
 
 /** Scope notice for the records view and exports; appends the sidecar's exclusion list when present. */
 export function scopeNotice(meta: ComplianceMeta | null | undefined): string {

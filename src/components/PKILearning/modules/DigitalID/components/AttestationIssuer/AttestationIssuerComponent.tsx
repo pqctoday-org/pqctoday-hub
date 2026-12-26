@@ -11,9 +11,8 @@ import type {
 import { createSDJWT } from '../../utils/sdjwt-utils'
 import { signAndVerifySampleBinding, verifyIssuedSampleJwt } from '../../utils/sampleProof'
 import type { CryptoProvider } from '../../utils/crypto-provider'
-import { OpenSSLCryptoProvider } from '../../utils/openssl-crypto-provider'
-import { SoftHSMCryptoProvider, isHsmBackedKey } from '../../utils/hsm-crypto-provider'
-import { DualCryptoProvider } from '../../utils/dual-crypto-provider'
+import { isHsmBackedKey } from '../../utils/hsm-crypto-provider'
+import { cryptoProviderFor } from '../../utils/provider-for-key'
 import { generateX509Certificate } from '../../utils/x509-utils'
 import type { UseHSMResult, HsmKey } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
@@ -86,18 +85,8 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
   const { logs, opensslLogs, activeLogTab, setActiveLogTab, addLog, addOpenSSLLog } =
     useDigitalIDLogs()
 
-  const getCryptoProvider = (): CryptoProvider => {
-    const ossl = new OpenSSLCryptoProvider()
-    if (hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current) {
-      const hsmProvider = new SoftHSMCryptoProvider(
-        hsm.moduleRef.current,
-        hsm.hSessionRef.current,
-        { addKey: hsm.addKey }
-      )
-      return new DualCryptoProvider(hsmProvider, ossl)
-    }
-    return ossl
-  }
+  // A step that signs with a wallet key uses the provider that made that key (see cryptoProviderFor).
+  const getCryptoProvider = (key?: CryptoKey): CryptoProvider => cryptoProviderFor(hsm, key)
 
   // Check for PID availability
   const pidCredential = wallet.credentials.find((c) => c.type.includes('PersonIdentificationData'))
@@ -149,7 +138,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
     // 2. Sign it with PID key to produce authentic crypto log
     const challengePayload = JSON.stringify({ nonce, aud: 'university' })
 
-    const provider = getCryptoProvider()
+    const provider = getCryptoProvider(pidKey)
     if (isHsmBackedKey(pidKey)) {
       addLog('Key Binding Signature via PKCS#11 HSM (CKM_ECDSA_SHA256)')
     }
@@ -189,14 +178,14 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
 
       // 1. Generate Holder Key for Diploma Binding (P-384/ES384 per ARF attestation profile)
       if (hsm.isReady) {
-        hsm.addStepLog("🔑 The Wallet's Proof of Possession (PoP) Key")
+        hsm.addStepLog('🔑 The Diploma Holder Binding Key')
       }
       const holderKey = await provider.generateKeyPair('ES384', 'P-384', addOpenSSLLog)
       addLog(`Generated Holder Key for Binding: ${holderKey.id} (P-384/ES384)`)
 
       // 2. University (Issuer) generates SD-JWT
       if (hsm.isReady) {
-        hsm.addStepLog('🛡️ The Wallet Instance Attestation (WIA) Key')
+        hsm.addStepLog('🏛️ The University Issuer Key')
       }
       const issuerKey = await provider.generateKeyPair('ES384', 'P-384', addOpenSSLLog) // Mock issuer key
 
@@ -307,7 +296,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
 
               {/* Actions */}
               {step === 'START' && (
-                <Button variant="ghost" onClick={handleStart} className="w-full">
+                <Button variant="ghost" onClick={handleStart} className="w-full max-md:min-h-touch">
                   Login to Student Portal
                 </Button>
               )}
@@ -315,7 +304,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
               {step === 'PID_CHECK' &&
                 (!pidCredential ? (
                   <div className="bg-warning/5 p-4 rounded border border-warning/30 text-warning">
-                    <h4 className="font-bold flex items-center gap-2">
+                    <h4 className="type-block-title text-warning flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4" /> Identity Required
                     </h4>
                     <p className="text-sm mt-1">
@@ -329,14 +318,14 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                 ) : (
                   <div className="space-y-3">
                     <p className="text-sm">
-                      The University requests to view your <strong>Name</strong> and{' '}
-                      <strong>Nationality</strong> from your PID.
+                      The University requests to view your <strong>Family name</strong> and{' '}
+                      <strong>Given name</strong> from your PID.
                     </p>
                     <Button
                       variant="ghost"
                       onClick={handlePresentation}
                       disabled={loading}
-                      className="w-full"
+                      className="w-full max-md:min-h-touch"
                     >
                       {loading && <Loader2 className="animate-spin mr-2" />} Share PID Data
                     </Button>
@@ -369,18 +358,18 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                       this example.
                     </p>
                     <p>
-                      For online verification scenarios (like University Diplomas), EUDI ARF
-                      mandates
-                      <InlineTooltip term="SD-JWT VC"> SD-JWT </InlineTooltip> (Selective Disclosure
-                      JWT). Your attributes will be mapped into hashed disclosures safely bundled
-                      through strict Base64Url bindings.
+                      EUDI wallets support both mdoc and SD-JWT VC. This diploma uses
+                      <InlineTooltip term="SD-JWT VC"> SD-JWT VC </InlineTooltip> (built on
+                      Selective Disclosure JWT), which suits online use. Your attributes will be
+                      mapped into hashed disclosures safely bundled through strict Base64Url
+                      bindings.
                     </p>
                   </div>
                   <Button
                     variant="ghost"
                     onClick={handleIssuance}
                     disabled={loading || !proofIsCurrent}
-                    className="w-full"
+                    className="w-full max-md:min-h-touch"
                   >
                     {loading && <Loader2 className="animate-spin mr-2" />} Issue Diploma
                   </Button>
@@ -390,7 +379,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
               {step === 'COMPLETE' && (
                 <div className="bg-success/5 p-4 rounded border border-success/30 text-center">
                   <CheckCircle className="w-12 h-12 text-success mx-auto mb-2" />
-                  <h3 className="font-bold text-success">Diploma Added!</h3>
+                  <h3 className="type-block-title text-success">Diploma Added!</h3>
                   <p className="text-sm text-success mb-4">
                     You can now use your degree to prove your qualifications.
                   </p>
@@ -411,7 +400,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                     activeLogTab === 'protocol'
                       ? 'text-secondary bg-muted/50 border-b-2 border-secondary'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   Protocol log
                 </Button>
@@ -422,7 +411,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                     activeLogTab === 'openssl'
                       ? 'text-success bg-muted/50 border-b-2 border-success'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   OpenSSL log
                 </Button>
@@ -463,7 +452,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
             <Pkcs11LogPanel
               log={hsm.log}
               onClear={hsm.clearLog}
-              title="PKCS#11 Call Log — Attestation Generation (WIA)"
+              title="PKCS#11 Call Log — Diploma Attestation Generation"
               className="mt-4"
               filterFns={['C_GenerateKeyPair', 'C_SignInit', 'C_Sign', 'C_DigestInit', 'C_Digest']}
             />

@@ -63,8 +63,9 @@ const KINDS: readonly {
   {
     kind: 'Threats',
     question: 'harvest now decrypt later threat',
-    open: /^Go to page: AUS-GOV-001/,
-    url: /\/threats\?id=AUS-GOV-001/,
+    // Which threats the answer shows changes with the records; any one of them opens the same way.
+    open: /^Go to page: [A-Z]+(?:-[A-Z]+)*-\d+/,
+    url: /\/threats\?id=[A-Z-]+\d+/,
   },
   {
     kind: 'Leaders',

@@ -6,7 +6,7 @@
  *   - a step that RECORDS AN ARTIFACT  → "Save"  / done-state "Saved"
  *   - a REVIEW-ONLY step (no artifact)  → "Mark complete" / done-state "Completed"
  *
- * Centralised so the wording is changed in one place, never re-typed per tool.
+ * Centralized so the wording is changed in one place, never re-typed per tool.
  */
 export const SAVE_LABEL = 'Save'
 export const SAVE_DONE_LABEL = 'Saved'

@@ -36,8 +36,8 @@ export interface ModuleSource {
   hubPolicy?: boolean
 }
 
-// This immutable protocol snapshot supports reproducible examples. NIST's published
-// draft remains draft-ietf-acvp-spec-01, with a newer October 2026 edition; see acvpSpec.
+// This immutable protocol snapshot supports reproducible examples. NIST's live page
+// is draft-ietf-acvp-spec-01 and is re-dated when NIST republishes it; see acvpSpec.
 // This commit contains the `missing` and `error` vector-set dispositions used here.
 export const ACVP_PROTOCOL_COMMIT = 'd13c6330fd324a2f859844f2f4937e5ac15d083b'
 const ACVP_SPEC_COMMIT = '892fd14710f3a7edbea230d0aecc5511e0257f8e'
@@ -60,10 +60,18 @@ export const SOURCES = {
     id: 'cmvpMM',
     short: 'CMVP Management Manual',
     title: 'FIPS 140-3 CMVP Management Manual',
-    // The v2.7 document itself.
+    // The v2.8 document itself.
     url: 'https://csrc.nist.gov/csrc/media/Projects/cryptographic-module-validation-program/documents/fips%20140-3/FIPS-140-3-CMVP%20Management%20Manual.pdf',
     libraryRefId: 'CMVP-MGMT-MANUAL',
-    revision: 'v2.7, 2026-04-09',
+    revision: 'v2.8, 2026-11-20',
+  },
+  cmvpIG: {
+    id: 'cmvpIG',
+    short: 'FIPS 140-3 IG',
+    title: 'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program',
+    url: 'https://csrc.nist.gov/csrc/media/Projects/cryptographic-module-validation-program/documents/fips%20140-3/FIPS%20140-3%20IG.pdf',
+    libraryRefId: 'NIST-FIPS140-3-IG-PQC',
+    revision: 'last updated 2026-12-03',
   },
   sp800140c: {
     id: 'sp800140c',
@@ -95,16 +103,16 @@ export const SOURCES = {
     url: 'https://pages.nist.gov/ACVP/draft-fussell-acvp-spec.html',
     libraryRefId: 'NIST-ACVP',
     revision:
-      'draft-ietf-acvp-spec-01, 30 October 2026 (Internet-Draft; current published edition). Reproducible protocol examples remain pinned to usnistgov/ACVP @ d13c633.',
+      'document name draft-ietf-acvp-spec-01, used by ACVP testing in production (NIST re-dates the live page when it republishes it: dated 16 December 2026 as read on 23 December 2026). Reproducible protocol examples remain pinned to usnistgov/ACVP @ d13c633.',
   },
   acvpMlDsaCurrent: {
     id: 'acvpMlDsaCurrent',
     short: 'ACVP ML-DSA spec',
-    title: 'ACVP ML-DSA JSON Specification — current published Internet-Draft',
+    title: 'ACVP ML-DSA JSON Specification',
     url: 'https://pages.nist.gov/ACVP/draft-celi-acvp-ml-dsa.html',
     libraryRefId: 'ACVP-ML-DSA-JSON-Specification',
     revision:
-      'draft-celi-acvp-ml-dsa-01, published 2026-10-30; Internet-Draft, not a final standard',
+      'document name draft-celi-acvp-ml-dsa-01, used by ACVP testing in production; NIST re-dates the live page when it republishes it',
   },
   acvpMlKem: {
     id: 'acvpMlKem',

@@ -78,10 +78,10 @@ export type ScalingVerdict = 'scales' | 'scales-when-streamed' | 'does-not-scale
  * scenario contract (fhe-hsm-scenarios.v1.json) says the same. The replication steps stay planned.
  */
 const CKKS_ENGINE_MERGED =
-  'The CKKS mechanisms (key generation, streamed export of the public and evaluation keys, decryption under policy, key rotation) are merged in pqctoday-hsm (#351, #353, #354), behind a non-default build feature of the educational engine. Measured on the MX95 boards (see the evidence badges).'
+  'The CKKS mechanisms (key generation, streamed export of the public and evaluation keys, decryption under policy, key rotation) are merged in pqctoday-hsm (PRs 351, 353, 354), behind a non-default build feature of the educational engine. Measured on the MX95 boards (see the evidence badges).'
 
 /** The corrected flood sizing (pqctoday-hsm #355, merged) and what is measured; decrypt step only. */
-const CKKS_FLOOD_SIZING = `The width of the flood for third-party releases follows the published analysis and is merged (pqctoday-hsm #355, merge commit d6b23452d92e4250069db9b993f818e65712b7b1): ${FLOOD_FORMULA}. Measured with the second parameter set on a Mac and with the token on both MX95 boards (depth 0, 1 and 3): ${FLOOD_ID3.rangeLow}–${FLOOD_ID3.rangeHigh} bits against a bar of ${GATE_F_BAR_BITS}, a thin margin of about ${FLOOD_ID3.margin} bits; the default parameter set is refused.`
+const CKKS_FLOOD_SIZING = `The width of the flood for third-party releases follows the published analysis and is merged (pqctoday-hsm PR 355, merge commit d6b23452d92e4250069db9b993f818e65712b7b1): ${FLOOD_FORMULA}. Measured with the second parameter set on a Mac and with the token on both MX95 boards (depth 0, 1 and 3): ${FLOOD_ID3.rangeLow}–${FLOOD_ID3.rangeHigh} bits against a bar of ${GATE_F_BAR_BITS}, a thin margin of about ${FLOOD_ID3.margin} bits; the default parameter set is refused.`
 
 /**
  * Engine notes for the "What can run in the HSM?" scenario, with the merge commits of the pull
@@ -91,13 +91,13 @@ const CKKS_FLOOD_SIZING = `The width of the flood for third-party releases follo
  * record), #355 d6b23452 (flood width).
  */
 const HSM_LIMITS_ENGINE_KEYS =
-  'Merged in pqctoday-hsm, behind a non-default build feature of the educational engine: the CKKS seed and secret (CKM_PQCTODAY_FHE_KEY_GEN), the evaluation-key set as bounded DERIVE_PUBLIC calls with a token-signed manifest, the second parameter set (registry ID 3) and the security-officer-only rotation key (all #351, merge commit f4924a034641c44e00a8565c200cc9f7d179f895), the frozen generator version 1 (#353, merge commit 3c3954741bc8f2ccab8cf0e18f6d8d48e53fe905) and the signed retirement record of a rotation (#354, merge commit 3cad9d3ba628522c1e3d150a3ed2570bfac825d6). Measured on the boards in the CKKS single-HSM scenario.'
+  'Merged in pqctoday-hsm, behind a non-default build feature of the educational engine: the CKKS seed and secret (CKM_PQCTODAY_FHE_KEY_GEN), the evaluation-key set as bounded DERIVE_PUBLIC calls with a token-signed manifest, the second parameter set (registry ID 3) and the security-officer-only rotation key (all PR 351, merge commit f4924a034641c44e00a8565c200cc9f7d179f895), the frozen generator version 1 (PR 353, merge commit 3c3954741bc8f2ccab8cf0e18f6d8d48e53fe905) and the signed retirement record of a rotation (PR 354, merge commit 3cad9d3ba628522c1e3d150a3ed2570bfac825d6). Measured on the boards in the CKKS single-HSM scenario.'
 const HSM_LIMITS_ENGINE_DECRYPT =
-  'Merged in pqctoday-hsm, behind a non-default build feature of the educational engine: CKM_PQCTODAY_FHE_DECRYPT under FHE decryption policy version 2 (#351, merge commit f4924a034641c44e00a8565c200cc9f7d179f895), with the flood width of third-party releases that follows the published analysis (#355, merge commit d6b23452d92e4250069db9b993f818e65712b7b1). Measured on the boards in the CKKS single-HSM scenario.'
+  'Merged in pqctoday-hsm, behind a non-default build feature of the educational engine: CKM_PQCTODAY_FHE_DECRYPT under FHE decryption policy version 2 (PR 351, merge commit f4924a034641c44e00a8565c200cc9f7d179f895), with the flood width of third-party releases that follows the published analysis (PR 355, merge commit d6b23452d92e4250069db9b993f818e65712b7b1). Measured on the boards in the CKKS single-HSM scenario.'
 
 /** Next to the evidence badges of the CKKS decrypt steps. */
 const CKKS_DECRYPT_EVIDENCE =
-  'Functional, not a security claim: the board decrypted and released the result under policy, which shows the mechanism works. It does not show resistance to the decryption-oracle limitation (Learn, section 8).'
+  'Functional, not a security claim: the board decrypted and released the result under policy, which shows the mechanism works. It does not show resistance to the decryption-oracle limitation (Learn, section 9).'
 
 /**
  * What the pqctoday-hsm engine can do for a step today. First checked against the
@@ -226,7 +226,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
     id: 'single-hsm',
     baseline: {
       implementation:
-        'OpenFHE CKKS (KeyGen, EvalMultKeyGen, EvalRotateKeyGen, EvalBootstrapKeyGen, NOISE_FLOODING_DECRYPT)',
+        'OpenFHE CKKS (KeyGen, EvalMultKeyGen, EvalRotateKeyGen, EvalBootstrapKeyGen, Decrypt)',
       codeUrl: 'https://github.com/openfheorg/openfhe-development/tree/v1.6.0',
       paper:
         'Cheon, Kim, Kim, Song: Homomorphic Encryption for Arithmetic of Approximate Numbers (ASIACRYPT 2017); OpenFHE design paper (IACR ePrint 2022/915)',
@@ -375,13 +375,13 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
         from: 'hsm',
         to: 'hsm',
         label: 'policy · shape · decrypt',
-        api: 'Decrypt with DecryptionNoiseMode NOISE_FLOODING_DECRYPT',
+        api: 'Decrypt · flooding noise for third-party releases',
         deployment: true,
         title: 'Decrypt under policy',
         engineNote: `${CKKS_ENGINE_MERGED} ${CKKS_FLOOD_SIZING}`,
         evidenceNote: CKKS_DECRYPT_EVIDENCE,
         detail:
-          'Policy first, then decryption. This policy is not defined by ISO/IEC 28033 or by OpenFHE; it is the HSM’s deployment layer. (1) Only the data owner’s authenticated session may ask. (2) The HSM checks the ciphertext’s metadata (slot count, level, scale) against an allowed result shape before decrypting; this limits how much one release can reveal, not where the ciphertext came from. (3) It decrypts inside the HSM, adds noise flooding (OpenFHE NOISE_FLOODING_DECRYPT) so the approximate output does not leak the key, and releases the value only if it fits the allowed range; a refusal still counts against the rate limit. (4) Rate limit and audit. The HSM cannot verify which computation produced a ciphertext.',
+          'Policy first, then decryption. This policy is not defined by ISO/IEC 28033 or by OpenFHE; it is the HSM’s deployment layer. (1) Only the data owner’s authenticated session may ask. (2) The HSM checks the ciphertext’s metadata (slot count, level, scale) against an allowed result shape before decrypting; this limits how much one release can reveal, not where the ciphertext came from. (3) It decrypts inside the HSM, rounds the result, and releases it only if it fits the allowed range; a refusal still counts against the rate limit. By default, flooding noise is added only to releases sealed for third parties (width from the LMSS 2022 Corollary 2 analysis, not OpenFHE’s noise-flooding mode), and the default parameter set refuses those. (4) Rate limit and audit. The HSM cannot verify which computation produced a ciphertext.',
       },
       {
         id: 'release-result',
@@ -852,7 +852,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
       'Deployment choice: each party keeps its secret share in its own HSM and runs its key-generation and partial-decryption calls there.',
     staysSecret: 'Each share sᵢ. The joint secret s = s₁ + s₂ + s₃ is never assembled.',
     watchOut:
-      'All N parties are needed for every decryption. Key-generation rounds and partials travel between organisations, so those channels need post-quantum TLS.',
+      'All N parties are needed for every decryption. Key-generation rounds and partials travel between organizations, so those channels need post-quantum TLS.',
   },
   {
     id: 'lattigo-threshold',
@@ -1061,7 +1061,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
     staysSecret:
       'Each party’s share. The joint secret is never assembled, and the result is only ever decryptable by the data owner.',
     watchOut:
-      'The protocols assume honest-but-curious parties. Each Galois key the application needs still costs every party a full-size share.',
+      'The protocols assume honest-but-curious parties. Each Galois key the application needs still costs every party a full-size share. Key-recovery attacks are reported on this t-of-N threshold decryption (IACR ePrint 2026/031, a preprint), so t-of-N such as 2-of-3 is not recommended.',
   },
   {
     id: 'hsm-compute-limits',
@@ -1282,7 +1282,7 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
         to: 'client',
         label: 'Kreyvium key k + IV',
         title: 'The data owner sets up a Kreyvium stream',
-        detail: 'A random 128-bit key and 128-bit IV initialise the stream cipher in the clear.',
+        detail: 'A random 128-bit key and 128-bit IV initialize the stream cipher in the clear.',
         api: 'KreyviumStream::<bool>::new(key, iv)',
         link: 'stream',
       },

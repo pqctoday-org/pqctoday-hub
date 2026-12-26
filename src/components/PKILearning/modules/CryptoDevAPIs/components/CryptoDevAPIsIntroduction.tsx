@@ -24,6 +24,7 @@ import { STATIC_CODE_ANALYSIS_SECTION } from '../data/staticCodeAnalysisSection'
 import { DYNAMIC_ANALYSIS_SECTION } from '../data/dynamicAnalysisSection'
 import { OPEN_SOURCE_SECURITY_SECTION } from '../data/openSourceSecuritySection'
 import { MIDDLEWARE_PROVIDERS_SECTION } from '../data/middlewareProvidersSection'
+import { TagChip } from '@/components/grammar'
 
 // Local CollapsibleSection replaced by the shared anchored LearnSection
 // (2026-07-30).
@@ -63,12 +64,13 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               { name: 'OpenSSL EVP', year: 1998, org: 'Community' },
               { name: 'CNG', year: 2007, org: 'Microsoft' },
               { name: 'Bouncy Castle', year: 2000, org: 'Legion of the BC' },
-              { name: 'JCProv', year: 2004, org: 'Thales / SafeNet' },
+              { name: 'JCProv', org: 'Thales / SafeNet' },
             ].map((api) => (
               <div key={api.name} className="border border-border rounded-lg p-3">
                 <div className="font-semibold text-foreground text-sm">{api.name}</div>
                 <div className="text-xs text-muted-foreground">
-                  {api.year} · {api.org}
+                  {'year' in api ? `${api.year} · ` : ''}
+                  {api.org}
                 </div>
               </div>
             ))}
@@ -178,7 +180,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
           <p className="text-muted-foreground">
             OpenSSL 3.5+ (April 2025) ships <strong className="text-foreground">native</strong>{' '}
             ML-KEM, ML-DSA, and SLH-DSA in the default provider — no plugin needed. On OpenSSL
-            before 3.5, or for algorithms that are not standardised,{' '}
+            before 3.5, or for algorithms that are not standardized,{' '}
             <code className="text-primary font-mono text-sm">
               OSSL_PROVIDER_load(NULL, &quot;oqsprovider&quot;)
             </code>{' '}
@@ -216,9 +218,10 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             PKCS#11 v3.2 (OASIS Standard, 3 June 2026) adds PQC mechanisms:{' '}
             <code className="text-primary font-mono text-sm">CKM_ML_KEM_*</code>,{' '}
             <code className="text-primary font-mono text-sm">CKM_ML_DSA_*</code>,{' '}
-            <code className="text-primary font-mono text-sm">CKM_SLH_DSA_*</code>. Hardware tokens
-            are beginning to implement these — Thales Luna (Firmware 7.9.0+, Client 10.9.0+) and
-            Utimaco (Quantum Protect application package) both ship it now.
+            <code className="text-primary font-mono text-sm">CKM_SLH_DSA_*</code>. Some HSMs already
+            offer PQC through PKCS#11: Thales documents CKM_ML_KEM and CKM_ML_DSA from Luna firmware
+            7.9.0 (Client 10.9.0+), and Utimaco (Quantum Protect application package) offers ML-KEM
+            and ML-DSA through vendor-defined mechanisms.
           </p>
           <div className="bg-status-warning/10 border border-status-warning/40 rounded-lg p-3">
             <div className="font-semibold text-status-warning text-sm mb-1">
@@ -226,7 +229,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             </div>
             <p className="text-sm text-muted-foreground">
               PKCS#11 sessions are mandatory — unlike JCA or OpenSSL, every operation requires an
-              open session. Session management is the #1 source of bugs in PKCS#11 implementations.
+              open session, so your code has to manage sessions.
             </p>
           </div>
         </LearnSection>
@@ -251,12 +254,12 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
           <p className="text-muted-foreground">
             CNG integrates with the Windows certificate store and is the foundation for Windows FIPS
             mode. Microsoft lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11
-            24H2 for desktop apps, while the current end-to-end BCrypt examples are marked
-            prerelease. Verify support on the target build and provider. A BCRYPT primitive does not
-            establish persisted-key support through NCrypt/KSP, certificate support, or TLS
-            negotiation through Schannel. SLH-DSA has an identifier but is not implemented by the
-            default CNG provider. Do not infer FIPS validation from an algorithm identifier; check
-            the exact module certificate and approved-mode scope for the target system.
+            24H2 for desktop apps. Verify support on the target build and provider. A BCRYPT
+            primitive does not establish persisted-key support through NCrypt/KSP, certificate
+            support, or TLS negotiation through Schannel. SLH-DSA has an identifier but is not
+            implemented by the default CNG provider. Do not infer FIPS validation from an algorithm
+            identifier; check the exact module certificate and approved-mode scope for the target
+            system.
           </p>
         </LearnSection>
       </div>
@@ -310,9 +313,9 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               <div key={strategy.title} className="border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="font-bold text-foreground">{strategy.title}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded border ${strategy.badgeColor}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border ${strategy.badgeColor}`}>
                     {strategy.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <ul className="space-y-1">
                   {strategy.items.map((item, i) => (
@@ -352,31 +355,31 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                   {
                     name: 'liboqs',
                     lang: 'C',
-                    use: 'Reference implementations, bindings hub',
+                    use: 'Research and prototyping, bindings hub',
                     fips: 'Not validated (research)',
                   },
                   {
                     name: 'AWS-LC',
                     lang: 'C',
                     use: 'FIPS-validated production, cloud',
-                    fips: 'Validated',
+                    fips: 'Validated (AWS-LC 4: ML-KEM, ML-DSA)',
                   },
                   {
                     name: 'BoringSSL',
                     lang: 'C',
                     use: "Google's fork, embedded in Chrome/Android",
-                    fips: 'BoringCrypto',
+                    fips: 'BoringCrypto validated (no PQC approved)',
                   },
                   {
                     name: 'Bouncy Castle',
                     lang: 'Java/.NET',
                     use: 'JVM/CLR, widest PQC coverage',
-                    fips: 'Planned',
+                    fips: 'In progress',
                   },
                   {
                     name: 'pqcrypto',
                     lang: 'Rust',
-                    use: 'Compile-time safety, Rust ecosystem',
+                    use: 'Archived PQClean wrappers; prefer maintained crates such as aws-lc-rs',
                     fips: 'Community',
                   },
                   {
@@ -389,13 +392,13 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                     name: 'wolfSSL',
                     lang: 'C',
                     use: 'Embedded/IoT, small footprint',
-                    fips: 'Validated',
+                    fips: 'Validated (no PQC approved)',
                   },
                   {
                     name: 'Botan',
                     lang: 'C++',
                     use: 'Native PQC since 3.x, modern C++',
-                    fips: 'Planned',
+                    fips: 'None',
                   },
                 ].map((lib) => (
                   <tr key={lib.name} className="border-b border-border hover:bg-muted/20">
@@ -429,8 +432,8 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 lang: 'Rust',
                 libs: ['RustCrypto', 'ring', 'pqcrypto', 'aws-lc-rs'],
-                pqc: 'pqcrypto crate (compile-time algorithm selection)',
-                note: 'Safe Rust enforces memory-safety guarantees at compile time; unsafe blocks and C bindings do not get them, and constant-time behaviour still needs review and testing',
+                pqc: 'aws-lc-rs (ML-KEM, ML-DSA), RustCrypto ml-dsa (unaudited); the pqcrypto crates are archived',
+                note: 'Safe Rust enforces memory-safety guarantees at compile time; unsafe blocks and C bindings do not get them, and constant-time behavior still needs review and testing',
               },
               {
                 lang: 'Java / Kotlin',
@@ -453,7 +456,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 lang: '.NET / C#',
                 libs: ['System.Security.Cryptography', 'Bouncy Castle C#', 'CNG interop'],
-                pqc: '.NET 10 MLKem and MLDsa (SlhDsa experimental); BC C# as an alternative',
+                pqc: '.NET 10 MLKem and MLDsa (some methods [Experimental]); SlhDsa is [Experimental]; BC C# as an alternative',
                 note: 'Built-in PQC needs OpenSSL 3.5+ on Linux or a PQC-capable Windows build',
               },
               {
@@ -482,7 +485,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                       TLS sockets or validate certificates. Pyodide’s browser <code>ssl</code>{' '}
                       module is a stub; see{' '}
                       <a
-                        href="https://pyodide.org/en/314.0.8/usage/wasm-constraints.html"
+                        href="https://pyodide.org/en/stable/usage/wasm-constraints.html"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline text-primary"
@@ -518,12 +521,12 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 api: 'OpenSSL (native)',
                 status: 'production',
-                note: `${describeRuntimeSupport('openssl')}; oqsprovider only before 3.5 or for non-standardised algorithms`,
+                note: `${describeRuntimeSupport('openssl')}; oqsprovider only before 3.5 or for non-standardized algorithms. For FIPS, the OpenSSL FIPS Provider 3.5.9 certificate (CMVP #5586) lists ML-KEM, ML-DSA and SLH-DSA; it covers that provider version only`,
               },
               {
                 api: 'AWS-LC (aws-lc-rs)',
                 status: 'production',
-                note: 'ML-KEM is an approved algorithm on the AWS-LC 3 FIPS 140-3 certificates (CMVP #5298, #5314); ML-DSA is not in their approved list — check the certificate before relying on it',
+                note: 'The AWS-LC 4 FIPS 140-3 certificates (CMVP #5595, #5596; module 4.0.0) list ML-KEM and ML-DSA; the AWS-LC 3 certificates (#5298, #5314) list ML-KEM only. A certificate covers only the module version it names',
               },
               {
                 api: 'JCA/JCE (built-in)',
@@ -553,7 +556,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 api: 'PKCS#11 v3.2',
                 status: 'production',
-                note: 'Thales Luna (Firmware 7.9.0+, Client 10.9.0+) and Utimaco (Quantum Protect) both ship v3.2 PQC mechanisms today',
+                note: 'Thales Luna (Firmware 7.9.0+, Client 10.9.0+) documents CKM_ML_KEM and CKM_ML_DSA; Utimaco (Quantum Protect) offers ML-KEM and ML-DSA through vendor-defined mechanisms',
               },
             ].map((item) => {
               const colors = {
@@ -566,9 +569,9 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                   key={item.api}
                   className="flex items-start gap-3 p-3 border border-border rounded-lg"
                 >
-                  <span className={`text-xs px-2 py-0.5 rounded border shrink-0 ${colors}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border shrink-0 ${colors}`}>
                     {item.status}
-                  </span>
+                  </TagChip>
                   <div>
                     <div className="font-semibold text-sm text-foreground">{item.api}</div>
                     <div className="text-sm text-muted-foreground">{item.note}</div>
@@ -579,14 +582,14 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
           </div>
 
           <div className="bg-primary/10 border border-primary/30 rounded-lg p-4 mt-2">
-            <h4 className="font-bold text-foreground mb-2">Cross-Module References</h4>
+            <h4 className="type-block-title mb-2">Cross-Module References</h4>
             <ul className="space-y-1 text-sm text-muted-foreground">
               <li>
                 •{' '}
                 <Link to="/learn/crypto-agility" className="text-primary underline">
                   Crypto Agility
                 </Link>{' '}
-                — Surface-level provider patterns → this module for deep dive
+                — introduces provider patterns; this module covers them in depth
               </li>
               <li>
                 •{' '}

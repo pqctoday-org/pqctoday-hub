@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -46,7 +47,7 @@ export const StatefulSigsExercises: React.FC<StatefulSigsExercisesProps> = ({
       id: 'xmss-vs-lms',
       title: '2. XMSS vs LMS Comparison',
       description:
-        'Select XMSS-SHA2_10 and compare its signature size, key sizes, and security properties against LMS H10/W4. Understand why different regulatory bodies prefer different schemes.',
+        'Select XMSS-SHA2_10 and compare its signature size, key sizes, and security properties against LMS H10/W4. Compare what NSA and BSI allow.',
       badge: 'XMSS',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -118,11 +119,11 @@ export const StatefulSigsExercises: React.FC<StatefulSigsExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand stateful hash-based signatures, parameter
           trade-offs, and the critical importance of state management. Each exercise pre-configures
-          the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          the Workshop &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -132,25 +133,23 @@ export const StatefulSigsExercises: React.FC<StatefulSigsExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -162,19 +161,19 @@ export const StatefulSigsExercises: React.FC<StatefulSigsExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about stateful signatures.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=stateful-signatures')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

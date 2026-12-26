@@ -67,15 +67,13 @@ const KPICard = ({
         <div className={clsx('p-3 rounded-full mb-3 border', colorMap[color])}>
           <Icon size={24} />
         </div>
-        <div className="text-3xl font-bold text-foreground mb-1">
+        <div className="type-stat text-foreground mb-1">
           {value}
           {total !== undefined && (
             <span className="text-lg text-muted-foreground font-normal">/{total}</span>
           )}
         </div>
-        <div className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-          {label}
-        </div>
+        <div className="type-eyebrow font-extrabold text-heading">{label}</div>
       </Link>
     </motion.div>
   )
@@ -94,7 +92,7 @@ export const ExecutiveView: React.FC = () => {
   }
 
   return (
-    <div className="max-w-5xl mx-auto animate-fade-in print:max-w-none">
+    <div className="max-w-5xl mx-auto print:max-w-none">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -106,7 +104,7 @@ export const ExecutiveView: React.FC = () => {
             <BarChart3 className="text-primary" size={28} />
           </div>
         </div>
-        <h1 className="page-title mb-2 print:text-foreground print:text-2xl">
+        <h1 className="type-section-title page-title mb-2 print:text-foreground">
           PQC Readiness Summary
         </h1>
         <p className="text-muted-foreground print:text-muted-foreground">
@@ -138,7 +136,7 @@ export const ExecutiveView: React.FC = () => {
                 <Activity size={24} />
               </div>
               <div>
-                <h2 className="text-lg font-bold font-display text-heading">Your Organization</h2>
+                <h2 className="type-section-title">Your Organization</h2>
                 <p className="text-sm text-muted-foreground">
                   {industry ? `${industry} sector` : 'Based on your PQC Readiness Assessment'}
                   {metrics.assessedAt && (
@@ -153,22 +151,18 @@ export const ExecutiveView: React.FC = () => {
             <div className="flex items-center gap-6">
               {metrics.assessedVulnerableCount !== null && (
                 <div className="text-center">
-                  <div className="text-xl font-bold text-foreground">
+                  <div className="type-stat text-foreground">
                     {metrics.assessedVulnerableCount}
                     <span className="text-sm text-muted-foreground font-normal">
                       /{metrics.assessedTotalCount}
                     </span>
                   </div>
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
-                    Vulnerable
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground">Vulnerable</div>
                 </div>
               )}
               <div className="text-center">
-                <div className="text-3xl font-bold text-foreground">{metrics.orgRiskScore}</div>
-                <div className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-                  Risk Score
-                </div>
+                <div className="type-stat text-foreground">{metrics.orgRiskScore}</div>
+                <div className="type-eyebrow font-extrabold text-heading">Risk Score</div>
               </div>
               <div
                 className={clsx(
@@ -205,9 +199,7 @@ export const ExecutiveView: React.FC = () => {
               <Activity className="text-primary" size={24} />
             </div>
             <div className="flex-1">
-              <h2 className="text-base font-bold mb-1 font-display text-heading">
-                No assessment on file
-              </h2>
+              <h2 className="type-section-title mb-1">No assessment on file</h2>
               <p className="text-sm text-muted-foreground">
                 The data below reflects industry-wide baselines. Complete the 5-minute PQC Readiness
                 Assessment to replace these with metrics specific to your organization.
@@ -269,7 +261,7 @@ export const ExecutiveView: React.FC = () => {
         transition={{ delay: 0.3 }}
         className="glass-panel p-6 mb-8 border-l-4 border-l-warning print:border print:border-border print:mb-4"
       >
-        <h2 className="text-lg font-bold mb-3 flex items-center gap-2 font-display text-heading">
+        <h2 className="type-section-title mb-3 flex items-center gap-2">
           <AlertTriangle className="text-warning" size={20} />
           Risk Summary
         </h2>
@@ -285,7 +277,7 @@ export const ExecutiveView: React.FC = () => {
         transition={{ delay: 0.4 }}
         className="glass-panel p-6 mb-8 print:border print:border-border print:mb-4"
       >
-        <h2 className="text-lg font-bold mb-4 font-display text-heading">
+        <h2 className="type-section-title mb-4">
           {lastResult ? 'Recommended Actions' : 'Top Priority Actions'}
         </h2>
         <div className="overflow-x-auto">

@@ -42,8 +42,9 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
       >
         <p className="text-muted-foreground">
           The Commercial National Security Algorithm Suite is the algorithm list National Security
-          Systems are required to use. CNSA 1.0 is the classical suite carried in CNSSP 15 Annex B;
-          CNSA 2.0 replaces every public-key line in it. Reading the two side by side is the
+          Systems are required to use. CNSA 1.0 is the classical suite that Annex B of the 2016
+          edition of CNSSP 15 carried. CNSSP 15 was reissued in March 2025 and now requires CNSA
+          2.0, which replaces every public-key line of CNSA 1.0. Reading the two side by side is the
           clearest illustration of crypto agility available in a real standard — the symmetric rows
           barely move, and the asymmetric rows are replaced wholesale.
         </p>
@@ -81,13 +82,11 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         </div>
 
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-          <h3 className="font-semibold text-foreground">
-            Same lineage, different names and versions
-          </h3>
+          <h3 className="type-block-title">Same lineage, different names and versions</h3>
           <p className="text-sm text-muted-foreground">
             The 2022 advisory names {CNSA_NAMING_DRIFT.advisory2022.join(' and ')}, the proposals
             submitted to NIST. The October 2026 FAQ (Ver. 2.2) names{' '}
-            {CNSA_NAMING_DRIFT.faq2024.join(' and ')}, the standardized algorithms those proposals
+            {CNSA_NAMING_DRIFT.faq2026.join(' and ')}, the standardized algorithms those proposals
             became. They are related, not interchangeable labels: the CRYSTALS algorithms went
             through small tweaks by their designers and NIST before FIPS 203 and 204 were published,
             and the FAQ says only ML-KEM and ML-DSA are in CNSA 2.0, so anything called
@@ -97,7 +96,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           <p className="text-sm text-muted-foreground">
             This matters operationally. When you search an estate for older material, look for both
             the old and the new name: a search for &ldquo;Kyber&rdquo; will not find anything
-            written after standardisation, and a search for &ldquo;ML-KEM&rdquo; will not find
+            written after standardization, and a search for &ldquo;ML-KEM&rdquo; will not find
             anything written before it. Then record the exact standardized identifier (for example
             ML-KEM-1024 per FIPS 203 or ML-DSA-87 per FIPS 204) and the implementation version
             actually deployed. FIPS 203 Appendix C lists differences between CRYSTALS-Kyber and
@@ -107,7 +106,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         </div>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
-          <h3 className="font-semibold text-foreground">Hybrids: not required, not forbidden</h3>
+          <h3 className="type-block-title">Hybrids: not required, not forbidden</h3>
           <p className="text-sm text-muted-foreground">{CNSA_HYBRID_POSITION}</p>
           <p className="text-sm text-muted-foreground">
             NSA&rsquo;s stated objections, which are worth knowing because other bodies recommend or
@@ -131,10 +130,9 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         icon={<CalendarClock size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
-          These dates are what separates this sector from every other one in this track. They come
-          from CNSSP 15 as stated in the October 2026 CNSA 2.0 FAQ (Ver. 2.2) — not from the 2022
-          advisory, which carried a different, per-equipment-type timetable running from 2025 to
-          2033.
+          These dates apply to US National Security Systems. They come from CNSSP 15 as stated in
+          the October 2026 CNSA 2.0 FAQ (Ver. 2.2) — not from the 2022 advisory, which carried a
+          different, per-equipment-type timetable running from 2025 to 2033.
         </p>
 
         <ol className="space-y-3">
@@ -158,7 +156,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
             NSA&rsquo;s FAQ (version 2.2, October 2026) says that where no CNSA 2.0 compliant
             product meeting the need is available on 1 January 2027, a deployment may, if needed, be
             accepted on a vendor&rsquo;s contractual commitment to provide a CNSA 2.0 update,
-            combined with a realistic deployment plan that prioritises partial quantum resistance
+            combined with a realistic deployment plan that prioritizes partial quantum resistance
             and meets the 2030 deadline for full quantum resistance, and NIAP Policy Letter #33 says
             that from 1 January 2027 government contracts must include language requiring products
             used in NSS to implement PQC or be updateable to implement PQC.
@@ -166,7 +164,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         </div>
 
         <div className="space-y-2">
-          <h3 className="font-semibold text-foreground">The instruments behind the dates</h3>
+          <h3 className="type-block-title">The instruments behind the dates</h3>
           {FEDERAL_MANDATES.map((m) => (
             <div key={m.id} className="p-3 rounded-lg bg-muted/50 border border-border">
               <div className="flex flex-wrap items-baseline gap-2">
@@ -214,7 +212,12 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           CNSA 2.0 — but the April 2025 edition (version 1.0 draft .5) is a draft whose planned
           timeline, subject to change, aims for all CSfC solutions to implement post-quantum
           cryptography by 2030. And because a CSfC solution composes two implementations, it
-          inherits the migration problem twice.
+          inherits the migration problem twice. Some protection cannot wait: the same draft says
+          that customers with long-life classified data (needing protection for 15 years or longer)
+          are already required to use symmetric pre-shared keys in at least one of the two
+          encryption tunnels, and preferably in both, to reduce the risk that data captured today is
+          decrypted later. NSA&rsquo;s CNSA 2.0 FAQ says all existing CSfC Capability Packages have
+          been updated with guidance on quantum resistance.
         </p>
         <div className="p-4 rounded-lg bg-muted/50 border border-border">
           <p className="text-sm text-muted-foreground">
@@ -306,7 +309,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         icon={<PackageSearch size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
-          Most organisations meet CNSA 2.0 not as a cryptography project but as a procurement
+          Most organizations meet CNSA 2.0 not as a cryptography project but as a procurement
           constraint: from 1 January 2027 new NSS acquisitions must be CNSA 2.0 compliant, so the
           requirement propagates to every supplier in the chain.
         </p>
@@ -321,8 +324,9 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         <p className="text-muted-foreground">
           NIST SP 800-171 Rev. 3 reaches further still — it applies to nonfederal systems handling
           Controlled Unclassified Information, which pulls contractors, universities and suppliers
-          into the same conversation even when they never touch a National Security System. For
-          defence contractors, DoD&rsquo;s CMMC briefing (cleared for open publication on 21 January
+          into the same conversation even when they never touch a National Security System. SP
+          800-171 Rev. 3 and the CMMC 2.0 model set no post-quantum requirement or date, though. For
+          defense contractors, DoD&rsquo;s CMMC briefing (cleared for open publication on 21 January
           2025) says assessments remain against Rev. 2 until DoD formally adopts Rev. 3 through
           rulemaking. Executive Order 14412 goes a step further for contractors: it directs a
           proposed Federal Acquisition Regulation rule that would require covered contractors to

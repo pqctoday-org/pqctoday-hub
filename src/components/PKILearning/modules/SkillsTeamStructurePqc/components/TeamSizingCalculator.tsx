@@ -4,6 +4,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { ExportableArtifact } from '../../../common/executive'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { ROLE_DETAIL } from '../data/teamModel'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
@@ -32,31 +33,30 @@ export const TeamAllocationEditor: React.FC<{
   return (
     <section aria-label="Staffing allocation" className="space-y-4">
       <div className="glass-panel p-4 space-y-2">
-        <h3 className="font-semibold">Fictional staffing allocation</h3>
+        <h3 className="type-block-title">Sample staffing plan</h3>
         {assessment.status === 'ready' ? (
           <div aria-live="polite">
             <p>
-              Allocated programme FTE: <strong>{fteText(assessment.total)}</strong>
+              Allocated program FTE: <strong>{fteText(assessment.total)}</strong>
             </p>
-            {assessment.total === 0 && <p>Unstaffed draft: no incremental FTE allocated.</p>}
+            {assessment.total === 0 && <p>No staff added yet.</p>}
             <p>
               Delivery: {fteText(assessment.delivery)} FTE + coordination:{' '}
               {fteText(assessment.coordination)} FTE
             </p>
             <p>
-              Ratio delivery reference: {fteText(assessment.reference)} FTE; delivery difference:{' '}
-              {fteText(assessment.delivery - assessment.reference)} FTE
+              Delivery FTE from the ratio: {fteText(assessment.reference)}; difference from your
+              plan: {fteText(assessment.delivery - assessment.reference)} FTE
             </p>
           </div>
         ) : (
           <p role="status">Allocation unavailable: {assessment.reason}</p>
         )}
         <p className="text-sm text-muted-foreground">
-          Edit the role allocations below. Delivery plus coordination gives the programme total; OT
+          Edit the role allocations below. Delivery plus coordination gives the program total; OT
           stays inside delivery.
         </p>
-        <details className="text-sm text-muted-foreground">
-          <summary className="cursor-pointer">How the sample is allocated</summary>
+        <Expander title="How the sample is allocated" compact>
           <p className="mt-2">
             The Hub uses the source ratio to seed delivery. Its reference-midpoint weights are
             security 3, AppSec 1 and vendor 0.5, plus OT 0.75 when selected. Shares are rounded to
@@ -65,7 +65,7 @@ export const TeamAllocationEditor: React.FC<{
             to explore a different allocation. This convention is not a source-prescribed minimum or
             staffing-adequacy test.
           </p>
-        </details>
+        </Expander>
         <p className="text-sm text-muted-foreground">{allocationReferenceNote(context)}</p>
         <Button variant="outline" onClick={onReset}>
           Reset sample allocations
@@ -80,7 +80,7 @@ export const TeamAllocationEditor: React.FC<{
             className="glass-panel p-4 space-y-2"
           >
             {id === 'exec-sponsor' ? (
-              <h4 className="text-sm font-semibold">{ROLE_CROSSWALK[id].label}</h4>
+              <p className="type-small font-semibold">{ROLE_CROSSWALK[id].label}</p>
             ) : (
               <label className="block text-sm font-semibold" htmlFor={`allocation-${id}`}>
                 {ROLE_CROSSWALK[id].label}
@@ -101,7 +101,8 @@ export const TeamAllocationEditor: React.FC<{
               />
             )}
             <p className="text-xs text-muted-foreground">
-              Framework reference band: {ROLE_CROSSWALK[id].typicalFte}
+              Framework reference band:{' '}
+              {id === 'exec-sponsor' ? 'no FTE given' : ROLE_CROSSWALK[id].typicalFte}
             </p>
             {id === 'ot-specialist' && !context.otInScope && (
               <p className="text-xs">OT is outside the selected scope.</p>
@@ -198,8 +199,7 @@ export const TeamSizingCalculator: React.FC = () => {
         />
       )}
       <p className="text-sm text-muted-foreground">
-        Use a consistent fictional CBOM instance count. Inspect and edit the work allocation; the
-        framework ratios are planning references, not measured staffing requirements.
+        Enter a sample instance count, then check and edit who does the work.
       </p>
       <div className="glass-panel p-4 space-y-3">
         <label htmlFor="sts-instances" className="block text-sm font-semibold">
@@ -211,12 +211,17 @@ export const TeamSizingCalculator: React.FC = () => {
           min="1"
           step="1"
           value={context.estateInstances}
-          onChange={(event) => updateContext({ estateInstances: event.target.value })}
+          onChange={(event) => updateContext({ estateInstances: event.target.value }, true)}
         />
+        <p className="text-xs text-muted-foreground">
+          One instance is one record in your cryptographic inventory. The framework gives no
+          counting rule, so choose one and keep it.
+        </p>
         <div role="radiogroup" aria-label="Program phase" className="flex flex-wrap gap-2">
           <Button
             role="radio"
             aria-checked={context.sizingPhase === 'early'}
+            className={context.sizingPhase === 'early' ? 'ring-2 ring-primary' : 'opacity-70'}
             onClick={() => updateContext({ sizingPhase: 'early' })}
           >
             First two years (1 / 500)
@@ -224,6 +229,7 @@ export const TeamSizingCalculator: React.FC = () => {
           <Button
             role="radio"
             aria-checked={context.sizingPhase === 'production'}
+            className={context.sizingPhase === 'production' ? 'ring-2 ring-primary' : 'opacity-70'}
             onClick={() => updateContext({ sizingPhase: 'production' })}
           >
             Production rollout (1 / 1000)
@@ -233,6 +239,7 @@ export const TeamSizingCalculator: React.FC = () => {
           role="switch"
           aria-label="OT in scope"
           aria-checked={context.otInScope}
+          className={context.otInScope ? 'ring-2 ring-primary' : 'opacity-70'}
           onClick={() => updateContext({ otInScope: !context.otInScope })}
         >
           {context.otInScope ? 'OT included in delivery pool' : 'No OT systems'}

@@ -97,6 +97,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
       title="Simulation Outcomes"
       icon={<PlayCircle className="text-primary" size={20} />}
       defaultOpen={defaultOpen}
+      infoTip="simulationOutcomes"
     >
       {!r ? (
         <div className="space-y-4">
@@ -121,31 +122,31 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
           <section aria-labelledby="sim-outcomes-readiness">
             <h4
               id="sim-outcomes-readiness"
-              className="mb-2 flex items-center gap-1.5 text-sm font-semibold font-display text-heading"
+              className="type-block-title mb-2 flex items-center gap-1.5"
             >
               <ShieldCheck size={14} className="text-primary" aria-hidden="true" />
               Readiness &amp; compliance at commit
             </h4>
             <div className="flex flex-wrap gap-3">
               <div className="min-w-[8rem] rounded-lg border border-border bg-muted/30 px-4 py-3">
-                <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <span className="type-eyebrow block font-medium text-muted-foreground">
                   Readiness
                 </span>
-                <span className="text-xl font-bold text-foreground">{r.readinessPct}%</span>
+                <span className="type-stat text-foreground">{r.readinessPct}%</span>
               </div>
               {r.alignmentPct != null && (
                 <div className="min-w-[8rem] rounded-lg border border-border bg-muted/30 px-4 py-3">
-                  <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <span className="type-eyebrow block font-medium text-muted-foreground">
                     Strategy alignment
                   </span>
-                  <span className="text-xl font-bold text-foreground">{r.alignmentPct}%</span>
+                  <span className="type-stat text-foreground">{r.alignmentPct}%</span>
                 </div>
               )}
               <div className="min-w-[8rem] rounded-lg border border-border bg-muted/30 px-4 py-3">
-                <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <span className="type-eyebrow block font-medium text-muted-foreground">
                   Years to Q-Day
                 </span>
-                <span className="text-xl font-bold text-foreground">{r.yearsToHorizon}y</span>
+                <span className="type-stat text-foreground">{r.yearsToHorizon}y</span>
               </div>
             </div>
             <UnresolvedEstimatesNotice detail="simulation" className="mt-3" />
@@ -154,7 +155,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
           <section aria-labelledby="sim-outcomes-phases">
             <h4
               id="sim-outcomes-phases"
-              className="mb-2 flex items-center gap-1.5 text-sm font-semibold font-display text-heading"
+              className="type-block-title mb-2 flex items-center gap-1.5"
             >
               <ListChecks size={14} className="text-primary" aria-hidden="true" />
               Phase maturity
@@ -166,7 +167,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
             <section aria-labelledby="sim-outcomes-objectives">
               <h4
                 id="sim-outcomes-objectives"
-                className="mb-2 flex items-center gap-1.5 text-sm font-semibold font-display text-heading"
+                className="type-block-title mb-2 flex items-center gap-1.5"
               >
                 <ListChecks size={14} className="text-primary" aria-hidden="true" />
                 Transformation objectives, with dates
@@ -179,7 +180,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
             <section aria-labelledby="sim-outcomes-grade">
               <h4
                 id="sim-outcomes-grade"
-                className="mb-2 flex items-center gap-1.5 text-sm font-semibold font-display text-heading"
+                className="type-block-title mb-2 flex items-center gap-1.5"
               >
                 <Award size={14} className="text-primary" aria-hidden="true" />
                 Run grade
@@ -204,7 +205,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
             >
               <h4
                 id="sim-outcomes-closure"
-                className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-success-legible"
+                className="type-block-title mb-1 flex items-center gap-1.5 text-success-legible"
               >
                 <Lock size={14} aria-hidden="true" />
                 Closure record

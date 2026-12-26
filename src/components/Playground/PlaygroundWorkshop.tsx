@@ -20,7 +20,7 @@ import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { playgroundReturnState, usePlaygroundCatalogState } from '@/hooks/usePlaygroundCatalogState'
-import { ChevronDown, ArrowRight, Container, ExternalLink, RefreshCw, Zap } from 'lucide-react'
+import { ArrowRight, Container, ExternalLink, RefreshCw, Zap } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 import {
@@ -38,6 +38,7 @@ import {
   roleLabel,
   PERSONA_CHIP_LABEL,
   FEATURE_PLAYGROUNDS,
+  FULL_PLAYGROUNDS,
   featurePlaygroundsFor,
   SANDBOX_ACCESS_URL,
 } from './cryptoLabMeta'
@@ -68,6 +69,7 @@ import {
 } from '@/hooks/useDeviceCapabilities'
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
 import { logEvent, personaLabel } from '@/utils/analytics'
@@ -77,14 +79,18 @@ import {
   CardGrid,
   Chip,
   EmptyState,
+  Expander,
   FacetColumn,
   type FacetColumnGroup,
   FacetPill,
   HowItRunsChip,
+  InlineCodeText,
   FilterRow,
+  LearningFrame,
   LensBar,
   ListFooter,
   ListPage,
+  NextAction,
   NoticeLine,
   PageHeader,
   RoleButton,
@@ -95,8 +101,39 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { playgroundToolMeta } from './toolFrame/toolMeta'
+import { SANDBOX_SCENARIOS, type SandboxScenario } from '@/data/sandboxScenarios'
 import { additionalEvidenceLabels, evidenceForTool } from './toolEvidence'
 import { playgroundIndexCounts } from './indexCounts'
+import { PILOT_PLAYGROUND } from '@/data/pilotGrammarCopy'
+
+function SandboxScenarioWorkflowExpander({ scenario }: { scenario: SandboxScenario }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Expander
+      title="View scenario workflow"
+      compact
+      open={open}
+      onOpenChange={setOpen}
+      className="mt-1 border-b-0 pt-0.5"
+    >
+      {open && (
+        <div className="space-y-1.5 pt-1 type-small text-muted-foreground">
+          <p className="text-foreground/90">
+            <InlineCodeText text={scenario.useCase} />
+          </p>
+          <p>
+            <strong className="text-foreground">Container tool:</strong> {scenario.tool.name}
+          </p>
+          <p>
+            <strong className="text-foreground">What running locally establishes:</strong> Executes
+            the real container workflow above in an isolated Docker runtime; this browser preview
+            documents the scenario scope only and does not run live cryptography or capture output.
+          </p>
+        </div>
+      )}
+    </Expander>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Constants & small style maps
@@ -187,6 +224,7 @@ const SandboxRuntimeToggle: React.FC = () => {
   const status = useSandboxStore((s) => s.status)
   const probe = useSandboxStore((s) => s.probe)
   const disable = useSandboxStore((s) => s.disable)
+  const setLocalSandboxEnabled = useSandboxStore((s) => s.setLocalSandboxEnabled)
   const runtimeOn = isSandboxAvailable(status)
   const [open, setOpen] = useState(false)
   const wrapperRef = React.useRef<HTMLDivElement | null>(null)
@@ -215,7 +253,9 @@ const SandboxRuntimeToggle: React.FC = () => {
       setOpen(false)
       return
     }
-    // Off → try to connect; reveal the access path if it can't.
+    // Off → explicit user opt-in to probe the local/configured sandbox runtime;
+    // reveal the access path if it can't connect.
+    setLocalSandboxEnabled(true)
     void probe()
     setOpen(true)
   }
@@ -240,7 +280,7 @@ const SandboxRuntimeToggle: React.FC = () => {
         onClick={handleClick}
         aria-pressed={runtimeOn}
         aria-expanded={open}
-        className="h-auto w-full justify-between rounded-lg px-2.5 py-2 text-[12.5px] font-normal text-foreground/80 hover:bg-muted/40"
+        className="h-auto w-full justify-between rounded-lg px-2.5 py-2 type-small font-normal text-foreground/80 hover:bg-muted/40"
       >
         <span>Sandbox runtime</span>
         <span
@@ -254,12 +294,12 @@ const SandboxRuntimeToggle: React.FC = () => {
             className={cn(
               'absolute top-0.5 h-3.5 w-3.5 rounded-full bg-foreground transition-all',
               runtimeOn ? 'right-0.5' : 'left-0.5',
-              status === 'checking' && 'animate-pulse'
+              status === 'checking' && 'text-primary'
             )}
           />
         </span>
       </Button>
-      <p className="px-2.5 pt-1 text-[10px] leading-snug text-muted-foreground">{hint}</p>
+      <p className="px-2.5 pt-1 type-small leading-snug text-muted-foreground">{hint}</p>
       {open && !runtimeOn && (
         <div
           role="dialog"
@@ -269,8 +309,8 @@ const SandboxRuntimeToggle: React.FC = () => {
           <div className="flex items-start gap-2">
             <Container className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-foreground">Container access required</p>
-              <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
+              <p className="type-small font-semibold text-foreground">Container access required</p>
+              <p className="mt-0.5 type-small leading-relaxed text-muted-foreground">
                 Sandbox scenarios run in isolated Docker containers hosted by PQC Today. File a
                 request to have your environment provisioned.
               </p>
@@ -280,7 +320,7 @@ const SandboxRuntimeToggle: React.FC = () => {
             href={SANDBOX_ACCESS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1.5 text-[11px] font-medium text-foreground hover:bg-primary/20"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1.5 type-small font-medium text-foreground hover:bg-primary/20"
           >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
             Request sandbox access
@@ -289,7 +329,7 @@ const SandboxRuntimeToggle: React.FC = () => {
             variant="ghost"
             onClick={() => void probe()}
             disabled={status === 'checking'}
-            className="w-full justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+            className="w-full justify-center gap-1.5 rounded-lg px-2.5 py-1.5 type-small text-muted-foreground hover:text-foreground"
           >
             <RefreshCw
               className={cn('h-3 w-3', status === 'checking' && 'animate-spin')}
@@ -310,6 +350,7 @@ const SandboxRuntimeToggle: React.FC = () => {
 export const PlaygroundWorkshop = () => {
   const navigate = useNavigate()
   const isMobileShell = useIsMobileShell()
+  const phoneGutter = usePhoneGutter()
   const {
     params: searchParams,
     setParams: setSearchParams,
@@ -538,6 +579,25 @@ export const PlaygroundWorkshop = () => {
     )
   }, [searchActive, trimmedSearch, visibleTools, sortTools])
 
+  // Include the standalone Full Playgrounds in catalog search so queries like
+  // "KAT", "ACVP", "validation", "PKCS#11", "KMIP", or "Wycheproof" surface
+  // the corresponding workbench instead of 0 tools.
+  const searchFullPlaygrounds = useMemo(() => {
+    if (!searchActive) return []
+    const q = trimmedSearch.toLowerCase()
+    const queries = expandSearchQuery(q)
+    const hit = (hay: string) => queries.some((term) => hay.includes(term))
+    return FULL_PLAYGROUNDS.filter((item) => {
+      if (runFilter === 'sandbox' && !item.requiresLocalSandbox) return false
+      return (
+        hit(item.title.toLowerCase()) ||
+        hit(item.description.toLowerCase()) ||
+        hit(item.tag.toLowerCase()) ||
+        (item.keywords?.some((k) => hit(k.toLowerCase())) ?? false)
+      )
+    })
+  }, [searchActive, trimmedSearch, runFilter])
+
   const myTools = useMemo(
     () => sortTools(visibleTools.filter((t) => myPlaygroundTools.includes(t.id))),
     [visibleTools, myPlaygroundTools, sortTools]
@@ -702,6 +762,8 @@ export const PlaygroundWorkshop = () => {
     const bookmarked = myPlaygroundTools.includes(tool.id)
     const evidence = evidenceForTool(tool.id)
     const evidenceLabels = additionalEvidenceLabels(evidence, howItRuns)
+    const sandboxScenario =
+      locked && tool.sandbox ? SANDBOX_SCENARIOS.find((s) => `sbx-${s.id}` === tool.id) : undefined
     return {
       id: tool.id,
       tag: tool.pt_id,
@@ -749,6 +811,7 @@ export const PlaygroundWorkshop = () => {
           {tool.algorithms.length > 0 && (
             <p className="type-small text-muted-foreground">{tool.algorithms.join(' · ')}</p>
           )}
+          {sandboxScenario && <SandboxScenarioWorkflowExpander scenario={sandboxScenario} />}
         </>
       ),
       action: {
@@ -940,7 +1003,8 @@ export const PlaygroundWorkshop = () => {
       <div>
         <p className="type-eyebrow">Crypto Lab</p>
         <p className="type-small text-muted-foreground">
-          {GRID_TOOL_COUNT} tools: {BROWSER_TOOL_COUNT} in-browser, {SANDBOX_COUNT} sandbox
+          {GRID_TOOL_COUNT} tools: {BROWSER_TOOL_COUNT} in-browser (including featured workbenches),{' '}
+          {SANDBOX_COUNT} sandbox
         </p>
       </div>
       <FacetColumn groups={facetGroups} label="Filter the tools" />
@@ -1028,7 +1092,7 @@ export const PlaygroundWorkshop = () => {
     value: searchText,
     onChange: setSearchText,
     label: 'Search playground',
-    placeholder: `Search ${GRID_TOOL_COUNT} tools, algorithms or keywords…`,
+    placeholder: `Search ${GRID_TOOL_COUNT} tools or keywords…`,
     dataAttrs: { 'data-playground-search': '' } as Record<`data-${string}`, string>,
   }
 
@@ -1162,6 +1226,10 @@ export const PlaygroundWorkshop = () => {
   )
 
   if (searchActive) {
+    const searchCards = [
+      ...searchFullPlaygrounds.map(toFeatureCard),
+      ...searchResults.map((tool) => toToolCard(tool, true)),
+    ]
     header = (
       <PageHeader
         eyebrow="Playground"
@@ -1169,12 +1237,21 @@ export const PlaygroundWorkshop = () => {
         forYou={forYou}
         titleClassName="page-title"
         count={{
-          value: searchResults.length,
-          unit: searchResults.length === 1 ? 'tool' : 'tools',
+          value: searchCards.length,
+          unit: searchCards.length === 1 ? 'tool' : 'tools',
         }}
       />
     )
-    main = renderGrid(searchResults, true, 'Search results', { aside: paletteButton })
+    main = (
+      <CardGrid
+        title="Search results"
+        hideTitle
+        aside={paletteButton}
+        cards={searchCards}
+        emptyThing="tools"
+        onClearFilters={clearFilters}
+      />
+    )
   } else if (activeVerb) {
     const verbName = VERBS.find((v) => v.id === activeVerb)?.label ?? activeVerb
     header = (
@@ -1203,22 +1280,19 @@ export const PlaygroundWorkshop = () => {
         <EmptyState thing="saved tools" reason="not-recorded" />
       )
   } else if (fullMode) {
+    const fullCards = FULL_PLAYGROUNDS.map(toFeatureCard)
     header = (
       <PageHeader
         eyebrow="Playground"
         title="Full playgrounds"
         titleClassName="page-title"
         summary="Complete workbenches with their own pages. Each one is also reachable from the category it belongs to."
-        count={{ value: FULL_PLAYGROUND_COUNT, unit: 'full playgrounds' }}
+        count={{ value: fullCards.length, unit: 'full playgrounds' }}
       />
     )
     main = (
       <>
-        <CardGrid
-          title="Full playgrounds"
-          hideTitle
-          cards={FEATURE_PLAYGROUNDS.map(toFeatureCard)}
-        />
+        <CardGrid title="Full playgrounds" hideTitle cards={fullCards} />
         <PythonWorkbenchLink />
       </>
     )
@@ -1311,6 +1385,7 @@ export const PlaygroundWorkshop = () => {
         title="By difficulty"
         hideTitle={false}
         aside={`from ${GRID_TOOL_COUNT} playground tools`}
+        phoneLayout="two-column-actions"
         tiles={[
           door('beginner', 'beginner'),
           door('intermediate', 'intermediate'),
@@ -1327,7 +1402,9 @@ export const PlaygroundWorkshop = () => {
     )
     header = (
       <PageHeader
-        {...playgroundCatalogueHeading}
+        title={playgroundCatalogueHeading.title}
+        decision={PILOT_PLAYGROUND.decision}
+        takeaway={PILOT_PLAYGROUND.takeaway}
         titleClassName="page-title"
         count={{ value: GRID_TOOL_COUNT, unit: 'tools' }}
         forYou={forYou}
@@ -1411,23 +1488,18 @@ export const PlaygroundWorkshop = () => {
                 ? renderGrid([], false, 'Recommended tools')
                 : null}
             {role && roleTaggedRest.length > 0 && (
-              <div className="flex flex-col gap-3">
-                <RoleButton
-                  emphasis="quiet"
-                  aria-expanded={showAllForRole}
-                  onClick={() => setShowAllForRole((open) => !open)}
-                >
-                  {showAllForRole
+              <Expander
+                open={showAllForRole}
+                onOpenChange={setShowAllForRole}
+                title={
+                  showAllForRole
                     ? 'Show fewer'
-                    : `Show the other ${roleTaggedRest.length} tools tagged for ${roleLabel(role)}`}
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${showAllForRole ? 'rotate-180' : ''}`}
-                    aria-hidden="true"
-                  />
-                </RoleButton>
+                    : `Show the other ${roleTaggedRest.length} tools tagged for ${roleLabel(role)}`
+                }
+              >
                 {showAllForRole &&
                   renderGrid(roleTaggedRest, false, 'Other tools tagged for your role')}
-              </div>
+              </Expander>
             )}
           </div>
         ),
@@ -1456,9 +1528,16 @@ export const PlaygroundWorkshop = () => {
   return (
     <>
       <ListPage
-        className="animate-fade-in pb-24"
+        className={cn('pb-24', phoneGutter)}
         header={header}
         notice={notice}
+        learningFrame={
+          <LearningFrame
+            variant="light"
+            establishes={PILOT_PLAYGROUND.learningFrame.establishes}
+            doesNot={PILOT_PLAYGROUND.learningFrame.doesNot}
+          />
+        }
         filters={filters}
         activeFilters={{ filters: activeFilterChips, onClearAll: clearFilters }}
         tiles={tiles}
@@ -1474,6 +1553,12 @@ export const PlaygroundWorkshop = () => {
         }
         facetsLabel="Filter the tools"
         main={main}
+        nextAction={
+          <NextAction
+            hubStep={PILOT_PLAYGROUND.nextAction.hubStep}
+            ownToolsStep={PILOT_PLAYGROUND.nextAction.ownToolsStep}
+          />
+        }
         sections={sections}
       />
       {paletteOpen && (

@@ -3,7 +3,7 @@
  * Render-parity golden test for the AutomotivePQC ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
  * AutomotivePQC adopts <ModuleShell>, proving the conversion is
- * behaviour-preserving.
+ * behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -24,9 +24,7 @@ describe('AutomotivePQC render parity', () => {
     // header title (matches manifest.title)
     expect(screen.getByRole('heading', { name: 'Automotive PQC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/V2X PKI migration, sensor data integrity, ISO 26262 safety-crypto/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

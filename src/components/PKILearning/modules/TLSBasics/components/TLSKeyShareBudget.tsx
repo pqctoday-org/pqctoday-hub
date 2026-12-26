@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { Link } from 'react-router'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { HYBRID_TLS_KEY_SHARES } from '../utils/hybridKeyShareSizes'
 
 const GROUPS = Object.keys(HYBRID_TLS_KEY_SHARES) as (keyof typeof HYBRID_TLS_KEY_SHARES)[]
@@ -9,6 +11,7 @@ function validCapacity(value: string) {
 }
 
 export function TLSKeyShareBudget() {
+  const id = useId()
   const [group, setGroup] = useState<keyof typeof HYBRID_TLS_KEY_SHARES>('X25519MLKEM768')
   const [clientCapacity, setClientCapacity] = useState('1250')
   const [serverCapacity, setServerCapacity] = useState('1130')
@@ -19,8 +22,11 @@ export function TLSKeyShareBudget() {
   const serverFits = Number(serverCapacity) >= share.server
 
   return (
-    <section aria-labelledby="tls-share-fit" className="glass-panel mt-4 space-y-3 p-4">
-      <h3 id="tls-share-fit" className="text-sm font-bold">
+    <section
+      aria-labelledby="tls-share-fit"
+      className="rounded-xl border border-border bg-card mt-4 space-y-3 p-4"
+    >
+      <h3 id="tls-share-fit" className="type-block-title">
         Check the TLS key-share field capacity
       </h3>
       <p className="text-sm text-muted-foreground">
@@ -28,27 +34,28 @@ export function TLSKeyShareBudget() {
         <code className="mx-1">key_exchange</code> fields. Predict which buffer needs to grow when
         the group changes.
       </p>
-      <label className="block text-sm">
-        Hybrid group
-        {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-        <select
-          className="mt-1 block rounded border border-border bg-background p-2"
-          value={group}
-          onChange={(event) => {
-            const nextGroup = GROUPS.find((candidate) => candidate === event.target.value)
+      <div className="block space-y-1 text-sm">
+        <label htmlFor={`${id}-group`} className="block">
+          Hybrid group
+        </label>
+        <FilterDropdown
+          noContainer
+          hideDefaultOption
+          triggerId={`${id}-group`}
+          ariaLabel="Hybrid group"
+          selectedId={group}
+          items={GROUPS.map((option) => ({ id: option, label: option }))}
+          onSelect={(value) => {
+            const nextGroup = GROUPS.find((candidate) => candidate === value)
             if (nextGroup) setGroup(nextGroup)
           }}
-        >
-          {GROUPS.map((option) => (
-            <option key={option}>{option}</option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="block text-sm">
           Client share capacity (bytes)
           <input
-            className="mt-1 block w-full rounded border border-border bg-background p-2"
+            className="mt-1 block w-full rounded border border-border bg-background p-2 max-md:min-h-touch"
             type="number"
             min={0}
             max={65535}
@@ -59,7 +66,7 @@ export function TLSKeyShareBudget() {
         <label className="block text-sm">
           Server share capacity (bytes)
           <input
-            className="mt-1 block w-full rounded border border-border bg-background p-2"
+            className="mt-1 block w-full rounded border border-border bg-background p-2 max-md:min-h-touch"
             type="number"
             min={0}
             max={65535}
@@ -100,12 +107,12 @@ export function TLSKeyShareBudget() {
         >
           RFC 10024 negotiated groups
         </a>
-        <a
+        <Link
           className="text-primary underline"
-          href="https://www.ietf.org/ietf-ftp/rfc/rfc9846.html#section-7.1"
+          to="/library?ref=RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1"
         >
-          TLS 1.3 key schedule
-        </a>
+          TLS 1.3 key schedule (RFC 9846)
+        </Link>
       </p>
     </section>
   )

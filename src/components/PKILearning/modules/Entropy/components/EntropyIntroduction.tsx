@@ -13,11 +13,11 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { DRBG_MECHANISMS, RNG_COMPARISON, SP800_90A_REV2_STATUS } from '../utils/entropyConstants'
 import { PQC_RANDOM_INPUTS, PQC_ERRATA_STATE } from '../utils/pqcRandomInputs'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RoleButton } from '@/components/grammar'
 
 interface EntropyIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -32,7 +32,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
     <div className="space-y-6 w-full">
       {/* Section 1: Why Entropy Matters */}
       <section data-section-id="entropy" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shuffle size={20} /> Why Entropy Matters
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -55,8 +55,9 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
               <li>Hardware failures (stuck-at) can produce constant output</li>
               <li>
                 <span className="font-medium text-foreground">Stateful Signatures (LMS/XMSS):</span>{' '}
-                Repeated key-generation material can duplicate signing state; catastrophic failure
-                occurs if cloned or rolled-back state reuses a one-time key or leaf index.
+                Reusing key-generation randomness can create the same signing key twice;
+                catastrophic failure occurs if cloned or rolled-back state reuses a one-time key or
+                leaf index.
               </li>
             </ul>
           </div>
@@ -79,7 +80,8 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             <div className="text-sm font-bold text-success mb-1">Design Options</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
-                Use additional sources only with justified independence and threat assumptions
+                Add a second source only if you can show it is independent and say what an attacker
+                can do
               </li>
               <li>Select an applicable SP 800-90C RBG construction</li>
               <li>Use the CMVP Entropy Source Validation process when validation is required</li>
@@ -90,7 +92,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 2: NIST SP 800-90 Family */}
       <section data-section-id="nist-sp-800-90-family" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <FileText size={20} /> NIST SP 800-90 Family
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -154,22 +156,22 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 3: DRBG Mechanisms (SP 800-90A) */}
       <section data-section-id="drbg" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Cog size={20} /> DRBG Mechanisms (SP 800-90A)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           SP 800-90A defines approved DRBG mechanisms built on symmetric primitives: hash functions,
           HMAC and block ciphers. Engineering judgment, not a NIST statement: Shor's algorithm does
           not apply to these primitives, so a DRBG's resistance to quantum attack depends on the
-          primitive and security strength chosen — Rev. 1 CTR_DRBG still allows three-key TDEA
-          alongside AES.
+          primitive and security strength chosen — Rev. 1 also lists three-key TDEA for CTR_DRBG,
+          but SP 800-131A Rev. 2 disallows it after 2023; use AES.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
           {DRBG_MECHANISMS.map((mech) => (
             <div key={mech.name} className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-sm font-bold text-primary">{mech.name}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {mech.section}
                 </span>
               </div>
@@ -181,10 +183,10 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </div>
           ))}
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mb-3">
+        <div className="border-t border-border pt-3 mb-3">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="text-sm font-bold text-foreground">SP 800-90A Rev. 2</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
+            <span className="type-small px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
               {SP800_90A_REV2_STATUS.stage} — not a draft, not a standard
             </span>
           </div>
@@ -210,7 +212,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 4: Entropy Testing (SP 800-90B) */}
       <section data-section-id="testing" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <TestTubes size={20} /> Entropy Testing (SP 800-90B)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -256,8 +258,8 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </div>
             <p className="text-xs text-muted-foreground mb-2">
               Min-entropy measures worst-case predictability per sample,{' '}
-              <code className="text-[11px]">H_min = &minus;log₂(max p_i)</code>. For non-IID
-              sources, SP 800-90B takes the conservative minimum across all applicable estimators.
+              <code className="type-small">H_min = &minus;log₂(max p_i)</code>. For non-IID sources,
+              SP 800-90B takes the conservative minimum across all applicable estimators.
             </p>
             <div className="space-y-2">
               <div>
@@ -306,7 +308,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 5: CMVP ESV process */}
       <section data-section-id="esv" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <ShieldCheck size={20} /> CMVP Entropy Source Validation (ESV) Process
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -339,7 +341,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </div>
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3">
           <ul className="text-xs text-muted-foreground space-y-1">
             <li>
               Separate from a FIPS 140-3 module certificate. Since 7 November 2020 CMVP has required
@@ -367,9 +369,9 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </li>
             <li>
               RBG constructions are a separate step: CMVP also issues Random Bit Generator
-              Validation Certificates for SP 800-90C conformance; the CMVP Entropy Validations page
-              names IG D.T as the guidance, and D.T is not in the 19 August 2026 edition of the
-              Implementation Guidance.
+              Validation Certificates for SP 800-90C conformance; the guidance is IG D.T,
+              Interpretation of SP 800-90C Requirements Within RBG Validations, published 20
+              November 2026.
             </li>
             <li>NIST publishes no review duration. Do not plan around a fixed number of weeks.</li>
           </ul>
@@ -379,12 +381,12 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           data-testid="ig-says-what"
           className="bg-primary/5 rounded-lg p-4 border border-primary/20 mt-4"
         >
-          <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+          <h3 className="type-block-title mb-2 flex items-center gap-2">
             <FileText size={16} className="text-primary" /> Which IG says what
           </h3>
           <p className="text-xs text-foreground/80 mb-3">
             Start with these four sections of the FIPS 140-3 Implementation Guidance (IG), edition
-            of 19 August 2026.
+            of 3 December 2026.
           </p>
           <ul className="text-xs text-foreground/80 space-y-2 mb-3">
             <li>
@@ -417,7 +419,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 6: TRNG vs QRNG */}
       <section data-section-id="qrng" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Cpu size={20} className="shrink-0" /> <InlineTooltip term="TRNG">TRNG</InlineTooltip> vs{' '}
           <Atom size={20} className="shrink-0" /> <InlineTooltip term="QRNG">QRNG</InlineTooltip>
         </h2>
@@ -453,11 +455,12 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </table>
         </div>
         <p className="text-xs text-muted-foreground mt-3">
-          <strong>NIST, BSI, and ANSSI guidance on QRNG vs. DRBG:</strong> Neither NIST (SP
-          800-90B/90C), Germany&apos;s BSI (AIS 20/31), nor France&apos;s ANSSI treats a
-          &quot;quantum&quot; label as a substitute for a vetted DRBG or entropy-source evaluation.
-          All three require a justified stochastic/noise model for the physical source, raw entropy
-          assessment, online health tests, and a cryptographic post-processing or DRBG boundary.
+          <strong>NIST, BSI and ANSSI on quantum sources:</strong> NIST (SP 800-90B) and
+          Germany&apos;s BSI (AIS 20/31) judge a quantum source like any other physical source: it
+          needs a noise or stochastic model and health or online tests. BSI counts quantum RNGs as
+          physical RNGs. France&apos;s ANSSI (PG-083) does not single out quantum sources: for any
+          physical generator it requires algorithmic post-processing, a functional description and
+          statistical tests, and recommends justifying its quality.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           A certificate covers the implementation and versions it lists, not a vendor&apos;s whole
@@ -467,11 +470,11 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 7: Combining Sources for PQC */}
       <section data-section-id="combining" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> Combining Sources for PQC
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          A hardware noise source does not rest on a computational hardness assumption, so a quantum
+          A hardware noise source does not depend on a hard mathematical problem, so a quantum
           computer does not break it the way it breaks RSA or elliptic-curve keys. That does not
           make it secure: it is only as good as the entropy it actually delivers, and that has to be
           assessed and monitored.
@@ -479,7 +482,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
         <p className="text-foreground/80 leading-relaxed mb-4">
           Combining sources can add assurance, but only under stated conditions:
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mb-4">
+        <div className="border-t border-border pt-3 mb-4">
           <ul className="text-xs text-muted-foreground space-y-2">
             <li>
               <span className="font-medium text-foreground/70">Defense-in-depth:</span> A second
@@ -511,7 +514,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           data-testid="pqc-random-inputs"
           className="bg-primary/5 rounded-lg p-4 border border-primary/20 mb-4"
         >
-          <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+          <h3 className="type-block-title mb-2 flex items-center gap-2">
             <Atom size={16} className="text-primary" /> Random inputs in FIPS 203, 204 and 205
           </h3>
           <p className="text-xs text-foreground/80 mb-3">
@@ -569,7 +572,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
               </span>,
             ])}
           />
-          <p className="text-[11px] text-muted-foreground mt-3">
+          <p className="type-small text-muted-foreground mt-3">
             Errata state checked {PQC_ERRATA_STATE.checkedOn}:{' '}
             {PQC_ERRATA_STATE.entries.map((entry, i) => (
               <React.Fragment key={entry.standard}>
@@ -588,13 +591,13 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </p>
         </div>
 
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="flex items-center gap-2"
         >
           Try It in the Workshop <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </section>
 
       <ReadingCompleteButton />

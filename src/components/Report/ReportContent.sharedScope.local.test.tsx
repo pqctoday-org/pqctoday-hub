@@ -82,7 +82,7 @@ describe('shared report excludes local-only children and print ownership', () =>
   it('captures the real executive brief print DOM without local ownership', () => {
     let printed = ''
     vi.spyOn(window, 'print').mockImplementation(() => {
-      printed = screen.getByText(/Shared assessment: programme ownership/).textContent ?? ''
+      printed = screen.getByText(/Shared assessment: program ownership/).textContent ?? ''
       expect(screen.queryByText('RECIPIENT-OWNER')).toBeNull()
     })
     render(

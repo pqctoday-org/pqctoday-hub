@@ -237,7 +237,7 @@ export const PHASE_MATURITY: Partial<Record<PhaseId, MaturityLevel[]>> = {
     {
       level: 2,
       indicator:
-        'Migration verified against the 5-point evidence standard; classical key material decommissioning logged (SP 800-88); program closure record produced',
+        'Migration verified against the 5-point evidence standard; classical key material decommissioning logged (witnessed key destruction); program closure record produced',
     },
     {
       level: 3,

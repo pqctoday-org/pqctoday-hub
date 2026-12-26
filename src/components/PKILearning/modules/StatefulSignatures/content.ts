@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'stateful-signatures',
   version: '1.0.0',
   lastReviewed: '2026-10-27',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 205'), // SLH-DSA (Step 4 live demo)
@@ -45,12 +45,19 @@ export const content: ModuleContent = {
     // The "What the lab tests" panel quotes these two; declared so a reader can open them.
     getStandard('NIST-FIPS140-3-IG-PQC'),
     getStandard('NSA CNSA 2.0 FAQ'),
+    getStandard('BSI TR-02102-1'),
+    getStandard('NIST-ACVP'),
+    getStandard('PKCS11-V32-OS-OASIS'),
+    getStandard('FIPS 202'),
+    getStandard('RFC-9591-The-Flexible-Round-Optimized-Schnorr-Threshold-FROS'),
   ],
 
   algorithms: [
     getAlgorithm('LMS-SHA256 (H20/W8)'),
     getAlgorithm('XMSS-SHA2_20'),
     getAlgorithm('SLH-DSA-SHA2-128s'), // For comparison
+    getAlgorithm('ML-DSA-65'),
+    getAlgorithm('ML-DSA-87'),
   ],
 
   deadlines: [
@@ -73,13 +80,13 @@ export const content: ModuleContent = {
 
   narratives: {
     otsWarning:
-      'A Winternitz OTS key can sign exactly one message. Reusing a one-time key breaks its one-time guarantee: every extra signature reveals more of the hash chains, so an attacker can begin forging signatures, and the set of messages they can forge grows with each reuse. Two signatures do not by themselves hand over the whole private key or let an attacker sign any message of their choice, but nothing bounds the damage once reuse is possible, so treat any reuse as a compromise and retire the key.',
+      'A Winternitz OTS key can sign exactly one message. Reusing a one-time key breaks its one-time guarantee: every extra signature reveals more of the hash chains, so an attacker can begin forging signatures, and the set of messages they can forge grows with each reuse. Two signatures do not by themselves hand over the whole private key or let an attacker sign any message of their choice (although SP 800-208 §1.2 says that forging signatures on arbitrary messages then becomes computationally feasible), and nothing bounds the damage once reuse is possible, so treat any reuse as a compromise and retire the key.',
     merkleExplain:
-      'The Merkle tree root is the overall public key. Each leaf contains a one-time signature key pair.',
+      'The Merkle tree root is the overall public key. Each leaf contains the public key value of a one-time signature key pair.',
     stateManagement:
-      'State must be persistent, atomic, and never cloned. Hardware Security Modules (HSMs) with non-volatile monotonic counters are the standard approach.',
+      'State must be persistent, atomic, and never cloned. Keep it in a Hardware Security Module (HSM); a monotonic counter helps where the module has one.',
     lmsVsXmss:
-      'SP 800-208 states that the hardness assumptions underlying LMS and XMSS unforgeability may be viewed as substantially similar, deserving essentially equal confidence.',
+      'SP 800-208 states that the hardness assumptions underlying LMS and XMSS unforgeability may be viewed as “substantially similar and worthy of essentially equal confidence”.',
     w4Size: '2.5 KB',
     w8Size: '1.7 KB',
   },

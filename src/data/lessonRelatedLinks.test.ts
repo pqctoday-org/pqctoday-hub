@@ -59,8 +59,8 @@ describe('kept lesson links: what the data holds', () => {
   it('holds every link the lessons listed by hand, in two groups', () => {
     const lessons = all.filter((l) => l.kind === 'lessons').length
     const pages = all.filter((l) => l.kind === 'pages').length
-    expect({ lessons, pages }).toEqual({ lessons: 182, pages: 74 })
-    expect(entries.length).toBe(50)
+    expect({ lessons, pages }).toEqual({ lessons: 190, pages: 81 })
+    expect(entries.length).toBe(51)
   })
 
   it('keeps a title on every link, and a full-sentence reason unless the reason is empty by intent', () => {

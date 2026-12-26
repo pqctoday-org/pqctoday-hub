@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface PqcGrcExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -14,7 +14,7 @@ const EXERCISES = [
     badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
     scenario:
       'Two quarters before a CNSA 2.0 FAQ v2.2 milestone for a U.S. National Security System (NSS) firmware-signing service, the Regulatory Compliance Buffer KRI drops below 6 months. Under the framework this is no longer amber — it is red, the threshold at which the board, not just the Steering Committee, must intervene. The CISO wants to keep it at SteerCo level to avoid alarming directors.',
-    hint: 'Use the KRI Cascade Builder (Step 1). Confirm Regulatory Compliance Buffer sits at the board level and set its status to breach — the builder will flag that a red board KRI trips the board-intervention threshold, which is exactly the governance instrument the CISO is trying to bypass.',
+    hint: 'Use the KRI Cascade Builder (Step 1). Confirm Regulatory Compliance Buffer sits at the board level and set its status to breach — the builder will flag it for the board, and this indicator’s own threshold calls for board intervention, which is exactly the governance instrument the CISO is trying to bypass.',
     evidenceCheck:
       'In production, back a red buffer escalation with verifiable milestone dates (NSS vs. federal civilian EO 14412 scope), active CMVP FIPS 140-3 module certificates (not vendor roadmap claims), and a documented board-intervention record. Completing the Hub KRI builder does not verify live compliance.',
     step: 0,
@@ -61,7 +61,7 @@ export const PqcGrcExercises: React.FC<PqcGrcExercisesProps> = ({ onNavigateToWo
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">GRC Exercises</h2>
+        <h2 className="type-section-title mb-2">GRC Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these governance scenarios drawn from the GRC function&apos;s real decisions
           — KRI thresholds, the GRC-SOC handoff, and the gap between stated risk appetite and
@@ -75,9 +75,9 @@ export const PqcGrcExercises: React.FC<PqcGrcExercisesProps> = ({ onNavigateToWo
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{exercise.title}</h3>
+                  <h3 className="type-block-title">{exercise.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
                   >
                     {exercise.badge}
                   </span>
@@ -93,13 +93,10 @@ export const PqcGrcExercises: React.FC<PqcGrcExercisesProps> = ({ onNavigateToWo
                   </p>
                 </div>
               </div>
-              <Button
-                variant="gradient"
+              <ExerciseStepButton
+                stepIndex={exercise.step ?? 0}
                 onClick={() => onNavigateToWorkshop(exercise.step)}
-                className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-              >
-                Go to Workshop
-              </Button>
+              />
             </div>
           </div>
         ))}

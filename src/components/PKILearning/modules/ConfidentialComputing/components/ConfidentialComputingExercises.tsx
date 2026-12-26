@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -39,7 +40,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Architecture',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'SGX has a smaller TCB (CPU + enclave only); legacy client SGX was capped at ~256 MB EPC (too small for large ML models without partitioning), though recent Xeon server parts raise this to hundreds of GB. SEV-SNP encrypts the full VM including guest OS, which results in a larger TCB. Both are available on Azure; we found no published PQC attestation roadmap for either.',
+        'SGX has a smaller TCB (CPU, Intel-signed attestation enclaves and your enclave); legacy client SGX was capped at ~256 MB EPC (too small for large ML models without partitioning), though recent Xeon server parts raise this to hundreds of GB. SEV-SNP encrypts the full VM including guest OS, which results in a larger TCB. Both are available on Azure; we found no published PQC attestation roadmap for either.',
       config: { step: 0 },
     },
     {
@@ -72,7 +73,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Integration',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 B) is ~33x larger than a compressed ECDH P-256 public key (33 B). Migration requires both Intel DCAP PQC update and Luna HSM firmware v7.9+.',
+        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 B) is ~17x larger than an ECDH P-256 public key share (65 B uncompressed, as sent in TLS 1.3). Luna HSM firmware v7.9 supports both algorithms. Intel says SGX will not get post-quantum attestation, so in production this design needs TDX on Diamond Rapids or later.',
       config: { step: 3 },
     },
     {
@@ -83,7 +84,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Migration',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'Two vectors are critical: ECDSA attestation chain forgery and TLS channel key exchange compromise. Only the TLS channel has HNDL exposure (recorded data at risk); attestation forgery is a signature risk, and NIST IR 8547 (final, October 2026) says the authentication algorithm "may be transitioned at a different time". Both are migrated first because of their severity. Memory encryption (medium severity) is lower priority because Grover only halves key strength and real-time quantum attack on AES-128 is unlikely. Sealing key and firmware vectors require silicon refresh (highest effort).',
+        'Two vectors are critical: ECDSA attestation chain forgery and TLS channel key exchange compromise. Only the TLS channel has HNDL exposure (recorded data at risk); attestation forgery is a signature risk, and NIST IR 8547 (final, October 2026) says the authentication algorithm "may be transitioned at a different time". Both are migrated first because of their severity. Memory encryption (medium severity) is lower priority because Grover only halves key strength and real-time quantum attack on AES-128 is unlikely. In the scores this workshop uses, sealing keys and memory encryption take the most effort (5 of 5); firmware signing and attestation score 4.',
       config: { step: 4 },
     },
     {
@@ -94,7 +95,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Assessment',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Nitro attestation uses ECDSA P-384 (quantum-vulnerable). AWS documents ML-DSA key generation and signing inside CloudHSM, in FIPS mode on hsm2m.medium clusters from 1 September 2026, but no ML-KEM, and the HSM\u2019s CMVP certificate does not list ML-DSA yet (checked October 2026). These details move faster than any catalogue, so confirm them in AWS documentation before you design around them. Nitro Enclaves rely on hypervisor-enforced memory isolation (no enclave DRAM encryption cipher is documented; compatible Nitro Cards document AES-256-GCM for in-transit encryption, which has a large Grover margin). Patient records can have long retention: state law generally governs how long medical records are retained (the HIPAA Privacy Rule has no medical-record retention requirement), while HIPAA requires covered entities to retain required compliance documentation for 6 years, making HNDL exposure critical for long-lived records. Overall: 3 of 5 layers need PQC migration, with attestation and TLS channel as highest priority.',
+        'Nitro attestation uses ECDSA P-384 (quantum-vulnerable). AWS documents ML-DSA key generation and signing inside CloudHSM, in FIPS mode on hsm2m.medium clusters from 1 September 2026; its PKCS#11 key type list has no ML-KEM; and the HSM\u2019s CMVP certificate does not list ML-DSA yet (checked October 2026). These details move faster than any catalogue, so confirm them in AWS documentation before you design around them. Nitro Enclaves rely on hypervisor-enforced memory isolation (no enclave DRAM encryption cipher is documented; compatible Nitro Cards document AES-256-GCM for in-transit encryption, which has a large Grover margin). Patient records can have long retention: state law generally governs how long medical records are retained (the HIPAA Privacy Rule has no medical-record retention requirement), while HIPAA requires covered entities to retain required compliance documentation for 6 years, making HNDL exposure critical for long-lived records. Overall: 3 of 5 layers need PQC migration, with attestation and TLS channel as highest priority.',
       config: { step: 4 },
     },
   ]
@@ -107,11 +108,11 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to explore TEE architectures, attestation flows, memory
-          encryption, TEE-HSM integration, and quantum threat migration. Each exercise
-          pre-configures the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          encryption, TEE-HSM integration, and quantum threat migration. Each exercise opens the
+          matching Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -121,25 +122,21 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -151,20 +148,20 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about confidential computing and
                 TEE security.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=confidential-computing')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

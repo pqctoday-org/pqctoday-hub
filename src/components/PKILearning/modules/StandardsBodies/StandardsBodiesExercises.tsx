@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface StandardsBodiesExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -13,11 +14,11 @@ const EXERCISES = [
     badge: 'Certification',
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     scenario:
-      "Your HSM vendor sells products to US federal agencies, EU government entities, and a Korean telecom. For each market: (1) US: Which certification program must your FIPS 203/204/205 implementation pass? Which body administers it, and which body wrote the underlying standard? (2) EU: If the customer requires CC-based certification, which EU scheme applies? Which body issues EUCC certificates, and which body maintains the Agreed Cryptographic Mechanisms (ACM) list? (3) Korea: Which national PQC competition produced Korea's approved algorithms? Which government institutions set up the research group that ran the competition, and which algorithms were selected?",
+      'Your HSM vendor sells products to US federal agencies, EU government entities, and a Korean telecom. For each market: (1) US: Which certification program must your FIPS 203/204/205 implementation pass? Which body administers it, and which body wrote the underlying standard? (2) EU: If the customer requires CC-based certification, which EU scheme applies? Which body issues EUCC certificates, and which body maintains the Agreed Cryptographic Mechanisms (ACM) list? (3) Korea: Which national PQC competition selected Korea’s algorithms? Which government institutions set up the research group that ran the competition, and which algorithms were selected?',
     hint: 'Use the Organization Explorer (Step 2) to research each body, and the Coverage Grid (Step 4) to map which certification bodies operate in each region.',
     checklist: [
       'US: FIPS 140-3 module validation administered by CMVP (joint NIST/CSE) with CAVP algorithm validation (via ACVP) for NIST-authored FIPS 203/204/205.',
-      'EU: EUCC (Regulation (EU) 2024/482) — accredited certification bodies issue certificates (national authorities supervise, ENISA publishes); the ECCG Sub-group on Cryptography maintains the ACM v2 guideline.',
+      'EU: EUCC (Regulation (EU) 2024/482) — accredited certification bodies issue certificates (national authorities supervise, ENISA publishes); the ECCG Sub-group on Cryptography maintains the ACM v3 guideline.',
       'Korea: KpqC competition run by the KpqC research group (set up by NSR and NIS; KISA on advisory committees), selecting HAETAE & AIMer (signatures) and SMAUG-T & NTRU+ (KEMs).',
     ],
     step: 1,
@@ -50,7 +51,7 @@ const EXERCISES = [
       'CNSA 2.0: NSA (governmental) — mandatory for US National Security Systems (FAQ v2.2: new acquisitions Jan 2027, phase-out Dec 2030, mandated Dec 2031); references FIPS 203 (ML-KEM-1024), FIPS 204 (ML-DSA-87), and SP 800-208 (LMS/XMSS).',
       'ETSI TS 103 744: ETSI TC CYBER (non-governmental) — normative technical specification ("shall") for hybrid key establishment (e.g., ECDH + ML-KEM), binding only when invoked by law, scheme, or contract.',
       'NIS2 Directive: European Parliament & Council (governmental) — EU Directive transposed into national law; Art. 24 lets Member States require EUCC-certified products, rather than mandating them directly.',
-      'ANSSI PQC Position Paper: ANSSI (governmental) — phased hybridisation guidance/roadmap, not a blanket legal mandate for a defined perimeter (hash-based signatures excluded from systematic hybridisation).',
+      'ANSSI PQC Position Paper: ANSSI (governmental) — phased hybridization roadmap, not in itself a regulatory obligation; ANSSI’s FAQ says hybridization is mandatory inside the French regulated perimeter (no systematic hybridization recommended for hash-based signatures).',
     ],
     step: 0,
   },
@@ -62,7 +63,7 @@ export const StandardsBodiesExercises: React.FC<StandardsBodiesExercisesProps> =
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Standards Bodies — Exercises</h2>
+        <h2 className="type-section-title mb-2">Standards Bodies — Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Apply what you learned in the workshop to these real-world scenarios. Each exercise guides
           you through the workshop tools &mdash; click &quot;Go to Workshop&quot; to begin.
@@ -75,9 +76,9 @@ export const StandardsBodiesExercises: React.FC<StandardsBodiesExercisesProps> =
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{exercise.title}</h3>
+                  <h3 className="type-block-title">{exercise.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
                   >
                     {exercise.badge}
                   </span>
@@ -88,24 +89,18 @@ export const StandardsBodiesExercises: React.FC<StandardsBodiesExercisesProps> =
                 <p className="text-xs text-muted-foreground">
                   <strong>How to approach:</strong> {exercise.hint}
                 </p>
-                <details className="mt-2 text-xs text-muted-foreground">
-                  <summary className="cursor-pointer font-medium text-primary hover:underline">
-                    Decision checklist &amp; self-check
-                  </summary>
+                <Expander title="Decision checklist & self-check" compact className="mt-2">
                   <ul className="mt-2 list-disc pl-5 space-y-1 text-foreground/80">
                     {exercise.checklist.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
-                </details>
+                </Expander>
               </div>
-              <Button
-                variant="gradient"
+              <ExerciseStepButton
+                stepIndex={exercise.step ?? 0}
                 onClick={() => onNavigateToWorkshop(exercise.step)}
-                className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-              >
-                Go to Workshop
-              </Button>
+              />
             </div>
           </div>
         ))}

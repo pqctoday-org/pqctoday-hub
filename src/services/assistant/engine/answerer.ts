@@ -4,7 +4,10 @@
  * It reads the Hub through a `Catalogue` (resources, passages, curriculum, dimensions, role paths) and the strict reader's model;
  * both are what the Hub's knowledge-file reader supplies. Rules, orders, notes and weights come from `data.generated.json`.
  */
+import { answerFromAiFindings, buildAiFindingsResult, isAiFindingsQuestion } from './aiFindingsReader'
+import { buildQuantumFindingsResult, isQuantumFindingsQuestion } from './quantumFindingsReader'
 import { buildVocab, Engine, fixTypo, normName, type Data, type Reading } from './engine'
+import { parseQuestion } from './parseQuestion'
 import { Strict, type Model, type Rec, type Result } from './strict'
 
 export interface Resource { link: string; title: string; type: string; group: string; extract: string; record_ids: string[]; passages: number[] }
@@ -20,7 +23,7 @@ export interface Catalogue {
   filePrefix: Record<string, string | null>
 }
 type Item = Record<string, any>
-const GROUPS = ['Learn', 'References', 'Tools', 'Data pages']
+const GROUPS = ['Learn', 'Tools', 'References', 'Data pages']
 const PER_GROUP = 3
 const STRONG = 0.75
 /** A row the plain text match adds beside the finders' rows must hold this many different words of the question: one rare word alone ("ok", "new") is not a match. */
@@ -31,7 +34,7 @@ const INTRODUCTION = 'post-quantum cryptography introduction basics' // what a r
 /** A single word that stands in more than this share of the resources' titles is the subject of the whole Hub ("quantum" is in about one title in ten; "security" in one in twenty; "5g" in three in a thousand). */
 const WHOLE_SUBJECT_SHARE = 0.075
 const STOP = new Set('the a an of to in on for and or is are was were be what which who whom how does do did can could would should i me my we our you your it its this that these those with by from about tell show give please there any some as at into if when where why'.split(' '))
-const ASK = new Set('list show find tell explain describe learn lesson lessons module modules section sections tool tools tutorial course page pages information info resource resources material materials guide guides example examples understand know want need looking look use using work works available offer offers provide get give help site hub'.split(' '))
+const ASK = new Set('list show find tell explain describe learn lesson lessons module modules section sections tool tools tutorial course page pages information info resource resources material materials guide guides example examples understand know want need looking look use using work works available offer offers provide get give help site hub app'.split(' '))
 const GENERIC = ['handshake', 'overview', 'basics', 'fundamentals', 'protocol', 'standard', 'algorithm', 'concept', 'concepts', 'model', 'framework', 'principles']
 const tokens = (t: string): string[] => String(t).toLowerCase().match(/[a-z0-9]+/g) ?? []
 /** A whole number the data file keeps as a float ("1184.0") is said "1184"; other text is left alone. */
@@ -303,11 +306,17 @@ export class Answerer {
   private model: Model
   private pageVocab: Map<string, number>
   private scopeRx: RegExp | null
+  private offTopicRx: RegExp | null
+  private refusedRx: RegExp | null
   private weakNames: Set<string>
   constructor(data: any, cat: Catalogue, model: Model, strictPatterns: any, statements: any, docHashes: any) {
     this.data = data
     this.cat = cat
     this.paid = new Set(cat.paid ?? [])
+    const faqEntries = (data.faq_qa?.entries ?? []) as NonNullable<Model['qa']>
+    if (faqEntries.length && !(model.qa ?? []).some((q) => q.source === 'hub_faq')) {
+      model = { ...model, qa: [...(model.qa ?? []), ...faqEntries] }
+    }
     this.model = model
     this.strict = new Strict(model, strictPatterns, statements, docHashes)
     const names = { aliases: model.aliases, types: Object.fromEntries(model.records.map((r) => [r.id, r.type])) }
@@ -316,6 +325,8 @@ export class Answerer {
     this.res = new ResIndex(cat.resources)
     this.pageVocab = buildVocab(Object.values((data.finders?.page_words ?? {}) as Record<string, string[]>).flatMap((ws) => ws.map((w) => [w, 1] as [string, number])))
     this.scopeRx = data.rules?.scope_rx ? new RegExp(String(data.rules.scope_rx), 'i') : null
+    this.offTopicRx = data.rules?.off_topic_rx ? new RegExp(String(data.rules.off_topic_rx), 'i') : null
+    this.refusedRx = data.rules?.refused_rx ? new RegExp(String(data.rules.refused_rx), 'i') : null
     this.weakNames = new Set<string>((data.rules?.weak_single_names ?? []) as string[])
     for (const r of cat.resources) this.resByLink.set(r.link, r)
     for (const r of model.records) if (r.link) { this.linkOfRec.set(r.id, r.link); const a = this.recOfLink.get(r.link); if (a) a.push(r.id); else this.recOfLink.set(r.link, [r.id]) }
@@ -328,7 +339,7 @@ export class Answerer {
   recordsOfLink(link: string): string[] { return this.recOfKey.get(this.linkKey(link)) ?? [] }
   rec(id: string): Rec { return this.strict.records.get(id)! }
   answerRaw(q: string): Result { let r = this.raw.get(q); if (!r) { r = this.strict.answer(q); this.raw.set(q, r) } return r }
-  tagOf(id: string): string { const r = this.strict.records.get(id); return r && r.type === 'tool' && r.link ? 'TOOL:' + r.link.replace(/\/+$/, '').split('/').pop() : id }
+  tagOf(id: string): string { const r = this.strict.records.get(id); return r && r.type === 'tool' && !id.startsWith('TOOL:') && r.link ? 'TOOL:' + r.link.replace(/\/+$/, '').split('/').pop() : id }
   tagForLink(link: string): string {
     const ids = this.recOfLink.get(link) ?? this.resByLink.get(link)?.record_ids ?? []
     if (ids.length) return this.tagOf(ids[0])
@@ -370,13 +381,13 @@ export class Answerer {
     for (const g of new Set([...Object.keys(dp), ...Object.keys(rp)])) prior[g] = { ...(dp[g] ?? {}), ...(rp[g] ?? {}) }
     return { w: { ...d.w, ...(row.w ?? {}) }, prior, only: row.only ?? {}, follow: row.follow ?? d.follow, journey: row.journey ?? d.journey, pin: row.pin ?? {}, filter: !!row.filter, field_bonus: row.field_bonus ?? {}, name_types: row.name_types ?? [], follow_fields: row.follow_fields ?? [], lead: row.lead ?? '', first_turn: row.first_turn ?? d.first_turn ?? '' }
   }
-  /** True when a group that is not the first comes after the others on the card (`first_turn: strong`, the default): the first group is the
-   *  answer, and this group's first row is not a strong match (named by the question, `strong_title` of the question's words in its title,
+  /** True when a group other than Learn and the answer's lead group waits (`first_turn: strong`, the default): Learn is always shown
+   *  first, the lead group (the one holding the closest source) is the answer, and this group's first row is not a strong match (named by the question, `strong_title` of the question's words in its title,
    *  chosen by curriculum journey `why`, linked from a named record `follow >= 0.8`, or a threat on a risk question). */
   lateGroup(intent: string, head: Item | undefined): boolean {
     if (this.cfg(intent).first_turn !== 'strong') return false
     if (!head) return true
-    if (head.named || (head.title_overlap ?? 0.0) >= (this.data.finders.strong_title as number) || Boolean(head.why) || (head.follow ?? 0.0) >= 0.8 || (intent === 'risk' && head.type === 'threat')) return false
+    if (head.named || (head.title_overlap ?? 0.0) >= (this.data.finders.strong_title as number) || Boolean(head.why) || (head.follow ?? 0.0) >= 0.8 || (intent === 'risk' && head.type === 'threat') || Boolean(head.patent_hit)) return false
     return true
   }
   contentWords(reading: Reading): string[] {
@@ -426,6 +437,7 @@ export class Answerer {
   pool(reading: Reading & { question: string }, intent: string, extra = 80): Map<string, Item> {
     const cfg = this.cfg(intent)
     const words = this.contentWords(reading)
+    const nameWords = [...new Set(reading.names.flatMap((n) => tokens(n.text)))]
     const hits = this.search.resources(reading.clean, extra)
     const top = hits.length ? hits[0].score : 1.0
     const resScores = this.res.scores(words)
@@ -435,8 +447,21 @@ export class Answerer {
     const readers = cfg.w.reader ? this.readerLinks(reading.question) : new Map<string, number>()
     const links = new Map<string, number>()
     const via = new Map<string, number>()          // the passage each link was found through (its best one)
-    for (const h of hits) if (!links.has(h.link)) { links.set(h.link, h.score / top); via.set(h.link, h.passage) }
-    for (const [ln] of [...resScores.entries()].sort((a, b) => b[1] - a[1]).slice(0, extra)) if (!links.has(ln)) links.set(ln, 0)
+    const sw = [...new Set(words.map((w) => this.res.fix(w)))].sort()
+    const nameWordSet = new Set(nameWords.map((w) => this.res.fix(w)))
+    const isSingleWordTermNoise = (ln: string) => {
+      if (sw.length < PLAIN_MIN_WORDS || named.has(ln)) return false
+      const cand = this.resByLink.get(ln)
+      if (!cand || cand.type !== 'term') return false
+      const candToks = new Set([...tokens(cand.title), ...tokens(cand.extract)].map((w) => this.res.fix(w)))
+      const matched = sw.filter((w) => candToks.has(w))
+      return matched.length < PLAIN_MIN_WORDS && !matched.some((w) => nameWordSet.has(w))
+    }
+    for (const h of hits) if (!links.has(h.link) && !isSingleWordTermNoise(h.link)) { links.set(h.link, h.score / top); via.set(h.link, h.passage) }
+    for (const [ln] of [...resScores.entries()].sort((a, b) => b[1] - a[1]).slice(0, extra)) {
+      if (links.has(ln) || isSingleWordTermNoise(ln)) continue
+      links.set(ln, 0)
+    }
     for (const ln of [...named.keys(), ...follow.keys(), ...readers.keys(), ...(Object.values(cfg.pin) as string[][]).flat()]) if (!links.has(ln)) links.set(ln, 0)
     // a group the intent restricts to a small set of pages (`only`): every page of that set that shares a word with the question is a
     // candidate, not only those among the best matches of the whole Hub
@@ -446,7 +471,6 @@ export class Answerer {
     const asked = cfg.w.asked ? this.askedPages(reading.clean) : new Map<string, number>()
     for (const [ln, share] of asked) if (share > 0 && !links.has(ln)) links.set(ln, 0)
     const pool = new Map<string, Item>()
-    const sw = [...new Set(words.map((w) => this.res.fix(w)))].sort()
     const denom = Math.max(1e-9, sw.reduce((a, w) => a + this.res.idf(w), 0))
     for (const [ln, found] of links) {
       const r = this.resByLink.get(ln)
@@ -476,11 +500,6 @@ export class Answerer {
     }
     return out
   }
-  /** The group order with the group that leads first (the group the finder marked as holding the best row); the others keep their order. */
-  leadFirst(order: string[], groups: Record<string, Item[]>): string[] {
-    const best = order.find((g) => (groups[g] ?? []).length && groups[g][0].leads)
-    return best === undefined ? order : [best, ...order.filter((g) => g !== best)]
-  }
   score(item: Item, cfg: any, filt: Map<string, number> | null): number {
     const w = cfg.w
     let v = w.text * item.text + w.res * item.res + w.title * item.title_overlap + w.name * (item.named && (!cfg.name_types.length || cfg.name_types.includes(item.type)) ? 1.0 : 0.0) + w.link * item.follow + w.prior * this.prior(item, cfg.prior) + (w.reader ?? 0.0) * (item.reader ?? 0.0) + (w.asked ?? 0.0) * (item.asked ?? 0.0)
@@ -500,7 +519,7 @@ export class Answerer {
       if (f.industries.length && f.industries.some((x) => x.match.some((m) => d.industry.includes(m)))) bonus += 1.5
       if (f.places.length) {
         if (f.places.some((x) => x.match.some((m) => d.place.includes(m)))) bonus += 2.0
-        else if (d.place.some((p) => p.includes('GLOBAL'))) bonus += 0.7
+        else if (d.place.includes(this.data.filters.global_place)) bonus += 0.7 // scoped worldwide (the place filter's global name)
       }
       if (bonus) {
         out.set(rec.link, bonus)
@@ -515,13 +534,35 @@ export class Answerer {
     const items = new Map<string, Item>()
     let intents = reading.intents.filter((i) => !['name', 'broad', 'not_fact'].includes(i))
     if (!intents.length) intents = [reading.intents[0]]
+    const asksPatents = /\bpatents?\b/i.test(reading.clean)
     intents.forEach((intent, rank) => {
       const cfg = this.cfg(intent)
       const pool = this.pool(reading, intent)
+      if (asksPatents) {
+        for (const [ln, r] of this.resByLink) {
+          if (r.type === 'patent' && !pool.has(ln) && this.statusOk(r)) {
+            pool.set(ln, { link: ln, title: r.title, type: r.type, group: r.group, extract: r.extract, record_ids: r.record_ids, text: 0.0, res: 0.0, title_overlap: 0.0, named: false, follow: 0.0, reader: 0.0, passage: undefined, asked: 0.0 })
+          }
+        }
+        const patentLinks = [...pool.entries()].filter(([, it]) => it.type === 'patent').map(([ln]) => ln)
+        if (patentLinks.length > 24) {
+          const pScores = this.res.scores(this.contentWords(reading))
+          const keepP = new Set(patentLinks.sort((a, b) => (pool.get(b)!.text - pool.get(a)!.text) || ((pScores.get(b) ?? 0) - (pScores.get(a) ?? 0)) || cmpStr(a, b)).slice(0, 24))
+          for (const ln of patentLinks) if (!keepP.has(ln)) pool.delete(ln)
+        }
+      }
       const filt = cfg.filter ? this.filterBonus(reading, pool, cfg.field_bonus) : null
       for (const [ln, it] of pool) {
-        if (!this.allowed(it, cfg.only[it.group])) continue
-        const sc = this.score(it, cfg, filt) * (rank === 0 ? 1.0 : 0.6)
+        // a question that asks about patents shows patent records even where its intent allows only pages ("Does the site track patents?")
+        if (!this.allowed(it, cfg.only[it.group]) && !(asksPatents && it.type === 'patent')) continue
+        let sc = this.score(it, cfg, filt)
+        if (asksPatents) {
+          if (it.type === 'patent') { sc += 8.5 - Math.min(0.0, this.prior(it, cfg.prior)); it.patent_hit = true }
+          else if (ln.startsWith('/patents')) sc += 2.0
+        } else if (it.type === 'patent') {
+          sc *= 0.45
+        }
+        sc *= rank === 0 ? 1.0 : 0.6
         merged[it.group].set(ln, Math.max(merged[it.group].get(ln) ?? 0.0, sc))
         if (!items.has(ln)) items.set(ln, it)
       }
@@ -529,6 +570,8 @@ export class Answerer {
     const out: Record<string, Item[]> = {}
     const lead = intents[0]
     const cfg0 = this.cfg(lead)
+    const refNamed = this.namedLinks(reading)
+    const isRefNamed = (ln: string, it?: Item) => Boolean(it?.named) || refNamed.has(ln)
     const hasNamedBtool = [...items.entries()].some(([ln, it]) => Boolean(it.named) && ln.startsWith('/business/tools'))
     const dateYear = (it: Item): number => {
       const matches = `${it.title ?? ''} ${it.extract ?? ''}`.match(/\b(202[4-9]|203\d|204\d)\b/g)
@@ -536,6 +579,15 @@ export class Answerer {
     }
     for (const g of GROUPS) {
       const ranked = [...merged[g].entries()].sort((a, b) => {
+        if (g === 'References') {
+          const namedDiff = Number(isRefNamed(b[0], items.get(b[0]))) - Number(isRefNamed(a[0], items.get(a[0])))
+          if (namedDiff !== 0) return namedDiff
+        }
+        if (g === 'Data pages' && lead === 'risk') {
+          const namedProdA = Boolean(items.get(a[0])?.named && items.get(a[0])?.type === 'product')
+          const namedProdB = Boolean(items.get(b[0])?.named && items.get(b[0])?.type === 'product')
+          if (namedProdA !== namedProdB) return Number(namedProdB) - Number(namedProdA)
+        }
         if (lead === 'dates' && g === 'Data pages') {
           const rb = round(b[1], 1) - round(a[1], 1)
           if (rb !== 0) return rb
@@ -551,14 +603,36 @@ export class Answerer {
       })
       out[g] = ranked.slice(0, perGroup + more).map(([ln, sc]) => ({ ...items.get(ln)!, score: round(sc, 4) }))
     }
+    let bestLeadGroup: string | null = null
     if (cfg0.lead === 'best') {
       // the group whose first row scores highest leads (read before the plain matches are mixed in: their scores are another scale)
-      let best: string | null = null
-      for (const g of GROUPS) if (out[g].length && (best === null || out[g][0].score > out[best][0].score)) best = g
-      if (best !== null) out[best][0].leads = true
+      // When the question does not ask about patents, never let a patent row win the lead group if a non-patent group has results.
+      for (const g of GROUPS) {
+        if (!out[g].length) continue
+        if (!asksPatents && out[g][0].type === 'patent') continue
+        if (bestLeadGroup === null || out[g][0].score > out[bestLeadGroup][0].score) bestLeadGroup = g
+      }
+      if (bestLeadGroup === null) {
+        for (const g of GROUPS) if (out[g].length && (bestLeadGroup === null || out[g][0].score > out[bestLeadGroup][0].score)) bestLeadGroup = g
+      }
+      if (bestLeadGroup !== null) out[bestLeadGroup][0].leads = true
     }
     if (cfg0.journey && reading.names.length) this.journey(reading, out, perGroup)
-    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) this.withFallback(reading, out, perGroup + more, cfg0.only, cfg0.pin)
+    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) {
+      const refNamedOrder = new Map(out.References.filter((x) => isRefNamed(x.link, x)).map((x, i) => [x.link, i]))
+      this.withFallback(reading, out, perGroup + more, cfg0.only, cfg0.pin)
+      // Within References, keep records the question names ahead of unnamed fallback rows, in their ranked order.
+      const refPins = new Set<string>((cfg0.pin?.References ?? []) as string[])
+      const isNamedRef = (x: Item) => !refPins.has(x.link) && isRefNamed(x.link, x)
+      const pinnedRefs = out.References.filter((x) => refPins.has(x.link))
+      const namedRefs = out.References.filter(isNamedRef).sort((a, b) => (refNamedOrder.get(a.link) ?? Infinity) - (refNamedOrder.get(b.link) ?? Infinity))
+      const otherRefs = out.References.filter((x) => !refPins.has(x.link) && !isNamedRef(x))
+      out.References = [...pinnedRefs, ...namedRefs, ...otherRefs]
+      if (bestLeadGroup === 'References' && out.References.length) {
+        for (const row of out.References) delete row.leads
+        out.References[0].leads = true
+      }
+    }
     // quizzes follow the lessons and sections; nothing is added or removed
     const after = this.data.finders.learn_after as string[]
     const quiz = (x: Item) => after.some((p) => String(x.link).startsWith(p))
@@ -667,7 +741,7 @@ export class Answerer {
     if (recs.length > cap) names.push(this.data.notes.links.more.replace('{n}', String(recs.length - cap)))
     return names.join('; ')
   }
-  direct(question: string, reading: Reading): Result | null {
+  direct(question: string, reading: Reading, groups?: Record<string, Item[]>): Result | null {
     let intent = reading.intent
     // "What replaced X?" whose name carries a word that tips the question toward another intent ("... Roadmap-2026", "... pdf ...") is
     // still a successor question when currency is among the close readings and the reader holds a proven chain.
@@ -676,8 +750,61 @@ export class Answerer {
     const spec = this.data.intents.intents[intent]
     const res = this.answerRaw(question)
     const linked = this.linkedAnswer(res)
+    if (
+      !linked &&
+      !['learning', 'name', 'site', 'people', 'planning', 'business_tool'].includes(intent) &&
+      isAiFindingsQuestion(question)
+    ) {
+      const aiRes = buildAiFindingsResult(
+        question,
+        this.cat,
+        this.strict.records,
+        this.paid,
+        (ev) => this.fmt(this.data.notes.evidence, ev)
+      )
+      if (aiRes !== null) return aiRes
+    }
+    if (
+      !linked &&
+      !['learning', 'name', 'site', 'people', 'planning', 'business_tool'].includes(intent) &&
+      isQuantumFindingsQuestion(question)
+    ) {
+      const qtRes = buildQuantumFindingsResult(
+        question,
+        this.cat,
+        this.strict.records,
+        this.paid,
+        (ev) => this.fmt(this.data.notes.evidence, ev)
+      )
+      if (qtRes !== null) return qtRes
+    }
+    if ((intent === 'concept' || intent === 'risk') && !linked) {
+      const g = this.glossaryAnswer(reading)
+      if (g !== null) return g
+    }
+    if (intent !== 'not_fact' && res.kind === 'answer' && res.qa_source === 'hub_faq' && res.eligibility === 'reviewed' && String(res.text ?? '').trim()) {
+      const ev = { kind: 'Page', title: 'Frequently Asked Questions', tag: 'PAGE:faq', revision: 'Source document checked' }
+      return { value: String(res.text).trim(), field: 'faq', evidence: ev, tag: 'PAGE:faq', record_id: 'PAGE:faq', evidence_line: this.fmt(this.data.notes.evidence, ev) }
+    }
+    const strictResult = this.strictDirect(reading, intent, spec, res, linked, successor)
+    if (strictResult !== null) {
+      // If the user explicitly asked for 2+ size metrics (e.g. "public key and ciphertext"),
+      // let the structured size reader combine all requested byte sizes instead of returning only one number.
+      const multiSizeMetric =
+        strictResult.field === 'public_key_bytes' &&
+        /\b(?:ciphertext|signature|private\s+key)\b/i.test(reading.clean)
+      if (!multiSizeMetric) return strictResult
+    }
+    return this.structuredDirectAnswer(question, reading, intent, res, groups)
+  }
+  private strictDirect(reading: Reading, intent: string, spec: any, res: Result, linked: boolean, successor: boolean): Result | null {
     if (!spec.direct && !linked) return null
-    if (intent === 'source_document' && !linked) return this.documentAnswer(reading)
+    if (intent === 'concept' && !linked) return null
+    if (intent === 'source_document' && !linked) {
+      const doc = this.documentAnswer(reading)
+      if (doc !== null) return doc
+      if (!(res.kind === 'answer' && res.field === 'fips_standard')) return null
+    }
     if (res.kind !== 'answer' || res.tier === 2 || res.from_fields) return null
     const rec = this.strict.records.get((res.record ?? {}).id ?? '')
     // A retired record answers one question only: what replaced it, and only when the link is proven (the reader's chain).
@@ -690,6 +817,7 @@ export class Answerer {
     if ((value === null || value === undefined || value === '') && intent === 'currency' && res.answer) value = res.answer.label || res.answer.key
     if (value === null || value === undefined || value === '') return null
     if (res.field === 'requires_pqc' && !/^(?:yes|no)$/i.test(String(value).trim())) return null
+    if (res.field === 'deadline' && !/\d/.test(String(value))) return null
     if (spec.direct_field_rx && !linked && (!res.field || !new RegExp(spec.direct_field_rx.replace(/^\(\?i\)/, ''), spec.direct_field_rx.startsWith('(?i)') ? 'i' : '').test(String(res.field)))) return null
     if (spec.one_of_kind && !linked && reading.names.length && reading.names[0].ids.filter((i) => spec.one_of_kind.includes(this.rec(i).type)).length > 1) return null
     for (const n of reading.names.slice(0, 1)) {
@@ -709,6 +837,577 @@ export class Answerer {
     // the records the answer names, which the resources then lead with
     if (linked) out.members = this.linkedMembers(res).map((r) => r.id)
     return out
+  }
+  /**
+   * Schema-driven direct answer from verified fields of explicitly named active records,
+   * backed by grammatical parsing (`parseQuestion`), strict slot-coverage, and answerability gates.
+   * Never invents text, never quotes paid standards, never substitutes a different entity
+   * for the bound subject, and cites every underlying Hub record used.
+   */
+  private structuredDirectAnswer(_question: string, reading: Reading, intent: string, res: Result, groups?: Record<string, Item[]>): Result | null {
+    if (['not_fact', 'broad', 'name', 'site', 'people', 'planning', 'list', 'business_tool'].includes(intent)) return null
+    // Preserve explicit strict-reader refusals ("not held", retired-record, or clarify) without overriding them.
+    if (res.kind === 'clarify') return null
+    if (res.kind === 'unanswered' && /not held|retired|withdrawn|superseded|ambiguous/i.test(String(res.reason ?? ''))) return null
+
+    // If any named span in the question resolves ONLY to retired/superseded records (no active twin), do not synthesize a direct answer.
+    const hasOnlyRetiredSpan = reading.names.some((n) => {
+      const recs = n.ids.map((id) => this.strict.records.get(id)).filter((r): r is Rec => Boolean(r))
+      return recs.length > 0 && recs.every((r) => !isActiveStatus(r.status))
+    })
+    if (hasOnlyRetiredSpan) return null
+
+    // Derive umbrella-ness dynamically from corpus IDF (no hardcoded umbrella IDs).
+    const isUmbrellaSpan = (span: { text: string; ids: string[] }): boolean => {
+      const toks = tokens(span.text).map((w) => this.res.fix(w))
+      if (!toks.length) return false
+      const avgIdf = toks.reduce((a, w) => a + this.res.idf(w), 0) / toks.length
+      return avgIdf < 2.1
+    }
+
+    const parsed = parseQuestion(reading.clean, reading.names, isUmbrellaSpan)
+    // Only allow `currency` intent to proceed if the parsed primary clause is NOT a successor/event question
+    // (e.g. "What is ML-KEM and how does it replace RSA?" where "replace" triggered upstream currency).
+    if (intent === 'currency' && parsed.act !== 'definition') return null
+    if (['event', 'recommendation'].includes(parsed.act)) return null
+
+    const activeRecsFor = (ids: string[]): Rec[] =>
+      [...new Set(ids)]
+        .map((id) => this.strict.records.get(id))
+        .filter((r): r is Rec => Boolean(r && (!r.status || isActiveStatus(r.status)) && !this.paid.has(r.id)))
+
+    // Per-span subject resolution: every bound subject span must independently resolve to at least one
+    // qualifying record (zero silent drops, and a single span matching 2 records never blocks a valid answer).
+    const resolvePerSpan = (
+      spans: { text: string; ids: string[] }[],
+      filterFn: (r: Rec) => boolean,
+      rankFn?: (r: Rec) => number
+    ): Rec[] | null => {
+      if (!spans.length) return null
+      const picked: Rec[] = []
+      const seen = new Set<string>()
+      for (const sp of spans) {
+        const cands = activeRecsFor(sp.ids).filter(filterFn)
+        if (!cands.length) return null
+        if (rankFn) cands.sort((a, b) => rankFn(a) - rankFn(b) || cmpStr(a.id, b.id))
+        const best = cands[0]
+        if (!seen.has(best.id)) {
+          seen.add(best.id)
+          picked.push(best)
+        }
+      }
+      return picked
+    }
+
+    const cleanDef = (r: Rec, maxLen = 260): string => {
+      const raw = String(r.definition ?? '').replace(/\s+/g, ' ').trim()
+      if (raw.length < 20) return ''
+      if (raw.length <= maxLen) return raw
+      const cut = raw.slice(0, maxLen)
+      const sentEnd = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '))
+      if (sentEnd >= 60) return cut.slice(0, sentEnd + 1).trim()
+      const sp = cut.lastIndexOf(' ')
+      return (sp >= 60 ? cut.slice(0, sp) : cut).trim() + '…'
+    }
+    const firstSent = (r: Rec, maxLen = 170): string => {
+      const raw = String(r.definition ?? '').replace(/\s+/g, ' ').trim()
+      if (raw.length < 15) return ''
+      const m = /^.+?[.!?](?=\s|$)/.exec(raw)
+      const s = m ? m[0] : raw
+      if (s.length <= maxLen) return s
+      const sp = s.slice(0, maxLen).lastIndexOf(' ')
+      return (sp >= 40 ? s.slice(0, sp) : s.slice(0, maxLen)).trim() + '…'
+    }
+    const verdictSent = (r: Rec, rx: RegExp, maxLen = 220): string => {
+      const raw = String(r.definition ?? '').replace(/\s+/g, ' ').trim()
+      if (raw.length < 15) return ''
+      const hit = sentencesOf(raw).find((s) => rx.test(s))
+      const s = hit ?? firstSent(r, maxLen)
+      if (s.length <= maxLen) return s
+      const sp = s.slice(0, maxLen).lastIndexOf(' ')
+      return (sp >= 40 ? s.slice(0, sp) : s.slice(0, maxLen)).trim() + '…'
+    }
+    const evidenceFor = (rec: Rec, fromLearning = false): Item | null => {
+      const ev = this.evidence(rec, {})
+      if (ev) return ev
+      if (rec.type === 'term') {
+        return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: 'Source document checked' }
+      }
+      if (fromLearning && (rec.type === 'module' || rec.type === 'section')) {
+        return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: 'Hub learning content' }
+      }
+      return null
+    }
+    const build = (rec: Rec, value: string, field: string, fromLearning = false, extraRecs: Rec[] = []): Result | null => {
+      const text = value.replace(/\s+/g, ' ').trim()
+      if (text.length < 15) return null
+      let ev = evidenceFor(rec, fromLearning)
+      if (!ev) return null
+      // Verify every secondary cited record also has verifiable evidence.
+      const verifiedExtra: Rec[] = []
+      const seenExtra = new Set<string>([rec.id])
+      for (const er of extraRecs) {
+        if (seenExtra.has(er.id)) continue
+        if (!evidenceFor(er, fromLearning)) return null
+        seenExtra.add(er.id)
+        verifiedExtra.push(er)
+      }
+      if (verifiedExtra.length) {
+        const extraNames = verifiedExtra.map((r) => `${r.label} [${this.tagOf(r.id)}]`).join(', ')
+        ev = { ...ev, title: `${ev.title} (+ ${extraNames})` }
+      }
+      return { value: text, field, evidence: ev, tag: this.tagOf(rec.id), record_id: rec.id, evidence_line: this.fmt(this.data.notes.evidence, ev) }
+    }
+
+    const fmtBytes = (raw: unknown): string => {
+      const s = String(raw ?? '').trim().replace(/\.0$/, '')
+      if (!s) return ''
+      return /\b(?:b|bytes?|kb|mb)\b/i.test(s) ? s : `${s} B`
+    }
+
+    type ClauseAnswer = { result: Result; citedRecs: Rec[] }
+    const DEADLINE_LINK_RELS = new Set(['equivalent', 'part_of_series', 'subset_of'])
+    const CLAUSE_NEG_RE = /\b(?:not|no|none|without|planned|roadmap|upcoming|not\s+yet|unsupported|unavailable|does\s+not|do\s+not|removed|dropped|before|prior\s+to)\b/i
+    const NON_PROD_RE = /\b(?:preview|experimental|beta|alpha|opt[- ]in|behind\s+(?:a|the)\s+flag|planned|roadmap|testing\s+only|early\s+access)\b/i
+    const NON_NATIVE_RE = /\b(?:via\s+(?:a\s+)?(?:plugin|provider)|third[- ]party|external\s+(?:provider|module)|wrapper|planned|not\s+native)\b/i
+
+    const answerClause = (cl: typeof parsed.clauses[number]): ClauseAnswer | null => {
+      if (cl.isProceduralHowTo || intent === 'learning') return null
+      if (cl.isFuturePrediction) return null
+      const singleFallback = parsed.clauses.length === 1 && cl.act === 'other'
+
+      // 1. Algorithm key/signature size reader: per-span bound subject ALG:* records, projecting requested metrics.
+      if (cl.act === 'size_metric') {
+        const uniq = resolvePerSpan(
+          cl.subject,
+          (r) => r.type === 'algorithm' && Boolean(r.fields?.public_key_bytes || r.fields?.signature_ciphertext_bytes)
+        )
+        if (uniq && uniq.length >= 1 && uniq.length <= 3) {
+          const req = cl.metricsRequested
+          const parts = uniq.map((r) => {
+            const fam = String(r.fields?.algorithm_family ?? '').toLowerCase()
+            const isKem = fam.includes('kem')
+            const isSig = fam.includes('sig') || fam.includes('dsa')
+            const scLabel = isKem ? 'ciphertext' : isSig ? 'signature' : 'sig/ciphertext'
+            const wantPk = !req.length || req.includes('pk')
+            const wantSc = !req.length || (isKem ? req.includes('ct') : isSig ? req.includes('sig') : req.includes('ct') || req.includes('sig'))
+            const wantSk = !req.length || req.includes('sk')
+            const pk = wantPk && r.fields?.public_key_bytes ? `public key ${fmtBytes(r.fields.public_key_bytes)}` : ''
+            const sc = wantSc && r.fields?.signature_ciphertext_bytes ? `${scLabel} ${fmtBytes(r.fields.signature_ciphertext_bytes)}` : ''
+            const sk = wantSk && r.fields?.private_key_bytes ? `private key ${fmtBytes(r.fields.private_key_bytes)}` : ''
+            const items = [pk, sc, sk].filter(Boolean)
+            if (!items.length) return ''
+            return `${r.label}: ${items.join(', ')}`
+          })
+          if (parts.every(Boolean)) {
+            const built = build(uniq[0], parts.join(' · '), 'key_sizes', false, uniq.slice(1))
+            if (built) return { result: built, citedRecs: uniq }
+          }
+        }
+      }
+
+      // 2. Compliance deadlines: per-span bound subject CMP:* (or 1-hop allowlisted equivalent/series CMP:* from LIB:*).
+      if (cl.act === 'deadline' || (singleFallback && intent === 'dates')) {
+        const resolveDeadlineSpan = (sp: { text: string; ids: string[] }): Rec | null => {
+          const recs = activeRecsFor(sp.ids)
+          const direct = recs.find((r) => r.id.startsWith('CMP:') && /\d/.test(String(r.fields?.deadline ?? '')))
+          if (direct) return direct
+          const libIds = new Set(recs.filter((r) => r.id.startsWith('LIB:')).map((r) => r.id))
+          if (libIds.size) {
+            for (const l of this.model.links) {
+              if (!DEADLINE_LINK_RELS.has(l.rel)) continue
+              const other = libIds.has(l.from) ? l.to : libIds.has(l.to) ? l.from : null
+              if (!other || !other.startsWith('CMP:')) continue
+              const rec = this.strict.records.get(other)
+              if (rec && isActiveStatus(rec.status) && !this.paid.has(rec.id) && /\d/.test(String(rec.fields?.deadline ?? ''))) {
+                return rec
+              }
+            }
+          }
+          return null
+        }
+        const cmps: Rec[] = []
+        let allMatched = cl.subject.length > 0
+        for (const sp of cl.subject) {
+          const c = resolveDeadlineSpan(sp)
+          if (!c) { allMatched = false; break }
+          if (!cmps.some((x) => x.id === c.id)) cmps.push(c)
+        }
+        if (allMatched && cmps.length >= 1 && cmps.length <= 2) {
+          const parts = cmps.map((r) => {
+            const dl = plainValue(String(r.fields?.deadline ?? ''))
+            const body = plainValue(String(r.fields?.enforcement_body ?? ''))
+            const bodyTag = body && !r.label.toLowerCase().includes(body.toLowerCase()) ? ` (${body})` : ''
+            return `${r.label}${bodyTag}: ${dl}`
+          })
+          const built = build(cmps[0], parts.join(' · '), 'deadline', false, cmps.slice(1))
+          if (built) return { result: built, citedRecs: cmps }
+        }
+      }
+
+      // 3. Capability / PQC support: per-span strict `pqc_support` field check, clause-level polarity,
+      //    version boundary check, `since_version` check, and full constraint enforcement (fips/by_default/native/production).
+      if (!cl.negated && (cl.act === 'version_support' || cl.act === 'yes_no_capability' || (singleFallback && intent === 'products'))) {
+        const uniq = resolvePerSpan(
+          cl.subject,
+          (r) => String(r.fields?.pqc_support ?? '').trim().length >= 3,
+          (r) => (r.type === 'product' ? 0 : 1)
+        )
+        if (uniq && uniq.length >= 1 && uniq.length <= 2) {
+          const queriedVer = cl.qualifiers.version
+          const verRx = queriedVer ? new RegExp(`(?<![\\d.])${escRx(queriedVer)}(?![\\d.])`) : null
+          const queriedObjectGroups = cl.objects
+            .filter((o) => !isUmbrellaSpan(o))
+            .map((o) => {
+              const variants = new Set<string>([normName(o.text)])
+              const recs = activeRecsFor(o.ids).filter((r) =>
+                ['algorithm', 'algorithmfamily', 'protocol', 'standard', 'term'].includes(r.type)
+              )
+              for (const r of recs) {
+                variants.add(normName(r.label))
+                if (r.key) variants.add(normName(r.key))
+              }
+              return [...variants].filter((v) => v.length >= 2)
+            })
+            .filter((g) => g.length > 0)
+
+          // P0-1: Split on semicolons and sentence-ending periods ONLY, never inside dotted versions like "3.5" or "1.1.1".
+          const splitClauses = (s: string): string[] =>
+            s.split(/;|(?<!\d)\.(?!\d)/).map((c) => c.trim()).filter(Boolean)
+
+          const clauseAssertsGroup = (clauseText: string, group: string[]): boolean => {
+            if (CLAUSE_NEG_RE.test(clauseText)) return false
+            const normC = ` ${normName(clauseText)} `
+            return group.some((v) => normC.includes(` ${v} `))
+          }
+
+          const passesGate = (p: Rec): boolean => {
+            const supRaw = String(p.fields?.pqc_support ?? '')
+            const verRaw = String(p.fields?.latest_version ?? '')
+            const fipsRaw = String(p.fields?.fips_validated ?? '')
+            const supClauses = splitClauses(supRaw)
+
+            // For `version_support` ("Which version of X supports Y?"), require an explicit version mention in `pqc_support`
+            // derived dynamically from dotted versions, `since/from/v <n>`, or `<record label> <n>` (zero hardcoded products — P1-6).
+            if (cl.act === 'version_support') {
+              const labelVerRx = new RegExp(`\\b${escRx(p.label)}\\s+\\d{1,3}\\b`, 'i')
+              const hasVerInSup = /\b\d+\.\d+(?:\.\d+)?\b|\b(?:since|from|version|v)\s*\d+\b/i.test(supRaw) || labelVerRx.test(supRaw)
+              if (!hasVerInSup) return false
+            }
+
+            if (verRx) {
+              const verHitInSup = supClauses.some((c) => verRx.test(c) && !CLAUSE_NEG_RE.test(c))
+              const verHitInLatest = verRx.test(verRaw) && !/^\s*no\b/i.test(supRaw)
+              if (!verHitInSup && !verHitInLatest) return false
+            }
+
+            const matchedClauses: string[] = []
+            if (queriedObjectGroups.length) {
+              if (/^\s*no\b/i.test(supRaw)) return false
+              const verMatchesLatest = Boolean(verRx && verRx.test(verRaw))
+              for (const group of queriedObjectGroups) {
+                // P1-1: When a specific version is queried, require the version and object to co-occur in the SAME clause
+                // (unless the queried version is the product's `latest_version`).
+                const hit = verRx && !verMatchesLatest
+                  ? supClauses.find((c) => verRx.test(c) && clauseAssertsGroup(c, group))
+                  : supClauses.find((c) => clauseAssertsGroup(c, group))
+                if (!hit) return false
+                matchedClauses.push(hit)
+              }
+            }
+            const scopeText = matchedClauses.length ? matchedClauses.join('; ') : supRaw
+
+            if (cl.constraints.includes('fips')) {
+              if (!/^yes\b/i.test(fipsRaw)) return false
+              if (/\blists\s+no\b|\bno\s+pqc\b|\bwithout\s+pqc\b|\bnot\s+yet\b|\bclassical\s+only\b/i.test(fipsRaw)) return false
+              if (!/\b(?:ml-kem|ml-dsa|slh-dsa|fn-dsa|pqc|lms|xmss|cavp)\b/i.test(fipsRaw)) return false
+              if (queriedObjectGroups.length) {
+                const fipsClauses = splitClauses(fipsRaw)
+                if (!queriedObjectGroups.every((g) => fipsClauses.some((c) => clauseAssertsGroup(c, g)))) return false
+              }
+            }
+            if (cl.constraints.includes('by_default')) {
+              const defClauses = splitClauses(`${supRaw}. ${p.definition ?? ''}`)
+              const positiveDefault = defClauses.some(
+                (c) =>
+                  /\bdefault\b/i.test(c) &&
+                  !/\b(?:not|never|no|disabled|off|opt[- ]in)\b[^.;]*\bdefault\b/i.test(c) &&
+                  !/\bdefault\b[^.;]*\b(?:off|disabled|no)\b/i.test(c)
+              )
+              if (!positiveDefault) return false
+            }
+            if (cl.constraints.includes('production')) {
+              if (NON_PROD_RE.test(scopeText) || /^\s*(?:planned|preview|experimental|no)\b/i.test(supRaw)) return false
+            }
+            if (cl.constraints.includes('native')) {
+              if (NON_NATIVE_RE.test(scopeText)) return false
+            }
+            return true
+          }
+
+          if (uniq.every(passesGate)) {
+            const fmtCap = (p: Rec): string => {
+              const sup = plainValue(String(p.fields?.pqc_support ?? ''))
+              const ver = plainValue(String(p.fields?.latest_version ?? ''))
+              const leadVerdict = /^\s*(yes|no|partial|planned|preview)\b/i.exec(sup)?.[1]
+              let body = leadVerdict ? sup.replace(/^\s*(?:yes|no|partial|planned|preview)\s*(?:[—–:-]\s*)?/i, '').trim() : sup
+              if (body.startsWith('(') && body.endsWith(')')) body = body.slice(1, -1).trim()
+              const verdictPrefix = leadVerdict ? `${titleCase(leadVerdict)} — ` : ''
+              const verSuffix = ver && cl.act !== 'version_support' ? ` (latest ${ver})` : ver ? ` (latest version ${ver})` : ''
+              return `${verdictPrefix}${p.label}${verSuffix}: ${body || sup}`
+            }
+            if (uniq.length === 1) {
+              const built = build(uniq[0], fmtCap(uniq[0]), 'pqc_support')
+              if (built) return { result: built, citedRecs: uniq }
+            } else {
+              const parts = uniq.map(fmtCap)
+              const built = build(uniq[0], parts.join(' · '), 'pqc_support', false, uniq.slice(1))
+              if (built) return { result: built, citedRecs: uniq }
+            }
+          }
+        }
+      }
+
+      // 4. Quantum safety / vulnerability: per-span verdict-first extraction requiring quantum context in the same sentence (P1-3).
+      if (!cl.negated && (cl.act === 'yes_no_safety' || (singleFallback && intent === 'risk'))) {
+        const VERDICT_PREDICATE_RE =
+          /\b(?:broken|vulnerable|quantum[- ]safe|quantum[- ]resistant|resilient|deprecated|disallowed|secure|remains\s+secure|not\s+affected|unaffected|sufficient|resistant|128-bit|halves\s+effective|quadratic\s+speedup)\b/i
+        const QUANTUM_CTX_RE = /\b(?:quantum|shor|grover|crqc|post[- ]quantum|pqc)\b/i
+        const hasQuantumVerdictSent = (r: Rec): boolean =>
+          sentencesOf(String(r.definition ?? '')).some((s) => VERDICT_PREDICATE_RE.test(s) && QUANTUM_CTX_RE.test(s))
+        const isSafeAnswered = (r: Rec): boolean => {
+          if (!r.id.startsWith('assessment:') && !['algorithm', 'algorithmfamily', 'term'].includes(r.type)) return false
+          return hasQuantumVerdictSent(r)
+        }
+        const safetyRank = (r: Rec): number =>
+          r.id.startsWith('assessment:') ? 0 : r.type === 'algorithm' || r.type === 'algorithmfamily' ? 1 : 2
+        const uniq = resolvePerSpan(cl.subject, isSafeAnswered, safetyRank)
+        if (uniq && uniq.length >= 1 && uniq.length <= 2) {
+          const pickQuantumVerdict = (r: Rec, maxLen: number): string => {
+            const raw = String(r.definition ?? '').replace(/\s+/g, ' ').trim()
+            const hit = sentencesOf(raw).find((s) => VERDICT_PREDICATE_RE.test(s) && QUANTUM_CTX_RE.test(s))
+            const s = hit ?? verdictSent(r, VERDICT_PREDICATE_RE, maxLen)
+            if (s.length <= maxLen) return s
+            const sp = s.slice(0, maxLen).lastIndexOf(' ')
+            return (sp >= 40 ? s.slice(0, sp) : s.slice(0, maxLen)).trim() + '…'
+          }
+          const text = uniq.length === 1
+            ? pickQuantumVerdict(uniq[0], 260)
+            : uniq.map((r) => `${r.label}: ${pickQuantumVerdict(r, 160)}`).join(' · ')
+          const built = build(uniq[0], text, 'quantum_assessment', false, uniq.slice(1))
+          if (built) return { result: built, citedRecs: uniq }
+        }
+      }
+
+      // 5. Status lookup: verified `document_status`, `fips_standard`, or `pqc_support` fields.
+      if (cl.act === 'status') {
+        const hasStatus = (r: Rec): boolean =>
+          Boolean(
+            String(r.fields?.document_status ?? '').trim() ||
+            String(r.fields?.fips_standard ?? '').trim() ||
+            String(r.fields?.pqc_support ?? '').trim()
+          )
+        const statusRank = (r: Rec): number =>
+          r.type === 'standard' || r.type === 'document' ? 0 : r.type === 'algorithmfamily' ? 1 : r.type === 'algorithm' ? 2 : 3
+        const uniq = resolvePerSpan(cl.subject, hasStatus, statusRank)
+        if (uniq && uniq.length >= 1 && uniq.length <= 2) {
+          const parts = uniq.map((r) => {
+            const ds = plainValue(String(r.fields?.document_status ?? ''))
+            const fips = plainValue(String(r.fields?.fips_standard ?? ''))
+            const pub = plainValue(String(r.fields?.initial_publication_date ?? ''))
+            const sup = plainValue(String(r.fields?.pqc_support ?? ''))
+            if (ds) return `${r.label}: ${ds}${pub ? ` (published ${pub})` : ''}`
+            if (fips) {
+              const fam = [r.fields?.algorithm_family, r.fields?.cryptographic_family].filter(Boolean).join(', ')
+              return `${r.label}: ${fips}${fam ? ` (${fam})` : ''}`
+            }
+            return `${r.label}: ${sup}`
+          })
+          const built = build(uniq[0], parts.join(' · '), 'status', false, uniq.slice(1))
+          if (built) return { result: built, citedRecs: uniq }
+        }
+      }
+
+      // 6. Definition: per-span active definition record (never silently repeat a definition as a "mechanism" in a compound question — P1-6).
+      if (cl.act === 'definition') {
+        const isDefType = (r: Rec) =>
+          (r.type === 'term' || r.type === 'algorithm' || r.type === 'algorithmfamily' || r.type === 'protocol' || r.type === 'section' || r.type === 'standard' || r.type === 'document') &&
+          cleanDef(r).length >= 20
+        const defRank = (r: Rec): number =>
+          r.type === 'term' ? 0 : r.type === 'algorithmfamily' || r.type === 'algorithm' ? 1 : r.type === 'standard' ? 2 : 3
+        const uniq = resolvePerSpan(cl.subject, isDefType, defRank)
+        if (uniq && uniq.length >= 1 && uniq.length <= 3) {
+          const text = uniq.length === 1
+            ? cleanDef(uniq[0], 300)
+            : uniq.map((r) => `${r.label}: ${firstSent(r, uniq.length <= 2 ? 150 : 110)}`).join(' · ')
+          const built = build(uniq[0], text, 'definition', false, uniq.slice(1))
+          if (built) return { result: built, citedRecs: uniq }
+        }
+      }
+
+      return null
+    }
+
+    // Evaluate per clause: single-clause returns directly; 2-clause merges both (preserving ALL citations),
+    // or emits an honest partial answer when one clause is grounded and the other is an open/unverified elaboration.
+    if (parsed.clauses.length === 1) {
+      const ans = answerClause(parsed.clauses[0])
+      if (ans) return ans.result
+    } else if (parsed.clauses.length === 2) {
+      const a1 = answerClause(parsed.clauses[0])
+      const a2 = answerClause(parsed.clauses[1])
+      if (a1 && a2) {
+        const allRecs = [...a1.citedRecs, ...a2.citedRecs]
+        const primary = allRecs[0]
+        if (primary) {
+          const sameValue = a1.result.value === a2.result.value && a1.result.field === a2.result.field
+          const combined = sameValue ? a1.result.value : `${a1.result.value} · ${a2.result.value}`
+          const field = sameValue ? a1.result.field : `${a1.result.field}+${a2.result.field}`
+          const out = build(primary, combined, field, false, allRecs.slice(1))
+          if (out) return out
+        }
+      } else if (a1 || a2) {
+        const answered = (a1 ?? a2)!
+        const unansweredCl = a1 ? parsed.clauses[1] : parsed.clauses[0]
+        const safePartial =
+          !unansweredCl.negated &&
+          !unansweredCl.isFuturePrediction &&
+          !unansweredCl.constraints.length &&
+          !['yes_no_capability', 'yes_no_safety', 'version_support'].includes(unansweredCl.act)
+        if (safePartial && answered.citedRecs.length) {
+          const primary = answered.citedRecs[0]
+          const note = ` (Not covered by a verified field: "${unansweredCl.text}" — see resources below.)`
+          const out = build(primary, `${answered.result.value}${note}`, `${answered.result.field}+partial`, false, answered.citedRecs.slice(1))
+          if (out) return out
+        }
+      }
+    }
+
+    // 6. Grounded `module-qa` & passage-sentence extractor for single-clause open conceptual questions ONLY.
+    //    P0-2/P1-4/P1-5: NEVER run for multi-clause compounds, `yes_no_capability`, `yes_no_safety`, `version_support`,
+    //    or any constrained/versioned/year-bounded query.
+    const hasGatedClause = parsed.clauses.some(
+      (c) =>
+        c.constraints.length > 0 ||
+        Boolean(c.qualifiers.version) ||
+        Boolean(c.qualifiers.year) ||
+        ['yes_no_capability', 'yes_no_safety', 'version_support'].includes(c.act)
+    )
+    if (
+      groups &&
+      parsed.clauses.length === 1 &&
+      !parsed.negated &&
+      !parsed.isFuturePrediction &&
+      !hasGatedClause &&
+      ['impact', 'why_reason', 'how_to', 'comparison', 'definition'].includes(parsed.act)
+    ) {
+      const ANAPHORA_RE = /^(?:It|Its|This|That|These|Those|They|Their|However|Instead|Therefore|Thus|Moreover|Furthermore|Also|For example|In addition|Similarly|Conversely)\b/
+      const words = this.contentWords(reading).map((w) => this.res.fix(w))
+      const uniqWords = [...new Set(words)]
+      const entityToks = new Set(reading.names.flatMap((n) => tokens(n.text).map((w) => this.res.fix(w))))
+      const nonEntityWords = uniqWords.filter((w) => !entityToks.has(w))
+      const predWeights = (nonEntityWords.length ? nonEntityWords : uniqWords).map((w): [string, number] => [w, this.res.idf(w)])
+      const predTotalW = predWeights.reduce((a, [, x]) => a + x, 0)
+      const subjectSpanTokenGroups = parsed.subject
+        .map((s) => tokens(s.text).map((w) => this.res.fix(w)))
+        .filter((g) => g.length > 0)
+      // P1-3: Require a non-empty anchored subject span (never allow a vacuous match when no subject was parsed).
+      const matchesSubjectSpan = (tokSet: Set<string>): boolean =>
+        subjectSpanTokenGroups.length > 0 && subjectSpanTokenGroups.some((grp) => grp.every((t) => tokSet.has(t)))
+
+      if (uniqWords.length >= 2) {
+        const candItems: Item[] = [
+          ...(groups.Learn ?? []).slice(0, 5),
+          ...(groups.References ?? []).slice(0, 3),
+          ...(groups['Data pages'] ?? []).slice(0, 3),
+        ]
+
+        const pickActiveRec = (ids: string[] | undefined): Rec | null => {
+          for (const id of ids ?? []) {
+            if (this.paid.has(id)) continue
+            const r = this.strict.records.get(id)
+            if (r && (!r.status || isActiveStatus(r.status))) return r
+          }
+          return null
+        }
+
+        const qaScored: { score: number; share: number; sent: string; rec: Rec }[] = []
+        for (const it of candItems) {
+          const rec = pickActiveRec(it.record_ids)
+          if (!rec) continue
+          const resObj = this.resByLink.get(it.link)
+          if (!resObj) continue
+          for (const pi of resObj.passages) {
+            const p = this.cat.passages[pi]
+            if (!p || p.source !== 'module-qa' || !p.text.includes('\n')) continue
+            const nl = p.text.indexOf('\n')
+            const qLine = p.text.slice(0, nl)
+            const aBody = p.text.slice(nl + 1)
+            const qToks = new Set(tokens(qLine).map((w) => this.res.fix(w)))
+            if (!matchesSubjectSpan(qToks)) continue
+            let predMatchedW = 0
+            let predMatchedCount = 0
+            for (const [w, idf] of predWeights) {
+              if (qToks.has(w)) { predMatchedW += idf; predMatchedCount++ }
+            }
+            if (predMatchedCount < 1) continue
+            const share = predMatchedW / Math.max(1e-9, predTotalW)
+            if (share < 0.35) continue
+            const firstAns = sentencesOf(aBody).find((s) => s.length >= 40 && s.length <= 280 && !s.endsWith('?') && !ANAPHORA_RE.test(s))
+            if (!firstAns) continue
+            qaScored.push({ score: share, share, sent: firstAns, rec })
+          }
+        }
+        qaScored.sort((a, b) => b.score - a.score)
+        if (qaScored.length) {
+          const top = qaScored[0]
+          const second = qaScored.find((x) => x.sent !== top.sent)
+          if (!second || top.score >= 1.15 * second.score || top.share >= 0.55) {
+            const out = build(top.rec, top.sent, 'module_qa', true)
+            if (out) return out
+          }
+        }
+
+        const scored: { score: number; share: number; sent: string; rec: Rec }[] = []
+        for (const it of candItems) {
+          const rec = pickActiveRec(it.record_ids)
+          if (!rec) continue
+          const resObj = this.resByLink.get(it.link)
+          if (!resObj) continue
+          for (const pi of resObj.passages) {
+            const p = this.cat.passages[pi]
+            if (!p || NOT_SHOWN.includes(p.source)) continue
+            const body = p.source === 'module-qa' && p.text.includes('\n') ? p.text.slice(p.text.indexOf('\n') + 1) : p.text
+            for (const s of sentencesOf(body)) {
+              if (s.length < 45 || s.length > 280 || s.endsWith('?') || ANAPHORA_RE.test(s)) continue
+              const sToks = new Set(tokens(s).map((w) => this.res.fix(w)))
+              if (!matchesSubjectSpan(sToks)) continue
+              let predMatchedW = 0
+              let predMatchedCount = 0
+              for (const [w, idf] of predWeights) {
+                if (sToks.has(w)) { predMatchedW += idf; predMatchedCount++ }
+              }
+              if (predMatchedCount < 2) continue
+              const share = predMatchedW / Math.max(1e-9, predTotalW)
+              if (share < 0.4) continue
+              const score = share / (1 + 0.002 * s.length)
+              scored.push({ score, share, sent: s, rec })
+            }
+          }
+        }
+        scored.sort((a, b) => b.score - a.score)
+        if (scored.length) {
+          const top = scored[0]
+          const second = scored.find((x) => x.sent !== top.sent)
+          if (!second || top.score >= 1.2 * second.score || top.share >= 0.6) {
+            const out = build(top.rec, top.sent, 'passage_answer', true)
+            if (out) return out
+          }
+        }
+      }
+    }
+
+    return null
   }
   /** The sentence "X was replaced by Y" and the proof line, from the reader's chain and the passages it cited. */
   private successorText(rec: Rec, res: Result): { text: string; proof: string } {
@@ -738,11 +1437,12 @@ export class Answerer {
   private fmt(t: string, ev: Item) { return t.replace('{kind}', ev.kind).replace('{title}', ev.title).replace('{tag}', ev.tag).replace('{revision}', ev.revision) }
   kindChip(rec: Rec): string { return this.data.rows.kind_chip[rec.type] ?? titleCase(rec.type) }
   evidence(rec: Rec, res: Result): Item | null {
-    let rev = this.revisionOf(rec.family)
-    if (rec.family === 'library') { const lv = rec.last_verified; if (lv) rev = rev ? `Verified ${lv}, ${rev}` : `Verified ${lv}`; else if (rev) rev = `Data file ${rev}` }
-    else if (rev) rev = `Data file ${rev}`
-    if (!rev && !(res.evidence && res.evidence.length)) return null
-    return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: rev || 'Source document checked' }
+    // The evidence line never names a data file or its revision: it says what the answer
+    // was checked against ("Source document checked"), with no date.
+    const file = this.revisionOf(rec.family)
+    const lv = rec.family === 'library' ? rec.last_verified : ''
+    if (!file && !lv && !(res.evidence && res.evidence.length)) return null
+    return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: 'Source document checked' } // no file, revision or check date is shown
   }
   documentAnswer(reading: Reading): Result | null {
     const shape = (this.data.rules.direct_shape.source_document as string[]).map((r) => new RegExp(r, 'i'))
@@ -755,6 +1455,26 @@ export class Answerer {
     const ev = this.evidence(rec, {})
     if (ev === null) return null
     return { value: `${rec.label}. It opens in the Library.`, field: 'document', evidence: ev, tag: this.tagOf(rec.id), record_id: rec.id, evidence_line: this.fmt(this.data.notes.evidence, ev) }
+  }
+  glossaryAnswer(reading: Reading): Result | null {
+    const shape = ((this.data.rules.direct_shape.concept ?? []) as string[]).map((r) => new RegExp(r, 'i'))
+    if (!shape.some((rx) => rx.test(reading.clean))) return null
+    const subj = reading.clean.replace(/^(?:what (?:is|are)|define|explain|describe|what does)\s+(?:(?:a|an|the)\s+)?/i, '').replace(/\s+mean$/i, '').trim()
+    if (!subj) return null
+    const candIds =
+      // the alias key folds case, accents and punctuation ("Rényi" is "renyi"): the same key, and the same resolver, as the names
+      reading.names.length === 1 && normName(subj) === normName(reading.names[0].text)
+        ? reading.names[0].ids
+        : this.strict.resolve(subj)
+    const ids = candIds.filter((i) => {
+      const r = this.rec(i)
+      return r.type === 'term' && isActiveStatus(r.status) && String(r.definition ?? '').trim().length >= 20
+    })
+    if (ids.length !== 1) return null
+    const rec = this.rec(ids[0])
+    const ev = this.evidence(rec, {}) ?? { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: 'Source document checked' }
+    const defn = String(rec.definition ?? '').replace(/\s+/g, ' ').trim()
+    return { value: defn, field: 'definition', evidence: ev, tag: this.tagOf(rec.id), record_id: rec.id, evidence_line: this.fmt(this.data.notes.evidence, ev) }
   }
 
   // ------------------------------------------------------------ rows and the answer
@@ -921,17 +1641,45 @@ export class Answerer {
   }
   isOffTopic(reading: Reading & { forced?: boolean }): boolean {
     if (reading.forced || !this.scopeRx) return false
+    if (this.refusedRx && this.refusedRx.test(reading.clean)) return true
     const intent = reading.intent
     if (intent === 'name' || intent === 'site' || (intent === 'broad' && (reading.confidence ?? 0) >= 0.8)) return false
     const nonStop = tokens(reading.clean).filter((t) => !STOP.has(t))
-    if (nonStop.length < 3) return false
-    if (reading.filters.industries.length || reading.filters.places.length) return false
-    if (reading.names.some((n) => !this.weakNames.has(n.text))) return false
+    const minWords = intent === 'broad' && !reading.filters.places.length ? 3 : 2
+    if (nonStop.length < minWords) return false
     const fixed = nonStop.map((t) => this.res.fix(t)).join(' ')
-    if (this.scopeRx.test(reading.clean) || this.scopeRx.test(fixed)) return false
+    const inScope = this.scopeRx.test(reading.clean) || this.scopeRx.test(fixed)
+    if (inScope) return false
+    if (this.offTopicRx && this.offTopicRx.test(reading.clean)) return true
+    if (reading.filters.industries.length) return false
+    if (reading.names.some((n) => !this.weakNames.has(n.text) && n.ids.some((i) => this.rec(i).type !== 'country'))) return false
+    if (isAiFindingsQuestion(reading.clean) && answerFromAiFindings(reading.clean, this.cat, this.strict.records, this.paid) !== null) return false
+    if (isQuantumFindingsQuestion(reading.clean) && buildQuantumFindingsResult(reading.clean, this.cat, this.strict.records, this.paid, () => '') !== null) return false
     return true
   }
-  ask(question: string, role: string | null = null, forceIntent: string | null = null, page: string | null = null): Item {
+  orderByObjective(group: string, reading: Reading & { question: string }, shown: Item[], more: Item[], objective: string): [Item[], Item[]] {
+    const generic = new Set(['pqc', 'post', 'quantum', 'cryptography', 'crypto', 'migration', 'migrate', 'plan', 'planning', 'start', 'prepare'])
+    const objToks = new Set(tokens(objective).filter((t) => !STOP.has(t) && !generic.has(t) && t.length >= 3))
+    if (!objToks.size) return [shown, more]
+    const lead = reading.intents.filter((i) => !['name', 'broad', 'not_fact'].includes(i))[0] ?? reading.intents[0]
+    const pinned = new Set<string>(((this.cfg(lead).pin[group] ?? []) as string[]))
+    const after: string[] = group === 'Learn' ? (this.data.finders.learn_after as string[]) : []
+    const hits = (r: Item): number => {
+      const rtoks = new Set(tokens(`${r.title ?? ''} ${r.extract ?? ''}`))
+      let n = 0
+      for (const t of objToks) if (rtoks.has(t)) n++
+      return n
+    }
+    const key = (r: Item): number[] =>
+      pinned.has(r.link) ? [0, 0, 0] : [1, after.length && after.some((p) => String(r.link).startsWith(p)) ? 1 : 0, -hits(r)]
+    const sortIn = (list: Item[]): Item[] =>
+      list
+        .map((r, i) => ({ r, i, k: key(r) }))
+        .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2] || a.i - b.i)
+        .map((x) => x.r)
+    return [sortIn(shown), sortIn(more)]
+  }
+  ask(question: string, role: string | null = null, forceIntent: string | null = null, page: string | null = null, objective: string | null = null): Item {
     let reading: Reading & { question: string; forced?: boolean } = this.engine.read(question) as any
     if (forceIntent) reading = { ...reading, intent: forceIntent, intents: [forceIntent], forced: true }
     if (reading.intent === 'name' && reading.name_match) {
@@ -939,11 +1687,21 @@ export class Answerer {
       const live = reading.name_match.filter((i) => isActiveStatus(this.rec(i).status))
       reading = live.length ? { ...reading, name_match: live } : { ...reading, intent: 'concept', intents: ['concept'], name_match: null, confidence: 0.3 }
     }
-    const intent = reading.intent
-    const spec = this.data.intents.intents[intent]
+    let intent = reading.intent
+    let spec = this.data.intents.intents[intent]
     const N = this.data.notes
     const model: Item = { question, intent, intents: reading.intents, role, answerText: N.answer_text.default, note: '', direct: null, source: null, nameCard: null, choices: null, groups: [], reading: { names: reading.names.map((n) => n.text), scores: reading.scores, filters: reading.filters } }
-    if (intent === 'name') return this.nameAnswer(model, reading, role, page)
+    if (intent === 'name') {
+      if (this.glossaryAnswer(reading) !== null) {
+        reading = { ...reading, intent: 'concept', intents: ['concept'], name_match: null }
+        intent = 'concept'
+        spec = this.data.intents.intents[intent]
+        model.intent = intent
+        model.intents = reading.intents
+      } else {
+        return this.nameAnswer(model, reading, role, page)
+      }
+    }
     if (this.isOffTopic(reading)) {
       model.note = intent === 'broad' ? N.note.broad : intent === 'not_fact' ? N.note.not_fact : N.note.no_direct.replace('{label}', spec.label)
       return model
@@ -963,11 +1721,21 @@ export class Answerer {
       findReading = { ...findReading, clean: INTRODUCTION }
       groups = this.find(findReading, PER_GROUP, PER_GROUP)
     }
-    const order = this.leadFirst(this.groupOrder(intent, role), groups)
+    const order = this.groupOrder(intent, role) // fixed: the best row never moves its group ahead of Learn
+    // The source line still names the closest source: the first row of the group the finder marked as leading, else of
+    // the group this kind of question ranks first.
     const words = findReading.clean === reading.clean ? this.contentWords(findReading) : [] // the introduction is shown in its own words
-    const d = intent !== 'broad' && intent !== 'not_fact' ? this.direct(question, reading) : null
+    const d =
+      (intent !== 'broad' && intent !== 'not_fact') ||
+      isAiFindingsQuestion(question) ||
+      isQuantumFindingsQuestion(question)
+        ? this.direct(question, reading, groups)
+        : null
     model.direct = d ? { value: d.value, evidence_line: d.evidence_line, tag: d.tag, field: d.field, evidence: d.evidence } : null
     if (d && d.members) groups = this.membersFirst(groups, d.members)
+    // read after the named members join their groups, so a group they fill counts
+    const ranked = this.engine.sourceOrder(intent, role).filter((g) => (groups[g] ?? []).length)
+    const leadGroup = ranked.find((g) => groups[g][0].leads) ?? ranked[0]
     const outGroups: Item[] = []
     let first: Item | null = null
     for (const g of order) {
@@ -975,19 +1743,24 @@ export class Answerer {
       if (!items.length) continue
       const rows = items.map((x) => this.row(x, words))
       let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
-      if (!first && shown.length) first = shown[0] // the closest source is read before the page moves anything: the page never changes it
+      if (shown.length && g === leadGroup) first = shown[0] // the closest source is read before the page moves anything: the page never changes it
       // a question that asks for one kind of resource: another group takes its turn among the first rows only when its first row is a strong match;
       // like the closest source, this is read before the page moves anything, so the page the question is asked from never hides a group
       const head = shown.length ? items[0] : undefined
+      // both sorts are stable and keep pinned rows and quizzes in place: the objective orders the rows first, then the page
+      // moves its own rows ahead, so the objective still decides among the rows the page has nothing to do with
+      if (objective) [shown, more] = this.orderByObjective(g, findReading, shown, more, objective)
       if (page) [shown, more] = this.orderByPage(g, findReading, items, rows, shown, more, page)
-      const late = outGroups.length > 0 && this.lateGroup(intent, head)
+      // Learn (always shown first) and the group holding the closest source (the answer) never wait; any other group is shown
+      // among the first rows only when its first row is a strong match
+      const late = g !== 'Learn' && g !== leadGroup && this.lateGroup(intent, head)
       outGroups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
     }
     model.groups = outGroups
     const label = spec.label
-    if (intent === 'broad') model.note = N.note.broad
+    if (d) { model.note = N.note.direct.replace('{label}', label); model.source = { label: N.source_line.direct, ...d.evidence, tag: d.tag } }
+    else if (intent === 'broad') model.note = N.note.broad
     else if (intent === 'not_fact') model.note = N.note.not_fact
-    else if (d) { model.note = N.note.direct.replace('{label}', label); model.source = { label: N.source_line.direct, ...d.evidence, tag: d.tag } }
     else { model.note = N.note.no_direct.replace('{label}', label); if (first) model.source = { label: N.source_line.no_direct, kind: first.kind, title: first.title, tag: first.tag } }
     return model
   }
@@ -997,7 +1770,7 @@ export class Answerer {
     for (const id of members) {
       const link = this.rec(id).link
       const item = link ? this.resByLink.get(link) : undefined
-      if (item && item.group in groups && !(lead[item.group] ?? []).some((x) => x.link === item.link)) (lead[item.group] ??= []).push(item as unknown as Item)
+      if (item && item.group in groups && !(lead[item.group] ?? []).some((x) => x.link === item.link)) (lead[item.group] ??= []).push({ ...(item as unknown as Item), named: true }) // named by the answer: a strong match
     }
     const out: Record<string, Item[]> = Object.fromEntries(Object.entries(groups).map(([g, items]) => [g, [...items]]))
     const size = PER_GROUP * 2
@@ -1019,6 +1792,8 @@ export class Answerer {
     const sub = { ...reading, named_ids: e.ids, intents: ['name'], intent: 'name' }
     const groups = this.find(sub, PER_GROUP, PER_GROUP)
     const words = this.contentWords(sub)
+    const has = (g: string) => (groups[g] ?? []).some((x) => x.link !== e.link)
+    const leadGroup = this.engine.sourceOrder('name', role).find(has) // the kind of record a name question ranks first never waits
     for (const g of this.groupOrder('name', role)) {
       const items = (groups[g] ?? []).filter((x) => x.link !== e.link)
       if (items.length) {
@@ -1026,7 +1801,7 @@ export class Answerer {
         let shown = rows.slice(0, PER_GROUP), more = rows.slice(PER_GROUP)
         const head = shown.length ? items[0] : undefined // read before the page moves anything (see `ask`)
         if (page) [shown, more] = this.orderByPage(g, sub as any, items, rows, shown, more, page)
-        const late = model.groups.length > 0 && this.lateGroup('concept', head)
+        const late = g !== 'Learn' && g !== leadGroup && this.lateGroup('concept', head) // as in `ask`
         model.groups.push(late ? { name: g, rows: shown, more, late: true } : { name: g, rows: shown, more })
       }
     }

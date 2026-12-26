@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   libraryData,
+  resolveCitedLibraryItem,
   computeCitationCounts,
   attachPriorRevisions,
   attachSuccessionLinks,
@@ -18,6 +19,7 @@ import {
 import { LIFECYCLE_LABELS, resolveLifecycleLabel } from '../utils/libraryLifecycle'
 import { loadLatestCSV } from './csvUtils'
 import { isResearchTopicId } from './researchTopics'
+import { QUANTUM_DOCUMENTS } from './quantumReferencesData'
 import { LIBRARY_EXECUTIVE_PICKS } from './libraryExecutivePicks'
 import { LIBRARY_OPS_PICKS } from './libraryOpsPicks'
 import { LIBRARY_CURIOUS_PICKS } from './libraryCuriousPicks'
@@ -410,15 +412,15 @@ describe('libraryData', () => {
     expect(falcon?.shortDescription).toContain('FIPS 206 as under development')
     expect(falcon?.shortDescription).toContain('must not be presented as final FIPS 206')
 
-    const gidney = libraryData.find((item) => item.referenceId === 'ref-gidney-factor-rsa')
-    expect(gidney?.documentStatus).toBe('Preprint v1')
-    expect(gidney?.shortDescription).toContain('under stated assumptions')
-    expect(gidney?.shortDescription).toContain('not evidence that such a computer exists')
+    // Gidney and Kim moved to the Quantum references (quantum-computing resource estimates);
+    // their summaries keep the same caution there.
+    const gidney = QUANTUM_DOCUMENTS.find((d) => d.referenceId === 'ref-gidney-factor-rsa')
+    expect(gidney?.summary).toContain('under stated assumptions')
+    expect(gidney?.summary).toContain('not evidence that such a computer exists')
 
-    const kim = libraryData.find((item) => item.referenceId === 'ref-kim-ecdlp')
-    expect(kim?.documentStatus).toContain('Preprint')
-    expect(kim?.shortDescription).toContain('conditional resource estimates')
-    expect(kim?.shortDescription).toContain('not evidence that the required hardware exists')
+    const kim = QUANTUM_DOCUMENTS.find((d) => d.referenceId === 'ref-kim-ecdlp')
+    expect(kim?.summary).toContain('conditional resource estimates')
+    expect(kim?.summary).toContain('not evidence that the required hardware exists')
 
     const pont = libraryData.find((item) => item.referenceId === 'ref-pont-downtime')
     expect(pont?.documentStatus).toBe('Preprint v1')
@@ -434,10 +436,7 @@ describe('libraryData', () => {
     expect(pqshield?.shortDescription).toContain('vendor guidance')
     expect(pqshield?.shortDescription).toContain('not as an independent risk assessment')
 
-    const cryptonext = libraryData.find(
-      (item) => item.referenceId === 'QuantumZeitgeist-CryptoNext-NIST-Cert-2026'
-    )
-    expect(cryptonext?.manualCategory).toBe('Industry & Research')
+    const cryptonext = resolveCitedLibraryItem('QuantumZeitgeist-CryptoNext-NIST-Cert-2026')
     expect(cryptonext?.shortDescription).toContain('not the same as')
     expect(cryptonext?.shortDescription).toContain('FIPS 140 cryptographic-module validation')
     expect(cryptonext?.documentTitle).not.toContain('Full NIST Quantum-Safe Certification')
@@ -451,9 +450,7 @@ describe('libraryData', () => {
     expect(acs?.shortDescription).toContain('their own PQC-readiness programmes')
     expect(acs?.shortDescription).toContain('not an industry-wide regulatory deadline')
 
-    const samsung = libraryData.find(
-      (item) => item.referenceId === 'Samsung-Thales-ML-KEM-eSE-2026'
-    )
+    const samsung = resolveCitedLibraryItem('Samsung-Thales-ML-KEM-eSE-2026')
     expect(samsung?.documentType).toBe('Article')
     expect(samsung?.accessType).not.toBe('blocked')
     expect(samsung?.shortDescription).toContain('does not identify ML-KEM')
@@ -496,9 +493,7 @@ describe('libraryData', () => {
   })
 
   it('keeps demonstrations, product pages, and educational posts within their evidence', () => {
-    const safe = libraryData.find(
-      (item) => item.referenceId === 'Safe-Wallet-Safe-sol-multisig-signature-verification'
-    )
+    const safe = resolveCitedLibraryItem('Safe-Wallet-Safe-sol-multisig-signature-verification')
     expect(safe?.shortDescription).toContain('does not document secp256r1')
     expect(safe?.shortDescription).toContain('not a PQC mechanism')
 
@@ -516,13 +511,11 @@ describe('libraryData', () => {
     expect(pci?.shortDescription).toContain('does not recommend migration from TDES to AES')
     expect(pci?.manualCategory).toBe('Compliance & Certification')
 
-    const securosys = libraryData.find(
-      (item) => item.referenceId === 'Securosys-Primus-HSM-CyberVault-PQC-ready'
-    )
+    const securosys = resolveCitedLibraryItem('Securosys-Primus-HSM-CyberVault-PQC-ready')
     expect(securosys?.shortDescription).toContain('A6129, A6130 and A6131')
     expect(securosys?.shortDescription).toContain('not by themselves FIPS 140 module validation')
 
-    const acos = libraryData.find((item) => item.referenceId === 'ACS-ACOSJ-P-PBOC-3.0-DC-EC-Card')
+    const acos = resolveCitedLibraryItem('ACS-ACOSJ-P-PBOC-3.0-DC-EC-Card')
     expect(acos?.shortDescription).toContain('does not show that PBOC 3.0 requires SM2')
     expect(acos?.shortDescription).toContain('which algorithm was exercised')
   })
@@ -566,9 +559,9 @@ describe('libraryData', () => {
     const guidance = libraryData.find(
       (item) => item.referenceId === 'EUCC-Guidelines-on-Cryptography'
     )
-    expect(guidance?.shortDescription).toContain('v2')
-    expect(guidance?.shortDescription).toContain('ACM v3 as a draft')
-    expect(guidance?.shortDescription).toContain('not an applicable certification requirement')
+    expect(guidance?.shortDescription).toContain(
+      'version 3 (3 December 2026) as the applicable version'
+    )
 
     const amendment = libraryData.find(
       (item) => item.referenceId === 'CIR-EU-2025-2462-EUCC-Amendment'
@@ -812,7 +805,7 @@ describe('libraryData revision collapse (real data)', () => {
     const surv = libraryData.find((i) => i.referenceId === 'draft-ietf-plants-merkle-tree-certs')!
     expect(surv.priorRevisions?.length ?? 0).toBeGreaterThanOrEqual(2)
     expect(surv.downloadUrl).toBe(
-      'https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-08'
+      'https://datatracker.ietf.org/doc/html/draft-ietf-plants-merkle-tree-certs-09'
     )
     expect(surv.lastVerified).toBe('2026-11-18')
     expect(surv.documentStatus).toContain('not an RFC')

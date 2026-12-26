@@ -47,11 +47,12 @@ import {
   type CompositeProfileDraft19,
 } from '@/components/PKILearning/modules/HybridCrypto/services/certBuilder'
 
-/** SHA-256 OID — used as the (informational) DigestAlgorithmIdentifier in
- *  SignerInfo + SignedData. With NOATTR semantics nothing actually digests
- *  the eContent with this hash; M' carries its own PH(M). RFC 5652 §5.3
- *  still requires the field. */
-const SHA256_OID = '2.16.840.1.101.3.4.2.1'
+/** DigestAlgorithmIdentifier OIDs. RFC 10082: CMS uses the same digest as the
+ *  composite pre-hash, which is fixed by the profile. */
+const DIGEST_OID_BY_PREHASH: Partial<Record<CompositeProfileDraft19['preHash'], string>> = {
+  'SHA-256': '2.16.840.1.101.3.4.2.1',
+  'SHA-512': '2.16.840.1.101.3.4.2.3',
+}
 
 /** Signs M' under ML-DSA, passing `mldsaCtx` (= signatureLabel) as the
  *  FIPS 204 ctx parameter. Worker-provided binding to softhsmv3. */
@@ -114,8 +115,7 @@ function toArrayBuffer(u8: Uint8Array): ArrayBuffer {
  *  CMS_NOATTR mode: SignerInfo.signedAttrs is OMITTED, so the composite
  *  signers operate on the raw payload (then composite-sig hashes inside
  *  buildCompositeMessageRepresentative). The DigestAlgorithmIdentifier
- *  fields remain (RFC 5652 §5.3 requires them present even with NOATTR)
- *  but carry no semantic weight for the composite path. */
+ *  fields name the profile's pre-hash, as RFC 10082 requires. */
 export async function buildCompositeCmsSignedData(
   profile: CompositeProfileDraft19,
   signerCertDer: Uint8Array,
@@ -124,6 +124,8 @@ export async function buildCompositeCmsSignedData(
   classicalSign: CompositeClassicalSignerFn
 ): Promise<Uint8Array> {
   const cert = AsnConvert.parse(toArrayBuffer(signerCertDer), Certificate)
+  const digestOid = DIGEST_OID_BY_PREHASH[profile.preHash]
+  if (!digestOid) throw new Error(`no CMS digest for composite pre-hash ${profile.preHash}`)
 
   // Compute M' over the raw payload (draft-19 §2.2 — ctx is empty here)
   const mldsaCtx = new TextEncoder().encode(profile.signatureLabel)
@@ -155,7 +157,7 @@ export async function buildCompositeCmsSignedData(
   const signerInfo = new SignerInfo({
     version: CMSVersion.v1, // issuerAndSerialNumber → v1
     sid,
-    digestAlgorithm: new DigestAlgorithmIdentifier({ algorithm: SHA256_OID }),
+    digestAlgorithm: new DigestAlgorithmIdentifier({ algorithm: digestOid }),
     // signedAttrs omitted intentionally (NOATTR)
     signatureAlgorithm: new SignatureAlgorithmIdentifier({ algorithm: profile.compositeOid }),
     signature: new OctetString(toArrayBuffer(compositeSig)),
@@ -164,7 +166,7 @@ export async function buildCompositeCmsSignedData(
   const signedData = new SignedData({
     version: CMSVersion.v1,
     digestAlgorithms: new DigestAlgorithmIdentifiers([
-      new DigestAlgorithmIdentifier({ algorithm: SHA256_OID }),
+      new DigestAlgorithmIdentifier({ algorithm: digestOid }),
     ]),
     encapContentInfo: new EncapsulatedContentInfo({
       eContentType: id_data,

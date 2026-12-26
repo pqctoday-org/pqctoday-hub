@@ -9,9 +9,8 @@ import { AVAILABLE_USE_CASES } from '../../../hooks/assessmentData'
 
 import { industryUseCaseConfigs, getIndustryConfigs } from '../../../data/industryAssessConfig'
 
-import { Button } from '../../ui/button'
-
 import { PickerField } from '@/components/grammar'
+import { NotSureToggle } from './NotSureToggle'
 import { toggledValue } from './toggledValue'
 
 import clsx from 'clsx'
@@ -56,9 +55,7 @@ const Step7UseCases = ({ hideHeading = false, hideHints = false }: EmbeddedStepP
     <div className="space-y-4">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
-            Where do you use cryptography?
-          </h3>
+          <h3 className="type-block-title">Where do you use cryptography?</h3>
           <p className="text-sm text-muted-foreground">
             Select all cryptographic use cases in your organization. This helps prioritize which
             migrations are most urgent.
@@ -74,31 +71,16 @@ const Step7UseCases = ({ hideHeading = false, hideHints = false }: EmbeddedStepP
       )}
 
       {/* I don't know — Step 3 model */}
-      <Button
-        variant="ghost"
-        aria-pressed={useCasesUnknown}
-        onClick={() => setUseCasesUnknown(!useCasesUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          useCasesUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
-      {useCasesUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {industry || 'your industry'}. You can adjust any selection.
-        </p>
-      )}
+      <NotSureToggle
+        pressed={useCasesUnknown}
+        onToggle={setUseCasesUnknown}
+        hint={`Recommended for ${industry || 'your industry'}. You can adjust any selection.`}
+      />
 
       <div className="space-y-4">
         {industryUseCases.length > 0 && (
           <>
-            <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-primary">
+            <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-primary">
               <div className="flex items-center gap-2">
                 <Info size={14} className="text-primary shrink-0" />
                 <p className="text-xs text-muted-foreground">

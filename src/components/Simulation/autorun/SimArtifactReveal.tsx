@@ -16,14 +16,9 @@ export function SimArtifactReveal({
   onDismiss,
 }: {
   type: ExecutiveDocumentType | null
-  /** mobile-ux-layer (WS-B1): the mobile call site passes 'mobile' — the card
-   *  sits above SimAutoRunOverlay's transport bar (read from the
-   *  `--sim-transport-h` var that overlay instance publishes when it's the
-   *  visible one) instead of the desktop-only `bottom-24` guess that bar
-   *  routinely covers on a phone, and gains a real max-height + scroll so a
-   *  longer body is actually readable. The desktop call site passes nothing,
-   *  keeping its exact original classes. */
-  variant?: 'mobile'
+  /** `inline`: part of the page (the phone's chapter panel). Without it, a card floating over
+   *  the board, above the play bar. */
+  variant?: 'inline'
   /** 09-28 nav remediation (WP3.4): the card had no way to close it — on a
    *  phone it covers up to 40vh of the board until the run moves on. */
   onDismiss?: () => void
@@ -31,17 +26,17 @@ export function SimArtifactReveal({
   if (!type) return null
   const r = revealText(type)
   if (!r) return null
-  const mobile = variant === 'mobile'
+  const inline = variant === 'inline'
   return (
     <div
       className={
-        mobile
-          ? 'pointer-events-auto fixed right-4 z-[70] max-h-[40vh] max-w-xs overflow-y-auto rounded-lg border border-secondary/40 bg-card/95 p-3 shadow-lg backdrop-blur'
+        inline
+          ? 'rounded-lg border border-secondary/40 bg-card p-3'
           : 'pointer-events-auto fixed right-4 z-[55] max-w-xs rounded-lg border border-secondary/40 bg-card/95 p-3 shadow-lg backdrop-blur'
       }
       style={
-        mobile
-          ? { bottom: 'calc(var(--sim-transport-h, 96px) + 0.75rem)' }
+        inline
+          ? undefined
           : // 09-28 (WP3.7): above the desktop play bar, not under it.
             { bottom: 'max(6rem, calc(var(--sim-transport-h-md, 0px) + 0.75rem))' }
       }
@@ -49,18 +44,19 @@ export function SimArtifactReveal({
     >
       <div className="mb-1 flex items-center gap-1.5">
         <FileText size={13} className="shrink-0 text-secondary" aria-hidden="true" />
-        <span className="min-w-0 flex-1 text-[11px] font-bold uppercase tracking-wide text-secondary">
+        <span className="type-eyebrow min-w-0 flex-1 font-bold text-secondary">
           Document ready · {r.title}
         </span>
         {onDismiss && (
           <Button
             type="button"
             variant="ghost"
+            size="icon"
             onClick={onDismiss}
             aria-label="Dismiss document card"
-            className="h-auto shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="shrink-0 rounded text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <X size={12} aria-hidden="true" />
+            <X size={14} aria-hidden="true" />
           </Button>
         )}
       </div>

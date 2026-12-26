@@ -3,13 +3,15 @@ import { useEffect, type ReactNode } from 'react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, within, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { MainLayout } from './MainLayout'
+import { MainLayout, findLongestMatchingNavPath } from './MainLayout'
 import { getRailSections } from './railNav'
 import { usePersonaStore } from '../../store/usePersonaStore'
+import { PERSONA_IDS } from '../../data/learningPersonas'
 import { usePageActionsStore } from '../../store/usePageActionsStore'
 import { useDisclaimerStore } from '../../store/useDisclaimerStore'
 import { useRightPanelStore } from '../../store/useRightPanelStore'
 import { useDrawerPageStore } from '../../store/useDrawerPageStore'
+import { useShellChromeStore } from '../../store/useShellChromeStore'
 import { ROUTE_VIEW_TYPE } from '../../data/routePageMeta'
 import '@testing-library/jest-dom'
 
@@ -41,10 +43,12 @@ function renderLayout(initialEntry = '/', reportElement: ReactNode = <TestReport
           <Route path="/simulation" element={<TestSimulation />} />
           <Route path="/openssl" element={<TestOpenssl />} />
           <Route path="/business/tools" element={<TestBusinessTools />} />
+          <Route path="/business/tools/:toolId" element={<TestBusinessTools />} />
           <Route path="/timeline" element={<div>Real Timeline Page</div>} />
           <Route path="/explore" element={<TestExplore />} />
           <Route path="/compliance" element={<TestCompliance />} />
           <Route path="/navigate" element={<div>Navigate Canvas</div>} />
+          <Route path="/terms" element={<div>Terms</div>} />
           <Route path="/report" element={reportElement} />
         </Route>
       </Routes>
@@ -88,37 +92,44 @@ describe('MainLayout top bar: the Assistant drawer and Bookmarks', () => {
   beforeEach(() => useRightPanelStore.setState({ isOpen: false, activeTab: 'chat' }))
   afterEach(() => useRightPanelStore.setState({ isOpen: false, activeTab: 'chat' }))
 
-  it('has Assistant, Share, FAQ and Bookmarks, and no Journey button', () => {
+  it('has Assistant and Bookmarks directly in the bar, FAQ and Share inside More utilities, and no Journey button', () => {
     renderLayout()
     const bar = screen.getByRole('banner')
     expect(within(bar).getByRole('button', { name: 'Assistant' })).toBeInTheDocument()
     expect(within(bar).getByRole('button', { name: 'Bookmarks' })).toBeInTheDocument()
-    expect(within(bar).getByRole('button', { name: 'FAQ' })).toBeInTheDocument()
     expect(within(bar).queryByRole('button', { name: /journey/i })).toBeNull()
+    fireEvent.click(within(bar).getByRole('button', { name: 'More utilities' }))
+    expect(within(bar).getByRole('button', { name: 'FAQ' })).toBeInTheDocument()
+    expect(within(bar).getByRole('button', { name: /^Share /i })).toBeInTheDocument()
   })
 
   it('Glossary, Guide, Sources and FAQ toggle the same drawer, one view at a time', () => {
     renderLayout('/migrate')
     const bar = screen.getByRole('banner')
+    const more = within(bar).getByRole('button', { name: 'More utilities' })
+    const row = (name: string) => within(bar).getByRole('button', { name })
     for (const name of ['Glossary', 'Guide', 'Sources', 'FAQ'] as const) {
-      const button = within(bar).getByRole('button', { name })
-      expect(button).toHaveAttribute('aria-pressed', 'false')
-      fireEvent.click(button)
+      fireEvent.click(more)
+      expect(row(name)).toHaveAttribute('aria-pressed', 'false')
+      fireEvent.click(row(name))
       expect(useRightPanelStore.getState()).toMatchObject({
         isOpen: true,
         activeTab: name.toLowerCase(),
       })
-      expect(button).toHaveAttribute('aria-pressed', 'true')
+      // Choosing a row closes the menu, so the page is free to use again.
+      expect(more).toHaveAttribute('aria-expanded', 'false')
+      fireEvent.click(more)
+      expect(row(name)).toHaveAttribute('aria-pressed', 'true')
       // Only the view that is showing is pressed.
       for (const other of ['Assistant', 'Bookmarks', 'Glossary', 'Guide', 'Sources', 'FAQ']) {
-        if (other !== name) {
-          expect(within(bar).getByRole('button', { name: other })).toHaveAttribute(
-            'aria-pressed',
-            'false'
-          )
-        }
+        if (other !== name) expect(row(other)).toHaveAttribute('aria-pressed', 'false')
       }
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(more).toHaveAttribute('aria-expanded', 'false')
+      expect(more).toHaveFocus()
+      expect(useRightPanelStore.getState().isOpen).toBe(true)
     }
+    fireEvent.click(more)
     // A second press of the showing view closes the drawer.
     fireEvent.click(within(bar).getByRole('button', { name: 'FAQ' }))
     expect(useRightPanelStore.getState().isOpen).toBe(false)
@@ -131,7 +142,7 @@ describe('MainLayout top bar: the Assistant drawer and Bookmarks', () => {
       sourcesDataSource: undefined,
     })
     useRightPanelStore.setState({ isOpen: true, activeTab: 'guide' })
-    renderLayout('/about')
+    renderLayout('/terms')
     await waitFor(() => expect(useRightPanelStore.getState().isOpen).toBe(false), { timeout: 5000 })
     const bar = screen.getByRole('banner')
     expect(within(bar).queryByRole('button', { name: 'Sources' })).toBeNull()
@@ -170,6 +181,14 @@ describe('MainLayout top bar: the Assistant drawer and Bookmarks', () => {
 })
 
 describe('MainLayout', () => {
+  beforeEach(() => {
+    // Reset rail chrome state before each test (expanded 220px rail is the >=1360px default).
+    useShellChromeStore.setState({
+      railCompact: false,
+      railAutoCompact: false,
+      railManualOverride: null,
+    })
+  })
   afterEach(() => {
     usePersonaStore.getState().setPersona(null)
     // Full reset — a couple of tests below call setRegion()/setState() directly
@@ -307,30 +326,18 @@ describe('MainLayout', () => {
   })
 
   describe('Rail — no persona selected (null)', () => {
-    it('shows no "For You" label (removed 2026-08-01), the "Everything, unfiltered" fallback with Learn/Timeline/Threats as plain rows, and every other route reachable via the restored MORE fallback', () => {
+    it('shows no "For You" label, expands Workflow/Practice/Reference groups directly (no "Everything, unfiltered" or "More" dump), and keeps every route reachable', () => {
       renderLayout()
       const rail = getRailNav()
-      // The "For You" section label was removed entirely (2026-08-01) — only
-      // the Workflow/Practice/Reference sub-group headers remain, and those
-      // only render when FOR YOU has rows to group in the first place.
       expect(within(rail).queryByText('For You')).not.toBeInTheDocument()
-      expect(within(rail).getByText('Everything, unfiltered')).toBeInTheDocument()
-      // forYou.length === 0 (no persona) means there's no 'reference' group to
-      // carry Learn/Timeline/Threats — they fall back to plain rows right
-      // after the "Everything, unfiltered" text instead.
+      expect(within(rail).queryByText('Everything, unfiltered')).not.toBeInTheDocument()
+      expect(within(rail).queryByText('More')).not.toBeInTheDocument()
+      expect(within(rail).getByText('Workflow')).toBeInTheDocument()
+      expect(within(rail).getByText('Practice')).toBeInTheDocument()
+      expect(within(rail).getByText('Reference')).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /learn view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /timeline view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /threats view/i })).toBeInTheDocument()
-      // Reachability fix (Grade-A remediation Phase 2, 2026-08-02): the
-      // desktop rail's MORE section was removed entirely in the 2026-08-01
-      // declutter follow-up ("remove more and revisions from the left bar"),
-      // which silently orphaned every route for exactly this persona — the
-      // one whose FOR YOU is legitimately empty. MainLayout now renders
-      // `more` unconditionally (no collapse toggle — there's nothing else to
-      // navigate with, so nothing to hide it behind) whenever FOR YOU is
-      // empty, restoring a real desktop rail row for all 13 previously
-      // orphaned routes, including the core funnel (/assess, /report).
-      expect(within(rail).getByText('More')).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /migrate view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /compliance view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /assess view/i })).toBeInTheDocument()
@@ -344,10 +351,6 @@ describe('MainLayout', () => {
       expect(within(rail).getByRole('link', { name: /library view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /community view/i })).toBeInTheDocument()
       expect(within(rail).getByRole('link', { name: /patents view/i })).toBeInTheDocument()
-      // /revisions stays excluded from this restored fallback — that specific
-      // 2026-08-01 decision is unrelated to the reachability bug and is
-      // deliberately preserved (still reachable via ⌘K search, direct URL, or
-      // the mobile "More" sheet, same as for every other persona).
       expect(within(rail).queryByRole('link', { name: /revisions view/i })).not.toBeInTheDocument()
     })
 
@@ -428,12 +431,21 @@ describe('MainLayout', () => {
       usePersonaStore.getState().setPersona('executive')
     })
 
-    it('gives /simulation the featured (accent) treatment, not dashed', () => {
-      renderLayout()
-      const rail = getRailNav()
-      const button = within(rail).getByRole('link', { name: /simulation view/i })
-      expect(button.className).toMatch(/border-l-accent/)
+    it('gives /simulation a quiet featured tooltip without a competing left bar when inactive, and the active bar when active', () => {
+      const { unmount } = renderLayout('/')
+      let rail = getRailNav()
+      let button = within(rail).getByRole('link', { name: /simulation view/i })
+      expect(button.className).toMatch(/border-l-transparent/)
+      expect(button.className).not.toMatch(/border-l-accent/)
       expect(button.className).not.toMatch(/border-dashed/)
+      expect(button).toHaveAttribute('title', expect.stringContaining('Executive Overview'))
+      unmount()
+
+      renderLayout('/simulation')
+      rail = getRailNav()
+      button = within(rail).getByRole('link', { name: /simulation view/i })
+      expect(button.className).toMatch(/border-l-primary/)
+      expect(button).toHaveAttribute('aria-current', 'page')
       expect(button).toHaveAttribute('title', expect.stringContaining('Executive Overview'))
     })
 
@@ -532,17 +544,20 @@ describe('MainLayout', () => {
   // fixed Workflow/Practice/Reference sub-groups (railNav.ts's
   // getForYouGroups).
   describe('Rail — MORE section removed entirely (declutter follow-up, 2026-08-01: "remove more and revisions from the left bar")', () => {
-    it('renders no MORE toggle and no MORE rows for any persona, even one with a non-empty MORE set', () => {
-      usePersonaStore.getState().setPersona('developer')
+    it('renders no MORE toggle and no MORE rows for any persona, while keeping Explore in Workflow', () => {
+      usePersonaStore.getState().setPersona('cert-engineer')
       renderLayout()
       const rail = getRailNav()
       expect(
         within(rail).queryByRole('button', { name: /(show|hide) more pages/i })
       ).not.toBeInTheDocument()
-      // developer's MORE (railNav.ts) = /explore, /leaders — neither renders
-      // anywhere in the desktop rail now.
-      expect(within(rail).queryByRole('link', { name: /explore view/i })).not.toBeInTheDocument()
-      expect(within(rail).queryByRole('link', { name: /community view/i })).not.toBeInTheDocument()
+      // Explore stays in Workflow across all roles, while cert-engineer's
+      // MORE routes (/business, /simulation) do not render desktop rail rows.
+      expect(within(rail).getByRole('link', { name: /explore view/i })).toBeInTheDocument()
+      expect(
+        within(rail).queryByRole('link', { name: /command center view/i })
+      ).not.toBeInTheDocument()
+      expect(within(rail).queryByRole('link', { name: /simulation view/i })).not.toBeInTheDocument()
     })
 
     it('/revisions has no desktop rail row for any persona (dropped from every PERSONA_NAV_PATHS array, and MORE — which would have carried it — is gone)', () => {
@@ -562,7 +577,8 @@ describe('MainLayout', () => {
     // lookup material. These three lock in the move; nothing previously
     // asserted Learn's position (the collapse tests probe Reference via
     // /library view/), so the old placement could have regressed silently.
-    it('Learn is the second rail row, directly after Home', () => {
+    // World leads the rail, above Home (owner, 2026-12-11), so Learn is now the third row.
+    it('World is the first rail row, then Home, then Learn', () => {
       usePersonaStore.getState().setPersona('executive')
       renderLayout()
       const rail = getRailNav()
@@ -570,8 +586,31 @@ describe('MainLayout', () => {
         .getAllByRole('link')
         .map((b) => b.getAttribute('aria-label') ?? '')
         .filter((n) => /view$/i.test(n))
-      expect(rows[0]).toMatch(/home view/i)
-      expect(rows[1]).toMatch(/learn view/i)
+      expect(rows[0]).toMatch(/world view/i)
+      expect(rows[1]).toMatch(/home view/i)
+      expect(rows[2]).toMatch(/learn view/i)
+    })
+
+    it.each(['executive', 'developer', 'researcher'] as const)(
+      'World appears exactly once in the rail for %s',
+      (persona) => {
+        usePersonaStore.getState().setPersona(persona)
+        renderLayout()
+        const rows = within(getRailNav())
+          .getAllByRole('link')
+          .map((b) => b.getAttribute('aria-label') ?? '')
+          .filter((n) => /world view/i.test(n))
+        expect(rows).toHaveLength(1)
+      }
+    )
+
+    it('World appears exactly once in the rail with no role chosen', () => {
+      renderLayout()
+      const rows = within(getRailNav())
+        .getAllByRole('link')
+        .map((b) => b.getAttribute('aria-label') ?? '')
+        .filter((n) => /world view/i.test(n))
+      expect(rows).toHaveLength(1)
     })
 
     it('Learn stays visible while Reference is collapsed', () => {
@@ -697,13 +736,13 @@ describe('MainLayout', () => {
       expect(within(rail).getByText('Reference')).toBeInTheDocument()
     })
 
-    it('renders no sub-group headers when FOR YOU is genuinely empty (no persona)', () => {
+    it('renders the standard Workflow/Practice/Reference sub-group headers even when no persona is selected (v4.0 grouped first-visit rail)', () => {
       usePersonaStore.getState().setPersona(null)
       renderLayout()
       const rail = getRailNav()
-      expect(within(rail).queryByText('Workflow')).not.toBeInTheDocument()
-      expect(within(rail).queryByText('Practice')).not.toBeInTheDocument()
-      expect(within(rail).queryByText('Reference')).not.toBeInTheDocument()
+      expect(within(rail).getByText('Workflow')).toBeInTheDocument()
+      expect(within(rail).getByText('Practice')).toBeInTheDocument()
+      expect(within(rail).getByText('Reference')).toBeInTheDocument()
     })
   })
 
@@ -772,8 +811,9 @@ describe('MainLayout', () => {
       expect(screen.getByRole('button', { name: /search \(⌘k\)/i })).toBeInTheDocument()
     })
 
-    it('renders Sources on a route with a registered ViewType, omits it elsewhere', () => {
+    it('renders Sources inside More utilities on a route with a registered ViewType, omits it elsewhere', () => {
       renderLayout('/migrate')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.getByRole('button', { name: 'Sources' })).toBeInTheDocument()
       expect(useDrawerPageStore.getState().sourcesViewType).toBe(ROUTE_VIEW_TYPE['/migrate'])
     })
@@ -788,6 +828,7 @@ describe('MainLayout', () => {
     // omitting '/compliance' from ROUTE_VIEW_TYPE.
     it('omits Sources on /compliance (ux-standard.md P10 MUST NOT — provenance is inline via TrustPathPopover, not the generic Sources list)', () => {
       renderLayout('/compliance')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.queryByRole('button', { name: 'Sources' })).not.toBeInTheDocument()
       expect(useDrawerPageStore.getState().sourcesViewType).toBeNull()
     })
@@ -797,6 +838,7 @@ describe('MainLayout', () => {
     // covering it so the global Sources button doesn't regress on this route.
     it('renders Sources on /openssl (viewType carried over from its removed PageHeader call)', () => {
       renderLayout('/openssl')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.getByRole('button', { name: 'Sources' })).toBeInTheDocument()
       expect(useDrawerPageStore.getState().sourcesViewType).toBe('Library')
     })
@@ -807,6 +849,7 @@ describe('MainLayout', () => {
     // own ROUTE_PAGE_ID entry rather than inheriting '/business''s.
     it('renders the Guide button on /business/tools (pageId carried over from its removed PageHeader call)', () => {
       renderLayout('/business/tools')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.getByRole('button', { name: 'Guide' })).toBeInTheDocument()
       expect(useDrawerPageStore.getState().guidePageId).toBe('business-center')
     })
@@ -817,6 +860,7 @@ describe('MainLayout', () => {
     // "{route label} — PQC Today" title.
     it("uses the bespoke share title preserved from /timeline's removed PageHeader call", () => {
       renderLayout('/timeline')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(
         screen.getByRole('button', {
           name: /share pqc migration timeline — global post-quantum cryptography roadmap/i,
@@ -826,6 +870,7 @@ describe('MainLayout', () => {
 
     it('falls back to the generic share title on a route with no bespoke shareTitle (e.g. /migrate)', () => {
       renderLayout('/migrate')
+      fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
       expect(screen.getByRole('button', { name: /share migrate — pqc today/i })).toBeInTheDocument()
     })
 
@@ -864,6 +909,7 @@ describe('MainLayout', () => {
         }
         renderLayout('/report', <TestReportWithShareUrl />)
 
+        fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
         fireEvent.click(screen.getByRole('button', { name: /share pqc assessment report/i }))
         fireEvent.click(screen.getByText('Copy link'))
 
@@ -875,6 +921,7 @@ describe('MainLayout', () => {
       it('falls back to window.location.href on a route with no registered pageActions.url (e.g. /migrate)', async () => {
         renderLayout('/migrate')
 
+        fireEvent.click(screen.getByRole('button', { name: 'More utilities' }))
         fireEvent.click(screen.getByRole('button', { name: /share migrate — pqc today/i }))
         fireEvent.click(screen.getByText('Copy link'))
 
@@ -954,6 +1001,272 @@ describe('MainLayout', () => {
 
     it('every other role: the plain address, which opens the Transition Guide', () => {
       expect(algorithmsHref('developer')).toBe('/algorithms')
+    })
+  })
+
+  describe('longest-prefix sidebar active match & derived group aria-label counts', () => {
+    it('findLongestMatchingNavPath prefers /business/tools over /business on segment boundaries', () => {
+      const candidates = ['/', '/business', '/business/tools', '/learn']
+      expect(findLongestMatchingNavPath('/business/tools', candidates)).toBe('/business/tools')
+      expect(findLongestMatchingNavPath('/business/tools/data-at-rest-strategy', candidates)).toBe(
+        '/business/tools'
+      )
+      expect(findLongestMatchingNavPath('/business', candidates)).toBe('/business')
+      expect(findLongestMatchingNavPath('/business/', candidates)).toBe('/business')
+      expect(findLongestMatchingNavPath('/business-other', candidates)).toBeNull()
+    })
+
+    it('highlights only Business Tools (and never Command Center) on /business/tools and /business/tools/:toolId', () => {
+      usePersonaStore.getState().setPersona('executive')
+      const { unmount } = renderLayout('/business/tools')
+      let rail = getRailNav()
+      expect(within(rail).getByRole('link', { name: 'Business Tools view' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+      expect(within(rail).getByRole('link', { name: 'Command Center view' })).not.toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+      expect(within(rail).getByRole('link', { name: 'Command Center view' })).not.toHaveClass(
+        'border-l-primary'
+      )
+      unmount()
+
+      renderLayout('/business/tools/data-at-rest-strategy')
+      rail = getRailNav()
+      expect(within(rail).getByRole('link', { name: 'Business Tools view' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+      expect(within(rail).getByRole('link', { name: 'Command Center view' })).not.toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+    })
+
+    it.each(['developer', 'executive', 'architect', 'ops', 'researcher'] as const)(
+      'derives group toggle aria-label counts from the exact rendered links for %s',
+      (persona) => {
+        usePersonaStore.getState().setPersona(persona)
+        renderLayout('/')
+        const rail = getRailNav()
+        const groupToggles = within(rail)
+          .getAllByRole('button')
+          .filter((btn) => /^(Hide|Show) .+ \(\d+\)$/.test(btn.getAttribute('aria-label') ?? ''))
+        expect(groupToggles.length).toBeGreaterThan(0)
+        for (const toggle of groupToggles) {
+          const label = toggle.getAttribute('aria-label') ?? ''
+          const match = /\((\d+)\)$/.exec(label)
+          expect(match).not.toBeNull()
+          const declaredCount = Number(match![1])
+          const controlsId = toggle.getAttribute('aria-controls')
+          expect(controlsId).toBeTruthy()
+          const panel = document.getElementById(controlsId!)
+          expect(panel).not.toBeNull()
+          const renderedLinks = within(panel!).getAllByRole('link')
+          expect(declaredCount, `${persona} ${label}`).toBe(renderedLinks.length)
+        }
+      }
+    )
+  })
+
+  describe('Adaptive desktop rail: icons, >=1360px default, auto-collapse, persisted override, Explore in Workflow, and scroll indicators', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals()
+      localStorage.removeItem('pqc-shell-chrome-v4')
+      useRightPanelStore.setState({ isOpen: false, activeTab: 'chat' })
+      useShellChromeStore.setState({
+        railCompact: false,
+        railAutoCompact: false,
+        railManualOverride: null,
+      })
+    })
+
+    it('defaults to expanded at >=1360px and migrates persisted v2 compact state to expanded', () => {
+      const migrate = useShellChromeStore.persist.getOptions().migrate
+      expect(migrate).toBeDefined()
+      const migrated = migrate?.({ railCompact: true, assistantDockPreference: 'side' }, 2)
+      expect(migrated).toMatchObject({
+        railCompact: false,
+        railManualOverride: null,
+        assistantDockPreference: 'side',
+      })
+
+      renderLayout('/')
+      const aside = screen.getByLabelText('Site navigation rail')
+      expect(aside).not.toHaveAttribute('data-rail-compact')
+      expect(
+        within(aside).getByRole('button', { name: 'Collapse navigation rail' })
+      ).toBeInTheDocument()
+    })
+
+    it('pairs a decorative SVG icon beside the text label on every expanded rail link', () => {
+      usePersonaStore.getState().setPersona('executive')
+      renderLayout('/')
+      const rail = getRailNav()
+      const links = within(rail).getAllByRole('link')
+      expect(links.length).toBeGreaterThanOrEqual(15)
+      for (const link of links) {
+        // eslint-disable-next-line testing-library/no-node-access -- verifying decorative aria-hidden SVG icon inside each nav link
+        const icon = link.querySelector('svg[aria-hidden="true"]')
+        expect(icon, `missing icon on ${link.getAttribute('aria-label')}`).not.toBeNull()
+        expect((link.textContent ?? '').trim().length).toBeGreaterThan(0)
+      }
+    })
+
+    it.each([...PERSONA_IDS, null])(
+      'keeps Explore visible inside Workflow for role=%s',
+      (persona) => {
+        usePersonaStore.getState().setPersona(persona)
+        renderLayout('/')
+        // eslint-disable-next-line testing-library/no-node-access -- locating disclosure group region by its aria-controls target id
+        const workflowPanel = document.getElementById('for-you-group-workflow')
+        expect(workflowPanel).not.toBeNull()
+        expect(
+          within(workflowPanel!).getByRole('link', { name: /explore view/i })
+        ).toBeInTheDocument()
+      }
+    )
+
+    it('displays a solid active left bar only on the currently active route', () => {
+      usePersonaStore.getState().setPersona('executive')
+      renderLayout('/migrate')
+      const rail = getRailNav()
+      const links = within(rail).getAllByRole('link')
+      const activeBarLinks = links.filter(
+        (l) => /\bborder-l-primary\b/.test(l.className) || /\bborder-l-accent\b/.test(l.className)
+      )
+      expect(activeBarLinks).toHaveLength(1)
+      expect(activeBarLinks[0]).toHaveAttribute('aria-label', 'Migrate view')
+    })
+
+    it('auto-collapses synchronously on <1360px desktop viewports without an expanded flash, persists manual override across reload, and restores expanded at >=1360px', async () => {
+      const listeners = new Map<string, Set<(e: MediaQueryListEvent) => void>>()
+      let below1360 = true
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => {
+          const matches = query === '(max-width: 1359px)' ? below1360 : false
+          return {
+            matches,
+            media: query,
+            addEventListener: (_type: string, cb: (e: MediaQueryListEvent) => void) => {
+              if (!listeners.has(query)) listeners.set(query, new Set())
+              listeners.get(query)!.add(cb)
+            },
+            removeEventListener: (_type: string, cb: (e: MediaQueryListEvent) => void) => {
+              listeners.get(query)?.delete(cb)
+            },
+          }
+        })
+      )
+
+      const { unmount } = renderLayout('/')
+      let aside = screen.getByLabelText('Site navigation rail')
+      // Compact on initial render at <1360px even while store railAutoCompact started false.
+      expect(aside).toHaveAttribute('data-rail-compact', 'true')
+
+      // Manual user click overrides auto-compact, expands the rail, and persists to localStorage.
+      fireEvent.click(within(aside).getByRole('button', { name: 'Expand navigation rail' }))
+      expect(aside).not.toHaveAttribute('data-rail-compact')
+      expect(localStorage.getItem('pqc-shell-chrome-v4')).toContain('"railManualOverride":false')
+
+      // Simulate a page reload on the same <1360px screen: reset in-memory railAutoCompact to false
+      // while keeping the persisted railManualOverride: false — mount sync must NOT wipe it.
+      unmount()
+      useShellChromeStore.setState({ railAutoCompact: false })
+      renderLayout('/')
+      aside = screen.getByLabelText('Site navigation rail')
+      expect(aside).not.toHaveAttribute('data-rail-compact')
+      expect(useShellChromeStore.getState().railManualOverride).toBe(false)
+
+      // Clicking collapse re-compacts while still <1360px and persists true.
+      fireEvent.click(within(aside).getByRole('button', { name: 'Collapse navigation rail' }))
+      expect(aside).toHaveAttribute('data-rail-compact', 'true')
+      expect(localStorage.getItem('pqc-shell-chrome-v4')).toContain('"railManualOverride":true')
+
+      // Widening back to >=1360px clears auto-compact and restores expanded rail.
+      below1360 = false
+      for (const cb of listeners.get('(max-width: 1359px)') ?? []) {
+        cb({ matches: false, media: '(max-width: 1359px)' } as MediaQueryListEvent)
+      }
+      await waitFor(() => {
+        expect(aside).not.toHaveAttribute('data-rail-compact')
+      })
+    })
+
+    it('keeps 1360px-1439px laptops (e.g. 1366x768) expanded by default when drawers are closed', () => {
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn((query: string) => ({
+          matches: false,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }))
+      )
+      renderLayout('/')
+      const aside = screen.getByLabelText('Site navigation rail')
+      expect(aside).not.toHaveAttribute('data-rail-compact')
+    })
+
+    it('auto-collapses when a RecordViewer (?open=) or side-docked Assistant opens, and re-expands when closed', async () => {
+      const { unmount } = renderLayout('/timeline?open=event-1')
+      let aside = screen.getByLabelText('Site navigation rail')
+      expect(aside).toHaveAttribute('data-rail-compact', 'true')
+      unmount()
+
+      // Wide desktop (>=1440px) with no ?open= starts expanded, then collapses when side Assistant opens.
+      vi.stubGlobal('innerWidth', 1600)
+      renderLayout('/')
+      aside = screen.getByLabelText('Site navigation rail')
+      expect(aside).not.toHaveAttribute('data-rail-compact')
+
+      const bar = screen.getByRole('banner')
+      fireEvent.click(within(bar).getByRole('button', { name: 'Assistant' }))
+      await waitFor(() => {
+        expect(aside).toHaveAttribute('data-rail-compact', 'true')
+      })
+
+      fireEvent.click(within(bar).getByRole('button', { name: 'Assistant' }))
+      await waitFor(() => {
+        expect(aside).not.toHaveAttribute('data-rail-compact')
+      })
+    })
+
+    it('shows top and bottom scroll indicators only when the rail overflows in that direction', () => {
+      renderLayout('/')
+      const rail = getRailNav()
+      const topIndicator = screen.getByTestId('rail-scroll-indicator-top')
+      const bottomIndicator = screen.getByTestId('rail-scroll-indicator-bottom')
+
+      Object.defineProperty(rail, 'clientHeight', { value: 740, configurable: true })
+      Object.defineProperty(rail, 'scrollHeight', { value: 720, configurable: true })
+      Object.defineProperty(rail, 'scrollTop', { value: 0, configurable: true, writable: true })
+      fireEvent.scroll(rail)
+      expect(topIndicator).toHaveAttribute('data-visible', 'false')
+      expect(bottomIndicator).toHaveAttribute('data-visible', 'false')
+
+      // Simulate shorter viewport where rail overflows vertically.
+      Object.defineProperty(rail, 'clientHeight', { value: 480, configurable: true })
+      Object.defineProperty(rail, 'scrollHeight', { value: 730, configurable: true })
+      rail.scrollTop = 0
+      fireEvent.scroll(rail)
+      expect(topIndicator).toHaveAttribute('data-visible', 'false')
+      expect(bottomIndicator).toHaveAttribute('data-visible', 'true')
+
+      // Scrolled mid-way: both top and bottom indicators visible.
+      rail.scrollTop = 120
+      fireEvent.scroll(rail)
+      expect(topIndicator).toHaveAttribute('data-visible', 'true')
+      expect(bottomIndicator).toHaveAttribute('data-visible', 'true')
+
+      // Scrolled to bottom: top indicator visible, bottom indicator hidden.
+      rail.scrollTop = 250
+      fireEvent.scroll(rail)
+      expect(topIndicator).toHaveAttribute('data-visible', 'true')
+      expect(bottomIndicator).toHaveAttribute('data-visible', 'false')
     })
   })
 })

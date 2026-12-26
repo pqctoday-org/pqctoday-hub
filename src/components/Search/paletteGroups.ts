@@ -12,23 +12,35 @@ export const PALETTE_GROUP_CAP = 5
 
 export type GroupedResults = { source: string; label: string; items: SearchResult[] }[]
 
+/** Secondary deep-passage / internal-index sources sorted after canonical destinations. */
+const SECONDARY_PASSAGE_SOURCES = new Set([
+  'concept-xwalk',
+  'capability-checklist',
+  'governance-maturity',
+  'document-enrichment',
+])
+
 /**
- * Group results by source label, in order of each group's first hit (so the
- * best-ranked hit still decides which group comes first). Within a group the
- * ranking order is preserved.
+ * Group results by source label, placing primary canonical destinations ahead of
+ * secondary deep-passage / crosswalk index chunks while preserving ranking order
+ * within each tier and group.
  */
 export function groupResults(results: SearchResult[]): GroupedResults {
-  const map = new Map<string, SearchResult[]>()
+  const primary = new Map<string, SearchResult[]>()
+  const secondary = new Map<string, SearchResult[]>()
   for (const r of results) {
     const label = SOURCE_LABELS[r.source] ?? r.source
-    if (!map.has(label)) map.set(label, [])
-    map.get(label)!.push(r)
+    const bucket = SECONDARY_PASSAGE_SOURCES.has(r.source) ? secondary : primary
+    if (!bucket.has(label)) bucket.set(label, [])
+    bucket.get(label)!.push(r)
   }
-  return Array.from(map.entries()).map(([label, items]) => ({
-    source: items[0].source,
-    label,
-    items,
-  }))
+  const toGroups = (m: Map<string, SearchResult[]>): GroupedResults =>
+    Array.from(m.entries()).map(([label, items]) => ({
+      source: items[0].source,
+      label,
+      items,
+    }))
+  return [...toGroups(primary), ...toGroups(secondary)]
 }
 
 export interface CappedGroup {

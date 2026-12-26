@@ -3,7 +3,6 @@ import React, { useState, useCallback, useRef, useEffect, useLayoutEffect } from
 import {
   Fingerprint,
   HelpCircle,
-  ChevronDown,
   RotateCcw,
   Loader2,
   ShieldCheck,
@@ -46,6 +45,7 @@ import { hsm_initialize, hsm_initToken, hsm_openUserSession } from '@/wasm/softh
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { Button } from '@/components/ui/button'
 import {
+  Expander,
   OperationBar,
   RoleButton,
   SetupSheet,
@@ -168,7 +168,7 @@ function BackendBadge({ kind, label }: { kind: 'hsm' | 'noble'; label: string })
   const isHsm = kind === 'hsm'
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-0.5 rounded border ${
+      className={`inline-flex items-center gap-1.5 type-code font-mono px-2 py-0.5 rounded border ${
         isHsm
           ? 'bg-primary/5 border-primary/20 text-primary'
           : 'bg-muted border-border text-muted-foreground'
@@ -194,7 +194,7 @@ function toHexDisplay(bytes: Uint8Array): string {
 
 function SizeBadge({ bytes, label }: { bytes: number; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-mono bg-muted px-2 py-0.5 rounded animate-in fade-in zoom-in duration-300">
+    <span className="inline-flex items-center gap-1 text-xs font-mono bg-muted px-2 py-0.5 rounded">
       <span className="text-muted-foreground">{label}</span>
       <span className="text-primary font-semibold">{bytes} B</span>
     </span>
@@ -341,11 +341,11 @@ export const HybridSignatures: React.FC = () => {
         stage = 'C_GetSlotList'
         // A free slot of its own: the engine is shared with the page's other HSM
         // tools, which may already hold slot 0 under a different SO PIN, and
-        // re-initialising that token is refused (CKR_PIN_INCORRECT).
+        // re-initializing that token is refused (CKR_PIN_INCORRECT).
         const slot0 = hsm_getFirstFreeSlot(M)
         stage = 'C_InitToken'
         hsm_initToken(M, slot0, 'softhsm', TOKEN_LABEL)
-        // hsm_initToken returns the engine's FIRST initialised slot, which is another
+        // hsm_initToken returns the engine's FIRST initialized slot, which is another
         // tool's token when one already exists. Use the slot holding this tool's label.
         stage = 'C_GetTokenInfo'
         const slot =
@@ -666,11 +666,11 @@ export const HybridSignatures: React.FC = () => {
         : (keys.pair as HybridSigKeyPair).mlPk.length
 
     return (
-      <div className="glass-panel p-4 space-y-3">
-        <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title flex items-center gap-2">
           <Fingerprint size={15} className="text-primary" />
           Key Pairs
-        </h4>
+        </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
           {/* EC-Schnorr — always noble */}
           <div className="space-y-1">
@@ -721,7 +721,7 @@ export const HybridSignatures: React.FC = () => {
       <div className="flex items-start gap-3">
         <Fingerprint className="text-primary mt-1 shrink-0" size={22} />
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Hybrid Signature Spectrums</h2>
+          <h2 className="type-section-title">Hybrid Signature Spectrums</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
             Compare concatenation, nesting, and a local shared-binding model. Observe component
             checks and a public-only replacement experiment; these do not establish a security
@@ -762,14 +762,11 @@ export const HybridSignatures: React.FC = () => {
             )}
           </div>
           {hsmInitError && (
-            <details className="mt-1">
-              <summary className="cursor-pointer text-status-error/80 hover:text-status-error select-none">
-                Show diagnostic details
-              </summary>
-              <pre className="mt-2 text-[11px] font-mono whitespace-pre-wrap break-words bg-status-error/10 border border-status-error/20 rounded p-2 text-status-error/90 max-h-48 overflow-y-auto">
+            <Expander compact title="Show diagnostic details" className="mt-1">
+              <pre className="mt-2 type-code font-mono whitespace-pre-wrap break-words bg-status-error/10 border border-status-error/20 rounded p-2 text-status-error/90 max-h-48 overflow-y-auto">
                 {hsmInitError}
               </pre>
-            </details>
+            </Expander>
           )}
         </div>
       )}
@@ -780,37 +777,42 @@ export const HybridSignatures: React.FC = () => {
         </div>
       )}
 
-      <details className="mb-4">
-        <summary className="flex items-center gap-2 cursor-pointer rounded-lg border border-border bg-muted/20 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted/30 transition-colors w-full text-left">
-          <HelpCircle size={14} className="text-primary shrink-0" />
-          Why hybrid signatures? — Migration context
-          <ChevronDown size={14} className="ml-auto text-muted-foreground" />
-        </summary>
-        <div className="mt-2 rounded-lg border border-border bg-muted/10 px-4 py-3 text-sm text-muted-foreground space-y-2">
-          <p>
-            During the PQC transition, systems must support verifiers that understand{' '}
-            <strong className="text-foreground">only classical algorithms</strong> (legacy) and
-            verifiers that require{' '}
-            <strong className="text-foreground">post-quantum algorithms</strong> (future-safe).
-            Hybrid signatures let one signed artifact satisfy both.
-          </p>
-          <p>
-            The critical security question is:{' '}
-            <strong className="text-foreground">
-              what prevents an attacker from stripping the PQC component?
-            </strong>{' '}
-            If they can, the document is no longer quantum-safe — it degrades silently to classical
-            security. This tool explores that question with component checks and a limited local
-            binding experiment.
-          </p>
-          <p className="text-xs">
-            Standards: IETF RFC 10073 (a labelled concatenation, not the bare form shown here); RFC
-            9955, Hybrid Signature Spectrums (the concatenation, nesting and fused categories);
-            ePrint 2025/2059 (Silithium). Profile distinction: RFC 10073 specifies Composite ML-DSA
-            for X.509 PKI, whereas RFC 10082 specifies Composite ML-DSA for CMS / S/MIME.
-          </p>
-        </div>
-      </details>
+      <div className="mb-4 rounded-lg border border-border bg-muted/20 px-3 py-1">
+        <Expander
+          title={
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <HelpCircle size={14} className="text-primary shrink-0" />
+              Why hybrid signatures? — Migration context
+            </span>
+          }
+          className="border-b-0"
+        >
+          <div className="mt-1 text-sm text-muted-foreground space-y-2">
+            <p>
+              During the PQC transition, systems must support verifiers that understand{' '}
+              <strong className="text-foreground">only classical algorithms</strong> (legacy) and
+              verifiers that require{' '}
+              <strong className="text-foreground">post-quantum algorithms</strong> (future-safe).
+              Hybrid signatures let one signed artifact satisfy both.
+            </p>
+            <p>
+              The critical security question is:{' '}
+              <strong className="text-foreground">
+                what prevents an attacker from stripping the PQC component?
+              </strong>{' '}
+              If they can, the document is no longer quantum-safe — it degrades silently to
+              classical security. This tool explores that question with component checks and a
+              limited local binding experiment.
+            </p>
+            <p className="text-xs">
+              Standards: IETF RFC 10073 (a labeled concatenation, not the bare form shown here); RFC
+              9955, Hybrid Signature Spectrums (the concatenation, nesting and fused categories);
+              ePrint 2025/2059 (Silithium). Profile distinction: RFC 10073 specifies Composite
+              ML-DSA for X.509 PKI, whereas RFC 10082 specifies Composite ML-DSA for CMS / S/MIME.
+            </p>
+          </div>
+        </Expander>
+      </div>
 
       {/* Construction tabs */}
       <div
@@ -824,9 +826,9 @@ export const HybridSignatures: React.FC = () => {
           const constructionState = state[c.id]
           const hasKeys = constructionState?.keys !== null
           return (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={c.id}
-              variant={isActive ? 'gradient' : 'outline'}
               aria-pressed={isActive}
               onClick={() => setActiveConstruction(c.id)}
               className="flex items-center gap-2 text-sm relative"
@@ -834,15 +836,15 @@ export const HybridSignatures: React.FC = () => {
               <CIcon size={15} />
               {c.label}
               {hasKeys && (
-                <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-status-success shadow-[0_0_4px_rgba(var(--status-success),0.8)]" />
+                <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-status-success" />
               )}
-            </Button>
+            </RoleButton>
           )
         })}
       </div>
 
       {/* Construction info card */}
-      <div className="glass-panel p-4 flex flex-col sm:flex-row gap-4">
+      <div className="rounded-xl border border-border bg-card p-4 flex flex-col sm:flex-row gap-4">
         <div className="flex-1 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <MetaIcon className="text-primary" size={18} />
@@ -907,7 +909,7 @@ export const HybridSignatures: React.FC = () => {
           </label>
           <textarea
             id="hybrid-sig-message"
-            className="w-full h-20 bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full h-20 bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 max-md:min-h-touch"
             value={message}
             onChange={(e) => changeMessage(e.target.value)}
           />
@@ -921,7 +923,7 @@ export const HybridSignatures: React.FC = () => {
               both public keys stay the same.
             </p>
             {VERIFICATION_INPUTS.map(({ id, label }) => (
-              <label key={id} className="flex min-h-10 items-center gap-2">
+              <label key={id} className="flex min-h-10 items-center gap-2 max-md:min-h-touch">
                 <input
                   type="radio"
                   name={`verify-input-${activeConstruction}`}
@@ -1005,6 +1007,8 @@ export const HybridSignatures: React.FC = () => {
                 : 'ready'
         }
         label="Hybrid signature output"
+        // "Done" only once a hybrid signature exists, not after key generation alone.
+        completion={current.sigResult ? undefined : false}
         firstVerb={verbLabel('generateKeyPair')}
         error={current.error ?? undefined}
         onRetry={() => void handleKeygen(activeConstruction)}
@@ -1027,11 +1031,11 @@ export const HybridSignatures: React.FC = () => {
 
         {/* Signature result */}
         {current.sigResult && (
-          <div className="glass-panel p-4 space-y-4">
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+            <h3 className="type-block-title flex items-center gap-2">
               <Lock size={15} className="text-primary" />
               Signature ({meta.label})
-            </h4>
+            </h3>
 
             {/* Size comparison */}
             <div className="flex flex-wrap gap-3 items-center">
@@ -1077,10 +1081,10 @@ export const HybridSignatures: React.FC = () => {
                 <span className="text-primary break-all">
                   {current.sigResult.components.sharedChallenge}
                 </span>
-                <div className="text-muted-foreground mt-1 text-[11px]">
+                <div className="text-muted-foreground mt-1 type-code">
                   Local model: H(R ‖ pk_ec ‖ pk_ml ‖ msg), expanded to a 64 B input
                 </div>
-                <div className="text-muted-foreground mt-0.5 text-[10px] italic">
+                <div className="text-muted-foreground mt-0.5 type-code italic">
                   This model uses the provider’s internal externalMu extension. Its input and
                   operations are not the published Silithium transcript or a standardized external
                   signature profile.
@@ -1095,12 +1099,12 @@ export const HybridSignatures: React.FC = () => {
           <div
             role="region"
             aria-label="Verification results"
-            className="glass-panel p-4 space-y-4"
+            className="rounded-xl border border-border bg-card p-4 space-y-4"
           >
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <ShieldCheck size={15} className="text-primary" />
               Verification Results
-            </h4>
+            </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <ResultBadge
@@ -1196,11 +1200,11 @@ export const HybridSignatures: React.FC = () => {
 
         {/* Recombination attack result — Silithium only */}
         {activeConstruction === 'silithium' && current.recombinationResult && (
-          <div className="glass-panel p-4 space-y-3">
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+            <h3 className="type-block-title flex items-center gap-2">
               <Target size={15} className="text-status-warning" />
               Recombination Attack Result
-            </h4>
+            </h3>
             <p className="text-xs text-muted-foreground">
               Keep the legitimate EC public key and original EC signature bytes. A replacement ML
               signer uses only its own ML secret and the public commitment to sign the new bound
@@ -1248,27 +1252,21 @@ export const HybridSignatures: React.FC = () => {
         )}
       </PlaygroundToolOutput>
 
-      {/* Educational disclaimer */}
-      <div className="flex gap-2 p-3 bg-muted/50 rounded-lg border border-border text-xs text-muted-foreground">
-        <Info size={14} className="shrink-0 mt-0.5" />
-        <span>
-          Educational sandbox demonstration. Keys are ephemeral in browser memory (SoftHSM3 WASM and{' '}
-          <code>@noble</code>) — this is not a FIPS 140-3 / CMVP-validated production HSM or an
-          interoperable RFC 10073 / RFC 10082 implementation. The local shared-binding model uses
-          fresh random EC signing nonces and is inspired by{' '}
-          <a
-            href="https://eprint.iacr.org/2025/2059"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary hover:underline"
-          >
-            ePrint 2025/2059
-          </a>{' '}
-          (Devevey, Guerreau, Roméas). Its approximation uses ML-DSA external-μ operations; it is
-          not the published scheme or its security proof. Validate target profiles, HSM support, and
-          relying-party verification in your production environment.
-        </span>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        Keys live only in browser memory (SoftHSM3 WASM and <code>@noble</code>), and the output is
+        not interoperable with RFC 10073 or RFC 10082. The shared-binding model uses fresh random EC
+        signing nonces and is inspired by{' '}
+        <a
+          href="https://eprint.iacr.org/2025/2059"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline"
+        >
+          ePrint 2025/2059
+        </a>{' '}
+        (Devevey, Guerreau, Roméas). Its approximation uses ML-DSA external-μ operations; it is not
+        the published scheme or its security proof.
+      </p>
     </div>
   )
 }

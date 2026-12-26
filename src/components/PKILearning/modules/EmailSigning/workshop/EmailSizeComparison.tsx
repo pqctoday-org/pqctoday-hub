@@ -5,6 +5,7 @@ import samples from '../data/emailSizeSamples.json'
 import { certificateFieldComparison } from '../data/emailSigningConstants'
 import { measureEmailSample } from '../services/emailArtifactMeasurements'
 import { ScrollFadeContainer } from '@/components/ui/ScrollFadeContainer'
+import { Expander } from '@/components/grammar'
 
 export function EmailSizeComparison() {
   const [subject, setSubject] = useState('PQC workshop test message')
@@ -38,7 +39,7 @@ export function EmailSizeComparison() {
   ] as const
   return (
     <section className="space-y-4" aria-label="Measured email sample comparison">
-      <h4 className="font-bold">Measured public encodings and signed-email size</h4>
+      <h4 className="type-block-title">Measured public encodings and signed-email size</h4>
       <p className="text-sm text-muted-foreground">
         Captured software samples matching the workshop’s existing RSA-3072 / CMS RSA-PSS and
         ML-DSA-65 commands. Independently decoded with OpenSSL 3.6.3. Both contain the same
@@ -49,7 +50,7 @@ export function EmailSizeComparison() {
         Unsigned outer MIME Subject
         <input
           aria-label="Unsigned outer MIME Subject"
-          className="block w-full rounded border border-border bg-background p-2"
+          className="max-md:min-h-touch block w-full rounded border border-border bg-background p-2"
           value={subject}
           onChange={(e) => setSubject(e.target.value.replace(/[\r\n]/g, ''))}
         />
@@ -98,8 +99,7 @@ export function EmailSizeComparison() {
           </table>
         </div>
       </ScrollFadeContainer>
-      <details>
-        <summary>Compare actual certificate fields</summary>
+      <Expander title="Compare actual certificate fields">
         <ScrollFadeContainer>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -126,7 +126,7 @@ export function EmailSizeComparison() {
             </table>
           </div>
         </ScrollFadeContainer>
-      </details>
+      </Expander>
       <p className="text-sm">
         For these certificates, the complete DER ratio is{' '}
         {(pq.certDerBytes / rsa.certDerBytes).toFixed(2)}×; complete SPKI DER is{' '}
@@ -152,12 +152,11 @@ export function EmailSizeComparison() {
           </div>
         ))}
       </div>
-      <details>
-        <summary>Inspect the signed message and actual certificate assumptions</summary>
+      <Expander title="Inspect the signed message and actual certificate assumptions">
         <pre className="whitespace-pre-wrap break-words text-xs p-2">{samples.payload}</pre>
         {measured.map(({ sample, value }) => (
           <div key={sample.id} className="mt-3 space-y-2 text-xs break-words">
-            <h5 className="font-bold">{sample.label}</h5>
+            <h5 className="type-block-title">{sample.label}</h5>
             <p>
               Subject: {value.subject}; issuer: {value.issuer}. Validity: {value.notBefore} to{' '}
               {value.notAfter}. Key OID: {value.keyOid}; certificate signature OID:{' '}
@@ -181,7 +180,7 @@ export function EmailSizeComparison() {
                 value={
                   lineEndings === 'crlf' ? sample.certPem.replace(/\n/g, '\r\n') : sample.certPem
                 }
-                className="w-full h-24 font-mono bg-background border border-border"
+                className="max-md:min-h-touch w-full h-24 font-mono bg-background border border-border"
               />
             </label>
             <label className="block">
@@ -190,7 +189,7 @@ export function EmailSizeComparison() {
                 readOnly
                 aria-label={`${sample.label} CMS DER base64`}
                 value={sample.cmsBase64}
-                className="w-full h-20 font-mono bg-background border border-border"
+                className="max-md:min-h-touch w-full h-20 font-mono bg-background border border-border"
               />
             </label>
             <label className="block">
@@ -199,12 +198,12 @@ export function EmailSizeComparison() {
                 readOnly
                 aria-label={`${sample.label} complete MIME entity`}
                 value={value.mime}
-                className="w-full h-28 font-mono bg-background border border-border"
+                className="max-md:min-h-touch w-full h-28 font-mono bg-background border border-border"
               />
             </label>
           </div>
         ))}
-      </details>
+      </Expander>
       <p className="text-xs text-muted-foreground">
         The retained sample signatures were independently checked with OpenSSL and their recovered
         content matched byte for byte. This view parses and counts the captured bytes; editing outer

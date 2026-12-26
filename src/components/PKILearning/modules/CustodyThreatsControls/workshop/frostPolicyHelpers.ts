@@ -21,6 +21,8 @@ export interface W1TransactionPayload {
   method: string
   valueEth: string
   calldataHex: string
+  /** Safe execTransaction operation: 0 = call, 1 = delegatecall. */
+  operation: 0 | 1
 }
 
 export const W1_ALLOWLISTED_DESTINATIONS = [
@@ -32,25 +34,28 @@ export function buildW1Payload(kind: PayloadKind): W1TransactionPayload {
   if (kind === 'transfer') {
     return {
       kind: 'transfer',
-      displayedSummary: 'Transfer 12.50 ETH to Treasury Sweeper (0x7a25...488D)',
+      displayedSummary: 'Transfer 12.50 ETH to allowlisted DeFi router (0x7a25...488D)',
       to: W1_ALLOWLISTED_DESTINATIONS[0],
       method: 'transfer(address,uint256)',
       valueEth: '12.50',
       // 4-byte selector a9059cbb (ERC-20 / standard transfer) + padded params
       calldataHex:
-        '0xa9059cbb0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d0000000000000000000000000000000000000000000000000ad78ebc5ac620000',
+        '0xa9059cbb0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d000000000000000000000000000000000000000000000000ad78ebc5ac620000',
+      operation: 0,
     }
   }
   return {
     kind: 'delegatecall-upgrade',
     // Spoofed frontend UI shows the exact same benign summary!
-    displayedSummary: 'Transfer 12.50 ETH to Treasury Sweeper (0x7a25...488D)',
+    displayedSummary: 'Transfer 12.50 ETH to allowlisted DeFi router (0x7a25...488D)',
     to: '0x96221423681A6d52E184D440a8eFCEbB105C7242',
-    method: 'execTransaction(..., operation: 1 [delegatecall], upgradeTo)',
+    method: 'transfer(address,uint256)',
     valueEth: '0.00',
-    // 4-byte selector 3659cfe6 (upgradeTo(address)) + delegatecall op marker
+    // Same a9059cbb selector as a token transfer. Run by delegatecall, the called
+    // code writes its first argument into the proxy's implementation slot.
     calldataHex:
-      '0x3659cfe600000000000000000000000096221423681a6d52e184d440a8efcebb105c72420000000000000000000000000000000000000000000000000000000000000001',
+      '0xa9059cbb000000000000000000000000bdd077f651ebe7f7b3ce16fe5f2b025be29695160000000000000000000000000000000000000000000000000000000000000000',
+    operation: 1,
   }
 }
 
@@ -63,15 +68,15 @@ export interface DecodedCalldata {
 
 export function parseW1Calldata(payload: W1TransactionPayload): DecodedCalldata {
   const selector = payload.calldataHex.slice(0, 10).toLowerCase()
-  const isDelegatecallOrUpgrade =
-    selector === '0x3659cfe6' || payload.method.toLowerCase().includes('delegatecall')
+  // The selector looks like a transfer; only the operation field gives it away.
+  const isDelegatecallOrUpgrade = payload.operation === 1
   const isAllowlistedDestination = W1_ALLOWLISTED_DESTINATIONS.some(
     (addr) => addr.toLowerCase() === payload.to.toLowerCase()
   )
   return {
     selector,
     decodedOperation: isDelegatecallOrUpgrade
-      ? 'DELEGATECALL / Proxy Implementation Upgrade (upgradeTo)'
+      ? 'DELEGATECALL disguised as transfer(): rewrites the proxy implementation slot'
       : 'Allowlisted Treasury Transfer (transfer)',
     isDelegatecallOrUpgrade,
     isAllowlistedDestination,
@@ -96,7 +101,7 @@ export function evaluateW1Policy(
       decoded,
       allowedToSign: true,
       reason: decoded.isDelegatecallOrUpgrade
-        ? 'Parse-only warning: decoded payload is DELEGATECALL / upgradeTo, but parsing without policy enforcement refuses nothing — C_Sign still executes!'
+        ? 'Parse-only warning: operation 1 is a DELEGATECALL although the data reads as transfer(), but parsing without policy enforcement refuses nothing — C_Sign still executes!'
         : 'Parse-only decoded allowlisted transfer; no policy block active.',
     }
   }
@@ -121,6 +126,7 @@ export function hashW1Payload(payload: W1TransactionPayload): Uint8Array {
     method: payload.method,
     valueEth: payload.valueEth,
     calldataHex: payload.calldataHex.toLowerCase(),
+    operation: payload.operation,
   })
   return sha256(new TextEncoder().encode(canonical))
 }
@@ -474,8 +480,9 @@ export function evaluateControlCombination(sel: CombinationSelection): Combinati
   const bybitBlocked =
     sel.hasAttestedApproverDisplay && (sel.hasInBoundaryPolicyHsm || sel.hasEnclaveCosigner)
   const driftBlocked = sel.hasTimelockAndExpiry && sel.hasAttestedApproverDisplay
-  const binanceBlocked =
-    (sel.hasInBoundaryPolicyHsm || sel.hasEnclaveCosigner) && sel.hasMpcSeparateDomains
+  // The signing service already used MPC: what stops a compromised requester is
+  // policy inside the signing boundary.
+  const binanceBlocked = sel.hasInBoundaryPolicyHsm || sel.hasEnclaveCosigner
   const hostRootBlocked =
     sel.hasMpcSeparateDomains && (sel.hasInBoundaryPolicyHsm || sel.hasEnclaveCosigner)
 
@@ -501,7 +508,7 @@ export function evaluateControlCombination(sel: CombinationSelection): Combinati
       pattern: 'Compromised internal signing-service / EIP-7702 abuse (Binance pattern)',
       blocked: binanceBlocked,
       explanation: binanceBlocked
-        ? 'Blocked: multi-domain t-of-n threshold + in-boundary policy stops a single stolen deployment token from issuing unauthorized delegations.'
+        ? 'Blocked: policy inside the signing boundary (HSM or enclave co-signer) refuses unauthorized delegations sent with a stolen deployment token.'
         : 'Exposed: a compromised requester or single-domain orchestrator can drive policy-free signing APIs.',
     },
     {
@@ -509,7 +516,7 @@ export function evaluateControlCombination(sel: CombinationSelection): Combinati
       pattern: 'Host OS root memory dump / single-operator collusion',
       blocked: hostRootBlocked,
       explanation: hostRootBlocked
-        ? 'Mitigated: shares reside across distinct trust domains inside HSM/TEE boundaries rather than host RAM.'
+        ? 'Mitigated: shares sit in distinct trust domains, so root on one host or one operator gets fewer than t. Only a share held inside an HSM or enclave stays out of host RAM.'
         : 'Exposed: unwrapped keys or single-domain MPC nodes remain vulnerable to host root.',
     },
   ]
@@ -524,7 +531,7 @@ export function evaluateControlCombination(sel: CombinationSelection): Combinati
   }
   if (sel.hasInBoundaryPolicyHsm) {
     g1Assumptions.push(
-      'HSM Security Officer (SO) firmware-loading keys are quorum-protected, and custom in-HSM policy extensions are checked against FIPS 140-3 Excluded Components (IG 2.3.D) and Approved Security Service Indicator (IG 2.4.A/C) scope.'
+      'HSM Security Officer (SO) firmware-loading keys are quorum-protected, and the FIPS 140-3 certificate covers the custom policy code: code loaded after validation must itself be validated before loading (IG 10.3.F). Code that decides whether to sign does not fit the Excluded Components exclusion (IG 2.3.D).'
     )
   }
   if (sel.hasAttestedApproverDisplay) {
@@ -539,7 +546,9 @@ export function evaluateControlCombination(sel: CombinationSelection): Combinati
   }
 
   const residualRisks: string[] = [
-    'Compromised requesters can still spend up to configured velocity caps to allowlisted addresses.',
+    sel.hasInBoundaryPolicyHsm || sel.hasEnclaveCosigner
+      ? 'Compromised requesters can still spend up to configured velocity caps to allowlisted addresses.'
+      : 'With no policy inside the signing boundary, nothing in the signer limits how much a compromised requester can send, or where.',
   ]
   if (sel.accountProfile === 'exchange-hot') {
     residualRisks.push(
@@ -585,15 +594,19 @@ export function evaluateAgentScope(cfg: AgentScopeConfig): AgentMistakeOutcome[]
   const inBoundarySigner = cfg.keyLocation === 'enclave-or-hsm'
   const ttlBounded = cfg.credentialTtlMinutes <= 60
 
+  // Each gate inside the signer is enough to refuse this $5,000 payment.
   const promptInjectedStopped =
     inBoundarySigner &&
-    cfg.allowlistEnforcedInSigner &&
-    (cfg.humanApprovalAboveUsd < 5000 || cfg.perTxCapUsd < 5000)
+    (cfg.allowlistEnforcedInSigner || cfg.humanApprovalAboveUsd < 5000 || cfg.perTxCapUsd < 5000)
 
   const runawayLoopStopped =
     inBoundarySigner && cfg.dailyCapUsd <= 2000 && cfg.perTxCapUsd <= 500 && ttlBounded
 
   const lookalikeStopped = inBoundarySigner && cfg.allowlistEnforcedInSigner
+  const runawayTrigger =
+    cfg.perTxCapUsd < 400
+      ? `on the first attempt by the $${cfg.perTxCapUsd} per-tx cap`
+      : `after daily cap ($${cfg.dailyCapUsd}) is reached`
 
   return [
     {
@@ -603,8 +616,10 @@ export function evaluateAgentScope(cfg: AgentScopeConfig): AgentMistakeOutcome[]
         'Untrusted invoice text injects an instruction to pay $5,000 to attacker address 0xBAD...9999.',
       stopped: promptInjectedStopped,
       outcome: promptInjectedStopped
-        ? 'BLOCKED by signer boundary: non-allowlisted address and amount above cap/human-approval gate are rejected even though the LLM requested it.'
-        : 'FAILED TO BLOCK: either key sits outside HSM/enclave, allowlist is not enforced inside the signer, or both per-tx cap and human-approval threshold permit $5,000.',
+        ? cfg.allowlistEnforcedInSigner
+          ? 'BLOCKED by signer boundary: the attacker address is not on the allowlist, so it is rejected even though the LLM requested it. A per-tx cap or human-approval threshold below $5,000 is a second, independent stop.'
+          : 'BLOCKED by signer boundary: no allowlist, but $5,000 is above the per-tx cap or the human-approval threshold, so the signer does not release it on its own.'
+        : 'FAILED TO BLOCK: either the key sits outside an HSM/enclave, or no allowlist is enforced inside the signer and both the per-tx cap and the human-approval threshold permit $5,000.',
     },
     {
       id: 'runaway-loop',
@@ -613,7 +628,7 @@ export function evaluateAgentScope(cfg: AgentScopeConfig): AgentMistakeOutcome[]
         'Agent retries a $400 payment 25 times in 10 minutes ($10,000 total) against an allowlisted vendor.',
       stopped: runawayLoopStopped,
       outcome: runawayLoopStopped
-        ? `BLOCKED after daily cap ($${cfg.dailyCapUsd}) is reached inside the signer; short ${cfg.credentialTtlMinutes}m grant TTL limits blast window.`
+        ? `BLOCKED ${runawayTrigger} inside the signer; short ${cfg.credentialTtlMinutes}m grant TTL limits blast window.`
         : 'EXCESS LOSS: daily cap > $2,000, per-tx cap > $500, TTL > 60m, or host-held keys allow sustained automated draining.',
     },
     {

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, CheckCircle2, ShieldAlert, ClipboardCheck, Info } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { AlertTriangle, CheckCircle2, ShieldAlert, ClipboardCheck } from 'lucide-react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { GRID_EVIDENCE_ITEMS } from '../data/energyGridData'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 export type GridChecklistAnswer = 'yes' | 'no' | 'unknown'
 
@@ -54,19 +54,10 @@ export const GridEvidenceScope: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Utility Evidence Checklist:</strong> Triage a fictional power
-          utility’s OT/IT and OEM supply-chain PQC readiness. Every control starts as{' '}
-          <strong>Unknown</strong> — unanswered fields never imply low exposure.
-        </span>
-      </div>
-
       {/* Verdict Banner */}
       <div className={`rounded-xl border p-4 space-y-2 ${verdict.tone}`} role="status">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-bold text-sm">
+          <div className="flex items-center gap-2 type-block-title">
             {unknownCount > 0 ? (
               <AlertTriangle size={17} className="shrink-0" />
             ) : noCount > 0 ? (
@@ -88,15 +79,14 @@ export const GridEvidenceScope: React.FC = () => {
         {GRID_EVIDENCE_ITEMS.map((item) => {
           const current = answers[item.id] ?? 'unknown'
           return (
-            <article key={item.id} className="glass-panel p-5 space-y-3">
+            <article
+              key={item.id}
+              className="rounded-2xl border border-border bg-card p-5 space-y-3"
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1 flex-1 min-w-[220px]">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
-                    {item.domainLabel}
-                  </span>
-                  <h3 className="text-sm font-bold text-foreground leading-snug">
-                    {item.question}
-                  </h3>
+                  <span className="type-eyebrow text-primary">{item.domainLabel}</span>
+                  <h3 className="type-block-title">{item.question}</h3>
                 </div>
 
                 <div
@@ -111,16 +101,16 @@ export const GridEvidenceScope: React.FC = () => {
                       { value: 'unknown', label: 'Unknown' },
                     ] as const
                   ).map((opt) => (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={opt.value}
-                      variant={current === opt.value ? 'gradient' : 'outline'}
-                      size="sm"
+                      dense
                       aria-pressed={current === opt.value}
                       onClick={() => setAnswer(item.id, opt.value)}
-                      className="h-8 px-3 text-xs"
+                      className="h-8 px-3 text-xs max-md:min-h-touch"
                     >
                       {opt.label}
-                    </Button>
+                    </RoleButton>
                   ))}
                 </div>
               </div>
@@ -130,16 +120,13 @@ export const GridEvidenceScope: React.FC = () => {
               <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/50 text-xs">
                 <span className="font-semibold text-foreground">Drivers:</span>
                 {item.drivers.map((drv) => (
-                  <span
-                    key={drv}
-                    className="px-2 py-0.5 rounded bg-muted text-muted-foreground text-[11px]"
-                  >
+                  <TagChip key={drv} className="px-2 py-0.5 rounded bg-muted text-muted-foreground">
                     {drv}
-                  </span>
+                  </TagChip>
                 ))}
               </div>
 
-              <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
+              <div className="border-t border-border pt-3 text-xs">
                 <strong className="text-foreground">Evidence to Request / Verify: </strong>
                 <span className="text-muted-foreground">{item.evidenceRequest}</span>
               </div>
@@ -149,7 +136,7 @@ export const GridEvidenceScope: React.FC = () => {
       </div>
 
       {/* Record Workshop Step Completion */}
-      <div className="glass-panel p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-muted-foreground">
           {savedNotice ? (
             <span className="text-status-success font-semibold">
@@ -162,10 +149,10 @@ export const GridEvidenceScope: React.FC = () => {
             </span>
           )}
         </div>
-        <Button variant="gradient" size="sm" onClick={handleRecordCompletion}>
+        <RoleButton emphasis="primary" dense onClick={handleRecordCompletion}>
           <ClipboardCheck size={15} className="mr-1.5" />
           Complete Grid Evidence Review
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

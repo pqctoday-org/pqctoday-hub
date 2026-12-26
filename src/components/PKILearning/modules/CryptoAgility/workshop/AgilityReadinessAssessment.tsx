@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { CheckCircle2, AlertCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react'
+import { CheckCircle2, AlertCircle, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface AssessmentQuestion {
   id: string
@@ -100,17 +101,17 @@ const DIMENSIONS: DimensionDef[] = [
       {
         id: 'inv-cbom',
         text: 'Your organization maintains a CBOM (Cryptographic Bill of Materials) — a structured inventory of every algorithm, key size, certificate, and crypto library in use across all services.',
-        hint: 'Tools: IBM Quantum Safe Explorer, Keyfactor CBOM Generator, InfoSec Global AgileSec, or CycloneDX CBOM format in your SBOM pipeline.',
+        hint: 'Tools: IBM Quantum Safe Explorer, Keyfactor AgileSec (formerly InfoSec Global AgileSec), SandboxAQ AQtive Guard or Cryptosense Analyzer (Cryptosense SA, now part of SandboxAQ), or CycloneDX CBOM format in your SBOM pipeline.',
       },
       {
         id: 'inv-discovery',
         text: 'You can enumerate within 24 hours all services using RSA or ECDH/ECDSA — i.e., the services most at risk from a quantum-capable adversary.',
-        hint: 'If your answer is "we\'d have to grep logs or ask service owners", score Partial. Automated CBOM scoring scores Yes.',
+        hint: 'If your answer is "we\'d have to grep logs or ask service owners", score Partial. If an automated CBOM answers it, score Yes.',
       },
       {
         id: 'inv-certs',
         text: 'Certificate lifecycle management tooling tracks algorithm families and expiry dates, with automated alerts when a certificate approaching renewal uses a quantum-vulnerable algorithm.',
-        hint: 'Most CLM tools (Venafi, Keyfactor, EJBCA) now have PQC-readiness dashboards. Check if yours does.',
+        hint: 'Check whether your certificate lifecycle tool can report certificates by algorithm family.',
       },
     ],
   },
@@ -238,7 +239,7 @@ function AnswerButton({
     <Button
       variant="ghost"
       onClick={onSelect}
-      className={`flex items-center gap-1.5 px-3 py-1.5 h-auto rounded-lg border text-xs font-medium transition-colors ${selected ? active : idle}`}
+      className={`flex items-center gap-1.5 px-3 py-1.5 h-auto max-md:min-h-touch rounded-lg border text-xs font-medium transition-colors ${selected ? active : idle}`}
     >
       <Icon size={14} />
       {label}
@@ -289,7 +290,7 @@ export const AgilityReadinessAssessment: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Progress header */}
-      <div className="glass-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="text-sm font-semibold text-foreground">Agility Readiness Assessment</div>
           <div className="text-xs text-muted-foreground mt-0.5">
@@ -297,7 +298,11 @@ export const AgilityReadinessAssessment: React.FC = () => {
           </div>
         </div>
         {answeredCount > 0 && (
-          <Button variant="ghost" onClick={handleReset} className="text-xs text-muted-foreground">
+          <Button
+            variant="ghost"
+            onClick={handleReset}
+            className="text-xs text-muted-foreground max-md:min-h-touch"
+          >
             Reset
           </Button>
         )}
@@ -307,10 +312,10 @@ export const AgilityReadinessAssessment: React.FC = () => {
       {DIMENSIONS.map((dim) => {
         const ds = dimensionScores.find((d) => d.id === dim.id)!
         return (
-          <section key={dim.id} className="glass-panel p-5 space-y-4">
+          <section key={dim.id} className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-foreground">{dim.label}</h3>
+                <h3 className="type-block-title">{dim.label}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">{dim.description}</p>
               </div>
               <div className="sm:w-48 shrink-0">
@@ -332,21 +337,22 @@ export const AgilityReadinessAssessment: React.FC = () => {
                         onSelect={() => setAnswer(q.id, v)}
                       />
                     ))}
-                    <Button
-                      variant="ghost"
-                      onClick={() => toggleHint(q.id)}
-                      className="flex items-center gap-1 h-auto px-2 py-1 text-xs text-muted-foreground hover:text-primary transition-colors ml-auto"
-                    >
-                      {expandedHints[q.id] ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                      Guidance
-                    </Button>
                   </div>
 
-                  {expandedHints[q.id] && (
-                    <div className="text-xs text-muted-foreground bg-background/60 rounded p-3 border border-border">
-                      {q.hint}
-                    </div>
-                  )}
+                  <Expander
+                    compact
+                    title="Guidance"
+                    open={!!expandedHints[q.id]}
+                    onOpenChange={() => toggleHint(q.id)}
+                  >
+                    {expandedHints[q.id] && (
+                      <>
+                        <div className="text-xs text-muted-foreground bg-background/60 rounded p-3 border border-border">
+                          {q.hint}
+                        </div>
+                      </>
+                    )}
+                  </Expander>
                 </div>
               ))}
             </div>
@@ -356,10 +362,12 @@ export const AgilityReadinessAssessment: React.FC = () => {
 
       {/* Results panel — always visible once at least one answer given */}
       {answeredCount > 0 && (
-        <section className={`glass-panel p-5 space-y-4 border ${overallMaturity.bg}`}>
+        <section
+          className={`rounded-2xl border border-border bg-card p-5 space-y-4 border ${overallMaturity.bg}`}
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-foreground">Overall Readiness</h3>
+              <h3 className="type-block-title">Overall Readiness</h3>
               <div className={`text-sm font-semibold mt-1 ${overallMaturity.color}`}>
                 {overallMaturity.label}
                 {!isComplete && (
@@ -400,13 +408,14 @@ export const AgilityReadinessAssessment: React.FC = () => {
           {/* Weakest dimension callout */}
           {isComplete &&
             (() => {
-              const weakest = dimensionScores.reduce((a, b) => (a.score < b.score ? a : b))
+              const weakest = dimensionScores.reduce((a, b) => (a.score <= b.score ? a : b))
               const weakDim = DIMENSIONS.find((d) => d.id === weakest.id)!
               return (
                 <div className="text-xs text-muted-foreground">
                   <span className="font-semibold text-foreground">Focus area: </span>
-                  {weakDim.label} scored lowest ({weakest.score}/{weakest.total} pts). Start your
-                  improvement plan there.
+                  {weakest.score >= weakest.total
+                    ? 'All dimensions scored full marks. Keep re-assessing as your estate changes.'
+                    : `${weakDim.label} scored lowest (${weakest.score}/${weakest.total} pts). Start your improvement plan there.`}
                 </div>
               )
             })()}

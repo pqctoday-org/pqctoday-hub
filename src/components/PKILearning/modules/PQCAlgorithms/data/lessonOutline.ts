@@ -34,7 +34,7 @@ export const LESSON_OUTLINE: OutlineSection[] = [
         heading: 'Key establishment and key derivation',
         panel: 'none',
         bridge: '',
-        claims: ['ALG-A25', 'ALG-A26', 'ALG-A27'],
+        claims: ['ALG-A25', 'ALG-A26', 'ALG-A27', 'ALG-A35'],
       },
       {
         heading: 'Authentication and digital signatures',
@@ -71,7 +71,7 @@ export const LESSON_OUTLINE: OutlineSection[] = [
         heading: 'FALCON and HQC',
         panel: 'none',
         bridge: 'The following points discuss FN-DSA and HQC.',
-        claims: ['ALG-D05', 'ALG-D09', 'ALG-D10', 'ALG-D11', 'ALG-H07'],
+        claims: ['ALG-D05', 'ALG-D09', 'ALG-D10', 'ALG-D15', 'ALG-D11', 'ALG-H07'],
       },
     ],
     goDeeper: [{ label: 'PQC Candidates & Lifecycle', to: '/learn/pqc-candidates' }],
@@ -218,7 +218,7 @@ export const LESSON_OUTLINE: OutlineSection[] = [
         heading: 'NSA CNSA 2.0',
         panel: 'none',
         bridge: 'Next is the NSA CNSA 2.0 guidance and its stated scope.',
-        claims: ['ALG-E17', 'ALG-E02', 'ALG-E03', 'ALG-E04'],
+        claims: ['ALG-E17', 'ALG-E02', 'ALG-E03', 'ALG-E04', 'ALG-E06'],
       },
       {
         heading: 'BSI',
@@ -230,7 +230,7 @@ export const LESSON_OUTLINE: OutlineSection[] = [
         heading: 'ANSSI',
         panel: 'none',
         bridge: 'Next is the published position of ANSSI.',
-        claims: ['ALG-G21', 'ALG-G11', 'ALG-G12'],
+        claims: ['ALG-G21', 'ALG-G11', 'ALG-G12', 'ALG-G23'],
       },
       {
         heading: 'UK NCSC',

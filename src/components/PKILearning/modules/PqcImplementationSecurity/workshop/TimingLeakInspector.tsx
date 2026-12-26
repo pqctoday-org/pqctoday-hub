@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, CheckCircle2, Code2, Info, ShieldAlert, Wrench } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { AlertTriangle, CheckCircle2, Code2, ShieldAlert, Wrench } from 'lucide-react'
 import { TIMING_LEAK_PATTERNS } from '../data/implSecurityData'
+import { RoleButton } from '@/components/grammar'
 
 type ViewMode = 'compare' | 'vulnerable' | 'fixed'
 
@@ -24,20 +24,10 @@ export const TimingLeakInspector: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Code-Pattern Triage:</strong> Inspect four high-impact timing and
-          cache side-channel patterns in ML-KEM and ML-DSA. Compare the vulnerable snippet against
-          its constant-time fix and note which production verification tools catch regressions in
-          compiled binaries.
-        </span>
-      </div>
-
       {/* Pattern Selector */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             Select Side-Channel Defect Pattern ({reviewedCount} / {TIMING_LEAK_PATTERNS.length}{' '}
             reviewed)
           </span>
@@ -49,16 +39,16 @@ export const TimingLeakInspector: React.FC = () => {
                 { id: 'fixed', label: 'Constant-Time Fix' },
               ] as const
             ).map((mode) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={mode.id}
-                variant={viewMode === mode.id ? 'gradient' : 'outline'}
-                size="sm"
+                dense
                 aria-pressed={viewMode === mode.id}
                 onClick={() => setViewMode(mode.id)}
-                className="h-7 px-2.5 text-xs"
+                className="h-7 px-2.5 text-xs max-md:min-h-touch"
               >
                 {mode.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -72,9 +62,9 @@ export const TimingLeakInspector: React.FC = () => {
             const isSelected = pattern.id === active.id
             const isReviewed = reviewedIds.includes(pattern.id)
             return (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={pattern.id}
-                variant={isSelected ? 'gradient' : 'outline'}
                 aria-pressed={isSelected}
                 onClick={() => setSelectedId(pattern.id)}
                 className="h-auto py-3 px-3.5 text-left justify-start items-start flex-col gap-1 whitespace-normal"
@@ -85,17 +75,17 @@ export const TimingLeakInspector: React.FC = () => {
                     <CheckCircle2 size={14} className="shrink-0 text-status-success" />
                   )}
                 </div>
-                <span className="text-[11px] opacity-85">
+                <span className="type-small opacity-85">
                   {pattern.algorithm} · {pattern.leakClass} · {pattern.severity}
                 </span>
-              </Button>
+              </RoleButton>
             )
           })}
         </div>
       </div>
 
       {/* Active Pattern Detail */}
-      <div className="glass-panel p-5 space-y-5">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -106,18 +96,18 @@ export const TimingLeakInspector: React.FC = () => {
                 {active.standardRef}
               </span>
             </div>
-            <h3 className="text-base font-bold text-foreground">{active.title}</h3>
+            <h3 className="type-block-title">{active.title}</h3>
           </div>
 
-          <Button
-            variant={isActiveReviewed ? 'outline' : 'gradient'}
-            size="sm"
+          <RoleButton
+            emphasis="primary"
+            dense
             aria-pressed={isActiveReviewed}
             onClick={() => toggleReviewed(active.id)}
           >
             <CheckCircle2 size={14} className="mr-1.5" />
             {isActiveReviewed ? 'Reviewed' : 'Mark Reviewed'}
-          </Button>
+          </RoleButton>
         </div>
 
         {/* Code Comparison Panels */}
@@ -149,15 +139,15 @@ export const TimingLeakInspector: React.FC = () => {
 
         {/* Leak Mechanism & Remediation */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
-            <h4 className="font-semibold text-foreground flex items-center gap-1.5">
+          <div className="space-y-1.5">
+            <h4 className="type-block-title flex items-center gap-1.5">
               <AlertTriangle size={14} className="text-status-warning shrink-0" />
               Why This Leaks Secret Key Material
             </h4>
             <p className="text-muted-foreground leading-relaxed">{active.leakMechanism}</p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
-            <h4 className="font-semibold text-foreground flex items-center gap-1.5">
+          <div className="space-y-1.5">
+            <h4 className="type-block-title flex items-center gap-1.5">
               <Wrench size={14} className="text-primary shrink-0" />
               Constant-Time Remediation Rule
             </h4>
@@ -166,8 +156,8 @@ export const TimingLeakInspector: React.FC = () => {
         </div>
 
         {/* Verification Tooling & Limitation */}
-        <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2 text-xs">
-          <h4 className="font-semibold text-foreground">
+        <div className="space-y-2 text-xs">
+          <h4 className="type-block-title">
             Production Verification Tooling (Run on Shipping Binaries)
           </h4>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">

@@ -34,12 +34,12 @@ export const JourneyMilestoneRow: React.FC<JourneyMilestoneRowProps> = ({ phase 
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-medium text-foreground">{item.label}</span>
         {item.purpose && (
-          <span className="mt-1 block whitespace-normal text-[11px] leading-relaxed text-muted-foreground">
+          <span className="mt-1 block whitespace-normal type-small leading-relaxed text-muted-foreground">
             {item.purpose}
           </span>
         )}
       </span>
-      <span className="shrink-0 text-[10px] text-muted-foreground">
+      <span className="shrink-0 type-small text-muted-foreground">
         {isCompleted ? 'Completed' : item.status === 'in-progress' ? 'In progress' : 'Available'}
       </span>
       <ArrowRight

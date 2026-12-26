@@ -378,7 +378,7 @@ function supplyChainMatrixSample() {
 
   const vendorsByDomain = new Map<DomainId, SoftwareItem[]>()
   for (const item of items) {
-    const domain = classifyProductDomain(item.categoryName, item.infrastructureLayer)
+    const domain = classifyProductDomain(item.categoryName, item.infrastructureLayer, item)
     if (!domain) continue
     const existing = vendorsByDomain.get(domain)
     if (existing) existing.push(item)
@@ -508,8 +508,18 @@ function migrationVerificationState(sector: DemoSector): VerifyState {
  *  Assessment-dependent fields are honestly empty (no fake assessment): the
  *  rows they gate render as the tool's real "locked — no data" state, and the
  *  sample supplies manual scores for the rest, an exemplary mid-flight fill. */
+const SECTOR_TO_INDUSTRY: Record<DemoSector, string> = {
+  financial: 'Finance & Banking',
+  healthcare: 'Healthcare',
+  government: 'Government & Defense',
+  energy: 'Energy & Utilities',
+  telecom: 'Telecommunications',
+  retail: 'Retail & E-Commerce',
+  general: 'Technology & Enterprise',
+}
+
 function demoKpiExecData(sector: DemoSector): ExecutiveModuleData {
-  const industry = sector === 'financial' ? 'Finance & Banking' : 'Healthcare'
+  const industry = SECTOR_TO_INDUSTRY[sector]
   const industryThreats = threatsData.filter((t) => t.industry === industry)
   const pqcReadyCount = softwareData.filter((i) => isPqcReady(i)).length
   const fipsValidatedCount = softwareData.filter((i) => isFips1403Certified(i)).length
@@ -780,7 +790,7 @@ export const REAL_DOC_GENERATORS: Partial<
       title: 'PQC Governance KPI Dashboard',
       data:
         (isExecutiveBankOverview(sector)
-          ? "# Illustrative future board reporting pack\n\nSample indicators for discussing post-approval reporting. These figures are not the organisation's current delivery progress, measured readiness or approved targets.\n\n"
+          ? "# Illustrative future board reporting pack\n\nSample indicators for discussing post-approval reporting. These figures are not the organization's current delivery progress, measured readiness or approved targets.\n\n"
           : '') +
         buildKpiDashboardMarkdown(
           dimensions,
@@ -801,7 +811,7 @@ export const REAL_DOC_GENERATORS: Partial<
         isExecutiveBankOverview(sector) ? bankRoadmapMilestones() : ROADMAP_DEFAULT_MILESTONES,
         []
       ) +
-      '\n\nRegulatory applicability: sector and country alone do not establish an obligation. Assess jurisdiction, system scope and contracts separately; reference dates are not automatically binding programme deadlines.' +
+      '\n\nRegulatory applicability: sector and country alone do not establish an obligation. Assess jurisdiction, system scope and contracts separately; reference dates are not automatically binding program deadlines.' +
       (isExecutiveBankOverview(sector) ? `\n\n${BANK_CASE_NOTE}` : ''),
   }),
 
@@ -823,7 +833,7 @@ export const REAL_DOC_GENERATORS: Partial<
         crqcYear,
         currentYear,
         urgencyLevel,
-        industry: sector === 'financial' ? 'Finance & Banking' : 'Healthcare',
+        industry: SECTOR_TO_INDUSTRY[sector],
       }),
     }
   },

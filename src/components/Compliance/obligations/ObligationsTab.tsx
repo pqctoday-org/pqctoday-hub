@@ -212,7 +212,7 @@ export function ObligationsTab({
             active: tier !== null,
             items: TIER_ORDER.filter((t) => (totals.byTier[t] ?? 0) > 0).map((t) => ({
               id: t,
-              label: TIER_META[t].label,
+              label: t === 'mandatory' ? 'Applies directly (binding)' : TIER_META[t].label,
               count: count((r) => r.tier === t, 'tier'),
               pressed: tier === t,
               detail: TIER_META[t].description,
@@ -270,10 +270,21 @@ export function ObligationsTab({
     />
   )
 
+  const isFiltered =
+    visible.length !== rows.length || activeFilters.length > 0 || query.trim() !== ''
   const main = (
     <RecordList
       title="Rules and standards"
       hideTitle={false}
+      description={
+        <p className="type-small text-muted-foreground">
+          {isFiltered
+            ? `Showing ${visible.length.toLocaleString('en-GB')} of ${rows.length.toLocaleString('en-GB')} rules and standards in this tab · `
+            : `${rows.length.toLocaleString('en-GB')} rules and standards in this tab · `}
+          Each entry separates binding status, PQC requirement, and organizational applicability
+          (educational scope match, not a legal conclusion).
+        </p>
+      }
       aside={
         <SortControl
           value={sort}

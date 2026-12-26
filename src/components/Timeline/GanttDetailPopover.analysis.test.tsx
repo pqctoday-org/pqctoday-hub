@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { GanttDetailPopover } from './GanttDetailPopover'
 import type { TimelinePhase } from '../../types/timeline'
 
-// Phase 8.5 — the enrichment analysis must render directly on open, with no
-// extra "Analysis" expand click (GanttDetailPopover used to default-collapse
-// it behind a button while TimelineDocumentDetailPopover never did — this
-// test locks in the now-shared, zero-extra-click behavior). The enrichment
-// lookup is mocked so this doesn't depend on real doc-enrichment markdown.
+// A chart bar opens its record in the one record viewer, with the Timeline page's Reading notes
+// (closed items, as on the page). The enrichment lookup is mocked so this doesn't depend on real
+// doc-enrichment markdown.
 vi.mock('react-dom', async () => {
   const actual = await vi.importActual('react-dom')
   return {
@@ -79,7 +77,7 @@ vi.mock('../../data/timelineEnrichmentData', () => ({
   timelineLibraryLinks: () => [],
 }))
 
-describe('GanttDetailPopover — enrichment analysis click depth (Phase 8.5)', () => {
+describe('GanttDetailPopover — reading notes', () => {
   const mockPhase: TimelinePhase = {
     startYear: 2024,
     endYear: 2026,
@@ -108,35 +106,25 @@ describe('GanttDetailPopover — enrichment analysis click depth (Phase 8.5)', (
 
   const onClose = vi.fn()
 
-  it('renders the enrichment analysis immediately, with no expand/Analysis button required', () => {
-    // MemoryRouter added 2026-08-26: this mock enrichment has a `mainTopic`,
-    // so DocumentAnalysis now also renders here, and its "Explore on PQC
-    // Today" links call useNavigate().
+  it('offers the study notes as the Timeline page does: closed Reading notes with their caveat', () => {
     render(
       <MemoryRouter>
         <GanttDetailPopover isOpen={true} onClose={onClose} phase={mockPhase} />
       </MemoryRouter>
     )
-
-    // No collapse toggle gating the 8-dimension panel specifically should
-    // exist anymore (scoped to "8-dimension" rather than a blanket /analysis/i
-    // match, 2026-08-26: this popover now also renders the separate, still-
-    // legitimately-collapsible "Document Analysis" panel — see
-    // DocumentAnalysis.tsx — added the same day this test's own mock
-    // enrichment gained a `mainTopic`, which is what makes it render).
-    expect(screen.queryByRole('button', { name: /8.dimension/i })).not.toBeInTheDocument()
-    expect(screen.queryByText('expand')).not.toBeInTheDocument()
-    expect(screen.queryByText('collapse')).not.toBeInTheDocument()
-
-    // The full panel content is visible without any interaction, labeled per
-    // the master plan's explicit wording (Phase 8, item 5).
-    expect(screen.getByText('Extracted study notes')).toBeInTheDocument()
-    expect(screen.getByText(/reading aids—not legal applicability findings/i)).toBeInTheDocument()
+    const viewer = screen.getByRole('complementary', { name: 'Record: Quantum-Safe Discovery' })
+    expect(within(viewer).getByText('Reading notes')).toBeInTheDocument()
+    expect(viewer).toHaveTextContent(/reading aids, not legal applicability findings/i)
+    // Each note is one closed item; opening it shows the note's text.
+    fireEvent.click(within(viewer).getByRole('button', { name: /Phase rationale/ }))
     expect(
-      screen.getByText(
+      within(viewer).getByText(
         'Classified as Discovery because the country published an initial assessment.'
       )
-    ).toBeInTheDocument()
-    expect(screen.getByText('Mandatory')).toBeInTheDocument()
+    ).toBeVisible()
+    fireEvent.click(
+      within(viewer).getByRole('button', { name: /Reported mandate characterization/ })
+    )
+    expect(within(viewer).getByText('Mandatory')).toBeVisible()
   })
 })

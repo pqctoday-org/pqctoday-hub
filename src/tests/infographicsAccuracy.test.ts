@@ -24,36 +24,12 @@ const INFOGRAPHIC_TARGET_MODULES = [
   'pqc-hw-acceleration',
 ] as const
 
-function readImageDimensions(buf: Buffer): { width: number; height: number } {
-  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
-    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
-  }
-  if (buf[0] === 0xff && buf[1] === 0xd8) {
-    let offset = 2
-    while (offset < buf.length - 8) {
-      if (buf[offset] !== 0xff) {
-        offset++
-        continue
-      }
-      const marker = buf[offset + 1]
-      if (marker >= 0xc0 && marker <= 0xc3) {
-        return {
-          width: buf.readUInt16BE(offset + 7),
-          height: buf.readUInt16BE(offset + 5),
-        }
-      }
-      if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7)) {
-        offset += 2
-      } else {
-        offset += 2 + buf.readUInt16BE(offset + 2)
-      }
-    }
-  }
-  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
+function readWebpDimensions(buf: Buffer): { width: number; height: number } {
+  // Extended WebP (with transparency) stores size minus one in 24 bits; plain WebP uses 14 bits.
+  return buf.toString('latin1', 12, 16) === 'VP8X'
+    ? { width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 }
+    : { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff }
 }
-
-const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-const JPEG_MAGIC = Buffer.from([0xff, 0xd8, 0xff])
 
 describe('Static infographics & visual summary accuracy gate', () => {
   const nonQuizCatalogIds = Object.keys(MODULE_CATALOG).filter((id) => id !== 'quiz')
@@ -65,7 +41,7 @@ describe('Static infographics & visual summary accuracy gate', () => {
 
   it('verifies every non-quiz catalog module has a valid image infographic in public/images/infographics/', () => {
     for (const moduleId of nonQuizCatalogIds) {
-      const filePath = path.join(INFOGRAPHICS_DIR, `pqcstd_${moduleId}.png`)
+      const filePath = path.join(INFOGRAPHICS_DIR, `pqcstd_${moduleId}.webp`)
       expect(fs.existsSync(filePath), `Missing infographic for ${moduleId}: ${filePath}`).toBe(true)
       const stat = fs.statSync(filePath)
       expect(stat.size, `Empty infographic file for ${moduleId}`).toBeGreaterThan(10_000)
@@ -76,17 +52,17 @@ describe('Static infographics & visual summary accuracy gate', () => {
       fs.closeSync(fd)
 
       const isValidImageHeader =
-        header.subarray(0, 8).equals(PNG_MAGIC) || header.subarray(0, 3).equals(JPEG_MAGIC)
+        header.toString('latin1', 0, 4) === 'RIFF' && header.toString('latin1', 8, 12) === 'WEBP'
       expect(isValidImageHeader, `Invalid image header for ${moduleId}`).toBe(true)
     }
   })
 
   it('gives each target module a high-DPI infographic and a sample-assumptions note', () => {
     for (const moduleId of INFOGRAPHIC_TARGET_MODULES) {
-      const filePath = path.join(INFOGRAPHICS_DIR, `pqcstd_${moduleId}.png`)
+      const filePath = path.join(INFOGRAPHICS_DIR, `pqcstd_${moduleId}.webp`)
       expect(fs.existsSync(filePath)).toBe(true)
       const buf = fs.readFileSync(filePath)
-      const { width, height } = readImageDimensions(buf)
+      const { width, height } = readWebpDimensions(buf)
       expect(width, `${moduleId} width (${width}) should be >= 800px`).toBeGreaterThanOrEqual(800)
       expect(height, `${moduleId} height (${height}) should be >= 400px`).toBeGreaterThanOrEqual(
         400

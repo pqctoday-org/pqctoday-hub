@@ -145,7 +145,12 @@ describe('actual generated subject SPKI and version1 public leaf/proof binding',
     ).toBe(false)
     for (const publicKeySpki of ['', 'AA==', leaf.publicKeySpki! + 'AA=='])
       await expect(hashCertLeaf({ ...leaf, publicKeySpki })).rejects.toThrow()
-    for (const input of [envelope.proof, { ...envelope, version: 0 }, { ...envelope, version: 2 }])
+    for (const input of [
+      envelope.proof,
+      { ...envelope, version: 0 },
+      { ...envelope, version: 1 },
+      { ...envelope, version: 3 },
+    ])
       await expect(verifySubjectProof(input)).rejects.toThrow(/rebuild/i)
     await expect(buildMerkleTree([metadata()])).rejects.toThrow(/missing/i)
     await expect(

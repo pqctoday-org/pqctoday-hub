@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { productDocumentLink } from './productDocumentsData'
 import type { SearchChunk } from '@/services/search/SearchIndex'
 
 /**
@@ -19,6 +20,31 @@ export function chunkToRoute(chunk: SearchChunk): string {
       : '/algorithms?tab=support'
   }
 
+  // Glossary hits: open the global Glossary drawer on the exact term via
+  // `?glossary=<term>` (GLOBAL_QUERY_KEYS) while preserving the chunk's
+  // related page deepLink when available.
+  if (source === 'glossary') {
+    const base = deepLink && deepLink.startsWith('/') ? deepLink : '/learn/pqc-101'
+    if (chunk.title && !/[?&]glossary=/.test(base)) {
+      const sep = base.includes('?') ? '&' : '?'
+      return `${base}${sep}glossary=${encodeURIComponent(chunk.title)}`
+    }
+    return base
+  }
+
+  // Changelog hits: attach `#v<version>` anchor when the chunk carries a
+  // version and only has a bare `/changelog` deepLink so the release section
+  // auto-opens on deep link.
+  if (source === 'changelog') {
+    const base = deepLink && deepLink.startsWith('/') ? deepLink : '/changelog'
+    const rawVersion = (metadata?.version as string | undefined)?.trim()
+    if (rawVersion && !base.includes('#')) {
+      const clean = rawVersion.replace(/^v/i, '')
+      return `${base}#v${encodeURIComponent(clean)}`
+    }
+    return base
+  }
+
   // Use explicit deepLink when available and well-formed
   if (deepLink && deepLink.startsWith('/')) return deepLink
 
@@ -29,6 +55,31 @@ export function chunkToRoute(chunk: SearchChunk): string {
     case 'library': {
       const ref = (metadata?.referenceId as string | undefined) ?? ''
       return ref ? `/library?ref=${encodeURIComponent(ref)}` : '/library'
+    }
+
+    // The AI and Quantum references (2026-12-10); the generator gives each chunk its deepLink.
+    case 'ai-references': {
+      const ref = (metadata?.referenceId as string | undefined) ?? ''
+      return ref ? `/ai?id=${encodeURIComponent(`AI:${ref}`)}` : '/ai'
+    }
+    case 'quantum-references': {
+      const ref = (metadata?.referenceId as string | undefined) ?? ''
+      return ref ? `/quantum?id=${encodeURIComponent(`QT:${ref}`)}` : '/quantum'
+    }
+
+    // A product or vendor page opens its Migrate record.
+    case 'migrate-documents': {
+      const product = (metadata?.productId as string | undefined) ?? ''
+      const vendor = (metadata?.vendorId as string | undefined) ?? ''
+      return product || vendor
+        ? productDocumentLink({ productId: product, vendorId: vendor })
+        : '/migrate'
+    }
+
+    // The Events list (2026-12-11): a section of the Timeline page, opened at the edition.
+    case 'events': {
+      const ev = (metadata?.eventId as string | undefined) ?? ''
+      return ev ? `/timeline?ev=${encodeURIComponent(ev)}` : '/timeline#events'
     }
 
     case 'compliance': {
@@ -201,6 +252,14 @@ export function chunkToRoute(chunk: SearchChunk): string {
       return toolId ? `/business/tools/${encodeURIComponent(toolId)}` : '/business/tools'
     }
 
+    case 'capability-checklist': {
+      const mod = (metadata?.moduleId as string | undefined) ?? ''
+      if (mod) return `/learn/${encodeURIComponent(mod)}`
+      const toolId = (metadata?.toolId as string | undefined) ?? ''
+      if (toolId) return `/business/tools/${encodeURIComponent(toolId)}`
+      return '/learn'
+    }
+
     default:
       return '/'
   }
@@ -240,6 +299,10 @@ export const SOURCE_LABELS: Record<string, string> = {
   cswp39: 'CSWP.39',
   'document-enrichment': 'Document Analysis',
   'governance-maturity': 'Governance Maturity',
+  'ai-references': 'AI References',
+  'quantum-references': 'Quantum References',
+  'migrate-documents': 'Product Pages',
+  events: 'Events',
   patents: 'Patents',
   personas: 'Personas',
   tracks: 'Learning Tracks',
@@ -255,6 +318,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   'regulatory-timeline': 'Regulatory Timeline',
   'standard-algo-xref': 'Standards Map',
   'vendor-roadmap': 'Vendor Roadmaps',
+  'capability-checklist': 'Tool Capabilities',
   // WS6a (2026-08-02) — the tools themselves, not their guide prose. Before
   // this, `playground-guide` and `business-center` were the only tool-adjacent
   // sources, so no individual tool was ever a search result. Populated from

@@ -28,7 +28,7 @@ export const FEDERAL_MANDATES: FederalMandate[] = [
     instrument: 'Law',
     appliesTo: 'Federal civilian executive-branch agencies',
     obligation:
-      'Requires agencies to inventory cryptographic systems vulnerable to a CRQC and to migrate them, with OMB reporting. The statute is what makes the rest of the stack enforceable rather than advisory.',
+      'Requires agencies to keep an inventory of IT vulnerable to decryption by quantum computers and, under OMB guidance, to prioritize it and plan its migration, with OMB reporting. It does not apply to National Security Systems.',
   },
   {
     id: 'omb-m-23-02',
@@ -37,7 +37,7 @@ export const FEDERAL_MANDATES: FederalMandate[] = [
     instrument: 'OMB Memorandum',
     appliesTo: 'Federal civilian agencies',
     obligation:
-      'To comply with NSM-10, directs agencies to submit a prioritised inventory of CRQC-vulnerable cryptographic systems (excluding National Security Systems) by 4 May 2023 and annually thereafter until 2035, or as directed by superseding guidance.',
+      'To comply with NSM-10, directs agencies to submit a prioritized inventory of CRQC-vulnerable cryptographic systems (excluding National Security Systems) by 4 May 2023 and annually thereafter until 2035, or as directed by superseding guidance.',
   },
   {
     id: 'omb-m-26-15',
@@ -46,7 +46,7 @@ export const FEDERAL_MANDATES: FederalMandate[] = [
     instrument: 'OMB Memorandum',
     appliesTo: 'Federal civilian agencies',
     obligation:
-      'Implements the accelerated migration set by Executive Order 14412 (22 June 2026), and fulfils OMB’s responsibility under the QCCPA to issue guidance directing each agency to prioritise critical IT for migration to PQC and to plan that migration. Each agency submits a PQC migration plan within 120 days, phased from discovery (2026–2027) through pilots (2027–2028), prioritised key-establishment migration (2028–2030) and signature migration (2031) to full migration (2035). It does not apply to National Security Systems.',
+      'Implements the accelerated migration set by Executive Order 14412 (22 June 2026), and fulfils OMB’s responsibility under the QCCPA to issue guidance directing each agency to prioritize critical IT for migration to PQC and to plan that migration. Each agency submits a PQC migration plan within 120 days, phased from discovery (2026–2027) through pilots (2027–2028), prioritized key-establishment migration (2028–2030) and signature migration (2031) to a final phase for the remaining systems (2035), based on risk and the commercial products available. It does not apply to National Security Systems.',
   },
   {
     id: 'eo-14306',
@@ -74,7 +74,7 @@ export const FEDERAL_MANDATES: FederalMandate[] = [
     instrument: 'CNSS Policy',
     appliesTo: 'National Security Systems',
     obligation:
-      'The instrument that actually carries the CNSA 2.0 dates. NSS follow this, not the OMB memoranda — a distinction that decides which deadline applies to a given system.',
+      'Reissued in March 2025, it now requires CNSA 2.0 and sets the transition dates, as the CNSA 2.0 FAQ states. The linked library copy is the 2016 edition, which has neither. NSS follow this policy, not the OMB memoranda — a distinction that decides which deadline applies to a given system.',
   },
   {
     id: 'sp-800-171r3',
@@ -83,7 +83,7 @@ export const FEDERAL_MANDATES: FederalMandate[] = [
     instrument: 'Agency Guidance',
     appliesTo: 'Nonfederal systems processing Controlled Unclassified Information',
     obligation:
-      'Reaches contractors, universities, and suppliers who never touch an NSS. NIST states that it supersedes Rev. 2 (February 2020), but DoD’s CMMC briefing (cleared for open publication 21 January 2025) says CMMC assessments remain against Rev. 2 until DoD formally adopts Rev. 3 through rulemaking.',
+      'Reaches contractors, universities, and suppliers who never touch an NSS. NIST states that it supersedes Rev. 2 (February 2020), but DoD’s CMMC briefing (cleared for open publication 21 January 2025) says CMMC assessments remain against Rev. 2 until DoD formally adopts Rev. 3 through rulemaking. SP 800-171 Rev. 3 and the CMMC 2.0 model set no post-quantum requirement or date.',
   },
 ]
 
@@ -97,7 +97,7 @@ export const FPKI_PROFILE_PAIR = {
     libraryRef: 'Common-Policy-X-509-Certificate-and-CRL-Profile',
     label: 'Common Policy X.509 Certificate and CRL Profile',
     status: 'Published — current',
-    algorithms: 'RSA, SHA',
+    algorithms: 'RSA, ECDSA, SHA',
     note: 'The profile in force for Federal PKI certificates today.',
   },
   postQuantum: {

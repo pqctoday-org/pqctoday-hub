@@ -273,9 +273,18 @@ describe('module → tool reverse links', () => {
   it('closes the three modules that had an inbound tool link and rendered nothing', () => {
     // WS12 gap 3, confirmed 2026-08-21 by diffing the 19 modules tool
     // moduleLinks point at against the 17 that hand-declare playgroundTool.
-    for (const id of ['confidential-computing', 'iam-pqc', 'secure-boot-pqc']) {
+    // 4.250.0: lesson-table corrections now name the tool on all three lessons directly
+    // (tee-channel, token-migration, firmware-signing), so each declares one and also resolves.
+    const declared: Record<string, string> = {
+      'confidential-computing': 'tee-channel',
+      'iam-pqc': 'token-migration',
+      'secure-boot-pqc': 'firmware-signing',
+    }
+    for (const [id, tool] of Object.entries(declared)) {
       const manifest = MANIFEST_BY_ID[id]!
-      expect(manifest.playgroundTool, `${id} now declares one — update this guard`).toBeUndefined()
+      expect(manifest.playgroundTool, `${id} declares a different tool — update this guard`).toBe(
+        tool
+      )
       expect(resolveModuleTool(manifest), `${id} has no derived tool link`).toBeTruthy()
     }
   })
@@ -386,7 +395,7 @@ describe('module relations — a learner on a persona path sees the path neighbo
     expect(entries).toHaveLength(RELATED_MODULES_CAP)
     expect(entries.slice(0, 2).map((e) => e.id)).toEqual([
       'cert-quantum-impact',
-      'crypto-product-certification',
+      'ai-crypto-attacks',
     ])
     expect(new Set(entries.map((e) => e.id)).size).toBe(entries.length)
   })

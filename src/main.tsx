@@ -9,6 +9,7 @@ import { runLegacyChatCleanup } from './utils/legacyChatCleanup'
 import { applyStartupTheme } from './hooks/useTheme'
 import { registerSW } from 'virtual:pwa-register'
 import { installPreloadErrorReload } from './utils/updateReload'
+import { isResetting, markBooted } from './utils/bootRecovery'
 import type { VendorTheme } from './embed/vendorPolicy'
 
 /**
@@ -114,6 +115,13 @@ if (typeof window !== 'undefined') {
   }
 }
 
+// index.html's inline recovery script is removing the saved files and will load
+// the page again: start nothing (no worker registration, no app) until then.
+const resetting = isResetting()
+
+// The entry script ran: stand down index.html's boot check (and its banner).
+if (!resetting) markBooted()
+
 // A split file the new release removed: reload once to get the new page.
 installPreloadErrorReload()
 
@@ -123,7 +131,7 @@ initGA()
 // Register service worker for offline support — skip in native context where
 // Capgo handles OTA updates. The SW auto-reload could cause infinite loops
 // inside a Capacitor WebView.
-if (!isNativeApp()) {
+if (!isNativeApp() && !resetting) {
   const updateSW = registerSW({
     // Force reload when new SW has activated — swaps in new JS bundles immediately
     onNeedRefresh() {
@@ -277,7 +285,9 @@ const platform = detectPlatform()
 const dataPlatform = platform === 'capacitor' ? (getNativePlatform() ?? 'capacitor') : platform
 document.documentElement.setAttribute('data-platform', dataPlatform)
 
-if (platform === 'capacitor') {
+if (resetting) {
+  // Nothing to mount: the reset reloads the page when it is done.
+} else if (platform === 'capacitor') {
   // Native app boot — no URL verification needed, app binary IS the trusted context.
   import('./embed/nativeConfig')
     .then(({ loadNativeEmbedConfig }) =>

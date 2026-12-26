@@ -5,7 +5,7 @@
  * quotation that is already in part 2, and on a phone each row is a stacked block.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { SecureBootIntroduction } from './components/SecureBootIntroduction'
@@ -20,9 +20,7 @@ function openSection() {
       <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
     </MemoryRouter>
   )
-  fireEvent.click(
-    screen.getByRole('button', { name: /ML-DSA-65 for Firmware Signature Migration/ })
-  )
+
   return screen.getByTestId('lab-tests-summary')
 }
 

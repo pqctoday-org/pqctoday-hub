@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { Filter, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 
 interface FilterDrawerProps {
@@ -22,7 +23,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
+  const panelRef = useFocusTrap(isOpen)
   const closeRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
 
@@ -44,8 +45,10 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
         ref={triggerRef}
         variant="outline"
         onClick={() => setIsOpen(true)}
-        className={`flex h-auto min-h-[32px] max-md:min-h-touch items-center gap-1.5 shrink-0 rounded-full border-2 border-ink px-3.5 py-1 text-[12.5px] font-bold ${
-          activeFilterCount > 0 ? 'bg-highlight text-heading' : 'bg-card text-foreground'
+        className={`flex h-auto min-h-[32px] max-md:min-h-touch items-center gap-1.5 shrink-0 rounded-[6px] border border-border px-3 py-1 type-small font-semibold ${
+          activeFilterCount > 0
+            ? 'border-highlight-border bg-highlight text-heading'
+            : 'bg-card text-foreground'
         }`}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -76,11 +79,11 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
             {/* Side panel */}
             <div
               ref={panelRef}
-              className="relative ml-auto w-full max-w-sm bg-card border-l-2 border-ink animate-in slide-in-from-right duration-300 flex flex-col h-full"
+              className="relative ml-auto w-full max-w-sm bg-card border-l border-border flex flex-col h-full"
             >
               {/* Header */}
               <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0">
-                <h2 className="text-lg font-bold flex items-center gap-2 font-display text-heading">
+                <h2 className="type-section-title flex items-center gap-2">
                   <Filter size={18} className="text-primary" />
                   Refine Results
                 </h2>
@@ -96,7 +99,9 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
               </div>
 
               {/* Scrollable content */}
-              <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-6">{filterContent}</div>
+              <div className="p-6 overflow-y-auto flex-1">
+                <div className="flex flex-col gap-6 pb-2">{filterContent}</div>
+              </div>
 
               {/* Footer */}
               <div className="p-6 border-t border-border bg-muted/20 flex gap-3 shrink-0">

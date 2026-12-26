@@ -1,87 +1,96 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Link } from 'react-router'
 import { Info } from 'lucide-react'
 import { getStandard } from '@/data/standardsRegistry'
+import { InlineCitationBadge } from '@/components/PKILearning/common/SourcedSection'
 import {
   SOURCE_CLAIMS,
   type ClaimMaturity,
   type SourceClaim,
   type SourceClaimId,
 } from '../data/sourceClaims'
+import { TagChip } from '@/components/grammar'
 
 const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }> = {
   standard: {
     label: 'Standard',
-    className: 'bg-status-success/15 text-status-success border-status-success/40',
+    className: 'bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border',
   },
-  draft: {
-    label: 'Draft',
-    className: 'bg-status-warning/15 text-status-warning border-status-warning/40',
+  published: {
+    label: 'Published spec',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
   },
+  guidance: {
+    label: 'Guidance',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
+  },
+  draft: { label: 'Draft', className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border' },
   research: {
     label: 'Research',
     className: 'bg-primary/15 text-primary border-primary/40',
   },
   'vendor-shipped': {
     label: 'Vendor shipped',
-    className: 'bg-status-info/15 text-status-info border-status-info/40',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
   },
   'vendor-announced': {
     label: 'Vendor announced',
-    className: 'bg-status-warning/15 text-status-warning border-status-warning/40',
+    className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
   },
   prototype: {
     label: 'Prototype',
-    className: 'bg-status-error/15 text-status-error border-status-error/40',
+    className: 'bg-chip-critical-bg text-chip-critical-fg border-chip-critical-border',
   },
 }
 
 /** A claim anchored to one Library document, with maturity label, edition, and locator. */
-export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, chip }) => {
+export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boolean }> = ({
+  id,
+  chip,
+  ruled = true,
+}) => {
   // eslint-disable-next-line security/detect-object-injection
   const claim: SourceClaim = SOURCE_CLAIMS[id]
   const std = getStandard(claim.sourceId)
   const maturity = MATURITY_BADGE[claim.maturity]
 
   return (
-    <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
+    <div className={ruled ? 'border-t border-border pt-3' : undefined} data-claim={id}>
       <div className="flex flex-wrap items-center gap-1.5 mb-1">
         {chip ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+          <TagChip className="inline-block px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
             {chip}
-          </span>
+          </TagChip>
         ) : null}
-        <span
-          className={`inline-block text-[10px] px-2 py-0.5 rounded border font-semibold ${maturity.className}`}
-        >
+        <TagChip className={`inline-block px-2 py-0.5 rounded border ${maturity.className}`}>
           {maturity.label}
-        </span>
+        </TagChip>
         {claim.asOfDate ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
+          <TagChip className="inline-block px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
             As of {claim.asOfDate}
-          </span>
+          </TagChip>
         ) : null}
       </div>
-      <p className="text-sm text-foreground">{claim.text}</p>
-      <p className="text-xs text-muted-foreground mt-1">
-        Source:{' '}
-        <Link to={std.deepLink} className="text-primary hover:underline">
-          {claim.edition}
-        </Link>
-        , {claim.locator}
+      <p className="type-body leading-relaxed text-foreground">
+        <span>{claim.text}</span>{' '}
+        <InlineCitationBadge
+          sourceId={claim.sourceId}
+          edition={claim.edition}
+          locator={claim.locator}
+          deepLink={std.deepLink}
+        />
       </p>
     </div>
   )
 }
 
-/** Lesson analysis, Rule G1 authority assumptions, or negative-claim framing. */
+/** Lesson analysis, authority assumptions, or negative-claim framing. */
 export const ReadingNote: React.FC<{ title?: string; children: React.ReactNode }> = ({
   title = 'Authority assumptions & framing',
   children,
 }) => (
   <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-    <h3 className="font-semibold text-foreground flex items-center gap-2">
+    <h3 className="type-block-title flex items-center gap-2">
       <Info size={16} aria-hidden="true" /> {title}
     </h3>
     <div className="text-sm text-muted-foreground space-y-2">{children}</div>

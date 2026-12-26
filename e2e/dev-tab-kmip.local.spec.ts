@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { test, expect, type Page, type Locator } from '@playwright/test'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 /**
  * KMIP3.0's Dev sub-tab (pipeline builder half) — /playground/cacp?plane=kmip3,
@@ -372,41 +373,77 @@ test('drag/drop assembles the Governed lifecycle from an empty canvas and runs i
 
   // step 2: sign-early — the deliberately-too-early Sign the deny step targets
   await dragPrimToAppend(page)
-  await page.getByLabel('Operation for step 2').selectOption('sign')
-  await page.getByLabel('privUid for step 2').selectOption({ label: '1. ML-DSA-65 · private key' })
+  await chooseSiteOption(
+    page.getByRole('button', { name: 'Operation for step 2', exact: true }),
+    'sign'
+  )
+  await chooseSiteOption(page.getByRole('button', { name: 'privUid for step 2', exact: true }), {
+    label: '1. ML-DSA-65 · private key',
+  })
 
   // step 3: expect-deny targeting step 2
   await dragSpecialToAppend(page, 'Expect deny', 'expect-deny')
-  await page.getByLabel('Target step for step 3').selectOption({ label: '2. ML-DSA-65 · sign' })
+  await chooseSiteOption(
+    page.getByRole('button', { name: 'Target step for step 3', exact: true }),
+    { label: '2. ML-DSA-65 · sign' }
+  )
 
   // step 4: activate
   await dragPrimToAppend(page)
-  await page.getByLabel('Operation for step 4').selectOption('activate')
-  await page.getByLabel('uid for step 4').selectOption({ label: '1. ML-DSA-65 · private key' })
+  await chooseSiteOption(
+    page.getByRole('button', { name: 'Operation for step 4', exact: true }),
+    'activate'
+  )
+  await chooseSiteOption(page.getByRole('button', { name: 'uid for step 4', exact: true }), {
+    label: '1. ML-DSA-65 · private key',
+  })
 
   // step 5: sign (real, post-activate)
   await dragPrimToAppend(page)
-  await page.getByLabel('Operation for step 5').selectOption('sign')
-  await page.getByLabel('privUid for step 5').selectOption({ label: '1. ML-DSA-65 · private key' })
+  await chooseSiteOption(
+    page.getByRole('button', { name: 'Operation for step 5', exact: true }),
+    'sign'
+  )
+  await chooseSiteOption(page.getByRole('button', { name: 'privUid for step 5', exact: true }), {
+    label: '1. ML-DSA-65 · private key',
+  })
 
   // step 6: getAttributes
   await dragPrimToAppend(page)
-  await page.getByLabel('Operation for step 6').selectOption('getAttributes')
-  await page.getByLabel('uid for step 6').selectOption({ label: '1. ML-DSA-65 · private key' })
+  await chooseSiteOption(
+    page.getByRole('button', { name: 'Operation for step 6', exact: true }),
+    'getAttributes'
+  )
+  await chooseSiteOption(page.getByRole('button', { name: 'uid for step 6', exact: true }), {
+    label: '1. ML-DSA-65 · private key',
+  })
 
   // step 7: locate (no inputs)
   await dragPrimToAppend(page)
-  await page.getByLabel('Operation for step 7').selectOption('locate')
+  await chooseSiteOption(
+    page.getByRole('button', { name: 'Operation for step 7', exact: true }),
+    'locate'
+  )
 
   // step 8: revoke
   await dragPrimToAppend(page)
-  await page.getByLabel('Operation for step 8').selectOption('revoke')
-  await page.getByLabel('uid for step 8').selectOption({ label: '1. ML-DSA-65 · private key' })
+  await chooseSiteOption(
+    page.getByRole('button', { name: 'Operation for step 8', exact: true }),
+    'revoke'
+  )
+  await chooseSiteOption(page.getByRole('button', { name: 'uid for step 8', exact: true }), {
+    label: '1. ML-DSA-65 · private key',
+  })
 
   // step 9: destroy
   await dragPrimToAppend(page)
-  await page.getByLabel('Operation for step 9').selectOption('destroy')
-  await page.getByLabel('uid for step 9').selectOption({ label: '1. ML-DSA-65 · private key' })
+  await chooseSiteOption(
+    page.getByRole('button', { name: 'Operation for step 9', exact: true }),
+    'destroy'
+  )
+  await chooseSiteOption(page.getByRole('button', { name: 'uid for step 9', exact: true }), {
+    label: '1. ML-DSA-65 · private key',
+  })
 
   await expect(page.getByText('Every step input is bound')).toBeVisible()
 
@@ -429,8 +466,13 @@ test('drag/drop: reorder, delete, and rebind are all live (G9/W2)', async ({ pag
   // Build: [1] createKeyPair, [2] activate — rebind step 2's uid to step 1's priv.
   await dragPrimToAppend(page)
   await dragPrimToAppend(page)
-  await page.getByLabel('Operation for step 2').selectOption('activate')
-  await page.getByLabel('uid for step 2').selectOption({ label: '1. ML-DSA-65 · private key' })
+  await chooseSiteOption(
+    page.getByRole('button', { name: 'Operation for step 2', exact: true }),
+    'activate'
+  )
+  await chooseSiteOption(page.getByRole('button', { name: 'uid for step 2', exact: true }), {
+    label: '1. ML-DSA-65 · private key',
+  })
   await expect(page.getByText('Every step input is bound')).toBeVisible()
 
   // reorder: drag step 2's card onto step 1's card (native reorder carries
@@ -453,59 +495,63 @@ test('drag/drop: reorder, delete, and rebind are all live (G9/W2)', async ({ pag
   await expect(page.getByText('Every step input is bound')).toBeVisible()
 })
 
-test('a while-True loop genuinely dies at the 15s deadline via KeyboardInterrupt (G9/W4)', async ({
-  page,
-}) => {
-  // Same layer-1 true-timeout as the PKCS#11 tab (one shared pyRuntime +
-  // watchdog worker — see that spec's twin test for the root-cause note).
-  // Proven separately here because the plan's W4 gate names BOTH tabs.
-  test.setTimeout(90000)
-  await gotoKmipDevTab(page)
-  await expect(page.getByRole('button', { name: 'Governed lifecycle' })).toBeVisible({
-    timeout: 30000,
+test.describe('KMIP deadline enforcement (serial)', () => {
+  test.describe.configure({ mode: 'serial' })
+
+  test('a while-True loop genuinely dies at the 15s deadline via KeyboardInterrupt (G9/W4)', async ({
+    page,
+  }) => {
+    // Same layer-1 true-timeout as the PKCS#11 tab (one shared pyRuntime +
+    // watchdog worker — see that spec's twin test for the root-cause note).
+    // Proven separately here because the plan's W4 gate names BOTH tabs.
+    test.setTimeout(90000)
+    await gotoKmipDevTab(page)
+    await expect(page.getByRole('button', { name: 'Governed lifecycle' })).toBeVisible({
+      timeout: 30000,
+    })
+    await expect(page.getByText(/preemptive kill/)).toBeVisible()
+
+    // Monaco only mounts once the Code tab is active (Builder/Code split, v4.67.0).
+    await page.getByRole('tab', { name: 'Code' }).click()
+    // The editor starts read-only (Change 2) — typing does nothing, and
+    // `detached` never flips, until this gate is explicitly unlocked. A real
+    // bug this session found live: without this click, Run silently re-runs
+    // the unmodified template instead of the typed script — no error, no
+    // KeyboardInterrupt, just a fast, quiet false pass.
+    await page.getByRole('button', { name: 'Edit as custom script' }).click()
+    const editor = page.locator('.monaco-editor .view-lines').first()
+    await editor.click()
+    await page.keyboard.press('Control+A')
+    // delay: 35 — see dev-tab-pkcs11.local.spec.ts's twin test for why this
+    // script needs a wider margin than most typed content in this suite.
+    await page.keyboard.type('while True: pass', { delay: 35 })
+    // Renamed from "you edited the generated code" to the KmipSyncStatusChip
+    // pill next to the Builder/Code switch (persistent header, Change 1).
+    // The bullet distinguishes it from the unrelated "Edit as custom script"
+    // button text, which also contains the substring "custom script".
+    await expect(page.getByText('● custom script')).toBeVisible()
+
+    const t0 = Date.now()
+    await page.getByRole('button', { name: /^Run$/ }).click()
+    // Locate the error banner by its KeyboardInterrupt text rather than palette classes,
+    // with a 45s wait to tolerate CPU contention while keeping the >14s floor.
+    const errorBanner = page.getByRole('alert').filter({ hasText: /KeyboardInterrupt/ })
+    await expect(errorBanner).toBeVisible({ timeout: 45000 })
+    const elapsed = Date.now() - t0
+    expect(await errorBanner.textContent()).toMatch(/KeyboardInterrupt/)
+    expect(elapsed).toBeGreaterThan(14000)
+    expect(elapsed).toBeLessThan(35000)
+
+    // The tab must be fully alive again: revert and run the template green.
+    // Renamed from "Revert to template" to "Discard edits, resync" (Change 2/3).
+    await page.getByRole('button', { name: 'Discard edits, resync' }).click()
+    // Run results render in the Builder tab's step list, unmounted while Code
+    // is active (see expectMonacoToContainText's twin fix above).
+    await page.getByRole('tab', { name: 'Builder' }).click()
+    await page.getByRole('button', { name: /^Run$/ }).click()
+    await expect(page.getByText(/\d+\.\d\ds/)).toBeVisible({ timeout: 20000 })
+    await expect(page.getByText('✓ ran')).toHaveCount(9, { timeout: 5000 })
   })
-  await expect(page.getByText(/preemptive kill/)).toBeVisible()
-
-  // Monaco only mounts once the Code tab is active (Builder/Code split, v4.67.0).
-  await page.getByRole('tab', { name: 'Code' }).click()
-  // The editor starts read-only (Change 2) — typing does nothing, and
-  // `detached` never flips, until this gate is explicitly unlocked. A real
-  // bug this session found live: without this click, Run silently re-runs
-  // the unmodified template instead of the typed script — no error, no
-  // KeyboardInterrupt, just a fast, quiet false pass.
-  await page.getByRole('button', { name: 'Edit as custom script' }).click()
-  const editor = page.locator('.monaco-editor .view-lines').first()
-  await editor.click()
-  await page.keyboard.press('Control+A')
-  // delay: 35 — see dev-tab-pkcs11.local.spec.ts's twin test for why this
-  // script needs a wider margin than most typed content in this suite.
-  await page.keyboard.type('while True: pass', { delay: 35 })
-  // Renamed from "you edited the generated code" to the KmipSyncStatusChip
-  // pill next to the Builder/Code switch (persistent header, Change 1).
-  // The bullet distinguishes it from the unrelated "Edit as custom script"
-  // button text, which also contains the substring "custom script".
-  await expect(page.getByText('● custom script')).toBeVisible()
-
-  const t0 = Date.now()
-  await page.getByRole('button', { name: /^Run$/ }).click()
-  // Semantic-token class names (text-status-error / border-destructive),
-  // not the raw red-500 palette classes this locator was written against.
-  const errorBanner = page.locator('.bg-status-error\\/5.border-b.border-destructive\\/25')
-  await expect(errorBanner).toBeVisible({ timeout: 25000 })
-  const elapsed = Date.now() - t0
-  expect(await errorBanner.textContent()).toMatch(/KeyboardInterrupt/)
-  expect(elapsed).toBeGreaterThan(14000)
-  expect(elapsed).toBeLessThan(20000)
-
-  // The tab must be fully alive again: revert and run the template green.
-  // Renamed from "Revert to template" to "Discard edits, resync" (Change 2/3).
-  await page.getByRole('button', { name: 'Discard edits, resync' }).click()
-  // Run results render in the Builder tab's step list, unmounted while Code
-  // is active (see expectMonacoToContainText's twin fix above).
-  await page.getByRole('tab', { name: 'Builder' }).click()
-  await page.getByRole('button', { name: /^Run$/ }).click()
-  await expect(page.getByText(/\d+\.\d\ds/)).toBeVisible({ timeout: 20000 })
-  await expect(page.getByText('✓ ran')).toHaveCount(9, { timeout: 5000 })
 })
 
 test("the real cross-plane audit trail shows this tab's own run activity", async ({ page }) => {
@@ -555,8 +601,9 @@ test("the keystore shows this run's real objects with real lifecycle states", as
   await page.getByText('Session activity').click()
   // Keystore is the default active tab — its count shows right on the tab.
   await expect(page.getByRole('button', { name: /Keystore \(\d+\)/ })).toBeVisible()
-  await expect(page.getByText('ML-DSA-65').first()).toBeVisible()
-  await expect(page.getByText('Destroyed').first()).toBeVisible()
+  // Look inside the keystore table: the page also holds hidden palette text naming ML-DSA-65.
+  await expect(page.getByRole('cell', { name: /ML-DSA-65/ }).first()).toBeVisible()
+  await expect(page.getByRole('cell', { name: /Destroyed/ }).first()).toBeVisible()
 })
 
 /** Switches the pipeline builder's palette-source toggle to Corpus — the

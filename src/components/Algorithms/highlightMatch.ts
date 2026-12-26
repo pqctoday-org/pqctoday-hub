@@ -35,10 +35,13 @@ const TOKEN_BOUNDARY = new Set(['-', '/', '('])
 
 /**
  * One token of a parameter-set suffix: a size/level number (`768`, `128s`,
- * `2048`), a CACR level (`L1`), a curve tag (`P` + `256`), or the hash variant
- * that names an SLH-DSA/LMS/XMSS parameter set (`SHA2`, `SHAKE`, `SHA256`).
+ * `2048`), a CACR level (`L1`), a curve tag (`P` + `256`), a named curve
+ * (`brainpoolP256r1`, `secp256k1`, the AACS curve `AACS` + `160`), or the hash
+ * variant that names an SLH-DSA/LMS/XMSS parameter set (`SHA2`, `SHAKE`, `SHA256`).
+ * So `ECDSA brainpoolP256r1` is an ECDSA row, as `ECDSA P-256` is.
  */
-const PARAM_TOKEN = /^(?:\d+[a-z]?|l\d+|p\d*|sha2|sha3|shake|sha256|sha512)$/
+const PARAM_TOKEN =
+  /^(?:\d+[a-z]?|l\d+|p\d*|sha2|sha3|shake|sha256|sha512|brainpoolp\d+[rt]1|secp\d+[kr]1|aacs)$/
 
 /**
  * True when `rest` — what the longer name adds after the shorter one, starting

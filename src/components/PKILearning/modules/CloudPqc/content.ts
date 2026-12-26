@@ -11,7 +11,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'cloud-pqc',
   version: '1.0.0',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -38,8 +38,10 @@ export const content: ModuleContent = {
   ],
 
   algorithms: [
+    getAlgorithm('ML-KEM-512'),
     getAlgorithm('ML-KEM-768'),
     getAlgorithm('ML-KEM-1024'),
+    getAlgorithm('ML-DSA-44'),
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('ML-DSA-87'),
     getAlgorithm('SLH-DSA-SHA2-128s'),
@@ -48,12 +50,13 @@ export const content: ModuleContent = {
 
   deadlines: [
     {
-      label: 'FIPS 140-2 moved to Historical status; new acquisitions require FIPS 140-3',
+      label:
+        'FIPS 140-2 moved to Historical status; federal agencies should not include these modules in new procurements',
       year: 2026,
       source: 'NIST CMVP (Sept 2026)',
     },
     {
-      label: 'CNSA 2.0 required in new NSS acquisitions',
+      label: 'CNSA 2.0 required in new NSS acquisitions unless otherwise noted',
       year: CNSA_2_0.networkingRequired,
       source: 'CNSA 2.0 FAQ v2.2 (Oct 2026)',
     },
@@ -80,9 +83,9 @@ export const content: ModuleContent = {
     sharedResponsibility:
       'Cloud shared responsibility for PQC splits along control planes, data planes, and key custodianship. Always distinguish the business or cloud service (for example, an object-storage or records-archiving service) from the protected asset (the long-lived encrypted records stored inside it). Providers control underlying hardware, hypervisors, and default service endpoints; customers still select TLS security policies, configure origin-leg TLS, choose KMS key specs and rotation, design BYOK/HYOK transport, and verify SaaS vendor posture.',
     edgeAndTls:
-      'Hybrid post-quantum key exchange for TLS 1.3 (RFC 9846 and RFC 10024, led by X25519MLKEM768 codepoint 0x11EC) mitigates harvest-now-decrypt-later (HNDL) risk on public and inter-region traffic. Enabling hybrid TLS on a CDN or load balancer only protects the client-to-edge leg; origin-leg TLS, API gateways, service meshes, and middleboxes that truncate oversized ClientHello messages must be tested and verified independently.',
+      'Hybrid post-quantum key exchange for TLS 1.3 (RFC 9846 and RFC 10024, led by X25519MLKEM768 codepoint 0x11EC) mitigates harvest-now-decrypt-later (HNDL) risk on public and inter-region traffic. Enabling hybrid TLS on a CDN or load balancer only protects the client-to-edge leg, and some providers cannot yet use hybrid to origins; origin-leg TLS, API gateways, service meshes, and middleboxes that truncate oversized ClientHello messages must be tested and verified independently.',
     kmsByokStorage:
-      'Late-2026 cloud KMS capabilities differ sharply by provider, region, and import path. AWS KMS supports ML-DSA signing keys (June 2025) and ML-KEM key-establishment keys (launched 26 October 2026, excluding China, Middle East UAE, and Middle East Bahrain Regions), but BYOK import wrapping remains RSA-only, there is no KMIP endpoint, Decapsulate returns the 32 B shared secret in plaintext to the caller, and no key policy condition can require post-quantum TLS. Google Cloud KMS offers GA ML-DSA and SLH-DSA signing (July 2026) and Preview HPKE quantum-safe key import (RFC 9180) for software-protected keys. Azure Key Vault and Managed HSM use CKM_RSA_AES_KEY_WRAP for BYOK under RSA-HSM wrapping keys. Verify each capability in the target region and confirm FIPS 140-3 validation status following the September 2026 FIPS 140-2 Historical transition.',
+      'Late-2026 cloud KMS capabilities differ sharply by provider, region, and import path. AWS KMS supports ML-DSA signing keys (June 2025) and ML-KEM key-establishment keys (launched 26 October 2026, excluding China, Middle East UAE, and Middle East Bahrain Regions), but BYOK import wrapping remains RSA-only (SM2 is also supported in China Regions), there is no KMIP endpoint, Decapsulate returns the 32 B shared secret in plaintext to the caller, and no key policy condition can require post-quantum TLS. Google Cloud KMS offers GA ML-DSA and SLH-DSA signing (July 2026) and, since December 2026, generally available HPKE quantum-safe key import (RFC 9180) for software-protected keys. Azure Key Vault and Managed HSM use CKM_RSA_AES_KEY_WRAP for BYOK under RSA-HSM wrapping keys, and as of December 2026 document no ML-KEM, ML-DSA or SLH-DSA key type. Verify each capability in the target region and confirm FIPS 140-3 validation status following the September 2026 FIPS 140-2 Historical transition.',
     saasAndGovernance:
       'SaaS applications and identity providers (OIDC/SAML) sit outside direct customer cryptographic control. Governance teams must scope vendor evidence requests around negotiated TLS NamedGroups, KMS/BYOK key custody, token-signing roadmaps, FIPS 140-3 certificates, and subprocessor inheritance. Unanswered or unknown vendor fields represent an evidence gap — never low exposure.',
     workshopSummary:

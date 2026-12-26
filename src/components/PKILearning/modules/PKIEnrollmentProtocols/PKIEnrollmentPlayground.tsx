@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { StepStrip, WizardFooter } from '@/components/grammar'
+import { LearningFrame, StepStrip, WizardFooter } from '@/components/grammar'
 import { useToolStepParam } from '@/components/Playground/toolFrame/toolAddress'
 import { ExternalLink } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button-variants'
@@ -9,6 +9,13 @@ import { KeyGenStep } from './workshop/KeyGenStep'
 import { CmpInitialReq } from './workshop/CmpInitialReq'
 import { EstSimpleEnroll } from './workshop/EstSimpleEnroll'
 import { CmpKemKeyUpdate } from './workshop/CmpKemKeyUpdate'
+import { WORKSHOP_STEPS } from './constants'
+
+/** The Learn lesson's frame for a step, drawn under the same step here. */
+const StepFrame: React.FC<{ id: string }> = ({ id }) => {
+  const frame = WORKSHOP_STEPS.find((s) => s.id === id)?.frame
+  return frame ? <LearningFrame {...frame} /> : null
+}
 
 const steps = [
   { id: 'key', label: 'Generate end-entity key' },
@@ -26,15 +33,15 @@ export const PKIEnrollmentPlayground: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
-        Four-step PKI enrollment showcase — RFC 9810 (CMP, obsoletes RFC 4210) · RFC 9883 (CRMF KEM
-        POP) · RFC 7030 (EST). Generate a key, enroll via CMP, enroll the same key via EST, then
-        perform a quantum-safe KEM key update against an in-browser mock CA (for production, verify
+        Four-step PKI enrollment showcase — RFC 9810 (CMP, obsoletes RFC 4210) · RFC 4211 (CRMF) ·
+        RFC 7030 (EST). Generate a key, enroll via CMP, enroll the same key via EST, then perform a
+        quantum-safe KEM key update against an in-browser mock CA (for production, verify
         authorization, HSM key protection, and CA interoperability with your own PKI tools).{' '}
         {/* `underline`, not `hover:underline`: this link sits inside a
-            paragraph, so colour alone is not a sufficient affordance
+            paragraph, so color alone is not a sufficient affordance
             (axe link-in-text-block / WCAG 1.4.1). */}
         <Link to="/learn/pki-enrollment-protocols?tab=workshop" className="text-primary underline">
-          Open the full module for composite enrollment and cert inspection steps.
+          Open the full module for parallel certificate issuance and cert inspection steps.
         </Link>
       </div>
 
@@ -46,34 +53,32 @@ export const PKIEnrollmentPlayground: React.FC = () => {
       />
 
       <section hidden={step !== 0} className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">Step 1 — Generate end-entity key</h2>
+        <h2 className="type-section-title">Step 1 — Generate end-entity key</h2>
         <KeyGenStep
           onKeyReady={(algorithm, key) => {
             setEeKeyAlgorithm(algorithm)
             setEeKeyPem(key)
           }}
         />
+        <StepFrame id="keygen" />
       </section>
 
       <section hidden={step !== 1} className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">
-          Step 2 — CMP Initial Request (ML-DSA signed)
-        </h2>
+        <h2 className="type-section-title">Step 2 — CMP Initial Request</h2>
         <CmpInitialReq eeKeyPem={eeKeyPem} eeKeyAlgorithm={eeKeyAlgorithm} />
+        <StepFrame id="cmp-ir" />
       </section>
 
       <section hidden={step !== 2} className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">
-          Step 3 — EST simpleenroll (RFC 7030)
-        </h2>
+        <h2 className="type-section-title">Step 3 — EST simpleenroll (RFC 7030)</h2>
         <EstSimpleEnroll eeKeyPem={eeKeyPem} eeKeyAlgorithm={eeKeyAlgorithm} />
+        <StepFrame id="est-enroll" />
       </section>
 
       <section hidden={step !== 3} className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">
-          Step 4 — CMP KEM Key Update (RFC 9810 / RFC 9883 encrCert POP)
-        </h2>
+        <h2 className="type-section-title">Step 4 — CMP KEM Key Update (RFC 9810 encrCert POP)</h2>
         <CmpKemKeyUpdate />
+        <StepFrame id="cmp-kur" />
       </section>
 
       <WizardFooter

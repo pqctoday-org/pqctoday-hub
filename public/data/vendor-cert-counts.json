@@ -3,36 +3,36 @@
     "vendor": "STMicroelectronics",
     "fips": 4,
     "acvp": 17,
-    "cc": 78,
-    "total": 99
+    "cc": 74,
+    "total": 95
+  },
+  {
+    "vendor": "Amazon Web Services, Inc.",
+    "fips": 14,
+    "acvp": 49,
+    "cc": 0,
+    "total": 63
+  },
+  {
+    "vendor": "Cisco Systems, Inc.",
+    "fips": 23,
+    "acvp": 3,
+    "cc": 36,
+    "total": 62
   },
   {
     "vendor": "Samsung Electronics Co., Ltd.",
     "fips": 18,
     "acvp": 1,
-    "cc": 44,
-    "total": 63
-  },
-  {
-    "vendor": "Cisco Systems, Inc.",
-    "fips": 22,
-    "acvp": 2,
-    "cc": 38,
-    "total": 62
-  },
-  {
-    "vendor": "Amazon Web Services, Inc.",
-    "fips": 11,
-    "acvp": 49,
-    "cc": 0,
-    "total": 60
+    "cc": 42,
+    "total": 61
   },
   {
     "vendor": "Infineon Technologies AG",
     "fips": 0,
     "acvp": 0,
-    "cc": 59,
-    "total": 59
+    "cc": 58,
+    "total": 58
   },
   {
     "vendor": "Apple Inc.",
@@ -77,39 +77,53 @@
     "total": 28
   },
   {
-    "vendor": "Palo Alto Networks, Inc.",
-    "fips": 21,
-    "acvp": 0,
-    "cc": 6,
-    "total": 27
+    "vendor": "Advanced Micro Devices (AMD)",
+    "fips": 13,
+    "acvp": 12,
+    "cc": 0,
+    "total": 25
   },
   {
-    "vendor": "Juniper Networks, Inc.",
+    "vendor": "Palo Alto Networks, Inc.",
     "fips": 20,
     "acvp": 0,
     "cc": 4,
     "total": 24
   },
   {
-    "vendor": "Advanced Micro Devices (AMD)",
-    "fips": 11,
-    "acvp": 11,
-    "cc": 0,
-    "total": 22
-  },
-  {
     "vendor": "HPE Juniper Networking",
-    "fips": 7,
+    "fips": 9,
     "acvp": 1,
     "cc": 14,
-    "total": 22
+    "total": 24
+  },
+  {
+    "vendor": "Juniper Networks, Inc.",
+    "fips": 19,
+    "acvp": 0,
+    "cc": 4,
+    "total": 23
   },
   {
     "vendor": "Qualcomm Technologies, Inc.",
-    "fips": 18,
+    "fips": 21,
     "acvp": 0,
     "cc": 0,
+    "total": 21
+  },
+  {
+    "vendor": "Google, LLC",
+    "fips": 15,
+    "acvp": 3,
+    "cc": 0,
     "total": 18
+  },
+  {
+    "vendor": "IDEMIA",
+    "fips": 6,
+    "acvp": 1,
+    "cc": 10,
+    "total": 17
   },
   {
     "vendor": "Ricoh Company, Ltd.",
@@ -126,31 +140,17 @@
     "total": 15
   },
   {
-    "vendor": "Google, LLC",
-    "fips": 12,
-    "acvp": 3,
-    "cc": 0,
-    "total": 15
-  },
-  {
-    "vendor": "IDEMIA",
-    "fips": 4,
-    "acvp": 1,
-    "cc": 10,
-    "total": 15
-  },
-  {
     "vendor": "IBM Corporation",
     "fips": 3,
-    "acvp": 3,
+    "acvp": 4,
     "cc": 8,
-    "total": 14
+    "total": 15
   },
   {
-    "vendor": "F5, Inc.",
-    "fips": 11,
-    "acvp": 0,
-    "cc": 3,
+    "vendor": "Nuvoton Technology Corporation",
+    "fips": 7,
+    "acvp": 7,
+    "cc": 0,
     "total": 14
   },
   {
@@ -168,17 +168,17 @@
     "total": 13
   },
   {
-    "vendor": "Nuvoton Technology Corporation",
-    "fips": 7,
-    "acvp": 6,
-    "cc": 0,
-    "total": 13
-  },
-  {
     "vendor": "Thales",
     "fips": 5,
     "acvp": 6,
     "cc": 2,
+    "total": 13
+  },
+  {
+    "vendor": "F5, Inc.",
+    "fips": 10,
+    "acvp": 0,
+    "cc": 3,
     "total": 13
   },
   {
@@ -224,6 +224,20 @@
     "total": 11
   },
   {
+    "vendor": "Ctrl IQ, Inc.",
+    "fips": 10,
+    "acvp": 1,
+    "cc": 0,
+    "total": 11
+  },
+  {
+    "vendor": "Oracle Corporation",
+    "fips": 6,
+    "acvp": 2,
+    "cc": 3,
+    "total": 11
+  },
+  {
     "vendor": "Microsoft Corporation",
     "fips": 9,
     "acvp": 0,
@@ -256,20 +270,6 @@
     "fips": 5,
     "acvp": 3,
     "cc": 2,
-    "total": 10
-  },
-  {
-    "vendor": "Ctrl IQ, Inc.",
-    "fips": 9,
-    "acvp": 1,
-    "cc": 0,
-    "total": 10
-  },
-  {
-    "vendor": "Oracle Corporation",
-    "fips": 6,
-    "acvp": 1,
-    "cc": 3,
     "total": 10
   },
   {
@@ -364,17 +364,10 @@
     "total": 8
   },
   {
-    "vendor": "Zebra Technologies Corporation",
-    "fips": 5,
-    "acvp": 0,
+    "vendor": "Google LLC",
+    "fips": 3,
+    "acvp": 2,
     "cc": 3,
-    "total": 8
-  },
-  {
-    "vendor": "NetApp, Inc.",
-    "fips": 2,
-    "acvp": 1,
-    "cc": 5,
     "total": 8
   },
   {
@@ -406,6 +399,13 @@
     "total": 8
   },
   {
+    "vendor": "NXP",
+    "fips": 0,
+    "acvp": 0,
+    "cc": 7,
+    "total": 7
+  },
+  {
     "vendor": "RISC",
     "fips": 0,
     "acvp": 0,
@@ -420,10 +420,10 @@
     "total": 7
   },
   {
-    "vendor": "Google LLC",
-    "fips": 2,
-    "acvp": 2,
-    "cc": 3,
+    "vendor": "Zebra Technologies Corporation",
+    "fips": 5,
+    "acvp": 0,
+    "cc": 2,
     "total": 7
   },
   {
@@ -441,6 +441,20 @@
     "total": 7
   },
   {
+    "vendor": "Dell Australia Pty Limited, BSAFE Product Team",
+    "fips": 3,
+    "acvp": 3,
+    "cc": 0,
+    "total": 6
+  },
+  {
+    "vendor": "Marvell Semiconductor, Inc.",
+    "fips": 4,
+    "acvp": 2,
+    "cc": 0,
+    "total": 6
+  },
+  {
     "vendor": "PQShield LTD",
     "fips": 1,
     "acvp": 5,
@@ -448,10 +462,17 @@
     "total": 6
   },
   {
-    "vendor": "NXP",
-    "fips": 0,
+    "vendor": "NetApp, Inc.",
+    "fips": 2,
+    "acvp": 1,
+    "cc": 3,
+    "total": 6
+  },
+  {
+    "vendor": "Google, LLC.",
+    "fips": 6,
     "acvp": 0,
-    "cc": 6,
+    "cc": 0,
     "total": 6
   },
   {
@@ -462,11 +483,11 @@
     "total": 6
   },
   {
-    "vendor": "Dell Australia Pty Limited, BSAFE Product Team",
-    "fips": 3,
-    "acvp": 2,
+    "vendor": "Micron Technology, Inc.",
+    "fips": 5,
+    "acvp": 1,
     "cc": 0,
-    "total": 5
+    "total": 6
   },
   {
     "vendor": "Entrust Corporation",
@@ -476,9 +497,9 @@
     "total": 5
   },
   {
-    "vendor": "Marvell Semiconductor, Inc.",
-    "fips": 3,
-    "acvp": 2,
+    "vendor": "Geomys LLC",
+    "fips": 2,
+    "acvp": 3,
     "cc": 0,
     "total": 5
   },
@@ -511,13 +532,6 @@
     "total": 5
   },
   {
-    "vendor": "Google, LLC.",
-    "fips": 5,
-    "acvp": 0,
-    "cc": 0,
-    "total": 5
-  },
-  {
     "vendor": "Cloud Software Group",
     "fips": 4,
     "acvp": 0,
@@ -532,7 +546,7 @@
     "total": 5
   },
   {
-    "vendor": "Micron Technology, Inc.",
+    "vendor": "Solidigm Inc.",
     "fips": 4,
     "acvp": 1,
     "cc": 0,
@@ -560,20 +574,6 @@
     "total": 5
   },
   {
-    "vendor": "Secunet Security Networks AG",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 5,
-    "total": 5
-  },
-  {
-    "vendor": "Broadcom",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 5,
-    "total": 5
-  },
-  {
     "vendor": "High Security Labs Ltd.",
     "fips": 0,
     "acvp": 0,
@@ -588,9 +588,9 @@
     "total": 4
   },
   {
-    "vendor": "Geomys LLC",
-    "fips": 1,
-    "acvp": 3,
+    "vendor": "Blackberry Limited",
+    "fips": 2,
+    "acvp": 2,
     "cc": 0,
     "total": 4
   },
@@ -630,13 +630,6 @@
     "total": 4
   },
   {
-    "vendor": "Corsec Security, Inc.",
-    "fips": 4,
-    "acvp": 0,
-    "cc": 0,
-    "total": 4
-  },
-  {
     "vendor": "DigiCert, Inc.",
     "fips": 3,
     "acvp": 1,
@@ -669,6 +662,20 @@
     "fips": 2,
     "acvp": 0,
     "cc": 2,
+    "total": 4
+  },
+  {
+    "vendor": "Honeywell International Inc.",
+    "fips": 2,
+    "acvp": 0,
+    "cc": 2,
+    "total": 4
+  },
+  {
+    "vendor": "AudioCodes Ltd.",
+    "fips": 4,
+    "acvp": 0,
+    "cc": 0,
     "total": 4
   },
   {
@@ -714,6 +721,13 @@
     "total": 4
   },
   {
+    "vendor": "Broadcom",
+    "fips": 0,
+    "acvp": 0,
+    "cc": 4,
+    "total": 4
+  },
+  {
     "vendor": "Belkin International, Inc.",
     "fips": 0,
     "acvp": 0,
@@ -721,10 +735,10 @@
     "total": 4
   },
   {
-    "vendor": "LG Electronics, Inc.",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 4,
+    "vendor": "NVIDIA Corporation",
+    "fips": 1,
+    "acvp": 2,
+    "cc": 1,
     "total": 4
   },
   {
@@ -756,13 +770,6 @@
     "total": 3
   },
   {
-    "vendor": "Google, Inc.",
-    "fips": 1,
-    "acvp": 2,
-    "cc": 0,
-    "total": 3
-  },
-  {
     "vendor": "Industrial Technology Research Institute (ITRI)",
     "fips": 0,
     "acvp": 3,
@@ -780,6 +787,13 @@
     "vendor": "Shanghai Uni-Sentry Intelligent Technology Co., LTD",
     "fips": 0,
     "acvp": 3,
+    "cc": 0,
+    "total": 3
+  },
+  {
+    "vendor": "The OpenSSL Corporation",
+    "fips": 1,
+    "acvp": 2,
     "cc": 0,
     "total": 3
   },
@@ -819,6 +833,13 @@
     "total": 3
   },
   {
+    "vendor": "Corsec Security, Inc.",
+    "fips": 3,
+    "acvp": 0,
+    "cc": 0,
+    "total": 3
+  },
+  {
     "vendor": "ST Engineering Urban Solutions Ltd.",
     "fips": 3,
     "acvp": 0,
@@ -844,6 +865,13 @@
     "fips": 2,
     "acvp": 0,
     "cc": 1,
+    "total": 3
+  },
+  {
+    "vendor": "SAP SE",
+    "fips": 2,
+    "acvp": 1,
+    "cc": 0,
     "total": 3
   },
   {
@@ -875,13 +903,6 @@
     "total": 3
   },
   {
-    "vendor": "Honeywell International Inc.",
-    "fips": 1,
-    "acvp": 0,
-    "cc": 2,
-    "total": 3
-  },
-  {
     "vendor": "Ampex Data Systems Corporation",
     "fips": 1,
     "acvp": 0,
@@ -889,16 +910,9 @@
     "total": 3
   },
   {
-    "vendor": "AudioCodes Ltd.",
+    "vendor": "Geotab Inc.",
     "fips": 3,
     "acvp": 0,
-    "cc": 0,
-    "total": 3
-  },
-  {
-    "vendor": "Solidigm Inc.",
-    "fips": 2,
-    "acvp": 1,
     "cc": 0,
     "total": 3
   },
@@ -994,21 +1008,7 @@
     "total": 3
   },
   {
-    "vendor": "Evertz Microsystems",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 3,
-    "total": 3
-  },
-  {
     "vendor": "Check Point Software Technologies Ltd.",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 3,
-    "total": 3
-  },
-  {
-    "vendor": "Gigamon, Inc",
     "fips": 0,
     "acvp": 0,
     "cc": 3,
@@ -1022,10 +1022,10 @@
     "total": 3
   },
   {
-    "vendor": "NVIDIA Corporation",
+    "vendor": "LG Electronics, Inc.",
     "fips": 0,
-    "acvp": 2,
-    "cc": 1,
+    "acvp": 0,
+    "cc": 3,
     "total": 3
   },
   {
@@ -1071,11 +1071,11 @@
     "total": 3
   },
   {
-    "vendor": "Blackberry Limited",
-    "fips": 0,
+    "vendor": "Phison Electronics Corporation",
+    "fips": 1,
     "acvp": 2,
     "cc": 0,
-    "total": 2
+    "total": 3
   },
   {
     "vendor": "Centre for Development of Telematics",
@@ -1100,6 +1100,13 @@
   },
   {
     "vendor": "FortifyIQ, Inc.",
+    "fips": 0,
+    "acvp": 2,
+    "cc": 0,
+    "total": 2
+  },
+  {
+    "vendor": "Google, Inc.",
     "fips": 0,
     "acvp": 2,
     "cc": 0,
@@ -1141,9 +1148,9 @@
     "total": 2
   },
   {
-    "vendor": "The OpenSSL Corporation",
-    "fips": 0,
-    "acvp": 2,
+    "vendor": "Silvus Technologies",
+    "fips": 1,
+    "acvp": 1,
     "cc": 0,
     "total": 2
   },
@@ -1372,13 +1379,6 @@
     "total": 2
   },
   {
-    "vendor": "SAP SE",
-    "fips": 1,
-    "acvp": 1,
-    "cc": 0,
-    "total": 2
-  },
-  {
     "vendor": "Ezurio",
     "fips": 2,
     "acvp": 0,
@@ -1491,7 +1491,7 @@
     "total": 2
   },
   {
-    "vendor": "Geotab Inc.",
+    "vendor": "Nokia of America Corporation (Nokia)",
     "fips": 2,
     "acvp": 0,
     "cc": 0,
@@ -1568,6 +1568,13 @@
     "total": 2
   },
   {
+    "vendor": "Nokia",
+    "fips": 1,
+    "acvp": 1,
+    "cc": 0,
+    "total": 2
+  },
+  {
     "vendor": "Deutsche Telekom Security GmbH",
     "fips": 0,
     "acvp": 0,
@@ -1583,13 +1590,6 @@
   },
   {
     "vendor": "Waterfall Security Solutions Ltd.",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 2,
-    "total": 2
-  },
-  {
-    "vendor": "DIGISTOR",
     "fips": 0,
     "acvp": 0,
     "cc": 2,
@@ -1694,6 +1694,13 @@
     "total": 2
   },
   {
+    "vendor": "Evertz Microsystems",
+    "fips": 0,
+    "acvp": 0,
+    "cc": 2,
+    "total": 2
+  },
+  {
     "vendor": "Cellcrypt, Inc.",
     "fips": 0,
     "acvp": 0,
@@ -1715,14 +1722,14 @@
     "total": 2
   },
   {
-    "vendor": "CAE Inc.",
+    "vendor": "SonicWALL, Inc",
     "fips": 0,
     "acvp": 0,
     "cc": 2,
     "total": 2
   },
   {
-    "vendor": "SonicWALL, Inc",
+    "vendor": "Gigamon, Inc",
     "fips": 0,
     "acvp": 0,
     "cc": 2,
@@ -1820,13 +1827,6 @@
     "total": 2
   },
   {
-    "vendor": "Phison Electronics Corporation",
-    "fips": 1,
-    "acvp": 1,
-    "cc": 0,
-    "total": 2
-  },
-  {
     "vendor": "SEALSQ",
     "fips": 2,
     "acvp": 0,
@@ -1873,13 +1873,6 @@
     "fips": 2,
     "acvp": 0,
     "cc": 0,
-    "total": 2
-  },
-  {
-    "vendor": "RackTop Systems",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 2,
     "total": 2
   },
   {
@@ -2031,13 +2024,6 @@
   },
   {
     "vendor": "Secure-IC",
-    "fips": 0,
-    "acvp": 1,
-    "cc": 0,
-    "total": 1
-  },
-  {
-    "vendor": "Silvus Technologies",
     "fips": 0,
     "acvp": 1,
     "cc": 0,
@@ -3010,13 +2996,6 @@
     "total": 1
   },
   {
-    "vendor": "Advanced Micro Devices (AMD), Microsoft Corporation",
-    "fips": 1,
-    "acvp": 0,
-    "cc": 0,
-    "total": 1
-  },
-  {
     "vendor": "THALES",
     "fips": 1,
     "acvp": 0,
@@ -3046,13 +3025,6 @@
   },
   {
     "vendor": "Advanced Micro Devices, Inc. (AMD)",
-    "fips": 1,
-    "acvp": 0,
-    "cc": 0,
-    "total": 1
-  },
-  {
-    "vendor": "Nokia of America Corporation (Nokia)",
     "fips": 1,
     "acvp": 0,
     "cc": 0,
@@ -3179,13 +3151,6 @@
   },
   {
     "vendor": "Cisco Systems Inc",
-    "fips": 1,
-    "acvp": 0,
-    "cc": 0,
-    "total": 1
-  },
-  {
-    "vendor": "Nokia",
     "fips": 1,
     "acvp": 0,
     "cc": 0,
@@ -3340,6 +3305,13 @@
   },
   {
     "vendor": "Radware, LTD.",
+    "fips": 0,
+    "acvp": 0,
+    "cc": 1,
+    "total": 1
+  },
+  {
+    "vendor": "DIGISTOR",
     "fips": 0,
     "acvp": 0,
     "cc": 1,
@@ -3668,6 +3640,13 @@
     "total": 1
   },
   {
+    "vendor": "Secunet Security Networks AG",
+    "fips": 0,
+    "acvp": 0,
+    "cc": 1,
+    "total": 1
+  },
+  {
     "vendor": "Thinklogical LLC",
     "fips": 0,
     "acvp": 0,
@@ -3738,6 +3717,13 @@
     "total": 1
   },
   {
+    "vendor": "CAE Inc.",
+    "fips": 0,
+    "acvp": 0,
+    "cc": 1,
+    "total": 1
+  },
+  {
     "vendor": "Klas",
     "fips": 0,
     "acvp": 0,
@@ -3788,13 +3774,6 @@
   },
   {
     "vendor": "Infinera Corporation",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 1,
-    "total": 1
-  },
-  {
-    "vendor": "Trend Micro",
     "fips": 0,
     "acvp": 0,
     "cc": 1,
@@ -4298,13 +4277,6 @@
     "total": 1
   },
   {
-    "vendor": "Nokia Solutions and Networks Oy",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 1,
-    "total": 1
-  },
-  {
     "vendor": "Cherry Digital Health GmbH",
     "fips": 0,
     "acvp": 0,
@@ -4438,6 +4410,13 @@
     "total": 1
   },
   {
+    "vendor": "Western Digital Corporation",
+    "fips": 0,
+    "acvp": 1,
+    "cc": 0,
+    "total": 1
+  },
+  {
     "vendor": "RigSec Technology Limited",
     "fips": 1,
     "acvp": 0,
@@ -4449,27 +4428,6 @@
     "fips": 0,
     "acvp": 1,
     "cc": 0,
-    "total": 1
-  },
-  {
-    "vendor": "ITCEN PNS Co., Ltd",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 1,
-    "total": 1
-  },
-  {
-    "vendor": "System Consultancy Services Sdn. Bhd.",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 1,
-    "total": 1
-  },
-  {
-    "vendor": "High Sec Labs, Inc.",
-    "fips": 0,
-    "acvp": 0,
-    "cc": 1,
     "total": 1
   },
   {
@@ -4490,6 +4448,83 @@
     "vendor": "Vindicator Technologies Inc.",
     "fips": 1,
     "acvp": 0,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "PQShield Ltd.",
+    "fips": 1,
+    "acvp": 0,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "",
+    "fips": 1,
+    "acvp": 0,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "Hewlett Packard Enterprise Development LP",
+    "fips": 1,
+    "acvp": 0,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "Zimperium, Inc.",
+    "fips": 1,
+    "acvp": 0,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "Securemetric Technology Sdn. Bhd.",
+    "fips": 1,
+    "acvp": 0,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "DataPatrol L.L.C-FZ",
+    "fips": 1,
+    "acvp": 0,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "Bluebird Inc.",
+    "fips": 1,
+    "acvp": 0,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "Eidetic Communications Inc.",
+    "fips": 0,
+    "acvp": 1,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "China Resources Microelectronics Limited",
+    "fips": 0,
+    "acvp": 1,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "Green Hills Software",
+    "fips": 0,
+    "acvp": 1,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "WisRoot Tech",
+    "fips": 0,
+    "acvp": 1,
     "cc": 0,
     "total": 1
   }

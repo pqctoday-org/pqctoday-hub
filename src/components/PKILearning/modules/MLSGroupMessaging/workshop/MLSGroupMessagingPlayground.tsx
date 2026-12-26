@@ -14,6 +14,7 @@ import { WhyThisMatters } from '@/components/ui/WhyThisMatters'
  *   2. TreeKEM ratchet-tree visualizer (RFC 9420 direct-path math), with a note on when a
  *      Commit does and does not recover from a compromised member
  *   3. Provider architecture — how openmls_pqctoday_crypto wires PKCS#11 to OpenMLS
+ *   4. Reinitialization check — verify a proposed cipher-suite upgrade via group reinitialization
  */
 export const MLSGroupMessagingPlayground: React.FC = () => (
   <div className="max-w-7xl mx-auto space-y-6">
@@ -45,7 +46,8 @@ export const MLSGroupMessagingPlayground: React.FC = () => (
           <strong>Another member&apos;s Commit:</strong> its new path secrets are encrypted to nodes
           whose private keys Bob, and so the attacker, still holds. An attacker who sees the Commit
           can follow the new epoch. A Commit that only adds members or injects a PSK may omit the
-          path, and then no fresh secret enters the key schedule at all.
+          path. Then no new path secret enters the key schedule, although an injected PSK still adds
+          its own secret.
         </li>
         <li>
           <strong>Bob&apos;s fresh leaf key, committed:</strong> recovery begins when the group
@@ -64,7 +66,7 @@ export const MLSGroupMessagingPlayground: React.FC = () => (
       <p>
         In the draft pure post-quantum suite{' '}
         <strong>MLS_192_MLKEM768_AES256GCM_SHA384_MLDSA65</strong>{' '}
-        (draft-ietf-mls-pq-ciphersuites-07), path secrets are HPKE-encrypted to{' '}
+        (draft-ietf-mls-pq-ciphersuites-09), path secrets are HPKE-encrypted to{' '}
         <strong>ML-KEM-768</strong> public keys and signatures use <strong>ML-DSA-65</strong>, so
         both confidentiality and authentication use post-quantum algorithms. The draft&apos;s first
         eight suites keep a traditional signature and provide post-quantum confidentiality against

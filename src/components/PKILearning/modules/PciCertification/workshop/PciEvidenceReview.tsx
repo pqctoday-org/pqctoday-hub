@@ -16,7 +16,6 @@
 import { useMemo, useState, type FC } from 'react'
 import clsx from 'clsx'
 import {
-  AlertTriangle,
   CheckCircle2,
   ClipboardList,
   ExternalLink,
@@ -47,6 +46,7 @@ import {
 import { PciDeploymentEvidence } from './PciDeploymentEvidence'
 import { PciCite } from '../components/sections/PciSections'
 import { formatDateStamp } from '@/lib/format'
+import { RoleButton } from '@/components/grammar'
 
 const VERDICTS: Verdict[] = ['supported', 'not-supported', 'needs-more']
 
@@ -76,10 +76,13 @@ const ListingReader: FC<{ initialListing?: string }> = ({ initialListing }) => {
   const capturedOn = captureDateLabel(pciListingFixture.asOf)
 
   return (
-    <section className="glass-panel space-y-4 p-5" aria-labelledby="pci-listing-reader">
+    <section
+      className="rounded-2xl border border-border bg-card space-y-4 p-5"
+      aria-labelledby="pci-listing-reader"
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 id="pci-listing-reader" className="text-lg font-bold text-foreground">
+          <h3 id="pci-listing-reader" className="type-block-title">
             Part A — Read a real PTS HSM listing
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -194,7 +197,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="w-full space-y-6">
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-start gap-3">
           <FileSearch size={22} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
           <div className="space-y-1 text-sm text-foreground/80">
@@ -212,10 +215,13 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
 
       <ListingReader initialListing={stringConfig(config, 'listing')} />
 
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="pci-evidence-packet">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="pci-evidence-packet"
+      >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h3 id="pci-evidence-packet" className="text-lg font-bold text-foreground">
+            <h3 id="pci-evidence-packet" className="type-block-title">
               Part B — Review the evidence packet
             </h3>
             <p className="text-sm text-muted-foreground">
@@ -240,7 +246,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {EVIDENCE_DOCS.map((d) => (
-            <div key={d.id} className="rounded-lg border border-border bg-muted/30 p-3">
+            <div key={d.id} className="space-y-1.5">
               <p className="mb-2 text-xs font-bold text-foreground">{d.title}</p>
               <dl className="space-y-1 text-xs">
                 {d.fields.map(([k, v]) => (
@@ -250,7 +256,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
                   </div>
                 ))}
               </dl>
-              <p className="mt-2 text-[11px] italic text-muted-foreground">{d.note}</p>
+              <p className="mt-2 type-small italic text-muted-foreground">{d.note}</p>
             </div>
           ))}
         </div>
@@ -270,15 +276,15 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
                   <legend className="mb-1 text-xs text-muted-foreground">Your verdict</legend>
                   <div className="flex flex-wrap gap-2">
                     {VERDICTS.map((v) => (
-                      <Button
+                      <RoleButton
+                        emphasis="primary"
                         key={v}
-                        size="sm"
-                        variant={a.verdict === v ? 'gradient' : 'outline'}
+                        dense
                         aria-pressed={a.verdict === v}
                         onClick={() => setAnswer(c.id, { verdict: v })}
                       >
                         {VERDICT_LABELS[v]}
-                      </Button>
+                      </RoleButton>
                     ))}
                   </div>
                 </fieldset>
@@ -289,6 +295,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
                   <div className="flex flex-wrap gap-2">
                     {EVIDENCE_DOCS.map((d) => (
                       <Button
+                        className="max-md:min-h-touch"
                         key={d.id}
                         size="sm"
                         variant={a.doc === d.id ? 'secondary' : 'ghost'}
@@ -337,10 +344,10 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
         </ol>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="gradient" disabled={!complete} onClick={() => setChecked(true)}>
+          <RoleButton emphasis="primary" disabled={!complete} onClick={() => setChecked(true)}>
             <ClipboardList size={16} className="mr-2" aria-hidden="true" />
             Check my review
-          </Button>
+          </RoleButton>
           <Button
             variant="outline"
             onClick={() => {
@@ -364,9 +371,12 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
       </section>
 
-      <section className="glass-panel space-y-3 p-5" aria-labelledby="pci-evidence-memo">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-3 p-5"
+        aria-labelledby="pci-evidence-memo"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 id="pci-evidence-memo" className="text-lg font-bold text-foreground">
+          <h3 id="pci-evidence-memo" className="type-block-title">
             Your evidence-review memo
           </h3>
           <div className="flex flex-wrap items-center justify-end gap-2">
@@ -388,18 +398,9 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
         <p className="text-xs text-muted-foreground">
           The step’s artifact: each claim, your verdict and the document you would check — plus,
-          once checked, the expected answer and why. Paste it into a review ticket or the capstone.
+          once checked, the expected answer and why. Paste it into a review ticket.
         </p>
         <CodeBlock code={memo} language="text" />
-        <p className="flex items-start gap-2 text-xs text-muted-foreground">
-          <AlertTriangle
-            size={14}
-            className="mt-0.5 shrink-0 text-status-warning"
-            aria-hidden="true"
-          />
-          Payment brands decide who must validate and which evidence they accept. This review
-          teaches how to read evidence; it is not an assessment.
-        </p>
       </section>
     </div>
   )

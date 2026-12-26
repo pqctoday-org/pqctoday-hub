@@ -127,8 +127,9 @@ export const NIST_DEPRECATION = {
  * This is a DIFFERENT clock from `CNSA_2_0`, and conflating the two is the most
  * common executive-level error about US PQC policy. CNSA 2.0 governs National
  * Security Systems; EO 14412 governs federal *civilian* High Value Assets and
- * high-impact systems, plus the contractors serving them. NSS are explicitly
- * out of scope for M-26-15.
+ * high-impact systems (and directs a Sec. 6(c) proposed FAR rule for covered
+ * contractors, binding only upon FAR finalization and contract incorporation).
+ * NSS are explicitly out of scope for M-26-15.
  *
  * The key-establishment/signature split is deliberate: key establishment
  * carries harvest-now-decrypt-later exposure, so it moves a year earlier.
@@ -141,8 +142,9 @@ export const EO_14412 = {
   /** Published in the Federal Register. */
   publishedDate: '2026-06-25',
   /**
-   * PQC for key establishment (ML-KEM / FIPS 203) on federal HVAs, high-impact
-   * systems and covered contractors — by 31 December of this year.
+   * PQC for key establishment (ML-KEM / FIPS 203) on federal HVAs and
+   * high-impact systems (and the target year directed under Sec. 6(c) for a
+   * proposed FAR rule covering federal contractors) — by 31 December of this year.
    * Same year as the US sim deadline, so it reads from the CSV.
    */
   keyEstablishment: US_DEADLINE,
@@ -285,7 +287,7 @@ export const PQC_TIMELINE_EVENTS: ReadonlyArray<{
   },
   {
     year: String(CNSA_2_0.networkingRequired),
-    event: 'CNSA 2.0: new networking equipment must support PQC',
+    event: 'CNSA 2.0: required in new National Security System acquisitions',
     frameworkPhase: 'p4',
   },
   {
@@ -300,7 +302,7 @@ export const PQC_TIMELINE_EVENTS: ReadonlyArray<{
   },
   {
     year: String(NIST_DEPRECATION.disallowClassical),
-    event: 'NIST target: disallow all classical public-key crypto',
+    event: 'NIST target: disallow quantum-vulnerable public-key crypto under its standards',
     frameworkPhase: 'p4',
   },
 ]

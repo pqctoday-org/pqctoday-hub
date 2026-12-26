@@ -106,10 +106,7 @@ export const ReportNextSteps = ({ result }: { result?: AssessmentResult }) => {
       className="mt-8 pt-6 border-t border-border"
       aria-labelledby="report-next-steps-heading"
     >
-      <h3
-        id="report-next-steps-heading"
-        className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground"
-      >
+      <h3 id="report-next-steps-heading" className="type-eyebrow mb-3 text-muted-foreground">
         Recommended next steps
       </h3>
       <div className="grid gap-3 sm:grid-cols-3">
@@ -122,8 +119,10 @@ export const ReportNextSteps = ({ result }: { result?: AssessmentResult }) => {
               to={step.to}
               onClick={() => logReportCta(step.key)}
               className={clsx(
-                'glass-panel flex flex-col gap-2 p-4 transition-all duration-200 hover:-translate-y-0.5',
-                primary ? 'border-l-4 border-l-primary' : 'border border-border'
+                'rounded-2xl bg-card flex flex-col gap-2 p-4 transition-colors hover:bg-muted/30',
+                primary
+                  ? 'border border-border border-l-4 border-l-primary'
+                  : 'border border-border'
               )}
             >
               <div className="flex items-center gap-2">

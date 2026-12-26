@@ -231,6 +231,11 @@ test.describe('registers and matrices', () => {
     // 4.229.0: the start-here sequence is the At a glance tiles; each tile is a link to its tool.
     const strip = page.getByRole('region', { name: 'At a glance' })
     await expect(strip).toBeVisible({ timeout: 30_000 })
+    // While the catalogue loads, a placeholder region with the same name says "Loading At a glance"; count the
+    // tiles only once it is gone (CI counted 0 on the placeholder).
+    await expect(strip.getByRole('status', { name: 'Loading At a glance' })).toHaveCount(0, {
+      timeout: 30_000,
+    })
     const tiles = strip.locator('[data-stat-tile]')
     const tileCount = await tiles.count()
     expect(tileCount).toBeGreaterThan(2)

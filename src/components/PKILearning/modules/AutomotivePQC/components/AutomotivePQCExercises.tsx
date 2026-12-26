@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import {
   SAMPLE_CHALLENGE_BYTES,
   buildCarKeyFlow,
   fragmentCount,
   summarizeCarKeyFlow,
 } from '../data/carKeyProtocolData'
+import { TagChip } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 /** Text for the car key exercise, computed from the same model the explorer uses. */
 function carKeyObservation(): string {
@@ -56,7 +56,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
       badge: 'Architecture',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The ADAS zone runs 12+ ECUs on automotive Ethernet with ECDSA P-256 signing \u2014 highest quantum exposure. The body zone uses CAN 2.0 with AES-CMAC (symmetric, quantum-safe). Zonal architecture consolidates 40% fewer ECUs but concentrates crypto risk in zone controllers.',
+        'The ADAS zone runs 12+ ECUs on automotive Ethernet with ECDSA P-256 signing \u2014 highest quantum exposure. The body zone is mostly LIN with a CAN secondary bus: its AES-128 immobilizer is symmetric, but the digital car key uses ECDH/ECDSA P-256 and is quantum-vulnerable. Zonal architecture concentrates crypto risk in zone controllers; in this mapper the style toggle changes only the explanatory note, not the ECU counts or buses.',
       config: { step: 0 },
     },
     {
@@ -64,7 +64,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
       title:
         '2. LiDAR Signing Throughput Challenge — Compare PQC signing speed for high-bandwidth sensors',
       description:
-        'Enable LiDAR (300 MB/s, 20 Hz) in the Sensor Data Integrity Simulator. Compare ML-DSA-44 vs FN-DSA-512 signing throughput. Determine whether per-frame signing meets the 50ms ADAS latency budget.',
+        'Enable LiDAR (300 MB/s, 20 Hz) in the Sensor Data Integrity Simulator. Compare ML-DSA-44 vs FN-DSA-512 signing throughput. Determine whether per-frame signing meets the 100 ms LiDAR latency budget shown for the sensor.',
       badge: 'Sensor',
       badgeColor: 'bg-secondary/10 text-secondary border-secondary/50',
       observe:
@@ -91,7 +91,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
       badge: 'Safety',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'ML-DSA-44 verification (~0.3ms on automotive SoC) easily fits the 10ms budget. However, in this module’s example, braking is assumed to need fail-operational behaviour: if the PQC path stalls, a second verification path that does not depend on the PQC code could keep braking while the failure is logged. Whether a design needs this, and what the second path is, comes from the function’s hazard analysis and safety goals, not from the ASIL letter; no standard cited here requires a classical backup.',
+        'ML-DSA-44 verification (~0.3ms on automotive SoC) easily fits the 10ms budget. However, in this module’s example, braking is assumed to need fail-operational behavior: if the PQC path stalls, a second verification path that does not depend on the PQC code could keep braking while the failure is logged. Whether a design needs this, and what the second path is, comes from the function’s hazard analysis and safety goals, not from the ASIL letter; no standard cited here requires a classical backup.',
       config: { step: 2 },
     },
     {
@@ -99,7 +99,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
       title:
         '4. Fleet OTA Campaign with PQC Signatures — Assess signature overhead for mass firmware updates',
       description:
-        'Open the OTA Orchestration Planner and compare its illustrative signature-overhead and campaign calculations. Load & Run opens this step without resetting your current fleet size or signature selection. The observations below describe the default six-target teaching sample with ML-DSA-65, not every current configuration.',
+        'Open the OTA Orchestration Planner and compare its illustrative signature-overhead and campaign calculations. The button opens this step without resetting your current fleet size or signature selection. The observations below describe the default six-target teaching sample with ML-DSA-65, not every current configuration.',
       badge: 'OTA',
       badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
       observe:
@@ -138,12 +138,12 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to explore zonal architecture crypto audits, sensor signing
           throughput, V2X channel load, safety-critical timing, OTA campaigns, car key protocols,
           and vehicle lifecycle planning. Each exercise opens the matching Workshop step &mdash;
-          click &quot;Load &amp; Run&quot; to begin.
+          click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -153,25 +153,21 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}

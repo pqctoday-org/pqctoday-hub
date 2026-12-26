@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
-import {
-  Play,
-  ChevronDown,
-  ChevronUp,
-  CheckSquare,
-  ShieldAlert,
-  Cpu,
-  Clock,
-  ClipboardCheck,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import React from 'react'
+import { Expander, TagChip } from '@/components/grammar'
+import { ShieldAlert, Cpu, Clock, ClipboardCheck } from 'lucide-react'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface EnergyUtilitiesWorkshopConfig {
   step: number
@@ -45,18 +37,18 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
     scenario:
       'A transmission utility modernizing 40 IEC 61850 substations is asked by an auditor to replace all classical cryptography with ML-DSA-44 signatures, including on GOOSE protection-relay tripping messages.',
     decisionPrompt:
-      'Why does placing 2,420 B ML-DSA-44 signatures directly on GOOSE frames fail engineering constraints, and what architecture achieves quantum-safe protection without breaking the <4 ms trip budget?',
+      'Why does placing 2,420 B ML-DSA-44 signatures directly on GOOSE frames not work, and what architecture achieves quantum-safe protection without breaking the 3 ms trip transfer time?',
     workshopStep: 1,
     workshopLabel: 'Open Step 2: Substation MTU & Latency Lab',
     icon: <Cpu size={18} className="text-primary" />,
     checklist: [
-      'Show that a 2,420 B ML-DSA-44 signature exceeds a 1,500 B Layer 2 Ethernet MTU and introduces unacceptable signing/verification jitter inside the <4 ms protection-relay loop.',
-      'Retain symmetric HMAC-SHA-256 (32 B MAC tag, 256-bit key) or AES-256-GCM on the real-time GOOSE/SV data plane.',
-      'Migrate out-of-band group key distribution (IEC 62351-9 / GDOI RFC 8052) and MMS supervisory TLS sessions to hybrid ML-KEM-768 (RFC 10024).',
+      'Show that a 2,420 B ML-DSA-44 signature exceeds a 1,500 B Layer 2 Ethernet MTU, and GOOSE cannot fragment; signing and verification time on relay hardware must also be measured.',
+      'Retain a symmetric MAC (AES-GMAC or HMAC-SHA-256 under IEC 62351-6) on the real-time GOOSE/SV data plane.',
+      'Move MMS supervisory TLS sessions to hybrid ML-KEM-768 (RFC 10024) where products support it. Group key distribution (IEC 62351-9 / GDOI RFC 8052) has no standard post-quantum option yet: ask vendors and IEC TC57 for the path.',
       'Distinguish the substation protection/firmware-update service from protected assets (field IED root-of-trust keys and relay settings).',
     ],
     evidenceToCollect:
-      'Hardware-in-the-loop (HIL) GOOSE trip latency report (<4 ms pass), GDOI KDC cipher configuration, and IEC 62351-6 architecture decision record.',
+      'Hardware-in-the-loop (HIL) GOOSE trip latency report (trip within 3 ms), GDOI KDC cipher configuration, and IEC 62351-6 architecture decision record.',
     limitationNote:
       'Lab MTU calculations in this Hub illustrate byte and latency budgets; production relay deployments must be validated on vendor HIL testbeds before energizing.',
   },
@@ -76,10 +68,10 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
       'Map the SCADA telemetry/control service separately from protected assets (long-lived grid topology records and state-estimator models).',
       'Verify hybrid ML-KEM-768 negotiation (X25519MLKEM768 0x11EC for TLS 1.3; RFC 9370 additional KE payloads for IKEv2) on BOTH primary fiber and failover microwave/cellular gateways.',
       'Test IKEv2 fragmentation (RFC 7383) and TCP MSS clamping on 1,400 B WAN links so 1,184 B ML-KEM-768 public keys do not stall failover re-keying.',
-      'Confirm DNP3-SA retains HMAC-SHA-256 per-message authentication while update-key distribution rides over PQC-protected tunnels.',
+      'Confirm DNP3-SA retains HMAC authentication of critical operations while update-key distribution rides over PQC-protected tunnels.',
     ],
     evidenceToCollect:
-      'Primary and failover gateway packet captures, negotiated IKEv2/TLS cipher telemetry, and CIP-010/CIP-012 change-control records.',
+      'Primary and failover gateway packet captures, negotiated IKEv2/TLS cipher telemetry, CIP-010 change-control records, and CIP-012 plan evidence.',
     limitationNote:
       'Protocol mapping here teaches boundary analysis; live failover testing must follow approved utility outage and change-management windows.',
   },
@@ -89,7 +81,7 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
     roleBadgeColor: 'bg-secondary/20 text-secondary-foreground border-secondary/40',
     title: '3. Plan a 20-Year AMI Smart-Meter Fleet Across Mosca Windows',
     scenario:
-      'A distribution utility operates 1.2 million DLMS/COSEM smart meters deployed in 2023 over a 127 B IEEE 802.15.4g RF-mesh with an 18-year asset lifespan and 10-year customer metering history retention.',
+      'A distribution utility operates 1.2 million DLMS/COSEM smart meters deployed in 2023 over a low-rate RF mesh (127 B IEEE 802.15.4 frames) with an 18-year asset lifespan and 10-year customer metering history retention.',
     decisionPrompt:
       'Why can the utility neither wait for full meter replacement nor push ML-DSA certificate chains over the RF-mesh today, and what two-track strategy closes the Mosca gap?',
     workshopStep: 2,
@@ -98,11 +90,11 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
     checklist: [
       'Calculate the Mosca horizon showing that 18-year meter lifespans and 7-year fleet replacement lead times extend past 2030/2035 transition targets.',
       'Separate the AMI head-end collection service from protected assets (10-year customer metering histories and fleet master keys).',
-      'Apply interim compensating controls immediately: hybrid TLS 1.3 (X25519MLKEM768) on collector-to-head-end backhaul plus diversified 256-bit symmetric DLMS/COSEM session keys.',
+      'Apply interim compensating controls immediately: hybrid TLS 1.3 (X25519MLKEM768) on collector-to-head-end backhaul plus the meter’s symmetric DLMS/COSEM protection with diversified keys.',
       'Specify LMS-SHA256 (NIST SP 800-208) or ML-DSA-44 bootloader verification and ML-KEM-768 provisioning support in next-generation meter RFPs.',
     ],
     evidenceToCollect:
-      'Fleet Mosca-window risk register, collector-to-HES TLS logs, DLMS/COSEM key-diversification audit, and RFP cryptographic requirements annex.',
+      'Fleet Mosca-window risk register, collector to head-end system (HES) TLS logs, DLMS/COSEM key-diversification audit, and RFP cryptographic requirements annex.',
     limitationNote:
       'Mosca calculators illustrate timing sensitivity using configurable assumptions; quantum threat arrival remains uncertain and requires periodic review.',
   },
@@ -119,10 +111,10 @@ const ROLE_EXERCISES: GridRoleExercise[] = [
     workshopLabel: 'Open Step 4: Grid Evidence Checklist',
     icon: <ClipboardCheck size={18} className="text-status-success" />,
     checklist: [
-      'Correct the regulatory claim: neither NERC CIP nor NIS2 sets a standalone PQC algorithm deadline — NERC CIP governs BES cyber controls (CIP-005/012/013) and NIS2 sets EU risk-management duties, while 2030/2035 targets come from the non-binding EU PQC Roadmap v1.1 and NIST IR 8547 (and EO 14412 / OMB M-26-15 for covered US federal civilian systems).',
+      'Correct the regulatory claim: neither NERC CIP nor NIS2 sets a standalone PQC algorithm deadline — NERC CIP governs BES cyber controls (CIP-005/012/013) and NIS2 sets EU risk-management duties, while 2030/2035 targets come from the non-binding EU PQC Roadmap v1.1 and NIST IR 8547 (and EO 14412 / OMB M-26-15 for the high-value and high-impact systems of US federal civilian agencies).',
       'Classify every unanswered OEM questionnaire item as Unverified / Evidence Gap — never as low exposure.',
       'Reject Historical FIPS 140-2 certificates (retired September 2026) and request active FIPS 140-3 CMVP certificate numbers under CIP-013 supply-chain reviews.',
-      'Track dated vendor milestones for LMS-SHA256 / ML-DSA firmware signing and IEC 62351-9 PQC support.',
+      'Track dated vendor milestones for LMS-SHA256 / ML-DSA firmware signing and a stated plan for post-quantum key distribution (IEC 62351-9).',
     ],
     evidenceToCollect:
       'Corrected board regulatory matrix, CIP-013 vendor evidence-gap register, active CMVP FIPS 140-3 IDs, and signed OEM roadmaps.',
@@ -135,14 +127,6 @@ export const EnergyUtilitiesExercises: React.FC<EnergyUtilitiesExercisesProps> =
   onNavigateToWorkshop,
   onSetWorkshopConfig,
 }) => {
-  const [openRubrics, setOpenRubrics] = useState<string[]>([])
-
-  const toggleRubric = (id: string) => {
-    setOpenRubrics((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    )
-  }
-
   const handleJump = (step: number) => {
     if (onSetWorkshopConfig) {
       onSetWorkshopConfig({ step })
@@ -154,7 +138,7 @@ export const EnergyUtilitiesExercises: React.FC<EnergyUtilitiesExercisesProps> =
   return (
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-2">
-        <h2 className="text-lg font-bold text-gradient">
+        <h2 className="type-section-title">
           Utility Decision Exercises &amp; Production Evidence Rubrics
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -166,30 +150,24 @@ export const EnergyUtilitiesExercises: React.FC<EnergyUtilitiesExercisesProps> =
 
       <div className="space-y-4">
         {ROLE_EXERCISES.map((ex) => {
-          const isOpen = openRubrics.includes(ex.id)
           return (
             <article key={ex.id} className="glass-panel p-6 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="p-2 rounded-lg bg-primary/10 shrink-0 mt-0.5">{ex.icon}</div>
                   <div className="space-y-1 min-w-0">
-                    <span
-                      className={`inline-block text-xs font-semibold px-2 py-0.5 rounded border ${ex.roleBadgeColor}`}
+                    <TagChip
+                      className={`inline-block px-2 py-0.5 rounded border ${ex.roleBadgeColor}`}
                     >
                       {ex.role}
-                    </span>
-                    <h3 className="text-base font-bold text-foreground">{ex.title}</h3>
+                    </TagChip>
+                    <h3 className="type-block-title">{ex.title}</h3>
                   </div>
                 </div>
-                <Button
-                  variant="gradient"
-                  size="sm"
+                <ExerciseStepButton
+                  stepIndex={ex.workshopStep}
                   onClick={() => handleJump(ex.workshopStep)}
-                  aria-label={ex.workshopLabel}
-                >
-                  <Play size={14} className="mr-1.5" />
-                  {ex.workshopLabel}
-                </Button>
+                />
               </div>
 
               <div className="space-y-2 text-sm text-foreground/85">
@@ -204,24 +182,8 @@ export const EnergyUtilitiesExercises: React.FC<EnergyUtilitiesExercisesProps> =
               </div>
 
               <div className="pt-1 border-t border-border/60">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => toggleRubric(ex.id)}
-                  aria-expanded={isOpen}
-                  className="px-2 text-primary hover:text-primary"
-                >
-                  <CheckSquare size={15} className="mr-1.5" />
-                  Decision &amp; Production Evidence Checklist
-                  {isOpen ? (
-                    <ChevronUp size={15} className="ml-1.5" />
-                  ) : (
-                    <ChevronDown size={15} className="ml-1.5" />
-                  )}
-                </Button>
-
-                {isOpen && (
-                  <div className="mt-3 rounded-lg border border-border bg-muted/30 p-4 space-y-3 text-xs">
+                <Expander compact title="Decision &amp; Production Evidence Checklist">
+                  <div className="mt-3 space-y-3 text-xs">
                     <ul className="space-y-1.5 list-disc pl-4 text-foreground/90">
                       {ex.checklist.map((item) => (
                         <li key={item}>{item}</li>
@@ -235,7 +197,7 @@ export const EnergyUtilitiesExercises: React.FC<EnergyUtilitiesExercisesProps> =
                       <p className="text-muted-foreground italic">{ex.limitationNote}</p>
                     </div>
                   </div>
-                )}
+                </Expander>
               </div>
             </article>
           )

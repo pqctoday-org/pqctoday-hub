@@ -4,6 +4,7 @@ import { Search, CheckCircle2, XCircle } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { normalizeAlgorithmName } from '@/data/cyclonedxCryptoRegistry'
+import { TagChip } from '@/components/grammar'
 
 /**
  * Algorithm Name Normalizer — the "one mechanism, many names" problem made
@@ -36,10 +37,10 @@ export function AlgorithmNormalizer() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <Search size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">Resolve a messy identifier</h3>
+          <h3 className="type-block-title">Resolve a messy identifier</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Paste an identifier the way a real tool would report it, or pick one below.
@@ -50,25 +51,29 @@ export function AlgorithmNormalizer() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="e.g. CKM_ECDSA_SHA256"
-          className="mt-3 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+          className="mt-3 w-full rounded-md border border-border bg-background px-3 py-2 max-md:min-h-touch text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
         />
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2">
           {PRESETS.map((p) => (
-            <Button
-              key={p.input}
-              variant="outline"
-              size="sm"
-              onClick={() => setQuery(p.input)}
-              className={query === p.input ? 'border-primary bg-primary/15 text-primary' : ''}
-              title={p.source}
-            >
-              {p.input}
-            </Button>
+            <div key={p.input} className="flex flex-col items-start gap-0.5">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setQuery(p.input)}
+                className={query === p.input ? 'border-primary bg-primary/15 text-primary' : ''}
+              >
+                {p.input}
+              </Button>
+              <span className="type-small text-muted-foreground">{p.source}</span>
+            </div>
           ))}
         </div>
       </div>
 
-      <section className="glass-panel p-4 space-y-2" aria-label="Sample deployment policy">
+      <section
+        className="rounded-2xl border border-border bg-card p-4 space-y-2"
+        aria-label="Sample deployment policy"
+      >
         <FilterDropdown
           label="Deployment profile"
           items={Object.entries(SIGNING_PROFILES).map(([id, entry]) => ({
@@ -93,26 +98,26 @@ export function AlgorithmNormalizer() {
       </section>
 
       {searched && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           {match ? (
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-status-success">
                 <CheckCircle2 size={16} /> Resolved to a canonical family
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold text-foreground">{match.family.family}</span>
+                <span className="type-block-title">{match.family.family}</span>
                 <span className="text-xs text-muted-foreground">
                   matched via {match.matchedOn.replace('-', ' ')}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[...new Set(match.family.variant.map((v) => v.primitive))].map((p) => (
-                  <span
+                  <TagChip
                     key={p}
-                    className="rounded bg-muted/50 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground"
+                    className="rounded bg-muted/50 px-1.5 py-0.5 text-muted-foreground"
                   >
                     {p}
-                  </span>
+                  </TagChip>
                 ))}
               </div>
               {match.family.standard.length > 0 && (
@@ -133,6 +138,12 @@ export function AlgorithmNormalizer() {
                   ))}
                 </div>
               )}
+              {match.family.standard.some((s) => s.name === 'FIPS186-4') && (
+                <p className="text-xs text-muted-foreground">
+                  This registry copy still cites FIPS 186-4. NIST replaced it with FIPS 186-5 in
+                  February 2023, and FIPS 186-4 was withdrawn a year later.
+                </p>
+              )}
             </div>
           ) : (
             <div className="space-y-2">
@@ -144,7 +155,11 @@ export function AlgorithmNormalizer() {
                 &ldquo;RSA&rdquo; family because it splits signature (RSASSA-PKCS1/PSS) from
                 encryption (RSAES-PKCS1/OAEP) from other uses. A scanner reporting just
                 &ldquo;RSA2048&rdquo; hasn&apos;t told you which one it found; that ambiguity is
-                exactly what a fully-qualified name is supposed to remove.
+                exactly what a fully-qualified name is supposed to remove. A scheme the registry
+                does not list (such as FN-DSA or HQC) has no family here, and a name that combines
+                separate algorithms (a hybrid or a TLS cipher suite) has no single one. This tool
+                matches family names and aliases only: algorithm OIDs and TLS code points are not
+                indexed here.
               </p>
             </div>
           )}

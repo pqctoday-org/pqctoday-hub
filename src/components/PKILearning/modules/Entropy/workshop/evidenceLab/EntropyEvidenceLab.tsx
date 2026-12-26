@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react'
 import { ChevronLeft, ChevronRight, Microscope } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { runSp80090b } from '@/wasm/entropy90b/estimatorClient'
 import type { DatasetProvenance } from '@/wasm/entropy90b/resultRecord'
@@ -644,7 +645,7 @@ export const EntropyEvidenceLab: FC = () => {
   return (
     <div className="space-y-5" data-testid="entropy-evidence-lab">
       <header className="space-y-2">
-        <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
+        <h3 className="type-section-title flex items-center gap-2">
           <Microscope size={20} className="text-primary" aria-hidden="true" />
           Entropy Evidence Lab (SP 800-90B)
         </h3>
@@ -666,24 +667,28 @@ export const EntropyEvidenceLab: FC = () => {
       </header>
 
       {noteDrafts.length > 0 && (
-        <details className="rounded border border-border p-3">
-          <summary>Previous conclusion drafts ({noteDrafts.length})</summary>
-          <p className="text-sm">
-            These drafts belong to their original datasets and tracks. They are not conclusions for
-            the current case. Drafts remain available in this open lab session.
-          </p>
-          {noteDrafts.map((draft, index) => (
-            <article key={index} aria-label={`Conclusion draft ${index + 1}`} className="mt-3">
-              <h4>
-                {draft.title} — {draft.track ?? 'Track not selected'}
-              </h4>
-              <p className="break-all text-xs">
-                Dataset SHA-256: {draft.datasetSha256 ?? 'Not loaded when drafted'}
-              </p>
-              <pre className="whitespace-pre-wrap text-sm">{draft.note}</pre>
-            </article>
-          ))}
-        </details>
+        <div className="rounded border border-border p-3">
+          <Expander
+            title={`Previous conclusion drafts (${noteDrafts.length})`}
+            className="border-b-0"
+          >
+            <p className="text-sm">
+              These drafts belong to their original datasets and tracks. They are not conclusions
+              for the current case. Drafts remain available in this open lab session.
+            </p>
+            {noteDrafts.map((draft, index) => (
+              <article key={index} aria-label={`Conclusion draft ${index + 1}`} className="mt-3">
+                <h4 className="type-block-title">
+                  {draft.title} — {draft.track ?? 'Track not selected'}
+                </h4>
+                <p className="break-all text-xs">
+                  Dataset SHA-256: {draft.datasetSha256 ?? 'Not loaded when drafted'}
+                </p>
+                <pre className="whitespace-pre-wrap text-sm">{draft.note}</pre>
+              </article>
+            ))}
+          </Expander>
+        </div>
       )}
       <nav aria-label="Evidence lab steps">
         <ol className="flex flex-wrap gap-1.5">
@@ -695,7 +700,7 @@ export const EntropyEvidenceLab: FC = () => {
                 aria-current={i === screen ? 'step' : undefined}
                 disabled={!canGo(i)}
                 onClick={() => setScreen(i)}
-                className={`text-xs ${i === screen ? SELECTED : ''}`}
+                className={`text-xs ${i === screen ? SELECTED : ''} max-md:min-h-touch`}
               >
                 {i + 1}. {sc.title}
               </Button>
@@ -713,7 +718,7 @@ export const EntropyEvidenceLab: FC = () => {
 
       {manifest && (
         <section aria-labelledby="evl-screen-title" className="space-y-4">
-          <h4 id="evl-screen-title" className="text-base font-semibold text-foreground">
+          <h4 id="evl-screen-title" className="type-block-title">
             {screen + 1}. {s.title}
             {labCase && screen > 0 && (
               <span className="block text-xs font-normal text-muted-foreground">
@@ -822,7 +827,7 @@ export const EntropyEvidenceLab: FC = () => {
             </Button>
             {screen < SCREENS.length - 1 && (
               <Button
-                variant="gradient"
+                variant="default"
                 onClick={() => setScreen((i) => i + 1)}
                 disabled={!canNext}
                 data-testid="evl-next"

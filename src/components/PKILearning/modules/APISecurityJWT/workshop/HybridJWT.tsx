@@ -11,6 +11,7 @@ import {
   verifyJWS,
   base64urlDecode,
   base64urlEncode,
+  es256CompactLength,
   isSoftHsmSupported,
   type JwsKeyPair,
   type SignedJwsResult,
@@ -45,8 +46,9 @@ interface CompositeResult {
 
 type HybridResult = NestedResult | CompositeResult
 
-const ES256_INFO = JOSE_SIGNING_ALGORITHMS.find((a) => a.jose === 'ES256')!
-const MLDSA65_INFO = JOSE_SIGNING_ALGORITHMS.find((a) => a.jose === 'ML-DSA-65')!
+const MLDSA44_INFO = JOSE_SIGNING_ALGORITHMS.find((a) => a.jose === 'ML-DSA-44')!
+// The ES256-only token over the same sample claims.
+const ES256_BASELINE_BYTES = es256CompactLength(createJWTPayload(SAMPLE_JWT_PAYLOAD).length)
 
 export const HybridJWT: React.FC = () => {
   const [selectedApproach, setSelectedApproach] = useState<HybridApproach>('nested')
@@ -130,14 +132,14 @@ export const HybridJWT: React.FC = () => {
           outerSignatureBytes: outerSigned.signature.length,
         })
       } else {
-        // ── Composite: ML-DSA-65-Ed25519 per draft-ietf-jose-pq-composite-sigs-06
+        // ── Composite: ML-DSA-44-Ed25519 per draft-ietf-jose-pq-composite-sigs-07
         // Composite always uses noble — no softhsmv3 path for Ed25519 traditional component.
         setStep(1)
-        const kp = await generateJwsKeyPair({ alg: 'ML-DSA-65-Ed25519', backend: 'noble' })
+        const kp = await generateJwsKeyPair({ alg: 'ML-DSA-44-Ed25519', backend: 'noble' })
         setKeyPair(kp)
         setStep(2)
         const signed = await signJWS({
-          alg: 'ML-DSA-65-Ed25519',
+          alg: 'ML-DSA-44-Ed25519',
           payload: SAMPLE_JWT_PAYLOAD,
           keyPair: kp,
           backend: 'noble',
@@ -208,7 +210,7 @@ export const HybridJWT: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Hybrid JWT Creation</h3>
+        <h3 className="type-section-title mb-2">Hybrid JWT Creation</h3>
         <p className="text-sm text-muted-foreground">
           During the PQC transition, a hybrid JWT combines a classical and a PQC signature, so
           forging a token requires breaking both algorithms, provided the verifier requires both
@@ -219,7 +221,7 @@ export const HybridJWT: React.FC = () => {
             rel="noopener noreferrer"
             className="text-primary underline"
           >
-            draft-ietf-jose-pq-composite-sigs-06
+            draft-ietf-jose-pq-composite-sigs-07
           </a>{' '}
           and verifies against that draft&apos;s published examples; it is a work-in-progress
           Internet-Draft, so treat this tab as experimental.
@@ -237,7 +239,7 @@ export const HybridJWT: React.FC = () => {
             setVerifyValid(null)
             setStep(0)
           }}
-          className={`border transition-colors ${
+          className={`max-md:min-h-touch border transition-colors ${
             selectedApproach === 'nested'
               ? 'bg-primary/10 border-primary/50'
               : 'bg-muted/50 border-border hover:border-primary/30'
@@ -268,7 +270,7 @@ export const HybridJWT: React.FC = () => {
             setVerifyValid(null)
             setStep(0)
           }}
-          className={`border transition-colors ${
+          className={`max-md:min-h-touch border transition-colors ${
             selectedApproach === 'composite'
               ? 'bg-primary/10 border-primary/50'
               : 'bg-muted/50 border-border hover:border-primary/30'
@@ -281,11 +283,11 @@ export const HybridJWT: React.FC = () => {
                 selectedApproach === 'composite' ? 'text-primary' : 'text-muted-foreground'
               }
             />
-            <span className="text-sm font-bold text-foreground">Composite (ML-DSA-65-Ed25519)</span>
+            <span className="text-sm font-bold text-foreground">Composite (ML-DSA-44-Ed25519)</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            A single JWT with <code className="text-foreground/80">alg: ML-DSA-65-Ed25519</code>.
-            The signature is the ML-DSA-65 signature followed directly by the Ed25519 signature (no
+            A single JWT with <code className="text-foreground/80">alg: ML-DSA-44-Ed25519</code>.
+            The signature is the ML-DSA-44 signature followed directly by the Ed25519 signature (no
             length prefix). Both sign M&prime;, a domain-separated hash of the signing input, and
             both must verify.
           </p>
@@ -294,12 +296,12 @@ export const HybridJWT: React.FC = () => {
 
       {/* Backend selector — toggle only affects nested outer ML-DSA-65 sign */}
       {hsmAvailable && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck size={16} className="text-primary" />
-            <h4 className="text-sm font-bold text-foreground">Signing backend</h4>
+            <h4 className="type-block-title">Signing backend</h4>
             {selectedApproach === 'composite' && (
-              <span className="text-[10px] text-muted-foreground ml-1">(nested outer only)</span>
+              <span className="type-small text-muted-foreground ml-1">(nested outer only)</span>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -310,7 +312,7 @@ export const HybridJWT: React.FC = () => {
                 setResult(null)
                 setVerifyValid(null)
               }}
-              className={`px-3 py-1.5 rounded text-xs font-medium border ${
+              className={`max-md:min-h-touch px-3 py-1.5 rounded text-xs font-medium border ${
                 effectiveBackend === 'noble'
                   ? 'bg-primary/20 text-primary border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'
@@ -326,7 +328,7 @@ export const HybridJWT: React.FC = () => {
                 setVerifyValid(null)
               }}
               disabled={selectedApproach === 'composite'}
-              className={`px-3 py-1.5 rounded text-xs font-medium border disabled:opacity-40 ${
+              className={`max-md:min-h-touch px-3 py-1.5 rounded text-xs font-medium border disabled:opacity-40 ${
                 effectiveBackend === 'softhsmv3'
                   ? 'bg-primary/20 text-primary border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'
@@ -347,8 +349,8 @@ export const HybridJWT: React.FC = () => {
       )}
 
       {/* Step-by-step visual */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-3">
           {selectedApproach === 'nested' ? 'Nested JWT' : 'Composite'} Creation Flow
         </h4>
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-0">
@@ -362,7 +364,7 @@ export const HybridJWT: React.FC = () => {
             >
               Step 1
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               {selectedApproach === 'nested' ? 'ES256 Inner Sign' : 'Generate composite key'}
             </div>
           </div>
@@ -377,10 +379,10 @@ export const HybridJWT: React.FC = () => {
             >
               Step 2
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               {selectedApproach === 'nested'
                 ? 'ML-DSA-65 Outer Sign'
-                : 'Sign M\u2032 with ML-DSA-65 + Ed25519'}
+                : 'Sign M\u2032 with ML-DSA-44 + Ed25519'}
             </div>
           </div>
           <ArrowRight size={14} className="text-muted-foreground hidden sm:block mx-1" />
@@ -394,7 +396,7 @@ export const HybridJWT: React.FC = () => {
             >
               Step 3
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               {selectedApproach === 'nested' ? 'Assemble nested token' : 'Concatenate signatures'}
             </div>
           </div>
@@ -404,7 +406,7 @@ export const HybridJWT: React.FC = () => {
       {/* Create Button */}
       <div className="flex justify-center gap-2">
         <Button
-          variant="gradient"
+          variant="default"
           onClick={() => void handleCreate()}
           disabled={isCreating || (effectiveBackend === 'softhsmv3' && !hsmCtx)}
           className="px-6 py-3 font-bold rounded-lg disabled:opacity-50 transition-colors flex items-center gap-2"
@@ -424,7 +426,7 @@ export const HybridJWT: React.FC = () => {
         )}
         {verifyValid !== null && <Verdict word={verifyValid ? 'Valid' : 'Invalid'} />}
         {verifyValid !== null && result?.approach === 'nested' && nestedVerify && (
-          <span className="flex items-center text-[10px] text-muted-foreground">
+          <span className="flex items-center type-small text-muted-foreground">
             outer ML-DSA-65: {nestedVerify.outer ? 'valid' : 'invalid'} · inner ES256:{' '}
             {nestedVerify.inner === null ? 'not checked' : nestedVerify.inner ? 'valid' : 'invalid'}
           </span>
@@ -440,16 +442,16 @@ export const HybridJWT: React.FC = () => {
       {/* Result Display */}
       {result?.approach === 'nested' && (
         <>
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-warning" />
-              <h4 className="text-sm font-bold text-foreground">Inner JWT (ES256, WebCrypto)</h4>
-              <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
+              <h4 className="type-block-title">Inner JWT (ES256, WebCrypto)</h4>
+              <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
                 Classical signature
               </span>
             </div>
             <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
-              <code className="text-[10px] font-mono text-foreground/70 break-all">
+              <code className="type-code font-mono text-foreground/70 break-all">
                 {result.innerJwt.substring(0, 200)}
                 {result.innerJwt.length > 200 && '...'}
               </code>
@@ -459,22 +461,22 @@ export const HybridJWT: React.FC = () => {
             </div>
           </div>
 
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-success" />
-              <h4 className="text-sm font-bold text-foreground">
+              <h4 className="type-block-title">
                 Outer JWT (ML-DSA-65,{' '}
                 {effectiveBackend === 'softhsmv3'
                   ? 'softhsmv3 PKCS#11 v3.2'
                   : '@noble/post-quantum'}
                 )
               </h4>
-              <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
+              <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
                 PQC signature
               </span>
             </div>
             <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
-              <code className="text-[10px] font-mono text-foreground/70 break-all">
+              <code className="type-code font-mono text-foreground/70 break-all">
                 {result.outerJwt.token.substring(0, 200)}
                 {result.outerJwt.token.length > 200 && '...'}
               </code>
@@ -488,16 +490,16 @@ export const HybridJWT: React.FC = () => {
       )}
 
       {result?.approach === 'composite' && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle size={16} className="text-success" />
-            <h4 className="text-sm font-bold text-foreground">Composite JWT (ML-DSA-65-Ed25519)</h4>
-            <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-warning/20 text-warning border-warning/50">
-              draft-ietf-jose-pq-composite-sigs-06 · experimental
+            <h4 className="type-block-title">Composite JWT (ML-DSA-44-Ed25519)</h4>
+            <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
+              draft-ietf-jose-pq-composite-sigs-07 · experimental
             </span>
           </div>
           <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
-            <code className="text-[10px] font-mono text-foreground/70 break-all">
+            <code className="type-code font-mono text-foreground/70 break-all">
               <span className="text-primary">{result.jwt.headerB64}</span>
               <span className="text-muted-foreground font-bold">.</span>
               <span className="text-success">{result.jwt.payloadB64}</span>
@@ -509,26 +511,27 @@ export const HybridJWT: React.FC = () => {
             </code>
           </div>
           <div className="mt-2 text-xs text-muted-foreground">
-            Size: {result.jwt.token.length} chars · composite signature: {result.signatureBytes} B
-            (3,309 B ML-DSA-65 + 64 B Ed25519, directly concatenated)
+            Size: {result.jwt.token.length} chars · composite signature: {result.signatureBytes} B (
+            {MLDSA44_INFO.sigBytes!.toLocaleString()} B ML-DSA-44 + 64 B Ed25519, directly
+            concatenated)
           </div>
         </div>
       )}
 
       {result && (
-        <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Size Breakdown</h4>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h4 className="type-block-title mb-3">Size Breakdown</h4>
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">Classical baseline (~ES256 only)</span>
-                <span className="font-mono text-foreground">~{ES256_INFO.sigBytes! + 200} B</span>
+                <span className="text-muted-foreground">Classical baseline (ES256 only)</span>
+                <span className="font-mono text-foreground">{ES256_BASELINE_BYTES} B</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div
                   className="bg-warning/60 h-3 rounded-full transition-all"
                   style={{
-                    width: `${Math.min(100, ((ES256_INFO.sigBytes! + 200) / totalSize) * 100)}%`,
+                    width: `${Math.min(100, (ES256_BASELINE_BYTES / totalSize) * 100)}%`,
                   }}
                 />
               </div>
@@ -538,7 +541,7 @@ export const HybridJWT: React.FC = () => {
                 <span className="text-muted-foreground">
                   {selectedApproach === 'nested'
                     ? 'Nested Hybrid (ES256 + ML-DSA-65)'
-                    : 'Composite ML-DSA-65-Ed25519'}
+                    : 'Composite ML-DSA-44-Ed25519'}
                 </span>
                 <span className="font-mono text-foreground">
                   {totalSize.toLocaleString()} chars ({(totalSize / 1024).toFixed(1)} KiB)
@@ -563,7 +566,7 @@ export const HybridJWT: React.FC = () => {
           define unwraps the inner JWT, and that path carries no PQC protection, so it must be
           retired on a schedule. Composite mode needs every verifier upgraded to
           draft-ietf-jose-pq-composite-sigs, but yields one token (
-          {MLDSA65_INFO.sigBytes!.toLocaleString()} B ML-DSA-65 + 64 B Ed25519 signature); forging
+          {MLDSA44_INFO.sigBytes!.toLocaleString()} B ML-DSA-44 + 64 B Ed25519 signature); forging
           it requires breaking both algorithms, because the verifier must check both. Either way,
           the verifier&apos;s algorithm allowlist is what stops a downgrade to the classical-only
           path.

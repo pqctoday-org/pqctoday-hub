@@ -20,12 +20,12 @@ export interface FetchLog {
  * if the Assistant ever asks for something it should not. `fail` makes every request fail (the data-not-loading case).
  */
 export function stubKnowledgeFetch(
-  options: { bodies?: Record<string, unknown>; fail?: () => boolean } = {}
+  options: { bodies?: Record<string, unknown>; fail?: () => boolean; alsoServe?: string[] } = {}
 ): FetchLog {
   const log: FetchLog = { urls: [] }
   vi.stubGlobal('fetch', (url: string) => {
     log.urls.push(url)
-    if (options.fail?.() || !KNOWLEDGE_URLS.includes(url)) {
+    if (options.fail?.() || ![...KNOWLEDGE_URLS, ...(options.alsoServe ?? [])].includes(url)) {
       return Promise.resolve({
         ok: false,
         status: 503,

@@ -15,22 +15,37 @@ export interface IncidentalAlgorithmDecision {
  */
 export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, IncidentalAlgorithmDecision> =
   {
+    'hd-wallet:ML-DSA': {
+      coverage: 'teaches',
+      reason:
+        'Comparison text: the quantum-exposure table and summary name ML-DSA as a post-quantum signature option; the workshop derives secp256k1 and Ed25519 keys and addresses only.',
+    },
+    'hd-wallet:SLH-DSA': {
+      coverage: 'teaches',
+      reason:
+        'Comparison text: the quantum-exposure table names SLH-DSA as a post-quantum signature option and as a backup key in the planned Solana key registry; the workshop never generates or uses an SLH-DSA key.',
+    },
+    'tls-simulator:LMS': {
+      coverage: 'teaches',
+      reason:
+        'Incidental base64 substring matches inside bundled 10-year X.509 v3 sample certificate PEM constants; the TLS 1.3 Simulator executes ML-KEM, ML-DSA, RSA, ECDSA, and Ed25519 only.',
+    },
+    'hd-wallet:XMSS': {
+      coverage: 'models',
+      reason:
+        'The ERC-8517 seed check runs the draft derivation that outputs a 32-byte leanXMSS key seed; the workshop never generates an XMSS key or signs with one.',
+    },
     'cacp-kmip:SLH-DSA': {
       coverage: 'models',
-      reason: 'Policy/capability modelling, not an advertised operation in this tool.',
+      reason: 'Policy/capability modeling, not an advertised operation in this tool.',
     },
     'cacp-kmip:LMS': {
       coverage: 'models',
-      reason: 'Policy/capability modelling, not an advertised operation in this tool.',
+      reason: 'Policy/capability modeling, not an advertised operation in this tool.',
     },
     'cacp-kmip:XMSS': {
       coverage: 'models',
-      reason: 'Policy/capability modelling, not an advertised operation in this tool.',
-    },
-    'email-signing:LMS': {
-      coverage: 'teaches',
-      reason:
-        'Reference text: the CMS algorithm list and RFC table name HSS/LMS (SP 800-208) as a CMS signature option; the workshop signs and measures RSA-PSS and ML-DSA only.',
+      reason: 'Policy/capability modeling, not an advertised operation in this tool.',
     },
     'envelope-encrypt:ML-DSA': {
       coverage: 'teaches',
@@ -78,9 +93,20 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
       coverage: 'teaches',
       reason: 'Certificate/signature context only; not a selectable TLS identity.',
     },
-    'pqc-ssh-sim:SLH-DSA': {
+    'pki-enrollment:SLH-DSA': {
       coverage: 'teaches',
-      reason: 'Host-key comparison context; not a selectable SSH operation.',
+      reason:
+        'Reached only through the Learn lesson code the tool imports to show each step frame; the tool generates and enrolls ML-DSA and ML-KEM keys only.',
+    },
+    'pki-enrollment:XMSS': {
+      coverage: 'teaches',
+      reason:
+        'Reached only through imported Learn lesson and certificate reference text; the enrollment tool generates and enrolls ML-DSA and ML-KEM keys only.',
+    },
+    'pki-enrollment:LMS': {
+      coverage: 'teaches',
+      reason:
+        'Reached only through imported Learn lesson and certificate reference text; the enrollment tool generates and enrolls ML-DSA and ML-KEM keys only.',
     },
     'pki-workshop:ML-KEM': {
       coverage: 'teaches',
@@ -89,6 +115,26 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
     'pki-workshop:SLH-DSA': {
       coverage: 'teaches',
       reason: 'Certificate-family comparison context; not a selectable issuer operation.',
+    },
+    'pki-workshop:XMSS': {
+      coverage: 'teaches',
+      reason:
+        'Certificate-family comparison and reference context only; the PKI workshop does not execute XMSS signing.',
+    },
+    'pki-workshop:LMS': {
+      coverage: 'teaches',
+      reason:
+        'Certificate-family comparison and reference context only; the PKI workshop does not execute LMS signing.',
+    },
+    'digital-id:XMSS': {
+      coverage: 'teaches',
+      reason:
+        'Signature-family comparison and reference context only; the Digital ID workshop does not execute XMSS signing.',
+    },
+    'digital-id:LMS': {
+      coverage: 'teaches',
+      reason:
+        'Signature-family comparison and reference context only; the Digital ID workshop does not execute LMS signing.',
     },
     'hybrid-certs:ML-KEM': {
       coverage: 'teaches',
@@ -108,15 +154,15 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
     },
     'digital-id:ML-KEM': {
       coverage: 'models',
-      reason: 'Future wallet migration scenario, not the modelled current credential operation.',
+      reason: 'Future wallet migration scenario, not the modeled current credential operation.',
     },
     'digital-id:ML-DSA': {
       coverage: 'models',
-      reason: 'Future wallet migration scenario, not the modelled current credential operation.',
+      reason: 'Future wallet migration scenario, not the modeled current credential operation.',
     },
     'digital-id:SLH-DSA': {
       coverage: 'models',
-      reason: 'Future wallet migration scenario, not the modelled current credential operation.',
+      reason: 'Future wallet migration scenario, not the modeled current credential operation.',
     },
     'openssl-studio:LMS': {
       coverage: 'teaches',

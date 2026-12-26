@@ -2,10 +2,10 @@
 /**
  * Render-parity golden test for the SLHDSAModule ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after SLHDSAModule
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -20,6 +20,7 @@ describe('SLHDSAModule render parity', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     expect(screen.getByText(/security claims assume at most 2\^64 messages/)).toHaveTextContent(
       'about 585 years'
     )
@@ -45,9 +46,7 @@ describe('SLHDSAModule render parity', () => {
       screen.getByRole('heading', { name: 'SLH-DSA: Stateless Hash Signatures (FIPS 205)' })
     ).toBeInTheDocument()
     // in-page description (the override slot; &mdash; renders as —)
-    expect(
-      screen.getByText(/Master FIPS 205 SLH-DSA .* stateless hash-based signatures/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

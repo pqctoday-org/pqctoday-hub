@@ -17,6 +17,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Separate customer-controlled vs. provider-managed crypto surfaces and distinguish cloud services from protected assets.',
     icon: Layers,
+    frame: {
+      shows:
+        'Which crypto surfaces in a fictional multi-cloud estate the customer controls, shares or leaves to the provider, with harvest-now-decrypt-later urgency for each, and how a cloud service differs from the asset it protects.',
+      limits:
+        'The estate is a fixed fictional sample, not read from any cloud account, so it will not match a real inventory or tell you what your providers do.',
+      withYourTools:
+        'Export your own resource inventory from AWS Config, Azure Resource Graph or GCP Cloud Asset Inventory and mark each service by who controls its keys and algorithms.',
+    },
   },
   {
     id: 'provider-capabilities',
@@ -24,6 +32,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Filter late-2026 AWS, Azure, and GCP PQC capabilities with regional caveats and exact production verification commands.',
     icon: CloudCog,
+    frame: {
+      shows:
+        'What AWS, Azure and GCP offer for post-quantum edge TLS, KMS signing and key encapsulation, BYOK import and HSMs, as late-2026 reference rows with a status, a regional caveat and a verification command each.',
+      limits:
+        'The rows are a fixed late-2026 snapshot written from provider documentation, and availability varies by Region, protection level and endpoint type such as commercial, GovCloud or China. The commands are shown, not run here, so nothing proves what your account supports.',
+      withYourTools:
+        'Run the listed check against your own endpoint, for example openssl s_client -connect <endpoint>:443 -tls1_3 -groups X25519MLKEM768:X25519 -brief with an OpenSSL build that supports ML-KEM, and keep the negotiated group as evidence.',
+    },
   },
   {
     id: 'edge-tls-kms-plan',
@@ -31,6 +47,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Diagnose middlebox ClientHello truncation, edge-vs-origin TLS mismatch, RSA-only BYOK import, and FIPS 140-2 Historical cutover.',
     icon: ShieldAlert,
+    frame: {
+      shows:
+        'Four cloud PQC cutover failure modes, such as a middlebox dropping an oversized X25519MLKEM768 ClientHello, each with sample telemetry, a mitigation and a rollback trigger, plus a staged sequence of validation gates.',
+      limits:
+        'The telemetry and message sizes are written sample values, not captured from a network, and the gate sequencer only tracks your ticks. It checks nothing in a real edge, KMS or CloudTrail.',
+      withYourTools:
+        'Test a handshake from a partner network or proxy path to your own staging edge with a PQ-capable client, and compare success and the negotiated group with a classical-only handshake.',
+    },
   },
   {
     id: 'saas-boundary-check',
@@ -38,6 +62,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Scope SaaS and multi-account PQC evidence using Yes/No/Unknown triage where unanswered items never mean low exposure.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'How a fictional SaaS vendor and multi-account estate triage into Yes, No and Unknown answers, where any Unknown stays an evidence gap and never reads as low exposure.',
+      limits:
+        'Every item starts as Unknown and the verdict reflects only your ticks on a fictional case. Completing it does not certify any live SaaS tenant.',
+      withYourTools:
+        'Send the same questions to one of your SaaS vendors and keep dated probe output, CMVP certificate numbers or signed vendor statements as the evidence for each answer.',
+    },
   },
 ]
 

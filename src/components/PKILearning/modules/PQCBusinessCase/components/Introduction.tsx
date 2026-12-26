@@ -17,7 +17,7 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -34,7 +34,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <DollarSign size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why Build a PQC Business Case?</h2>
+          <h2 className="type-section-title">Why Build a PQC Business Case?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -45,7 +45,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             organizational investment. A well-constructed business case translates technical risk
             into financial language that executives and boards understand.
           </p>
-          <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+          <div className="space-y-1.5">
             <p className="text-sm text-foreground/90">
               Delay tends to compound cost: more data exposed to harvest-now-decrypt-later
               collection, more legacy cryptography to unwind, and less time before published
@@ -74,7 +74,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-status-error/10">
             <ShieldAlert size={24} className="text-status-error" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Two Time-Bound Quantum Risks</h2>
+          <h2 className="type-section-title">The Two Time-Bound Quantum Risks</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -85,7 +85,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             code-signing shops — out of the argument.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-primary/10 text-primary">
                   <KeyRound size={16} />
@@ -100,7 +100,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 quantum-vulnerable public-key key establishment whose confidentiality must outlast
                 the quantum threat horizon.
               </p>
-              <div className="text-[11px] text-muted-foreground/80 border-t border-border pt-2">
+              <div className="type-small text-muted-foreground/80 border-t border-border pt-2">
                 <strong>Drives urgency on:</strong> long-lived secrets (trade secrets, M&amp;A,
                 health records, attorney-client) and internet-exposed key exchange.
                 <br />
@@ -108,7 +108,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 data-at-rest).
               </div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-status-warning/10 text-status-warning">
                   <FileSignature size={16} />
@@ -124,7 +124,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 <strong>longest lead times</strong> (PKI, toolchains, HSMs), so it must start in
                 parallel — not after HNDL.
               </p>
-              <div className="text-[11px] text-muted-foreground/80 border-t border-border pt-2">
+              <div className="type-small text-muted-foreground/80 border-t border-border pt-2">
                 <strong>Drives urgency on:</strong> PKI roots (20+ yr), code- &amp; firmware-signing
                 keys, OT safety certificates, long-validity document signatures.
                 <br />
@@ -152,7 +152,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <BarChart3 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Key Financial Concepts</h2>
+          <h2 className="type-section-title">Key Financial Concepts</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -160,7 +160,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             executives use to evaluate technology investments:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">
                 Total Cost of Ownership (TCO)
               </div>
@@ -169,14 +169,14 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 downtime, and ongoing operational changes over the full lifecycle.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">Risk-Adjusted ROI</div>
               <p className="text-xs text-muted-foreground">
                 Return on investment weighted by the probability and magnitude of quantum-enabled
                 breaches, regulatory fines, and competitive disadvantage from inaction.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">Board Communication</div>
               <p className="text-xs text-muted-foreground">
                 Translating technical quantum risk into business language: revenue impact, market
@@ -195,7 +195,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <TrendingUp size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC Migration Cost Categories</h2>
+          <h2 className="type-section-title">PQC Migration Cost Categories</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -203,7 +203,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             alongside the cost of <em>not</em> migrating:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-primary/10 text-primary">
                   <Calculator size={16} />
@@ -218,7 +218,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 <li>&bull; Testing and validation effort</li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-status-error/10 text-status-error">
                   <ShieldAlert size={16} />
@@ -235,7 +235,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 <li>&bull; Reputational damage and customer loss</li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-status-warning/10 text-status-warning">
                   <Scale size={16} />
@@ -257,7 +257,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 <li>&bull; Audit and remediation costs</li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
+            <div className="flex flex-col">
               <div className="flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded bg-success/10 text-success">
                   <TrendingUp size={16} />
@@ -269,7 +269,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               <ul className="text-xs text-muted-foreground space-y-1 flex-grow">
                 <li>&bull; Reduced operational complexity (crypto agility)</li>
                 <li>&bull; Market differentiation and trust signaling</li>
-                <li>&bull; Insurance premium reductions</li>
+                <li>&bull; Possible insurance premium reductions</li>
                 <li>&bull; Vendor and partner ecosystem alignment</li>
               </ul>
             </div>
@@ -285,7 +285,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Layers size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Sizing the Spend: Eight Cost Drivers</h2>
+          <h2 className="type-section-title">Sizing the Spend: Eight Cost Drivers</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -300,15 +300,15 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Cryptographic engineering labor',
-                d: 'Usually the largest category — PQC talent is scarce and commands premium rates.',
+                d: 'PQC talent is scarce and commands premium rates.',
               },
               {
                 t: 'Vendor PQC licensing & upgrades',
-                d: 'Often a step change rather than a line item: price HSM firmware upgrades and any PQC feature licences with your own vendor, per module, before assuming a number.',
+                d: 'Often a step change rather than a line item: price HSM firmware upgrades and any PQC feature licenses with your own vendor, per module, before assuming a number.',
               },
               {
                 t: 'HSM & hardware refresh',
-                d: 'Older HSMs may not support PQC key types; 6–12 month procurement lead times.',
+                d: 'Older HSMs may not support PQC key types; ask your vendor for current lead times.',
               },
               {
                 t: 'PKI modernization',
@@ -327,9 +327,9 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 d: 'QRPM, PMO tooling, SteerCo facilitation, training, compliance tracking, board reporting.',
               },
             ].map((c, i) => (
-              <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div key={i} className="space-y-1.5">
                 <div className="text-xs font-bold text-foreground mb-0.5">{c.t}</div>
-                <p className="text-[11px] text-muted-foreground">{c.d}</p>
+                <p className="type-small text-muted-foreground">{c.d}</p>
               </div>
             ))}
           </div>
@@ -344,23 +344,24 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 Combine independently justified investments — PKI automation for short certificate
                 lifetimes, FIPS 140-3 upgrades for the FIPS 140-2 sunset, HSM refresh for
                 end-of-life hardware, library upgrades for CVEs — into a single &ldquo;cryptographic
-                infrastructure modernization&rdquo; program. In this module&apos;s reading,
-                positioning PQC as the organizing wrapper for overdue security modernization avoids
-                a big-bang budget spike and aligns spend to already-funded refresh cycles.
+                infrastructure modernization&rdquo; program. Presenting PQC as part of overdue
+                security modernization can spread the cost over refresh cycles that are already
+                funded, instead of asking for one large budget.
               </p>
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="space-y-1.5">
             <div className="text-xs font-bold text-foreground mb-2">
               The one published anchor — and how to build your own
             </div>
-            <ul className="text-[11px] text-muted-foreground space-y-1">
+            <ul className="type-small text-muted-foreground space-y-1">
               <li>
-                &bull; The major PQC migration cost figure published by an accountable body is the
-                U.S. federal civilian estimate: <strong>$7.1B for 2025–2035</strong> (OMB, Report to
-                Congress). It was built bottom-up from agency cryptographic inventories — which is
-                why it is quotable and most vendor figures are not.
+                &bull; The main government-published PQC migration cost figure is the U.S. federal
+                civilian estimate: <strong>about $7.1B for 2025–2035</strong> in 2024 dollars, a
+                rough estimate for prioritized systems (OMB, Report to Congress). It was built
+                bottom-up from agency cryptographic inventories — which is why it is quotable and
+                most vendor figures are not.
               </li>
               <li>
                 &bull; Beware round numbers with no owner. Per-organization PQC program costs
@@ -371,11 +372,12 @@ const Step1WhyConceptsCosts: React.FC = () => (
               <li>
                 &bull; Derive your own instead: count the assets you actually have (certificates,
                 HSMs, applications, third-party integrations), price one representative unit of each
-                with your own vendors, and multiply. The Cost Model Explorer in Step 1 does this
-                across six model families so you can see the spread rather than a single number.
+                with your own vendors, and multiply. The Cost Model Explorer in Step 1 does not
+                count your assets; it compares several costing methods on one scenario, so you can
+                see the spread rather than a single number.
               </li>
             </ul>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Present gross program cost and net <em>incremental</em> cost separately — much of the
               spend is modernization you needed anyway. And state which method produced each figure;
               a board can challenge a method, but it cannot challenge a number from nowhere.
@@ -392,7 +394,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Calculator size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Choosing a Costing Model</h2>
+          <h2 className="type-section-title">Choosing a Costing Model</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -400,7 +402,8 @@ const Step1WhyConceptsCosts: React.FC = () => (
             scope and assumptions. Estimate the same scoped program in <em>more than one way</em>,
             then examine which inputs and assumptions the methods share. Agreement between
             correlated methods is not independent validation; divergence is a prompt to investigate.
-            The Cost Model Explorer (Step 1) compares six model families on one scenario:
+            The Cost Model Explorer (Step 1) compares five costing methods on one scenario, next to
+            a cost-of-inaction reference line:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {[
@@ -410,14 +413,14 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Bottom-up activity-based',
-                d: 'Sum costs per phase and per asset class. The U.S. federal estimate — $7.1B for 2025–2035 — was built this way, aggregating agency-level cryptographic inventories (OMB).',
+                d: 'Sum costs per phase and per asset class. The U.S. federal civilian estimate — about $7.1B for 2025–2035, a rough figure for prioritized systems — was built this way, aggregating agency-level cryptographic inventories (OMB).',
               },
               {
                 t: 'Probabilistic (Monte Carlo)',
                 d: 'Choose distributions for uncertain cost drivers and simulate a range of outcomes. P10, P50 and P90 are percentiles of those simulated outcomes, conditional on the chosen model and assumptions. They do not establish the probability of the actual cost falling within the range. Test how the results change when assumptions change.',
               },
               {
-                t: 'Judgemental / scenario',
+                t: 'Judgmental / scenario',
                 d: 'Expert-elicited optimistic / expected / conservative columns. Cheap, honest about uncertainty, and legible to a board.',
               },
               {
@@ -425,13 +428,13 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 d: 'Calibrate against prior cryptographic transitions — SHA-1→SHA-2, TLS 1.3, Y2K — adjusting for PQC’s larger keys and longer-lived assets.',
               },
               {
-                t: 'Risk / cost-of-inaction (ALE)',
-                d: 'The benefit side: annualized loss expectancy (impact × likelihood) plus harvest-now-decrypt-later exposure scored by data longevity, sensitivity, and current crypto strength.',
+                t: 'Risk / expected breach loss (ALE)',
+                d: 'The risk side: annualized loss expectancy (impact × likelihood) plus harvest-now-decrypt-later exposure scored by data longevity, sensitivity, and current crypto strength.',
               },
             ].map((c, i) => (
-              <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div key={i} className="space-y-1.5">
                 <div className="text-xs font-bold text-foreground mb-0.5">{c.t}</div>
-                <p className="text-[11px] text-muted-foreground">{c.d}</p>
+                <p className="type-small text-muted-foreground">{c.d}</p>
               </div>
             ))}
           </div>
@@ -453,11 +456,11 @@ const Step1WhyConceptsCosts: React.FC = () => (
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="space-y-1.5">
             <div className="text-xs font-bold text-foreground mb-2">
               Timeline &amp; urgency anchors (one published planning scenario)
             </div>
-            <ul className="text-[11px] text-muted-foreground space-y-1">
+            <ul className="type-small text-muted-foreground space-y-1">
               <li>
                 &bull; Full migration runs <strong>5–7 years (small)</strong>,{' '}
                 <strong>8–12 (medium)</strong>, and <strong>12–15+ (large enterprises)</strong> —
@@ -467,14 +470,14 @@ const Step1WhyConceptsCosts: React.FC = () => (
                 quantum dates too.
               </li>
               <li>
-                &bull; <strong>Mosca&apos;s inequality (X + Y &gt; Z):</strong> if migration time
-                (X) plus data secrecy shelf-life (Y) exceeds time-to-quantum (Z), you are already
+                &bull; <strong>Mosca&apos;s inequality (X + Y &gt; Z):</strong> if data secrecy
+                shelf-life (X) plus migration time (Y) exceeds time-to-quantum (Z), you are already
                 late — the arithmetic, not a Q-Day prediction, is what justifies starting now.
               </li>
               <li>
-                &bull; The hardest cost driver is legacy systems with cryptography hardwired in
-                hardware or firmware — the OMB report attributes a significant share of the federal
-                total to replacing exactly those.
+                &bull; A major cost driver is legacy systems with cryptography hardwired in hardware
+                or firmware — the OMB report attributes a significant share of the federal total to
+                replacing exactly those.
               </li>
             </ul>
           </div>
@@ -489,9 +492,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
           <div className="p-2 rounded-lg bg-success/10">
             <TrendingUp size={24} className="text-success" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            Benefit Arguments That Strengthen the Case
-          </h2>
+          <h2 className="type-section-title">Benefit Arguments That Strengthen the Case</h2>
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <p>
@@ -502,7 +503,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
             {[
               {
                 t: 'Immediate classical-security value',
-                d: 'A quantum-focused inventory surfaces deprecated TLS, weak keys, expired certs, and CVE-laden libraries you can fix now — making the discovery spend self-funding on classical grounds alone.',
+                d: 'A quantum-focused inventory surfaces deprecated TLS, weak keys, expired certs, and CVE-laden libraries you can fix now — which may justify the discovery spend on classical grounds alone.',
               },
               {
                 t: 'Regulatory trust & approval acceleration',
@@ -510,16 +511,16 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Competitive differentiation & market access',
-                d: 'Quantum readiness is increasingly a procurement criterion; demonstrable PQC infrastructure wins bids that laggards cannot answer.',
+                d: 'Quantum readiness may become a procurement criterion; demonstrable PQC infrastructure may help win bids that require it.',
               },
               {
                 t: 'Talent attraction & retention',
                 d: 'PQC and crypto-agility work is frontier engineering — a serious program is a recruiting and retention asset in a scarce-skills market.',
               },
             ].map((b, i) => (
-              <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div key={i} className="space-y-1.5">
                 <div className="text-xs font-bold text-primary mb-0.5">{b.t}</div>
-                <p className="text-[11px] text-muted-foreground">{b.d}</p>
+                <p className="type-small text-muted-foreground">{b.d}</p>
               </div>
             ))}
           </div>
@@ -541,7 +542,7 @@ const Step2WorkshopAndResources: React.FC<{ onNavigateToWorkshop: () => void }> 
         <div className="p-2 rounded-lg bg-secondary/10">
           <Presentation size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Workshop: Build Your Business Case</h2>
+        <h2 className="type-section-title">Workshop: Build Your Business Case</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -553,7 +554,7 @@ const Step2WorkshopAndResources: React.FC<{ onNavigateToWorkshop: () => void }> 
             {
               n: 1,
               t: 'Cost Model Explorer',
-              d: 'See how the six costing models diverge on one scenario — build the instinct not to trust any single number.',
+              d: 'See how five costing models diverge on one scenario — build the instinct not to trust any single number.',
             },
             {
               n: 2,
@@ -592,13 +593,13 @@ const Step2WorkshopAndResources: React.FC<{ onNavigateToWorkshop: () => void }> 
 
     {/* CTA */}
     <div className="text-center">
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={onNavigateToWorkshop}
         className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
       >
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Calculate ROI, model breach scenarios, and build a board-ready investment case.
       </p>

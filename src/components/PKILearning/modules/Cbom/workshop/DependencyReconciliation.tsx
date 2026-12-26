@@ -55,15 +55,18 @@ export function DependencyReconciliation() {
       ...JSON.parse(json),
       dependencies: [
         { ref: service.bomRef, dependsOn: [library.bomRef] },
-        { ref: library.bomRef, dependsOn: [] },
+        { ref: library.bomRef, dependsOn: [`${library.bomRef}#${observedName}`] },
       ],
     }
     downloadCbomJson(JSON.stringify(document, null, 2), 'workshop-signing-dependency')
   }
 
   return (
-    <section className="glass-panel space-y-3 p-4" aria-label="Reconcile a signing dependency">
-      <h3 className="font-semibold">Reconcile a signing dependency</h3>
+    <section
+      className="rounded-2xl border border-border bg-card space-y-3 p-4"
+      aria-label="Reconcile a signing dependency"
+    >
+      <h3 className="type-block-title">Reconcile a signing dependency</h3>
       <p className="text-sm text-muted-foreground">
         The fictional update service delegates signing to a library. Its baseline inventory was
         collected against version 1.0 and declares ECDSA P-256. Compare it with the declaration for
@@ -85,7 +88,7 @@ export function DependencyReconciliation() {
         <p>
           {observed === baseline
             ? 'The version and declared signature match the baseline inventory.'
-            : 'Replace the dependency version and its ECDSA entry with the observed version and ML-DSA-65. Check that update verifiers accept the new signatures before rollout.'}
+            : 'Update the dependency version and its declared algorithm to ML-DSA-65. A library declaration does not prove the service migrated: provision the new signing key, confirm custody, keep ECDSA verification active for already-shipped updates, and verify downstream verifiers accept ML-DSA-65 before rollout.'}
         </p>
       </div>
       <Button type="button" size="sm" variant="outline" onClick={download}>

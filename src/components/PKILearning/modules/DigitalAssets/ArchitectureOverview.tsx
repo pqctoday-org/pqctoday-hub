@@ -3,10 +3,10 @@ import React from 'react'
 export const ArchitectureOverview: React.FC = () => {
   return (
     <div className="space-y-6 text-foreground">
-      <h2 className="text-2xl font-bold mb-4">Part 1: Architecture Overview</h2>
+      <h2 className="type-section-title mb-4">Part 1: Architecture Overview</h2>
 
       <section>
-        <h3 className="text-xl font-semibold mb-3">1.1 Blockchain Cryptographic Requirements</h3>
+        <h3 className="type-block-title mb-3">1.1 Blockchain Cryptographic Requirements</h3>
         <div className="bg-muted/30 p-4 rounded-lg font-mono text-sm overflow-x-auto">
           <pre>{`
 ╔══════════════════════════════════════════════════════════════════════════════╗
@@ -25,7 +25,7 @@ export const ArchitectureOverview: React.FC = () => {
       </section>
 
       <section>
-        <h3 className="text-xl font-semibold mb-3">1.2 OpenSSL 3.6.1 Support Matrix</h3>
+        <h3 className="type-block-title mb-3">1.2 OpenSSL 3.6.1 Support Matrix</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -237,7 +237,7 @@ export const ArchitectureOverview: React.FC = () => {
       </section>
 
       <section>
-        <h3 className="text-xl font-semibold mb-3">1.3 Implementation Strategy</h3>
+        <h3 className="type-block-title mb-3">1.3 Implementation Strategy</h3>
         <div className="bg-muted/30 p-4 rounded-lg font-mono text-sm overflow-x-auto">
           <pre>{`
 ┌─────────────────────────────────────────────────────────────────────────────┐

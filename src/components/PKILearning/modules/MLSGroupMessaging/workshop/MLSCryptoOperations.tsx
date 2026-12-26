@@ -112,7 +112,7 @@ function StepPanel({
         }
         label={`${title} output`}
         firstVerb={verbLabel('runStep')}
-        readyLine={`Select ${verbLabel('runStep')} for ${title} to see its real-key output (ML-DSA-65, ML-KEM-768, or AES-128-GCM), ratchet tree updates, and softhsmv3 calls.`}
+        readyLine={`Select ${verbLabel('runStep')} for ${title} to see its real-key output (ML-DSA-65, ML-KEM-768, or AES-128-GCM), plus softhsmv3 calls when HSM mode is on.`}
         error={result.error ? `Error: ${result.error}` : undefined}
         onRetry={onRun}
         verdicts={
@@ -142,7 +142,7 @@ function CredentialKeyStep({ hsm }: { hsm: UseHSMResult }) {
   const handleRun = () =>
     run(async () => {
       const msg = new TextEncoder().encode(
-        'leaf_node_v1|alice@example.com|2026-05-17|MLS_128_DhKemX25519Aes128GcmSha256Ed25519'
+        'leaf_node_v1|alice@example.com|2026-05-17|MLS_192_MLKEM768_AES256GCM_SHA384_MLDSA65'
       )
 
       if (hsm.isReady && hsm.moduleRef.current) {
@@ -188,7 +188,7 @@ function CredentialKeyStep({ hsm }: { hsm: UseHSMResult }) {
   return (
     <StepPanel
       title="Credential signing key — ML-DSA-65"
-      subtitle="Each MLS leaf node carries an identity credential. The leaf_node is signed with ML-DSA-65 before being committed to the tree."
+      subtitle="Each MLS leaf node carries an identity credential and is signed. The cipher suite sets the algorithm: in a suite that uses ML-DSA-65, the leaf node is signed with it."
       result={result}
       onRun={handleRun}
     />
@@ -274,7 +274,7 @@ function TreeKEMNodeStep({ hsm }: { hsm: UseHSMResult }) {
 
   return (
     <StepPanel
-      title="TreeKEM node update — ML-KEM-768 HPKE"
+      title="TreeKEM node update — ML-KEM-768"
       subtitle="When a member commits, it sends an UpdatePath with encrypted path secrets for the nodes in the filtered direct path of its leaf. ML-KEM decapsulation with a wrong key returns an implicit-rejection value (FIPS 203)."
       result={result}
       onRun={handleRun}
@@ -316,10 +316,12 @@ async function checkApplicationContext(
 function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
   const [plaintext, setPlaintext] = useState('Hello, MLS group! 🔐')
   const [receiverContext, setReceiverContext] = useState(applicationContext)
+  const [ranContext, setRanContext] = useState(applicationContext)
   const { result, run } = useStep('Application message encryption')
 
-  const handleRun = () =>
-    run(async () => {
+  const handleRun = () => {
+    setRanContext(receiverContext)
+    return run(async () => {
       const enc = new TextEncoder()
       const pt = enc.encode(plaintext)
       const aad = enc.encode(applicationContext)
@@ -408,6 +410,7 @@ function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
         ...outcome,
       ]
     })
+  }
 
   return (
     <StepPanel
@@ -415,7 +418,7 @@ function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
       subtitle="Choose the receiver context and run AES-GCM. In MLS, the content key and nonce come from the sender’s ratchet. This exercise uses a fresh demo key and a readable encoding of the authenticated group, epoch and content type."
       result={result}
       onRun={handleRun}
-      outcome={receiverContext === applicationContext ? 'Pass' : 'Rejected as expected'}
+      outcome={ranContext === applicationContext ? 'Pass' : 'Rejected as expected'}
       setup={
         <SetupSheet
           count={2}
@@ -431,7 +434,7 @@ function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
               type="text"
               value={plaintext}
               onChange={(e) => setPlaintext(e.target.value)}
-              className="min-w-0 flex-1 bg-muted/30 border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="min-w-0 flex-1 bg-muted/30 border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary max-md:min-h-touch"
               maxLength={200}
             />
           </div>
@@ -456,13 +459,15 @@ export const MLSCryptoOperations: React.FC = () => {
   const hsm = useHSM()
 
   return (
-    <div className="glass-panel p-6 space-y-4">
+    <div className="rounded-xl border border-border bg-card p-6 space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">Live MLS crypto primitives</h2>
+        <h2 className="type-section-title">Live MLS crypto primitives</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Three in-browser operations that underpin every MLS session. Run each step to see real key
-          material and verify the cryptographic invariants. Enable HSM mode below to route all steps
-          through <code className="text-primary">softhsmv3</code> (PKCS#11 v3.2) —{' '}
+          Three in-browser operations of the kinds MLS uses: a signature, a key encapsulation and
+          authenticated encryption. ML-DSA-65 and ML-KEM-768 appear only in draft post-quantum
+          suites; the seven suites in RFC 9420 use elliptic-curve algorithms. Run each step to see
+          real key material and verify the cryptographic invariants. Enable HSM mode below to route
+          all steps through <code className="text-primary">softhsmv3</code> (PKCS#11 v3.2) —{' '}
           <code className="text-primary">C_SignMessage</code>,{' '}
           <code className="text-primary">C_EncapsulateKey</code>, and{' '}
           <code className="text-primary">C_EncryptInit</code>. All crypto executes client-side — no
@@ -496,7 +501,7 @@ export const MLSCryptoOperations: React.FC = () => {
           },
           {
             id: 'treekem',
-            title: 'TreeKEM node update — ML-KEM-768 HPKE',
+            title: 'TreeKEM node update — ML-KEM-768',
             render: () => <TreeKEMNodeStep hsm={hsm} />,
           },
           {

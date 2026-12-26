@@ -15,10 +15,10 @@ import {
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
-import { Button } from '@/components/ui/button'
 import { TwoTrackSequencing } from './TwoTrackSequencing'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { COLLABORATION_SECTION } from '../data/collaborationSection'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -34,9 +34,7 @@ const Step1ProgramAndFramework: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Map size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">
-          PQC Migration: A Program Management Challenge
-        </h2>
+        <h2 className="type-section-title">PQC Migration: A Program Management Challenge</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -109,13 +107,13 @@ const Step1ProgramAndFramework: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Route size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">PQC Migration Framework (7 Phases)</h2>
+        <h2 className="type-section-title">PQC Migration Framework (7 Phases)</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
-          Aligned with CISA and <InlineTooltip term="NIST IR 8547">NIST</InlineTooltip> migration
-          guidance, this structured framework serves as the foundation for enterprise PQC migration
-          programs. Each phase builds on the previous and has clear deliverables.
+          Drawing on CISA and <InlineTooltip term="NIST IR 8547">NIST</InlineTooltip> migration
+          guidance, this planning model is a foundation for enterprise PQC migration programs. Each
+          phase builds on the previous and has clear deliverables.
         </p>
         <div className="space-y-2">
           {[
@@ -195,7 +193,7 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
         <div className="p-2 rounded-lg bg-primary/10">
           <Users size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Critical Success Factors</h2>
+        <h2 className="type-section-title">Critical Success Factors</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -260,11 +258,11 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
         <div className="p-2 rounded-lg bg-secondary/10">
           <Target size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Workshop: Build Your Program</h2>
+        <h2 className="type-section-title">Workshop: Build Your Program</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
-          This workshop provides three interactive tools that produce real, exportable artifacts for
+          This workshop provides four interactive tools that produce real, exportable artifacts for
           your PQC migration program:
         </p>
         <div className="space-y-2">
@@ -285,6 +283,12 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
               n: 3,
               t: 'KPI Tracker Template',
               d: 'Build a planning scorecard from reviewed organizational values. Vendor measures use explicitly selected products; compliance closure and pace need your input. Missing values remain unscored.',
+              icon: Target,
+            },
+            {
+              n: 4,
+              t: 'Deployment Playbook',
+              d: 'Work through pre-deployment checks, hybrid mode, canary and progressive rollout, validation, and rollback runbooks for your cutover.',
               icon: Target,
             },
           ].map((step) => {
@@ -309,15 +313,16 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
 
     {/* CTA */}
     <div className="text-center">
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={onNavigateToWorkshop}
         className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
       >
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
-        Build a migration roadmap, plan stakeholder communications, and design a KPI tracker.
+        Build a migration roadmap, plan stakeholder communications, design a KPI tracker, and
+        prepare a deployment playbook.
       </p>
     </div>
   </div>

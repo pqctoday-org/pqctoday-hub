@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Bounded Security Target (ST) scope review examples, 17 November 2026.
+ * Bounded Security Target (ST) scope review examples, checked against the cited documents on 24 December 2026.
  * Page numbers are PDF pages in the cited Security Target or Certification Report.
  * A Security Target states the evaluated requirements and TOE boundary; deployed
  * configuration, algorithm mode, and certificate validity require their own checks.
@@ -30,7 +30,7 @@ export const SECURITY_TARGET_SCOPE_EXAMPLES: readonly SecurityTargetScopeExample
     id: 'samsung-global',
     category: 'smart-card',
     product: 'Samsung S3D/S3K secure IC family',
-    stVersion: 'ST Rev. 1.1 (EUCC-3090-2026-20)',
+    stVersion: 'ST Lite version 0.0, 8 December 2025 (EUCC-3090-2026-20)',
     source:
       'https://certification.enisa.europa.eu/document/download/94474af5-eaca-4138-a7fd-4dc4c38add49_en?filename=EUCC-3090-2026-20-cible.pdf',
     pages: '29 and 85',
@@ -49,7 +49,7 @@ export const SECURITY_TARGET_SCOPE_EXAMPLES: readonly SecurityTargetScopeExample
     id: 'neslib-operation',
     category: 'smart-card',
     product: 'NesLib 6.11.6 on ST33K1M5C/ST33K1M5T C03',
-    stVersion: 'ST Rev. 1.0 (EUCC-3090-2026-16)',
+    stVersion: 'ST Rev. 01.1 (EUCC-3090-2026-16)',
     source:
       'https://certification.enisa.europa.eu/document/download/19f16850-cc2c-4a67-ae58-c583c44cd96d_en?filename=EUCC-3090-2026-16-cible.pdf',
     pages: '9, 39 and 57',
@@ -69,7 +69,7 @@ export const SECURITY_TARGET_SCOPE_EXAMPLES: readonly SecurityTargetScopeExample
     id: 'neslib-objective',
     category: 'smart-card',
     product: 'NesLib C03: objectives versus specified operations',
-    stVersion: 'ST Rev. 1.0 (EUCC-3090-2026-16)',
+    stVersion: 'ST Rev. 01.1 (EUCC-3090-2026-16)',
     source:
       'https://certification.enisa.europa.eu/document/download/19f16850-cc2c-4a67-ae58-c583c44cd96d_en?filename=EUCC-3090-2026-16-cible.pdf',
     pages: '23, 27, 39 and 57',
@@ -127,116 +127,78 @@ export const SECURITY_TARGET_SCOPE_EXAMPLES: readonly SecurityTargetScopeExample
   {
     id: 'proteccio-v194-st',
     category: 'hsm',
-    product: 'Eviden (Atos/Bull) TrustWay Proteccio NetHSM V194/X194',
-    stVersion: 'ST v2.3 (ANSSI-CC-2025/09)',
-    source: 'https://cyber.gouv.fr/sites/default/files/document/anssi-cc-2025_09fr.pdf',
-    pages: '2, 7 and 14',
-    claim:
-      'Certificate ANSSI-CC-2025/09 establishes EN 419221-5:2018 conformance at EAL4+ (AVA_VAN.5) for classical mechanisms and automatically covers experimental PQC partitions.',
+    product: 'Eviden (Atos/Bull) Trustway Proteccio HSM V194/X194',
+    stVersion: 'ST v1.09, 26 November 2024 (ANSSI-CC-2025/09)',
+    source: 'https://www.commoncriteriaportal.org/files/epfiles/Cible-ANSSI-CC-2025_09en.pdf',
+    pages: '12, 14, 59 and 60',
+    claim: 'Every cryptographic mechanism that this HSM supports is covered by its certificate.',
     verdict: 'not-supported',
     supportedClaim:
-      'TOE firmware V194/X194 conforms to Protection Profile EN 419221-5:2018 at EAL4 augmented with ADV_IMP.2, ALC_CMC.5, ALC_DVS.2, ALC_FLR.3, and AVA_VAN.5 for the classical cryptographic mechanisms in the ST.',
+      'The V194/X194 target claims compliance with the 419221-5:2018 Protection Profile at EAL4 augmented with ADV_IMP.2, ALC_CMC.5, ALC_DVS.2, ALC_FLR.3 and AVA_VAN.5, for the mechanisms listed as inside the evaluated security functions.',
     contradictedClaim:
-      'Claiming that enabling non-evaluated post-quantum toolkit extensions or operating outside the certified V194/X194 TOE configuration remains inside the ANSSI-CC-2025/09 certificate.',
+      'Treating the mechanisms in the table “Cryptographic operations not in the TSF (out of the scope of the certification)” as certified.',
     explanation:
-      'The certification report (§3.3) and Security Target cover the evaluated V194/X194 firmware and its listed classical algorithms under EN 419221-5:2018; no post-quantum mechanism is in the evaluated ST algorithm list.',
+      'Pages 59 and 60 list mechanisms the HSM also supports in its standard mode but that are out of the scope of the certification. The Security Target says they are disabled, as services a client can use, in the mode that complies with the Protection Profile. It names no post-quantum mechanism.',
     auditorTakeaway:
-      'For eIDAS QSCD / HSM audits, confirm the running firmware version and check whether hybrid/PQC partitions run inside the certified TOE mode or in a separate non-certified partition.',
+      'Ask which mode the HSM runs in, then look each algorithm up in the right table: inside the evaluated security functions, or outside them.',
   },
   {
     id: 'nshield-5s-st',
     category: 'hsm',
-    product: 'Entrust nShield 5s PCIe HSM (Firmware 13.5.1)',
-    stVersion: 'ST v1.6 (NSCIB-CC-2300095-01)',
-    source: 'https://www.commoncriteriaportal.org/cc/index.cfm',
-    pages: '8, 19 and 44',
+    product: 'Entrust nShield5s HSM (firmware 13.5.1)',
+    stVersion: 'ST version 115 (NSCIB-CC-2200057-01)',
+    source: 'https://www.commoncriteriaportal.org/files/epfiles/NSCIB-CC-2200057-01-ST_115.pdf',
+    pages: '6, 42 and 71',
     claim:
-      'The NSCIB EN 419221-5 certificate for nShield 5s Firmware 13.5.1 covers CodeSafe custom post-quantum SEE modules loaded by the customer without re-evaluation.',
-    verdict: 'not-supported',
+      'The evaluation covers the post-quantum CodeSafe application that a customer writes and loads into the HSM.',
+    verdict: 'not-established',
     supportedClaim:
-      'The nShield 5s TOE boundary covers the physical PCIe HSM appliance and firmware 13.5.1 enforcing key-access control, audit, and approved cryptographic operations under EN 419221-5:2018.',
+      'The Security Target covers loading a CodeSafe application and verifying its signature, and describes the application as sandboxed: it reaches keys only through the same interfaces and access controls as a host application.',
     contradictedClaim:
-      'Treating customer-developed CodeSafe / Secure Execution Environment (SEE) post-quantum applications as part of the certified TOE.',
+      'Reading the evaluated loading and sandboxing of CodeSafe applications as an evaluation of what a particular application computes.',
     explanation:
-      'The Security Target explicitly excludes customer-written SEE applications from the evaluated TOE security functions; the HSM enforces partition isolation around SEE code, but does not certify the cryptographic correctness of custom guest code.',
+      'Page 42 lists application loading and signature verification among the management functions, and page 71 describes the sandbox. The Security Target does not name any customer application or any post-quantum algorithm, so evidence for the application has to come from somewhere else.',
     auditorTakeaway:
-      'Separate host HSM boundary assurance (key storage, tamper response) from custom firmware/SEE module validation when deploying early PQC algorithms on HSMs.',
+      'Keep two questions apart: how the HSM protects its keys from a loaded application, and whether that application’s own cryptography was tested.',
   },
   {
     id: 'utimaco-se-gen2-st',
     category: 'hsm',
-    product: 'Utimaco SecurityServer Se Series Gen2 (CP5 Firmware)',
-    stVersion: 'ST v1.9 (BSI-DSZ-CC-1155)',
-    source: 'https://www.commoncriteriaportal.org/cc/index.cfm',
-    pages: '11, 28 and 52',
+    product: 'Utimaco CryptoServer Se-Series Gen2 CP5, versions 5.1.2.0',
+    stVersion: 'ST Lite 2.2.0, 4 February 2025 (NSCIB-CC-2300142-02)',
+    source: 'https://www.commoncriteriaportal.org/files/epfiles/NSCIB-CC-2300142-02-ST_lite.pdf',
+    pages: '8, 10 and 22',
     claim:
-      'The CP5 Security Target evaluates key-usage authorization (sole control under EN 419221-5) separately from the Quantum Protect LMS/ML-KEM simulator add-on.',
-    verdict: 'supported',
+      'A customer can load any firmware module of its own into this HSM and stay within the evaluated product.',
+    verdict: 'not-supported',
     supportedClaim:
-      'The certified TOE is the CP5 firmware configuration conforming to EN 419221-5 for eIDAS remote QSCD key protection and classical signing.',
+      'Utimaco signs only modules that belong to the evaluated product, or a signature activation module that is itself certified against EN 419 241-2 and has been checked against the user guidance.',
     contradictedClaim:
-      'Claiming the Q-safe / Quantum Protect SDK add-on packages are part of the EN 419221-5 CP5 TOE without a dedicated certificate amendment or reassessment.',
+      'Assuming that a customer module, for example one that adds a post-quantum algorithm, can be loaded without its own certification.',
     explanation:
-      'The ST scopes the TOE strictly to the CP5 firmware module and its sole-control signing protocols; optional SDK simulators and non-CP5 firmware personalities lie outside the certified TOE boundary.',
+      'Page 10 says an internal signature activation module can be loaded only if Utimaco has signed it with a dedicated key, and gives the conditions for that signature. Page 22 states the claim itself: strict conformance to EN 419 221-5:2018 at EAL4 augmented with AVA_VAN.5.',
     auditorTakeaway:
-      'Verify the active HSM personality and firmware build hash against the exact TOE identification string in Section 1 of the Security Target.',
+      'Compare the version string on the device with the four versions on page 8, and list every module loaded beside the evaluated firmware.',
   },
   {
     id: 'cisco-nexus-9000-st',
     category: 'network-encryptor',
     product: 'Cisco Nexus 9000 Series Switches (NX-OS 10.4)',
-    stVersion: 'ST v1.1 (EUCC / cPP_ND_V2.2E)',
-    source: 'https://www.commoncriteriaportal.org/cc/index.cfm',
-    pages: '6, 15 and 38',
+    stVersion: 'ST v2.1 (EUCC-3110-2025-12-2500098-01)',
+    source:
+      'https://certification.enisa.europa.eu/document/download/9cd8163b-d784-4ba2-9206-b7b7fb69c273_en?filename=EUCC-3110-2025-12-2500098-01%20Security%20target.pdf',
+    pages: '25 and 27',
     claim:
-      'The collaborative Protection Profile for Network Devices (NDcPP v2.2e) evaluation of NX-OS establishes line-rate MACsec PQC key agreement across all switch ports.',
+      'The collaborative Protection Profile for Network Devices (NDcPP v3.0e) evaluation of NX-OS establishes line-rate MACsec PQC key agreement across all switch ports.',
     verdict: 'not-supported',
     supportedClaim:
-      'The evaluation establishes conformance to NDcPP v2.2e for management-plane SSH/TLS session security, administrator authentication, and trusted update verification.',
+      'The evaluation establishes conformance to NDcPP v3.0e for management-plane SSH/TLS session security, administrator authentication, and trusted update verification.',
     contradictedClaim:
-      'Claiming an NDcPP v2.2e management-plane certificate validates data-plane MACsec post-quantum key exchange (MKA/EAP-TLS with ML-KEM).',
+      'Claiming an NDcPP v3.0e management-plane certificate validates data-plane MACsec post-quantum key exchange (MKA/EAP-TLS with ML-KEM).',
     explanation:
-      'NDcPP v2.2e scopes the TOE to secure device administration and control-plane channels unless an additional MACsec or IPsec Extended Package (EP) / PP-Module is explicitly included in the conformance claim.',
+      'Page 27 claims one Protection Profile, for network devices, and one functional package, for SSH. Page 25 describes the trusted channels: SSH for administrators and TLS to a log server. The Security Target does not mention MACsec, so it cannot support a claim about encrypting traffic between switches.',
     auditorTakeaway:
       'Check which Protection Profile and PP-Modules (e.g., PP-Module for MACsec or VPN Gateways) are listed in the ST conformance section before accepting a network switch certificate for data-plane encryption.',
-  },
-  {
-    id: 'adva-fsp3000-st',
-    category: 'network-encryptor',
-    product: 'Adtran / ADVA FSP 3000 ConnectGuard Optical Layer-1 Encryptor',
-    stVersion: 'ST v2.0 (BSI-DSZ-CC-1142)',
-    source: 'https://www.commoncriteriaportal.org/cc/index.cfm',
-    pages: '9, 24 and 49',
-    claim:
-      'The evaluated optical encryptor TOE combines classic ECDH with an external QKD or PQC key-injection interface only when configured in the BSI-approved hybrid key-derivation profile.',
-    verdict: 'supported',
-    supportedClaim:
-      'FCS_CKM.1 / FCS_COP.1 in the ST define the approved hybrid session-key derivation combining internal classic key agreement with external key material under AES-256-GCM transport.',
-    contradictedClaim:
-      'Operating the optical encryptor with raw external key material bypassing the internal ECDH/HKDF combiner while claiming BSI CC conformance.',
-    explanation:
-      'The Security Target requires the hybrid combiner so that session confidentiality never drops below the evaluated classical ECDH bound even if the external PQC/QKD source is compromised.',
-    auditorTakeaway:
-      'Inspect network encryptor key-management profiles to confirm the hybrid KDF combiner (SP 800-56C / ETSI TS 103 744) is active and enforced by TOE policy.',
-  },
-  {
-    id: 'arista-eos-macsec-st',
-    category: 'network-encryptor',
-    product: 'Arista EOS 4.31 on 7280R3/7500R3 Series Routers',
-    stVersion: 'ST v1.3 (NIAP PCL-11408)',
-    source: 'https://www.niap-ccevs.org/Product/index.cfm',
-    pages: '4, 18 and 41',
-    claim:
-      'The NIAP NDcPP + MACsec EP evaluation covers AES-GCM-256 Hop-by-Hop link encryption and CAK distribution as specified in the ST, but does not establish post-quantum EAP-TLS MKA authentication.',
-    verdict: 'supported',
-    supportedClaim:
-      'The TOE satisfies NDcPP v2.2e and the MACsec Extended Package for IEEE 802.1AE AES-GCM-128/256 packet encryption and MKA key wrapping.',
-    contradictedClaim:
-      'Claiming the NIAP PCL listing covers experimental ML-KEM / ML-DSA EAP-TLS supplicant certificates not listed in the FCS_TLSC_EXT.1 requirements.',
-    explanation:
-      'NIAP evaluations pin the exact cipher suites and curves tested in FCS_TLSC_EXT.1 and FCS_MACSEC_EXT.1; any post-quantum EAP-TLS extension outside that table is unevaluated until added via a NIAP Technical Decision or new ST.',
-    auditorTakeaway:
-      'Cross-reference FCS_TLSC_EXT.1 and FCS_MACSEC_EXT.1 tables in NIAP Security Targets against your planned hybrid TLS/EAP cipher suites.',
   },
   {
     id: 'infineon-optiga-tpm20-st',

@@ -3,6 +3,7 @@ import { SignedMxExercise } from './SignedMxExercise'
 import React, { useState } from 'react'
 import { CheckCircle2, Circle, ArrowDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 interface ChainLevel {
   id: string
@@ -16,20 +17,20 @@ const CHAIN: ChainLevel[] = [
   {
     id: 'root',
     label: 'DNS Root Zone',
-    todayAlgorithm: 'Classical (RSA/ECDSA)',
+    todayAlgorithm: 'Classical (RSA)',
     todayPq: false,
     fullDeploymentAlgorithm: 'Algorithm 18 (ML-DSA-44) trust anchor',
   },
   {
     id: 'tld',
     label: '.dev TLD',
-    todayAlgorithm: 'Classical (RSA/ECDSA)',
+    todayAlgorithm: 'Classical (RSA)',
     todayPq: false,
     fullDeploymentAlgorithm: 'Algorithm 18 (ML-DSA-44) DS/DNSKEY',
   },
   {
     id: 'leaf',
-    label: 'dnstest.dev (test zone)',
+    label: 'valid.mldsa44.dnstest.dev (test zone)',
     todayAlgorithm: 'Algorithm 18 (ML-DSA-44)',
     todayPq: true,
     fullDeploymentAlgorithm: 'Algorithm 18 (ML-DSA-44) — unchanged',
@@ -47,7 +48,7 @@ export const ValidationChainWalkthrough: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setView('today')}
-          className={`px-3 py-1.5 rounded text-xs font-bold transition-colors border ${
+          className={`px-3 py-1.5 rounded text-xs font-bold transition-colors border max-md:min-h-touch ${
             view === 'today'
               ? 'bg-primary/20 border-primary/50 text-primary'
               : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -58,7 +59,7 @@ export const ValidationChainWalkthrough: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setView('full')}
-          className={`px-3 py-1.5 rounded text-xs font-bold transition-colors border ${
+          className={`px-3 py-1.5 rounded text-xs font-bold transition-colors border max-md:min-h-touch ${
             view === 'full'
               ? 'bg-success/20 border-success/50 text-foreground'
               : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -91,15 +92,11 @@ export const ValidationChainWalkthrough: React.FC = () => {
                     <div className="text-xs text-muted-foreground">{algorithmLabel}</div>
                   </div>
                 </div>
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${
-                    isPq
-                      ? 'bg-success/20 text-foreground border-success/50'
-                      : 'bg-muted text-muted-foreground border-border'
-                  }`}
+                <TagChip
+                  className={`px-2 py-0.5 rounded border shrink-0 ${isPq ? 'bg-success/20 text-foreground border-success/50' : 'bg-muted text-muted-foreground border-border'}`}
                 >
                   {isPq ? 'PQ' : 'Classical'}
-                </span>
+                </TagChip>
               </div>
               {idx < CHAIN.length - 1 && (
                 <div className="flex justify-center py-1">
@@ -113,8 +110,8 @@ export const ValidationChainWalkthrough: React.FC = () => {
 
       <p className="text-xs text-muted-foreground">
         {view === 'today'
-          ? 'Simplified illustration, not a verified map of every delegation: Cloudflare demonstrates ML-DSA-44 validation against a signed record at dnstest.dev. The root and .dev TLD above it still delegate classically, so an attacker with a quantum computer could still forge trust at either of those levels even though the leaf itself is PQ-signed.'
-          : 'Full deployment means algorithm-18 DS records down the delegation chain and a post-quantum trust anchor at the root itself, so the chain of trust is post-quantum end to end — the state Cloudflare’s own roadmap and the DNS root’s separate rollover estimate are both working toward, though the order in which levels actually migrate isn’t fixed.'}
+          ? 'Simplified illustration, not a verified map of every delegation: Cloudflare demonstrates ML-DSA-44 validation against a signed record at valid.mldsa44.dnstest.dev; the zones between it and .dev are left out here. The root and .dev TLD above it still delegate classically, so an attacker with a quantum computer could still forge trust at either of those levels even though the leaf itself is PQ-signed.'
+          : 'Full deployment means algorithm-18 DS records down the delegation chain and a post-quantum trust anchor at the root itself, so the chain of trust is post-quantum end to end — the state the whole DNS would need to reach, separate from the DNS root’s own rollovers, though the order in which levels actually migrate isn’t fixed.'}
       </p>
       <SignedMxExercise />
     </div>

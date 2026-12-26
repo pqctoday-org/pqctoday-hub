@@ -42,9 +42,9 @@ export const WasmModeIndicator: React.FC<WasmModeIndicatorProps> = ({
           Running in simulation mode — WASM unavailable
         </span>
         {simulationReason && (
-          <span className="text-[11px] text-muted-foreground">{simulationReason}</span>
+          <span className="type-small text-muted-foreground">{simulationReason}</span>
         )}
-        <span className="text-[11px] text-muted-foreground">
+        <span className="type-small text-muted-foreground">
           Output shown is randomly generated and does not represent real cryptographic material.
           Reload the page to attempt WASM reinitialisation.
         </span>

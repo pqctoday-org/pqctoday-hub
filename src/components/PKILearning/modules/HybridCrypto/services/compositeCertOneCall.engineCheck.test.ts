@@ -3,7 +3,7 @@
  * The one-call composite certificate asks the loaded engine for CKM_COMP_SIG
  * before it makes any key, and reports "Not in this engine yet" only for that
  * answer. Any other key-generation failure keeps its own message.
- * (The real-engine behaviour of the one-call path is in
+ * (The real-engine behavior of the one-call path is in
  * compositeCertOneCall.local.test.ts.)
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'

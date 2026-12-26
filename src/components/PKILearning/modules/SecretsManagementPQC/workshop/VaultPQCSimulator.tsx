@@ -7,6 +7,7 @@ import { VAULT_TRANSIT_SCENARIOS } from '../data/secretsConstants'
 import { OPENBAO_SIGNING_CONTRACT } from '../data/openBaoSigningContract'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
+import { TagChip } from '@/components/grammar'
 
 const SECRETS_KAT_SPECS: KatTestSpec[] = [
   {
@@ -57,7 +58,7 @@ const SizeBar: React.FC<SizeBarProps> = ({ label, value, max, colorClass }) => {
   const pct = Math.max(4, Math.round((value / max) * 100))
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-[10px] text-muted-foreground">
+      <div className="flex justify-between type-small text-muted-foreground">
         <span>{label}</span>
         <span className="font-mono font-bold text-foreground">{value.toLocaleString()} B</span>
       </div>
@@ -94,7 +95,8 @@ export const VaultPQCSimulator: React.FC = () => {
   const maxKey = Math.max(sizes.classicalKey, sizes.pqcKey)
   const maxCt = Math.max(sizes.classicalCt, sizes.pqcCt)
 
-  const upgradedAlgo = scenario.pqcMechanism !== scenario.classicalMechanism
+  const upgradedAlgo =
+    scenario.id !== 'mac' && scenario.pqcMechanism !== scenario.classicalMechanism
   const sizeIncrease =
     sizes.pqcCt > sizes.classicalCt
       ? `${(sizes.pqcCt / sizes.classicalCt).toFixed(1)}x larger`
@@ -119,12 +121,8 @@ export const VaultPQCSimulator: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Classical */}
         <div className="bg-status-error/5 rounded-lg p-5 border border-status-error/20">
-          <div className="text-[10px] font-bold text-status-error mb-3 uppercase tracking-wide">
-            Classical
-          </div>
-          <div className="text-xl font-mono font-bold text-foreground mb-2">
-            {scenario.classicalMechanism}
-          </div>
+          <div className="type-eyebrow text-status-error mb-3">Classical</div>
+          <div className="type-block-title font-mono mb-2">{scenario.classicalMechanism}</div>
           <div className="space-y-2 text-xs text-muted-foreground">
             <div className="flex justify-between">
               <span>Key / Public Key</span>
@@ -160,10 +158,8 @@ export const VaultPQCSimulator: React.FC = () => {
 
         {/* PQC */}
         <div className="bg-primary/5 rounded-lg p-5 border border-primary/20">
-          <div className="text-[10px] font-bold text-primary mb-3 uppercase tracking-wide">
-            Post-Quantum
-          </div>
-          <div className="text-xl font-mono font-bold text-foreground mb-2">
+          <div className="type-eyebrow text-primary mb-3">Post-Quantum</div>
+          <div className="type-block-title font-mono mb-2">
             {scenario.pqcMechanism.split('(')[0].trim()}
           </div>
           <div className="space-y-2 text-xs text-muted-foreground">
@@ -184,7 +180,7 @@ export const VaultPQCSimulator: React.FC = () => {
       </div>
 
       {/* Size visualization */}
-      <div className="bg-muted/50 rounded-lg p-5 border border-border">
+      <div className="p-5">
         <div className="text-sm font-bold text-foreground mb-4">Size Comparison</div>
         <div className="space-y-4">
           <div>
@@ -237,7 +233,7 @@ export const VaultPQCSimulator: React.FC = () => {
       </div>
 
       {/* Description */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
+      <div className="p-4">
         <div className="flex items-start gap-2">
           <Info size={15} className="text-primary shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground">{scenario.description}</p>
@@ -257,22 +253,23 @@ export const VaultPQCSimulator: React.FC = () => {
       </div>
 
       {/* Upgrade Impact */}
-      <div className="bg-muted/50 rounded-lg p-5 border border-border">
+      <div className="p-5">
         <div className="text-sm font-bold text-foreground mb-3">Vault Config Upgrade Impact</div>
         <div className="space-y-3">
           {upgradedAlgo ? (
             <>
               <div className="flex items-start gap-3">
-                <span className="text-[10px] px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 font-bold shrink-0">
+                <TagChip className="px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 shrink-0">
                   CHANGE
-                </span>
+                </TagChip>
                 <div className="text-xs text-muted-foreground">
                   {scenario.id === 'sign-verify' ? (
                     <>
                       <strong className="text-foreground">New signing key</strong>: Create a fresh
-                      named key with <code>type={OPENBAO_SIGNING_CONTRACT.keyType}</code>. Rotation
-                      adds a version to that key ring; it does not change an existing key's
-                      algorithm.
+                      named key with <code>type={OPENBAO_SIGNING_CONTRACT.keyType}</code>. In
+                      OpenBao {OPENBAO_SIGNING_CONTRACT.version}, rotation adds a version to that
+                      key ring and does not change the key&apos;s algorithm. Vault Enterprise 2.2.0
+                      and later can change the algorithm when it creates a new key version.
                     </>
                   ) : (
                     <>
@@ -283,9 +280,9 @@ export const VaultPQCSimulator: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-[10px] px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 font-bold shrink-0">
+                <TagChip className="px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 shrink-0">
                   CHANGE
-                </span>
+                </TagChip>
                 <div className="text-xs text-muted-foreground">
                   <strong className="text-foreground">Raw public-key components</strong>:{' '}
                   {sizes.pqcKey.toLocaleString()} B versus {sizes.classicalKey.toLocaleString()} B.
@@ -293,9 +290,9 @@ export const VaultPQCSimulator: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="text-[10px] px-2 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 font-bold shrink-0">
+                <TagChip className="px-2 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 shrink-0">
                   BREAKING
-                </span>
+                </TagChip>
                 <div className="text-xs text-muted-foreground">
                   <strong className="text-foreground">Client applications</strong>: Must update to
                   handle {sizes.pqcCt.toLocaleString()} B outputs (was{' '}
@@ -306,9 +303,9 @@ export const VaultPQCSimulator: React.FC = () => {
             </>
           ) : (
             <div className="flex items-start gap-3">
-              <span className="text-[10px] px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/30 font-bold shrink-0">
+              <TagChip className="px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/30 shrink-0">
                 NO CHANGE
-              </span>
+              </TagChip>
               <div className="text-xs text-muted-foreground">
                 The symmetric primitive is unchanged. Inspect actual seal, backup and transport
                 protection separately; a symmetric key-encryption key does not require ML-KEM.
@@ -316,9 +313,9 @@ export const VaultPQCSimulator: React.FC = () => {
             </div>
           )}
           <div className="flex items-start gap-3">
-            <span className="text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold shrink-0">
+            <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
               REQUIRED
-            </span>
+            </TagChip>
             <div className="text-xs text-muted-foreground">
               {scenario.id === 'sign-verify' ? (
                 <>

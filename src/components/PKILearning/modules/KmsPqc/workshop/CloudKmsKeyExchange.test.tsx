@@ -117,7 +117,7 @@ describe('CloudKmsKeyExchange', () => {
     ).toBeInTheDocument()
   })
 
-  it('offers the three providers as a labelled radio group, AWS first', () => {
+  it('offers the three providers as a labeled radio group, AWS first', () => {
     renderStep()
     const group = screen.getByRole('group', { name: 'Provider' })
     const radios = within(group).getAllByRole('radio')

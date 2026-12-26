@@ -15,22 +15,23 @@ describe('EvidenceLine: the Validated badge opens the results panel', () => {
   it('is a button now, not a link that opens a raw file in a new tab', () => {
     render(<EvidenceLine flow={flow} step={step} />)
     const b = screen.getByRole('button', { name: badges[0].label })
-    expect(b).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(b).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('fhe-evidence-panel')).not.toBeInTheDocument()
   })
 
-  it('click shows the panel with its raw-files link; Escape closes it', () => {
+  it('click shows the panel inline with its raw-files link; the close button hides it', () => {
     render(<EvidenceLine flow={flow} step={step} />)
     fireEvent.click(screen.getByRole('button', { name: badges[0].label }))
-    const dialog = screen.getByRole('dialog')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const dialog = screen.getByTestId('fhe-evidence-panel')
     expect(within(dialog).getByRole('heading', { name: badges[0].label })).toBeInTheDocument()
     const first = badges[0].record.artifacts[0]
     expect(
       within(dialog).getAllByRole('link', { name: new RegExp(first.name) })[0]
     ).toHaveAttribute('href', first.url)
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close results' }))
+    expect(screen.queryByTestId('fhe-evidence-panel')).not.toBeInTheDocument()
   })
 })
 

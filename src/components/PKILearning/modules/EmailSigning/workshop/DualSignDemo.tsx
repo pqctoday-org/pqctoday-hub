@@ -27,7 +27,7 @@ import {
   RefreshCw,
   ExternalLink,
 } from 'lucide-react'
-import { ToolOutput, Verdict } from '@/components/grammar'
+import { Expander, ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -253,13 +253,10 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h2 className="type-section-title flex items-center gap-2">
           <Combine size={18} className="text-primary" />
           PQ + classical dual signature (multi-SignerInfo)
-          <span
-            className="ml-2 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-status-warning"
-            title="Multi-SignerInfo (RFC 5652) is NOT Composite ML-DSA (RFC 10073 / RFC 10082). A malicious party can strip one SignerInfo. Composite ML-DSA (single combined OID) requires both to verify atomically."
-          >
+          <span className="ml-2 rounded border border-status-warning/30 bg-status-warning/10 px-1.5 py-0.5 text-xs font-semibold tracking-wide text-status-warning">
             Multi-SignerInfo ≠ Composite ML-DSA
           </span>
         </h2>
@@ -275,12 +272,17 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           >
             RFC 10082 composite CMS <ExternalLink size={10} />
           </a>{' '}
-          is the strictly-stronger Phase 5 path once pkcs11-provider's composite dispatch is
-          verified for the target OID pair.
+          is the alternative that binds both algorithms, so no signer can be stripped; try its
+          Composite ML-DSA profiles in the CMS signing demo.
         </p>
+        <Expander compact title="Why multi-SignerInfo is not Composite ML-DSA">
+          Multi-SignerInfo (RFC 5652) is NOT Composite ML-DSA (RFC 10073 / RFC 10082). A malicious
+          party can strip one SignerInfo. Composite ML-DSA (single combined OID) requires both to
+          verify atomically.
+        </Expander>
       </header>
 
-      <div className="glass-panel space-y-3 p-4">
+      <div className="rounded-xl border border-border bg-card space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">PQ alg</span>
@@ -309,18 +311,13 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             </div>
           </div>
           <label
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors max-md:min-h-touch ${
               providerReady
                 ? useHsm
                   ? 'border-status-success/40 bg-status-success/10 text-status-success cursor-pointer'
                   : 'border-border bg-card cursor-pointer hover:bg-muted/40'
                 : 'border-border bg-muted/30 text-muted-foreground cursor-not-allowed opacity-60'
             }`}
-            title={
-              providerReady
-                ? 'Both PQ + classical keys resident in softhsmv3; signing routed via pkcs11-provider'
-                : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands'
-            }
           >
             <input
               type="checkbox"
@@ -332,7 +329,12 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             <ShieldCheck size={12} />
             Use HSM keys
           </label>
-          <Button onClick={run} disabled={busy} variant="gradient" size="sm" className="gap-1.5">
+          <span className="type-small text-muted-foreground">
+            {providerReady
+              ? 'Both PQ + classical keys resident in softhsmv3; signing routed via pkcs11-provider'
+              : 'HSM provider not initialized; initialize it in the Live HSM Provider step first'}
+          </span>
+          <Button onClick={run} disabled={busy} variant="default" size="sm" className="gap-1.5">
             {busy ? (
               <>
                 <RefreshCw size={14} className="animate-spin" />
@@ -346,7 +348,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
             )}
           </Button>
           {(stage === 'done' || stage === 'error') && (
-            <Button onClick={reset} variant="ghost" size="sm">
+            <Button className="max-md:min-h-touch" onClick={reset} variant="ghost" size="sm">
               Clear
             </Button>
           )}
@@ -459,16 +461,13 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
               />
             ) : null}
             {result.signedP7m && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  Show S/MIME envelope (.eml)
-                </summary>
-                <pre className="mt-1 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+              <Expander compact title="Show S/MIME envelope (.eml)" className="mt-2">
+                <pre className="mt-1 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {smimeEnvelopeSigned(result.signedP7m, {
                     subject: 'PQC workshop dual-signed message',
                   })}
                 </pre>
-              </details>
+              </Expander>
             )}
           </StageCard>
 
@@ -484,7 +483,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
                   word="Valid"
                   detail={`${result.signerCount} SignerInfo${result.signerCount === 1 ? '' : 's'} verified — ${resultInputs?.pqAlg ?? pqAlg} + ${resultInputs?.clAlg ?? clAlg}`}
                 />
-                <p className="text-[11px] italic text-muted-foreground">
+                <p className="type-small italic text-muted-foreground">
                   The expected distinct certificate identities and selected signature profiles were
                   inspected, then <code>cms -verify -noverify</code> checked all signatures
                   together. Chain validation was skipped; no per-signer trust outcome or
@@ -500,26 +499,20 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
                   detail="Verification failed — expected signer pair/profile or joint signature check rejected"
                 />
                 {result.stderr && (
-                  <details className="mt-2">
-                    <summary className="cursor-pointer text-[11px] text-primary">
-                      Show verify stderr
-                    </summary>
-                    <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                  <Expander compact title="Show verify stderr" className="mt-2">
+                    <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                       {result.stderr}
                     </pre>
-                  </details>
+                  </Expander>
                 )}
               </>
             )}
             {result.payload && recoveredText && result.ok && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  Show recovered payload
-                </summary>
-                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+              <Expander compact title="Show recovered payload" className="mt-2">
+                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {recoveredText}
                 </pre>
-              </details>
+              </Expander>
             )}
           </StageCard>
         </div>
@@ -560,7 +553,7 @@ function StageCard({
         </span>
         {statusIcon}
       </div>
-      <div className="space-y-1 text-[11px] text-muted-foreground">{children}</div>
+      <div className="space-y-1 type-small text-muted-foreground">{children}</div>
     </div>
   )
 }

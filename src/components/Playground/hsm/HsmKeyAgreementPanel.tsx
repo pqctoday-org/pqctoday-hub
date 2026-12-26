@@ -188,7 +188,7 @@ export const HsmKeyAgreementPanel = ({
         {/* Header */}
         <div className="flex items-center gap-2">
           <ArrowLeftRight size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">ECDH Key Agreement</h3>
+          <h3 className="type-block-title">ECDH Key Agreement</h3>
           <div className="ml-auto flex items-center gap-1">
             <span className="text-xs text-muted-foreground">PKCS#11 v3.2 §6.3.17</span>
           </div>

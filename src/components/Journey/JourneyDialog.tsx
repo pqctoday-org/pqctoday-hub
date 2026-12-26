@@ -37,7 +37,7 @@ export function JourneyDialog({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-overlay flex items-end justify-center bg-black/60 sm:items-center sm:p-4 print:hidden"
+      className="fixed inset-0 z-overlay flex items-end justify-center bg-scrim/60 sm:items-center sm:p-4 print:hidden"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -57,7 +57,7 @@ export function JourneyDialog({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-              <h2 id={titleId} className="text-xl font-extrabold text-heading">
+              <h2 id={titleId} className="type-section-title">
                 {title}
               </h2>
             </div>

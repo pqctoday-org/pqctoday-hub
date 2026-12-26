@@ -74,7 +74,7 @@ export const PERSONA_SIM_PRACTICE_PHASES: Partial<Record<PersonaId, PhaseId[]>> 
   // GRC: exactly its ROLE_CROSSWALK-owned set (qrpm ∪ vendor-lead ∪
   // pmo-analyst), no exceptions needed — see PERSONA_SIM_PRACTICE_NONE and the
   // executive doc note above for why executive's own set is wider than owned.
-  grc: ['p0', 'p4', 'p7', 'verify-close', 'foundations'],
+  grc: ['p0', 'p3', 'p4', 'p7', 'verify-close', 'foundations'],
   // researcher / curious → deliberately none, see PERSONA_SIM_PRACTICE_NONE
 }
 
@@ -112,6 +112,7 @@ export const PERSONA_NAV_PATHS: Record<PersonaId, string[] | null> = {
     '/leaders',
     '/patents',
     '/navigate',
+    '/world',
     // Persona-journeys A-grade redesign (2026-08-01): the Executive Overview
     // guided tour already exists (EXEC_TOUR_STAGES, SimulationView.tsx) but
     // /simulation was never nav-linked for this persona — it's the featured
@@ -136,6 +137,7 @@ export const PERSONA_NAV_PATHS: Record<PersonaId, string[] | null> = {
     '/leaders',
     '/patents',
     '/navigate',
+    '/world',
     '/simulation',
     '/playground',
   ],
@@ -150,6 +152,7 @@ export const PERSONA_NAV_PATHS: Record<PersonaId, string[] | null> = {
     '/playground',
     '/patents',
     '/navigate',
+    '/world',
     // Persona-journeys A-grade redesign (2026-08-01): /openssl dropped as a
     // standalone nav path — OpenSSL Studio is reachable via the Playground
     // grid's own 'openssl-studio' (PT-023) card (RAIL_HIDDEN_PATHS below),
@@ -173,6 +176,7 @@ export const PERSONA_NAV_PATHS: Record<PersonaId, string[] | null> = {
     '/leaders',
     '/patents',
     '/navigate',
+    '/world',
     // Same redesign notes as developer above: /openssl folded into
     // Playground's own card; /simulation added as a plain (non-marked) row.
     '/simulation',
@@ -196,6 +200,7 @@ export const PERSONA_NAV_PATHS: Record<PersonaId, string[] | null> = {
     '/leaders',
     '/patents',
     '/navigate',
+    '/world',
   ],
   ops: [
     '/migrate',
@@ -215,6 +220,7 @@ export const PERSONA_NAV_PATHS: Record<PersonaId, string[] | null> = {
     '/leaders',
     '/playground',
     '/navigate',
+    '/world',
     // /openssl folded into Playground's own card (see developer's note above).
     // /simulation added as a plain (non-marked) row.
     '/simulation',
@@ -232,6 +238,7 @@ export const PERSONA_NAV_PATHS: Record<PersonaId, string[] | null> = {
     '/library',
     '/playground',
     '/navigate',
+    '/world',
     // B+ remediation 2.2 (2026-08-10). Two changes to this list:
     //  - '/patents' removed entirely — it now carries a PERSONA_ABSENT_PATHS
     //    entry instead, so the rail says "not offered, and why" rather than
@@ -258,7 +265,8 @@ export const PERSONA_NAV_PATHS: Record<PersonaId, string[] | null> = {
  * OpenSSL Studio is reachable via the Playground grid's own 'openssl-studio'
  * (PT-023) card, so the standalone nav item would be a duplicate front door.
  */
-export const RAIL_HIDDEN_PATHS: string[] = ['/openssl']
+// '/ai' and '/quantum' have no rail row of their own: they open from the Library row's menu.
+export const RAIL_HIDDEN_PATHS: string[] = ['/openssl', '/ai', '/quantum']
 
 /**
  * Per-persona rail rows that should render with the "marked/pending" dashed
@@ -367,7 +375,7 @@ export const PERSONA_ABSENT_PATHS: Record<PersonaId, Record<string, PersonaAbsen
   curious: {
     '/business': {
       reason:
-        'The Command Center is a worked example of an organisation’s migration programme. It is most useful once you have assessment answers for a real organisation.',
+        'The Command Center is a worked example of an organization’s migration program. It is most useful once you have assessment answers for a real organization.',
       insteadPath: '/assess',
       insteadLabel: 'Assess',
     },
@@ -533,9 +541,12 @@ export const NAV_PATH_LABELS: Record<string, string> = {
   '/playground': 'Playground',
   '/threats': 'Threats',
   '/library': 'Library',
+  '/ai': 'AI',
+  '/quantum': 'Quantum',
   '/leaders': 'Community',
   '/patents': 'Patents',
   '/navigate': 'Navigate',
+  '/world': 'World',
   '/openssl': 'OpenSSL Studio',
   '/revisions': 'Revisions',
   '/about': 'About',
@@ -657,12 +668,11 @@ export const PERSONA_TIMELINE_REGION: Record<PersonaId, Region | 'All'> = {
 
 /**
  * Paths the rail and the phone's group menus show for every role even though
- * no PERSONA_NAV_PATHS list names them: railNav's computeGroupDisplayPaths
- * adds Business Tools to the Practice group unconditionally. They are not
- * "left out of your menus", so personaTradeSentence must not count them
- * (it did until 2026-11-14 — every role's sentence was one page too high).
+ * not every PERSONA_NAV_PATHS list names them: railNav's computeGroupDisplayPaths
+ * adds Business Tools to Practice and keeps Explore in Workflow across all roles.
+ * They are not "left out of your menus", so personaTradeSentence must not count them.
  */
-export const RAIL_GROUP_DISPLAY_ADDITIONS = ['/business/tools']
+export const RAIL_GROUP_DISPLAY_ADDITIONS = ['/business/tools', '/explore']
 
 /** Nav paths that are always shown regardless of persona. */
 export const ALWAYS_VISIBLE_PATHS = [
@@ -875,7 +885,7 @@ export const PERSONA_REPORT_CONFIG: Record<
   // researcher reads for METHOD before conclusions — what went in, how it was
   // scored, and what the evidence behind each claim is — so the inputs and the
   // threat corpus lead, the derived score keeps its working open beneath them,
-  // and the programme-management sections that assume you are running a
+  // and the program-management sections that assume you are running a
   // migration are demoted rather than hidden.
   researcher: {
     assessmentProfile: { state: 'open' },
@@ -889,7 +899,7 @@ export const PERSONA_REPORT_CONFIG: Record<
     executiveSummary: { state: 'collapsed' },
   },
   // cert-engineer (2026-09-29): the reader is scoping a module, not running a
-  // programme. Lead with the inputs and the algorithm inventory (what sits
+  // program. Lead with the inputs and the algorithm inventory (what sits
   // inside the boundary and what has to change); algorithm migration and
   // compliance impact are already open by default. Programme framing is
   // demoted, never hidden.
@@ -911,7 +921,7 @@ export const PERSONA_REPORT_CONFIG: Record<
     // B+ remediation 4.4 (2026-08-10): was 'hidden'. The roadmap was curious's
     // only "what happens next", and hiding it left the report ending on a score
     // with no follow-on. Collapsed (not open) and capped at three steps keeps it
-    // a simplified answer rather than a programme plan.
+    // a simplified answer rather than a program plan.
     migrationRoadmap: { state: 'collapsed', maxItems: 3 },
     migrationToolkit: { state: 'hidden' },
     recommendedActions: { state: 'open', maxItems: 3 },
@@ -974,7 +984,7 @@ export const BC_ZONE_EMPHASIS_BY_PERSONA: Partial<Record<PersonaId, BCZoneEmphas
     defaultActiveZone: 'governance',
     headline: 'Crypto Risk — Board View',
     tagline:
-      'Quantum-readiness scorecard organised around the NIST CSWP.39 strategic plan. Surface the artifacts your board needs first: ROI model, board deck, policy, KPIs.',
+      'Quantum-readiness scorecard organized around the NIST CSWP.39 strategic plan. Surface the artifacts your board needs first: ROI model, board deck, policy, KPIs.',
     featuredArtifacts: {
       governance: ['board-deck', 'roi-model', 'policy-draft', 'audit-checklist', 'program-charter'],
       'risk-management': ['kpi-dashboard', 'risk-register'],
@@ -988,14 +998,14 @@ export const BC_ZONE_EMPHASIS_BY_PERSONA: Partial<Record<PersonaId, BCZoneEmphas
     defaultActiveZone: 'governance',
     headline: 'Crypto Risk — Compliance View',
     tagline:
-      'Quantum-readiness scorecard organised around the NIST CSWP.39 strategic plan. Surface the artifacts an audit needs first: audit checklist, policy, vendor scorecard, risk register.',
+      'Quantum-readiness scorecard organized around the NIST CSWP.39 strategic plan. Surface the artifacts an audit needs first: audit checklist, policy, vendor scorecard, risk register.',
     featuredArtifacts: {
       governance: ['audit-checklist', 'policy-draft', 'vendor-scorecard'],
       'risk-management': ['risk-register', 'risk-treatment-plan'],
     },
   },
   // Architect: open with Governance — surface RACI, vendor scorecards, crypto
-  // architecture diagram first (architecture-of-organisation lens).
+  // architecture diagram first (architecture-of-organization lens).
   architect: {
     defaultActiveZone: 'governance',
     headline: 'Crypto Architecture — System View',
@@ -1313,7 +1323,7 @@ export const PERSONA_MILESTONES: Record<PersonaId, JourneyMilestoneConfig[]> = {
       afterPhase: 'res-cp-2',
       route: '/algorithms',
       label: 'Compare Algorithms',
-      purpose: 'Put the parameter sets side by side — sizes, levels and standardisation status.',
+      purpose: 'Put the parameter sets side by side — sizes, levels and standardization status.',
     },
     {
       afterPhase: 'res-cp-4',
@@ -1439,13 +1449,13 @@ export const PERSONA_WORKFLOW_LABELS: Record<PersonaId, Record<WorkflowPhaseId, 
   // B+ remediation 4.1 (2026-08-10): researcher was the only role given the
   // generic phase names while every other role got copy in its own language.
   // These read as a research workflow — characterise, corroborate, compare
-  // evidence, track the record — not as a migration programme the researcher
+  // evidence, track the record — not as a migration program the researcher
   // is not running.
   researcher: {
     assess: 'Characterise the Exposure',
     comply: 'Corroborate the Mandates',
     migrate: 'Compare Vendor Claims to Evidence',
-    timeline: 'Track the Standardisation Record',
+    timeline: 'Track the Standardization Record',
   },
   'cert-engineer': {
     assess: 'Scope the Module Under Test',
@@ -2388,6 +2398,59 @@ export interface PersonaAdaptation {
  * "every route is in focus, nothing is behind search, nothing is absent" —
  * which is exactly true and worth saying out loud on the picker.
  */
+/**
+ * Rail visual display order matching `railNav.ts` (Workflow → Practice → Reference),
+ * so `describePersonaAdaptation` and `personaTradeSentence` always reflect the actual
+ * left-rail order (`Compliance` before `Migrate`, etc.).
+ */
+const ADAPTATION_RAIL_DISPLAY_ORDER: readonly string[] = [
+  // Workflow
+  '/explore',
+  '/compliance',
+  '/migrate',
+  '/assess',
+  '/report',
+  '/business',
+  // Practice
+  '/playground',
+  '/business/tools',
+  '/simulation',
+  // Reference
+  '/threats',
+  '/library',
+  '/algorithms',
+  '/timeline',
+  '/leaders',
+  '/patents',
+  '/navigate',
+  '/world',
+]
+
+/**
+ * Paths placed outside the persona-gated rail groups (mirrors `RAIL_SELF_PLACED_PATHS`
+ * in `railNav.ts`): never counted as "left out of your menus" because they are either
+ * always-visible chrome or removed from every persona's rail (`/revisions`).
+ * Note: `/simulation` is NOT in this list because it IS persona-gated on the rail
+ * (omitted for `cert-engineer`).
+ */
+const ADAPTATION_NON_GATEABLE_PATHS: readonly string[] = [
+  '/',
+  '/about',
+  '/learn',
+  '/timeline',
+  '/threats',
+  '/business/tools',
+  '/revisions',
+]
+
+function orderByRailDisplay(paths: readonly string[]): string[] {
+  const rank = (p: string): number => {
+    const idx = ADAPTATION_RAIL_DISPLAY_ORDER.indexOf(p)
+    return idx === -1 ? ADAPTATION_RAIL_DISPLAY_ORDER.length : idx
+  }
+  return [...paths].sort((a, b) => rank(a) - rank(b))
+}
+
 export function describePersonaAdaptation(personaId: PersonaId): PersonaAdaptation {
   // eslint-disable-next-line security/detect-object-injection -- typed PersonaId union, not user input
   const navPaths = PERSONA_NAV_PATHS[personaId]
@@ -2398,11 +2461,15 @@ export function describePersonaAdaptation(personaId: PersonaId): PersonaAdaptati
     NAV_PATH_LABELS[path] ?? path
 
   const gateable = Object.keys(NAV_PATH_LABELS).filter(
-    (p) => !ALWAYS_VISIBLE_PATHS.includes(p) && !RAIL_HIDDEN_PATHS.includes(p)
+    (p) => !ADAPTATION_NON_GATEABLE_PATHS.includes(p) && !RAIL_HIDDEN_PATHS.includes(p)
   )
-  const focus = navPaths ?? gateable
-  const behindSearch = gateable.filter(
-    (p) => !focus.includes(p) && !(p in absenceMap) && !RAIL_GROUP_DISPLAY_ADDITIONS.includes(p)
+  const focus = orderByRailDisplay(
+    (navPaths ?? gateable).filter((p) => !RAIL_HIDDEN_PATHS.includes(p))
+  )
+  const behindSearch = orderByRailDisplay(
+    gateable.filter(
+      (p) => !focus.includes(p) && !(p in absenceMap) && !RAIL_GROUP_DISPLAY_ADDITIONS.includes(p)
+    )
   )
 
   // eslint-disable-next-line security/detect-object-injection
@@ -2417,6 +2484,14 @@ export function describePersonaAdaptation(personaId: PersonaId): PersonaAdaptati
   void reportOverrides
 
   const algo = getAlgorithmDefaults(personaId)
+  // eslint-disable-next-line security/detect-object-injection -- typed PersonaId union
+  const roleAlgoTab = ALGORITHM_ROLE_TAB[personaId]
+  const landingTab: AlgorithmTabId =
+    roleAlgoTab === 'validation'
+      ? 'validation'
+      : roleAlgoTab === 'detailed-comparison'
+        ? 'detailed'
+        : algo.tab
   const filterValues = Object.values(algo.filters).filter(Boolean)
 
   return {
@@ -2433,7 +2508,7 @@ export function describePersonaAdaptation(personaId: PersonaId): PersonaAdaptati
     // eslint-disable-next-line security/detect-object-injection
     emphasisedFrameworks: PERSONA_COMPLIANCE_FRAMEWORK_EMPHASIS[personaId] ?? [],
     algorithmsLanding: {
-      tab: algo.tab,
+      tab: landingTab,
       filterSummary: filterValues.length > 0 ? filterValues.join(' · ') : 'no preset filter',
     },
     // eslint-disable-next-line security/detect-object-injection

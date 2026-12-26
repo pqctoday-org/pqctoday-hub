@@ -27,6 +27,27 @@ describe('Grover bound on AES is kept apart from cost and policy', () => {
   })
 })
 
+describe('elliptic-curve estimates name their own curve', () => {
+  const entry = (name: string) => ALGORITHM_SECURITY_DATA.find((a) => a.name === name)!
+
+  it('P-256 carries its own 1,193 figure with the gate and run cost', () => {
+    expect(entry('ECDSA P-256').estimatedQubits).toBe(1193)
+    expect(entry('ECDSA P-256').notes).toMatch(/2\^38\.98 Toffoli gates per run, and 22 runs/)
+  })
+
+  it('no note presents the 2017 circuit as the current figure for 256-bit curves', () => {
+    for (const a of ALGORITHM_SECURITY_DATA) expect(a.notes, a.name).not.toMatch(/~2,330\+/)
+  })
+
+  it('the lower secp256k1 count is shown with its gate cost and preprint status', () => {
+    expect(entry('ECDSA secp256k1').notes).toMatch(/preprint.*835 logical qubits.*Toffoli/)
+  })
+
+  it('RSA-4096 has 152 bits of classical strength (SP 800-56B Rev. 2, Table 2)', () => {
+    expect(entry('RSA-4096').classicalBits).toBe(152)
+  })
+})
+
 describe('PQC parameter-set notes treat the bit figure as a category label', () => {
   it.each(['ML-KEM-768', 'ML-DSA-65'])(
     '%s: category label, not a measured or identical cost',

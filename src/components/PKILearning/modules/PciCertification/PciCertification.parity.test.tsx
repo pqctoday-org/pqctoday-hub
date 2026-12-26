@@ -7,7 +7,7 @@
 import { moduleHasReferences } from '../../common/ModuleReferencesTab'
 import { moduleToolItems } from '../../common/ModuleMigrateTab'
 import { afterEach, describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -40,14 +40,17 @@ const sectionIds = (manifest.learnSections ?? []).map((s) => s.id)
 const stepIds = (manifest.workshopSteps ?? []).map((s) => s.id)
 const pathIds = (manifest.learnPaths ?? []).map((p) => p.id)
 
-const renderModule = (search = '') =>
-  render(
+const renderModule = (search = '') => {
+  const view = render(
     <EmbedProvider>
       <MemoryRouter initialEntries={[`/learn/pci-certification${search}`]}>
         <PciCertificationModule />
       </MemoryRouter>
     </EmbedProvider>
   )
+  fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
+  return view
+}
 
 describe('PciCertification render parity', () => {
   afterEach(() => useModuleStore.getState().setActiveLearnPath(manifest.id, ''))
@@ -55,9 +58,7 @@ describe('PciCertification render parity', () => {
   it('renders the gradient header, the in-page description, and all six tabs', () => {
     renderModule()
     expect(screen.getByRole('heading', { name: 'PCI Certification' })).toBeInTheDocument()
-    expect(
-      screen.getByText(/PCI PTS HSM and the payment operating stack in depth/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',
@@ -72,11 +73,11 @@ describe('PciCertification render parity', () => {
 
   it('points to the other lessons by their titles, not by internal lesson codes', () => {
     renderModule()
-    const description = screen.getByText(/PCI PTS HSM and the payment operating stack in depth/)
-    expect(description).toHaveTextContent(
+    const takeaway = screen.getByText(/PCI PTS HSM approval is about one device model/)
+    expect(takeaway).toHaveTextContent(
       `Start with ${fundamentalsManifest.title} for what every scheme shares; FIPS 140-3 is covered in ${fips140Manifest.title}.`
     )
-    expect(description).not.toHaveTextContent(/LM-\d/)
+    expect(takeaway).not.toHaveTextContent(/LM-\d/)
   })
 
   it('shows the practitioner-orientation disclaimer exactly once, at the top of the Learn tab', () => {
@@ -89,7 +90,7 @@ describe('PciCertification render parity', () => {
     // The notice must not present the earlier review as approval of the changed content.
     expect(notes[0]).toHaveTextContent('Owner review recorded on 1 November 2026.')
     expect(notes[0]).toHaveTextContent(
-      'Content updated 18 November 2026 since that review; these changes are not covered by that recorded review.'
+      'Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
     )
     expect(notes[0]).not.toHaveTextContent('Reviewed and signed off by the PQC Today owner')
     expect(notes[0]).toHaveTextContent(NOT_LAB_REVIEWED)

@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Loader2,
   AlertCircle,
-  Terminal,
   ShieldCheck,
   KeyRound,
   Hash,
@@ -18,6 +17,7 @@ import {
   Waypoints,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ClosedSection, Expander, LearningFrame } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
@@ -44,6 +44,7 @@ import {
   type KATTileConfig,
   ML_KEM_TILES,
   ML_DSA_TILES,
+  STATEFUL_SIG_TILES,
   AES_TILES,
   HMAC_HASH_TILES,
   CLASSICAL_SIG_TILES,
@@ -108,7 +109,7 @@ const ResultsTable: React.FC<{ results: KATResult[]; specs: readonly KatTestSpec
   <div className="overflow-x-auto rounded-lg border border-border">
     <table className="w-full text-xs text-left">
       <thead>
-        <tr className="bg-muted/40 border-b border-border text-muted-foreground uppercase tracking-wider">
+        <tr className="type-eyebrow bg-muted/40 border-b border-border text-muted-foreground">
           <th className="sticky left-0 z-10 bg-background px-3 py-2 font-semibold">Use Case</th>
           <th className="px-3 py-2 font-semibold">Algorithm</th>
           <th className="px-3 py-2 font-semibold">Evidence</th>
@@ -197,7 +198,7 @@ const KATTile: React.FC<KATTileProps> = ({ config, hsm }) => {
   return (
     <div className="border border-border rounded-lg p-5 bg-muted/30 hover:border-primary/50 transition-colors space-y-4">
       <div className="flex items-start justify-between">
-        <h5 className="font-semibold text-foreground text-lg">{config.name}</h5>
+        <h5 className="type-block-title">{config.name}</h5>
         <span
           className="text-xs px-2 py-1 rounded bg-primary/20 text-primary border border-primary/30"
           title={config.strengthNote}
@@ -242,16 +243,20 @@ const KATTile: React.FC<KATTileProps> = ({ config, hsm }) => {
         {referenceSampleUrl && (
           <div className="flex justify-between">
             <span className="text-muted-foreground">Reference sample</span>
-            <a
-              href={referenceSampleUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline text-xs inline-flex items-center gap-1"
-              title="Pinned upstream NIST ACVP-Server file this tile's reference-sample test reads"
-            >
-              NIST ACVP-Server
-              <ExternalLink size={10} />
-            </a>
+            <div className="flex flex-col items-end">
+              <a
+                href={referenceSampleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline text-xs inline-flex items-center gap-1"
+              >
+                NIST ACVP-Server
+                <ExternalLink size={10} />
+              </a>
+              <Expander compact title="What this means">
+                Pinned upstream NIST ACVP-Server file this tile's reference-sample test reads
+              </Expander>
+            </div>
           </div>
         )}
       </div>
@@ -420,7 +425,7 @@ const SLHDSATile: React.FC<{
       data-deeplink-id="kat-slhdsa"
     >
       <div className="flex items-start justify-between flex-wrap gap-3">
-        <h5 className="font-semibold text-foreground text-lg">SLH-DSA (Stateless Hash-Based)</h5>
+        <h5 className="type-block-title">SLH-DSA (Stateless Hash-Based)</h5>
         <span className="text-xs px-2 py-1 rounded bg-primary/20 text-primary border border-primary/30">
           Level {level}
         </span>
@@ -548,15 +553,12 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
           <p className="font-semibold mb-1 text-foreground">Known-answer and functional tests</p>
           <p className="text-muted-foreground">
             Run pinned test vectors in-browser against a WebAssembly PKCS#11 implementation. Each
-            test is labelled with its evidence class: a public NIST ACVP-Server reference sample, a
+            test is labeled with its evidence class: a public NIST ACVP-Server reference sample, a
             published standard&apos;s own example, an OpenSSL-oracle comparison, or a functional
             round-trip with no external expected value. Every tile runs a single sampled case per
             operation, not a full ACVP test matrix.
           </p>
-          <details className="mt-2 group">
-            <summary className="text-xs font-medium text-primary cursor-pointer hover:underline">
-              Why KATs matter
-            </summary>
+          <Expander compact title="Why KATs matter" className="mt-2">
             <div className="mt-2 space-y-1.5 text-xs text-muted-foreground">
               <p>
                 Known Answer Tests verify that an implementation produces the{' '}
@@ -573,14 +575,14 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
                 reproduces the pinned expected values for the sampled cases shown, and nothing more.
               </p>
             </div>
-          </details>
+          </Expander>
           <ValidationDisclaimer className="mt-3" />
         </div>
       </div>
 
       {/* Key Encapsulation — ML-KEM */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <Lock className="text-primary" size={20} />
           Key Encapsulation (ML-KEM)
           <span className="text-sm font-normal text-muted-foreground">FIPS 203</span>
@@ -592,24 +594,29 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
         </div>
       </div>
 
-      {/* Digital Signatures — ML-DSA + SLH-DSA */}
+      {/* Digital Signatures — ML-DSA + SLH-DSA + LMS/HSS */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <Shield className="text-primary" size={20} />
-          Digital Signatures (ML-DSA, SLH-DSA)
-          <span className="text-sm font-normal text-muted-foreground">FIPS 204, FIPS 205</span>
+          Digital Signatures (ML-DSA, SLH-DSA, LMS/HSS)
+          <span className="text-sm font-normal text-muted-foreground">
+            FIPS 204, FIPS 205, SP 800-208
+          </span>
         </h4>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {ML_DSA_TILES.map((tile) => (
             <KATTile key={tile.id} config={tile} hsm={hsm} />
           ))}
           <SLHDSATile hsm={hsm} katParam={katParam} onUpdateParams={onUpdateParams} />
+          {STATEFUL_SIG_TILES.map((tile) => (
+            <KATTile key={tile.id} config={tile} hsm={hsm} />
+          ))}
         </div>
       </div>
 
       {/* AES Symmetric */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <KeyRound className="text-primary" size={20} />
           AES Symmetric
           <span className="text-sm font-normal text-muted-foreground">
@@ -625,7 +632,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
 
       {/* HMAC / Hash */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <Hash className="text-primary" size={20} />
           HMAC / Hash
           <span className="text-sm font-normal text-muted-foreground">FIPS 198-1, FIPS 180-4</span>
@@ -639,7 +646,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
 
       {/* Classical Signatures */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <PenTool className="text-primary" size={20} />
           Classical Signatures
           <span className="text-sm font-normal text-muted-foreground">FIPS 186-5, RFC 8032</span>
@@ -653,7 +660,7 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
 
       {/* Key Derivation */}
       <div className="glass-panel p-6">
-        <h4 className="text-lg font-bold mb-4 flex items-center gap-2 font-display text-heading">
+        <h4 className="type-block-title mb-4 flex items-center gap-2">
           <Waypoints className="text-primary" size={20} />
           Key Derivation
           <span className="text-sm font-normal text-muted-foreground">RFC 8018, RFC 5869</span>
@@ -665,55 +672,43 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
         </div>
       </div>
 
+      {/* Learning frame under KAT results (Decision 3) */}
+      <LearningFrame
+        shows="In-browser execution of pinned NIST ACVP-Server samples, published standard examples, OpenSSL-oracle checks, and round-trip tests against the Hub's WebAssembly PKCS#11 engine."
+        limits="Runs a single sampled vector per tile in a browser WASM build — not a full ACVTS test matrix, not a CAVP algorithm validation, and not a FIPS 140-3 module certificate or side-channel evaluation."
+        withYourTools="Request the ACVP/CAVP algorithm certificate and FIPS 140-3 module boundary documentation from your library or HSM vendor, and run official NIST ACVP vectors against your target deployment build."
+      />
+
       {/* PKCS#11 Diagnostics — collapsible */}
-      <div className="glass-panel overflow-hidden">
-        <Button
-          variant="ghost"
-          onClick={() => setDiagOpen(!diagOpen)}
-          aria-expanded={diagOpen}
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 w-full justify-start text-left p-6 h-auto whitespace-normal rounded-none hover:bg-muted/30"
-        >
-          <Terminal className="text-primary shrink-0" size={20} />
-          <div className="flex-1 min-w-0 basis-40 text-left">
-            <h4 className="text-lg font-bold break-words font-display text-heading">
-              PKCS#11 Diagnostics
-            </h4>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Activity log and key inspector for all KAT operations
-            </p>
-          </div>
-          <span className="text-xs text-muted-foreground mr-2 shrink-0">
-            {hsm.log.length > 0 ? `${hsm.log.length} operations` : 'No activity yet'}
-          </span>
-          <ChevronDown
-            size={18}
-            className={`text-muted-foreground transition-transform ${diagOpen ? '' : '-rotate-90'}`}
+      <ClosedSection
+        id="pkcs11-diagnostics"
+        title="PKCS#11 Diagnostics"
+        summary="Activity log and key inspector for all KAT operations"
+        count={hsm.log.length > 0 ? `${hsm.log.length} operations` : 'No activity yet'}
+        open={diagOpen}
+        onOpenChange={setDiagOpen}
+      >
+        <div className="space-y-6 pt-2">
+          <Pkcs11LogPanel
+            log={hsm.log}
+            onClear={hsm.clearLog}
+            title="PKCS#11 Call Log — Known-answer checks"
+            defaultOpen
+            showBeginnerMode
+            defaultBeginnerMode={!certificationView}
+            emptyMessage="Run a KAT to see PKCS#11 operations here."
           />
-        </Button>
 
-        {diagOpen && (
-          <div className="px-6 pb-6 space-y-6 border-t border-border pt-4">
-            <Pkcs11LogPanel
-              log={hsm.log}
-              onClear={hsm.clearLog}
-              title="PKCS#11 Call Log — Known-answer checks"
-              defaultOpen
-              showBeginnerMode
-              defaultBeginnerMode={!certificationView}
-              emptyMessage="Run a KAT to see PKCS#11 operations here."
-            />
-
-            <HsmKeyInspector
-              keys={hsm.keys}
-              moduleRef={hsm.moduleRef}
-              hSessionRef={hsm.hSessionRef}
-              onRemoveKey={(key: HsmKey) => hsm.removeKey(key.handle)}
-              onClear={hsm.clearKeys}
-              title="HSM Key Registry — KAT Session"
-            />
-          </div>
-        )}
-      </div>
+          <HsmKeyInspector
+            keys={hsm.keys}
+            moduleRef={hsm.moduleRef}
+            hSessionRef={hsm.hSessionRef}
+            onRemoveKey={(key: HsmKey) => hsm.removeKey(key.handle)}
+            onClear={hsm.clearKeys}
+            title="HSM Key Registry — KAT Session"
+          />
+        </div>
+      </ClosedSection>
     </div>
   )
 }

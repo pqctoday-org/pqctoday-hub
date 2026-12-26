@@ -159,7 +159,14 @@ export function workspaceCertificateGroups(files: VirtualFile[]) {
         ? ['-ca', '-cert-a', '-cert-b']
         : format.id === 'cert-discovery'
           ? ['-ca', '-cert-a', '']
-          : ['pure-pqc', 'pure-pqc-slh', 'pure-pqc-kem', 'composite-kem'].includes(format.id)
+          : [
+                'pure-pqc',
+                'pure-pqc-slh',
+                'composite',
+                'alt-sig',
+                'pure-pqc-kem',
+                'composite-kem',
+              ].includes(format.id)
             ? ['-ca', '']
             : ['']
     const names = suffixes.map((suffix) => `hybrid-${format.id}${suffix}.pem`)

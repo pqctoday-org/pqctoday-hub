@@ -31,11 +31,11 @@ export const UpdateProductButton: React.FC<UpdateProductButtonProps> = ({
         variant="ghost"
         size="sm"
         onClick={handleClick}
-        className={`inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors ${className ?? ''}`}
+        className={`inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary-hover transition-colors ${className ?? ''}`}
         aria-label={`Submit PQC update for ${resourceLabel}`}
         title={`Submit PQC update for ${resourceLabel}`}
       >
-        <PenLine size={16} className="animate-bounce-subtle" />
+        <PenLine size={16} />
         {label}
       </Button>
     )
@@ -46,11 +46,11 @@ export const UpdateProductButton: React.FC<UpdateProductButtonProps> = ({
       variant="ghost"
       size="sm"
       onClick={handleClick}
-      className={`p-1.5 h-auto min-h-0 [@media(pointer:coarse)]:min-h-[36px] [@media(pointer:coarse)]:min-w-[36px] text-primary hover:text-primary/80 hover:bg-primary/10 transition-colors rounded-lg ${className ?? ''}`}
+      className={`p-1.5 h-auto min-h-0 [@media(pointer:coarse)]:min-h-[36px] [@media(pointer:coarse)]:min-w-[36px] text-primary hover:text-primary-hover hover:bg-primary/10 transition-colors rounded-lg ${className ?? ''}`}
       aria-label={`Submit PQC update for ${resourceLabel}`}
       title={`Submit PQC update for ${resourceLabel}`}
     >
-      <PenLine size={18} className="animate-bounce-subtle" />
+      <PenLine size={18} />
     </Button>
   )
 }

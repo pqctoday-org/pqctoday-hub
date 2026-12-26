@@ -38,7 +38,7 @@ describe('KMS: key release to an attested workload', () => {
     expect(text).toContain('signed attestation document whose measurements match the policy')
   })
 
-  it('links to the Confidential Computing module and does not generalise to every cloud KMS', () => {
+  it('links to the Confidential Computing module and does not generalize to every cloud KMS', () => {
     renderIntro()
     const box = screen.getByTestId('key-release-attested')
     const link = within(box).getByRole('link', { name: 'Confidential Computing' })

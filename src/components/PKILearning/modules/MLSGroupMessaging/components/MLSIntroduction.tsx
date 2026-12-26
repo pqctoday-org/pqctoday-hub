@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { GitBranch, MessageSquare, Shield, Network } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { LEARN_CHAPTERS } from '../content'
 import { MLS_CIPHERSUITES } from '../data/mlsData'
+import { RoleButton } from '@/components/grammar'
 
 interface MLSIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -40,8 +40,8 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
               <Network size={28} />
             </div>
             <div className="flex-1">
-              <h2 className="text-2xl font-semibold text-gradient">
-                Group messaging at scale, with PQC custody
+              <h2 className="type-section-title">
+                Group messaging at scale, with PKCS#11 key custody
               </h2>
               <p className="mt-2 text-muted-foreground">
                 The Messaging Layer Security protocol (RFC 9420) provides asynchronous group key
@@ -49,8 +49,8 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
                 (once a committed fresh leaf key replaces the compromised one) for groups from two
                 to thousands. Our
                 <span className="text-primary"> openmls_pqctoday_crypto</span> Rust provider wires
-                the OpenMLS reference implementation to PKCS#11 v3.2 so signature keys are held as
-                token objects of a PKCS#11 module (a software token in this sample).
+                the OpenMLS library to PKCS#11 v3.2 so signature keys are held as token objects of a
+                PKCS#11 module (a software token in this sample).
               </p>
             </div>
           </div>
@@ -59,7 +59,7 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="glass-panel p-4">
             <MessageSquare size={20} className="text-primary mb-2" />
-            <h3 className="font-semibold">RFC 9420 baseline</h3>
+            <h3 className="type-block-title">RFC 9420 baseline</h3>
             <p className="text-sm text-muted-foreground mt-1">
               Asynchronous group key agreement via TreeKEM. Forward secrecy + conditional
               post-compromise security (once a committed fresh leaf key replaces the compromised
@@ -68,17 +68,17 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
           </div>
           <div className="glass-panel p-4">
             <GitBranch size={20} className="text-primary mb-2" />
-            <h3 className="font-semibold">PQ ciphersuites</h3>
+            <h3 className="type-block-title">PQ ciphersuites</h3>
             <p className="text-sm text-muted-foreground mt-1">
-              <span className="text-foreground">draft-ietf-mls-pq-ciphersuites-07</span> (1 November
-              2026) proposes eleven hybrid and pure ML-KEM cipher suites. The first eight retain
-              traditional signatures. Their post-quantum confidentiality claim covers passive
+              <span className="text-foreground">draft-ietf-mls-pq-ciphersuites-09</span> (23
+              December 2026) proposes eleven hybrid and pure ML-KEM cipher suites. The first eight
+              retain traditional signatures. Their post-quantum confidentiality claim covers passive
               attackers.
             </p>
           </div>
           <div className="glass-panel p-4">
             <Shield size={20} className="text-primary mb-2" />
-            <h3 className="font-semibold">HSM custody</h3>
+            <h3 className="type-block-title">HSM custody</h3>
             <p className="text-sm text-muted-foreground mt-1">
               Our PKCS#11 provider holds signature keys as token objects with{' '}
               <span className="text-foreground">CKA_SENSITIVE=TRUE</span>. OpenMLS sees opaque
@@ -92,7 +92,7 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
       <div className="space-y-6">
         {LEARN_CHAPTERS.map((ch) => (
           <ReaderSection key={ch.id} sectionId={SECTION_FOR_CHAPTER.get(ch.id) ?? ch.id}>
-            <h3 className="text-xl font-semibold text-foreground">{ch.title}</h3>
+            <h3 className="type-block-title">{ch.title}</h3>
             <div className="mt-3 space-y-3 text-muted-foreground">
               {ch.body.map((para, i) => (
                 <p key={`${ch.id}-${i}`} className="leading-relaxed">
@@ -105,7 +105,7 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
       </div>
 
       <ReaderSection sectionId="ciphersuites-at-a-glance">
-        <h3 className="text-xl font-semibold text-foreground">Ciphersuites at a glance</h3>
+        <h3 className="type-block-title">Ciphersuites at a glance</h3>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground border-b border-border">
@@ -140,9 +140,9 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
       </ReaderSection>
 
       <div className="flex justify-end">
-        <Button variant="gradient" onClick={onNavigateToWorkshop}>
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
           Open the workshop →
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

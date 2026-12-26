@@ -7,6 +7,7 @@ import {
   CardGrid,
   Chip,
   ListPage,
+  NextAction,
   NoticeLine,
   PickerField,
   RecordList,
@@ -26,14 +27,18 @@ import {
   type PersonaId,
 } from '@/data/learningPersonas'
 import { PERSONA_FIRST_STEP } from '@/data/personaConfig'
+import { LearnStartResumeBar } from './LearnStartResumeBar'
 import { moduleRichRow } from '../moduleRowParts'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useModuleStore } from '@/store/useModuleStore'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { MODULE_CATALOG, MODULE_STEP_COUNTS } from '../moduleData'
+import { PILOT_LEARN } from '@/data/pilotGrammarCopy'
 import { usePersonaPathItems } from '../usePersonaPathItems'
 import { computeNextIncompleteModuleId } from '../PersonaPathView'
 import { NewToPqcNote } from '../common/NewToPqcNote'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { worldRoleHref } from '@/components/World/worldHref'
 import {
   CHECKPOINT_PASS_THRESHOLD,
   computePathProgress,
@@ -117,6 +122,10 @@ export const MyPathView = ({
     return isVisible ? ids.filter(isVisible) : ids
   }, [personaId, tier, isVisible])
   const groups = useMemo(() => groupByStage(listedIds), [listedIds])
+  const visibleGroups = useMemo(() => {
+    const nonEmpty = groups.filter((g) => g.ids.length > 0)
+    return nonEmpty.length > 0 ? nonEmpty : groups
+  }, [groups])
 
   // The two sections a link can ask for: a link that arrives while the page is open opens its section.
   // "Your objectives" also opens by itself while the learner has an active objective (owner decision,
@@ -144,10 +153,10 @@ export const MyPathView = ({
 
   const [pickedStage, setPickedStage] = useState<number | null>(null)
   const stageN =
-    pickedStage !== null && groups.some((g) => g.stage.n === pickedStage)
+    pickedStage !== null && visibleGroups.some((g) => g.stage.n === pickedStage)
       ? pickedStage
-      : openingStage(groups, isDone)
-  const stage = groups.find((g) => g.stage.n === stageN) ?? groups[0]
+      : openingStage(visibleGroups, isDone)
+  const stage = visibleGroups.find((g) => g.stage.n === stageN) ?? visibleGroups[0]
 
   // Resume respects the active track: the next incomplete essential, or the next module of the full path.
   const resumeId = useMemo(() => {
@@ -295,7 +304,10 @@ export const MyPathView = ({
   const checkpointRows =
     tier === 'full' && summary ? summary.phases.filter((p) => p.categories.length > 0) : []
 
-  const stageIds = stage?.ids ?? []
+  // On a role's curated Essentials track (4–11 modules total), list every non-empty stage together
+  // on one screen so learners see all of their role Essentials without clicking stage pills.
+  const showAllStages = Boolean(personaId && tier === 'essentials')
+  const displayedGroups = showAllStages ? visibleGroups : stage ? [stage] : []
   const switchOptions = persona
     ? [
         { value: 'essentials', label: `Essentials ${formatHours(persona.essentialsMinutes)}` },
@@ -426,9 +438,9 @@ export const MyPathView = ({
       notice={notice}
       tabs={frame.tabs}
       filters={frame.lensRow}
-      tiles={frame.isPhone ? undefined : progressTiles}
       main={
         <>
+          <LearnStartResumeBar personaId={personaId} />
           <BlockFrame
             title="Your path"
             aside="the five stages"
@@ -440,57 +452,107 @@ export const MyPathView = ({
                 label="The five stages"
                 bare
                 wrap
-                arrows="after"
-                steps={groups.map((g) => ({
+                arrows
+                steps={visibleGroups.map((g) => ({
                   id: String(g.stage.n),
                   label: g.stage.name,
                   count: g.ids.length,
                   unit: g.ids.length === 1 ? 'module' : 'modules',
                 }))}
                 currentId={String(stageN)}
-                onSelect={(id) => setPickedStage(Number(id))}
+                onSelect={(id) => {
+                  const n = Number(id)
+                  setPickedStage(n)
+                  if (showAllStages) {
+                    requestAnimationFrame(() => {
+                      document
+                        .getElementById(`learn-stage-${n}`)
+                        ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+                    })
+                  }
+                }}
               />
               <p className="type-small text-muted-foreground">
-                The current stage lists its modules below; finished modules show a tick.
+                {showAllStages
+                  ? 'All stages of your Essentials are listed below; finished modules show a tick.'
+                  : 'The current stage lists its modules below; finished modules show a tick.'}
               </p>
+              {personaId && (
+                <div>
+                  <WorldLinkPill
+                    to={worldRoleHref(personaId)}
+                    label={`See ${PERSONAS[personaId].label} in the World`}
+                    title="Open this role's room in the World City's PQC Today tower"
+                    testId="learn-persona-world-link"
+                  />
+                </div>
+              )}
               {personaId && pathSkipsPqcBasics(personaId) && <NewToPqcNote />}
             </div>
           </BlockFrame>
-          {stage && (
-            <RecordList
-              title={stage.stage.name}
-              aside="modules in this stage"
-              initialSize={12}
-              rows={stageIds}
-              emptyThing="modules in this stage"
-              toRow={(id) => ({
-                tag: id,
-                title: MODULE_CATALOG[id]?.title ?? id,
-                ...moduleRichRow(id, {
-                  state: modules[id],
-                  saved: savedModules.includes(id),
-                  onToggleSaved: toggleSaved,
-                  onOpenReviews: (id) =>
-                    navigate(`/revisions?domain=module&entity=${encodeURIComponent(id)}`),
-                  lead: 'roles',
-                }),
-                chips: isDone(id) ? (
-                  <Chip family="category" word="Done" />
-                ) : modules[id]?.status === 'in-progress' ? (
-                  <Chip family="category" word="In progress" />
-                ) : id === resumeId ? (
-                  <Chip family="category" word="Next" />
-                ) : undefined,
-              })}
-              onOpen={openModule}
-            />
-          )}
+          {displayedGroups.map((group) => (
+            <div
+              key={group.stage.n}
+              id={`learn-stage-${group.stage.n}`}
+              data-stage-group={group.stage.n}
+              className="scroll-mt-20"
+            >
+              <RecordList
+                title={group.stage.name}
+                aside="modules in this stage"
+                initialSize={12}
+                rows={group.ids}
+                emptyThing="modules in this stage"
+                toRow={(id) => ({
+                  tag: id,
+                  title: MODULE_CATALOG[id]?.title ?? id,
+                  ladderOrder: true,
+                  ...moduleRichRow(id, {
+                    state: modules[id],
+                    saved: savedModules.includes(id),
+                    onToggleSaved: toggleSaved,
+                    onOpenReviews: (id) =>
+                      navigate(`/revisions?domain=module&entity=${encodeURIComponent(id)}`),
+                    lead: 'roles',
+                  }),
+                  chips: isDone(id) ? (
+                    <Chip family="category" word="Done" />
+                  ) : modules[id]?.status === 'in-progress' ? (
+                    <Chip family="category" word="In progress" />
+                  ) : id === resumeId ? (
+                    <Chip family="category" word="Next" />
+                  ) : undefined,
+                })}
+                onOpen={openModule}
+              />
+            </div>
+          ))}
           {frame.isPhone && pathDepth}
           {frame.isPhone && progressTiles}
           {frame.isPhone && catalogNotice}
         </>
       }
-      sections={sections}
+      nextAction={
+        <NextAction
+          hubStep={PILOT_LEARN.nextAction.hubStep}
+          secondaryStep={PILOT_LEARN.nextAction.secondaryStep}
+          ownToolsStep={PILOT_LEARN.nextAction.ownToolsStep}
+        />
+      }
+      sections={[
+        ...(progressTiles
+          ? [
+              {
+                id: 'detailed-progress',
+                title: 'Detailed progress',
+                summary: 'Completed, remaining, and checkpoint totals on this path',
+                count: `${dialProgress.doneModules} done`,
+                content: progressTiles,
+              },
+            ]
+          : []),
+        ...sections,
+      ]}
     />
   )
 }

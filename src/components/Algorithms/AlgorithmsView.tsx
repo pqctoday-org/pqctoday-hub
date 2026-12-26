@@ -24,7 +24,7 @@ import { BlockFrame } from '@/components/grammar/BlockFrame'
 import { algorithmTabs } from './algorithmTabs'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { AlgorithmInfoModal } from './AlgorithmInfoModal'
+import { AlgorithmInfoSection } from './AlgorithmInfoSection'
 import { AlgorithmEntryDoors, personaEntryIntents, useEntryDismissed } from './AlgorithmEntryStrip'
 import { Cnsa20Panel } from './Cnsa20Panel'
 import { AlgorithmViewer } from './AlgorithmViewer'
@@ -53,10 +53,12 @@ import {
   transitionRowId,
   transitionRowSlug,
 } from './highlightMatch'
-import { formatDataSourceLine } from '@/lib/format'
+
 import {
   CardGrid,
   DataSourceLine,
+  LearningFrame,
+  NextAction,
   NoticeLine,
   PageHeader,
   PageTabBar,
@@ -65,6 +67,7 @@ import {
   type ShapeSection,
   type StatTile,
 } from '@/components/grammar'
+import { PILOT_ALGORITHMS } from '@/data/pilotGrammarCopy'
 
 const ALGO_PERSONA_HINTS: Record<PersonaId, string> = {
   executive:
@@ -350,12 +353,14 @@ export function AlgorithmsView({
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     setPageActions({
       title: 'Post-Quantum Algorithms & Protocols',
-      dataSource:
-        `Data sources: ${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ` +
-        formatDataSourceLine(
-          metadata?.filename ?? 'pqc_complete_algorithm_reference.csv',
-          metadata?.date ?? transitionMetadata?.date
-        ),
+      // Each tab draws its own Data source line under its list; Info goes to it.
+      dataSource: {
+        name: `${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ${
+          metadata?.filename ?? 'pqc_complete_algorithm_reference.csv'
+        }`,
+        updated: metadata?.date ?? transitionMetadata?.date,
+        inPage: true,
+      },
       onExport: handleExportCsv,
       endorseUrl: buildEndorsementUrl({
         category: 'algorithm-endorsement',
@@ -408,9 +413,9 @@ export function AlgorithmsView({
 
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Algorithms"
       title="Post-Quantum Algorithms & Protocols"
-      summary="Compare post-quantum algorithms and track their support across IETF protocols"
+      decision={PILOT_ALGORITHMS.decision}
+      takeaway={PILOT_ALGORITHMS.takeaway}
       count={{
         value: algorithmData.length,
         unit: 'algorithms',
@@ -468,25 +473,26 @@ export function AlgorithmsView({
   const notice = (
     <>
       <NoticeLine
+        compact
         notA="algorithm certification, product validation, compliance, or a performance prediction"
         more={
           <div className="flex flex-col gap-2">
             <section aria-label="Educational boundary">
               <strong className="text-foreground">Educational boundary.</strong> This explorer
-              compares algorithm standards, catalogue records, protocol maturity, and tests included
+              compares algorithm standards, catalog records, protocol maturity, and tests included
               in PQC Today. It does not certify an algorithm, validate a product, establish
               compliance, or predict performance on your system. Follow each source and measure your
               own implementation before making a deployment decision.
             </section>
-            <section aria-label="Catalogue evidence health" className="text-muted-foreground">
+            <section aria-label="Catalog evidence health" className="text-muted-foreground">
               <p>
-                <strong className="text-foreground">Catalogue evidence health:</strong>{' '}
+                <strong className="text-foreground">Catalog evidence health:</strong>{' '}
                 {catalogueFreshness.label}. This is the imported file date, not proof that every row
                 was reviewed on that date. The source file does not yet record a row reviewer,
                 verification method, source locator, or next-review date.
               </p>
               <p className="mt-1" data-testid="catalogue-row-counts">
-                {algorithmData.length} catalogue rows shown
+                {algorithmData.length} catalog rows shown
                 {withheldTotal > 0 &&
                   `; ${withheldTotal} withheld (${withheldParts.join(', ')}) because they cannot support a defensible comparison yet`}
                 . Of the rows shown, {catalogueQuality.missingSource} lack either a source
@@ -516,8 +522,21 @@ export function AlgorithmsView({
   const shell: AlgorithmsShell = {
     header,
     notice,
+    learningFrame: simEmbed ? undefined : (
+      <LearningFrame
+        variant="light"
+        establishes={PILOT_ALGORITHMS.learningFrame.establishes}
+        doesNot={PILOT_ALGORITHMS.learningFrame.doesNot}
+      />
+    ),
+    nextAction: simEmbed ? undefined : (
+      <NextAction
+        hubStep={PILOT_ALGORITHMS.nextAction.hubStep}
+        ownToolsStep={PILOT_ALGORITHMS.nextAction.ownToolsStep}
+      />
+    ),
     tabs,
-    className: cn('animate-fade-in pb-24', phoneGutter),
+    className: cn('pb-24', phoneGutter),
   }
 
   // ── The filter slots Transition Guide and Detailed Comparison share ──
@@ -531,7 +550,13 @@ export function AlgorithmsView({
   const noFilters = slots.activeFilters.filters.length === 0
 
   const tilesFor = (tiles: StatTile[], aside: string) => (
-    <StatTiles title="At a glance" hideTitle={false} aside={aside} tiles={tiles} />
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={aside}
+      phoneLayout="two-column-actions"
+      tiles={tiles}
+    />
   )
 
   // Sections every catalogue tab can carry.
@@ -599,19 +624,19 @@ export function AlgorithmsView({
     if (filterStatus === 'candidate' || filterStatus === 'Candidate')
       out.push({
         id: 'pqc-candidates',
-        title: 'PQC Candidates & Standardisation Lifecycle',
+        title: 'PQC Candidates & Standardization Lifecycle',
         summary: 'What an active candidate is, and where to read about it',
         defaultOpen: true,
         content: (
           <p className="type-body">
-            These are NIST Additional Signatures Round 3 candidates, not yet standardised. To
-            understand the standardisation lifecycle — the four math families, the cryptanalysis
+            These are NIST Additional Signatures Round 3 candidates, not yet standardized. To
+            understand the standardization lifecycle — the four math families, the cryptanalysis
             events, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC) — see the{' '}
             <Link
               to="/learn/pqc-candidates"
               className="font-semibold text-primary-legible underline underline-offset-4"
             >
-              PQC Candidates &amp; Standardisation Lifecycle
+              PQC Candidates &amp; Standardization Lifecycle
             </Link>{' '}
             learn module.
           </p>
@@ -627,7 +652,7 @@ export function AlgorithmsView({
         shell={{ ...shell, tabs: undefined }}
         main={
           <CardGrid
-            title={`${algorithmData.length || 'Dozens of'} catalogue entries — three common starting points`}
+            title={`${algorithmData.length || 'Dozens of'} catalog entries — three common starting points`}
             hideTitle={false}
             columns={1}
             cards={[
@@ -640,7 +665,7 @@ export function AlgorithmsView({
                       NIST published its first three post-quantum standards in August 2024 (FIPS 203
                       / 204 / 205): one for key establishment (ML-KEM), one for general-purpose
                       signatures (ML-DSA), and a hash-based backup (SLH-DSA). The rest of this page
-                      also covers hash-based signatures already standardised for firmware (LMS /
+                      also covers hash-based signatures already standardized for firmware (LMS /
                       XMSS), algorithms selected but not yet published (FN-DSA, HQC), other
                       countries&apos; standards, and the classical algorithms being retired.
                     </p>
@@ -719,7 +744,21 @@ export function AlgorithmsView({
   const dataLine = (file: { filename: string; date: Date | null } | null | undefined) =>
     file ? <DataSourceLine name={file.filename} updated={file.date ?? undefined} /> : null
 
-  const infoModal = <AlgorithmInfoModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
+  const infoModal = (
+    <AlgorithmInfoSection
+      open={infoOpen}
+      onOpenChange={(next) => {
+        setInfoOpen(next)
+        // The info control opens the section under the list: bring it into view.
+        if (next)
+          requestAnimationFrame(() =>
+            document
+              .getElementById('algorithm-about-data')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          )
+      }}
+    />
+  )
   const withModal = (node: ReactNode) => (
     <>
       {node}

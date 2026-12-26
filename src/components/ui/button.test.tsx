@@ -25,9 +25,9 @@ describe('Button', () => {
 
   it.each([
     ['destructive', 'bg-destructive'],
-    ['outline', 'border-ink'],
+    ['outline', 'border-border'],
     ['secondary', 'bg-chip'],
-    ['ghost', 'hover:bg-muted/20'],
+    ['ghost', 'hover:bg-muted'],
     ['link', 'underline-offset-4'],
   ] as const)('variant=%s applies its distinguishing class', (variant, token) => {
     render(<Button variant={variant}>v</Button>)
@@ -36,7 +36,7 @@ describe('Button', () => {
 
   it.each([
     ['sm', 'px-3'],
-    ['lg', 'px-8'],
+    ['lg', 'px-6'],
     ['icon', 'w-touch'],
   ] as const)('size=%s applies its sizing class', (size, token) => {
     render(<Button size={size}>s</Button>)
@@ -98,7 +98,9 @@ describe('Button grammar roles', () => {
     const [p, q] = screen.getAllByRole('button')
     expect(p.className).toContain('bg-primary')
     expect(p.className).toContain('min-h-touch')
-    expect(q.className).toContain('underline')
+    expect(q.className).toContain('border-transparent')
     expect(q.className).toContain('min-h-[36px]')
+    // A dense button is 44 px on a phone, quiet ones included (36 px from 768 px).
+    expect(q.className).toContain('max-md:min-h-touch')
   })
 })

@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState } from 'react'
-import { BookmarkPlus, Check } from 'lucide-react'
+import { useState, type MouseEvent } from 'react'
+import { Link } from 'react-router'
+import { BookmarkPlus, Check, Copy } from 'lucide-react'
 import { Chip, Eyebrow, StickerCard, StoryButton } from '@/components/storybook'
-import type { AssistantRow } from '@/services/assistant/contract'
+import type {
+  AssistantComparison,
+  AssistantDirect,
+  AssistantRow,
+  AssistantSteps,
+} from '@/services/assistant/contract'
+import { formatCitationLabel } from '@/services/assistant/citationLabels'
 import { isAnswerSaved, saveAnswer } from '@/services/assistant/drawerSaves'
 import {
   choiceAsRow,
@@ -20,22 +27,18 @@ import { COPY } from './copy'
 // ── Blocks ────────────────────────────────────────────────────────────────────
 
 export function QuestionBlock({ question }: { question: string }) {
-  return (
-    <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-chip px-3 py-2 text-sm font-semibold text-chip-foreground">
-      {question}
-    </p>
-  )
+  return <p className="type-editorial text-foreground">{question}</p>
 }
 
 export function AnswerTextBlock({ text }: { text: string }) {
-  return <p className="text-sm font-semibold text-foreground">{text}</p>
+  return <p className="type-body leading-relaxed text-foreground">{text}</p>
 }
 
 export function PassageBlock({ heading, text }: { heading: string; text: string }) {
   return (
-    <blockquote className="rounded-2xl border border-border bg-muted/40 px-3 py-2">
+    <blockquote className="border-l-2 border-secondary bg-highlight/55 px-3.5 py-2.5">
       <Eyebrow as="p">{heading}</Eyebrow>
-      <p className="mt-1 text-sm text-foreground">{text}</p>
+      <p className="mt-1 text-sm leading-relaxed text-foreground">{text}</p>
     </blockquote>
   )
 }
@@ -50,34 +53,315 @@ export function NoteBlock({ note }: { note: string }) {
   )
 }
 
-/** The direct answer, compact: the value in a violet card, and the evidence on one line (the whole line is its title). */
-export function DirectAnswerBlock({ direct }: { direct: NonNullable<PreparedAnswer['direct']> }) {
-  const evidence = evidenceLine(direct)
+/** Formats a direct answer (including any comparison table or steps) as plain text / Markdown for clipboard copy. */
+export function formatDirectAnswerForCopy(direct: AssistantDirect): string {
+  const parts: string[] = [direct.value.trim()]
+  if (
+    direct.comparison &&
+    direct.comparison.columns.length > 0 &&
+    direct.comparison.rows.length > 0
+  ) {
+    const header = `| ${direct.comparison.labelHeader ?? 'Attribute'} | ${direct.comparison.columns.join(' | ')} |`
+    const sep = `| --- | ${direct.comparison.columns.map(() => '---').join(' | ')} |`
+    const rows = direct.comparison.rows.map(
+      (r) => `| ${r.label} | ${r.cells.map((c) => c.value).join(' | ')} |`
+    )
+    parts.push([header, sep, ...rows].join('\n'))
+  }
+  if (direct.steps && direct.steps.items.length > 0) {
+    const lines: string[] = []
+    if (direct.steps.intro) lines.push(direct.steps.intro)
+    const numbered = direct.steps.items.filter((it) => it.kind !== 'check')
+    const checks = direct.steps.items.filter((it) => it.kind === 'check')
+    numbered.forEach((it, idx) => {
+      lines.push(`${idx + 1}. ${it.text} (${it.recordTag} — ${it.link})`)
+    })
+    if (checks.length > 0) {
+      lines.push('Checks:')
+      checks.forEach((it) => {
+        lines.push(`- ${it.text} (${it.recordTag} — ${it.link})`)
+      })
+    }
+    parts.push(lines.join('\n'))
+  }
+  parts.push(evidenceLine(direct))
+  return parts.filter(Boolean).join('\n\n')
+}
+
+function ComparisonBlock({
+  comparison,
+  sheet = false,
+}: {
+  comparison: AssistantComparison
+  sheet?: boolean
+}) {
+  if (!comparison.columns.length || !comparison.rows.length) return null
   return (
-    <StickerCard
-      tone="highlight"
-      padding="none"
-      className="px-2.5 py-1.5"
-      role="group"
-      aria-label={COPY.directAnswer}
+    <div
+      data-testid="assistant-comparison"
+      className="mt-2 rounded-lg border border-border bg-background text-xs text-foreground"
     >
-      <Eyebrow as="p">{COPY.directAnswer}</Eyebrow>
-      <p className="text-sm font-bold leading-snug text-heading">{direct.value}</p>
-      <p className="truncate text-xs text-foreground/80" title={evidence}>
-        {evidence}
-      </p>
-    </StickerCard>
+      {/* Desktop table (hidden on narrow phone or phone sheet to avoid horizontal page scroll) */}
+      {!sheet && (
+        <div className="hidden overflow-x-auto sm:block">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border bg-muted/50">
+                <th scope="col" className="px-2 py-1.5 font-semibold text-muted-foreground">
+                  {comparison.labelHeader ?? 'Attribute'}
+                </th>
+                {comparison.columns.map((col) => (
+                  <th key={col} scope="col" className="px-2 py-1.5 font-semibold text-heading">
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {comparison.rows.map((row) => (
+                <tr key={row.label} className="border-b border-border/60 last:border-b-0">
+                  <th
+                    scope="row"
+                    className="px-2 py-1.5 align-top font-medium text-muted-foreground"
+                  >
+                    {row.label}
+                  </th>
+                  {row.cells.map((cell, idx) => (
+                    <td
+                      key={`${row.label}-${idx}`}
+                      className="px-2 py-1.5 align-top"
+                      title={cell.source ? formatCitationLabel(cell.source) : undefined}
+                    >
+                      <span>{cell.value}</span>
+                      {cell.source && (
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
+                          {formatCitationLabel(cell.source)}
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Stacked phone/sheet view: zero sideways scrolling */}
+      <dl
+        data-testid="assistant-comparison-stacked"
+        className={sheet ? 'divide-y divide-border' : 'divide-y divide-border sm:hidden'}
+      >
+        {comparison.rows.map((row) => (
+          <div key={row.label} className="space-y-1 px-2.5 py-2">
+            <dt className="font-semibold text-muted-foreground">{row.label}</dt>
+            <dd className="space-y-1">
+              {row.cells.map((cell, idx) => (
+                <div
+                  key={`${row.label}-m-${idx}`}
+                  className="flex flex-wrap items-baseline justify-between gap-x-2"
+                >
+                  <span className="font-semibold text-heading">
+                    {comparison.columns[idx] ?? `Item ${idx + 1}`}:
+                  </span>
+                  <span className="text-foreground">{cell.value}</span>
+                  {cell.source && (
+                    <span className="basis-full text-xs text-muted-foreground">
+                      {formatCitationLabel(cell.source)}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
 
-/** "From: <kind>: <title> (<tag>)" or "Closest: ..." on one line; the whole line is its title. */
-export function SourceLineBlock({ source }: { source: NonNullable<PreparedAnswer['source']> }) {
+function StepsBlock({
+  steps,
+  onOpenLink,
+}: {
+  steps: AssistantSteps
+  onOpenLink?: (link: string, title: string) => void
+}) {
+  if (!steps.items.length) return null
+  const numbered = steps.items.filter((it) => it.kind !== 'check')
+  const checks = steps.items.filter((it) => it.kind === 'check')
+
+  const renderItemLink = (item: AssistantSteps['items'][number]) => {
+    const label = formatCitationLabel(item.recordTag)
+    const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpenLink || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      onOpenLink(item.link, item.text)
+    }
+    return (
+      <Link
+        to={item.link}
+        onClick={onClick}
+        className="ml-1 inline-block text-xs font-semibold text-primary-legible underline underline-offset-2"
+      >
+        {label}
+      </Link>
+    )
+  }
+
   return (
-    <p
-      className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground"
-      title={sourceLineText(source)}
+    <div
+      data-testid="assistant-steps"
+      className="mt-2 space-y-2 rounded-lg border border-border bg-background px-2.5 py-2 text-xs text-foreground"
     >
-      {shortSourceLine(source)}
+      {steps.intro && <p className="text-muted-foreground">{steps.intro}</p>}
+      {numbered.length > 0 && (
+        <ol className="list-decimal space-y-1.5 pl-4">
+          {numbered.map((item, idx) => (
+            <li key={`${item.recordTag}-${idx}`} className="leading-snug">
+              <span>{item.text}</span>
+              {item.link && renderItemLink(item)}
+            </li>
+          ))}
+        </ol>
+      )}
+      {checks.length > 0 && (
+        <div className="space-y-1 border-t border-border/60 pt-1.5">
+          <p className="font-semibold text-muted-foreground">Checks</p>
+          <ul className="list-disc space-y-1 pl-4">
+            {checks.map((item, idx) => (
+              <li key={`${item.recordTag}-chk-${idx}`} className="leading-snug">
+                <span>{item.text}</span>
+                {item.link && renderItemLink(item)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** The direct answer, compact: the value in a violet card, optional comparison/steps, and the evidence on one line. */
+export function DirectAnswerBlock({
+  direct,
+  sheet = false,
+  onOpenLink,
+}: {
+  direct: NonNullable<PreparedAnswer['direct']>
+  sheet?: boolean
+  onOpenLink?: (link: string, title: string) => void
+}) {
+  const evidence = evidenceLine(direct)
+  const [copied, setCopied] = useState(false)
+  const hasStructured = Boolean(
+    (direct.comparison && direct.comparison.rows.length > 0) ||
+    (direct.steps && direct.steps.items.length > 0)
+  )
+  const onCopy = () => {
+    const text = formatDirectAnswerForCopy(direct)
+    void navigator.clipboard?.writeText(text).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    })
+  }
+  return (
+    <div className="space-y-2 pt-1" role="group" aria-label={COPY.directAnswer}>
+      <div className="flex items-center justify-between gap-2">
+        <Eyebrow as="p">{COPY.directAnswer}</Eyebrow>
+        {hasStructured && (
+          <StoryButton
+            variant="quiet"
+            onClick={onCopy}
+            aria-label={copied ? 'Copied answer' : 'Copy answer'}
+            className="min-h-[28px] gap-1 px-1.5 text-xs"
+          >
+            {copied ? (
+              <Check size={12} aria-hidden="true" />
+            ) : (
+              <Copy size={12} aria-hidden="true" />
+            )}
+            {copied ? 'Copied' : 'Copy'}
+          </StoryButton>
+        )}
+      </div>
+      <p className="whitespace-pre-line type-body leading-relaxed text-foreground">
+        {direct.value}
+      </p>
+      {direct.comparison && <ComparisonBlock comparison={direct.comparison} sheet={sheet} />}
+      {direct.steps && <StepsBlock steps={direct.steps} onOpenLink={onOpenLink} />}
+      <p className="mt-1 truncate text-xs text-muted-foreground" title={evidence}>
+        {evidence}
+      </p>
+    </div>
+  )
+}
+
+function isHttpsUrl(url: string): boolean {
+  try {
+    return new URL(url).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const SOURCE_LINE = 'min-w-0 flex-1 truncate text-xs font-semibold'
+const SOURCE_LINK = `${SOURCE_LINE} py-1 text-primary-legible underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid`
+
+/**
+ * "From: <kind>: <title> (<tag>)" or "Closest: ..." on one line; the whole line is its title.
+ * With a link it opens the source: an outside https document in a new tab, a Hub page in the app
+ * (`onOpen` takes a plain click, so the page opens the way the card's other links do; a click with a
+ * modifier key keeps the browser's own behaviour). Without a link it stays plain text.
+ */
+export function SourceLineBlock({
+  source,
+  link,
+  onOpen,
+}: {
+  source: NonNullable<PreparedAnswer['source']>
+  link?: string | null
+  onOpen?: (link: string) => void
+}) {
+  const displaySource = { ...source, tag: formatCitationLabel(source.tag) }
+  const text = shortSourceLine(displaySource)
+  const title = sourceLineText(displaySource)
+  if (link && isHttpsUrl(link)) {
+    return (
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={title}
+        data-source-tag={source.tag}
+        className={SOURCE_LINK}
+      >
+        {text}
+        <span className="sr-only">{COPY.opensInNewTab}</span>
+      </a>
+    )
+  }
+  if (link && link.startsWith('/') && !link.startsWith('//')) {
+    const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpen || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      onOpen(link)
+    }
+    return (
+      <Link
+        to={link}
+        onClick={onClick}
+        title={title}
+        data-source-tag={source.tag}
+        className={SOURCE_LINK}
+      >
+        {text}
+      </Link>
+    )
+  }
+  return (
+    <p className={`${SOURCE_LINE} text-foreground`} title={title} data-source-tag={source.tag}>
+      {text}
     </p>
   )
 }
@@ -148,6 +432,10 @@ export function SaveAnswerBlock({ answer }: { answer: RenderableAnswer }) {
     note: answer.note,
     sourceTag: sourceTagOf(answer),
     rowTags: rowTagsOf(answer),
+    ...(answer.state === 'direct' && answer.direct.comparison
+      ? { comparison: answer.direct.comparison }
+      : {}),
+    ...(answer.state === 'direct' && answer.direct.steps ? { steps: answer.direct.steps } : {}),
   }
   const [saved, setSaved] = useState(() => isAnswerSaved(draft))
   const [failed, setFailed] = useState(false)

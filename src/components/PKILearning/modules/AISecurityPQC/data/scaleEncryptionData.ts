@@ -29,9 +29,9 @@ export function estimateKMSOpsPerDay(
 
 /** Estimate storage overhead for PQC vs classical (GB) */
 export function estimateStorageOverhead(dekCount: number, modelCount: number): number {
-  // ML-KEM-768 ciphertext: 1088 bytes vs RSA-2048: 256 bytes per DEK
+  // ML-KEM-768 ciphertext 1088 B + 40 B AES-KW wrapped DEK = 1128 B vs RSA-2048: 256 B per DEK
   // ML-DSA-65 signature: 3309 bytes vs ECDSA: 64 bytes per model
-  const dekOverhead = dekCount * (1088 - 256)
+  const dekOverhead = dekCount * (1128 - 256)
   const sigOverhead = modelCount * (3309 - 64)
   return (dekOverhead + sigOverhead) / (1024 * 1024 * 1024) // convert to GB
 }
@@ -125,11 +125,11 @@ export const PRIVACY_TECH_PROFILES: PrivacyTechProfile[] = [
     id: 'fhe',
     name: 'Fully Homomorphic Encryption (FHE)',
     description:
-      'Perform computations directly on encrypted data without decryption. Lattice-based FHE schemes (BGV, BFV, CKKS) are believed to resist quantum attacks because they rely on the hardness of lattice problems (FIPS 203 says this of ML-KEM).',
+      'Perform computations directly on encrypted data without decryption. Lattice-based FHE schemes (BGV, BFV, CKKS) with suitably chosen parameters are believed to resist quantum attacks because they rely on the hardness of lattice problems.',
     performanceOverhead: '1,000–10,000x slowdown vs plaintext computation',
     pqcRelevance:
-      'FHE schemes rest on lattice problems of the kind ML-KEM and ML-DSA also use, and lattice-based schemes are believed to resist quantum attacks (FIPS 203 says this of ML-KEM). No migration needed for FHE itself.',
-    quantumSafe: true,
+      'Common libraries use ring learning-with-errors schemes, and the Homomorphic Encryption Standard gives separate parameter tables for classical and quantum attack-cost estimates. Quantum resistance therefore depends on the scheme and the parameters chosen, and is an estimate rather than a proof. Channels and key management still need their own protection.',
+    verdict: 'Scheme- and parameter-dependent',
     maturity: 'emerging',
     useCases: [
       'Privacy-preserving ML inference (encrypted queries)',
@@ -144,8 +144,8 @@ export const PRIVACY_TECH_PROFILES: PrivacyTechProfile[] = [
       'Multiple parties jointly compute a function over their inputs while keeping each input private. Used for collaborative model training and federated analytics without revealing raw data.',
     performanceOverhead: '10–100x slowdown, plus network communication overhead',
     pqcRelevance:
-      'MPC protocols use oblivious transfer (OT) which relies on key exchange — currently RSA/ECDH. Must migrate OT to PQC-based schemes (lattice-based OT). Garbled circuits are symmetric-crypto-based and quantum-safe.',
-    quantumSafe: false,
+      'Protocols differ: the Chou-Orlandi oblivious transfer is a tweak of Diffie-Hellman key exchange, so a quantum computer would break it, while other constructions rest on different assumptions. Garbled circuits use symmetric encryption for the circuit but still need oblivious transfer for the inputs. Check the assumptions of the protocol you actually use.',
+    verdict: 'Depends on the construction',
     maturity: 'emerging',
     useCases: [
       'Collaborative model training (data stays with each party)',
@@ -161,8 +161,8 @@ export const PRIVACY_TECH_PROFILES: PrivacyTechProfile[] = [
     performanceOverhead:
       'Minimal compute overhead, but reduces model accuracy (privacy-utility tradeoff)',
     pqcRelevance:
-      'DP itself is information-theoretic (not crypto-dependent), so it is quantum-safe. However, DP mechanisms often combine with encrypted aggregation channels that need PQC migration.',
-    quantumSafe: true,
+      'DP is a statistical guarantee rather than a cryptographic scheme, so it does not rest on a quantum-vulnerable assumption. However, DP mechanisms often combine with encrypted aggregation channels that need PQC migration.',
+    verdict: 'Not a cryptographic scheme',
     maturity: 'production',
     useCases: [
       'Privacy-preserving model training (DP-SGD)',
@@ -174,11 +174,11 @@ export const PRIVACY_TECH_PROFILES: PrivacyTechProfile[] = [
     id: 'federated-learning',
     name: 'Federated Learning (FL)',
     description:
-      'Train ML models across decentralized data sources without centralizing raw data. Each participant trains locally and shares only encrypted model updates (gradients), which are aggregated centrally.',
+      'Train ML models across decentralized data sources without centralizing raw data. Each participant trains locally and shares only model updates (gradients), which are aggregated centrally. Updates can leak training data, so they need added protection.',
     performanceOverhead: '2–5x training time due to communication rounds and aggregation',
     pqcRelevance:
-      'FL gradient encryption uses key exchange (ECDH → ML-KEM) and gradient signing (ECDSA → ML-DSA). Secure aggregation protocols also use Shamir secret sharing with encrypted channels. All need PQC migration.',
-    quantumSafe: false,
+      'Shared gradients can leak training data, so deployments add protection such as secure aggregation, homomorphic encryption or differential privacy. Channels that use ECDH or ECDSA need ML-KEM or ML-DSA. Whether the channels and key agreement inside those protections are quantum-vulnerable has to be checked for each deployment.',
+    verdict: 'Depends on the protection used',
     maturity: 'emerging',
     useCases: [
       'Healthcare: multi-hospital model training without sharing patient data',
@@ -193,8 +193,8 @@ export const PRIVACY_TECH_PROFILES: PrivacyTechProfile[] = [
       'Hardware-enforced isolated execution environments (Intel SGX/TDX, AMD SEV-SNP, ARM CCA). Model and data are decrypted only inside the enclave, protected from the OS, hypervisor, and other tenants.',
     performanceOverhead: '5–30% depending on workload and enclave memory pressure',
     pqcRelevance:
-      'TEE attestation uses ECDSA signatures — must migrate to ML-DSA. Memory encryption uses AES (quantum-safe for AES-256). Key sealing derivation may need PQC upgrade.',
-    quantumSafe: false,
+      'TEE attestation uses ECDSA signatures — must migrate to ML-DSA. Memory encryption uses AES, which at 128 bits and above is believed to meet at least NIST security category 1; AES-256 gives more margin. Key sealing derivation may need PQC upgrade.',
+    verdict: 'Needs PQC',
     maturity: 'production',
     useCases: [
       'Confidential ML inference (model weights never exposed)',

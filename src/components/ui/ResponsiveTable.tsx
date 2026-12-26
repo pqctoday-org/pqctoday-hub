@@ -59,7 +59,7 @@ export function ResponsiveTable({
             <dl className="mt-1.5 space-y-1.5">
               {row.slice(1).map((cell, j) => (
                 <div key={j}>
-                  <dt className="text-[11px] font-semibold text-muted-foreground">{head[j + 1]}</dt>
+                  <dt className="type-small font-semibold text-muted-foreground">{head[j + 1]}</dt>
                   <dd>{cell}</dd>
                 </div>
               ))}

@@ -60,7 +60,7 @@ export const BIASED_VALUE = 0x5a
  * noise (the browser CSPRNG in the UI, a fixed generator in tests).
  *   healthy — the stand-in bytes as they are;
  *   stuck   — every sample 0x00 (a stuck-at failure);
- *   biased  — every 4th sample is 0x5A and no two neighbours are equal, so the
+ *   biased  — every 4th sample is 0x5A and no two neighbors are equal, so the
  *             Repetition Count Test sees nothing and only the Adaptive
  *             Proportion Test can catch it.
  */
@@ -380,7 +380,7 @@ export function assessConstruction(
   if (a.assembly !== 'concat' && a.sources.filter((c) => !c.failed).length > 1) {
     notes.push(
       a.independence === 'independent'
-        ? 'SP 800-90C §2.6 item 8 permits summing independent sources when concatenated. This assembly uses a single-source bound for the illustration.'
+        ? 'SP 800-90C §2.6 item 8 permits summing independent sources when concatenated. This example counts only one source, to keep it simple.'
         : 'A non-concatenating assembly with dependent or unverified inputs earns no credit in this sample.'
     )
   }
@@ -418,7 +418,7 @@ export function assessConstruction(
 
   if (a.independence === 'correlated') {
     missing.push(
-      'The sources are correlated, so their entropy cannot be added. SP 800-90C §2.6 item 8 sums entropy only for independent sources, and item 1 defines independence as non-overlapping security boundaries.'
+      'The sources are correlated, so their entropy cannot be added. SP 800-90C §2.6 item 8 sums entropy only for independent sources, and item 1 says sources whose security boundaries do not overlap are independent.'
     )
   } else if (a.independence === 'unknown') {
     missing.push(
@@ -464,7 +464,7 @@ export function assessConstruction(
     verdict: 'consistent-with-assumptions',
     reasons: [
       ...notes,
-      'Nothing in the stated assumptions contradicts the design. Each assumption still needs evidence: an Entropy Validation Certificate for each source, algorithm validation for the DRBG, and — for the SP 800-90C construction — a Random Bit Generator Validation Certificate (the CMVP Entropy Validations page names IG D.T for these; it is not in the 19 August 2026 edition of the IG). This workshop provides none of them.',
+      'Nothing in the stated assumptions contradicts the design. Each assumption still needs evidence: an Entropy Validation Certificate for each source, algorithm validation for the DRBG, and — for the SP 800-90C construction — a Random Bit Generator Validation Certificate (guidance: IG D.T, published 20 November 2026). This workshop provides none of them.',
     ],
   }
 }

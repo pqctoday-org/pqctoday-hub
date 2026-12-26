@@ -212,7 +212,7 @@ export function buildMarkdown(s: DataAtRestState): string {
   return lines.join('\n')
 }
 
-export const DataAtRestStrategy: React.FC = () => {
+export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHeader = false }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<DataAtRestState>('data-at-rest-strategy')
   // Restore the user's last-saved strategy so it round-trips across visits.
@@ -275,28 +275,38 @@ export const DataAtRestStrategy: React.FC = () => {
           },
           {
             id: 'strategies',
-            label: 'With a strategy chosen',
-            value: String(state.stores.filter((r) => r.strategy).length),
-            origin: { word: 'Yours' },
+            label: 'Re-wrap or re-encrypt',
+            value: String(
+              state.stores.filter(
+                (r) =>
+                  r.strategy === 'Re-wrap existing DEK under PQC KEK' ||
+                  r.strategy === 'Re-encrypt with fresh AES-256 DEK (PQC-wrapped KEK)'
+              ).length
+            ),
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },
           {
             id: 'exposure',
-            label: 'With key exposure recorded',
-            value: String(state.stores.filter((r) => r.keyExposure).length),
-            origin: { word: 'Yours' },
+            label: 'Key exposure assessed',
+            value: String(
+              state.stores.filter((r) => Boolean(r.keyExposure && r.keyExposure !== 'unknown'))
+                .length
+            ),
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },
           {
             id: 'notes',
             label: 'With a note',
             value: String(state.stores.filter((r) => r.note.trim()).length),
-            origin: { word: 'Yours' },
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },
         ]}
       />
+
       <header className="flex items-start gap-3">
-        <Database size={24} className="text-primary shrink-0 mt-0.5" />
+        <Database size={24} className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'} />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">Data-at-Rest Strategy</h2>
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>Data-at-Rest Strategy</h2>
           <p className="text-sm text-muted-foreground">
             Phase 5 — Activity 5.6. Decide a per-data-store strategy: re-wrap the existing AES-256
             data key (DEK) under a new wrapping key, re-encrypt with a fresh AES-256 DEK,
@@ -309,8 +319,8 @@ export const DataAtRestStrategy: React.FC = () => {
         </div>
       </header>
 
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">
           Data stores · {storeCount} store{storeCount === 1 ? '' : 's'}
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -367,7 +377,7 @@ export const DataAtRestStrategy: React.FC = () => {
               aria-label={row.name || 'New data store'}
               data-register-row={row.id}
               aria-current={open === row.id ? 'true' : undefined}
-              className={`glass-panel glass-panel-row p-3 space-y-3 ${open === row.id ? 'ring-2 ring-highlight-border' : ''}`}
+              className={`rounded-lg border border-border bg-card/50 p-3 space-y-3 ${open === row.id ? 'ring-2 ring-highlight-border' : ''}`}
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="block">
@@ -410,7 +420,7 @@ export const DataAtRestStrategy: React.FC = () => {
                 <span className="text-xs font-medium text-muted-foreground">
                   Confidentiality horizon / sensitivity
                 </span>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="type-small text-muted-foreground">
                   Strategy choice should track how long this data must stay confidential, its
                   volume, and its exfiltration exposure — not just what&apos;s convenient.
                 </p>
@@ -425,7 +435,7 @@ export const DataAtRestStrategy: React.FC = () => {
                         size="sm"
                         onClick={() => setStore(row.id, { sensitivity: opt })}
                         aria-pressed={on}
-                        className={`h-7 px-3 rounded-full border text-[11px] font-semibold transition-all ${
+                        className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                           on
                             ? 'border-primary/40 bg-primary/10 text-primary'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -462,7 +472,7 @@ export const DataAtRestStrategy: React.FC = () => {
                         size="sm"
                         onClick={() => setStore(row.id, { strategy: opt })}
                         aria-pressed={on}
-                        className={`h-7 px-3 rounded-full border text-[11px] font-semibold transition-all ${
+                        className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                           on
                             ? 'border-primary/40 bg-primary/10 text-primary'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -473,7 +483,7 @@ export const DataAtRestStrategy: React.FC = () => {
                     )
                   })}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   Delete and Crypto-shred should be carried out per{' '}
                   <StandardRef cite="NIST SP 800-88" /> (<em>Guidelines for Media Sanitization</em>)
                   so destruction is verifiable.
@@ -493,7 +503,7 @@ export const DataAtRestStrategy: React.FC = () => {
                   variant="ghost"
                   size="sm"
                   onClick={() => removeStore(row.id)}
-                  className="h-7 px-3 rounded-full border border-border text-[11px] font-semibold text-muted-foreground hover:bg-muted/50"
+                  className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
                 >
                   Remove
                 </Button>

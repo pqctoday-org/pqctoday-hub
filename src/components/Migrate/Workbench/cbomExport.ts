@@ -93,7 +93,7 @@ export function buildPlanCbom(input: PlanExportInput): Record<string, unknown> {
         byRecordedId: recordedCandidates.map(candidate),
       },
       catalogueMetadataContext:
-        'Current supplied catalogue snapshot; not installed or selection-time versions. Recorded IDs are name-keyed saved hints, not verified historical identities.',
+        'Current supplied catalog snapshot; not installed or selection-time versions. Recorded IDs are name-keyed saved hints, not verified historical identities.',
       ...fieldsFor(resolved),
     }
   }

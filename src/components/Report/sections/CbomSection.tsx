@@ -24,7 +24,7 @@
  *
  * See cbom-cyclonedx17-registry-report-section-plan-07092026.md, Part 2.
  */
-import { roleButtonClass } from '@/components/grammar'
+import { DataTable, TagChip, roleButtonClass } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import clsx from 'clsx'
 import { FileJson, ShieldCheck, ShieldAlert, Layers, ArrowRight } from 'lucide-react'
@@ -153,7 +153,7 @@ function CoveragePanel({ summary }: { summary: CbomReportSummary }) {
         colorClass="bg-primary"
       />
       {withoutCrypto > 0 && (
-        <p className="text-[11px] text-muted-foreground italic">
+        <p className="type-small text-muted-foreground italic">
           {withoutCrypto} of {summary.componentCount} component
           {summary.componentCount === 1 ? '' : 's'} had no cryptography detected — not a compliance
           gap by itself, just outside what text-based detection could find.
@@ -162,12 +162,7 @@ function CoveragePanel({ summary }: { summary: CbomReportSummary }) {
       {types.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
           {types.map(([type, count]) => (
-            <span
-              key={type}
-              className="text-xs px-2 py-1 rounded-full bg-chip text-chip-foreground font-bold"
-            >
-              {TYPE_LABEL[type] ?? type}: {count}
-            </span>
+            <TagChip key={type}>{`${TYPE_LABEL[type] ?? type}: ${count}`}</TagChip>
           ))}
         </div>
       )}
@@ -179,74 +174,73 @@ function AlgorithmList({ summary }: { summary: CbomReportSummary }) {
   if (summary.algorithms.length === 0) return null
   return (
     <div>
-      <h4 className="text-sm font-semibold mb-2 font-display text-heading">
-        Algorithms in this CBOM
-      </h4>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border text-left">
-              <th scope="col" className="py-2 pr-3 text-muted-foreground font-medium">
-                Algorithm
-              </th>
-              <th scope="col" className="py-2 pr-3 text-muted-foreground font-medium">
-                Type
-              </th>
-              <th scope="col" className="py-2 text-muted-foreground font-medium">
-                Standard
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {summary.algorithms.map((algo) => (
-              <tr key={`${algo.name}-${algo.classical}`} className="border-b border-border/50">
-                <td className="py-2.5 pr-3 font-medium text-foreground font-mono text-xs">
-                  {algo.name}
-                </td>
-                <td className="py-2.5 pr-3 text-xs">
-                  <span
-                    className={
-                      summary.basis === 'assessment-self-report'
-                        ? 'text-muted-foreground'
-                        : algo.classical
-                          ? 'text-status-error'
-                          : 'text-status-success'
-                    }
+      <h4 className="type-block-title mb-2">Algorithms in this CBOM</h4>
+      <DataTable
+        title="Algorithms in this CBOM"
+        hideTitle
+        rows={summary.algorithms}
+        printAll
+        getTag={(algo) => `${algo.name}-${algo.classical}`}
+        emptyThing="algorithms in this CBOM"
+        columns={[
+          {
+            key: 'name',
+            header: 'Algorithm',
+            phone: 'title',
+            render: (algo) => (
+              <span className="font-medium text-foreground font-mono text-xs">{algo.name}</span>
+            ),
+          },
+          {
+            key: 'type',
+            header: 'Type',
+            phone: 'status',
+            render: (algo) => (
+              <span
+                className={
+                  summary.basis === 'assessment-self-report'
+                    ? 'text-xs text-muted-foreground'
+                    : algo.classical
+                      ? 'text-xs text-status-error'
+                      : 'text-xs text-status-success'
+                }
+              >
+                {summary.basis === 'assessment-self-report'
+                  ? 'Self-reported'
+                  : algo.classical
+                    ? 'Classical'
+                    : 'Post-quantum'}
+              </span>
+            ),
+          },
+          {
+            key: 'standard',
+            header: 'Standard',
+            phone: 'meta',
+            render: (algo) =>
+              algo.standard ? (
+                algo.standardUrl ? (
+                  <a
+                    href={algo.standardUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(roleButtonClass('quiet', true))}
                   >
-                    {summary.basis === 'assessment-self-report'
-                      ? 'Self-reported'
-                      : algo.classical
-                        ? 'Classical'
-                        : 'Post-quantum'}
-                  </span>
-                </td>
-                <td className="py-2.5 text-xs text-muted-foreground">
-                  {algo.standard ? (
-                    algo.standardUrl ? (
-                      <a
-                        href={algo.standardUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={cn(roleButtonClass('quiet', true))}
-                      >
-                        {algo.standard}
-                      </a>
-                    ) : (
-                      algo.standard
-                    )
-                  ) : (
-                    <span className="italic">
-                      {summary.basis === 'assessment-self-report'
-                        ? 'Standard reference not recorded'
-                        : 'no published standard yet'}
-                    </span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    {algo.standard}
+                  </a>
+                ) : (
+                  <span className="text-xs text-muted-foreground">{algo.standard}</span>
+                )
+              ) : (
+                <span className="text-xs text-muted-foreground italic">
+                  {summary.basis === 'assessment-self-report'
+                    ? 'Standard reference not recorded'
+                    : 'no published standard yet'}
+                </span>
+              ),
+          },
+        ]}
+      />
     </div>
   )
 }
@@ -282,7 +276,7 @@ export function CbomSection({ defaultOpen = false }: { defaultOpen?: boolean }) 
         </div>
       ) : !summary ? (
         <div className="space-y-4">
-          <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-warning">
+          <div className="rounded-xl border border-border bg-muted/20 p-3 border-l-4 border-l-warning">
             <p className="text-sm text-foreground font-medium">
               You have a saved CBOM (&quot;{latest.title}&quot;, saved{' '}
               {formatDate(latest.createdAt)}) — but it predates structured reporting on this page.
@@ -310,10 +304,7 @@ export function CbomSection({ defaultOpen = false }: { defaultOpen?: boolean }) 
           </p>
 
           <section aria-labelledby="cbom-compliance">
-            <h4
-              id="cbom-compliance"
-              className="text-sm font-semibold mb-2 flex items-center gap-1.5 font-display text-heading"
-            >
+            <h4 id="cbom-compliance" className="type-block-title mb-2 flex items-center gap-1.5">
               {summary.quantumVulnerableCount > 0 ? (
                 <ShieldAlert size={14} className="text-status-error" />
               ) : (
@@ -325,10 +316,7 @@ export function CbomSection({ defaultOpen = false }: { defaultOpen?: boolean }) 
           </section>
 
           <section aria-labelledby="cbom-coverage">
-            <h4
-              id="cbom-coverage"
-              className="text-sm font-semibold mb-2 flex items-center gap-1.5 font-display text-heading"
-            >
+            <h4 id="cbom-coverage" className="type-block-title mb-2 flex items-center gap-1.5">
               <Layers size={14} className="text-primary" />
               Component coverage
             </h4>

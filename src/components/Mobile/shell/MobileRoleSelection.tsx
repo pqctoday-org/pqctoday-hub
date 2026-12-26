@@ -2,6 +2,7 @@
 import { useJourneyStore } from '@/store/useJourneyStore'
 import { RoleHomeView } from '@/components/RoleHome/RoleHomeView'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { logPersonaSelected } from '@/utils/analytics'
 import { MobileSheet } from '../primitives/Sheet'
 
 /**
@@ -46,6 +47,7 @@ export function MobileRoleSelection({ variant, open, onClose }: MobileRoleSelect
       useJourneyStore.getState().noteRoleSwitch(selected, id)
     }
     setPersona(id)
+    if (id && id !== selected) logPersonaSelected(id, variant === 'switch' ? 'switch' : 'picker')
     markPickerSeen()
     onClose?.()
   }

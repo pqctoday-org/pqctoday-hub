@@ -1,7 +1,8 @@
 {
-  "vendorAlgoEmptyOk": ["VND-181"],
+  "vendorAlgoEmptyOk": ["VND-181", "VND-017"],
   "vendorAlgoEmptyOkReasons": {
-    "VND-181": "Sectigo's only active roadmap entry is the Quantum Ready announcement (2026-09-17), which names no PQC algorithm. The ML-DSA value came from the Certificate Manager Private PQC page, retired from this table on 2026-07-12 as a duplicate of the product catalogue entry, which still lists ML-DSA."
+    "VND-181": "Sectigo's only active roadmap entry is the Quantum Ready announcement (2026-09-17), which names no PQC algorithm. The ML-DSA value came from the Certificate Manager Private PQC page, retired from this table on 2026-07-12 as a duplicate of the product catalogue entry, which still lists ML-DSA.",
+    "VND-017": "Futurex's announcement names no post-quantum algorithm. The earlier value was a sentence saying that none was detected, so no algorithm was lost."
   },
   "emptiedOk": {
     "industry-landscape": {

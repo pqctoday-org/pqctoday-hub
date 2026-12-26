@@ -25,6 +25,7 @@ import {
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { Expander } from '@/components/grammar'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { hidesWorkbench } from '@/utils/workbenchAccess'
@@ -65,7 +66,7 @@ import { createAcvpBridge, runSuiteScript } from './suiteBridges'
 function GroupsVsCases({ className }: { className?: string }) {
   return (
     <p
-      className={clsx('text-[10.5px] leading-relaxed text-muted-foreground', className)}
+      className={clsx('type-small leading-relaxed text-muted-foreground', className)}
       data-testid="acvp-groups-explained"
     >
       <span className="font-medium text-foreground">Test group</span>: a block of related checks
@@ -108,7 +109,7 @@ function FilterChip({
       aria-pressed={pressed}
       onClick={onClick}
       className={clsx(
-        'h-6 shrink-0 rounded-full border px-2.5 text-[10.5px] font-semibold',
+        'h-6 shrink-0 rounded-full border px-2.5 type-small font-semibold',
         pressed
           ? 'border-primary bg-primary text-primary-foreground'
           : 'border-border bg-card text-foreground'
@@ -147,7 +148,7 @@ function AcvpResultFilters({
   return (
     <div className="space-y-1.5" data-testid="acvp-result-filters">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[10px] font-semibold uppercase text-muted-foreground">Status</span>
+        <span className="type-eyebrow font-semibold text-muted-foreground">Status</span>
         {STATUS_CHIPS.filter((c) => c.id === 'all' || countOf(c.id) > 0).map((c) => (
           <FilterChip
             key={c.id}
@@ -161,9 +162,7 @@ function AcvpResultFilters({
       </div>
       {classIds.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-semibold uppercase text-muted-foreground">
-            Evidence
-          </span>
+          <span className="type-eyebrow font-semibold text-muted-foreground">Evidence</span>
           {classIds.map((c) => (
             <FilterChip
               key={c}
@@ -177,12 +176,12 @@ function AcvpResultFilters({
         </div>
       )}
       {isFiltered(filter) && (
-        <p className="text-[10.5px] text-muted-foreground" aria-live="polite">
+        <p className="type-small text-muted-foreground" aria-live="polite">
           Showing {shown} of {total} rows.{' '}
           <Button
             type="button"
             variant="link"
-            className="h-auto p-0 text-[10.5px]"
+            className="h-auto p-0 type-small"
             data-testid="acvp-filter-clear"
             onClick={() => onChange(NO_FILTER)}
           >
@@ -225,7 +224,7 @@ const AcvpResultRow = memo(({ res }: { res: TestResult; evidenceReady: boolean }
     {/* Cell order is a contract (e2e reads Details as the 5th cell). The table is fixed-layout
         (see the <colgroup> below), so a long label wraps inside its cell and Details truncates
         with its full text in the hover title; nothing widens the table past its panel. */}
-    <td className="px-1.5 py-2 text-[10.5px] text-muted-foreground break-words">
+    <td className="px-1.5 py-2 type-small text-muted-foreground break-words">
       {CATEGORIES.find((c) => c.id === res.category)?.label ?? res.category}
     </td>
     <td className="px-1.5 py-2 font-medium text-foreground break-words">{res.algorithm}</td>
@@ -236,7 +235,7 @@ const AcvpResultRow = memo(({ res }: { res: TestResult; evidenceReady: boolean }
     <td className="px-1.5 py-2">
       <span
         className={clsx(
-          'px-2 py-0.5 rounded text-[10px] uppercase font-bold flex items-center gap-1 w-fit',
+          'type-eyebrow px-2 py-0.5 rounded font-bold flex items-center gap-1 w-fit',
           res.status === 'pass'
             ? 'bg-status-success/20 text-status-success'
             : res.status === 'skip'
@@ -262,7 +261,7 @@ const AcvpResultRow = memo(({ res }: { res: TestResult; evidenceReady: boolean }
         href={res.referenceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-primary hover:text-primary/70 transition-colors"
+        className="text-primary hover:text-primary-hover transition-colors"
         title={res.referenceUrl}
       >
         <ExternalLink size={12} />
@@ -390,7 +389,7 @@ export const AcvpSuiteWorkbench = () => {
         data-testid="acvp-suite-workbench"
       >
         <div className="space-y-1">
-          <h3 className="text-base font-bold text-foreground">Compact validation runner</h3>
+          <h3 className="type-block-title">Compact validation runner</h3>
           <p className="text-xs leading-relaxed text-muted-foreground">
             Choose focused algorithm families, run them against the same WASM PKCS#11 engine as the
             desktop workbench, then expand a result for evidence and technical details.
@@ -401,10 +400,8 @@ export const AcvpSuiteWorkbench = () => {
 
         <div className="rounded-lg border border-border bg-muted/20 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-              Test families
-            </p>
-            <span className="text-[11px] text-muted-foreground">
+            <p className="type-eyebrow font-bold text-muted-foreground">Test families</p>
+            <span className="type-small text-muted-foreground">
               {selectedCategories.size}/{CATEGORIES.length} selected
             </span>
           </div>
@@ -431,7 +428,7 @@ export const AcvpSuiteWorkbench = () => {
                   }
                 />
                 <span className="min-w-0 flex-1 font-medium text-foreground">{cat.label}</span>
-                <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                <span className="shrink-0 font-mono type-code text-muted-foreground">
                   {cat.groups} groups
                 </span>
               </label>
@@ -487,7 +484,7 @@ export const AcvpSuiteWorkbench = () => {
                 className={clsx(
                   'h-full w-full rounded-full',
                   loading
-                    ? 'animate-pulse bg-primary'
+                    ? 'bg-primary'
                     : failed > 0
                       ? 'bg-destructive'
                       : skipped > 0
@@ -501,7 +498,7 @@ export const AcvpSuiteWorkbench = () => {
 
         {results.length > 0 && (
           <div className="space-y-2">
-            <h4 className="text-sm font-semibold text-foreground">Results</h4>
+            <h4 className="type-block-title">Results</h4>
             {CATEGORIES.filter((cat) => results.some((r) => r.category === cat.id)).map((cat) => {
               const groupResults = results.filter((r) => r.category === cat.id)
               const groupFailed = groupResults.filter((r) => r.status === 'fail').length
@@ -511,17 +508,22 @@ export const AcvpSuiteWorkbench = () => {
               ).length
               const groupSkipped = groupResults.filter((r) => r.status === 'skip').length
               return (
-                <details key={cat.id} className="rounded-lg border border-border bg-card p-3">
-                  <summary className="cursor-pointer text-xs font-semibold text-foreground">
-                    {cat.label} · {groupResults.length - groupFailed - groupSkipped} passed
-                    {groupFailed > 0
-                      ? ` · ${groupFailed} failed${groupErrors > 0 ? ` (${groupErrors} ${groupErrors === 1 ? 'error' : 'errors'})` : ''}`
-                      : ''}
-                    {groupSkipped > 0 ? ` · ${groupSkipped} not tested` : ''}
-                  </summary>
-                  <div className="mt-2 space-y-2">
+                <Expander
+                  key={cat.id}
+                  className="rounded-lg border border-border bg-card px-3"
+                  title={
+                    <span className="text-xs font-semibold text-foreground">
+                      {cat.label} · {groupResults.length - groupFailed - groupSkipped} passed
+                      {groupFailed > 0
+                        ? ` · ${groupFailed} failed${groupErrors > 0 ? ` (${groupErrors} ${groupErrors === 1 ? 'error' : 'errors'})` : ''}`
+                        : ''}
+                      {groupSkipped > 0 ? ` · ${groupSkipped} not tested` : ''}
+                    </span>
+                  }
+                >
+                  <div className="mt-1 space-y-2">
                     {groupResults.map((res) => (
-                      <div key={res.id} className="rounded-md bg-muted/30 p-2 text-[11px]">
+                      <div key={res.id} className="rounded-md bg-muted/30 p-2 type-small">
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-medium text-foreground">{res.testCase}</span>
                           <span
@@ -542,7 +544,7 @@ export const AcvpSuiteWorkbench = () => {
                       </div>
                     ))}
                   </div>
-                </details>
+                </Expander>
               )
             })}
           </div>
@@ -560,43 +562,43 @@ export const AcvpSuiteWorkbench = () => {
         )}
 
         {logs.length > 0 && (
-          <details
+          <Expander
             open={certificationView && mobileTraceOpen}
-            onToggle={(e) => setMobileTraceOpen(e.currentTarget.open)}
-            className="rounded-lg border border-border bg-card p-3"
+            onOpenChange={setMobileTraceOpen}
+            className="rounded-lg border border-border bg-card px-3"
+            title={
+              <span className="text-xs font-semibold text-foreground">
+                {certificationView ? 'Technical execution trace' : 'Technical details'} ·{' '}
+                {logs.length} entries
+              </span>
+            }
           >
-            <summary className="cursor-pointer text-xs font-semibold text-foreground">
-              {certificationView ? 'Technical execution trace' : 'Technical details'} ·{' '}
-              {logs.length} entries
-            </summary>
-            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/40 p-2 font-mono text-[10px] text-muted-foreground">
+            <pre className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/40 p-2 font-mono type-code text-muted-foreground">
               {logs.join('\n')}
             </pre>
-          </details>
+          </Expander>
         )}
 
-        <details
+        <Expander
           open={mobileAdvancedOpen}
-          onToggle={(e) => setMobileAdvancedOpen(e.currentTarget.open)}
-          className="rounded-lg border border-border bg-card p-3"
+          onOpenChange={setMobileAdvancedOpen}
+          className="rounded-lg border border-border bg-card px-3"
+          title={<span className="text-xs font-semibold text-foreground">Advanced</span>}
         >
-          <summary className="cursor-pointer text-xs font-semibold text-foreground">
-            Advanced
-          </summary>
           <Button
             variant="outline"
             size="sm"
-            className="mt-3 w-full"
+            className="mt-2 w-full"
             data-testid="acvp-run-all"
             disabled={running}
             onClick={() => void runTests(ALL_CATEGORY_IDS)}
           >
             Run every family
           </Button>
-          <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
+          <p className="mt-2 type-small leading-relaxed text-muted-foreground">
             A full run may take significantly longer and produces a large technical trace.
           </p>
-        </details>
+        </Expander>
       </section>
     )
   }
@@ -604,14 +606,14 @@ export const AcvpSuiteWorkbench = () => {
   const palette = (
     <>
       <div className="flex items-center justify-between">
-        <div className="text-xs font-semibold uppercase text-muted-foreground">
+        <div className="type-eyebrow font-semibold text-muted-foreground">
           Categories — click to include/exclude
         </div>
-        <div className="flex items-center gap-2 text-[10.5px]">
+        <div className="flex items-center gap-2 type-small">
           <Button
             variant="link"
             data-testid="acvp-select-all"
-            className="h-auto p-0 text-[10.5px]"
+            className="h-auto p-0 type-small"
             onClick={() => setSelectedCategories(new Set(ALL_CATEGORY_IDS))}
           >
             All
@@ -620,7 +622,7 @@ export const AcvpSuiteWorkbench = () => {
           <Button
             variant="link"
             data-testid="acvp-select-none"
-            className="h-auto p-0 text-[10.5px]"
+            className="h-auto p-0 type-small"
             onClick={() => setSelectedCategories(new Set())}
           >
             None
@@ -657,10 +659,10 @@ export const AcvpSuiteWorkbench = () => {
               <span className="flex-1 min-w-0">
                 <span className="flex items-center justify-between gap-2">
                   <span className="font-medium text-foreground">{cat.label}</span>
-                  <span className="font-mono text-[10px] text-muted-foreground">{cat.groups}</span>
+                  <span className="font-mono type-code text-muted-foreground">{cat.groups}</span>
                 </span>
                 {(c?.total ?? 0) > 0 && (
-                  <span className="block text-[10.5px] text-muted-foreground">
+                  <span className="block type-small text-muted-foreground">
                     <span className="text-status-success">{catPassed} ok</span>
                     {catFailed > 0 && (
                       <>
@@ -680,7 +682,7 @@ export const AcvpSuiteWorkbench = () => {
           )
         })}
       </div>
-      <div className="mt-auto pt-3 border-t text-[10.5px] text-muted-foreground">
+      <div className="mt-auto pt-3 border-t type-small text-muted-foreground">
         <div className="font-semibold uppercase mb-1">Engine</div>
         <div className="font-mono">
           {engineMode === 'cpp' ? 'C++' : engineMode === 'rust' ? 'Rust' : 'C++ + Rust (dual)'}
@@ -693,7 +695,7 @@ export const AcvpSuiteWorkbench = () => {
     <div className="space-y-3 flex flex-col min-h-0 flex-1">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="text-base font-bold">Cryptographic Validation Workbench</h3>
+          <h3 className="type-block-title">Cryptographic Validation Workbench</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             Replays sampled test cases across the WASM PKCS#11 FFI. Evidence is mixed: selected
             public{' '}
@@ -754,7 +756,7 @@ export const AcvpSuiteWorkbench = () => {
               className={clsx(
                 'h-full rounded-full transition-all w-full',
                 loading
-                  ? 'animate-pulse bg-primary'
+                  ? 'bg-primary'
                   : failed > 0
                     ? 'bg-destructive'
                     : skipped > 0
@@ -796,7 +798,7 @@ export const AcvpSuiteWorkbench = () => {
               <col className="w-[22%]" />
               <col className="w-[6%]" />
             </colgroup>
-            <thead className="bg-muted/30 text-muted-foreground uppercase text-[10px] sticky top-0 backdrop-blur-md">
+            <thead className="type-eyebrow bg-muted/30 text-muted-foreground sticky top-0 backdrop-blur-md">
               <tr>
                 <th className="px-1.5 py-2 font-bold">Category</th>
                 <th className="px-1.5 py-2 font-bold">Algorithm</th>
@@ -835,7 +837,7 @@ export const AcvpSuiteWorkbench = () => {
   const aside = (
     <>
       <Card className="p-3.5">
-        <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">Selection</div>
+        <div className="type-eyebrow font-semibold text-muted-foreground mb-2">Selection</div>
         <div className="flex flex-col gap-1 text-xs">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Categories</span>
@@ -865,18 +867,18 @@ export const AcvpSuiteWorkbench = () => {
         <GroupsVsCases className="mt-2 border-t border-border pt-2" />
       </Card>
       <Card className="p-3.5">
-        <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">
+        <div className="type-eyebrow font-semibold text-muted-foreground mb-2">
           {certificationView ? 'Evidence classes' : 'How to read this run'}
         </div>
         {certificationView ? (
           <>
-            <p className="mb-1.5 text-[10.5px] text-muted-foreground">
+            <p className="mb-1.5 type-small text-muted-foreground">
               Each row&apos;s class, case, parameters, source and limits come from the reviewed
               vector manifest and test registry. Rows with no badge are skips, errors, or checks
               that exercise no mechanism on this engine (for example a rejected key import); they
               are not evidence for a vector.
             </p>
-            <dl className="flex flex-col gap-1 text-[11px]" data-testid="acvp-evidence-legend">
+            <dl className="flex flex-col gap-1 type-small" data-testid="acvp-evidence-legend">
               {Object.values(EVIDENCE_CLASSES).map((c) => (
                 <div key={c.id}>
                   <dt className="font-medium text-foreground">{EVIDENCE_CLASS_SHORT[c.id]}</dt>
@@ -886,7 +888,7 @@ export const AcvpSuiteWorkbench = () => {
             </dl>
           </>
         ) : (
-          <div className="space-y-2 text-[11px] leading-relaxed text-muted-foreground">
+          <div className="space-y-2 type-small leading-relaxed text-muted-foreground">
             <p>
               A pass means the named case produced its expected behavior in this browser build. It
               does not certify the implementation or cover every permitted parameter.
@@ -899,7 +901,7 @@ export const AcvpSuiteWorkbench = () => {
         )}
         <a
           href={coverageMatrixUrl()}
-          className="mt-2 inline-block text-[11px] text-primary hover:underline"
+          className="mt-2 inline-block type-small text-primary hover:underline"
           data-testid="acvp-coverage-link"
         >
           Full coverage matrix and open gaps →
@@ -911,7 +913,7 @@ export const AcvpSuiteWorkbench = () => {
           href="https://github.com/pqctoday-org/pqctoday-hub/issues/new?template=validation_contribution.yml"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 flex items-center gap-1 text-[11px] text-primary hover:underline"
+          className="mt-1 flex items-center gap-1 type-small text-primary hover:underline"
           data-testid="acvp-contribute-link"
         >
           Propose a vector or correction
@@ -920,7 +922,7 @@ export const AcvpSuiteWorkbench = () => {
       </Card>
       <Card className="p-3.5 flex-1 min-h-0 flex flex-col">
         <div className="flex items-center justify-between mb-2">
-          <div className="text-xs font-semibold uppercase text-muted-foreground">
+          <div className="type-eyebrow font-semibold text-muted-foreground">
             {certificationView ? 'Execution log' : 'Technical details'}
           </div>
           {logs.length > 0 && (
@@ -936,7 +938,7 @@ export const AcvpSuiteWorkbench = () => {
                     logCopyTimerRef.current = setTimeout(() => setLogCopied(false), 2000)
                   })
               }}
-              className="h-6 gap-1 px-1.5 text-[10.5px] text-muted-foreground hover:text-foreground"
+              className="h-6 gap-1 px-1.5 type-small text-muted-foreground hover:text-foreground"
               title="Copy log to clipboard"
             >
               {logCopied ? <Check size={11} className="text-status-success" /> : <Copy size={11} />}
@@ -947,7 +949,7 @@ export const AcvpSuiteWorkbench = () => {
         {certificationView ? (
           <div
             data-testid="acvp-execution-log"
-            className="bg-muted/50 border border-border rounded-md p-2 font-mono text-[10.5px] text-status-success/80 overflow-y-auto custom-scrollbar flex-1 min-h-[6rem] max-h-64"
+            className="bg-muted/50 border border-border rounded-md p-2 font-mono type-code text-status-success/80 overflow-y-auto custom-scrollbar flex-1 min-h-[6rem] max-h-64"
           >
             {logs.length === 0 ? (
               <span className="text-muted-foreground/80 italic">Ready to engage HSM suite…</span>
@@ -960,17 +962,18 @@ export const AcvpSuiteWorkbench = () => {
             )}
           </div>
         ) : (
-          <details className="rounded-md border border-border bg-muted/30 p-2">
-            <summary className="cursor-pointer text-[11px] text-foreground">
-              Show raw execution trace {logs.length > 0 ? `(${logs.length})` : ''}
-            </summary>
+          <Expander
+            compact
+            className="rounded-md border border-border bg-muted/30 p-2"
+            title={`Show raw execution trace ${logs.length > 0 ? `(${logs.length})` : ''}`}
+          >
             <div
               data-testid="acvp-execution-log"
-              className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px] text-muted-foreground"
+              className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words font-mono type-code text-muted-foreground"
             >
               {logs.length === 0 ? 'No run yet.' : logs.join('\n')}
             </div>
-          </details>
+          </Expander>
         )}
       </Card>
     </>

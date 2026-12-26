@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { claimText } from '../data/sourceClaims'
 import { rawRows, rawSum } from '../data/transitionData'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -55,7 +56,9 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
         'With one repository the step is inside the attacker the standard assumes. With both it is outside, and the step says so. Without full verification the comparison between the two repositories is not made on that ECU: ' +
-        claimText('SC-3.10'),
+        claimText('SC-3.10') +
+        ' ' +
+        claimText('SC-3.11'),
       config: { step: 0 },
     },
     {
@@ -66,7 +69,7 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
       badge: 'Reading',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'For SLH-DSA the COSE document is a draft and the CMS and X.509 documents are RFCs. For both algorithms the CA/Browser Forum code signing requirements v3.11 and UEFI Release 2.11 appear as silent in the held editions. An ecosystem with no sentence in the lesson is a gap in the lesson, not a finding about the ecosystem.',
+        'For SLH-DSA the COSE document is a draft and the CMS and X.509 documents are RFCs. For both algorithms the CA/Browser Forum code signing requirements v3.12 and UEFI Release 2.11 appear as silent in the editions we read. An ecosystem with no sentence in the lesson is a gap in the lesson, not a finding about the ecosystem.',
       config: { step: 1 },
     },
     {
@@ -93,12 +96,12 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to read the signature links of a software supply chain from
           their documents: roles and thresholds, which documents specify an algorithm, and what a
           change involves when a verifier has already shipped. Each exercise opens the matching
-          Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -108,25 +111,23 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -137,20 +138,20 @@ export const SoftwareSupplyChainExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about signature links in the
                 software supply chain.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=software-supply-chain-pqc')}
+            className="max-md:min-h-touch flex items-center gap-2 px-4 py-2"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

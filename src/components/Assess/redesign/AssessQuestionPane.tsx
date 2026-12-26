@@ -5,13 +5,12 @@
 // is answered). Above the options sit the optional mark, one line on
 // what the answer changes, and the single assist strip; after the buttons, Copy link, Start over and
 // Skip step. The step bodies keep their own option grids, escape hatches and import toggles.
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Info, ArrowRight } from 'lucide-react'
-import toast from 'react-hot-toast'
-import { Button } from '../../ui/button'
 import { Chip, RoleButton, WizardStep, verbLabel } from '@/components/grammar'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { logAssessReset } from '../../../utils/analytics'
+import { useCopyToClipboard } from '@/utils/clipboard'
 import { StepPersonaInfoModal } from '../steps/StepPersonaInfoModal'
 import { STEP_META } from './assessFlowModel'
 import { DOMAIN_META } from './tones'
@@ -39,11 +38,24 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
 }) => {
   const { activeKey, stepIdx, total, canProceed } = flow
   const reset = useAssessmentStore((s) => s.reset)
+  const additionalCountries = useAssessmentStore((s) => s.additionalCountries)
+  const toggleAdditionalCountry = useAssessmentStore((s) => s.toggleAdditionalCountry)
   // The track-relative store index of the question on screen. The `?step=` link is
   // read back through this same index space, so it must not be the render position
   // (which differs from it on the full track).
   const storeStep = useAssessmentStore((s) => s.currentStep)
   const [infoOpen, setInfoOpen] = useState(false)
+  const {
+    copied: linkCopied,
+    fallbackText: fallbackLink,
+    errorMessage: copyError,
+    copy: copyLink,
+    reset: resetCopy,
+  } = useCopyToClipboard({ resetMs: 3500 })
+
+  useEffect(() => {
+    resetCopy()
+  }, [activeKey, storeStep, resetCopy])
 
   const meta = STEP_META[activeKey]
   const cswp = ASSESS_STEP_TO_CSWP39[activeKey]
@@ -55,8 +67,7 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
     const url = new URL(window.location.href)
     // ?step=<n> is 1-based (the address contract); the store counts from 0.
     url.searchParams.set('step', String(storeStep + 1))
-    navigator.clipboard.writeText(url.toString())
-    toast.success('Resume link copied — your answers are saved on this device')
+    void copyLink(url.toString())
   }
 
   const StepBody = single
@@ -93,6 +104,39 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
           }}
           intro={
             <div className="flex flex-col gap-2">
+              {activeKey === 'country' && single?.value && (
+                <div className="rounded-[6px] border border-border bg-muted/30 px-3 py-2 space-y-1.5">
+                  <p className="type-eyebrow font-mono text-muted-foreground">
+                    Also regulated in (optional multi-jurisdiction)
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      'European Union',
+                      'United States',
+                      'United Kingdom',
+                      'Canada',
+                      'Japan',
+                      'Singapore',
+                      'Australia',
+                      'Switzerland',
+                    ].map((jur) => {
+                      if (single.value === jur) return null
+                      const isAdded = additionalCountries.includes(jur)
+                      return (
+                        <RoleButton
+                          key={jur}
+                          emphasis={isAdded ? 'primary' : 'secondary'}
+                          dense
+                          aria-pressed={isAdded}
+                          onClick={() => toggleAdditionalCountry(jur)}
+                        >
+                          {isAdded ? `✓ ${jur}` : `+ ${jur}`}
+                        </RoleButton>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
               {/* B+ remediation 4.4 (2026-08-10): what THIS answer changes downstream. The review's
                   cheapest educational move: the wizard's real failure mode is people answering
                   "I don't know" to the questions that matter most, because nothing tells them the
@@ -117,15 +161,15 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
                 <div className="min-w-0 flex-1">
                   <AssessAssistStrip key={activeKey} why={meta.why} lead={meta.subtitle} />
                 </div>
-                <Button
-                  variant="ghost"
+                <RoleButton
+                  emphasis="quiet"
+                  dense
                   onClick={() => setInfoOpen(true)}
-                  className="h-auto min-h-touch min-w-touch shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                  className="min-h-touch min-w-touch shrink-0"
                   aria-label="How this step is personalized"
-                  title="How this step is personalized"
                 >
-                  <Info size={14} />
-                </Button>
+                  <Info size={14} aria-hidden="true" />
+                </RoleButton>
               </div>
             </div>
           }
@@ -145,7 +189,6 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
               )}
             </>
           }
-          stickyActions
           actions={
             meta.freelyOptional ? (
               <RoleButton emphasis="quiet" onClick={() => flow.next()}>
@@ -154,13 +197,32 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
             ) : undefined
           }
           endActions={
-            <RoleButton
-              emphasis="quiet"
-              onClick={saveLink}
-              title="Copy a link to resume from this step"
-            >
-              {verbLabel('saveLink')}
-            </RoleButton>
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <RoleButton emphasis="quiet" onClick={saveLink}>
+                {verbLabel('saveLink')}
+              </RoleButton>
+              {linkCopied && (
+                <span role="status" aria-live="polite" className="type-small text-chip-ok-fg">
+                  Link copied
+                </span>
+              )}
+              {fallbackLink && (
+                <span className="inline-flex flex-wrap items-center gap-1.5">
+                  <span role="alert" className="type-small text-destructive">
+                    {copyError}
+                  </span>
+                  <input
+                    type="text"
+                    readOnly
+                    value={fallbackLink}
+                    aria-label="Resume link to copy manually"
+                    onFocus={(e) => e.currentTarget.select()}
+                    onClick={(e) => e.currentTarget.select()}
+                    className="w-56 max-w-full rounded border border-border bg-muted/40 px-2 py-0.5 type-code text-foreground"
+                  />
+                </span>
+              )}
+            </span>
           }
           footerActions={
             <>
@@ -170,7 +232,6 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
                   logAssessReset()
                   reset()
                 }}
-                title="Clear all answers and start over"
               >
                 {verbLabel('startOver')}
               </RoleButton>

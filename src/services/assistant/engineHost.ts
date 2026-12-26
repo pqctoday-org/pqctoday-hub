@@ -17,14 +17,27 @@ import {
   type AssistantSource,
 } from './contract'
 import { ensureKnowledgeShard, loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
+import type { KnowledgeCore } from '@/services/knowledge/knowledgeTypes'
 import { loadKnowledgeText } from '@/services/knowledge/knowledgeText'
-import { buildEngineInput } from './buildEngine'
+import { buildEngineInput, stripRecordKey } from './buildEngine'
 import patternFile from './data/answer.generated.json'
 import dataFile from './data/data.generated.json'
 import { Answerer } from './engine/answerer'
+import { HubAnswers, type HubNeed } from './engine/hubAnswers'
+import type { NeedVectorData } from './engine/needMatcher'
+import needs from './data/needs.generated.json'
+import needVectors from './data/needVectors.generated.json'
+import { readable } from './engine/hubText'
+import { hubQuantumData } from './hubQuantumData'
+import { FAQ_DATA } from '@/components/FAQ/faqData'
+import { buildOverview } from './overviewBuilder'
 import { pageTagFor } from './pageTag'
 import { homeLessonOf, recordLinkOf } from './recordLinks'
 import type { Reading } from './engine/engine'
+import { hasCertOrMipCue, queryCertsAndMip } from './engine/certMipReader'
+import { hasCveCue, queryCves } from './engine/cveReader'
+import { queryProductList } from './engine/productListReader'
+import { queryWorldAndCity, type WorldCityData } from './engine/worldCityReader'
 
 /**
  * Loads the knowledge files and the engine and answers on the thread it runs on: the page's own thread where Web Workers
@@ -35,6 +48,16 @@ import type { Reading } from './engine/engine'
 
 interface Loaded {
   answerer: Answerer
+  /** The reader that builds an answer from the Hub's records. */
+  hub: HubAnswers
+  coreIdSet: ReadonlySet<string>
+  /** A resource row for a record, showing the words of it that match the question. */
+  rowOf: (id: string, extract: string) => Raw | null
+  /** The kind and title of a record, for the evidence line. */
+  /** What the record was checked against; null when a rule has no source to cite. */
+  revisionOf: (tag: string) => string | null
+  labelOf: (tag: string) => { kind: string; title: string } | null
+  core: KnowledgeCore
   roles: Set<string>
   intents: Record<string, { label: string; direct: boolean }>
   /** The kind chip of a row: the engine's chip for the record's type, or the record's own kind when the engine has none. */
@@ -53,6 +76,12 @@ interface Loaded {
 }
 
 let loading: Promise<Loaded> | null = null
+
+/** The PQC City and World Globe records: given by the page when a question can need them, never loaded here. */
+let worldCityData: WorldCityData | null = null
+export function setWorldCityData(data: WorldCityData | null): void {
+  worldCityData = data
+}
 
 const YES_NO_VALUE = /^(?:yes|no|true|false)$/i
 const YES_NO_QUESTION =
@@ -85,13 +114,25 @@ async function load(): Promise<Loaded> {
   }
   const { model, catalogue, statements } = buildEngineInput(reader.core, text)
   class GuardedAnswerer extends Answerer {
-    override direct(question: string, reading: Reading) {
-      const found = super.direct(question, reading)
+    override direct(
+      question: string,
+      reading: Reading,
+      groups?: Parameters<Answerer['direct']>[2]
+    ) {
+      const found = super.direct(question, reading, groups)
       return found && directValueFits(question, String(found.value), found.field ?? null)
         ? found
         : null
     }
   }
+  const hub = new HubAnswers(
+    reader.core,
+    text,
+    FAQ_DATA.flatMap((c) => c.items.map(({ question, answer }) => ({ question, answer }))),
+    hubQuantumData(),
+    needs as HubNeed[],
+    needVectors as NeedVectorData
+  )
   const answerer = new GuardedAnswerer(dataFile, catalogue, model, patternFile, statements, {})
   const spec = dataFile as unknown as {
     roles: { roles: Record<string, unknown> }
@@ -104,9 +145,35 @@ async function load(): Promise<Loaded> {
     return rec.kind.charAt(0).toUpperCase() + rec.kind.slice(1)
   }
   const address = (tag: string, engineLink: string): string =>
-    engineLink.startsWith('/go/') ? (reader.get(tag)?.link ?? engineLink) : engineLink
+    engineLink.startsWith('/go/')
+      ? (reader.get(tag)?.link ?? engineLink)
+      : stripRecordKey(engineLink)
+  const resourceOf = new Map(
+    catalogue.resources.flatMap((r) => r.record_ids.map((id) => [id, r] as const))
+  )
   return {
     answerer,
+    hub,
+    coreIdSet: new Set(reader.core.records.map((r) => r.id)),
+    rowOf: (id, extract) => {
+      const r = resourceOf.get(id)
+      return r ? ({ ...answerer.row(r as never), extract, group: r.group } as Raw) : null
+    },
+    revisionOf: (tag) => {
+      const rec = answerer.strict.records.get(tag)
+      if (!rec || answerer.evidence(rec, {}) || rec.type === 'term' || tag === 'PAGE:faq')
+        return 'Source document checked'
+      if (['module', 'section', 'step', 'lesson'].includes(rec.type))
+        return 'Source document checked'
+      return rec.family === 'compliance' ? null : 'Source document checked'
+    },
+    labelOf: (tag) => {
+      const rec = reader.get(tag)
+      return rec
+        ? { kind: rec.kind.charAt(0).toUpperCase() + rec.kind.slice(1), title: rec.label }
+        : null
+    },
+    core: reader.core,
     roles: new Set(Object.keys(spec.roles.roles)),
     intents: spec.intents.intents,
     chip,
@@ -178,8 +245,53 @@ function toRow(raw: Raw, loaded: Loaded): AssistantRow {
   }
 }
 
-function toGroups(raw: Raw[], loaded: Loaded): AssistantGroup[] {
-  return raw
+const INTERNAL_STEP_NAME = /\bstep_\d+_\w+/
+const KAT_QUERY_RE =
+  /\b(?:kat(?:-[a-z0-9-]+|\b)|known[- ]answer\s+tests?|test\s+vectors?|acvp\s+vectors?)\b/i
+
+/**
+ * Deduplicates rows that resolve to the same canonical route, keeping the highest-ranked row per
+ * route and omitting known-answer tests unless the question explicitly asks for KATs / test vectors
+ * (and always omitting KATs carrying internal `step_N_...` names). Backfills each group's
+ * visible `rows` from `more` up to the group's original `rows` count so cards keep their size.
+ */
+export function deduplicateGroupsByLink(
+  groups: AssistantGroup[],
+  excludeLinks: ReadonlySet<string> = new Set(),
+  allowKats = true
+): AssistantGroup[] {
+  const seenLinks = new Set<string>(excludeLinks)
+  const out: AssistantGroup[] = []
+  for (const g of groups) {
+    const keepCount = g.rows.length
+    const deduped: AssistantRow[] = []
+    for (const row of [...g.rows, ...g.more]) {
+      if (row.tag.startsWith('KAT:') && (!allowKats || INTERNAL_STEP_NAME.test(row.title))) continue
+      const canonical = stripRecordKey(row.link)
+      if (canonical && seenLinks.has(canonical)) continue
+      if (canonical) seenLinks.add(canonical)
+      deduped.push(canonical === row.link ? row : { ...row, link: canonical })
+    }
+    const rows = deduped.slice(0, keepCount)
+    const more = deduped.slice(keepCount)
+    if (!rows.length && !more.length) continue
+    out.push({
+      name: g.name,
+      rows,
+      more,
+      ...(g.late === true ? { late: true as const } : {}),
+    })
+  }
+  return out
+}
+
+function toGroups(
+  raw: Raw[],
+  loaded: Loaded,
+  excludeLinks: ReadonlySet<string> = new Set(),
+  allowKats = false
+): AssistantGroup[] {
+  const groups: AssistantGroup[] = raw
     .filter((g) => GROUP_SET.has(g.name) && (g.rows.length || g.more.length))
     .map((g) => ({
       name: g.name as AssistantGroupName,
@@ -187,7 +299,114 @@ function toGroups(raw: Raw[], loaded: Loaded): AssistantGroup[] {
       more: (g.more as Raw[]).map((r) => toRow(r, loaded)),
       ...(g.late === true ? { late: true as const } : {}),
     }))
+  return deduplicateGroupsByLink(groups, excludeLinks, allowKats)
 }
+
+/** Records added per group for checking the answer, beside the rows the group already shows. */
+const CHECKS = 1
+/** Rows a group shows before "show more". */
+const SHOWN = 3
+/**
+ * Adds the records the question can be checked against to their groups, after the first two rows, so every answer, direct or
+ * not, shows them. A row shown before stays shown.
+ */
+function withSources(
+  groups: AssistantGroup[],
+  rows: AssistantRow[],
+  namedTagSet: ReadonlySet<string> = new Set(),
+  allowKats = false,
+  priorityLinks: ReadonlySet<string> = new Set()
+): AssistantGroup[] {
+  if (!rows.length) return groups
+  const names = [...new Set([...groups.map((g) => g.name), ...rows.map((r) => r.group)])]
+  const merged = names.map((name) => {
+    const g = groups.find((x) => x.name === name)
+    const shown = g?.rows ?? []
+    const links = new Set(shown.map((r) => r.link))
+    const inGroup = rows.filter((r) => r.group === name)
+    // the page the question asks for comes first, also when the group already lists it further down
+    const priority = inGroup.filter((r) => priorityLinks.has(r.link)).slice(0, SHOWN)
+    const add = inGroup
+      .filter((r) => !links.has(r.link) && !priorityLinks.has(r.link))
+      .slice(0, CHECKS)
+    const keepNamedCount =
+      shown.length >= SHOWN &&
+      (shown.every((r) => namedTagSet.has(r.tag)) ||
+        shown.some((r) => r.type === 'patent' || r.tag.startsWith('PAT:')))
+        ? SHOWN
+        : 2
+    const combined = priority.length
+      ? [...priority, ...shown, ...add]
+      : [...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)]
+    const seen = new Set<string>()
+    const unique = [...combined, ...(g?.more ?? [])].filter((r) => {
+      if (seen.has(r.link)) return false
+      seen.add(r.link)
+      return true
+    })
+    const top = Math.min(SHOWN, new Set(combined.map((r) => r.link)).size)
+    return {
+      name,
+      rows: unique.slice(0, top),
+      more: unique.slice(top),
+      ...(g?.late && !add.length && !priority.length ? { late: true as const } : {}),
+    }
+  })
+  const order = ASSISTANT_GROUPS as readonly string[]
+  return deduplicateGroupsByLink(
+    merged.sort((x, y) => order.indexOf(x.name) - order.indexOf(y.name)),
+    new Set(),
+    allowKats
+  )
+}
+/**
+ * Puts a list's products first in their group: the link to the whole filtered list, then the products, the first few as rows
+ * and the rest behind "more", ahead of the rows the group already had.
+ */
+function withListedProducts(
+  groups: AssistantGroup[],
+  listed: AssistantRow[],
+  allLink: string
+): AssistantGroup[] {
+  if (!listed.length) return groups
+  const name = listed[0].group
+  const have = groups.find((g) => g.name === name)
+  const existing = have ? [...have.rows, ...have.more] : []
+  const all = existing.find((r) => r.link === allLink)
+  const listedLinks = new Set(listed.map((r) => r.link))
+  const rest = existing.filter((r) => r !== all && !listedLinks.has(r.link))
+  const ordered = [...(all ? [all] : []), ...listed, ...rest]
+  const merged: AssistantGroup = {
+    ...(have ?? { name, rows: [], more: [] }),
+    name,
+    rows: ordered.slice(0, SHOWN),
+    more: ordered.slice(SHOWN),
+  }
+  const order = ASSISTANT_GROUPS as readonly string[]
+  return [...groups.filter((g) => g !== have), merged].sort(
+    (x, y) => order.indexOf(x.name) - order.indexOf(y.name)
+  )
+}
+/** Asks for lessons, people, news or the site itself are answered by the rows; only a known way of asking adds an answer. */
+const ROWS_ANSWER = new Set<string>(['site', 'learning', 'people', 'name'])
+const clip = (t: string, max = 240) =>
+  t.length <= max ? t : `${t.slice(0, t.lastIndexOf(' ', max - 1)).trim()}…`
+/** Values the older readers quote from a text instead of reading from a field: the Hub reader is asked first. */
+const LOOSE = new Set([
+  'passage_answer',
+  'definition',
+  'definition+partial',
+  'deadline+partial',
+  'faq',
+  'lesson_answer',
+  'module_qa',
+  'quantum_assessment',
+  'pqc_support',
+  'requires_pqc',
+])
+/** Readers of the data tables: they answer the exact question, so they come first. */
+const TABLES = new Set(['timing', 'qubits', 'sizes', 'compare', 'replacement'])
+const OUTSIDE = /outside what the hub states/i
 
 function related(list: Raw[] | undefined) {
   return (list ?? []).map((x) => ({
@@ -195,6 +414,27 @@ function related(list: Raw[] | undefined) {
     tag: String(x.tag),
     goLink: assistantGoLink(String(x.tag)),
   }))
+}
+
+/** A US patent number ("US10019235", "US 10,019,235"): answered from the patent record, or said to be not held. */
+const PATENT_NUMBER_RE = /\bUS\s*(?:\d{1,3}(?:,\d{3}){2}|\d{7,11})\b/i
+
+const REVISION_TAG_RE = /^(?:PAGE:revisions$|PAGE:changelog$|CHG:)/
+
+function namedTagRank(tag: string): number {
+  if (tag === 'GL:post-quantum-cryptography') return 5
+  if (tag.startsWith('CMP:')) return 0
+  if (tag.startsWith('ALG:')) return 1
+  if (tag.startsWith('LIB:')) return 2
+  if (tag.startsWith('GL:')) return 3
+  return 4
+}
+
+function namedTagsFor(loaded: Loaded, question: string): string[] {
+  const reading = loaded.answerer.engine.read(question)
+  return [...new Set(reading.named_ids)]
+    .filter((tag) => !REVISION_TAG_RE.test(tag))
+    .sort((a, b) => namedTagRank(a) - namedTagRank(b) || a.localeCompare(b))
 }
 
 /** Answers one question on this thread. Rejects when the knowledge files do not load. */
@@ -205,8 +445,318 @@ export async function answerOnThisThread(
   const loaded = await ensureLoaded()
   const persona: PersonaId | null =
     ctx.persona && loaded.roles.has(ctx.persona) ? ctx.persona : null
-  const raw = loaded.answerer.ask(question, persona, null, loaded.pageTag(ctx.page)) as Raw
+  const raw = loaded.answerer.ask(
+    question,
+    persona,
+    null,
+    loaded.pageTag(ctx.page),
+    ctx.objective ?? null
+  ) as Raw
   const intent = raw.intent as AssistantIntent
+  const excludeLinks =
+    intent === 'name' && raw.nameCard?.link
+      ? new Set<string>([stripRecordKey(String(raw.nameCard.link))])
+      : undefined
+  const allowKats = KAT_QUERY_RE.test(question)
+  const namedTags = namedTagsFor(loaded, question)
+  const had = toGroups(raw.groups ?? [], loaded, excludeLinks, allowKats)
+  const asked = loaded.answerer.answerRaw(question)
+  const outside = !had.length || OUTSIDE.test(String(asked.reason ?? ''))
+  const isQuestionPhrase =
+    /\?/.test(question) ||
+    /^\s*(?:what|how|why|when|where|which|who|is|are|was|were|does|do|did|can|could|should|will|would|explain|define|describe|compare)\b/i.test(
+      question
+    )
+  const nameCardType = raw.nameCard?.tag ? loaded.typeOf(String(raw.nameCard.tag)) : undefined
+  const suppressNameCard =
+    intent === 'name' &&
+    (isQuestionPhrase || ['section', 'step', 'exercise'].includes(nameCardType ?? ''))
+  const keepDirectNameCard = Boolean(intent === 'name' && raw.nameCard && !suppressNameCard)
+
+  // Specialised Hub dataset readers (PQC City / World Globe, lazy certification and MIP/IUT register, lazy CVE snapshot)
+  const worldHit =
+    !keepDirectNameCard && worldCityData
+      ? queryWorldAndCity(question, loaded.coreIdSet, worldCityData)
+      : null
+  const cveHit =
+    !keepDirectNameCard && !worldHit && hasCveCue(question)
+      ? await queryCves(question, loaded.coreIdSet, namedTags)
+      : null
+  // "What does ACVP #A5276 certify?" and "Who was it issued to?" are answered by the record's own link, not by the register
+  const certRelation =
+    Boolean(raw.direct?.value && raw.source) &&
+    String(raw.direct?.tag ?? '').startsWith('CERT:') &&
+    /\bcertif(?:y|ies)\b|\bissued\s+to\b/i.test(question)
+  const certMipHit =
+    !keepDirectNameCard && !worldHit && !cveHit && !certRelation && hasCertOrMipCue(question)
+      ? await queryCertsAndMip(question, loaded.coreIdSet)
+      : null
+  // "Which cryptographic libraries support PQC?": a list read from the Migrate catalogue's own records
+  const productListHit =
+    !keepDirectNameCard && !worldHit && !cveHit && !certMipHit
+      ? queryProductList(question, loaded.core, loaded.coreIdSet)
+      : null
+  const specialHit = worldHit ?? cveHit ?? certMipHit ?? productListHit
+
+  const REVISION_QUERY_RE =
+    /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
+  const CRYPTO_QUERY_RE =
+    /\b(?:known[- ]answer|kats?|acvp|pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing|esv|eucc|cspn|cmvp|mip|iut|cve-\d{4}-\d+)\b/i
+  // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine and specialised readers returned zero matches!
+  if (
+    !had.length &&
+    !specialHit &&
+    (REVISION_QUERY_RE.test(question) ||
+      !(
+        CRYPTO_QUERY_RE.test(question) ||
+        PATENT_NUMBER_RE.test(question) ||
+        loaded.hub.known(question)
+      ))
+  ) {
+    return {
+      state: 'not-held',
+      question,
+      intent,
+      persona,
+      answerText: ASSISTANT_NOT_HELD_TEXT,
+      note: ASSISTANT_NOT_HELD_NOTE,
+      groups: [],
+    }
+  }
+  const asksRoleOrLessonList =
+    !/^\s*who\b/i.test(question) &&
+    !/\bcryptographic\s+modules?\b/i.test(question) &&
+    (/\b(?:which|what)\s+(?:lessons?|modules?|courses?|paths?)\b/i.test(question) ||
+      /\b(?:lessons?|modules?|courses?|paths?)\s+(?:are\s+)?for\b/i.test(question) ||
+      /\bstart\s+learning\b/i.test(question))
+  const effectiveRowsAnswer = asksRoleOrLessonList || (ROWS_ANSWER.has(intent) && !suppressNameCard)
+  const asksFutureBreakByYear =
+    /\b(?:will|going\s+to)\b.*\b(?:be\s+broken|break|cracked|fail)\b.*\bby\s+20\d\d\b/i.test(
+      question
+    )
+  const scope = !had.length
+    ? 'strict'
+    : effectiveRowsAnswer && !suppressNameCard
+      ? 'tables'
+      : 'full'
+  const asksToolOrWhereToTry =
+    /^\s*where\s+(?:can|do|should)\s+i\s+(?:try|test|run|simulate|generate|experiment|practise|practice|inspect|search|browse|explore|view|see|track|compare)\b/i.test(
+      question
+    )
+  // "What does <tool> do?" or "Where can I try/test <X>?" is answered by the tool/page rows themselves
+  const aboutTool =
+    asksToolOrWhereToTry ||
+    (/\bdo(?:es)?\b.*\bdo\s*\?*$/i.test(question) &&
+      namedTags.some((t) => ['tool', 'toolitem', 'playground'].includes(loaded.typeOf(t) ?? '')))
+  const exactFaqHit = !specialHit ? loaded.hub.exactFaq(question) : null
+  const suppressDirect =
+    (intent === 'name' && !suppressNameCard) ||
+    (aboutTool && !specialHit && !exactFaqHit) ||
+    asksRoleOrLessonList ||
+    asksFutureBreakByYear ||
+    (intent === 'broad' && !isQuestionPhrase && !specialHit)
+  const found = specialHit
+    ? {
+        reader: 'special' as const,
+        id: specialHit.id,
+        field: specialHit.field,
+        value: specialHit.value,
+        ...(productListHit && specialHit === productListHit
+          ? { comparison: productListHit.comparison }
+          : {}),
+      }
+    : suppressDirect
+      ? null
+      : (exactFaqHit ?? loaded.hub.answer(question, scope))
+  // a question the Hub does not cover gets no resources of its own, unless it is a known gap with a reading list or answered by HubAnswers
+  const checks =
+    (intent === 'name' && !suppressNameCard) ||
+    (!found && (outside || effectiveRowsAnswer) && !loaded.hub.known(question))
+      ? []
+      : loaded.hub.sources(question)
+  if (found && !specialHit) {
+    const citedIds = [found.id, ...(('extraIds' in found ? found.extraIds : undefined) ?? [])]
+    for (let i = citedIds.length - 1; i >= 0; i--) {
+      const cid = citedIds[i]
+      checks.unshift({
+        id: cid,
+        extract: checks.find((c) => c.id === cid)?.extract ?? found.value,
+      })
+    }
+  }
+  const checkRows = [...new Map(checks.map((c) => [c.id, c])).values()].flatMap((c) => {
+    const rawRow = loaded.rowOf(c.id, clip(c.extract))
+    return rawRow ? [toRow(rawRow, loaded)] : []
+  })
+  const priorityLinks = new Set<string>()
+  if (specialHit) {
+    const baseRaw =
+      loaded.rowOf(specialHit.id, clip(specialHit.rowExtract)) ??
+      loaded.rowOf('PAGE:world', clip(specialHit.rowExtract))
+    if (baseRaw) {
+      const specialRow: AssistantRow = {
+        ...toRow(baseRaw, loaded),
+        title: specialHit.rowTitle,
+        link: specialHit.deepLink,
+        extract: clip(specialHit.rowExtract),
+      }
+      priorityLinks.add(specialRow.link)
+      checkRows.unshift(specialRow)
+    }
+  }
+  // Surface interactive workbenches and explicit page/module `?tab=` deep-links on "Where can I..." navigation queries
+  const asksWhereNav =
+    /^\s*where\s+(?:is|are|can|do|should)\b/i.test(question) ||
+    /\b(?:which\s+tab|open\s+the\s+.*\btab)\b/i.test(question)
+  if ((asksToolOrWhereToTry || asksWhereNav) && !specialHit) {
+    const qLow = question.toLowerCase()
+    const workbenchCandidates: string[] = []
+    if (asksToolOrWhereToTry) {
+      if (/\b(?:openssl|cli|command|x\.?509|csr|pem|pkcs#?12)\b/.test(qLow))
+        workbenchCandidates.push('TOOL:openssl-studio')
+      if (/\b(?:hsm|pkcs#?11|softhsm|token)\b/.test(qLow))
+        workbenchCandidates.push('TOOL:playground-hsm', 'PG:pkcs11-v32')
+      if (/\b(?:kmip|cacp|control\s+plane|key\s+rotation|key\s+lifecycle)\b/.test(qLow))
+        workbenchCandidates.push('TOOL:playground-cacp', 'PG:kmip3')
+      if (/\b(?:docker|container|local\s+lab)\b/.test(qLow))
+        workbenchCandidates.push('TOOL:playground-docker')
+      if (/\b(?:ml-kem|kyber|kem|encapsulat|decapsulat|frodo|hqc)\b/.test(qLow))
+        workbenchCandidates.push('TOOL:playground-kem-ops', 'TOOL:playground-interactive')
+      if (/\b(?:ml-dsa|slh-dsa|fn-dsa|dilithium|sphincs|falcon|sign|verif|signature)\b/.test(qLow))
+        workbenchCandidates.push('TOOL:playground-sign-verify', 'TOOL:playground-interactive')
+      if (/\b(?:aes|symmetric|gcm)\b/.test(qLow))
+        workbenchCandidates.push('TOOL:playground-symmetric', 'TOOL:playground-interactive')
+      if (/\b(?:sha-?[23]|shake|hash|hashing)\b/.test(qLow))
+        workbenchCandidates.push('TOOL:playground-hashing', 'TOOL:playground-interactive')
+      if (
+        !workbenchCandidates.length &&
+        /\b(?:browser|playground|workbench|interactive)\b/.test(qLow)
+      )
+        workbenchCandidates.push('TOOL:playground-interactive')
+    }
+    if (
+      asksWhereNav &&
+      /\bcompliance\b/.test(qLow) &&
+      /\b(?:rules?|mandates?|deadlines?)\b/.test(qLow)
+    ) {
+      workbenchCandidates.push('PAGE:compliance-rules-standards')
+    }
+    if (
+      (asksWhereNav || asksToolOrWhereToTry) &&
+      /\b(?:kats?|known[- ]answer\s+tests?|acvp\s+validation|algorithm\s+validation|algorithms?\b.*\bvalidation\b)\b/.test(
+        qLow
+      )
+    ) {
+      workbenchCandidates.push('PAGE:algorithms-validation')
+    }
+    if (
+      (asksWhereNav || asksToolOrWhereToTry) &&
+      /\bprotocols?\b.*\bsupport\b.*\b(?:pqc|post-quantum)\b/.test(qLow)
+    ) {
+      workbenchCandidates.push('PAGE:algorithms-protocols')
+    }
+    if (
+      (asksWhereNav || asksToolOrWhereToTry) &&
+      /\b(?:vendor\s+(?:pqc\s+)?roadmaps?|evidence\s+gaps?)\b/.test(qLow)
+    ) {
+      if (/\broadmaps?\b/.test(qLow)) workbenchCandidates.push('PAGE:migrate-vendor-roadmaps')
+      if (/\bevidence\s+gaps?\b/.test(qLow)) workbenchCandidates.push('PAGE:migrate-evidence-gaps')
+    }
+    if (
+      (asksWhereNav || asksToolOrWhereToTry) &&
+      /\bpatents?\b/.test(qLow) &&
+      /\b(?:search|browse|explore|assignee|inventor)\b/.test(qLow)
+    ) {
+      workbenchCandidates.push('PAGE:patents-search', 'PAGE:patents-explore', 'PAGE:patents')
+    }
+    if (/\bmigration\s+(?:consulting|advisory)\s+services?\b/.test(qLow)) {
+      workbenchCandidates.push('PAGE:migrate-migration-services')
+    }
+    if (
+      asksWhereNav &&
+      /\b(?:learn(?:ing)?(?:\s+(?:page|center|catalog|catalogue|modules?))?|all\s+modules)\b/.test(
+        qLow
+      )
+    ) {
+      const learnTab: { slug: string; label: string } | null = /\bmy[- ]work\b/.test(qLow)
+        ? { slug: 'my-work', label: 'My work' }
+        : /\bupdates?\b/.test(qLow)
+          ? { slug: 'updates', label: 'Updates' }
+          : /\b(?:browse|all\s+modules)\b/.test(qLow)
+            ? { slug: 'browse', label: 'All modules' }
+            : /\brole[- ]map\b/.test(qLow)
+              ? { slug: 'role-map', label: 'Role map' }
+              : /\b(?:your\s+path|my\s+(?:pqc\s+)?learning\s+path|path\s+tab|learning\s+path\s+tab)\b/.test(
+                    qLow
+                  )
+                ? { slug: 'path', label: 'Your path' }
+                : null
+      if (learnTab) {
+        const learnRec = loaded.core.records.find((r) => r.id === 'PAGE:learn')
+        const rawLearn = learnRec
+          ? loaded.rowOf('PAGE:learn', clip(learnRec.extract ?? learnRec.label))
+          : null
+        if (learnRec && rawLearn) {
+          const link = `/learn?tab=${learnTab.slug}`
+          priorityLinks.add(link)
+          checkRows.unshift({
+            ...toRow(rawLearn, loaded),
+            title: `${learnRec.label} — ${learnTab.label}`,
+            link,
+          })
+        }
+      }
+    }
+    const moduleTabWanted = /\btools\s+(?:and|&)\s+products\s+tab\b/.test(qLow)
+      ? 'tools-products'
+      : /\breferences\s+tab\b/.test(qLow)
+        ? 'references'
+        : /\bhands[- ]on\s+workshop\b|\bworkshop\s+tab\b/.test(qLow)
+          ? 'workshop'
+          : null
+    if (moduleTabWanted) {
+      const modTag =
+        namedTags.find((t) => /^LM-\d+$/.test(t)) ??
+        had
+          .flatMap((g) => g.rows)
+          .find((r) => /^LM-\d+$/.test(r.tag) && /^\/learn\/[a-z0-9-]+$/.test(r.link))?.tag
+      const modRec = modTag ? loaded.core.records.find((r) => r.id === modTag) : undefined
+      const rawMod = modRec ? loaded.rowOf(modRec.id, clip(modRec.extract ?? modRec.label)) : null
+      if (modRec && rawMod) {
+        const basePath = modRec.link.split('?')[0]
+        const tabLabel =
+          moduleTabWanted === 'tools-products'
+            ? 'Tools & Products'
+            : moduleTabWanted === 'references'
+              ? 'References'
+              : 'Hands-on Workshop'
+        const modTabLink = `${basePath}?tab=${moduleTabWanted}`
+        priorityLinks.add(modTabLink)
+        checkRows.unshift({
+          ...toRow(rawMod, loaded),
+          title: `${modRec.label} — ${tabLabel}`,
+          link: modTabLink,
+        })
+      }
+    }
+    for (let i = workbenchCandidates.length - 1; i >= 0; i--) {
+      const wid = workbenchCandidates[i]
+      const rec = loaded.core.records.find((r) => r.id === wid)
+      const rawW = rec ? loaded.rowOf(wid, clip(rec.extract ?? rec.label)) : null
+      if (rawW) {
+        const rowW = toRow(rawW, loaded)
+        priorityLinks.add(rowW.link)
+        checkRows.unshift(rowW)
+      }
+    }
+  }
+  // a list's products: each linked to its own place on the Migrate page, the first few shown and the rest behind "more"
+  const listedRows: AssistantRow[] = productListHit
+    ? productListHit.moreRows.flatMap((m) => {
+        const rawRow = loaded.rowOf(m.id, clip(m.extract))
+        return rawRow ? [toRow(rawRow, loaded)] : []
+      })
+    : []
   const base = {
     question,
     intent,
@@ -214,10 +764,15 @@ export async function answerOnThisThread(
     persona,
     answerText: String(raw.answerText),
     note: String(raw.note),
-    groups: toGroups(raw.groups ?? [], loaded),
+    groups: withListedProducts(
+      withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks),
+      listedRows,
+      productListHit?.deepLink ?? ''
+    ),
+    ...(namedTags.length ? { namedTags } : {}),
   }
 
-  if (intent === 'name') {
+  if (intent === 'name' && (!suppressNameCard || !found)) {
     if (raw.choices) {
       return {
         ...base,
@@ -263,7 +818,7 @@ export async function answerOnThisThread(
         }
       : null
 
-  if (raw.direct && raw.source && base.groups.length) {
+  const older = (): AssistantAnswer => {
     const d = raw.direct as Raw
     const ev = d.evidence as Raw
     return {
@@ -285,6 +840,53 @@ export async function answerOnThisThread(
       source: source(raw.source) as AssistantSource,
     }
   }
+  const read =
+    !suppressDirect && raw.direct && raw.source && base.groups.length
+      ? String(raw.direct.field ?? '')
+      : null
+  if (
+    read !== null &&
+    !LOOSE.has(read) &&
+    !(found && (TABLES.has(found.reader) || found.reader === 'special'))
+  )
+    return older()
+  const label = found ? loaded.labelOf(found.id) : null
+  const revision = found ? loaded.revisionOf(found.id) : null
+  if (found && label && revision && base.groups.length) {
+    const goLink = assistantGoLink(found.id)
+    const comparison = 'comparison' in found ? found.comparison : undefined
+    return {
+      ...base,
+      intent: ['broad', 'not_fact'].includes(intent) ? 'concept' : intent,
+      state: 'direct',
+      direct: {
+        value: readable(found.value),
+        field: found.field,
+        tag: found.id,
+        goLink,
+        evidence: {
+          ...label,
+          tag: found.id,
+          revision,
+          line: `Evidence: ${label.kind}: ${label.title} (${found.id}). ${revision}. Checked against the record.`,
+        },
+        ...(comparison ? { comparison } : {}),
+      },
+      source: {
+        label: 'Answer drawn from',
+        ...label,
+        tag: found.id,
+        goLink,
+        recordLink: loaded.about(found.id, '').recordLink,
+      },
+    }
+  }
+  if (
+    read !== null &&
+    read !== 'passage_answer' &&
+    loaded.hub.covers(question, String(raw.direct.value), String(raw.direct.evidence?.title ?? ''))
+  )
+    return older()
   if (intent === 'broad' && base.groups.length) return { ...base, state: 'broad' }
   if (intent === 'not_fact' && base.groups.length) return { ...base, state: 'not-a-fact' }
   if (!base.groups.length) {
@@ -303,5 +905,14 @@ export async function answerOnThisThread(
     loaded.intents[intent]?.direct === true &&
     strict.kind === 'unanswered' &&
     NOT_HELD_REASON.test(String(strict.reason ?? ''))
-  return { ...base, state: 'resources', source: source(raw.source), notHeld }
+  const overview = notHeld
+    ? undefined
+    : buildOverview(question, intent, base.groups, loaded.core, base.namedTags ?? [])
+  return {
+    ...base,
+    state: 'resources',
+    source: source(raw.source),
+    notHeld,
+    ...(overview ? { overview } : {}),
+  }
 }

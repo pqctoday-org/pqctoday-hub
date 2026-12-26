@@ -11,8 +11,9 @@
 //
 // So the assertion here is deliberately on the ARGUMENT the service receives,
 // not on anything rendered: rendered text was exactly what stayed correct while
-// the behaviour was broken.
+// the behavior was broken.
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const generateCompositeCert = vi.fn()
@@ -65,14 +66,22 @@ describe('composite profile picker', () => {
   })
 
   it('offers every implemented profile', () => {
-    render(<HybridCertFormats />)
+    render(
+      <MemoryRouter>
+        <HybridCertFormats />
+      </MemoryRouter>
+    )
     const select = screen.getByLabelText(/Composite profile/i) as HTMLSelectElement
     const values = Array.from(select.options).map((o) => o.value)
     expect(values).toEqual(COMPOSITE_PROFILE_CHOICES.map((c) => c.profile.compositeOid))
   })
 
   it('defaults to the §10.4 general-use profile', () => {
-    render(<HybridCertFormats />)
+    render(
+      <MemoryRouter>
+        <HybridCertFormats />
+      </MemoryRouter>
+    )
     const select = screen.getByLabelText(/Composite profile/i) as HTMLSelectElement
     expect(select.value).toBe('1.3.6.1.5.5.7.6.45')
   })
@@ -80,7 +89,11 @@ describe('composite profile picker', () => {
   it.each(COMPOSITE_PROFILE_CHOICES.map((c) => [c.profile.label, c.profile.compositeOid]))(
     'mints %s when selected — not the default',
     async (label, oid) => {
-      render(<HybridCertFormats />)
+      render(
+        <MemoryRouter>
+          <HybridCertFormats />
+        </MemoryRouter>
+      )
       const select = screen.getByLabelText(/Composite profile/i)
       fireEvent.change(select, { target: { value: oid } })
 

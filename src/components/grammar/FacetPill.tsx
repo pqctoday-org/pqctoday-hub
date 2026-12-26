@@ -23,6 +23,8 @@ export interface FacetPillProps {
   block?: boolean
   /** On a phone only the icon shows; the label stays as the accessible name. */
   iconOnlyOnPhone?: boolean
+  /** Optional `data-testid` for automated tests. */
+  testId?: string
 }
 
 /**
@@ -41,6 +43,7 @@ export function FacetPill({
   targetId,
   block,
   iconOnlyOnPhone,
+  testId,
 }: FacetPillProps) {
   return (
     <ToggleChip
@@ -48,12 +51,14 @@ export function FacetPill({
       onClick={() => onToggle(!pressed)}
       className={cn(
         'max-md:min-h-touch',
-        block && 'w-full justify-between text-left',
+        block &&
+          'w-full justify-between rounded-none border-0 border-b border-border/70 bg-transparent px-2 py-1.5 text-left hover:bg-muted/60 aria-pressed:border-b-border aria-pressed:border-l-2 aria-pressed:border-l-highlight-border aria-pressed:bg-highlight',
         disabled && 'opacity-60',
         className
       )}
       title={title}
       data-workshop-target={targetId}
+      data-testid={testId}
       {...(disabled ? ({ disabled: true } as object) : {})}
     >
       {iconOnlyOnPhone ? (

@@ -67,10 +67,10 @@ describe('unassociated milestone history remains planning data', () => {
     const before = structuredClone(sample.saved)
     const view = render(<ComplianceTimelineBuilder selectedJurisdictions={['us']} />)
     expect(screen.getByText('Unknown')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Done' })).toHaveAttribute(
-      'title',
-      'Learner-marked done — obligation satisfaction remains unassessed'
-    )
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Learner-marked done — obligation satisfaction remains unassessed')
+    ).toBeInTheDocument()
     expect(screen.getByTestId('markdown')).toHaveTextContent('Unknown')
     expect(screen.getByTestId('markdown')).not.toHaveTextContent('Requirement met')
     const csv = Papa.parse<string[]>(screen.getByTestId('csv').textContent ?? '').data
@@ -127,10 +127,6 @@ describe('unassociated milestone history remains planning data', () => {
     const marker = screen.getByRole('img', {
       name: 'Fictional obligation: 2030 — Obligation satisfaction not assessed',
     })
-    expect(marker).toHaveAttribute(
-      'title',
-      'Fictional obligation: 2030 — Obligation satisfaction not assessed'
-    )
     expect(marker).not.toHaveClass('text-status-success')
   })
 })

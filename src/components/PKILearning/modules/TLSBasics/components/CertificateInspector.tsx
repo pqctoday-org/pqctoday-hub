@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useEffect } from 'react'
-import { X, Search, Loader2, ChevronDown, ChevronRight, AlertTriangle, Info } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { X, Search, Loader2, AlertTriangle, Info } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface CertificateInspectorProps {
   isOpen: boolean
@@ -23,7 +23,7 @@ interface PqcAlgoInfo {
   classicalPubKey: string
 }
 
-const ECDSA_P256_REF = 'ECDSA P-256 sig: ~72 B, pub key: 64 B'
+const ECDSA_P256_REF = 'ECDSA P-256 sig: 70–72 B (DER), pub key: 65 B (SEC1; 64 B raw X||Y)'
 
 // SLH-DSA public key = 2n bytes; the signature size depends on the parameter set (FIPS 205,
 // Table 2). One row per parameter set: [name, OID suffix after 2.16.840.1.101.3.4.3,
@@ -48,22 +48,22 @@ const PQC_ALGO_INFO: Record<string, PqcAlgoInfo> = {
     sigSize: '2,420 B',
     pubKeySize: '1,312 B',
     level: 'NIST category 2',
-    classical: 'ECDSA P-256 sig: ~72 B, pub key: 64 B',
-    classicalPubKey: '64 B',
+    classical: ECDSA_P256_REF,
+    classicalPubKey: '65 B (SEC1)',
   },
   'ML-DSA-65': {
     sigSize: '3,309 B',
     pubKeySize: '1,952 B',
     level: 'NIST category 3',
-    classical: 'ECDSA P-384 sig: ~96 B, pub key: 96 B',
-    classicalPubKey: '96 B',
+    classical: 'ECDSA P-384 sig: 102–104 B (DER), pub key: 97 B (SEC1)',
+    classicalPubKey: '97 B (SEC1)',
   },
   'ML-DSA-87': {
     sigSize: '4,627 B',
     pubKeySize: '2,592 B',
     level: 'NIST category 5',
-    classical: 'ECDSA P-521 sig: ~139 B, pub key: 132 B',
-    classicalPubKey: '132 B',
+    classical: 'ECDSA P-521 sig: 137–139 B (DER), pub key: 133 B (SEC1)',
+    classicalPubKey: '133 B (SEC1)',
   },
   'ML-KEM-512': {
     pubKeySize: '800 B',
@@ -91,7 +91,7 @@ const PQC_ALGO_INFO: Record<string, PqcAlgoInfo> = {
         pubKeySize,
         level: `NIST category ${category}`,
         classical: ECDSA_P256_REF,
-        classicalPubKey: '64 B',
+        classicalPubKey: '65 B (SEC1)',
       },
     ])
   ),
@@ -139,6 +139,31 @@ const describeCertificateAlgorithms = (output: string) => {
   return primary ? { key, signature, primary } : null
 }
 
+// Split a multi-certificate PEM bundle (e.g. Leaf + Intermediate CA) into individual blocks.
+const extractPemBlocks = (pem: string): string[] => {
+  const matches = pem.match(/-----BEGIN [^-]+-----[\s\S]+?-----END [^-]+-----/g)
+  if (matches && matches.length > 0) return matches
+  return pem.trim() ? [pem] : []
+}
+
+// Compute exact DER byte size of a single PEM block (base64 decoded), or null if unreadable.
+const derByteLength = (block: string): number | null => {
+  try {
+    const b64 = block.replace(/-----BEGIN [^-]+-----|-----END [^-]+-----|\s+/g, '')
+    if (!b64) return null
+    return atob(b64).length
+  } catch {
+    return null
+  }
+}
+
+const chainTabLabel = (idx: number, total: number): string => {
+  if (idx === 0) return 'Cert 1 (Leaf)'
+  if (idx === 1 && total === 2) return 'Cert 2 (Intermediate CA)'
+  if (idx === total - 1 && total >= 3) return `Cert ${idx + 1} (Root CA)`
+  return `Cert ${idx + 1} (Intermediate CA)`
+}
+
 export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   isOpen,
   onClose,
@@ -146,19 +171,28 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   title,
 }) => {
   const [viewMode, setViewMode] = useState<'tree' | 'raw'>('tree')
+  const [selectedCertIdx, setSelectedCertIdx] = useState(0)
   const [parsedOutput, setParsedOutput] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const reduced = usePrefersReducedMotion()
+
+  const pemBlocks = React.useMemo(() => extractPemBlocks(pem), [pem])
+  const safeIdx = selectedCertIdx < pemBlocks.length ? selectedCertIdx : 0
+  // eslint-disable-next-line security/detect-object-injection
+  const activePem = pemBlocks[safeIdx] ?? pem
 
   useEffect(() => {
-    if (isOpen && pem) {
-      parseCertificate(pem)
+    setSelectedCertIdx(0)
+  }, [pem])
+
+  useEffect(() => {
+    if (isOpen && activePem) {
+      parseCertificate(activePem)
     } else {
       setParsedOutput(null)
       setError(null)
     }
-  }, [isOpen, pem])
+  }, [isOpen, activePem])
 
   const parseCertificate = async (certPem: string) => {
     setIsLoading(true)
@@ -198,40 +232,31 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
     children?: React.ReactNode
     defaultOpen?: boolean
   }> = ({ label, value, children, defaultOpen = false }) => {
-    const [isOpen, setIsOpen] = useState(defaultOpen)
-    const hasChildren = !!children
+    if (children) {
+      return (
+        <div className="text-xs">
+          <Expander
+            compact
+            defaultOpen={defaultOpen}
+            title={
+              <>
+                {label}:{value && <span className="text-foreground ml-1 break-all">{value}</span>}
+              </>
+            }
+          >
+            <div className="ml-4 border-l border-border pl-2">{children}</div>
+          </Expander>
+        </div>
+      )
+    }
 
     return (
       <div className="text-xs">
-        <div
-          role={hasChildren ? 'button' : undefined}
-          tabIndex={hasChildren ? 0 : undefined}
-          className={`flex items-start gap-1 py-0.5 ${hasChildren ? 'cursor-pointer hover:bg-muted/10' : ''}`}
-          onClick={(e) => {
-            if (hasChildren) {
-              e.stopPropagation()
-              setIsOpen(!isOpen)
-            }
-          }}
-          onKeyDown={(e) => {
-            if (hasChildren && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault()
-              setIsOpen(!isOpen)
-            }
-          }}
-        >
-          {hasChildren && (
-            <span className="text-muted-foreground mt-0.5">
-              {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            </span>
-          )}
-          {!hasChildren && <span className="w-[14px]" />}
+        <div className="flex items-start gap-1 py-0.5">
+          <span className="w-[14px]" />
           <span className="text-primary font-medium">{label}:</span>
           {value && <span className="text-foreground ml-1 break-all">{value}</span>}
         </div>
-        {hasChildren && isOpen && (
-          <div className="ml-4 border-l border-border pl-2">{children}</div>
-        )}
       </div>
     )
   }
@@ -340,17 +365,27 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   // the text (subject, SAN, extensions) are never used.
 
   const pqcAlgos = parsedOutput ? describeCertificateAlgorithms(parsedOutput) : null
+  const activeDerBytes = derByteLength(activePem)
+  const totalChainDerBytes =
+    pemBlocks.length > 1
+      ? pemBlocks.reduce<number | null>((acc, block) => {
+          const b = derByteLength(block)
+          return acc !== null && b !== null ? acc + b : null
+        }, 0)
+      : activeDerBytes
+  const dialogRef = useFocusTrap(isOpen, onClose)
 
   // --- Main Render ---
 
   return (
-    <AnimatePresence>
+    <>
       {isOpen && (
-        <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <motion.div
-            initial={{ opacity: reduced ? 1 : 0, scale: reduced ? 1 : 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: reduced ? 1 : 0.95 }}
+        <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-sm">
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
             className="bg-card w-full max-w-3xl h-[80vh] flex flex-col rounded-xl border border-border shadow-2xl overflow-hidden"
           >
             {/* Header */}
@@ -360,7 +395,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                   <Search size={20} className="text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold">{title}</h3>
+                  <h3 className="type-block-title">{title}</h3>
                   <p className="text-xs text-muted-foreground">OpenSSL Certificate Inspector</p>
                 </div>
               </div>
@@ -370,7 +405,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                     <Button
                       variant="ghost"
                       onClick={() => setViewMode('tree')}
-                      className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
+                      className={`px-3 py-1 text-xs font-medium rounded transition-colors max-md:min-h-touch ${
                         viewMode === 'tree'
                           ? 'bg-background shadow text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
@@ -381,7 +416,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                     <Button
                       variant="ghost"
                       onClick={() => setViewMode('raw')}
-                      className={`px-3 py-1 text-xs font-medium rounded transition-colors ${
+                      className={`px-3 py-1 text-xs font-medium rounded transition-colors max-md:min-h-touch ${
                         viewMode === 'raw'
                           ? 'bg-background shadow text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
@@ -394,12 +429,36 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                 <Button
                   variant="ghost"
                   onClick={onClose}
-                  className="p-2 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-foreground"
+                  className="p-2 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
+                  aria-label="Close"
                 >
-                  <X size={20} />
+                  <X size={20} aria-hidden="true" />
                 </Button>
               </div>
             </div>
+
+            {/* Chain Level Tabs (when inspecting a multi-certificate wire bundle) */}
+            {pemBlocks.length > 1 && (
+              <div className="flex flex-wrap items-center gap-1.5 px-4 py-2 border-b bg-muted/20">
+                <span className="text-xs text-muted-foreground mr-1">
+                  Chain ({pemBlocks.length} certificates):
+                </span>
+                {pemBlocks.map((_, idx) => (
+                  <Button
+                    key={idx}
+                    variant="ghost"
+                    onClick={() => setSelectedCertIdx(idx)}
+                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors max-md:min-h-touch ${
+                      safeIdx === idx
+                        ? 'bg-primary/15 text-primary border border-primary/40 font-semibold'
+                        : 'text-muted-foreground hover:text-foreground border border-transparent'
+                    }`}
+                  >
+                    {chainTabLabel(idx, pemBlocks.length)}
+                  </Button>
+                ))}
+              </div>
+            )}
 
             {/* Content */}
             <div className="flex-grow overflow-hidden relative bg-muted/10">
@@ -412,7 +471,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                 <div className="absolute inset-0 flex items-center justify-center p-8">
                   <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-6 max-w-md text-center">
                     <AlertTriangle size={32} className="mx-auto mb-4 text-destructive" />
-                    <h4 className="text-destructive font-bold mb-2">Parsing Failed</h4>
+                    <h4 className="type-block-title text-destructive mb-2">Parsing Failed</h4>
                     <p className="text-sm text-destructive font-mono whitespace-pre-wrap">
                       {error}
                     </p>
@@ -430,7 +489,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                             : `Certificate signed with ${pqcAlgos.primary.name} (${pqcAlgos.primary.info.level})`}
                         </span>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-[10px]">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 type-small">
                         {pqcAlgos.key && (
                           <>
                             <div className="text-muted-foreground">Public Key Size</div>
@@ -473,13 +532,19 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="p-3 border-t bg-muted/30 text-[10px] text-muted-foreground flex justify-between">
-              <span>Powered by OpenSSL 3.6.3 (WASM)</span>
-              <span className="font-mono">{pem.length} B loaded</span>
+            <div className="p-3 border-t bg-muted/30 type-small text-muted-foreground flex justify-between">
+              <span>Powered by OpenSSL 4.1.1 (WASM)</span>
+              <span className="font-mono">
+                {activeDerBytes !== null
+                  ? pemBlocks.length > 1 && totalChainDerBytes !== null
+                    ? `${activeDerBytes.toLocaleString()} B DER · Chain (${pemBlocks.length} certs): ${totalChainDerBytes.toLocaleString()} B DER (${pem.length.toLocaleString()} B PEM)`
+                    : `${activeDerBytes.toLocaleString()} B DER (${activePem.length.toLocaleString()} B PEM)`
+                  : `${pem.length} B loaded`}
+              </span>
             </div>
-          </motion.div>
+          </div>
         </div>
       )}
-    </AnimatePresence>
+    </>
   )
 }

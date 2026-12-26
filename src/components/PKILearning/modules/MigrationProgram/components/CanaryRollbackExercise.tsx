@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState } from 'react'
+import { SegmentedControl } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 
 const EXPECTED_PROBES = 20
@@ -18,7 +19,7 @@ export function CanaryRollbackExercise({ hideHeading }: { hideHeading?: boolean 
       aria-labelledby={id}
       className={hideHeading ? 'space-y-3' : 'space-y-3 rounded-lg border border-border p-4'}
     >
-      <h3 id={id} className={hideHeading ? 'sr-only' : 'font-semibold'}>
+      <h3 id={id} className={hideHeading ? 'sr-only' : 'type-block-title'}>
         Decide whether to roll back the canary
       </h3>
       <p className="text-sm text-muted-foreground">
@@ -26,25 +27,24 @@ export function CanaryRollbackExercise({ hideHeading }: { hideHeading?: boolean 
         policy holds rollout when more than 5% of probes fail. If the gate fails, restore the
         approved baseline and check its health before attempting another canary.
       </p>
-      <div className="space-y-1">
-        <label htmlFor={`${id}-failures`} className="block text-sm font-medium">
+      <div className="space-y-1.5">
+        <span id={`${id}-failures`} className="block text-sm font-medium">
           Canary probe results
-        </label>
-        {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright selectOption tests */}
-        <select
-          id={`${id}-failures`}
-          value={failures}
+        </span>
+        <SegmentedControl
+          labelledBy={`${id}-failures`}
+          value={String(failures)}
           disabled={rollbackPending}
-          onChange={(event) => {
-            setFailures(Number(event.target.value))
+          options={[
+            { value: '3', label: '3 of 20 failed' },
+            { value: '1', label: '1 of 20 failed' },
+            { value: '0', label: 'All 20 passed' },
+          ]}
+          onChange={(value) => {
+            setFailures(Number(value))
             setStage('ready')
           }}
-          className="w-full rounded-md border border-input bg-background p-2 text-sm sm:w-auto"
-        >
-          <option value={3}>3 of 20 failed</option>
-          <option value={1}>1 of 20 failed</option>
-          <option value={0}>All 20 passed</option>
-        </select>
+        />
       </div>
       <div className="flex flex-wrap gap-2">
         <Button

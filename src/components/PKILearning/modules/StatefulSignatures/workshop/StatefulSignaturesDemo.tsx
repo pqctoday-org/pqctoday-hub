@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import {
+  Expander,
   KnownAnswerTable,
   OperationBar,
   PageTabBar,
@@ -495,12 +496,12 @@ export function StatefulSignaturesDemo() {
               : null
 
   return (
-    <div className="space-y-6 max-h-[85vh] overflow-y-auto pr-2 pb-16">
+    <div className="space-y-6">
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
 
       <Card className="border border-input overflow-hidden">
         <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
-          <CardTitle as="h2" className="text-xl">
+          <CardTitle as="h2" className="type-block-title">
             Stateful Hash Signatures
           </CardTitle>
           <CardDescription>
@@ -509,7 +510,7 @@ export function StatefulSignaturesDemo() {
         </CardHeader>
 
         <CardContent className="p-0">
-          <p className="px-4 pt-2 text-[11px] font-medium text-muted-foreground sm:hidden">
+          <p className="px-4 pt-2 type-small font-medium text-muted-foreground sm:hidden">
             Scroll sideways to see all sections →
           </p>
           <PageTabBar
@@ -519,33 +520,35 @@ export function StatefulSignaturesDemo() {
             onChange={(slug) => setTabParam(slug)}
           />
 
-          <div className="p-6 space-y-6">
+          <div className="p-4 space-y-3">
             {activeTab === 'hss' && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 border border-status-info/30 rounded-md bg-status-info/10 text-status-info">
-                    <h3 className="font-semibold flex items-center gap-2 mb-1">
-                      <Info className="h-4 w-4" /> Strict PKCS#11 v3.2 Compliance
-                    </h3>
-                    <p className="text-xs">
-                      Under PKCS#11 v3.2, <strong>LMS</strong> does not have a standalone
-                      capability. It is mapped as an <strong>HSS</strong> tree with exactly 1 level
-                      (<i>L=1</i>).
-                    </p>
+              <div className="space-y-3">
+                <Expander title="PKCS#11 v3.2 compliance & state exhaustion notes" compact>
+                  <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 border border-status-info/30 rounded-md bg-status-info/10 text-status-info">
+                      <h3 className="type-block-title text-status-info flex items-center gap-2 mb-1">
+                        <Info className="h-4 w-4" /> Strict PKCS#11 v3.2 Compliance
+                      </h3>
+                      <p className="text-xs">
+                        Under PKCS#11 v3.2, <strong>LMS</strong> does not have a standalone
+                        capability. It is mapped as an <strong>HSS</strong> tree with exactly 1
+                        level (<i>L=1</i>).
+                      </p>
+                    </div>
+                    <div className="p-4 border border-status-error/30 rounded-md bg-status-error/10 text-status-error">
+                      <h3 className="type-block-title text-status-error flex items-center gap-2 mb-1">
+                        <Info className="h-4 w-4" /> State Exhaustion Handling
+                      </h3>
+                      <p className="text-xs">
+                        State exhaustion is managed by the WASM boundary natively returning{' '}
+                        <code>CKR_KEY_EXHAUSTED</code> when the Final Node is consumed. Note: this
+                        browser WASM engine is an educational sandbox with volatile memory, not a
+                        CMVP-validated production HSM with non-volatile monotonic state storage (SP
+                        800-208 §8.1).
+                      </p>
+                    </div>
                   </div>
-                  <div className="p-4 border border-status-error/30 rounded-md bg-status-error/10 text-status-error">
-                    <h3 className="font-semibold flex items-center gap-2 mb-1">
-                      <Info className="h-4 w-4" /> State Exhaustion Handling
-                    </h3>
-                    <p className="text-xs">
-                      State exhaustion is managed by the WASM boundary natively returning{' '}
-                      <code>CKR_KEY_EXHAUSTED</code> when the Final Node is consumed. Note: this
-                      browser WASM engine is an educational sandbox with volatile memory, not a
-                      CMVP-validated production HSM with non-volatile monotonic state storage (SP
-                      800-208 §6.2).
-                    </p>
-                  </div>
-                </div>
+                </Expander>
 
                 <div className="pt-2 border-t border-border">
                   <StateManagementVisualizer hsm={hsm} />
@@ -553,10 +556,10 @@ export function StatefulSignaturesDemo() {
 
                 {/* ── Cross-Engine Verification (HSS) ── */}
                 <div className="pt-4 border-t border-border space-y-5">
-                  <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <h3 className="type-block-title flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-primary" />
                     Cross-Engine Verification — Rust Signs · C++ Verifies
-                  </h2>
+                  </h3>
                   {hsmCpp.phase === 'loading' && (
                     <p className="text-xs text-muted-foreground">
                       C++ verification engine initializing…
@@ -580,13 +583,13 @@ export function StatefulSignaturesDemo() {
                     className="space-y-5"
                   >
                     {/* Step 1 — Select key pair */}
-                    <div className="glass-panel p-4 space-y-3">
+                    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           1
                         </span>
                         <span className="text-sm font-semibold">Select Key Pair</span>
-                        <span className="ml-auto text-[10px] text-muted-foreground">
+                        <span className="ml-auto type-small text-muted-foreground">
                           generated above · public key imported into C++ on selection
                         </span>
                       </div>
@@ -607,7 +610,7 @@ export function StatefulSignaturesDemo() {
                                 return (
                                   <label
                                     key={k.handle}
-                                    className="flex items-center gap-2 text-xs cursor-pointer"
+                                    className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer"
                                   >
                                     <input
                                       type="radio"
@@ -621,11 +624,11 @@ export function StatefulSignaturesDemo() {
                                       [Rust h=0x{k.handle.toString(16).padStart(2, '0')}]
                                     </span>
                                     {cppHandle !== undefined ? (
-                                      <span className="text-status-success font-mono text-[10px]">
+                                      <span className="text-status-success font-mono type-code">
                                         [C++ h=0x{cppHandle.toString(16).padStart(2, '0')} ✓]
                                       </span>
                                     ) : selectedPubHandle === k.handle ? (
-                                      <span className="text-status-warning text-[10px]">
+                                      <span className="text-status-warning type-small">
                                         importing into C++…
                                       </span>
                                     ) : null}
@@ -639,21 +642,21 @@ export function StatefulSignaturesDemo() {
 
                     {/* Step 2 — Message + paste signature hex */}
                     <div
-                      className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                      className={`rounded-xl border border-border bg-card p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           2
                         </span>
                         <span className="text-sm font-semibold">Message &amp; Signature</span>
-                        <span className="ml-auto text-[10px] text-muted-foreground">
+                        <span className="ml-auto type-small text-muted-foreground">
                           copy signature hex from signing log above
                         </span>
                       </div>
                       <div className="space-y-1">
                         <label
                           htmlFor="hss-verify-message"
-                          className="block text-[11px] font-medium text-muted-foreground"
+                          className="block type-small font-medium text-muted-foreground"
                         >
                           Signed message
                         </label>
@@ -671,7 +674,7 @@ export function StatefulSignaturesDemo() {
                       <div className="space-y-1">
                         <label
                           htmlFor="hss-verify-signature"
-                          className="block text-[11px] font-medium text-muted-foreground"
+                          className="block type-small font-medium text-muted-foreground"
                         >
                           Signature hex
                         </label>
@@ -683,11 +686,11 @@ export function StatefulSignaturesDemo() {
                             setVerifyResult(null)
                           }}
                           placeholder="Paste signature hex here (copy from signature log above)"
-                          className="font-mono text-[10px] h-20"
+                          className="font-mono type-code h-20"
                         />
                       </div>
                       {verifySignatureHex && (
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="type-small text-muted-foreground">
                           {verifySignatureHex.length / 2} B
                         </p>
                       )}
@@ -696,14 +699,14 @@ export function StatefulSignaturesDemo() {
 
                   {/* Step 3 — Tamper controls + Verify */}
                   <div
-                    className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                    className={`rounded-xl border border-border bg-card p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                         3
                       </span>
                       <span className="text-sm font-semibold">Verify Signature</span>
-                      <span className="ml-auto font-mono text-[10px] bg-highlight text-heading px-1.5 py-0.5 rounded">
+                      <span className="ml-auto font-mono type-code bg-highlight text-heading px-1.5 py-0.5 rounded">
                         C_VerifyInit + C_Verify · C++
                       </span>
                     </div>
@@ -716,11 +719,11 @@ export function StatefulSignaturesDemo() {
                             className="text-status-warning shrink-0"
                             aria-hidden="true"
                           />
-                          <span className="text-[11px] font-semibold text-status-warning">
+                          <span className="type-small font-semibold text-status-warning">
                             Tamper Controls
                           </span>
                         </div>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperMessage}
@@ -732,7 +735,7 @@ export function StatefulSignaturesDemo() {
                           />
                           Tamper with message — flip first byte (add 0x01 if empty)
                         </label>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperSignature}
@@ -745,7 +748,7 @@ export function StatefulSignaturesDemo() {
                           Tamper with signature — flip byte[8] before C_Verify
                         </label>
                         {(tamperMessage || tamperSignature) && (
-                          <p className="text-[10px] text-status-warning font-mono">
+                          <p className="type-code text-status-warning font-mono">
                             Expected result: CKR_SIGNATURE_INVALID (0x000000C0)
                           </p>
                         )}
@@ -765,7 +768,7 @@ export function StatefulSignaturesDemo() {
                     />
                     <p
                       id="cross-engine-verify-reason"
-                      className="text-[10px] text-muted-foreground"
+                      className="type-small text-muted-foreground"
                       hidden={verifyBlockedReason === null}
                     >
                       {verifyBlockedReason ? `Verify is waiting: ${verifyBlockedReason}` : ''}
@@ -835,7 +838,7 @@ export function StatefulSignaturesDemo() {
             {activeTab === 'xmss' && (
               <div className="space-y-6">
                 <div className="p-4 border rounded-md bg-muted/50 text-foreground">
-                  <h3 className="font-semibold flex items-center gap-2 mb-1">
+                  <h3 className="type-block-title flex items-center gap-2 mb-1">
                     <Info className="h-4 w-4" /> XMSS (eXtended Merkle Signature Scheme)
                   </h3>
                   <p className="text-sm">
@@ -850,10 +853,10 @@ export function StatefulSignaturesDemo() {
 
                 {/* ── Cross-Engine Verification (XMSS) ── */}
                 <div className="pt-4 border-t border-border space-y-5">
-                  <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <h3 className="type-block-title flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-primary" />
                     Cross-Engine Verification — Rust Signs · C++ Verifies
-                  </h2>
+                  </h3>
                   {hsmCpp.phase === 'loading' && (
                     <p className="text-xs text-muted-foreground">
                       C++ verification engine initializing…
@@ -877,13 +880,13 @@ export function StatefulSignaturesDemo() {
                     className="space-y-5"
                   >
                     {/* Step 1 — Select key pair */}
-                    <div className="glass-panel p-4 space-y-3">
+                    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           1
                         </span>
                         <span className="text-sm font-semibold">Select Key Pair</span>
-                        <span className="ml-auto text-[10px] text-muted-foreground">
+                        <span className="ml-auto type-small text-muted-foreground">
                           generated above · public key imported into C++ on selection
                         </span>
                       </div>
@@ -904,7 +907,7 @@ export function StatefulSignaturesDemo() {
                                 return (
                                   <label
                                     key={k.handle}
-                                    className="flex items-center gap-2 text-xs cursor-pointer"
+                                    className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer"
                                   >
                                     <input
                                       type="radio"
@@ -918,11 +921,11 @@ export function StatefulSignaturesDemo() {
                                       [Rust h=0x{k.handle.toString(16).padStart(2, '0')}]
                                     </span>
                                     {cppHandle !== undefined ? (
-                                      <span className="text-status-success font-mono text-[10px]">
+                                      <span className="text-status-success font-mono type-code">
                                         [C++ h=0x{cppHandle.toString(16).padStart(2, '0')} ✓]
                                       </span>
                                     ) : selectedPubHandle === k.handle ? (
-                                      <span className="text-status-warning text-[10px]">
+                                      <span className="text-status-warning type-small">
                                         importing into C++…
                                       </span>
                                     ) : null}
@@ -936,21 +939,21 @@ export function StatefulSignaturesDemo() {
 
                     {/* Step 2 — Message + paste signature hex */}
                     <div
-                      className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                      className={`rounded-xl border border-border bg-card p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           2
                         </span>
                         <span className="text-sm font-semibold">Message &amp; Signature</span>
-                        <span className="ml-auto text-[10px] text-muted-foreground">
+                        <span className="ml-auto type-small text-muted-foreground">
                           copy signature hex from signing log above
                         </span>
                       </div>
                       <div className="space-y-1">
                         <label
                           htmlFor="hss-verify-message"
-                          className="block text-[11px] font-medium text-muted-foreground"
+                          className="block type-small font-medium text-muted-foreground"
                         >
                           Signed message
                         </label>
@@ -968,7 +971,7 @@ export function StatefulSignaturesDemo() {
                       <div className="space-y-1">
                         <label
                           htmlFor="hss-verify-signature"
-                          className="block text-[11px] font-medium text-muted-foreground"
+                          className="block type-small font-medium text-muted-foreground"
                         >
                           Signature hex
                         </label>
@@ -980,11 +983,11 @@ export function StatefulSignaturesDemo() {
                             setVerifyResult(null)
                           }}
                           placeholder="Paste signature hex here (copy from signature log above)"
-                          className="font-mono text-[10px] h-20"
+                          className="font-mono type-code h-20"
                         />
                       </div>
                       {verifySignatureHex && (
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="type-small text-muted-foreground">
                           {verifySignatureHex.length / 2} B
                         </p>
                       )}
@@ -993,14 +996,14 @@ export function StatefulSignaturesDemo() {
 
                   {/* Step 3 — Tamper controls + Verify */}
                   <div
-                    className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                    className={`rounded-xl border border-border bg-card p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                         3
                       </span>
                       <span className="text-sm font-semibold">Verify Signature</span>
-                      <span className="ml-auto font-mono text-[10px] bg-highlight text-heading px-1.5 py-0.5 rounded">
+                      <span className="ml-auto font-mono type-code bg-highlight text-heading px-1.5 py-0.5 rounded">
                         C_VerifyInit + C_Verify · C++
                       </span>
                     </div>
@@ -1013,11 +1016,11 @@ export function StatefulSignaturesDemo() {
                             className="text-status-warning shrink-0"
                             aria-hidden="true"
                           />
-                          <span className="text-[11px] font-semibold text-status-warning">
+                          <span className="type-small font-semibold text-status-warning">
                             Tamper Controls
                           </span>
                         </div>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperMessage}
@@ -1029,7 +1032,7 @@ export function StatefulSignaturesDemo() {
                           />
                           Tamper with message — flip first byte (add 0x01 if empty)
                         </label>
-                        <label className="flex items-center gap-2 text-xs cursor-pointer">
+                        <label className="max-md:min-h-touch flex items-center gap-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
                             checked={tamperSignature}
@@ -1042,7 +1045,7 @@ export function StatefulSignaturesDemo() {
                           Tamper with signature — flip byte[8] before C_Verify
                         </label>
                         {(tamperMessage || tamperSignature) && (
-                          <p className="text-[10px] text-status-warning font-mono">
+                          <p className="type-code text-status-warning font-mono">
                             Expected result: CKR_SIGNATURE_INVALID (0x000000C0)
                           </p>
                         )}
@@ -1062,7 +1065,7 @@ export function StatefulSignaturesDemo() {
                     />
                     <p
                       id="cross-engine-verify-reason"
-                      className="text-[10px] text-muted-foreground"
+                      className="type-small text-muted-foreground"
                       hidden={verifyBlockedReason === null}
                     >
                       {verifyBlockedReason ? `Verify is waiting: ${verifyBlockedReason}` : ''}
@@ -1132,9 +1135,7 @@ export function StatefulSignaturesDemo() {
             {activeTab === 'comparison' && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-lg font-bold text-foreground mb-2">
-                    Stateful Signature Architectures
-                  </h2>
+                  <h2 className="type-section-title mb-2">Stateful Signature Architectures</h2>
                   <p className="text-sm text-muted-foreground">
                     LMS (RFC 8554) and XMSS (RFC 8391) are stateful hash-based signature schemes; SP
                     800-208 &quot;approves the use of some but not all of the parameter sets&quot;
@@ -1151,7 +1152,7 @@ export function StatefulSignaturesDemo() {
                       <div className="p-1.5 bg-primary/20 rounded text-primary">
                         <ShieldCheck size={18} />
                       </div>
-                      <h3 className="font-bold text-lg">LMS / HSS</h3>
+                      <h3 className="type-block-title">LMS / HSS</h3>
                     </div>
                     <ul className="space-y-3 text-sm">
                       <li>
@@ -1161,12 +1162,14 @@ export function StatefulSignaturesDemo() {
                         </Link>
                       </li>
                       <li>
-                        <strong>Cryptographic Base:</strong> Relies on <em>Collision Resistance</em>{' '}
-                        of the underlying hash function (e.g., SHA-256).
+                        <strong>Cryptographic Base:</strong> Relies on{' '}
+                        <em>Second-Preimage Resistance</em> of the underlying hash function (e.g.,
+                        SHA-256).
                       </li>
                       <li>
-                        <strong>Hashing Design:</strong> Standard, straightforward Merkle tree
-                        concatenations: <code>H(Left || Right)</code>.
+                        <strong>Hashing Design:</strong> Domain-separated Merkle tree
+                        concatenations:{' '}
+                        <code>H(I || u32str(r) || u16str(D_INTR) || Left || Right)</code>.
                       </li>
                       <li>
                         <strong>Multi-Tree:</strong> Called <strong>HSS</strong> (Hierarchical
@@ -1185,7 +1188,7 @@ export function StatefulSignaturesDemo() {
                       <div className="p-1.5 bg-secondary/20 rounded text-secondary">
                         <ShieldCheck size={18} />
                       </div>
-                      <h3 className="font-bold text-lg">XMSS / XMSS^MT</h3>
+                      <h3 className="type-block-title">XMSS / XMSS^MT</h3>
                     </div>
                     <ul className="space-y-3 text-sm">
                       <li>
@@ -1202,14 +1205,14 @@ export function StatefulSignaturesDemo() {
                       <li>
                         <strong>Hashing Design:</strong> Applies pseudo-randomly generated{' '}
                         <strong>Bitmasks</strong> via XOR before hashing nodes:{' '}
-                        <code>H( (Left ⊕ Mask) || (Right ⊕ Mask) )</code>.
+                        <code>H(KEY, (Left ⊕ BM_0) || (Right ⊕ BM_1))</code>.
                       </li>
                       <li>
                         <strong>Multi-Tree:</strong> Called <strong>XMSS^MT</strong>.
                       </li>
                       <li>
                         <strong>Performance:</strong> Key generation is more computationally
-                        expensive because every hash call is randomised: each step of a WOTS+ chain
+                        expensive because every hash call is randomized: each step of a WOTS+ chain
                         runs PRF twice, for a key and for a bitmask, XORs the bitmask into the
                         intermediate value and then applies F (RFC 8391 section 3.1.2), where an
                         LM-OTS chain step makes one call to H (RFC 8554 section 4.3).
@@ -1220,9 +1223,7 @@ export function StatefulSignaturesDemo() {
 
                 {/* Multi-tree variants comparison */}
                 <div className="p-4 border border-border rounded-lg bg-muted/20">
-                  <h3 className="text-sm font-bold text-foreground mb-3">
-                    Multi-Tree Variants: HSS vs XMSS^MT
-                  </h3>
+                  <h3 className="type-block-title mb-3">Multi-Tree Variants: HSS vs XMSS^MT</h3>
                   <p className="text-xs text-muted-foreground mb-3">
                     Multi-tree variants (HSS, XMSS^MT) raise the number of signatures per key
                     without long key generation. NSA CNSA 2.0 approves only the single-tree LMS and
@@ -1263,7 +1264,7 @@ export function StatefulSignaturesDemo() {
                           [
                             'State storage',
                             '4 B (current index) per level = 4×L bytes total',
-                            '4 B for the global leaf index',
+                            '⌈h/8⌉ B for the global leaf index (RFC 8391): 4 B up to h=32, 5 B at h=40, 8 B at h=60',
                           ],
                         ].map(([prop, hss, xmssmt]) => (
                           <tr key={prop}>
@@ -1301,7 +1302,7 @@ export function StatefulSignaturesDemo() {
 
                 {/* Stateful vs Stateless trade-off */}
                 <div className="p-4 border border-border rounded-lg bg-muted/20">
-                  <h3 className="text-sm font-bold text-foreground mb-1">
+                  <h3 className="type-block-title mb-1">
                     Stateful vs Stateless: The Core Trade-off
                   </h3>
                   <p className="text-xs text-muted-foreground mb-3">
@@ -1342,7 +1343,7 @@ export function StatefulSignaturesDemo() {
                           ],
                           [
                             'State management',
-                            'Required — monotonic counter, atomic persistence, HSM recommended',
+                            'Required — leaf index, atomic persistence, HSM recommended',
                             'None — any HSM or software key store',
                           ],
                           [
@@ -1387,10 +1388,10 @@ export function StatefulSignaturesDemo() {
             {activeTab === 'kat' && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-lg font-medium mb-1">Known Answer Tests</h2>
+                  <h2 className="type-section-title mb-1">Known Answer Tests</h2>
                   <p className="text-sm text-muted-foreground">
-                    Verify the WASM PKCS#11 engine against RFC reference test vectors. Select a
-                    scheme, then run the KAT. The PKCS#11 call trace appears below.
+                    Verify the WASM PKCS#11 engine against known answers. Select a scheme, then run
+                    the KAT. The PKCS#11 call trace appears below.
                   </p>
                 </div>
 
@@ -1399,7 +1400,10 @@ export function StatefulSignaturesDemo() {
                   <legend className="sr-only">KAT scheme selection</legend>
                   <div className="flex items-center gap-6">
                     {(['hss', 'xmss'] as const).map((s) => (
-                      <label key={s} className="flex items-center gap-2 cursor-pointer">
+                      <label
+                        key={s}
+                        className="max-md:min-h-touch flex items-center gap-2 cursor-pointer"
+                      >
                         <input
                           type="radio"
                           name="kat-scheme"
@@ -1429,7 +1433,7 @@ export function StatefulSignaturesDemo() {
                       </p>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Button onClick={handleHssKAT} disabled={!hsm.isReady} variant="gradient">
+                      <Button onClick={handleHssKAT} disabled={!hsm.isReady} variant="default">
                         Run HSS KAT
                       </Button>
                     </div>
@@ -1507,7 +1511,7 @@ export function StatefulSignaturesDemo() {
                       </p>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Button onClick={handleXmssKAT} disabled={!hsm.isReady} variant="gradient">
+                      <Button onClick={handleXmssKAT} disabled={!hsm.isReady} variant="default">
                         Run XMSS KAT
                       </Button>
                     </div>
@@ -1523,7 +1527,8 @@ export function StatefulSignaturesDemo() {
                                 : 'Fail',
                             check: 'XMSS key generation from a known seed, then verify',
                             algorithm: 'XMSS-SHA2_10_256',
-                            source: 'NIST SP 800-208 / RFC 8391',
+                            source:
+                              'Zero-seed golden public-key self-check (parameter set: RFC 8391)',
                             sourceHref: 'https://www.rfc-editor.org/rfc/rfc8391',
                             detail: xmssKatStatus,
                           },

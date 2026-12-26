@@ -40,7 +40,7 @@ import { ProfileEditor } from '../../applicability/parts/ProfileEditor'
 import { ProfileSummary } from '../../applicability/parts/ProfileSummary'
 import { AssessPromptCard } from '../../applicability/parts/AssessPromptCard'
 import { LibraryList } from '../../applicability/parts/ApplicabilityList'
-import { libraryData } from '../../../data/libraryData'
+import { citedDocuments } from '../../../data/libraryData'
 import type { ComplianceFramework } from '../../../data/complianceData'
 import type { LibraryItem } from '../../../data/libraryData'
 import type { ThreatData } from '../../../data/threatsData'
@@ -185,7 +185,7 @@ function DevModuleCertSummary() {
   return (
     <ModuleCertificationStatus
       records={data ?? []}
-      closingNote="These catalogue records are not your dependency inventory. The CI example reviews only the structured algorithm-family evidence supplied in its sample input."
+      closingNote="These catalog records are not your dependency inventory. The CI example reviews only the structured algorithm-family evidence supplied in its sample input."
     />
   )
 }
@@ -253,7 +253,7 @@ const ALG_LINK: Record<string, { algo: string } | { highlight: string }> = {
 const IMPLEMENTATION_LINKS = [
   {
     label: 'OpenSSL Studio',
-    desc: 'Live OpenSSL 3.6 CLI with PQC providers loaded',
+    desc: 'Live OpenSSL 4.1 CLI with PQC providers loaded',
     to: '/openssl',
   },
   {
@@ -306,10 +306,7 @@ export function DeveloperImplementationView({
     return ids
   }, [applicable])
 
-  const relevantLibrary = useMemo(
-    () => libraryData.filter((it) => relevantRefIds.has(it.referenceId)),
-    [relevantRefIds]
-  )
+  const relevantLibrary = useMemo(() => citedDocuments([...relevantRefIds]), [relevantRefIds])
 
   const byFamily = useMemo(() => pickAlgFamilies(relevantLibrary), [relevantLibrary])
   const familyEntries = useMemo(
@@ -342,7 +339,7 @@ export function DeveloperImplementationView({
     reason: '',
   })
   const standardsItems = applicable.slice(0, DEVELOPER_ROWS).map((fw) => {
-    const docs = libraryData.filter((it) => (fw.libraryRefs ?? []).includes(it.referenceId))
+    const docs = citedDocuments(fw.libraryRefs ?? [])
     return {
       id: fw.id,
       title: `${fw.label} — ${fw.deadline || 'no deadline'}`,

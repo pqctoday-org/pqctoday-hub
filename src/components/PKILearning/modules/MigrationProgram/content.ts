@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'migration-program',
   version: '1.1.8',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('NIST IR 8547'),
@@ -45,9 +45,19 @@ export const content: ModuleContent = {
     // bt-kpi-tracker: FIPS 140-2/3. FIPS 140-2 is superseded and retired from the
     // Library (2026-10-16), so the KPI is cited to the standard that replaced it.
     getStandard('FIPS-140-3-STANDARD'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('PQCC-Migration-Roadmap-2025'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('NL-PQC-Migration-Handbook-2024'),
+    getStandard('Singapore IMDA Cyber Security Guide'), // Quantum-Safe Migration Handbook, V1
   ],
 
-  algorithms: [getAlgorithm('RSA-2048')],
+  algorithms: [
+    getAlgorithm('RSA-2048'),
+    getAlgorithm('ML-KEM-768'),
+    getAlgorithm('ML-DSA-65'),
+    getAlgorithm('SLH-DSA-SHA2-128s'),
+  ],
 
   deadlines: [
     {

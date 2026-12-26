@@ -28,10 +28,11 @@ export const STAKEHOLDER_COMMS_SAMPLE: ArtifactFormData = {
       'Board risk committee; CIO/CTO; platform engineering; procurement; external auditors',
     'stakeholder-concerns':
       'Cost and timing of migration; service stability during cutover; audit evidence',
-    'influence-level':
-      'Board: high influence, low detail. Engineering: high detail, execution-critical.',
+    'influence-level': 'manage-closely',
   },
   'message-framework': {
+    'decision-audience': 'board',
+    'decision-initiative': 'PQC discovery and inventory (Phase 1)',
     'board-message':
       'Quantum risk is a dated, budgetable program — here is the roadmap, the gates, and the quarterly KPI pack.',
     'technical-leadership-message':
@@ -43,7 +44,7 @@ export const STAKEHOLDER_COMMS_SAMPLE: ArtifactFormData = {
   },
   'communication-cadence': {
     'reporting-frequency': 'monthly',
-    'status-report-format': 'KPI pack + exceptions',
+    'status-report-format': 'dashboard',
   },
   'escalation-criteria': {
     'escalation-triggers':
@@ -86,7 +87,7 @@ export const CLOUD_MATRIX_SAMPLE: ArtifactFormData = {
 }
 
 export const BOARD_SAMPLE_SUMMARY =
-  'Fictional learning example. The initial mandate funds discovery and planning; the programme proposal follows inventory, risk analysis and option comparison. These are proposed decisions, not approvals already obtained.'
+  'Fictional learning example. The initial mandate funds discovery and planning; the program proposal follows inventory, risk analysis and option comparison. These are proposed decisions, not approvals already obtained.'
 export const BOARD_SAMPLE_SCOPE =
   'use the customer portal, records archiving and retrieval service, and software signing service to explain different confidentiality and trust requirements. Identify which services can pilot and which depend on legacy or supplier changes. Record unknowns rather than assuming estate-wide readiness.'
 export const BOARD_PITCH_SAMPLE: ArtifactFormData = {
@@ -103,7 +104,7 @@ export function policySample(sector: string, organization: string): ArtifactForm
       industry: sector,
       'policy-owner': 'Head of Cryptographic Engineering',
       'policy-version': '1.0',
-      'effective-date': '2026-07-01',
+      'effective-date': '2027-01-01',
       'review-cadence': 'Annually',
       approver: 'CISO',
       frameworks: [],

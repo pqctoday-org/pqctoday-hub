@@ -11,6 +11,7 @@ import type { RecommendedAction } from '../../../hooks/assessmentTypes'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { formatDriver } from '../../../data/driverLabels'
 import { AskAssistantButton } from '../../ui/AskAssistantButton'
+import { recommendedActionsQuestion } from './reportAssistantQuestions'
 import { CollapsibleSection, effortConfig } from './reportContentShared'
 import { migrateProductHref } from '@/utils/migrateLinks'
 
@@ -21,6 +22,7 @@ export const RecommendedActionsSection = ({
   relevantSoftware,
   isPathVisible,
   defaultOpen,
+  sample = false,
 }: {
   recommendedActions: RecommendedAction[]
   maxItems?: number
@@ -28,6 +30,7 @@ export const RecommendedActionsSection = ({
   relevantSoftware: SoftwareItem[]
   isPathVisible: (path: string) => boolean
   defaultOpen: boolean
+  sample?: boolean
 }) => (
   <CollapsibleSection
     id="report-section-recommendedActions"
@@ -38,7 +41,7 @@ export const RecommendedActionsSection = ({
     infoTip="recommendedActions"
     headerExtra={
       <AskAssistantButton
-        question={`What should I prioritize for PQC migration in ${industry}?`}
+        question={recommendedActionsQuestion(industry)}
         className="print:hidden"
       />
     }
@@ -66,7 +69,7 @@ export const RecommendedActionsSection = ({
             <div className="flex items-center gap-3 mt-1">
               <span
                 className={clsx(
-                  'text-[10px] font-bold uppercase',
+                  'type-eyebrow font-bold',
                   action.category === 'immediate'
                     ? 'text-destructive'
                     : action.category === 'short-term'
@@ -79,7 +82,7 @@ export const RecommendedActionsSection = ({
               {action.effort && (
                 <span
                   className={clsx(
-                    'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded',
+                    'type-eyebrow font-bold px-1.5 py-0.5 rounded',
 
                     effortConfig[action.effort]?.bg ?? 'bg-muted',
 
@@ -109,7 +112,7 @@ export const RecommendedActionsSection = ({
             </div>
             {action.relatedModule.startsWith('/migrate') && relevantSoftware.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-1.5 print:hidden">
-                <span className="text-[10px] text-muted-foreground">Tools:</span>
+                <span className="type-small text-muted-foreground">Tools:</span>
                 {relevantSoftware.slice(0, 2).map((sw) => (
                   <Link
                     to={migrateProductHref(sw.productId)}
@@ -122,11 +125,10 @@ export const RecommendedActionsSection = ({
               </div>
             )}
             {action.drivers && action.drivers.length > 0 && (
-              <div
-                className="mt-1.5 text-[10px] text-muted-foreground leading-relaxed"
-                title={`Based on your answers: ${action.drivers.map(formatDriver).join('; ')}`}
-              >
-                <span className="font-semibold">Based on your answers: </span>
+              <div className="mt-1.5 type-small text-muted-foreground leading-relaxed">
+                <span className="font-semibold">
+                  {sample ? 'Based on the sample’s answers: ' : 'Based on your answers: '}
+                </span>
                 {action.drivers.map(formatDriver).join('; ')}
               </div>
             )}

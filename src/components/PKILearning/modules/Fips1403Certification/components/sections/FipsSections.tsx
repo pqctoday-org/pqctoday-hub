@@ -10,7 +10,7 @@
  * unknown id at import). Documents with no library row — the individual CMVP
  * certificate pages and the four public Security Policies — are linked
  * directly and named in plain text. No ISO/IEC 19790 / 24759 text is quoted
- * (licence-gated, build spec §6.3): per-area levels are taught from the
+ * (license-gated, build spec §6.3): per-area levels are taught from the
  * Security Policies' own tables.
  */
 import { useEffect, useState, type ReactNode } from 'react'
@@ -30,6 +30,7 @@ import { fetchComplianceMeta } from '@/components/Compliance/complianceDataLoade
 import type { ComplianceRecord } from '@/components/Compliance/types'
 import { ModuleAnalysisNote } from '@/components/PKILearning/common/ModuleAnalysisNote'
 import {
+  CMVP_GUIDANCE_AS_OF_LABEL,
   CMVP_MIP_LIST_URL,
   CMVP_ROUTES,
   CMVP_SEARCH_URL,
@@ -37,6 +38,7 @@ import {
   IG_TOPICS,
   MIP_STATES,
   MISTAGGED_LEVEL3_CERTS,
+  PQC_LEVEL3_COHORT_AS_OF_LABEL,
   SECURITY_POLICY_PROFILES,
   SP_LEVEL_ROWS,
   VERIFIED_PQC_LEVEL3_CERTS,
@@ -45,6 +47,7 @@ import {
   type AreaLevel,
 } from '../../data/fipsData'
 import { formatDate } from '@/lib/format'
+import { TagChip } from '@/components/grammar'
 
 // ── Library citations (resolved at import; an unknown id fails the build) ──
 const FIPS_140_3 = getStandard('FIPS-140-3-STANDARD')
@@ -87,11 +90,7 @@ const CC_CONTINUITY_SCENARIOS = getStandard('ENISA-EUCC-Assurance-Continuity-Cha
 // ── Small presentational helpers ────────────────────────────────────────────
 
 const Cite = ({ std, children }: { std: StandardRef; children?: ReactNode }) => (
-  <Link
-    to={std.deepLink}
-    className="text-primary underline"
-    title={`Open ${std.title} in the library`}
-  >
+  <Link to={std.deepLink} className="text-primary underline">
     {children ?? std.id}
   </Link>
 )
@@ -112,11 +111,7 @@ const Ext = ({ href, children }: { href: string; children: ReactNode }) => (
 /** A certificate number: opens the hub's record, with NIST's own page as a secondary link. */
 const CertLink = ({ cert }: { cert: string }) => (
   <span className="inline-flex items-center gap-1">
-    <Link
-      to={`/compliance?cert=${encodeURIComponent(cert)}`}
-      className="text-primary underline"
-      title={`Open certificate #${cert} in the hub's compliance records`}
-    >
+    <Link to={`/compliance?cert=${encodeURIComponent(cert)}`} className="text-primary underline">
       #{cert}
     </Link>
     <Ext href={cmvpCertificateUrl(cert)}>
@@ -125,10 +120,10 @@ const CertLink = ({ cert }: { cert: string }) => (
   </span>
 )
 
-const AsOf = () => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-    <CalendarClock size={11} aria-hidden="true" /> as of {FIPS_AS_OF_LABEL}
-  </span>
+const AsOf = ({ label = FIPS_AS_OF_LABEL }: { label?: string }) => (
+  <TagChip className="inline-flex items-center gap-1 border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
+    <CalendarClock size={11} aria-hidden="true" /> as of {label}
+  </TagChip>
 )
 
 type Tone = 'info' | 'warning' | 'success' | 'error'
@@ -163,7 +158,7 @@ const Callout = ({
 )
 
 const SubHeading = ({ children }: { children: ReactNode }) => (
-  <h3 className="pt-2 text-base font-bold text-foreground">{children}</h3>
+  <h3 className="type-block-title pt-2">{children}</h3>
 )
 
 const ClaimRow = ({ ok, children }: { ok: boolean; children: ReactNode }) => (
@@ -211,12 +206,12 @@ const DOCUMENT_STACK: readonly { doc: ReactNode; job: string; current: string }[
   {
     doc: <Cite std={IG}>Implementation Guidance (IG)</Cite>,
     job: 'How the CMVP interprets the requirements, section by section.',
-    current: 'Last update 19 August 2026',
+    current: 'Last update 3 December 2026',
   },
   {
     doc: <Cite std={MGMT_MANUAL}>Management Manual</Cite>,
-    job: 'How the programme runs: labs, submissions, queue states, revalidation routes.',
-    current: 'v2.7, 9 April 2026',
+    job: 'How the program runs: labs, submissions, queue states, revalidation routes.',
+    current: 'v2.8, 20 November 2026',
   },
 ]
 
@@ -230,7 +225,7 @@ const CERT_ANATOMY: readonly { field: string; value: string; means: string }[] =
     field: 'Status / Sunset Date',
     value: 'Active · 18 Aug 2031',
     means:
-      'Validations expire. Full validations get five years, interim ones two (Manual §7.1.15).',
+      'Validations expire. Full validations get five years, interim ones two (Manual §7.1.16).',
   },
   {
     field: 'Overall Level',
@@ -287,7 +282,7 @@ export const FipsWhatItIs = () => (
       together. FIPS 140-3 §3.1 says: “When referring to ISO/IEC 19790:2012(E) and ISO/IEC
       24759:2017(E), the latest edition of the referenced document (including any amendments)
       applies.” The CMVP’s <Cite std={CMVP_STANDARDS_PAGE}>FIPS 140-3 Standards page</Cite> still
-      lists only the 19790:2012 and 24759:2017 editions, and the August 2026{' '}
+      lists only the 19790:2012 and 24759:2017 editions, and the December 2026{' '}
       <Cite std={IG}>IG</Cite> still cites 19790:2012 throughout. Yet one IG note (IG 4.4.B) says
       the IG “is consistent with ISO/IEC 19790:2025”. The sources cited here contain no CMVP
       statement that adopts the 2025 editions or sets a transition date (checked 23 October 2026),
@@ -325,8 +320,8 @@ export const FipsWhatItIs = () => (
       </table>
     </div>
     <p className="text-xs text-muted-foreground">
-      Versions <AsOf />. The Manual and IG change several times a year; open the live documents
-      before relying on a section number.
+      Versions <AsOf label={CMVP_GUIDANCE_AS_OF_LABEL} />. The Manual and IG change several times a
+      year; open the live documents before relying on a section number.
     </p>
 
     <SubHeading>Who does what</SubHeading>
@@ -363,21 +358,22 @@ export const FipsWhatItIs = () => (
       </li>
       <li>
         QASM (<CertLink cert="5497" />, HSM): the certificate covers the QASM module. The appliances
-        it goes into add an x86 single-board computer running hardened Linux, which the Security
-        Policy describes as a separate part of the product.
+        it goes into add an x86 single-board computer running hardened Linux. The Security Policy
+        draws the module’s boundary at the aluminum housing around the HSM device, so that computer
+        is outside it.
       </li>
     </ul>
 
     <SubHeading>Read a certificate, field by field</SubHeading>
     <p>
-      The <Ext href={cmvpCertificateUrl('5497')}>certificate page for #5497</Ext> — one of the four
+      The <Ext href={cmvpCertificateUrl('5497')}>certificate page for #5497</Ext> — one of the six
       Level 3 HSMs whose certificates approve ML-KEM and ML-DSA — reads like this <AsOf />:
     </p>
     <dl className="grid gap-2 sm:grid-cols-2">
       {CERT_ANATOMY.map((f) => (
         <div key={f.field} className="rounded-lg border border-border bg-muted/30 p-3">
           <dt className="text-xs font-semibold text-foreground">{f.field}</dt>
-          <dd className="mt-1 font-mono text-[11px] text-foreground/90">{f.value}</dd>
+          <dd className="mt-1 font-mono type-code text-foreground/90">{f.value}</dd>
           <dd className="mt-1 text-xs text-muted-foreground">{f.means}</dd>
         </div>
       ))}
@@ -434,7 +430,7 @@ export const FipsRequirementAreas = () => (
       which is paid. The tables themselves are public, so we read four of them.
     </p>
 
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-xs">
         <caption className="mb-2 text-left text-xs text-muted-foreground">
           Security Levels tables (Table 1) of four published Security Policies, read{' '}
@@ -525,7 +521,7 @@ export const FipsRequirementAreas = () => (
       The Security Policy follows the same numbering, so the table doubles as a map. In the AWS-LC
       document, for example, §2 holds the boundary, the approved algorithms and key establishment;
       §4 the roles and the approved and non-approved services; §9 where keys are stored and how they
-      are zeroised; §10 the self-tests; and §11 the installation and initialisation steps that the
+      are zeroised; §10 the self-tests; and §11 the installation and initialization steps that the
       certificate’s caveat points to.
     </p>
     <Callout title="Why this matters for PQC">
@@ -613,14 +609,14 @@ export const FipsLevels = () => (
       </li>
     </ul>
 
-    <SubHeading>The programme also constrains levels</SubHeading>
+    <SubHeading>The program also constrains levels</SubHeading>
     <ul className="list-disc space-y-1 pl-5">
       <li>
         <Cite std={IG}>IG</Cite> 1.B: “At this time, the CMVP will only accept Overall Level 1 and
         Level 2 for sub-chip hybrid validations.”
       </li>
       <li>
-        <Cite std={MGMT_MANUAL}>Manual</Cite> §7.1.15: raising any section’s level, or changing the
+        <Cite std={MGMT_MANUAL}>Manual</Cite> §7.1.16: raising any section’s level, or changing the
         embodiment, makes it a <strong>new module</strong> that needs a Full Submission. Lowering a
         level is security-relevant: it may go through an Update (UPDT) with full testing of the
         sections lowered or affected.
@@ -635,8 +631,8 @@ export const FipsLevels = () => (
     <Callout tone="info" title="Requirement first; examples second">
       <p>
         A normative requirement comes from FIPS 140-3, ISO/IEC 19790 as modified by the SP 800-140
-        series, the current IG and programme rules. A published certificate is evidence that one
-        named module met its stated profile. A planning recommendation applies those requirements to
+        series, the current IG and program rules. A published certificate is evidence that one named
+        module met its stated profile. A planning recommendation applies those requirements to
         declared threats and assumptions. Do not turn today&apos;s market pattern into a rule.
       </p>
     </Callout>
@@ -658,7 +654,7 @@ export const FipsLevels = () => (
     <Callout tone="warning" title="FIPS Level 3 and PCI: don’t over-correct">
       <p>
         A FIPS 140-3 Level 3 HSM does <strong>not</strong> thereby have PCI PTS HSM approval — that
-        is a separate device approval by a PCI-recognised lab, assigned and listed by PCI SSC (
+        is a separate device approval by a PCI-recognized lab, assigned and listed by PCI SSC (
         <Cite std={PCI_LISTING}>PTS listing definitions</Cite>). Whether a PCI operational standard
         accepts a FIPS certificate in place of a PTS approval is set in that standard’s own
         requirement text, which this module does not state — read the current standard.
@@ -747,21 +743,21 @@ export const FipsAttackEvidence = () => (
     <p>
       A FIPS 140-3 certificate tells you the module met the requirements the CMVP can test.
       Resistance to side-channel and fault attacks is, today, mostly not among them. The nearest
-      tested feature is physical security: at Level 3 and above the lab tests environmental failure
-      protection or testing, with “EFP temperature or voltage response parameters” (IG 7.A and
-      9.7.B).
+      tested feature is physical security: at Level 3 the module needs environmental failure
+      protection or must pass environmental failure testing, and at Level 4 it must have the
+      protection (IG 7.4.A).
     </p>
 
     <p>
       <strong className="text-foreground">
-        The standard has an area for it; the program has no test metrics for it.
+        The standard covers non-invasive attacks, but the program has no test metrics for them yet.
       </strong>{' '}
       <Cite std={FIPS_140_3}>FIPS 140-3</Cite> names non-invasive security as the major change from
       FIPS 140-2: “Major changes in FIPS 140-3 are limited to the introduction of non-invasive
       physical requirements.” But the publication that would say how a lab measures it,{' '}
       <Cite std={SP_800_140F}>SP 800-140F</Cite>, has an empty requirements list: “No additional
       requirements at this time” (March 2020). A draft revision of August 2021 would name ISO/IEC
-      17825 and ISO/IEC 20085-1 and -2 as approved metrics; it has not been finalised. So the{' '}
+      17825 and ISO/IEC 20085-1 and -2 as approved metrics; it has not been finalized. So the{' '}
       <Cite std={MGMT_MANUAL}>Management Manual, section 7.5</Cite> treats the area as not
       applicable by default: “Section 6.8, Non-invasive security is N/A by default as there are
       currently no requirements in SP 800-140F.”
@@ -860,8 +856,10 @@ export const FipsAttackEvidence = () => (
     <p>
       <strong className="text-foreground">One more reason to ask again.</strong> After a platform
       change, ENISA’s assurance-continuity guidance (
-      <Cite std={CC_CONTINUITY_SCENARIOS}>change scenarios</Cite>) rates a migration that causes
-      “measurable changes to timing or resource behaviour” as “Always major at AVA_VAN.4 and 5, due
+      <Cite std={CC_CONTINUITY_SCENARIOS}>change scenarios</Cite>) looks at where the platform sits.
+      Inside the evaluated product, as an HSM’s own hardware normally is, a change in timing or
+      resource behavior is “Always major from AVA_VAN.2 upward”. Outside it, a migration that causes
+      “measurable changes to timing or resource behaviour” is “Always major at AVA_VAN.4 and 5, due
       to side-channel attacks”; at lower assurance levels it “may be minor if no impact is shown”.
     </p>
 
@@ -967,7 +965,7 @@ const LIFECYCLE_STEPS: readonly { title: string; body: ReactNode }[] = [
 export const FipsLifecycle = () => (
   <Body>
     <p>
-      The <Cite std={MGMT_MANUAL}>Management Manual</Cite> (v2.7, 9 April 2026) describes the
+      The <Cite std={MGMT_MANUAL}>Management Manual</Cite> (v2.8, 20 November 2026) describes the
       process. Seven steps, from the vendor’s first decision to the day the certificate expires:
     </p>
     <ol className="space-y-2">
@@ -986,7 +984,7 @@ export const FipsLifecycle = () => (
       ))}
     </ol>
 
-    <SubHeading>The MIP states (Manual v2.7 names)</SubHeading>
+    <SubHeading>The MIP states (names since Manual v2.7)</SubHeading>
     <p>
       v2.7 renamed the states. The <Cite std={MIP_LIST}>MIP list</Cite> shows each module’s current
       state and the date it entered it <AsOf />:
@@ -1293,11 +1291,12 @@ const VerifiedCertTable = ({ hub }: { hub: HubState }) => {
     hub.kind === 'ready' ? (hub.details.get(cert) ?? null) : null
   return (
     <div className="space-y-2">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-xs">
           <caption className="mb-2 text-left text-xs text-muted-foreground">
-            PQC approvals verified on each certificate page, {FIPS_AS_OF_LABEL}. Level, status,
-            sunset and embodiment come from the Hub’s certificate-page data when it carries them.
+            PQC approvals verified on each certificate record, {PQC_LEVEL3_COHORT_AS_OF_LABEL}.
+            Level, status, sunset and embodiment come from the Hub’s certificate-page data when it
+            carries them.
           </caption>
           <thead>
             <tr className="border-b border-border text-muted-foreground">
@@ -1546,7 +1545,7 @@ const ValidatedToday = () => {
         {hub.kind === 'ready' && day
           ? `NIST’s Active FIPS 140-3 list held ${hub.activeCount} certificates on ${day}. `
           : ''}
-        Four Level 3 HSM certificates approve both ML-KEM and ML-DSA:
+        Six Level 3 HSM certificates approve both ML-KEM and ML-DSA:
       </p>
       <VerifiedCertTable hub={hub} />
     </>
@@ -1557,9 +1556,11 @@ export const FipsLandscape = () => (
   <Body>
     <p>
       Four questions, kept apart: what applies today, what is validated today, what is only in
-      process or in transition, and what is still a draft. Everything in this section is <AsOf />,
-      except the certificate count, which is read from the site’s own CMVP data — re-check before
-      you quote it. Items elsewhere in the lesson that were read later give their own dates.
+      process or in transition, and what is still a draft. Everything in this section is{' '}
+      <AsOf label={CMVP_GUIDANCE_AS_OF_LABEL} /> (with the six-certificate Level 3 cohort checked 13
+      December 2026), except the certificate count, which is read from the site’s own CMVP data —
+      re-check before you quote it. Items elsewhere in the lesson that were read later give their
+      own dates.
     </p>
 
     <SubHeading>1 · Applicable today</SubHeading>
@@ -1569,8 +1570,8 @@ export const FipsLandscape = () => (
         NIST draft revises it.
       </li>
       <li>
-        <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.7 (9 April 2026) and{' '}
-        <Cite std={IG}>Implementation Guidance</Cite> last updated 19 August 2026 — programme
+        <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 (20 November 2026) and{' '}
+        <Cite std={IG}>Implementation Guidance</Cite> last updated 3 December 2026 — program
         guidance and interpretation, not a new standard.
       </li>
     </ul>
@@ -1666,8 +1667,9 @@ export const FipsLandscape = () => (
         (signed 22 June 2026): “Within 180 days of the date of this order, the Secretary of
         Commerce, through the Director of NIST, shall, to the extent appropriate and consistent with
         applicable law, revise the processes used by the Cryptographic Module Validation Program to
-        accelerate validations of cryptographic modules.” That points to about 19 December 2026.
-        What the revision will contain is not public; don’t speculate about it.
+        accelerate validations of cryptographic modules.” That 180-day mark arrived on 19 December
+        2026, with no separate public CMVP overhaul issued yet beyond Management Manual v2.8 (20
+        November 2026); don’t speculate about unreleased changes.
       </p>
       <p>
         <strong>
@@ -1684,8 +1686,9 @@ export const FipsLandscape = () => (
         <ClaimRow ok={false}>“EO 14412 has already changed the CMVP.”</ClaimRow>
         <ClaimRow ok={false}>“SP 1800-40 lets vendors submit directly or self-certify.”</ClaimRow>
         <ClaimRow ok>
-          “The standard and Level 3 are unchanged; the validation process is under a presidential
-          order to speed up, and the revision is due around 19 December 2026.”
+          “The standard and Level 3 are unchanged; EO 14412 §6(b) set a 180-day mark (19 December
+          2026) to accelerate CMVP processes, and submissions still follow the published Management
+          Manual until NIST announces revised rules.”
         </ClaimRow>
       </ul>
     </div>
@@ -1699,14 +1702,14 @@ export const FipsRouteTable = () => (
   <Body>
     <p>
       Every change to a validated module goes through one of the submission scenarios in{' '}
-      <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.7 §7.1. This table summarises them{' '}
-      <AsOf />. It is a reading aid: open the live Manual before you plan a submission, because the
-      routes are revised often.
+      <Cite std={MGMT_MANUAL}>Management Manual</Cite> v2.8 §7.1. This table summarizes them (as of
+      20 November 2026). It is a reading aid: open the live Manual before you plan a submission,
+      because the routes are revised often.
     </p>
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] text-left text-xs">
         <caption className="sr-only">
-          CMVP submission scenarios, Management Manual v2.7 §7.1
+          CMVP submission scenarios, Management Manual v2.8 §7.1
         </caption>
         <thead>
           <tr className="border-b border-border text-muted-foreground">
@@ -1758,9 +1761,9 @@ export const FipsRouteTable = () => (
     <ul className="space-y-1">
       <ClaimRow ok>
         <strong>UPDT or FS.</strong> New approved algorithms, services and self-tests are
-        security-relevant. UPDT allows under 30 % change in <em>each</em> of five categories —
-        functions/algorithms, SSPs, services, self-tests, FSM states — and the CMVP may decide the
-        change is larger and require an FS.
+        security-relevant. UPDT allows security changes under 30 % overall, with <em>none</em> of
+        five categories (functions/algorithms, SSPs, services, self-tests, FSM states) above 30 %,
+        and the CMVP may decide the change is larger and require an FS.
       </ClaimRow>
       <ClaimRow ok={false}>
         <strong>ALG</strong> only adds CAVP evidence for an algorithm that was already in the
@@ -1780,7 +1783,7 @@ export const FipsRouteTable = () => (
       <li>
         Raising a section’s level or changing the embodiment makes it a new module (FS); lowering a
         level is security-relevant and may be an UPDT with full testing of the sections lowered or
-        affected (§7.1.15).
+        affected (§7.1.16).
       </li>
       <li>
         Routes combine only as the Manual allows. A rebrand of a ported sub-chip, for example, is

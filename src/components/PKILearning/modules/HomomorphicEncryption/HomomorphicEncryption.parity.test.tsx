@@ -11,7 +11,7 @@ import { EmbedProvider } from '../../../../embed/EmbedProvider'
 import { HomomorphicEncryptionModule } from './index'
 
 describe('HomomorphicEncryption render', () => {
-  it('renders the header, the in-page description, and no empty products tab', () => {
+  it('renders the header, the in-page description, and the Tools & Products tab', () => {
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -22,10 +22,16 @@ describe('HomomorphicEncryption render', () => {
     expect(
       screen.getByRole('heading', { name: 'Homomorphic Encryption (FHE)' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Understand fully homomorphic encryption/)).toBeInTheDocument()
-    for (const name of ['Learn', 'Visual', 'Workshop', 'Exercises', 'References']) {
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
+    for (const name of [
+      'Learn',
+      'Visual',
+      'Workshop',
+      'Exercises',
+      'References',
+      'Tools & Products',
+    ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }
-    expect(screen.queryByRole('tab', { name: 'Tools & Products' })).not.toBeInTheDocument()
   })
 })

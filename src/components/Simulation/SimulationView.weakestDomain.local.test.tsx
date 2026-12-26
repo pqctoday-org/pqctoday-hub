@@ -78,10 +78,12 @@ describe('weakest-domain maturity across Simulation surfaces', () => {
 
   it('shows the assessment floor rather than peer average in the desktop header, Progress and Signals', () => {
     show()
-    const header = screen.getByTitle(
-      'Program-wide maturity — full detail (objectives, HNDL/TNFL tracks) is in the Signals tab.'
-    )
+    // eslint-disable-next-line testing-library/no-node-access -- the header figure has no role of its own
+    const header = document.querySelector<HTMLElement>('[data-sim-kpi="maturity"]')!
     expect(within(header).getByText('1.0/4')).toBeInTheDocument()
+    // Its explanation opens under the strip from a 'Why?' toggle, not from a hover note.
+    fireEvent.click(screen.getByRole('button', { name: /Why\? Maturity score/ }))
+    expect(screen.getByText(/Program-wide maturity\. Full detail/)).toBeVisible()
     fireEvent.click(screen.getByRole('tab', { name: 'Progress' }))
     expect(screen.getByText(/Program maturity: L1 \/ 4/)).toBeInTheDocument()
     expect(screen.getByText(/weakest:.*Vendor/)).toBeInTheDocument()
@@ -107,7 +109,7 @@ describe('weakest-domain maturity across Simulation surfaces', () => {
   it('does not invent a progressed maturity headline when the assessment prerequisite is absent', () => {
     useAssessmentResultStore.getState().reset()
     show()
-    expect(screen.getByRole('link', { name: 'Start the assessment' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Use my own organization/ })).toHaveAttribute(
       'href',
       '/assess'
     )

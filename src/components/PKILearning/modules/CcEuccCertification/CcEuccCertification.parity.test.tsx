@@ -5,7 +5,7 @@
  * these assertions keep their parts wired to the fixed manifest ids.
  */
 import { afterEach, describe, it, expect } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -39,6 +39,7 @@ const renderModule = async (search = '') => {
       </MemoryRouter>
     </EmbedProvider>
   )
+  fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
   await act(async () => {
     await Promise.resolve()
   })
@@ -54,7 +55,7 @@ describe('CcEuccCertification render parity', () => {
     expect(
       screen.getByRole('heading', { name: 'Common Criteria, EUCC & eIDAS Certification' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Common Criteria, EUCC and eIDAS in depth/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',
@@ -73,11 +74,10 @@ describe('CcEuccCertification render parity', () => {
     expect(notes).toHaveLength(1)
     expect(notes[0]).toHaveTextContent(PRACTITIONER_DISCLAIMER)
     expect(notes[0].parentElement?.firstElementChild).toBe(notes[0])
-    // Preserve the historical owner review while qualifying later content changes.
-    // The notice must not present the earlier review as approval of the changed content.
-    expect(notes[0]).toHaveTextContent('Owner review recorded on 1 November 2026.')
+    // Content changed after the owner's sign-off, so the notice must say the changes are not covered.
+    expect(notes[0]).toHaveTextContent('Owner review recorded on 19 December 2026.')
     expect(notes[0]).toHaveTextContent(
-      'Content updated 18 November 2026 since that review; these changes are not covered by that recorded review.'
+      'Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
     )
     expect(notes[0]).not.toHaveTextContent('Reviewed and signed off by the PQC Today owner')
     expect(notes[0]).toHaveTextContent(NOT_LAB_REVIEWED)
@@ -129,10 +129,11 @@ describe('CcEuccCertification scaffold contract (build spec §4)', () => {
         <CcEuSections.CcContinuity />
       </MemoryRouter>
     )
-    const history = screen
-      .getByText('Optional history: why EN 419221-5 appears as both v0.15 and v1.0')
-      .closest('details')
-    expect(history).not.toHaveAttribute('open')
+    const toggle = screen.getByRole('button', {
+      name: 'Optional history: why EN 419221-5 appears as both v0.15 and v1.0',
+    })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    const history = toggle.closest('[data-fixed-line="expander"]')! as HTMLElement
     expect(history).toHaveTextContent('16 December 2016')
     expect(history).toHaveTextContent('18 May 2020')
     expect(history).toHaveTextContent('not a particular HSM product')
@@ -148,9 +149,9 @@ describe('CcEuccCertification scaffold contract (build spec §4)', () => {
     )
     expect(screen.getByText(/they are not certification verdicts/)).toBeInTheDocument()
     expect(
-      screen.getByRole('columnheader', { name: 'Alignment with cited ACM v2 guidance' })
+      screen.getByRole('columnheader', { name: 'Alignment with cited ACM v3 guidance' })
     ).toBeInTheDocument()
-    expect(screen.queryByText('Fits ACM v2?')).not.toBeInTheDocument()
+    expect(screen.queryByText('Fits ACM v3?')).not.toBeInTheDocument()
   })
   it('every Learn section id has exactly one owner component, and nothing else does', () => {
     expect([...SECTION_COMPONENTS.keys()].sort()).toEqual([...sectionIds].sort())
@@ -218,7 +219,7 @@ describe('CcEuccCertification CC/EUCC separation (2026-10-21)', () => {
       </EmbedProvider>
     )
 
-  it('keeps EUCC facts on the CC path as labelled pointers', () => {
+  it('keeps EUCC facts on the CC path as labeled pointers', () => {
     wrapSection(
       <>
         <CcEuSections.CcModel />

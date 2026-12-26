@@ -6,6 +6,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 const EDGE_NODE_OPTIONS = [
   { id: '1', label: '1 node' },
   { id: '10', label: '10 nodes' },
+  { id: '12', label: '12 nodes' },
   { id: '50', label: '50 nodes' },
   { id: '200', label: '200 nodes' },
   { id: '500', label: '500 nodes' },
@@ -19,9 +20,12 @@ const CERTS_PER_NODE_OPTIONS = [
 ]
 
 const VALIDITY_OPTIONS = [
+  { id: '47', label: '47 days' },
   { id: '90', label: '90 days' },
-  { id: '365', label: '1 year' },
-  { id: '730', label: '2 years' },
+  { id: '100', label: '100 days' },
+  { id: '200', label: '200 days' },
+  { id: '365', label: '1 year (private CA only)' },
+  { id: '730', label: '2 years (private CA only)' },
 ]
 
 const RENEWAL_METHODS = [
@@ -140,11 +144,6 @@ export const CertRotationPlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-muted-foreground">
-        This sequential sample schedule is a teaching template, not a measurement of security
-        exposure or proof of completed deployment. Preparation is additional to the selected rollout
-        duration. Empty batches retain template time and must be adapted for an actual plan.
-      </p>
       {/* Configuration */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
@@ -153,6 +152,8 @@ export const CertRotationPlanner: React.FC = () => {
             items={EDGE_NODE_OPTIONS}
             selectedId={edgeNodes}
             onSelect={setEdgeNodes}
+            ariaLabel="Edge nodes"
+            hideDefaultOption
             noContainer
           />
         </div>
@@ -162,6 +163,8 @@ export const CertRotationPlanner: React.FC = () => {
             items={CERTS_PER_NODE_OPTIONS}
             selectedId={certsPerNode}
             onSelect={setCertsPerNode}
+            ariaLabel="Certs per node"
+            hideDefaultOption
             noContainer
           />
         </div>
@@ -171,6 +174,8 @@ export const CertRotationPlanner: React.FC = () => {
             items={VALIDITY_OPTIONS}
             selectedId={validity}
             onSelect={setValidity}
+            ariaLabel="Validity period"
+            hideDefaultOption
             noContainer
           />
         </div>
@@ -191,6 +196,8 @@ export const CertRotationPlanner: React.FC = () => {
             items={ALGORITHM_OPTIONS.filter((a) => a.id === 'rsa-2048' || a.id === 'ecdsa-p256')}
             selectedId={currentAlgo}
             onSelect={setCurrentAlgo}
+            ariaLabel="Current algorithm"
+            hideDefaultOption
             noContainer
           />
         </div>
@@ -214,6 +221,8 @@ export const CertRotationPlanner: React.FC = () => {
           items={ROLLOUT_PACE_OPTIONS}
           selectedId={rolloutPace}
           onSelect={setRolloutPace}
+          ariaLabel="Rollout pace"
+          hideDefaultOption
           noContainer
         />
       </div>
@@ -221,32 +230,28 @@ export const CertRotationPlanner: React.FC = () => {
       {/* Summary Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {plan.totalCerts.toLocaleString()}
-          </div>
+          <div className="type-stat">{plan.totalCerts.toLocaleString()}</div>
           <div className="text-xs text-muted-foreground">Total Certs</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{plan.dailyRenewalRate}</div>
+          <div className="type-stat">{plan.dailyRenewalRate}</div>
           <div className="text-xs text-muted-foreground">Daily Renewals</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{plan.rolloutDays}d</div>
+          <div className="type-stat text-status-warning">{plan.rolloutDays}d</div>
           <div className="text-xs text-muted-foreground">Sample Rollout Duration</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {plan.leafSizeMultiplier.toFixed(1)}&times;
-          </div>
+          <div className="type-stat">{plan.leafSizeMultiplier.toFixed(1)}&times;</div>
           <div className="text-xs text-muted-foreground">Assumed leaf size ratio</div>
         </div>
       </div>
 
       {/* Migration Timeline (Gantt-like) */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-lg border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2">
           <CalendarDays size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Illustrative Rollout Schedule</h3>
+          <h3 className="type-block-title">Illustrative Rollout Schedule</h3>
         </div>
 
         <p className="text-xs text-muted-foreground">
@@ -280,7 +285,7 @@ export const CertRotationPlanner: React.FC = () => {
                     className={`absolute inset-y-0 left-0 ${colors[idx]} rounded-full flex items-center px-2`}
                     style={{ width: `${widthPercent}%` }}
                   >
-                    <span className="text-[10px] text-primary-foreground font-medium truncate">
+                    <span className="type-small text-primary-foreground font-medium truncate">
                       {phase.days}d
                     </span>
                   </div>
@@ -303,8 +308,11 @@ export const CertRotationPlanner: React.FC = () => {
             </span>
           </div>
         )}
-        <section className="glass-panel space-y-2 p-4" aria-labelledby="gateway-renewal-evidence">
-          <h3 id="gateway-renewal-evidence" className="text-sm font-bold">
+        <section
+          className="rounded-lg border border-border bg-card space-y-2 p-4"
+          aria-labelledby="gateway-renewal-evidence"
+        >
+          <h3 id="gateway-renewal-evidence" className="type-block-title">
             Check the renewal evidence
           </h3>
           <p className="text-sm">
@@ -312,7 +320,7 @@ export const CertRotationPlanner: React.FC = () => {
             and a successful verification by an internal staging client. The record covers an
             internal trust anchor and includes no public log acceptance result.
           </p>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
             <input
               type="checkbox"
               checked={stagingRecord}
@@ -320,7 +328,7 @@ export const CertRotationPlanner: React.FC = () => {
             />
             Use the Northstar staging ACME record
           </label>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
             <input
               type="checkbox"
               checked={publicLogRequired}
@@ -342,11 +350,6 @@ export const CertRotationPlanner: React.FC = () => {
               X.509 encoding and chain.
             </p>
           )}
-          <p className="text-xs text-muted-foreground">
-            The ratio above uses illustrative leaf file sizes. For a real rollout, exercise the
-            exact CA profile, enrollment client and relying party. Check the intended log separately
-            when policy requires public logging.
-          </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <a
               className="text-primary underline"

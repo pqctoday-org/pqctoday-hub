@@ -9,11 +9,13 @@ import { OPS_GUIDE_DATA } from './data'
 it('expands the existing size scenario without inventing a configured CRD ceiling or silent failure', async () => {
   const user = userEvent.setup()
   const view = render(<RoleWhyItMatters data={OPS_GUIDE_DATA} />)
-  expect(screen.queryByText(/These sample sizes alone/)).not.toBeInTheDocument()
-  await user.click(
-    screen.getByRole('button', { name: 'Expand Certificate Rotation at Scale scenario' })
-  )
+  // The scenario is a closed fold-out: its text stays hidden until the reader opens it.
+  const toggle = screen.getByRole('button', { name: 'Scenario: Certificate Rotation at Scale' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByText(/These sample sizes alone/)).not.toBeVisible()
+  await user.click(toggle)
   const scenario = screen.getByText(/These sample sizes alone/)
+  expect(scenario).toBeVisible()
   for (const originalInput of ['500 TLS certificates', '5.5KB', '1.4KB'])
     expect(scenario).toHaveTextContent(originalInput)
   expect(scenario).toHaveTextContent(
@@ -21,9 +23,8 @@ it('expands the existing size scenario without inventing a configured CRD ceilin
   )
   expect(scenario).toHaveTextContent('measure Secret, chain, key, API and ingress constraints')
   expect(screen.queryByText(/renewal starts failing silently/)).not.toBeInTheDocument()
-  await user.click(
-    screen.getByRole('button', { name: 'Collapse Certificate Rotation at Scale scenario' })
-  )
-  expect(screen.queryByText(/These sample sizes alone/)).not.toBeInTheDocument()
+  await user.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByText(/These sample sizes alone/)).not.toBeVisible()
   view.unmount()
 })

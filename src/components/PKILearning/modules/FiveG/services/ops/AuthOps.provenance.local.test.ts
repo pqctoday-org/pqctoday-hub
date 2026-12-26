@@ -19,7 +19,7 @@ describe('Authentication step logs say what actually ran', () => {
     // The software constants are not "retrieved from an HSM": the log must say no HSM is used
     expect(log).toContain('No database is read and no HSM is used')
     expect(log).not.toMatch(/Injecting Keys into HSM/)
-    // The production architecture is still described, but labelled as modeled
+    // The production architecture is still described, but labeled as modeled
     expect(log).toMatch(/\[MODELED\] In a production home network/)
     expect(log).toMatch(/protected import/)
     // Each step names whether it was modeled or executed here

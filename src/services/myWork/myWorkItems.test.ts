@@ -168,6 +168,21 @@ describe('Markdown export (J2)', () => {
     })
     expect(s.rowTags).toEqual(['LM-1', 'LM-2'])
   })
+
+  it('a saved answer from before 6 Dec 2026 shows no Content Revisions, changelog or release note link', () => {
+    const s = summarizeAnswerPayload({
+      source: { tag: 'PAGE:revisions' },
+      groups: [
+        { rows: [{ tag: 'PAGE:revisions' }, { tag: 'LM-1' }], more: [{ tag: 'CHG:4.228.0' }] },
+        { rows: [{ tag: 'PAGE:changelog' }] },
+      ],
+    })
+    expect(s.rowTags).toEqual(['LM-1'])
+    expect(s.sourceTag).toBeUndefined()
+    expect(
+      summarizeAnswerPayload({ sourceTag: 'CHG:4.230.0', rowTags: [] }).sourceTag
+    ).toBeUndefined()
+  })
 })
 
 describe('tracked outputs, phase 1 (J4)', () => {

@@ -50,8 +50,12 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(/still valid at CRQC arrival/)).toBeVisible()
 
     await page.goto('/learn/quantum-threats?tab=workshop&step=5')
+    // The trajectory step is now titled "CRQC Progress Evidence" (Step 6).
     await expect(
-      page.getByRole('heading', { name: /Qubit Trajectory|Trajectory to Q-Day/i })
+      page.getByRole('heading', { name: 'Step 6: CRQC Progress Evidence', exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'CRQC progress evidence', exact: true })
     ).toBeVisible()
     await expect(page.getByText(/logical qubits/i).first()).toBeVisible()
   })

@@ -2,8 +2,10 @@
 import React from 'react'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { LearnStepper } from '@/components/PKILearning/LearnStepper'
+import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
+import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import {
   Shield,
   GitBranch,
@@ -13,7 +15,6 @@ import {
   ArrowRight,
   ClipboardCheck,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { CNSA_2_0 } from '@/data/regulatoryTimelines'
 import {
   CNSA_2022_PREFERRED_LABEL,
@@ -21,6 +22,7 @@ import {
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 import { SchemeForUseSection } from './SchemeForUseSection'
+import { RoleButton } from '@/components/grammar'
 
 interface StatefulSigsIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -32,12 +34,12 @@ const Step1WhyAndMerkle: React.FC = () => (
   <div className="space-y-8 w-full">
     {/* Section 1: Why Stateful? */}
     <ReaderSubsection subsectionId="why-stateful-signatures">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why Stateful Hash-Based Signatures?</h2>
+          <h2 className="type-section-title">Why Stateful Hash-Based Signatures?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -54,7 +56,7 @@ const Step1WhyAndMerkle: React.FC = () => (
             <InlineTooltip term="XMSS">XMSS</InlineTooltip> does not rely on the collision
             resistance of its hash functions but on weaker properties (RFC 8391).
           </p>
-          <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+          <div className="p-4">
             <blockquote className="text-sm italic text-foreground/90">
               &ldquo;This recommendation specifies profiles of LMS, HSS, XMSS, and XMSS^MT that are
               appropriate for use by the U.S. Federal Government.&rdquo;
@@ -65,20 +67,20 @@ const Step1WhyAndMerkle: React.FC = () => (
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">Minimal Assumptions</div>
               <p className="text-xs text-muted-foreground">
                 Security relies only on hash function properties &mdash; no lattices, no codes, no
                 isogenies.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">NIST Approved</div>
               <p className="text-xs text-muted-foreground">
                 SP 800-208 standardized LMS/HSS and XMSS/XMSS^MT for federal use.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">
                 CNSA 2.0 for national security systems
               </div>
@@ -102,17 +104,17 @@ const Step1WhyAndMerkle: React.FC = () => (
             </div>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
 
     {/* Section 2: Merkle Tree Signatures */}
     <ReaderSubsection subsectionId="merkle-tree-signatures">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-secondary/10">
             <GitBranch size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Merkle Tree Signatures</h2>
+          <h2 className="type-section-title">Merkle Tree Signatures</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -125,7 +127,7 @@ const Step1WhyAndMerkle: React.FC = () => (
             overall public key. To sign, you use the next unused OTS leaf and provide an
             authentication path from that leaf to the root.
           </p>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="space-y-3 text-center">
               <div className="text-xs font-bold text-primary mb-2">
                 Merkle Signature Tree (height = 3, 8 leaves)
@@ -149,16 +151,16 @@ const Step1WhyAndMerkle: React.FC = () => (
               <div className="text-muted-foreground text-xs">&darr;</div>
               {/* Level 2 */}
               <div className="flex justify-center gap-4">
-                <div className="px-2 py-1 rounded bg-muted text-foreground text-[10px] font-medium border border-border">
+                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
                   H(0)
                 </div>
-                <div className="px-2 py-1 rounded bg-muted text-foreground text-[10px] font-medium border border-border">
+                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
                   H(1)
                 </div>
-                <div className="px-2 py-1 rounded bg-muted text-foreground text-[10px] font-medium border border-border">
+                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
                   H(2)
                 </div>
-                <div className="px-2 py-1 rounded bg-muted text-foreground text-[10px] font-medium border border-border">
+                <div className="px-2 py-1 rounded bg-muted text-foreground type-small font-medium border border-border">
                   H(3)
                 </div>
               </div>
@@ -169,7 +171,7 @@ const Step1WhyAndMerkle: React.FC = () => (
                   (label, i) => (
                     <div
                       key={label}
-                      className={`px-2 py-1 rounded text-[10px] font-bold border ${
+                      className={`px-2 py-1 rounded type-small font-bold border ${
                         i === 0
                           ? 'bg-success/10 text-success border-success/30'
                           : 'bg-muted/50 text-muted-foreground border-border'
@@ -180,13 +182,13 @@ const Step1WhyAndMerkle: React.FC = () => (
                   )
                 )}
               </div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Green = next available OTS key. Each leaf can only be used ONCE.
               </p>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">
                 One-Time Signatures (OTS)
               </div>
@@ -197,7 +199,7 @@ const Step1WhyAndMerkle: React.FC = () => (
                 signature reveals more of the hash chains, which can enable forgeries.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">Authentication Path</div>
               <p className="text-xs text-muted-foreground">
                 The signature includes the OTS signature plus the sibling hashes needed to recompute
@@ -206,7 +208,7 @@ const Step1WhyAndMerkle: React.FC = () => (
               </p>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-2">
               How Winternitz Hash Chains Work &mdash; and Why Reuse is Catastrophic
             </div>
@@ -215,7 +217,7 @@ const Step1WhyAndMerkle: React.FC = () => (
               of times based on the message digest &mdash; revealing an intermediate chain value.
               The public key is the <em>fully hashed</em> end of each chain.
             </p>
-            <div className="space-y-1 text-[10px] font-mono">
+            <div className="space-y-1 type-code font-mono">
               <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">sk</span>
                 <span className="text-muted-foreground">&rarr;</span>
@@ -238,15 +240,17 @@ const Step1WhyAndMerkle: React.FC = () => (
                 H&sup2;(sk). The same holds for every chain, so the attacker can forge messages
                 whose digits sit at or beyond the lowest revealed position in every chain, a set
                 that grows with each further reuse. Two signatures do not guarantee that the whole
-                private key or the seed is recovered, or that any chosen message can be forged, but
-                nothing bounds the damage once a key has signed twice, so treat reuse as a{' '}
-                <strong>compromise of the key</strong>. The checksum field prevents attackers from
-                simply &ldquo;advancing&rdquo; the chain to forge messages with higher digit values.
+                private key or the seed is recovered, or that any chosen message can be forged. SP
+                800-208 &sect;1.2 nevertheless says that forging signatures on arbitrary messages
+                then becomes computationally feasible, and nothing bounds the damage once a key has
+                signed twice, so treat reuse as a <strong>compromise of the key</strong>. The
+                checksum field prevents attackers from simply &ldquo;advancing&rdquo; the chain to
+                forge messages with higher digit values.
               </p>
             </div>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
   </div>
 )
@@ -257,12 +261,12 @@ const Step2LmsXmss: React.FC = () => (
   <div className="space-y-8 w-full">
     {/* Section 3: LMS/HSS */}
     <ReaderSubsection subsectionId="lms-hss">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <Layers size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">LMS / HSS</h2>
+          <h2 className="type-section-title">LMS / HSS</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -272,7 +276,7 @@ const Step2LmsXmss: React.FC = () => (
             trees, where each non-leaf tree signs the root of the tree below it.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">LMS (Single Tree)</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Tree heights: H = 5, 10, 15, 20, 25</li>
@@ -280,16 +284,15 @@ const Step2LmsXmss: React.FC = () => (
                 <li>&bull; Max signatures = 2^H (32 to 33M)</li>
                 <li>
                   &bull; Small public key: 24 B plus the hash output length &ndash; 48 B for the
-                  SHA-256/192 sets, 56 B for the SHA-256 sets (RFC 8554, SP 800-208) (not sourced in
-                  the Library)
+                  SHA-256/192 sets, 56 B for the SHA-256 sets (RFC 8554, SP 800-208)
                 </li>
                 <li>
-                  &bull; Signature size: 1.3 &ndash; 9.3 KB depending on H, W (RFC 8554) (not
-                  sourced in the Library)
+                  &bull; Signature size with SHA-256: 1.3 &ndash; 9.3 KB depending on H, W (RFC
+                  8554); smaller with SHA-256/192
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">HSS (Multi-Level)</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Up to 8 levels of LMS trees</li>
@@ -300,7 +303,7 @@ const Step2LmsXmss: React.FC = () => (
               </ul>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="text-xs font-bold text-foreground mb-2">
               Winternitz Trade-off: W parameter
             </div>
@@ -329,8 +332,8 @@ const Step2LmsXmss: React.FC = () => (
                 </div>
               ))}
               <p className="text-xs text-muted-foreground mt-2 pt-2 border-t border-border">
-                <strong>Security note:</strong> W has <em>zero impact on security level</em>. It
-                only controls the size&thinsp;/&thinsp;speed trade-off. Security is determined by
+                <strong>Security note:</strong> W has <em>little effect on security level</em>. It
+                mainly controls the size&thinsp;/&thinsp;speed trade-off. Security is determined by
                 the hash function and n (hash output length), not by W.
               </p>
             </div>
@@ -352,24 +355,26 @@ const Step2LmsXmss: React.FC = () => (
             </p>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
 
     {/* Section 4: XMSS/XMSS^MT */}
     <ReaderSubsection subsectionId="xmss">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-secondary/10">
             <ArrowLeftRight size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">XMSS / XMSS^MT</h2>
+          <h2 className="type-section-title">XMSS / XMSS^MT</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             The <strong>eXtended Merkle Signature Scheme (XMSS)</strong> is defined in RFC 8391. It
-            shares the same Merkle tree approach as LMS but adds features like a bitmask-based tree
-            hash construction (for multi-target attack resistance) and a different OTS scheme
-            (WOTS+). <strong>XMSS^MT</strong> is the multi-tree variant, analogous to HSS.
+            shares the same Merkle tree approach as LMS but uses a bitmask-based tree hash
+            construction and a different OTS scheme (WOTS+). Both guard against attacks on many
+            targets at once by giving each hash call in the chains and the tree its own input: LMS
+            with a prefix, XMSS with a key and a bitmask. <strong>XMSS^MT</strong> is the multi-tree
+            variant, analogous to HSS.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">LMS vs XMSS Comparison</div>
@@ -396,13 +401,18 @@ const Step2LmsXmss: React.FC = () => (
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">Tree Hash</td>
-                    <td className="py-2 pr-4">Simple iterative</td>
-                    <td className="py-2">Bitmask-based (multi-target resistant)</td>
+                    <td className="py-2 pr-4">Own prefix per hash call (multi-target resistant)</td>
+                    <td className="py-2">
+                      Prefix and bitmask per hash call (multi-target resistant)
+                    </td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">Implementation</td>
                     <td className="py-2 pr-4">Simpler, fewer parameters</td>
-                    <td className="py-2">More complex, stronger security proof</td>
+                    <td className="py-2">
+                      More complex; security assumptions substantially similar to LMS (SP 800-208
+                      App. C)
+                    </td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">Key Generation</td>
@@ -411,15 +421,15 @@ const Step2LmsXmss: React.FC = () => (
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">Signature Size</td>
-                    <td className="py-2 pr-4">Slightly larger</td>
-                    <td className="py-2">Slightly smaller at same tree height</td>
+                    <td className="py-2 pr-4">Depends on W</td>
+                    <td className="py-2">Close to LMS with W=4; larger than LMS with W=8</td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">
                       <InlineTooltip term="Forward Secrecy">Forward Security</InlineTooltip>
                     </td>
                     <td className="py-2 pr-4 text-muted-foreground">No</td>
-                    <td className="py-2 text-muted-foreground">Not sourced in the Library</td>
+                    <td className="py-2 text-muted-foreground">No, as standardized</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 font-medium text-foreground">Adoption</td>
@@ -433,26 +443,27 @@ const Step2LmsXmss: React.FC = () => (
               </table>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-xs text-muted-foreground space-y-1">
+          <div className="p-3 text-xs text-muted-foreground space-y-1">
             <p>
               <strong className="text-foreground">XMSS internals:</strong> Two key constructions
               distinguish XMSS from LMS. An <strong>L-tree</strong> compresses the WOTS+ public key
-              (up to 67 hash values) into a single leaf via an unbalanced binary tree.{' '}
-              <strong>RAND_HASH</strong> randomizes each internal node by XOR&rsquo;ing inputs with
-              PRF-derived bitmasks before hashing, providing domain separation and multi-target
-              attack resistance. These add ~4&times; the hash computations of LMS but yield a
-              security proof that does not rely on the collision resistance of the hash functions
-              (RFC 8391).
+              (67 hash values for the 256-bit parameter sets, 131 for RFC 8391&rsquo;s 512-bit sets)
+              into a single leaf via an unbalanced binary tree. <strong>RAND_HASH</strong>{' '}
+              randomizes each internal node by XOR&rsquo;ing inputs with PRF-derived bitmasks before
+              hashing, providing domain separation and multi-target attack resistance (LMS gets
+              these from a different prefix on every hash call). These add ~4&times; the hash
+              computations of LMS but yield a security proof that does not rely on the collision
+              resistance of the hash functions (RFC 8391). LMS does not need collision resistance
+              either (BSI TR-02102-1 &sect;5.3.4.3).
             </p>
             <p>
               Both LMS and XMSS are approved by NIST SP 800-208. NSA CNSA 2.0 allows only the
               single-tree LMS and XMSS (HSS and XMSS^MT are not allowed) and prefers LMS with
-              SHA-256/192; BSI TR-02102-1 recommends all SP 800-208 parameter sets of both families
-              (not sourced in the Library).
+              SHA-256/192; BSI TR-02102-1 recommends all SP 800-208 parameter sets of both families.
             </p>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
   </div>
 )
@@ -465,12 +476,12 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
   <div className="space-y-8 w-full">
     {/* Section 5: The State Problem */}
     <ReaderSubsection subsectionId="state-problem">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-destructive/10">
             <AlertTriangle size={24} className="text-destructive" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The State Problem</h2>
+          <h2 className="type-section-title">The State Problem</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -492,8 +503,15 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
               . There is no recovery; the entire key must be revoked.
             </p>
           </div>
+          <p>
+            So plan for a failed signing module before you need to. SP 800-208 &sect;7 forbids
+            exporting private keys, so there is no key backup to restore. Instead, create separate
+            keys on several modules and have verifiers trust all of their public keys, or use HSS or
+            XMSS^MT with the lower trees on separate modules. CNSA 2.0 does not allow HSS or
+            XMSS^MT, so national security systems need several single-tree public keys.
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">State Must Be...</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
@@ -510,10 +528,10 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">Mitigation Strategies</div>
               <ul className="text-xs text-muted-foreground space-y-1">
-                <li>&bull; Use HSMs with built-in monotonic counters</li>
+                <li>&bull; Use an HSM, with a monotonic counter where the module has one</li>
                 <li>&bull; Reserve leaf ranges (batch allocation)</li>
                 <li>&bull; Write-ahead logging for state updates</li>
                 <li>&bull; Dedicated signing servers with no VM snapshots</li>
@@ -546,7 +564,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                   <tr className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">State required</td>
                     <td className="py-2 pr-4 text-destructive font-medium">
-                      Yes &mdash; monotonic counter
+                      Yes &mdash; leaf index
                     </td>
                     <td className="py-2 text-success font-medium">No &mdash; fully stateless</td>
                   </tr>
@@ -586,31 +604,33 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             </div>
             <p className="text-xs text-muted-foreground mt-3">
               LMS/XMSS and SLH-DSA are <strong>complementary</strong>, not competing. Stateful
-              schemes are typically more compact in signature and key sizes than stateless
-              alternatives like SLH-DSA.
+              schemes have much smaller signatures than stateless alternatives like SLH-DSA; public
+              keys are similarly small.
             </p>
           </div>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
 
     {/* What the lab tests */}
     <ReaderSubsection subsectionId="what-the-lab-tests">
-      <section className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-primary/10">
             <ClipboardCheck size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">What the lab tests</h2>
+          <h2 className="type-section-title">What the lab tests</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             A <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip> certificate for a module
             that signs with LMS or XMSS rests on four different kinds of check. The algorithm tests
-            are only the first.
+            are only the first. Today, of the SP 800-208 schemes, only LMS has a CAVP algorithm
+            test, and HSS can be vendor-affirmed (claimed by the vendor under FIPS 140-3 IG C.O,
+            without its own test). So a module cannot yet claim XMSS or XMSS^MT as validated.
           </p>
-          <div className="space-y-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="divide-y divide-border">
+            <div className="py-3">
               <div className="text-xs font-bold text-foreground mb-2">
                 1. Algorithm tests (CAVP, run through ACVP)
               </div>
@@ -653,7 +673,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="py-3">
               <div className="text-xs font-bold text-foreground mb-2">
                 2. Module self-tests (FIPS 140-3 IG 10.3.A)
               </div>
@@ -689,7 +709,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="py-3">
               <div className="text-xs font-bold text-foreground mb-2">
                 3. What the certificate covers (SP 800-208 §8.1, IG C.N)
               </div>
@@ -734,7 +754,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="py-3">
               <div className="text-xs font-bold text-foreground mb-2">
                 4. CNSA 2.0: verifier and signer are validated differently (NSA CNSA 2.0 FAQ,
                 version 2.2, October 2026)
@@ -823,12 +843,11 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Sources: NIST ACVP draft specification for LMS and CAVP prerequisites page (October
-            2026);{' '}
+            Sources: NIST ACVP specification for LMS and CAVP prerequisites page (October 2026);{' '}
             <Link to="/library?ref=NIST-FIPS140-3-IG-PQC" className="text-primary hover:underline">
               CMVP Implementation Guidance for FIPS PUB 140-3
             </Link>{' '}
-            (IG 10.3.A, C.N; document updated 19 August 2026); NIST SP 800-208 (October 2020) §8.1;{' '}
+            (IG 10.3.A, C.N; document updated 3 December 2026); NIST SP 800-208 (October 2020) §8.1;{' '}
             <Link to="/library?ref=NSA%20CNSA%202.0%20FAQ" className="text-primary hover:underline">
               NSA CNSA 2.0 FAQ
             </Link>{' '}
@@ -844,7 +863,7 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
             .
           </p>
         </div>
-      </section>
+      </div>
     </ReaderSubsection>
 
     {/* Which scheme for which use */}
@@ -852,13 +871,13 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
 
     {/* CTA */}
     <div className="text-center">
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={onNavigateToWorkshop}
         className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
       >
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Explore LMS and XMSS key generation, compare parameter sets, and simulate state management.
       </p>
@@ -871,26 +890,24 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
 export const StatefulSigsIntroduction: React.FC<StatefulSigsIntroductionProps> = ({
   onNavigateToWorkshop,
 }) => {
-  const steps = [
-    {
-      id: 'lms',
-      label: 'Stateful Signatures',
-      content: <Step1WhyAndMerkle />,
-      steps: 'auto' as const,
-    },
-    {
-      id: 'xmss',
-      label: 'LMS/HSS & XMSS',
-      content: <Step2LmsXmss />,
-      steps: 'auto' as const,
-    },
-    {
-      id: 'state',
-      label: 'State Problem',
-      content: <Step3StateAndResources onNavigateToWorkshop={onNavigateToWorkshop} />,
-      steps: 'auto' as const,
-    },
-  ]
+  useSectionAnchors()
 
-  return <LearnStepper steps={steps} />
+  return (
+    <div className="space-y-8 w-full">
+      <LearnSection sectionId="lms" title="Stateful Sigs Overview" steps="auto">
+        <Step1WhyAndMerkle />
+      </LearnSection>
+
+      <LearnSection sectionId="xmss" title="LMS/HSS & XMSS/XMSS^MT" steps="auto">
+        <Step2LmsXmss />
+      </LearnSection>
+
+      <LearnSection sectionId="state" title="The State Problem" steps="auto">
+        <Step3StateAndResources onNavigateToWorkshop={onNavigateToWorkshop} />
+      </LearnSection>
+
+      <RecordDecisionLink topic="hsm-choice" />
+      <ReadingCompleteButton />
+    </div>
+  )
 }

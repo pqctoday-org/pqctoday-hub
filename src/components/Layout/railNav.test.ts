@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import type { PersonaId } from '@/data/learningPersonas'
+import { PERSONA_IDS, type PersonaId } from '@/data/learningPersonas'
 import {
   NAV_PATH_LABELS,
   RAIL_HIDDEN_PATHS,
@@ -8,6 +8,7 @@ import {
   PERSONA_ABSENT_PATHS,
 } from '@/data/personaConfig'
 import {
+  computeGroupDisplayPaths,
   getRailSections,
   getRowTreatment,
   getForYouGroups,
@@ -215,9 +216,9 @@ describe('getForYouGroups — rail declutter follow-up (2026-08-01)', () => {
 })
 
 describe('getRowTreatment', () => {
-  it('executive + /simulation is always "featured", even when inactive', () => {
+  it('executive + /simulation is "featured" when inactive and "active" when active', () => {
     expect(getRowTreatment('executive', '/simulation', false)).toBe('featured')
-    expect(getRowTreatment('executive', '/simulation', true)).toBe('featured')
+    expect(getRowTreatment('executive', '/simulation', true)).toBe('active')
   })
 
   it('marked rows stay "marked" even when active (dashed wins over solid active)', () => {
@@ -269,4 +270,25 @@ describe('getUngatedGroupablePaths — mobile shell fallback for no-persona', ()
     const grouped = new Set(groups.flatMap((g) => g.paths))
     expect(grouped).toEqual(new Set(paths))
   })
+})
+
+describe('computeGroupDisplayPaths — Explore stays in Workflow for every role', () => {
+  it.each([...PERSONA_IDS, null])(
+    'keeps /explore in Workflow and out of Practice (persona=%s)',
+    (persona) => {
+      const { forYou } = getRailSections(persona)
+      const effectiveForYou = forYou.length > 0 ? forYou : getUngatedGroupablePaths()
+      const groups = getForYouGroups(effectiveForYou)
+      const workflow = groups.find((g) => g.id === 'workflow')
+      const practice = groups.find((g) => g.id === 'practice')
+
+      expect(workflow).toBeDefined()
+      expect(computeGroupDisplayPaths(workflow!)[0]).toBe('/explore')
+      if (practice) {
+        const practicePaths = computeGroupDisplayPaths(practice)
+        expect(practicePaths).toContain('/business/tools')
+        expect(practicePaths).not.toContain('/explore')
+      }
+    }
+  )
 })

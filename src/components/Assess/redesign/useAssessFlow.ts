@@ -194,6 +194,7 @@ export function useAssessFlow({
 
     switch (stepKey) {
       case 'crypto':
+        // Choosing an algorithm clears "I'm not sure", so the two never show together.
         if (
           s.currentCryptoCategories.length === 0 &&
           s.currentCrypto.length === 0 &&

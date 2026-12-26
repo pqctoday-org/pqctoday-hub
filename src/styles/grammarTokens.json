@@ -106,37 +106,60 @@
   "typeStyles": {
     "hero": {
       "font": "display",
+      "color": "foreground",
       "weight": 700,
-      "lineHeight": 1.1,
-      "phone": 28,
-      "md": 44,
+      "lineHeight": 1.15,
+      "phone": 22,
+      "md": 28,
+      "tracking": "-0.02em",
       "note": "Home and Sponsor only"
+    },
+    "editorial": {
+      "font": "editorial",
+      "color": "foreground",
+      "italic": true,
+      "weight": 400,
+      "lineHeight": 1.3,
+      "phone": 17,
+      "md": 20,
+      "note": "One focal human question or section takeaway per view (never full instructions)"
+    },
+    "editorial-hero": {
+      "font": "editorial",
+      "color": "foreground",
+      "italic": true,
+      "weight": 400,
+      "lineHeight": 1.12,
+      "phone": 28,
+      "md": 38,
+      "note": "First-visit opening question (Who's asking?)"
     },
     "section-title": {
       "font": "display",
-      "color": "heading",
-      "weight": 600,
+      "color": "foreground",
+      "weight": 700,
       "lineHeight": 1.25,
-      "phone": 18,
-      "md": 22
+      "phone": 16,
+      "md": 18,
+      "tracking": "-0.01em"
     },
     "block-title": {
       "font": "display",
-      "color": "heading",
+      "color": "foreground",
       "weight": 600,
       "lineHeight": 1.3,
       "phone": 15,
       "md": 16
     },
     "eyebrow": {
-      "font": "sans",
-      "color": "heading",
-      "weight": 800,
-      "lineHeight": 1.3,
+      "font": "mono",
+      "color": "muted-foreground",
+      "weight": 500,
+      "lineHeight": 1.35,
       "phone": 11,
       "md": 11,
       "caps": true,
-      "tracking": "0.12em"
+      "tracking": "0.08em"
     },
     "body": {
       "font": "sans",
@@ -152,16 +175,36 @@
       "phone": 12,
       "md": 12
     },
+    "stat": {
+      "font": "display",
+      "color": "foreground",
+      "weight": 700,
+      "lineHeight": 1.15,
+      "phone": 19,
+      "md": 26,
+      "note": "A standalone number a reader scans (count, score, result): equal-width digits in solid ink.",
+      "tabular": true
+    },
+    "hero-stat": {
+      "font": "display",
+      "color": "foreground",
+      "weight": 700,
+      "lineHeight": 1.1,
+      "phone": 30,
+      "md": 48,
+      "tabular": true,
+      "note": "The one big result number of a page or panel (quiz result score, safety score), with equal-width digits."
+    },
     "button": {
       "font": "sans",
-      "weight": 700,
+      "weight": 600,
       "lineHeight": 1.2,
       "phone": 14,
       "md": 14
     },
     "chip": {
       "font": "sans",
-      "weight": 800,
+      "weight": 600,
       "lineHeight": 1.2,
       "phone": 11,
       "md": 11

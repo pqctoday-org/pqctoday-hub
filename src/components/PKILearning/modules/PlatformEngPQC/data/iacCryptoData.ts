@@ -16,7 +16,7 @@ export const IAC_PATTERNS: IaCPattern[] = [
     algorithm: 'rsa',
     pqcAlgorithm: 'ml-dsa',
     impact:
-      'This worked SelfSigned example changes certificate authentication keys, not TLS key establishment. Use the pinned unreleased snapshot with MLDSAPrivateKeys enabled on controller and webhook; stable v1.21.3 does not support it. Verify the issued key and renewal before assessing a production issuer or TLS consumer. SelfSigned output is not automatically trusted by other systems.',
+      'This worked SelfSigned example changes certificate authentication keys, not TLS key establishment. Use the pinned pre-release snapshot with MLDSAPrivateKeys enabled on controller and webhook; v1.21.3 does not support it, and 1.22.0, which added ML-DSA as an alpha feature, was not tested here. Verify the issued key and renewal before assessing a production issuer or TLS consumer. SelfSigned output is not automatically trusted by other systems.',
     vulnerableConfig: CERT_MANAGER_MLDSA_MANIFESTS.replace(
       'algorithm: MLDSA',
       'algorithm: RSA'
@@ -48,12 +48,12 @@ bao write pki/roles/pipeline-role \\
     tool: 'helm',
     title: 'Helm: TLS Key-Exchange Group Configuration',
     vulnerability:
-      'Default nginx-ingress Helm values allow all TLS 1.2/1.3 cipher suites including ECDHE-based key exchange. TLS sessions with ECDHE key exchange are HNDL targets even if the certificate is short-lived.',
+      'The ingress-nginx default ssl-ecdh-curve is "auto", which leaves the group list to the OpenSSL build; an older build offers only classical ECDHE. Such sessions are HNDL targets even if the certificate is short-lived.',
     algorithm: 'ecdh',
     pqcAlgorithm: 'ml-kem',
     impact:
-      'Every HTTPS session to the ingress is an HNDL target. The key exchange (ECDHE) is the primary quantum-vulnerable component — not just the certificate signature.',
-    vulnerableConfig: `# nginx-ingress values.yaml (default)
+      'Every HTTPS session that uses classical key exchange is an HNDL target; the certificate signature is a separate, forgery risk. The community ingress-nginx controller was retired in March 2026, so set the same group in its replacement.',
+    vulnerableConfig: `# ingress-nginx values.yaml (classical example)
 controller:
   config:
     ssl-protocols: "TLSv1.2 TLSv1.3"
@@ -80,11 +80,11 @@ controller:
     tool: 'terraform',
     title: 'Terraform: ACM Certificate Key Algorithm',
     vulnerability:
-      'AWS ACM certificates provisioned by Terraform default to RSA-2048 or EC_prime256v1 (ECDSA P-256). All TLS sessions to ACM-fronted endpoints are HNDL targets.',
+      'AWS ACM certificates provisioned by Terraform default to RSA-2048. The certificate key is an authentication risk; HNDL exposure comes from the TLS key exchange on ACM-fronted endpoints.',
     algorithm: 'ecdsa',
     pqcAlgorithm: 'ml-dsa',
     impact:
-      'All load balancer and CloudFront TLS sessions use ACM certs. HNDL adversaries recording this traffic gain access to API responses, auth tokens, and payload data.',
+      'All load balancer and CloudFront TLS sessions use ACM certs. Their key exchange, not the certificate key, is what HNDL adversaries target to read recorded API responses, auth tokens, and payload data.',
     vulnerableConfig: `resource "aws_acm_certificate" "api" {
   domain_name       = "api.example.com"
   validation_method = "DNS"
@@ -94,13 +94,12 @@ controller:
     pqcConfig: `resource "aws_acm_certificate" "api_pqc" {
   domain_name       = "api.example.com"
   validation_method = "DNS"
-  # ✅ When ACM supports ML-DSA (AWS roadmap 2026):
-  # key_algorithm = "ML_DSA_44"
-  # Until then: use EC_prime256v1 + enable ML-KEM at ALB level
+  # ACM certificate requests offer RSA and ECDSA keys only. ML-DSA
+  # certificates come from AWS Private CA. Protect key exchange at the ALB.
   key_algorithm = "EC_prime256v1"
 
-  # Enable hybrid key exchange at ALB level when available
-  # Check AWS ALB documentation for current PQC TLS policy names
+  # Hybrid key exchange is set on the HTTPS listener (aws_lb_listener):
+  # ssl_policy = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
 }`,
   },
   {
@@ -124,18 +123,18 @@ controller:
     tool: 'vault',
     title: 'Vault Transit: Encryption Key Type',
     vulnerability:
-      'Vault Transit engine keys default to AES-256-GCM (symmetric, safe) but signing keys default to ECDSA P-256. Pipeline secrets signed with Transit ECDSA are quantum-vulnerable.',
+      'Vault Transit keys default to AES-256-GCM (symmetric, safe). A signing key is a type you choose; artifacts signed with an ECDSA P-256 key are quantum-vulnerable.',
     algorithm: 'ecdsa',
     pqcAlgorithm: 'ml-dsa',
     impact:
       'Vault Transit is used to sign artifact hashes, API tokens, and configuration values. An ECDSA Transit key, if compromised, undermines the integrity of all signed pipeline artifacts.',
-    vulnerableConfig: `# Vault Transit — ECDSA signing key (default for signing)
+    vulnerableConfig: `# Vault Transit — ECDSA signing key (classical example)
 vault write transit/keys/pipeline-signer \\
   type=ecdsa-p256
 # ⚠️  ECDSA P-256: broken by Shor's algorithm`,
     pqcConfig: `# Vault Transit — ML-DSA-44 signing key
 # The Vault Transit documentation lists ml-dsa as an Enterprise key type; parameter_set
-# is required (44, 65 or 87).
+# is required (44, 65 or 87). HashiCorp introduced it as experimental.
 vault write transit/keys/pipeline-signer-pqc \\
   type=ml-dsa \\
   parameter_set=44

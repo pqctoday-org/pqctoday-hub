@@ -76,6 +76,7 @@ import {
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { clampStep } from '@/utils/clampStep'
 import { formatSessionTime } from '@/lib/format'
+import { collectionLink } from '@/data/referenceCollections'
 
 interface DemoState {
   keyId: string
@@ -242,8 +243,8 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           hsm.registerKey(M, hSession, {
             handle,
             label: 'QKD Imported Master Secret',
-            family: 'ml-kem',
-            role: 'private',
+            family: 'kdf',
+            role: 'secret',
             generatedAt: formatSessionTime(new Date()),
           })
           if (!active()) throw new Error('Sample HSM session changed; repeat import.')
@@ -422,16 +423,9 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-muted-foreground" role="note">
-        Local sample workflow: key retrieval is simulated and browser WASM (SoftHSM3) is an
-        educational sandbox, not a FIPS 140-3 / CMVP-validated production HSM. Successful optional
-        PKCS#11 calls are separate from the walkthrough; no QKD network or second peer runs. The
-        sample secret and any returned key bytes are visible in browser memory. This is not a
-        non-exportability test.
-      </p>
       <ScopeTransparencyBanner
         realOps={[
-          'Optional C_DeriveKey call; a failed call has no derived result and returned bytes are displayed in JavaScript',
+          'Optional C_DeriveKey call: if it fails, no key is shown; if it works, the page displays the returned bytes',
           'Optional C_CreateObject — sample session secret, sensitive=false and extractable=true',
           'KAT validation: HMAC-SHA-256 and HKDF against FIPS 198-1 / RFC 5869 vectors',
         ]}
@@ -449,27 +443,25 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
         />
       </div>
       {/* Broader KDF context */}
-      <div className="glass-panel p-4">
-        <h2 className="text-sm font-bold text-foreground mb-2">
-          SP 800-108 Key Derivation — Beyond QKD
-        </h2>
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h3 className="type-block-title mb-2">SP 800-108 Key Derivation — Beyond QKD</h3>
         <p className="text-xs text-muted-foreground mb-3">
           NIST SP 800-108 counter-mode KDF is a universal primitive used wherever a master secret
           must produce multiple purpose-specific keys. This demo uses QKD as the input source, but
           the same KDF applies to:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-muted-foreground">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="space-y-1.5">
             <span className="font-bold text-foreground block mb-1">KEM Shared Secrets</span>
             ML-KEM encapsulation produces a 32 B random secret. SP 800-108 derives encryption, MAC,
             and IV keys with domain separation (label + context).
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="space-y-1.5">
             <span className="font-bold text-foreground block mb-1">Pre-Shared Keys (PSK)</span>
             Protocol-specific PSK processing must follow the agreed profile. A generic KBKDF call is
             not a replacement for a TLS or IKE key schedule.
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="space-y-1.5">
             <span className="font-bold text-foreground block mb-1">Password-Based (PBKDF2)</span>
             CKM_PKCS5_PBKD2 derives key material from passwords. Often chained with SP 800-108 for
             key hierarchy (master → KEK → DEK).
@@ -478,10 +470,8 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
       </div>
 
       {/* KBKDF vs HKDF comparison */}
-      <div className="glass-panel p-4">
-        <h2 className="text-sm font-bold text-foreground mb-3">
-          KBKDF vs HKDF — Choosing the Right KDF
-        </h2>
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h3 className="type-block-title mb-3">KBKDF vs HKDF — Choosing the Right KDF</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="bg-primary/5 border border-primary/20 rounded-lg p-3">
             <div className="font-bold text-foreground mb-1.5">KBKDF (SP 800-108 Counter Mode)</div>
@@ -504,12 +494,12 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               </div>
             </div>
           </div>
-          <div className="bg-muted/50 border border-border rounded-lg p-3">
+          <div className="space-y-1.5">
             <div className="font-bold text-foreground mb-1.5">HKDF (RFC 5869)</div>
             <div className="text-muted-foreground space-y-1">
               <div>
                 <span className="font-semibold text-foreground">Where:</span> Software layer or HSM
-                via <span className="font-mono">CKM_HKDF_DERIVE</span> (PKCS#11 v3.0)
+                via <span className="font-mono">CKM_HKDF_DERIVE</span> (PKCS#11 v3.0 and later)
               </div>
               <div>
                 <span className="font-semibold text-foreground">Input:</span> Variable-length IKM +
@@ -549,12 +539,12 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           </a>{' '}
           key retrieval API →{' '}
           <a
-            href="https://docs.oasis-open.org/pkcs11/pkcs11-curr/v3.0/os/pkcs11-curr-v3.0-os.html"
+            href="https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:underline"
           >
-            PKCS#11 v3.0
+            PKCS#11 v3.2{' '}
           </a>{' '}
           HSM import →{' '}
           <a
@@ -583,10 +573,10 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
       {/* Step 1: QKD 014 Key Retrieval */}
       {currentStep === 0 && (
         <div className="bg-muted/30 rounded-lg p-4 border border-border space-y-3">
-          <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Key size={15} className="text-primary" /> Step 1: Local Key-Delivery Illustration
-          </h2>
-          <div className="bg-background rounded p-3 border border-border">
+          </h3>
+          <div className="space-y-1.5">
             <div className="text-xs text-muted-foreground mb-2">
               Reference flow — not executed (ETSI GS QKD 014 §§5.1, 5.3–5.4)
             </div>
@@ -608,10 +598,10 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
       {/* Step 2: HSM Import */}
       {currentStep === 1 && (
         <div className="bg-muted/30 rounded-lg p-4 border border-border space-y-3">
-          <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Lock size={15} className="text-primary" /> Step 2: Import into HSM (PKCS#11)
-          </h2>
-          <div className="bg-background rounded p-3 border border-border">
+          </h3>
+          <div className="space-y-1.5">
             <div className="text-xs text-muted-foreground mb-2">
               Locally Generated Sample Key Container
             </div>
@@ -620,11 +610,11 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </pre>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-background rounded p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs text-muted-foreground mb-1">key_ID (UUID)</div>
               <code className="text-xs font-mono text-foreground break-all">{state.keyId}</code>
             </div>
-            <div className="bg-background rounded p-3 border border-border">
+            <div className="space-y-1.5">
               <div className="text-xs text-muted-foreground mb-1">QKD Secret (32 B)</div>
               <code className="text-xs font-mono text-primary break-all">{state.qkdSecret}</code>
             </div>
@@ -665,9 +655,9 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
       {/* Step 3: SP 800-108 KDF */}
       {currentStep === 2 && (
         <div className="bg-muted/30 rounded-lg p-4 border border-border space-y-3">
-          <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Cpu size={15} className="text-primary" /> Step 3: NIST SP 800-108 Counter-Mode KDF
-          </h2>
+          </h3>
           <div className="border-2 border-dashed border-primary/40 rounded-lg p-4 relative">
             <div className="absolute -top-3 left-4 bg-background px-2 text-xs font-bold text-primary">
               HSM — PKCS#11 C_DeriveKey()
@@ -680,14 +670,14 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
               <div>Context: 16 session-ID bytes, displayed in hex</div>
               <div>L: 256 bits, encoded as a 32-bit big-endian integer</div>
             </div>
-            <div className="mt-3 bg-muted/40 rounded p-3 border border-border">
+            <div className="mt-3 space-y-1.5">
               <div className="text-xs font-bold text-muted-foreground mb-1">
                 SP 800-108 Rev. 1 Counter-Mode formula (§4.1)
               </div>
               <code className="text-xs font-mono text-foreground">
                 K(i) = PRF(KI, [i]₂ ‖ Label ‖ 0x00 ‖ Context ‖ [L]₂)
               </code>
-              <p className="text-[11px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 SP 800-108 Rev. 1 defines three PRF-based KDF modes: <strong>Counter Mode</strong>{' '}
                 (§4.1, demonstrated here), <strong>Feedback Mode</strong> (§4.2, chaining{' '}
                 <code>K(i−1)</code> with an optional IV), and{' '}
@@ -707,12 +697,12 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </a>
             <span className="text-xs text-muted-foreground">—</span>
             <a
-              href="https://docs.oasis-open.org/pkcs11/pkcs11-curr/v3.0/os/pkcs11-curr-v3.0-os.html"
+              href="https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-primary flex items-center gap-1 hover:underline"
             >
-              PKCS#11 v3.0 Mechanisms <ExternalLink size={11} />
+              PKCS#11 v3.2 Mechanisms <ExternalLink size={11} />
             </a>
           </div>
           <WhyThisMatters title="Why KDF After Key Exchange?" variant="info">
@@ -745,9 +735,9 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
       {/* Step 4: Session Key Output */}
       {currentStep === 3 && (
         <div className="bg-muted/30 rounded-lg p-4 border border-border space-y-3">
-          <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <CheckCircle2 size={15} className="text-primary" /> Step 4: Session Key Output
-          </h2>
+          </h3>
           <p className="text-xs text-muted-foreground" role="status">
             {state.outputOrigin === 'live-kbkdf'
               ? 'Sample C_DeriveKey returned bytes; displayed in JavaScript.'
@@ -759,11 +749,11 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
       {/* Step 5: Session Key Use */}
       {currentStep === 4 && (
         <div className="bg-muted/30 rounded-lg p-4 border border-border space-y-3">
-          <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Zap size={15} className="text-primary" /> Step 5: Session Key Use
-          </h2>
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div className="glass-panel p-3">
+            <div className="rounded-xl border border-border bg-card p-3">
               <div className="font-bold text-foreground mb-2">Option A — Bulk Encryption</div>
               <div className="text-muted-foreground space-y-1">
                 <div>Algorithm: AES-256-GCM</div>
@@ -775,7 +765,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                 </div>
               </div>
             </div>
-            <div className="glass-panel p-3">
+            <div className="rounded-xl border border-border bg-card p-3">
               <div className="font-bold text-foreground mb-2">
                 Option B — TLS 1.3 PSK (RFC 9258)
               </div>
@@ -796,21 +786,12 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             </div>
           </div>
 
-          <div className="bg-muted/30 rounded p-3 border border-border">
+          <div className="space-y-1.5">
             <div className="text-xs font-bold text-muted-foreground mb-1">Key rotation</div>
             <p className="text-xs text-muted-foreground">
               QKD continuously generates fresh key material. The HSM can be programmed to rotate
               session keys on a schedule by fetching a new key_ID from the QKD key manager and
-              repeating the SP 800-108 derivation with an incremented context counter. See{' '}
-              <a
-                href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-108r1.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                NIST SP 800-108 §5.1
-              </a>
-              .
+              repeating the SP 800-108 derivation with an incremented context counter.
             </p>
           </div>
         </div>
@@ -819,9 +800,9 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
       {/* Completed summary */}
       {currentStep === 5 && (
         <div className="bg-status-success/5 rounded-lg p-4 border border-status-success/20 space-y-3">
-          <h2 className="text-sm font-bold text-status-success flex items-center gap-2">
+          <h3 className="type-block-title text-status-success flex items-center gap-2">
             <CheckCircle2 size={16} /> Sample Walkthrough Complete — Scope Shown Below
-          </h2>
+          </h3>
           <p className="text-xs text-muted-foreground" role="status">
             {state.outputOrigin === 'live-kbkdf'
               ? 'Sample C_DeriveKey returned bytes; displayed in JavaScript.'
@@ -829,12 +810,15 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           </p>
           <p className="text-xs text-muted-foreground">
             Related standards (not protocol conformance):{' '}
-            <a href="/library?ref=ETSI-GS-QKD-014" className="text-primary hover:underline">
+            <a
+              href={collectionLink('quantum', 'ETSI-GS-QKD-014')}
+              className="text-primary hover:underline"
+            >
               ETSI GS QKD 014
             </a>{' '}
             ·{' '}
             <a href="/library?ref=PKCS11-V32-OS-OASIS" className="text-primary hover:underline">
-              PKCS#11 v3.0
+              PKCS#11 v3.2
             </a>{' '}
             ·{' '}
             <a href="/library?ref=NIST-SP-800-108-R1" className="text-primary hover:underline">
@@ -910,6 +894,9 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                   : 'ready'
         }
         label="Key derivation output"
+        // The demo's own status line states whether a live KBKDF ran or an illustration was shown;
+        // a generic "Done" here would claim a derivation after only the fetch or an illustration.
+        completion={false}
         firstVerb="Fetch QKD key"
         error={operationError ? `Sample operation failed: ${operationError}` : undefined}
         onRetry={currentStep < STEPS.length ? stepHandlers[currentStep] : undefined}

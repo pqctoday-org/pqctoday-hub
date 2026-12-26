@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { ChevronRight, ChevronDown } from 'lucide-react'
+import { InlineCodeText } from '@/components/grammar'
 import type { TtlvNode } from '@/wasm/kmip/kmipEngine'
 import { tagName, ENUM_NAMES, normalizeHexKey } from '@/wasm/kmip/kmipMeta'
 import { Term } from '@/components/Playground/learnkit/Term'
@@ -89,7 +90,7 @@ function Node({ node, depth, annotated }: { node: TtlvNode; depth: number; annot
           className="text-muted-foreground/80 break-words"
           style={{ paddingLeft: `${depth * 14 + 18}px` }}
         >
-          {caption}
+          <InlineCodeText text={caption} />
         </p>
       )}
       {isStruct &&

@@ -2,8 +2,7 @@
 import { useState, useMemo } from 'react'
 import { X } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { Button } from '@/components/ui/button'
-import { Chip, Expander, verbLabel } from '@/components/grammar'
+import { Chip, Expander, RoleButton, verbLabel } from '@/components/grammar'
 import { StoryRow } from '@/components/storybook'
 import type { MaturityRequirement, PillarId, MaturityLevel } from '@/types/MaturityTypes'
 import { MATURITY_LEVEL_LABELS } from '@/components/PKILearning/modules/CryptoMgmtModernization/data/cpmMaturityModel'
@@ -189,15 +188,10 @@ export function MaturityEvidenceGrid({
             {filtered.length} requirements)
           </span>
           {onClearRefFilter && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClearRefFilter}
-              className="h-auto px-1 py-0 shrink-0 inline-flex items-center gap-1 text-primary hover:text-primary/80 hover:bg-transparent font-medium"
-            >
-              <X size={12} />
+            <RoleButton emphasis="quiet" dense onClick={onClearRefFilter} className="shrink-0">
+              <X size={12} aria-hidden="true" />
               Show all
-            </Button>
+            </RoleButton>
           )}
         </div>
       )}
@@ -264,8 +258,8 @@ export function MaturityEvidenceGrid({
                 <tr key={level} className={cls.row}>
                   <td className="p-2.5 border-b border-border align-middle">
                     <div className="flex flex-col">
-                      <span className={`text-[10px] font-bold ${cls.label}`}>Tier {level}</span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className={`type-small font-bold ${cls.label}`}>Tier {level}</span>
+                      <span className="type-small text-muted-foreground">
                         {MATURITY_LEVEL_LABELS[level]}
                       </span>
                     </div>
@@ -279,17 +273,17 @@ export function MaturityEvidenceGrid({
                         className="p-2 border-b border-border text-center align-middle"
                       >
                         {count > 0 ? (
-                          <Button
-                            variant="ghost"
-                            size="sm"
+                          <RoleButton
+                            emphasis="quiet"
+                            dense
                             onClick={() => handleCellClick(level, p.id)}
-                            className={`h-auto p-0 inline-flex items-center justify-center w-full min-h-[36px] rounded border transition-all font-semibold text-sm ${
+                            className={`p-0 inline-flex items-center justify-center w-full min-h-[36px] rounded border transition-all font-semibold text-sm ${
                               isActive ? cls.cellActive : `${cls.cell} ${cls.badge}`
                             }`}
                             title={`${count} requirement${count !== 1 ? 's' : ''} — Tier ${level} · ${p.label}`}
                           >
                             {count}
-                          </Button>
+                          </RoleButton>
                         ) : (
                           <span className="text-muted-foreground/40 text-sm">—</span>
                         )}
@@ -307,22 +301,22 @@ export function MaturityEvidenceGrid({
       {selected && cellRequirements.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-semibold font-display text-heading">
+            <h4 className="type-block-title">
               {PILLARS.find((p) => p.id === selected.pillar)?.label} · Tier {selected.tier}{' '}
               {MATURITY_LEVEL_LABELS[selected.tier]}
             </h4>
             <span className="text-xs text-muted-foreground">
               {cellRequirements.length} requirement{cellRequirements.length !== 1 ? 's' : ''}
             </span>
-            <Button
-              variant="ghost"
-              size="sm"
+            <RoleButton
+              emphasis="quiet"
+              dense
               onClick={() => setSelected(null)}
-              className="h-auto p-0 ml-auto text-muted-foreground hover:text-foreground hover:bg-transparent transition-colors"
+              className="ml-auto"
               aria-label="Close"
             >
-              <X size={14} />
-            </Button>
+              <X size={14} aria-hidden="true" />
+            </RoleButton>
           </div>
           <div className="max-h-[480px] overflow-y-auto space-y-2 pr-1">
             {cellRequirements.map((req, i) => (

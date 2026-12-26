@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { inflateSync } from 'node:zlib'
 import { X509Certificate } from 'node:crypto'
-import captures from '../../VPNSSHModule/data/tlsMeasuredSamples.json'
+import captures from '@/components/PKILearning/common/protocolHandshakes/tlsMeasuredSamples.json'
 import variants from './handshakeCertificateVariants.json'
 import {
   compareMeasuredHandshake,

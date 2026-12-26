@@ -22,6 +22,7 @@ import { HARDENED_DERIVATION } from '../utils/cryptoConstants'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
+import { Expander } from '@/components/grammar'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
 import {
   hsm_importGenericSecret,
@@ -34,6 +35,7 @@ import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { HDWalletFlowDiagram } from '../components/CryptoFlowDiagram'
 import { AlertTriangle } from 'lucide-react'
 import { Bip32VectorCheck } from './Bip32VectorCheck'
+import { Erc8517SeedCheck } from './Erc8517SeedCheck'
 
 function derivePathWasm(
   M: SoftHSMModule,
@@ -113,7 +115,7 @@ const KeyDerivationTree: React.FC<KeyDerivationTreeProps> = ({ leaves }) => {
 
   return (
     <div className="glass-panel border border-border rounded-xl p-4 mb-4">
-      <h3 className="text-sm font-semibold text-foreground mb-3">BIP44 Derivation Tree</h3>
+      <h3 className="type-block-title mb-3">BIP44 Derivation Tree</h3>
       <pre className="font-mono text-xs leading-relaxed text-muted-foreground overflow-x-auto">
         <span className="text-foreground font-semibold">m</span>
         {' (master — HMAC-SHA512 of seed)\n'}
@@ -360,10 +362,22 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
               'EIP-7932 (Draft) proposes a registry and precompile for alternative signature algorithms on native accounts and needs a hard fork; ERC-4337 smart-contract wallets can already verify other signature schemes in contract code.',
           },
           {
-            label: 'HNDL Threat',
-            value: '⚠ Harvest Now, Decrypt Later',
+            label: 'Post-quantum seed derivation',
+            value: 'ERC-8517 (Draft) for validators',
             description:
-              'Public keys are permanently recorded on-chain. Adversaries can harvest them today and forge signatures once a CRQC is available. Addresses that have never spent funds (keys not yet revealed) are safer.',
+              'Because the seed is symmetric, the same mnemonic can also seed post-quantum keys. ERC-8517 (Draft) derives Ethereum validator leanXMSS and VRF seeds with the SLIP-0010 hardened step under its own master-key string, then HKDF-Expand. It covers validator and builder seeds only, not ML-DSA, Falcon or SLH-DSA keys for user wallets.',
+          },
+          {
+            label: 'Post-quantum keys for user wallets',
+            value: 'Solana key registry (demo)',
+            description:
+              "Solana's planned key registry derives ML-DSA, Falcon and SLH-DSA backup keys for a user wallet. It starts from the wallet's own 32 B Ed25519 seed, not from the mnemonic, so each address gets its own set. The existing backup still covers them, because it restores that seed.",
+          },
+          {
+            label: 'HNFL Threat',
+            value: '⚠ Harvest Now, Forge Later',
+            description:
+              'Public keys are permanently recorded on-chain. Adversaries can harvest them today and forge signatures once a CRQC is available. Bitcoin hashed-key (P2PKH, P2WPKH) and Ethereum addresses that have never sent are safer; Taproot outputs and Solana wallets are exposed from the start.',
           },
         ],
       },
@@ -707,12 +721,14 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         '   This summary does not assess seed entropy or handling and cannot establish mnemonic or seed security. Derived EC keys remain a separate quantum-risk consideration.\n\n' +
         'Migration Path:\n' +
         '  • Bitcoin: BIP-360 (P2MR) removes the key-spend path;\n' +
-        '    PQ signatures are a separate, not yet specified proposal.\n' +
-        '  • Ethereum: EIP-7932 (Draft) proposes a registry of signature algorithms for native accounts (hard fork); ERC-4337 smart accounts can verify other schemes in contract code.\n' +
-        '  • Both require protocol-level changes (soft-fork or hard-fork).\n\n' +
-        'HNDL Risk (Harvest Now, Decrypt Later):\n' +
+        '    PQ signatures are a separate proposal; SHRINCS is a draft hash-based candidate.\n' +
+        '  • Ethereum: EIP-7932 (Draft) proposes a registry of signature algorithms for native accounts (hard fork); ERC-4337 smart accounts can verify other schemes in contract code; the Ethereum Foundation plan targets the first half of 2027.\n' +
+        '  • Solana: a planned native program (target Q1 2027) lets wallets pre-register post-quantum recovery keys.\n' +
+        '  • Native support needs protocol-level changes (soft-fork or hard-fork); Ethereum smart accounts can start without one.\n\n' +
+        'HNFL Risk (Harvest Now, Forge Later):\n' +
         '  • Public keys are permanently on-chain.\n' +
-        "  • Addresses that haven't spent (keys unexposed) are safer.\n" +
+        '  • Bitcoin hashed-key (P2PKH, P2WPKH) and Ethereum addresses that have never sent are safer.\n' +
+        '  • Taproot outputs and Solana wallets are exposed from the start.\n' +
         '  • Reusing addresses exposes the public key — increases risk.'
     }
 
@@ -744,6 +760,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
       </div>
 
       <Bip32VectorCheck hsm={hsm} />
+      <Erc8517SeedCheck />
 
       <StepWizard
         steps={steps}
@@ -765,14 +782,14 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
           <div className="grid grid-cols-4 gap-2">
             {mnemonic.split(' ').map((word, i) => (
               <div key={i} className="flex items-center gap-1.5 rounded bg-muted/40 px-2 py-1">
-                <span className="text-[10px] text-muted-foreground font-mono w-4 shrink-0">
+                <span className="type-code text-muted-foreground font-mono w-4 shrink-0">
                   {i + 1}.
                 </span>
                 <span className="text-xs font-mono text-foreground font-semibold">{word}</span>
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Word 24 includes checksum bits. Each word encodes 11 bits from the entropy.
           </p>
         </div>
@@ -790,14 +807,13 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
       )}
 
       {derivedLeaves.length > 0 && wizard.currentStep > 3 && (
-        <details className="mt-4 glass-panel border border-border p-3 rounded-xl">
-          <summary className="text-xs font-medium text-foreground cursor-pointer hover:text-primary transition-colors">
-            Show derivation tree from Step 4
-          </summary>
-          <div className="mt-3">
-            <KeyDerivationTree leaves={derivedLeaves} />
-          </div>
-        </details>
+        <div className="mt-4 glass-panel border border-border p-3 rounded-xl">
+          <Expander compact title="Show derivation tree from Step 4">
+            <div className="mt-3">
+              <KeyDerivationTree leaves={derivedLeaves} />
+            </div>
+          </Expander>
+        </div>
       )}
 
       {hsm.isReady && (
@@ -819,7 +835,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         />
       )}
 
-      <p className="text-[11px] text-muted-foreground text-center pt-4">
+      <p className="type-small text-muted-foreground text-center pt-4">
         Educational browser sandbox — mnemonics, seeds, and derived keys generated here are not for
         production wallets or real funds.
       </p>

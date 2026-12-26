@@ -11,7 +11,8 @@ import {
   IKE_AUTH_SK_BYTES,
   type IKEv2Mode,
   type IKEv2ExchangeData,
-} from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+} from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
+import { isQuantumSafeAuth } from './vpn/authKeys'
 
 interface Props {
   /** Highlights the card matching the simulator's currently selected KE mode. */
@@ -47,12 +48,19 @@ const SPEC_CITATIONS = [
     href: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/',
   },
   {
-    label: 'draft-sfluhrer-ipsecme-ikev2-mldsa',
-    href: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ipsecme-ikev2-mldsa/',
+    label: 'draft-ietf-ipsecme-ikev2-pqc-auth',
+    href: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/',
   },
+  { label: 'RFC 7427 (Digital Signature method)', href: 'https://www.rfc-editor.org/rfc/rfc7427' },
+  {
+    label: 'draft-ietf-ipsecme-pq-hybrid-auth',
+    href: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/',
+  },
+  { label: 'RFC 10073 (Composite ML-DSA)', href: 'https://www.rfc-editor.org/rfc/rfc10073' },
   { label: 'RFC 9881 (ML-DSA in X.509)', href: 'https://www.rfc-editor.org/rfc/rfc9881' },
   { label: 'FIPS 203 (ML-KEM)', href: 'https://doi.org/10.6028/NIST.FIPS.203' },
   { label: 'FIPS 204 (ML-DSA)', href: 'https://doi.org/10.6028/NIST.FIPS.204' },
+  { label: 'FIPS 205 (SLH-DSA)', href: 'https://doi.org/10.6028/NIST.FIPS.205' },
   {
     label: 'PKCS#11 v3.2 (OASIS)',
     href: 'https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html',
@@ -76,11 +84,11 @@ function SizeBar({ bytes, max, className }: { bytes: number; max: number; classN
 
 function Pill({ ok, label }: { ok: boolean; label: string }) {
   return ok ? (
-    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-status-success/30 bg-status-success/10 text-status-success">
+    <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-status-success/30 bg-status-success/10 text-status-success">
       <CheckCircle className="h-3 w-3" /> {label}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-status-error/30 bg-status-error/10 text-status-error">
+    <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-status-error/30 bg-status-error/10 text-status-error">
       <XCircle className="h-3 w-3" /> {label}
     </span>
   )
@@ -131,9 +139,9 @@ function ModeCard({ mode, selected }: { mode: IKEv2Mode; selected: boolean }) {
       <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${accent.bar}`} />
       <div className="flex items-start gap-2 mb-3">
         <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${accent.text}`} />
-        <h4 className={`text-sm font-bold ${accent.text}`}>{config.label}</h4>
+        <h4 className={`type-block-title ${accent.text}`}>{config.label}</h4>
         {selected && (
-          <span className="ml-auto text-[10px] font-mono px-2 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
+          <span className="ml-auto type-code font-mono px-2 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
             selected
           </span>
         )}
@@ -192,12 +200,13 @@ function ModeCard({ mode, selected }: { mode: IKEv2Mode; selected: boolean }) {
         )}
 
         <div className="pt-2 border-t border-border/30">
-          <p className="text-[10px] text-muted-foreground leading-relaxed">
+          <p className="type-small text-muted-foreground leading-relaxed">
             Authentication and key establishment are separate choices. PSK authentication relies on
             a securely shared secret with sufficient entropy; RSA signatures are vulnerable to a
-            cryptographically relevant quantum computer, while ML-DSA is a post-quantum signature
-            option. Authentication alone does not establish post-quantum confidentiality. Ordinary
-            IKEv2 PSK authentication is not the additional key-mixing extension in RFC 8784.
+            cryptographically relevant quantum computer, while ML-DSA and SLH-DSA are post-quantum
+            signatures and a composite joins ML-DSA with a classical one. Authentication alone does
+            not establish post-quantum confidentiality. Ordinary IKEv2 PSK authentication is not the
+            additional key-mixing extension in RFC 8784.
           </p>
         </div>
       </div>
@@ -213,9 +222,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <Network className="w-4 h-4 text-muted-foreground" />
-        <h3 className="text-sm font-semibold text-foreground">
-          IKEv2 handshake — classical vs hybrid vs pure-PQC
-        </h3>
+        <h3 className="type-block-title">IKEv2 handshake — classical vs hybrid vs pure-PQC</h3>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -226,14 +233,14 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
 
       {/* IKE_AUTH growth per auth method */}
       <div className="glass-panel p-4 space-y-2">
-        <h4 className="text-xs font-semibold text-foreground">
+        <h4 className="type-block-title">
           IKE_AUTH growth by authentication method (SK payload, one message)
         </h4>
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
+        <p className="type-small text-muted-foreground leading-relaxed">
           Certificate authentication adds the peer certificate plus the AUTH signature to the
-          encrypted IKE_AUTH payload. ML-DSA pushes IKE_AUTH well past the 1,500 B Ethernet MTU (RFC
-          894) — this is the message that most needs RFC 7383 fragmentation (IKE_SA_INIT cannot
-          fragment at all).
+          encrypted IKE_AUTH payload. ML-DSA, composite and above all SLH-DSA push IKE_AUTH well
+          past the 1,500 B Ethernet MTU (RFC 894) — this is the message that most needs RFC 7383
+          fragmentation (IKE_SA_INIT cannot fragment at all).
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
@@ -252,7 +259,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
             </thead>
             <tbody>
               {authEntries.map(([method, bytes]) => {
-                const isMlDsa = method.startsWith('ML-DSA')
+                const safe = isQuantumSafeAuth(method)
                 const isPsk = method === 'PSK'
                 return (
                   <tr key={method} className="border-b border-border/20">
@@ -264,19 +271,23 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
                         bytes={bytes}
                         max={maxAuth}
                         className={
-                          isMlDsa
-                            ? 'bg-primary/80'
-                            : isPsk
-                              ? 'bg-muted-foreground/50'
+                          isPsk
+                            ? 'bg-muted-foreground/50'
+                            : safe
+                              ? 'bg-primary/80'
                               : 'bg-destructive/60'
                         }
                       />
                     </td>
                     <td className="py-1.5">
-                      {isMlDsa || isPsk ? (
-                        <span className="text-status-success">✓</span>
+                      {safe ? (
+                        <span className="text-status-success" role="img" aria-label="Yes">
+                          ✓
+                        </span>
                       ) : (
-                        <span className="text-status-error">✗</span>
+                        <span className="text-status-error" role="img" aria-label="No">
+                          ✗
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -285,12 +296,15 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
+        <p className="type-small text-muted-foreground leading-relaxed">
           ML-KEM key exchange uses IANA-assigned IKEv2 KE Methods 35/36/37 (ML-KEM-512/768/1024);
-          the ML-DSA IKEv2 AUTH method (draft-sfluhrer-ipsecme-ikev2-mldsa) has no IANA assignment
-          yet. ML-DSA X.509 certificate OIDs are standardised in RFC 9881. PSK authentication is
-          symmetric and therefore quantum-resistant, provided the key is distributed securely and
-          has sufficient entropy.
+          ML-DSA authentication needs no new number: it uses the existing Digital Signature method
+          of RFC 7427, as set out in draft-ietf-ipsecme-ikev2-pqc-auth (in the RFC Editor queue).
+          The same draft covers SLH-DSA. ML-DSA X.509 certificate OIDs are standardized in RFC 9881.
+          A composite ML-DSA signature stays quantum-safe as long as its ML-DSA half holds; the
+          certificate format is RFC 10073, and its use in IKEv2 is an early working-group draft
+          (draft-ietf-ipsecme-pq-hybrid-auth). PSK authentication is symmetric and therefore
+          quantum-resistant, provided the key is distributed securely and has sufficient entropy.
         </p>
       </div>
 
@@ -302,7 +316,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
             href={c.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
+            className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
           >
             <ExternalLink className="h-2.5 w-2.5" />
             {c.label}

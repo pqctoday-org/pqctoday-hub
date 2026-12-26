@@ -9,7 +9,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'homomorphic-encryption',
   version: '1.3.0',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-24',
 
   // ORDER MATTERS (see ModuleContent.standards): the documents this module's own
   // claims come from go first. The FHE sections cite ISO/IEC 28033 for the scheme
@@ -22,9 +22,28 @@ export const content: ModuleContent = {
     getStandard('lattigo-v6.2.0'),
     getStandard('fhe-rs-v0.1.1'),
     getStandard('IACR-ePrint-2025-075'),
+    getStandard('IACR-ePrint-2010-560'),
+    getStandard('IACR-ePrint-2014-535'),
+    getStandard('IACR-ePrint-2016-421'),
+    getStandard('IACR-ePrint-2018-421'),
+    getStandard('IACR-ePrint-2020-1203'),
+    getStandard('IACR-ePrint-2020-1533'),
+    getStandard('IACR-ePrint-2022-024'),
+    getStandard('IACR-ePrint-2022-816'),
+    getStandard('IACR-ePrint-2024-116'),
+    getStandard('IACR-ePrint-2024-127'),
+    getStandard('IACR-ePrint-2024-202'),
+    getStandard('IACR-ePrint-2024-853'),
+    getStandard('IACR-ePrint-2025-699'),
     getStandard('EPC-342-08-v16-0-1-Guidelines-on-Cryptographic-Algorithms-Us'),
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
+    getStandard('FIPS-140-3-STANDARD'),
+    getStandard('NIST-SP-800-140C'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('NIST-IR-8214C-NIST-First-Call-for-Multi-Party-Threshold-Sche'),
+    getStandard('NSA CNSA 2.0 FAQ'),
+    getStandard('BSI TR-02102-1'),
   ],
 
   algorithms: [getAlgorithm('ML-KEM-768'), getAlgorithm('ML-DSA-65')],

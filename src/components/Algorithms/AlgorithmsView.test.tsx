@@ -106,15 +106,15 @@ describe('AlgorithmsView', () => {
         </MemoryRouter>
       )
       expect(screen.getByText(/Post-Quantum Algorithms & Protocols/i)).toBeInTheDocument()
-      expect(
-        screen.getAllByText(/track their support across IETF protocols/i)[0]
-      ).toBeInTheDocument()
-      // dataSource moved off PageHeader into usePageActionsStore
-      // (page-action-strip rollout, 2026-08-01) — it now renders in
-      // MainLayout's top bar via PageActionStrip, not in AlgorithmsView's own
-      // tree, so this checks the store registration directly.
+      expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
+      // Each tab draws its own Data source line under its list, so the page registers inPage:
+      // the layout adds no second line and the top bar's Info goes to the page's own. Both files
+      // still name Info and the Sources drawer.
       await waitFor(() =>
-        expect(usePageActionsStore.getState().current?.dataSource).toMatch(/Data Sources:/i)
+        expect(usePageActionsStore.getState().current?.dataSource).toMatchObject({
+          name: expect.stringMatching(/transitions.*\.csv, .*\.csv/),
+          inPage: true,
+        })
       )
       expect(await screen.findByText('Transition Guide')).toBeInTheDocument()
       expect(await screen.findByText('Detailed Comparison')).toBeInTheDocument()
@@ -283,7 +283,7 @@ describe('AlgorithmsView', () => {
       )
       // Teaser card heading is unique to the curious-preview branch.
       expect(
-        await screen.findByText(/catalogue entries — three common starting points/)
+        await screen.findByText(/catalog entries — three common starting points/)
       ).toBeInTheDocument()
       // Tabs and comparison-table mocks must NOT render in preview mode.
       expect(screen.queryByText('Transition Guide')).not.toBeInTheDocument()
@@ -309,7 +309,7 @@ describe('AlgorithmsView', () => {
       // After unlock the teaser disappears and the tabs return.
       await waitFor(() => {
         expect(
-          screen.queryByText(/catalogue entries — three common starting points/)
+          screen.queryByText(/catalog entries — three common starting points/)
         ).not.toBeInTheDocument()
       })
       expect(await screen.findByText('Transition Guide')).toBeInTheDocument()
@@ -324,7 +324,7 @@ describe('AlgorithmsView', () => {
       )
       await screen.findByText('Transition Guide')
       expect(
-        screen.queryByText(/catalogue entries — three common starting points/)
+        screen.queryByText(/catalog entries — three common starting points/)
       ).not.toBeInTheDocument()
     })
   })
@@ -403,7 +403,7 @@ describe('AlgorithmsView', () => {
       )
       const counts = await screen.findByTestId('catalogue-row-counts')
       expect(counts).toHaveTextContent(
-        /0 catalogue rows shown; 5 withheld \(3 unclassified, 2 placeholders\)/
+        /0 catalog rows shown; 5 withheld \(3 unclassified, 2 placeholders\)/
       )
       expect(counts).not.toHaveTextContent(/published catalogue rows/)
     })
@@ -418,6 +418,7 @@ describe('AlgorithmsView', () => {
       expect(screen.queryByText(/View Top 4/)).not.toBeInTheDocument()
       // The shortcut is the role's one entry in the For-you note (it replaced a second button with the
       // same destination): the published FIPS examples, never a ranking.
+      fireEvent.click(screen.getByRole('button', { name: /what this means/ }))
       expect(
         await screen.findByRole('button', { name: /View common NIST examples/ })
       ).toBeInTheDocument()
@@ -442,7 +443,7 @@ describe('AlgorithmsView', () => {
         </MemoryRouter>
       )
       expect(
-        await screen.findByRole('link', { name: /PQC Candidates & Standardisation Lifecycle/ })
+        await screen.findByRole('link', { name: /PQC Candidates & Standardization Lifecycle/ })
       ).toBeInTheDocument()
     })
 

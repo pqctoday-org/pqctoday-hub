@@ -9,6 +9,7 @@ import {
   DATABASE_PQC_STATUS_LABELS,
 } from '../data/databaseConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 interface ChecklistItem {
   id: string
@@ -41,7 +42,7 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
     category: 'inventory',
     label: 'External KMS integration configured',
     description:
-      'KMIP 2.0 connection established from database servers to external KMS (Thales/HashiCorp/AWS). Connectivity tested with PING and LOCATE operations.',
+      'KMIP connection established from database servers to an external key manager that offers a KMIP endpoint (AWS KMS does not). Connectivity tested.',
     priority: 'high',
   },
   // Technical
@@ -50,7 +51,7 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
     category: 'technical',
     label: 'PQC-capable KMS available',
     description:
-      'Thales CipherTrust Manager (ML-KEM on its web interface from v2.20.0), AWS KMS (ML-DSA signing keys, ML-KEM key specs and hybrid post-quantum TLS, but RSA import wrapping keys (SM2 wrapping keys in the China Regions only)), or Azure Managed HSM with PQC support provisioned and accessible from all database hosts.',
+      'Thales CipherTrust Manager (ML-KEM on its web interface from v2.20.0), AWS KMS (ML-DSA signing keys, ML-KEM key specs and hybrid post-quantum TLS, but RSA import wrapping keys (SM2 wrapping keys in the China Regions only)), or another KMS whose vendor documents PQC support, provisioned and accessible from all database hosts.',
     priority: 'critical',
   },
   {
@@ -64,9 +65,9 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
   {
     id: 'tde-reencrypt',
     category: 'technical',
-    label: 'TDE re-encryption tested in non-prod',
+    label: 'TDE protector change tested in non-prod',
     description:
-      'Online TDE re-encryption with new ML-KEM-wrapped DEK tested on non-production replica. Performance impact measured and documented.',
+      'Protector change, restore and rollback tested on a non-production replica (with ML-KEM only where the product documents it). Performance impact measured and documented.',
     priority: 'high',
   },
   {
@@ -99,7 +100,7 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
     category: 'compliance',
     label: 'Migration window scheduled',
     description:
-      'Maintenance windows booked for online re-encryption of high-risk databases. Change management approval obtained. Rollback procedure documented.',
+      'Maintenance windows booked for the protector change, and any data rewrite, on high-risk databases. Change management approval obtained. Rollback procedure documented.',
     priority: 'medium',
   },
 ]
@@ -150,14 +151,8 @@ export const DatabaseMigrationReadiness: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">
-        Checking these sample planning items records your review; it does not test database or
-        provider compatibility or establish migration readiness. With your own tools, evaluate
-        supported versions, confidentiality requirements, dependencies and representative workload
-        tests.
-      </p>
       {/* Sample checklist coverage */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-4 mb-3">
           <div>
             <div className="text-sm font-bold text-foreground">Sample Checklist Coverage</div>
@@ -165,7 +160,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
               {checkedCount} of {totalItems} items reviewed
             </div>
           </div>
-          <div className={`text-3xl font-bold ${scoreColor}`}>{score}%</div>
+          <div className={`type-stat ${scoreColor}`}>{score}%</div>
         </div>
         <div className="h-3 bg-muted rounded-full overflow-hidden">
           <div
@@ -188,7 +183,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
           const catChecked = items.filter((item) => checked.has(item.id)).length
           const catLabel = CATEGORY_LABELS[category]
           return (
-            <div key={category} className="glass-panel p-5">
+            <div key={category} className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center gap-2 mb-4">
                 <span className={`text-sm font-bold ${catLabel.color}`}>{catLabel.label}</span>
                 <span className="text-xs text-muted-foreground">
@@ -203,7 +198,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
                       variant="ghost"
                       key={item.id}
                       type="button"
-                      className={`h-auto whitespace-normal w-full text-left rounded-lg border p-3 transition-colors ${
+                      className={`max-md:min-h-touch h-auto whitespace-normal w-full text-left rounded-lg border p-3 transition-colors ${
                         isChecked
                           ? 'border-status-success/30 bg-status-success/5'
                           : 'border-border bg-muted/20 hover:bg-muted/40'
@@ -225,11 +220,11 @@ export const DatabaseMigrationReadiness: React.FC = () => {
                             >
                               {item.label}
                             </span>
-                            <span
-                              className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PRIORITY_STYLES[item.priority]}`}
+                            <TagChip
+                              className={`px-1.5 py-0.5 rounded border ${PRIORITY_STYLES[item.priority]}`}
                             >
                               {item.priority}
-                            </span>
+                            </TagChip>
                           </div>
                           <p className="text-xs text-muted-foreground">{item.description}</p>
                         </div>
@@ -245,7 +240,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
 
       {/* Priority Gaps */}
       {uncheckedCritical.length > 0 && (
-        <div className="glass-panel p-5">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle size={16} className="text-status-error" />
             <div className="text-sm font-bold text-status-error">
@@ -264,7 +259,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
       )}
 
       {/* Database fleet complexity table */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="text-sm font-bold text-foreground mb-3">
           Database Fleet Migration Complexity
         </div>
@@ -302,7 +297,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
                         : 'Lower implementation complexity — risk and priority not assessed'
                 return (
                   <tr key={db.id} className="border-b border-border/50">
-                    <td className="py-2 px-2 font-medium text-foreground">{db.vendor}</td>
+                    <td className="py-2 px-2 font-medium text-foreground">{db.dbName}</td>
                     <td className={`py-2 px-2 font-bold ${complexity.color}`}>
                       {complexity.label}
                     </td>

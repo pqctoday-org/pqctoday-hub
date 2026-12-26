@@ -26,6 +26,7 @@ import {
   ANCHOR_SCENARIO,
   inSentence,
 } from '../../data/anchorScenario'
+import { TagChip } from '@/components/grammar'
 
 // ── Shared helpers (used by SharedSections and the Shared workshops) ────────
 
@@ -47,7 +48,7 @@ export const PlainSource = ({ children }: { children: ReactNode }) => (
 
 /** "As of 24 September 2026" marker for a version-sensitive claim (build spec §6.5). */
 export const AsOf = ({ label = AS_OF_LABEL }: { label?: string }) => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 type-small font-medium text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" />
     {label}
   </span>
@@ -121,9 +122,9 @@ export const Callout = ({
 
 /** Small "fictional" badge that must accompany the anchor product's name. */
 export const FictionalBadge = () => (
-  <span className="ml-1 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+  <TagChip className="ml-1 rounded border border-border bg-muted px-1.5 py-0.5 text-muted-foreground">
     {ANCHOR_SCENARIO.fictionalLabel}
-  </span>
+  </TagChip>
 )
 
 const Prose = ({ children }: { children: ReactNode }) => (
@@ -131,7 +132,7 @@ const Prose = ({ children }: { children: ReactNode }) => (
 )
 
 const H3 = ({ children }: { children: ReactNode }) => (
-  <h3 className="pt-2 text-base font-semibold text-foreground">{children}</h3>
+  <h3 className="type-block-title pt-2">{children}</h3>
 )
 
 // ── Term key above the scheme table ────────────────────────────────────────
@@ -157,7 +158,7 @@ const TableTermKey = () => (
           </dt>
           <dd className="mt-1 text-xs text-muted-foreground">
             {t.meaning}
-            <span className="mt-1 block text-[11px]">
+            <span className="mt-1 block type-small">
               {t.sources.map((source, i) => (
                 <span key={i}>
                   {i > 0 ? ' ' : ''}
@@ -339,13 +340,14 @@ export const FourQuestions = () => (
         production site — whether its evaluator accepts it is a question to ask.
       </li>
       <li>
-        <strong>Payment processor:</strong> not device approval. Possibly enough for its PIN or P2PE
-        HSM requirement. Its own operations still need their own assessment.
+        <strong>Payment processor:</strong> not device approval. Whether it meets a PIN Security or
+        P2PE HSM requirement is set in that standard’s own text, so read the current version. Its
+        own operations still need their own assessment.
       </li>
     </ul>
     <p>
       One true sentence; four different amounts of information. The{' '}
-      <strong>Which scheme answers the question?</strong> workshop step lets you practise this with
+      <strong>Which scheme answers the question?</strong> workshop step lets you practice this with
       real procurement claims.
     </p>
     <p>
@@ -444,7 +446,7 @@ export const ScopeBeforeLevel = () => {
             <div key={c.id} className="rounded-lg border border-border bg-muted/30 p-3">
               <p className="text-xs font-semibold text-foreground">{c.label}</p>
               <p className="mt-1 text-xs text-muted-foreground">{d.summary}</p>
-              <p className="mt-2 text-[11px] text-muted-foreground">
+              <p className="mt-2 type-small text-muted-foreground">
                 <strong className="text-foreground/80">Appliance:</strong> {d.appliance} ·{' '}
                 <strong className="text-foreground/80">Cloud:</strong> {d.cloud}
               </p>
@@ -468,15 +470,59 @@ export const ScopeBeforeLevel = () => {
 
       <Callout tone="warning" title="The multi-tenant cloud trap">
         <p>
-          “Our cloud HSM service is FIPS 140-3 Level 3 validated” is almost always too broad. What
-          can be validated is the <em>module</em> the service runs on. The service wrapper, the SDK,
-          tenant onboarding and the provider’s front end are outside it. A truthful claim reads:{' '}
-          <em>
-            “uses {ANCHOR_SCENARIO.name} module firmware {baseline?.firmware}, validated under
-            certificate #…, in approved mode”
-          </em>{' '}
-          — and the customer then checks that its tenant partition runs that firmware in that mode.
+          “Our cloud HSM service is FIPS 140-3 Level 3 validated” is almost always too broad: only
+          the <em>cryptographic module</em> inside the service can be validated, while the cloud
+          control plane, client SDK, tenant onboarding and front-end servers sit outside it.
+          Separate four distinct cloud deployment models before reading any certificate:
         </p>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5">
+          <li>
+            <strong>1a. Single-tenant Cloud HSM cluster or instance</strong> (such as{' '}
+            <em>AWS CloudHSM</em>, <em>Azure Cloud HSM</em> — Microsoft’s successor to retiring{' '}
+            <em>Azure Dedicated HSM</em>, supported through 31 July 2028 — or{' '}
+            <em>Google Cloud single-tenant HSM</em>): the customer controls a single-tenant HSM
+            cluster or customer-specific security domain (confirm in writing whether the underlying
+            physical HSM hardware is unshared, because “single-tenant” alone does not prove
+            dedicated physical hardware). <strong>Record check:</strong> <em>AWS CloudHSM</em> pages
+            disagree on whether ML-DSA is available in FIPS mode, and they cite Marvell LS2
+            certificate #4703 (classical-only; ML-DSA and ML-KEM marked non-compliant) — ask AWS in
+            writing whether your cluster runs Marvell’s separate PQC-approved #5588 firmware (16
+            November 2026) or #4703 firmware.
+          </li>
+          <li>
+            <strong>1b. Single-tenant security domain on shared HSM hardware</strong> (such as{' '}
+            <em>Azure Managed HSM</em>): each customer gets a dedicated security domain running on
+            physical HSM hardware shared across Managed HSM instances (no PQC key types documented
+            yet).
+          </li>
+          <li>
+            <strong>2. Partitioned multi-tenant HSM-as-a-service</strong> (the{' '}
+            <em>{ANCHOR_SCENARIO.name}</em> cloud teaching model, where <code>network-service</code>{' '}
+            terminates outer TLS on front-end servers; real-world examples include{' '}
+            <em>Thales Luna Cloud HSM</em>): tenants share physical HSMs via firmware partitions.
+            Check the module’s active certificate and firmware (for example{' '}
+            <em>
+              “uses {ANCHOR_SCENARIO.name} module firmware {baseline?.firmware}, validated under
+              certificate #…, in approved mode”
+            </em>
+            ), whether the service adds a{' '}
+            <strong>second partition-terminated encrypted channel</strong> inside outer front-end
+            TLS (a buyer capability check, not a FIPS requirement, and outside the FIPS boundary
+            unless the Security Policy includes it), and who holds module-level master officer
+            authority.
+          </li>
+          <li>
+            <strong>3. Multi-tenant Cloud KMS backed by an HSM fleet</strong> (such as{' '}
+            <em>AWS KMS</em>, <em>Google Cloud KMS</em>, or <em>Azure Key Vault Premium</em>):
+            customers hold no HSM partition or PKCS#11 session; tenant isolation lives in cloud IAM
+            and the KMS control plane outside the HSM boundary. <strong>Record check:</strong>{' '}
+            <em>AWS KMS</em> documents ML-DSA keys and signing in FIPS 140-3 Level 3 HSMs while CMVP
+            #4884 lists classical algorithms only (AWS-LC #5314 for ML-KEM and #5595 / #5596 for
+            ML-KEM and ML-DSA are separate Level 1 software modules); <em>Google Cloud KMS</em>{' '}
+            offers PQC at the software protection level only while citing #4700 (FIPS 140-3, active)
+            and #4399 (FIPS 140-2, Historical) for Cloud HSM.
+          </li>
+        </ul>
       </Callout>
 
       <H3>Versions are part of the scope</H3>
@@ -526,8 +572,23 @@ export const ScopeBeforeLevel = () => {
           Scope first: object, version, configuration, services, environment. Then the level of{' '}
           <em>that</em> object. The <strong>Draw the certification boundary</strong> step lets you
           place each {ANCHOR_SCENARIO.name} component inside or outside a FIPS module, a CC TOE or a
-          PCI device, and shows what the resulting certificate would — and would not — cover.{' '}
-          <AsOf />
+          PCI device, and shows what the resulting certificate would — and would not — cover. When
+          translating certificate scope checks into supplier evaluations or RFP terms, practice with
+          sample templates in the{' '}
+          <Link
+            to="/business/tools/vendor-scorecard"
+            className="text-primary underline-offset-2 hover:underline"
+          >
+            Vendor PQC Scorecard
+          </Link>{' '}
+          and{' '}
+          <Link
+            to="/business/tools/contract-clause"
+            className="text-primary underline-offset-2 hover:underline"
+          >
+            Contract Clause Builder
+          </Link>
+          . <AsOf />
         </p>
       </Callout>
     </Prose>

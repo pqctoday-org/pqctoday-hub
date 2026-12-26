@@ -148,7 +148,7 @@ export const DockerPlaygroundView = () => {
         </div>
         <div className="hidden lg:contents">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shrink-0">
-            <h2 className="text-xl md:text-2xl font-bold flex items-center gap-2 font-display text-heading">
+            <h2 className="type-section-title flex items-center gap-2">
               <Server className="text-primary" aria-hidden="true" />
               Enterprise Docker Simulation
             </h2>

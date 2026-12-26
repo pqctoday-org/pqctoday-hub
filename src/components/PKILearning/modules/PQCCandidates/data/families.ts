@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * The four mathematical families represented in the NIST signature on-ramp
- * Round 2 → Round 3 selection. Each entry summarises the hardness assumption,
+ * Round 2 → Round 3 selection. Each entry summarizes the hardness assumption,
  * the historical pedigree, the case for advancement, and the open concerns
- * flagged by NIST IR 8528.
+ * flagged by NIST IR 8610.
  */
 
 export type FamilyId = 'mpcith' | 'multivariate' | 'isogeny' | 'lattice'
@@ -21,7 +21,7 @@ export interface MathFamily {
   openConcerns: string
   /** Candidate IDs (matches candidates.ts) belonging to this family */
   candidateIds: string[]
-  /** Semantic colour token used across visualisers and tables */
+  /** Semantic color token used across visualizers and tables */
   colorClass: string
   /** Border-token variant for cards */
   borderClass: string
@@ -52,7 +52,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     whyKept:
       'Three of the six second-round MPC-in-the-Head candidates were kept (NIST IR 8610): FAEST (AES; NIST found most confidence in its security), MQOM (MQ problem; strongest performance numbers) and SDitH (syndrome decoding for random linear codes; algorithmic diversity).',
     openConcerns:
-      'Signatures are kilobytes (3,540 to 5,170 B at the sizes shown in the comparator). NIST asks for further analysis of these complex designs and their proofs: for MQOM, the ROM and QROM security proofs might not be considered mature or complete, and SDitH typically costs more computation than its peers.',
+      'Signatures are kilobytes (2,932 to 5,170 B at the sizes shown in the comparator). NIST asks for further analysis of these complex designs and their proofs: for MQOM, the ROM and QROM security proofs might not be considered mature or complete, and SDitH typically costs more computation than its peers.',
     candidateIds: ['faest', 'mqom', 'sdith'],
     colorClass: 'text-status-success',
     borderClass: 'border-status-success/40',
@@ -71,11 +71,11 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     label: 'Multivariate',
     tagline: 'Hidden-structure quadratic systems — tiny signatures, big public keys.',
     hardness:
-      'Inverting a system of multivariate quadratic polynomials with a trapdoor (Oil and Vinegar, introduced 1999). Hardness rests on the MQ problem and the secrecy of the oil/vinegar partition.',
+      'Inverting a system of multivariate quadratic polynomials with a trapdoor (Unbalanced Oil and Vinegar, 1999). Hardness rests on the MQ problem and the secrecy of the oil/vinegar partition.',
     whyKept:
-      'Potentially smallest signatures of any PQC family. SNOVA odd-characteristic reparameterisation reaches sub-FN-DSA combined sizes. No attack has broken the underlying UOV construction itself.',
+      'Potentially smallest signatures of any PQC family. Some SNOVA parameter sets have combined sizes below those of FN-DSA (Falcon). No attack has broken the underlying UOV construction itself.',
     openConcerns:
-      "The 2025 Ran wedge attack and the Furue–Ikematsu small-field attack each pushed 3 of UOV's 4 parameter sets below their security targets, hit MAYO-2 by ~30 bits, and broke most SNOVA parameter sets. QR-UOV (odd characteristic) survived unscathed.",
+      "In Round 2, the 2025 Ran wedge attack cut the margins of 3 of UOV's 4 parameter sets and left MAYO2 about 30 bits short; 2026 attacks then took those UOV sets below their targets and broke most SNOVA parameter sets. UOV, MAYO and SNOVA published revised versions in August 2026. QR-UOV (odd characteristic) was unaffected.",
     candidateIds: ['uov', 'mayo', 'qr-uov', 'snova'],
     colorClass: 'text-status-warning',
     borderClass: 'border-status-warning/40',
@@ -84,9 +84,9 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
       analogy:
         'Imagine a giant puzzle made of quadratic equations. To anyone without the secret shortcut, solving it would take longer than the universe has existed. But the signer knows a hidden trick: pick random values for half the puzzle (called the "vinegar"), and the other half (the "oil") collapses into simple linear math you can solve in milliseconds. The verifier sees only the public puzzle template — which looks impenetrably random — and has no idea where the shortcut hides.',
       whatsDifferent:
-        'This family produces the smallest signatures of any candidate in the contest — about the size of a short tweet, sometimes just 96 B. That would be transformative for tiny embedded devices where every byte costs power. The trade-off lives in the other direction: the public key itself can be hundreds of kilobytes, like sending a phone book to verify a postage stamp.',
+        'This family produces the smallest signatures of any candidate in the contest — sometimes just 96 B. That would be transformative for tiny embedded devices where every byte costs power. The trade-off lives in the other direction: the public key itself can be hundreds of kilobytes, like sending a phone book to verify a postage stamp.',
       catch:
-        'In 2025 a clever mathematical trick (the "wedge attack") found a way to spot where the secret shortcut hides for several variants — security dropped below target overnight, and teams are now reparameterising. One variant called QR-UOV was unscathed thanks to an unusual design choice; expect that to become the template going forward.',
+        'In 2025 a clever mathematical trick (the "wedge attack") shaved security margins off several variants, and in 2026 further attacks pushed some of them below their targets — UOV, MAYO and SNOVA published revised versions in August 2026; UOV and MAYO kept the same kind of number system (characteristic 2). One variant called QR-UOV was unaffected thanks to its different choice (odd characteristic).',
     },
   },
   isogeny: {
@@ -97,7 +97,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     hardness:
       'Computing isogenies between supersingular elliptic curves and determining their endomorphism rings. Among the newest cryptographic assumptions.',
     whyKept:
-      'At NIST Category 1, SQIsign signatures are 148 B and combined pk+sig fits in a single Ethernet frame — transformative for IoT, certificates, firmware. Round 2 redesign (higher-dimensional isogenies) cut signing time ~20×.',
+      'At NIST Category 1, SQIsign signatures are 200 B and combined pk+sig fits in a single Ethernet frame — transformative for IoT, certificates, firmware. Round 2 redesign (higher-dimensional isogenies) cut signing time ~20×.',
     openConcerns:
       'Isogeny cryptography is young. The 2022 SIKE break (auxiliary torsion-point attack) is the cautionary backdrop — SQIsign avoids that structure, but the math is hard to audit. Constant-time signing remains an open implementation challenge.',
     candidateIds: ['sqisign'],
@@ -106,7 +106,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     bgClass: 'bg-status-info/10',
     layman: {
       analogy:
-        'Imagine a colossal maze where every room is a mathematical "elliptic curve" and every door between rooms is a special mathematical bridge called an isogeny. The maze has more rooms than there are atoms in the observable universe. You start in room A and you have to end in room Z, having walked a specific path through millions of rooms. Your signature is a compact 148 B note that proves you knew the path — without revealing which doors you actually took.',
+        'Imagine a colossal maze where every room is a mathematical "elliptic curve" and every door between rooms is a special mathematical bridge called an isogeny. The maze has more rooms than there are atoms in the observable universe. You start in room A and you have to end in room Z, having walked a specific path through a couple of hundred rooms. Your signature is a compact 200 B note that proves you knew the path — without revealing which doors you actually took.',
       whatsDifferent:
         "The signature plus the public key combined is smaller than any other PQC candidate — small enough to fit in a single network packet. That's transformative for use cases where every byte matters: digital certificates, firmware updates, billions of IoT devices, smart cards that have to phone home over slow radio links.",
       catch:
@@ -129,9 +129,9 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     bgClass: 'bg-primary/10',
     layman: {
       analogy:
-        'Picture a five-hundred-dimensional crystal where atoms sit at regular grid points. A signer must hand back an atom near a randomly-pointed laser dot, and a real signer does not simply pick the single closest one: it draws a nearby atom at random, weighted like a bell curve around the dot (a deliberately simplified picture). Falcon (selected for standardisation as FN-DSA, FIPS 206 still in development) does this with floating-point numbers, which its specification flags as a limitation on constrained devices without a floating-point unit. HAWK is also a lattice hash-and-sign scheme with some similarities to Falcon, but it uses integer arithmetic only, which NIST says facilitates easier implementation; its security rests on newer assumptions that NIST encourages the community to analyse.',
+        'Picture a five-hundred-dimensional crystal where atoms sit at regular grid points. A signer must hand back an atom near a randomly-pointed laser dot, and a real signer does not simply pick the single closest one: it draws a nearby atom at random, weighted like a bell curve around the dot (a deliberately simplified picture). Falcon (selected for standardization as FN-DSA, FIPS 206 still in development) does this with floating-point numbers, which its specification flags as a limitation on constrained devices without a floating-point unit. HAWK is also a lattice hash-and-sign scheme with some similarities to Falcon, but it uses integer arithmetic only, which NIST says facilitates easier implementation; its security rests on newer assumptions that NIST encourages the community to analyze.',
       whatsDifferent:
-        "This is the same broad family of math as ML-DSA — the lattice signer that's already standardised — and HAWK uses the same classes of cyclotomic rings, but its security assumptions are relatively novel and NIST encouraged further analysis of them. What makes HAWK distinctive is a fresh approach that ditches floating-point math entirely. That matters enormously for tiny devices where one rounding bug can leak your key over time.",
+        "This is the same broad family of math as ML-DSA — the lattice signer that's already standardized — and HAWK uses the same classes of cyclotomic rings, but its security assumptions are relatively novel and NIST encouraged further analysis of them. What makes HAWK distinctive is a fresh approach that ditches floating-point math entirely. That matters enormously for tiny devices where one rounding bug can leak your key over time.",
       catch:
         "The specific flavour of lattice problem HAWK is built on is younger than the standard lattice problems. NIST's report (May 2026) flagged HAWK's relatively novel security assumptions for further analysis; on 28 July 2026 an improved key-recovery attack was announced on the pqc-forum, and on 29 July 2026 the HAWK team withdrew its candidate from the process.",
     },

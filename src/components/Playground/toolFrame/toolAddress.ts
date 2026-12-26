@@ -52,6 +52,16 @@ export function useToolAddress(allowed: Allowed = {}): {
   const [local, setLocal] = React.useState<Changes>({})
   const addressed = inFrame && router !== null && navigation !== null
   const search = addressed ? router.location.search : ''
+  // The address this tool last asked for, until the router shows a new location. The router
+  // applies a navigation as a deferred update, so under load a second change can arrive while
+  // `router.location` is still the one before the first. Built from that stale location, a change
+  // back to the opening stage looked like "no change" and was dropped (a lost Step click).
+  // It is forgotten only once a newer location is on the page: React can draw the newer location
+  // and set that drawing aside (a demo still loading), and the page keeps the old one meanwhile.
+  const pending = React.useRef<{ from: string; to: string } | null>(null)
+  React.useLayoutEffect(() => {
+    if (pending.current && pending.current.from !== search) pending.current = null
+  }, [search])
   const allowedKey = JSON.stringify(allowed)
   const get = React.useCallback(
     (key: ToolParam) => {
@@ -70,7 +80,8 @@ export function useToolAddress(allowed: Allowed = {}): {
         setLocal((prev) => ({ ...prev, ...changes }))
         return
       }
-      const { pathname, search: current, hash, state } = router.location
+      const { pathname, search: shown, hash, state } = router.location
+      const current = pending.current?.from === shown ? pending.current.to : shown
       const params = new URLSearchParams(current)
       for (const [key, next] of Object.entries(changes)) {
         if (next === undefined || next === '') params.delete(key)
@@ -79,6 +90,7 @@ export function useToolAddress(allowed: Allowed = {}): {
       const nextSearch = params.toString()
       if (nextSearch === current.replace(/^\?/, '')) return
       const to = { pathname, search: nextSearch ? `?${nextSearch}` : '', hash }
+      pending.current = { from: shown, to: to.search }
       const nav = navigation.navigator
       // The route tells a change the tool made itself from a link that arrived: only a link starts the tool over.
       const marked = { ...(state as object | null), [TOOL_CHANGE_MARK]: true }
@@ -144,18 +156,25 @@ export function useSyncedToolStep(
  * starts from the address (`?alg=` or `?tab=`, matched without regard to case against `allowed`)
  * and writes every change back, lower case. `initial` is the value that has no parameter. The
  * tool's state is the truth, so a change made inside an async operation is never undone by a stale
- * address. `start` is a value that wins over the address (a launch link or a prop). Outside a
- * tool frame it is plain local state and the address is not touched.
+ * address. `start` is a value that wins over the address (a launch link or a prop). `aliases` maps
+ * a retired address value (lower case) to the choice that replaced it, so an old link still opens
+ * the right one. Outside a tool frame it is plain local state and the address is not touched.
  */
 export function useSyncedToolParam<T extends string>(
   key: 'alg' | 'tab',
   allowed: readonly T[],
   initial: T,
-  { push = key === 'tab', start }: { push?: boolean; start?: T } = {}
+  {
+    push = key === 'tab',
+    start,
+    aliases,
+  }: { push?: boolean; start?: T; aliases?: Readonly<Record<string, T>> } = {}
 ): [T, React.Dispatch<React.SetStateAction<T>>] {
   const [fromAddress, setAddress] = useToolParam(key, { push })
   const match = React.useCallback(
-    (raw: string | undefined) => allowed.find((a) => a.toLowerCase() === raw?.toLowerCase()),
+    (raw: string | undefined) =>
+      allowed.find((a) => a.toLowerCase() === raw?.toLowerCase()) ??
+      (raw ? aliases?.[raw.toLowerCase()] : undefined),
     // The list is a fresh array each render in some tools; its content is what counts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [allowed.join('|')]

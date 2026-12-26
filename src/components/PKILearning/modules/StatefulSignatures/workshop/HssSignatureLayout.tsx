@@ -1,20 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Expander } from '@/components/grammar'
 import type { DecodedHssSignature, DecodedLmsSignature, EncodedField } from './hssSignatureDecode'
 function Field({ name, field }: { name: string; field: EncodedField }) {
   return (
-    <details className="rounded border border-border p-2">
-      <summary className="break-words">
-        {name}: offset {field.offset}, {field.length} B (end {field.offset + field.length},
-        exclusive)
-      </summary>
-      <pre className="mt-1 whitespace-pre-wrap break-all text-[10px]">{field.hex}</pre>
-    </details>
+    <Expander
+      title={`${name}: offset ${field.offset}, ${field.length} B (end ${field.offset + field.length}, exclusive)`}
+      compact
+      className="rounded border border-border px-2 py-1"
+    >
+      <pre className="mt-1 whitespace-pre-wrap break-all type-small">{field.hex}</pre>
+    </Expander>
   )
 }
 function Signature({ signature, level }: { signature: DecodedLmsSignature; level: number }) {
   return (
     <section aria-label={`LMS signature level ${level}`} className="space-y-2">
-      <h5 className="font-bold">
+      <h5 className="type-block-title">
         LMS signature level {level} — {signature.bytes.length} B at offset {signature.bytes.offset}
       </h5>
       <p>
@@ -29,27 +30,28 @@ function Signature({ signature, level }: { signature: DecodedLmsSignature; level
         name={`LMOTS y payload (${signature.lmots.type.p} × ${signature.lmots.type.n} B)`}
         field={signature.lmots.payload}
       />
-      <details>
-        <summary>Inspect each of the {signature.lmots.y.length} Winternitz chain values</summary>
+      <Expander
+        title={`Inspect each of the ${signature.lmots.y.length} Winternitz chain values`}
+        compact
+      >
         <div className="space-y-1">
           {signature.lmots.y.map((field, i) => (
             <Field key={field.offset} name={`y[${i}]`} field={field} />
           ))}
         </div>
-      </details>
+      </Expander>
       <Field name="LMS type (u32 big-endian)" field={signature.typeField} />
       <Field
         name={`Authentication path (${signature.lms.h} × ${signature.lms.m} B)`}
         field={signature.authPathBytes}
       />
-      <details>
-        <summary>Inspect {signature.authPath.length} authentication-path nodes</summary>
+      <Expander title={`Inspect ${signature.authPath.length} authentication-path nodes`} compact>
         <div className="space-y-1">
           {signature.authPath.map((field, i) => (
             <Field key={field.offset} name={`path[${i}]`} field={field} />
           ))}
         </div>
-      </details>
+      </Expander>
     </section>
   )
 }
@@ -59,7 +61,7 @@ export function HssSignatureLayout({ decoded }: { decoded: DecodedHssSignature }
       aria-label="Decoded HSS signature"
       className="space-y-3 rounded border border-border p-3 text-xs"
     >
-      <h4 className="font-bold">Decoded HSS signature structure</h4>
+      <h4 className="type-block-title">Decoded HSS signature structure</h4>
       <p>
         Nspk (signed child public keys): {decoded.nspk}. Encoded hierarchy levels: {decoded.levels}.
         Parsed {decoded.totalBytes} B with no remainder.
@@ -75,7 +77,7 @@ export function HssSignatureLayout({ decoded }: { decoded: DecodedHssSignature }
         <div key={signature.bytes.offset} className="space-y-3 border-t border-border pt-3">
           <Signature signature={signature} level={i} />
           <section aria-label={`Signed child public key ${i + 1}`} className="space-y-2">
-            <h5 className="font-bold">
+            <h5 className="type-block-title">
               Signed child public key {i + 1} — {publicKey.bytes.length} B at offset{' '}
               {publicKey.bytes.offset}
             </h5>

@@ -16,6 +16,7 @@ import { ArtifactBuilder } from '@/components/PKILearning/common/executive'
 import type { ArtifactSection } from '@/components/PKILearning/common/executive'
 import { OptionTile } from '@/components/common/OptionTile'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { FileText, KeyRound, Building2, CalendarClock } from 'lucide-react'
 import type { RACIOutput, PolicyOutput } from '../types'
 import type { ExecutiveDocument } from '@/services/storage/types'
@@ -177,11 +178,11 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     {
       value: 'FrodoKEM-1344',
       label:
-        'FrodoKEM-1344-SHAKE (BSI/ANSSI-recommended alternate — not on a NIST standardization track)',
+        'FrodoKEM-1344-SHAKE (alternate recommended by BSI; not on a NIST standardization track)',
     },
     {
       value: 'HQC-128',
-      label: 'HQC-128 (NIST PQC Round 4 selection — draft, not standardized)',
+      label: 'HQC-128 (selected by NIST; standard in development, not yet standardized)',
     },
   ]
   const kemOptionsExec = [
@@ -202,11 +203,12 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     { value: 'ML-DSA-87', label: 'ML-DSA-87 (FIPS 204 — Category 5)' },
     {
       value: 'FN-DSA-512',
-      label: 'FN-DSA-512 (draft, not standardized — compact lattice signatures)',
+      label:
+        'FN-DSA-512 (FIPS 206 in development, not yet standardized — compact lattice signatures)',
     },
     {
       value: 'FN-DSA-1024',
-      label: 'FN-DSA-1024 (draft, not standardized — Category 5)',
+      label: 'FN-DSA-1024 (FIPS 206 in development, not yet standardized — Category 5)',
     },
     { value: 'SLH-DSA-SHA2-128s', label: 'SLH-DSA-SHA2-128s (FIPS 205)' },
     { value: 'SLH-DSA-SHA2-256s', label: 'SLH-DSA-SHA2-256s (FIPS 205)' },
@@ -243,7 +245,7 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     {
       value: 'rsa-lt-3072',
       label:
-        'RSA < 3072 bits (classically secure today; the NIST draft SP 800-131A Rev 3 deprecates signature generation with these keys after 2030; quantum-vulnerable)',
+        'RSA < 3072 bits (quantum-vulnerable. RSA-2048 is still accepted against classical attacks today, smaller keys are not. The NIST draft SP 800-131A Rev 3 deprecates signing with these keys after 2030)',
     },
   ]
 
@@ -371,7 +373,7 @@ function keyManagementSections(args: BuildArgs): ArtifactSection[] {
           type: 'textarea',
           placeholder: simplified
             ? 'e.g., Private keys must be protected in hardware (HSM) or equivalent; never stored in plaintext.'
-            : 'e.g., Private keys must never be stored in plaintext. HSM or secure enclave required for signing keys. Key wrapping must use AES-256-GCM or ML-KEM.',
+            : 'e.g., Private keys must never be stored in plaintext. HSM or secure enclave required for signing keys. Key wrapping must use AES-256-GCM; use ML-KEM where the wrapping key has to be established between two parties.',
         },
         {
           id: 'stateful-sig',
@@ -632,26 +634,76 @@ export function renderPolicyPreview(
   md += `**Applicable Frameworks:** ${frameworks.length > 0 ? frameworks.join(', ') : 'None selected'}\n\n`
   md += `Generated: ${formatDateStamp(new Date())}\n\n---\n\n`
 
+  const templateSections = [
+    ...buildSections({
+      policyType,
+      country: '',
+      industry: '',
+      frameworkNames: [],
+      deadlineYear: null,
+      dataSensitivity: [],
+      cryptoAgility: '',
+      simplified: false,
+    }),
+    ...buildSections({
+      policyType,
+      country: '',
+      industry: '',
+      frameworkNames: [],
+      deadlineYear: null,
+      dataSensitivity: [],
+      cryptoAgility: '',
+      simplified: true,
+    }),
+  ]
+  const sectionMap = new Map<string, ArtifactSection>()
+  for (const s of templateSections) {
+    const existing = sectionMap.get(s.id)
+    if (!existing) {
+      sectionMap.set(s.id, s)
+    } else {
+      const mergedFields = [...existing.fields]
+      for (const f of s.fields) {
+        const ef = mergedFields.find((x) => x.id === f.id)
+        if (!ef) {
+          mergedFields.push(f)
+        } else if (f.options && ef.options) {
+          const seen = new Set(ef.options.map((o) => o.value))
+          ef.options = [...ef.options, ...f.options.filter((o) => !seen.has(o.value))]
+        }
+      }
+      sectionMap.set(s.id, { ...existing, fields: mergedFields })
+    }
+  }
+
   const sectionKeys = Object.keys(data).filter((k) => k !== 'general')
   for (const sectionId of sectionKeys) {
     const sectionData = data[sectionId]
-    const title = sectionId
-      .split('-')
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ')
-
-    md += `## ${title}\n\n`
-
-    for (const [fieldId, value] of Object.entries(sectionData)) {
-      const fieldLabel = fieldId
+    const sectionDef = sectionMap.get(sectionId)
+    const title =
+      sectionDef?.title ??
+      sectionId
         .split('-')
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ')
 
+    md += `## ${title}\n\n`
+
+    for (const [fieldId, value] of Object.entries(sectionData)) {
+      const fieldDef = sectionDef?.fields.find((f) => f.id === fieldId)
+      const fieldLabel =
+        fieldDef?.label ??
+        fieldId
+          .split('-')
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' ')
+      const optionLabel = (raw: string) =>
+        fieldDef?.options?.find((o) => o.value === raw)?.label ?? raw
+
       if (Array.isArray(value)) {
         md += `### ${fieldLabel}\n\n`
         for (const item of value) {
-          md += `- [x] ${item}\n`
+          md += `- [x] ${optionLabel(item)}\n`
         }
         md += '\n'
       } else if (value) {
@@ -664,14 +716,14 @@ export function renderPolicyPreview(
                   '1-year': '1 year',
                   '2-years': '2 years',
                 } as const
-              )[value as '90-days' | '180-days' | '1-year' | '2-years'] ?? value)
-            : value
+              )[value as '90-days' | '180-days' | '1-year' | '2-years'] ?? optionLabel(value))
+            : optionLabel(value)
         md += `**${fieldLabel}:** ${displayValue}\n\n`
       }
     }
   }
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only.
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only.
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
   return md
@@ -806,7 +858,7 @@ function renderKpiDriftRulesMd(rules: KpiDriftRule[]): string {
   md +=
     '*Related reading: NIST CSWP 39-upd1 §5.2 - Crypto Security Policy Enforcement, and §6.5 - Maturity Assessment for Crypto Agility. These Hub sample rules are not a NIST-prescribed feedback loop or maturity assessment. https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only.
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only.
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
   return md
@@ -990,8 +1042,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
         Select a policy type, fill in the template fields, and export a customized educational PQC
         policy draft. Framework options, jurisdiction, and industry are auto-populated from your
         assessment data when available; key rotation intervals are chosen per key type rather than
-        inferred. Formal policy approval and enforcement take place in your organization&apos;s
-        production governance tools.
+        inferred.
         {simplified && (
           <>
             {' '}
@@ -1032,7 +1083,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
           >
             <Icon size={20} className="text-primary mt-0.5 shrink-0" />
             <div>
-              <h2 className="text-base font-semibold text-foreground">Editing: {active.label}</h2>
+              <h2 className="type-section-title">Editing: {active.label}</h2>
               <p className="text-xs text-muted-foreground mt-0.5">{active.sectionSummary}</p>
             </div>
           </div>
@@ -1073,7 +1124,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Hub sample KPI drift rules</h3>
+            <h3 className="type-block-title">Hub sample KPI drift rules</h3>
             <p className="text-xs text-muted-foreground mt-1">
               Choose illustrative KPI thresholds and policy-review actions. These Hub sample rows
               export with the policy but do not execute or enforce it. Related NIST CSWP.39 §5.2
@@ -1088,10 +1139,10 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
           )}
         </div>
         {activeRuleDraft.originalPolicySnapshot && (
-          <details className="rounded-lg border border-border p-3">
-            <summary className="cursor-pointer text-sm font-medium">
-              Original policy snapshot (read-only)
-            </summary>
+          <Expander
+            title="Original policy snapshot (read-only)"
+            className="rounded-lg border border-border px-3"
+          >
             <p className="text-xs text-muted-foreground my-2">
               The loaded document did not record editable rule inputs. This snapshot preserves its
               original rendered text; these are not recovered editable rules.
@@ -1099,7 +1150,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
             <pre className="whitespace-pre-wrap break-words text-xs">
               {activeRuleDraft.originalPolicySnapshot.data}
             </pre>
-          </details>
+          </Expander>
         )}
         {preservingLegacyRules ? (
           <div className="space-y-2">
@@ -1124,7 +1175,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
               <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="KPI (e.g., FIPS coverage %)"
                   value={row.kpi}
                   onChange={(e) => updateKpiDriftRule(idx, { kpi: e.target.value })}
@@ -1132,7 +1183,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
                 />
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Threshold (e.g., < 80%)"
                   value={row.threshold}
                   onChange={(e) => updateKpiDriftRule(idx, { threshold: e.target.value })}
@@ -1141,7 +1192,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
                 <div className="flex gap-1">
                   <input
                     type="text"
-                    className="text-sm rounded-md border border-input bg-background p-2 flex-1"
+                    className="text-sm rounded-md border border-input bg-background p-2 flex-1 max-md:min-h-touch"
                     placeholder="Policy action"
                     value={row.policyAction}
                     onChange={(e) => updateKpiDriftRule(idx, { policyAction: e.target.value })}
@@ -1153,7 +1204,7 @@ export const PolicyTemplateGenerator: React.FC<PolicyTemplateGeneratorProps> = (
                     size="sm"
                     onClick={() => removeKpiDriftRule(idx)}
                     aria-label="Remove drift rule"
-                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive"
+                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive max-md:min-h-touch max-md:min-w-touch"
                   >
                     ×
                   </Button>

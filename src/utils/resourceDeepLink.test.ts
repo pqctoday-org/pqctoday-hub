@@ -124,6 +124,7 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
     ],
     '/timeline': [
       'region',
+      'industry',
       'q',
       'cat',
       'tier',
@@ -139,7 +140,7 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
       'sort',
       'view',
     ],
-    '/migrate': ['tab', 'rq', 'facet', 'support'],
+    '/migrate': ['tab', 'rq', 'facet', 'support', 'scheme'],
     '/navigate': ['type', 'sub'],
     '/leaders': [
       'curated',

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { HeartPulse, Clock, Shield, AlertTriangle, ChevronDown, ChevronUp, Eye } from 'lucide-react'
+import { Expander, StatTiles, TagChip } from '@/components/grammar'
+import { HeartPulse, Clock, Shield, AlertTriangle, Eye } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   HEALTHCARE_DATA_PROFILES,
@@ -81,11 +82,11 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
         selected
           ? 'border-primary/50 bg-primary/5 ring-1 ring-primary/30'
           : 'border-border bg-card hover:border-primary/30'
-      }`}
+      } max-md:min-h-touch`}
     >
       {/* Selection checkmark */}
       {selected && (
-        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+        <span className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
           <svg
             className="w-3 h-3 text-primary-foreground"
             fill="none"
@@ -95,32 +96,32 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
-        </div>
+        </span>
       )}
 
-      <div className="space-y-2">
-        <div className="flex items-start gap-2">
+      <span className="block space-y-2">
+        <span className="flex items-start gap-2">
           <HeartPulse size={16} className="text-primary mt-0.5 shrink-0" />
-          <h4 className="text-sm font-bold text-foreground leading-tight">{profile.name}</h4>
-        </div>
+          <span className="type-block-title block">{profile.name}</span>
+        </span>
 
-        <p className="text-xs text-muted-foreground">{profile.description}</p>
+        <span className="block text-xs text-muted-foreground">{profile.description}</span>
 
-        <div className="flex flex-wrap gap-2">
+        <span className="flex flex-wrap gap-2">
           {/* True retention badge */}
-          <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary font-bold">
+          <span className="inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary font-bold">
             <Clock size={10} />
             {formatRetention(profile.trueRetentionYears)}
           </span>
 
           {/* Severity badge */}
-          <span
-            className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold uppercase ${severityClasses}`}
+          <TagChip
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border ${severityClasses}`}
           >
             {profile.hndlExposure}
-          </span>
-        </div>
-      </div>
+          </TagChip>
+        </span>
+      </span>
     </Button>
   )
 }
@@ -132,8 +133,6 @@ interface StigmaSectionProps {
 }
 
 const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
-  const [expanded, setExpanded] = useState(true)
-
   const uniqueFactors = useMemo(() => {
     const factorSet = new Set<string>()
     profiles.forEach((p) => p.stigmaFactors.forEach((f) => factorSet.add(f)))
@@ -143,27 +142,19 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
   if (profiles.length === 0) return null
 
   return (
-    <div className="glass-panel p-4">
-      <Button
-        variant="ghost"
-        onClick={() => setExpanded(!expanded)}
-        className="w-full whitespace-normal flex items-center justify-between p-0 h-auto hover:bg-transparent"
-      >
-        <div className="flex items-center gap-2">
-          <Eye size={16} className="text-status-error" />
-          <h3 className="text-sm font-bold text-foreground">Privacy Stigma Amplifiers</h3>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-error/10 text-status-error font-bold border border-status-error/30">
-            {uniqueFactors.length} factors
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <Expander
+        defaultOpen
+        title={
+          <span className="flex items-center gap-2">
+            <Eye size={16} className="text-status-error" aria-hidden="true" />
+            <span className="type-block-title">Privacy Stigma Amplifiers</span>
+            <span className="type-small px-1.5 py-0.5 rounded bg-status-error/10 text-status-error font-bold border border-status-error/30">
+              {uniqueFactors.length} factors
+            </span>
           </span>
-        </div>
-        {expanded ? (
-          <ChevronUp size={14} className="text-muted-foreground" />
-        ) : (
-          <ChevronDown size={14} className="text-muted-foreground" />
-        )}
-      </Button>
-
-      {expanded && (
+        }
+      >
         <div className="mt-3 space-y-3">
           <p className="text-xs text-muted-foreground">
             Unlike financial data breaches where losses are quantifiable and recoverable, quantum
@@ -184,8 +175,8 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
                   <AlertTriangle size={12} className="text-status-warning mt-0.5 shrink-0" />
                   <div className="min-w-0">
                     <span className="text-xs font-medium text-foreground">{factor}</span>
-                    <div className="text-[10px] text-muted-foreground">
-                      {sourceProfiles.map((p) => p.name).join(' &bull; ')}
+                    <div className="type-small text-muted-foreground">
+                      {sourceProfiles.map((p) => p.name).join(' \u2022 ')}
                     </div>
                   </div>
                 </div>
@@ -193,7 +184,7 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
             })}
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }
@@ -217,7 +208,7 @@ const TimelineBar: React.FC<TimelineBarProps> = ({ profile, maxRetention, crqcYe
     <div className="space-y-1">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-foreground">{profile.name}</span>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="type-small text-muted-foreground">
           {formatRetention(profile.trueRetentionYears)}
         </span>
       </div>
@@ -243,7 +234,7 @@ const TimelineBar: React.FC<TimelineBarProps> = ({ profile, maxRetention, crqcYe
             className="absolute inset-y-0 w-0.5 bg-status-error z-10"
             style={{ left: `${crqcPosition}%` }}
           >
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-bold text-status-error whitespace-nowrap">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2 type-small font-bold text-status-error whitespace-nowrap">
               CRQC
             </div>
           </div>
@@ -313,9 +304,9 @@ export const PatientPrivacyMapper: React.FC = () => {
       <UnresolvedEstimatesNotice detail="workshopExample" />
       {/* Header */}
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Patient Privacy Mapper</h3>
+        <h3 className="type-section-title mb-2">Patient Privacy Mapper</h3>
         <p className="text-sm text-muted-foreground">
-          Select healthcare data categories to visualize true retention periods, privacy stigma
+          Select healthcare data categories to visualize sample planning lifetimes, privacy stigma
           amplifiers, and HNDL exposure windows. HIPAA&apos;s 6-year rule (45 CFR 164.316(b)(2))
           covers required compliance documentation, not patient records; medical-record retention
           comes mainly from state law and other rules and varies by record type. Confidentiality can
@@ -332,20 +323,28 @@ export const PatientPrivacyMapper: React.FC = () => {
       </p>
 
       {/* ── Data Category Selector ──────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Shield size={16} className="text-primary" />
-            <h3 className="text-sm font-bold text-foreground">Data Categories</h3>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold border border-primary/30">
+            <h3 className="type-block-title">Data Categories</h3>
+            <span className="type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold border border-primary/30">
               {selectedCategories.size} / {HEALTHCARE_DATA_PROFILES.length} selected
             </span>
           </div>
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={selectAll} className="text-xs h-7 px-2">
+            <Button
+              variant="ghost"
+              onClick={selectAll}
+              className="text-xs h-7 px-2 max-md:min-h-touch"
+            >
               Select All
             </Button>
-            <Button variant="ghost" onClick={clearAll} className="text-xs h-7 px-2">
+            <Button
+              variant="ghost"
+              onClick={clearAll}
+              className="text-xs h-7 px-2 max-md:min-h-touch"
+            >
               Clear
             </Button>
           </div>
@@ -365,20 +364,23 @@ export const PatientPrivacyMapper: React.FC = () => {
 
       {/* ── Selection Summary ───────────────────────────────────────────────── */}
       {aggregateStats && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="glass-panel p-3 text-center">
-            <p className="text-2xl font-bold text-primary">{aggregateStats.avgRetention}y</p>
-            <p className="text-[10px] text-muted-foreground">Avg Sample Lifetime</p>
-          </div>
-          <div className="glass-panel p-3 text-center">
-            <p className="text-2xl font-bold text-status-error">{aggregateStats.criticalCount}</p>
-            <p className="text-[10px] text-muted-foreground">Critical HNDL Exposure</p>
-          </div>
-          <div className="glass-panel p-3 text-center">
-            <p className="text-2xl font-bold text-status-warning">{aggregateStats.exposedCount}</p>
-            <p className="text-[10px] text-muted-foreground">Exposed at CRQC {crqcYear}</p>
-          </div>
-        </div>
+        <StatTiles
+          title="Selection summary"
+          columns={3}
+          tiles={[
+            { id: 'life', label: 'Avg Sample Lifetime', value: `${aggregateStats.avgRetention}y` },
+            {
+              id: 'crit',
+              label: 'Critical HNDL Exposure',
+              value: String(aggregateStats.criticalCount),
+            },
+            {
+              id: 'exp',
+              label: `Exposed at CRQC ${crqcYear}`,
+              value: String(aggregateStats.exposedCount),
+            },
+          ]}
+        />
       )}
 
       {/* ── Stigma Amplifiers ───────────────────────────────────────────────── */}
@@ -386,27 +388,27 @@ export const PatientPrivacyMapper: React.FC = () => {
 
       {/* ── CRQC Year Slider + Timeline Visualization ───────────────────────── */}
       {selectedProfiles.length > 0 && (
-        <div className="glass-panel p-4 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
           <div className="flex items-center gap-2 mb-1">
             <Clock size={16} className="text-secondary" />
-            <h3 className="text-sm font-bold text-foreground">HNDL Exposure Timeline</h3>
+            <h3 className="type-block-title">HNDL Exposure Timeline</h3>
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Data captured today remains encrypted in adversary storage. When a Cryptographically
-            Relevant Quantum Computer (CRQC) arrives, all data still within its retention period can
-            be decrypted. The red zone shows the harvest window &mdash; data exposed to quantum
-            decryption.
+            Copies captured today that rely on RSA or elliptic-curve key establishment could be
+            decrypted once a Cryptographically Relevant Quantum Computer (CRQC) exists. They still
+            matter if the data must stay confidential beyond that year. The red zone shows the years
+            until the assumed CRQC arrives.
           </p>
 
           {/* CRQC slider */}
-          <div className="bg-muted/30 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-3">
             <label
               htmlFor="crqc-year-slider"
               className="flex items-center justify-between text-sm font-medium text-foreground mb-2"
             >
               <span>Expected CRQC Arrival</span>
-              <span className="text-lg font-bold text-status-error">{crqcYear}</span>
+              <span className="type-stat text-status-error">{crqcYear}</span>
             </label>
             <input
               id="crqc-year-slider"
@@ -415,9 +417,9 @@ export const PatientPrivacyMapper: React.FC = () => {
               max={CRQC_ESTIMATES.upperBound}
               value={crqcYear}
               onChange={(e) => setCrqcYear(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
-            <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+            <div className="flex justify-between type-small text-muted-foreground mt-1">
               <span>{CRQC_ESTIMATES.lowerBound} (aggressive)</span>
               <span>{CRQC_ESTIMATES.moderate} (median)</span>
               <span>{CRQC_ESTIMATES.upperBound} (conservative)</span>
@@ -425,7 +427,7 @@ export const PatientPrivacyMapper: React.FC = () => {
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-4 text-[10px]">
+          <div className="flex flex-wrap gap-4 type-small">
             <div className="flex items-center gap-1.5">
               <div className="w-3 h-3 rounded bg-primary/30 border border-primary" />
               <span className="text-muted-foreground">Sample Planning Lifetime</span>
@@ -442,7 +444,7 @@ export const PatientPrivacyMapper: React.FC = () => {
 
           {/* Timeline axis */}
           <div className="space-y-1">
-            <div className="flex justify-between text-[10px] text-muted-foreground px-1">
+            <div className="flex justify-between type-small text-muted-foreground px-1">
               <span>0 years</span>
               <span>{Math.round(maxRetention / 4)}y</span>
               <span>{Math.round(maxRetention / 2)}y</span>
@@ -472,10 +474,10 @@ export const PatientPrivacyMapper: React.FC = () => {
                   <span className="font-bold text-status-error">
                     {aggregateStats.exposedCount} of {selectedProfiles.length} categories
                   </span>{' '}
-                  have retention periods exceeding the {yearsUntilCrqc}-year window until CRQC
-                  arrival. Data harvested today in these categories will still be within its
-                  retention period &mdash; and therefore decryptable &mdash; when quantum computers
-                  become available.
+                  have sample planning lifetimes longer than the {yearsUntilCrqc}-year window until
+                  CRQC arrival. Data in these categories captured today through RSA or
+                  elliptic-curve key establishment could be decrypted then, while it still needs to
+                  stay confidential.
                 </div>
               </div>
             </div>
@@ -485,10 +487,10 @@ export const PatientPrivacyMapper: React.FC = () => {
 
       {/* ── Regulatory Overlay Table ────────────────────────────────────────── */}
       {selectedProfiles.length > 0 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-3">
             <Shield size={16} className="text-primary" />
-            <h3 className="text-sm font-bold text-foreground">Regulatory Overlay</h3>
+            <h3 className="type-block-title">Regulatory Overlay</h3>
           </div>
 
           <div className="overflow-x-auto">
@@ -517,7 +519,7 @@ export const PatientPrivacyMapper: React.FC = () => {
                         {profile.applicableRegulations.map((reg) => (
                           <span
                             key={reg}
-                            className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
+                            className="inline-block type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
                           >
                             {reg}
                           </span>

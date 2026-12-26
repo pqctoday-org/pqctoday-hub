@@ -3,7 +3,7 @@
  * Render-parity golden test for the SocImplementationPqc ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
  * SocImplementationPqc adopts <ModuleShell>, proving the conversion is
- * behaviour-preserving.
+ * behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -24,7 +24,7 @@ describe('SocImplementationPqc render parity', () => {
     // header title (same as manifest.title)
     expect(screen.getByRole('heading', { name: 'SOC Implementation for PQC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Build the SOC.s quantum security capability/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

@@ -47,10 +47,13 @@ describe('Researcher receives the implemented model explanation in the wizard', 
       'not probabilities or an estimate of quantum-computer arrival'
     )
   })
-  it('exposes the corrected readiness model through the actual redesign information dialog', async () => {
+  it('exposes the corrected readiness model through the actual redesign information section', async () => {
     render(<StepPersonaInfoModal stepKey="migration" open onClose={() => {}} />)
     await waitFor(() =>
-      expect(screen.getByRole('dialog', { name: 'How This Step Is Personalized' })).toBeVisible()
+      expect(screen.getByRole('button', { name: /How This Step Is Personalized/ })).toHaveAttribute(
+        'aria-expanded',
+        'true'
+      )
     )
     expect(screen.getByText(/status-gap points/)).toHaveTextContent('unknown = 40')
     expect(screen.queryByText(/unknown=0.7|started=0.3/)).not.toBeInTheDocument()

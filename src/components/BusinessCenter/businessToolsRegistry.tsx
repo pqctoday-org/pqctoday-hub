@@ -52,7 +52,7 @@ export type BusinessOutputKind = ChipWord<'outputKind'>
  *  tools are meant for them. Distinct from `PersonaId`: this facet predates
  *  the 2026-09-07 Executive/GRC split and is not re-partitioned by it — both
  *  personas share the 'business' audience. */
-export type BusinessToolAudience = 'business' | 'architect' | 'developer'
+export type BusinessToolAudience = 'business' | 'architect' | 'developer' | 'ops'
 
 export interface BusinessTool {
   id: string
@@ -189,7 +189,7 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     workedExample:
       'Enter the systems in scope and the annual IT budget, then compare the parametric, bottom-up and Monte Carlo estimates: the spread between them is your honest range, and the driver that moves it most is the assumption to defend.',
     description:
-      'Compare the six PQC costing-model families on one scenario, with a live Monte Carlo run',
+      'Compare five PQC migration costing methods against a Cost-of-Inaction reference line on one scenario, with a live Monte Carlo run',
     icon: BarChart3,
     keywords: ['cost', 'model', 'estimate', 'monte carlo', 'parametric', 'scenario', 'compare'],
   },

@@ -14,8 +14,13 @@ import { PERSONAS } from '@/data/learningPersonas'
 import { personaBlocksFor } from '@/data/personaBlocks'
 import { LEARN_MODULE_BY_ID } from '@/data/generated/learnModules.generated'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useShellChromeStore } from '@/store/useShellChromeStore'
 import { LEARN_SECTIONS, MODULE_TO_TRACK } from '../moduleData'
 import { ModuleNoticeLine } from './ModuleNoticeLine'
+import { LESSON_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { hasWorldModule } from '@/components/World/worldCoverage'
+import { worldLearnHref } from '@/components/World/worldHref'
 
 export interface LessonHeaderProps {
   moduleId: string
@@ -103,21 +108,55 @@ export function useLessonHeader({
     </div>
   )
 
+  const grammarCopy = Object.hasOwn(LESSON_GRAMMAR_COPY, moduleId)
+    ? // eslint-disable-next-line security/detect-object-injection -- guarded by Object.hasOwn
+      LESSON_GRAMMAR_COPY[moduleId]
+    : undefined
+
   return {
     header: (
       <PageHeader
         breadcrumb={crumbs}
-        eyebrow={stage ? `Learn · ${stage}` : track ? `Learn · ${track}` : undefined}
+        eyebrow={
+          grammarCopy
+            ? undefined
+            : stage
+              ? `Learn · ${stage}`
+              : track
+                ? `Learn · ${track}`
+                : undefined
+        }
         title={title}
         titleClassName="page-title"
-        summary={description}
+        decision={grammarCopy?.decision}
+        takeaway={grammarCopy?.takeaway}
+        summary={grammarCopy ? undefined : description}
         count={
           sections ? { value: sections, unit: sections === 1 ? 'section' : 'sections' } : undefined
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            {hasWorldModule(moduleId) && (
+              <WorldLinkPill
+                to={worldLearnHref(moduleId)}
+                title="Open the City building that teaches this topic"
+                testId="lesson-world-link"
+              />
+            )}
+            <RoleButton
+              emphasis="quiet"
+              dense
+              onClick={() => useShellChromeStore.getState().toggleFocusMode()}
+              className="hidden lg:inline-flex"
+            >
+              Focus
+            </RoleButton>
+          </div>
         }
         forYou={forYou}
       />
     ),
     journey: hideJourney ? null : <ModuleJourneyHeader moduleId={moduleId} />,
-    about: { id: 'about-this-lesson', title: 'About this lesson', content: about },
+    about: { id: 'about-this-lesson', level: 'limits', title: 'About this lesson', content: about },
   }
 }

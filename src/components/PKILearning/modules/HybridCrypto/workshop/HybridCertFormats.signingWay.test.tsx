@@ -6,8 +6,9 @@
 //   after 3.3   generateCompositeCertOneCall (one combined key, one CKM_COMP_SIG call)
 // As in the profile-picker test, the assertion is on WHICH service method
 // receives the call and with WHICH profile: rendered text stayed correct in
-// the bug that file guards against while the behaviour was wrong.
+// the bug that file guards against while the behavior was wrong.
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const byHand = vi.fn()
@@ -63,7 +64,11 @@ describe('composite certificate: before 3.3 and after 3.3 signing', () => {
   })
 
   it('labels the two ways by era', () => {
-    render(<HybridCertFormats />)
+    render(
+      <MemoryRouter>
+        <HybridCertFormats />
+      </MemoryRouter>
+    )
     const text = (document.body.textContent ?? '').replace(/\s+/g, ' ')
     expect(text).toContain('Before 3.3 (standard, today)')
     expect(text).toContain('After 3.3 (working draft)')
@@ -72,7 +77,11 @@ describe('composite certificate: before 3.3 and after 3.3 signing', () => {
   })
 
   it('mints the by-hand way by default', async () => {
-    render(<HybridCertFormats />)
+    render(
+      <MemoryRouter>
+        <HybridCertFormats />
+      </MemoryRouter>
+    )
     generateComposite()
     await waitFor(() => expect(byHand).toHaveBeenCalled())
     expect(oneCall).not.toHaveBeenCalled()
@@ -83,7 +92,11 @@ describe('composite certificate: before 3.3 and after 3.3 signing', () => {
   )(
     'the one-call way receives the selected profile (%s) and the by-hand way is not used',
     async (_label, oid) => {
-      render(<HybridCertFormats />)
+      render(
+        <MemoryRouter>
+          <HybridCertFormats />
+        </MemoryRouter>
+      )
       fireEvent.change(screen.getByLabelText(/Composite profile/i), { target: { value: oid } })
       fireEvent.click(screen.getByRole('button', { name: /One CKM_COMP_SIG call/ }))
       generateComposite()
@@ -100,7 +113,11 @@ describe('composite certificate: before 3.3 and after 3.3 signing', () => {
       timingMs: 1,
       error: 'Composite key generation (one combined key): Not in this engine yet: CKP_COMP_SIG_X',
     })
-    render(<HybridCertFormats />)
+    render(
+      <MemoryRouter>
+        <HybridCertFormats />
+      </MemoryRouter>
+    )
     fireEvent.click(screen.getByRole('button', { name: /One CKM_COMP_SIG call/ }))
     generateComposite()
     await waitFor(() => expect(oneCall).toHaveBeenCalled())

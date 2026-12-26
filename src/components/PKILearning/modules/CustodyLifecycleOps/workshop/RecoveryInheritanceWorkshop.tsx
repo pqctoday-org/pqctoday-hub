@@ -4,6 +4,9 @@ import { CheckCircle2, LifeBuoy, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   evaluateW10Plan,
+  w10SupportsDelay,
+  W10_DELAY_LABELS,
+  W10_MECHANISM_LABELS,
   type HolderProfileId,
   type RecoveryMechanismId,
   type W10PlanConfig,
@@ -27,13 +30,7 @@ const HOLDERS: { id: HolderProfileId; label: string; summary: string }[] = [
   },
 ]
 
-const MECHANISMS: { id: RecoveryMechanismId; label: string }[] = [
-  { id: 'slip39-shares', label: 'SLIP-0039 Shamir Shares' },
-  { id: 'hsm-quorum-backup', label: 'HSM M-of-N Backup Cards (Vendor Pattern)' },
-  { id: 'vendor-recovery-kit', label: 'Client-Held MPC Recovery Kit (Vendor Pattern)' },
-  { id: 'miniscript-timelock', label: 'Bitcoin Timelock + Miniscript (BIP-65/68/379)' },
-  { id: 'smart-account-guardians', label: 'Smart-Account Guardians + Delay (Safe/ERC-4337)' },
-]
+const MECHANISMS = Object.keys(W10_MECHANISM_LABELS) as RecoveryMechanismId[]
 
 export const RecoveryInheritanceWorkshop: React.FC = () => {
   const [config, setConfig] = useState<W10PlanConfig>({
@@ -46,19 +43,16 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
   })
 
   const evaluation = evaluateW10Plan(config)
+  const canDelay = w10SupportsDelay(config.mechanism)
+  const shownDelay = canDelay ? config.delayWindow : 'none'
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+        <h3 className="type-block-title flex items-center gap-2">
           <LifeBuoy size={16} className="text-primary" aria-hidden="true" />
           W10: Configure Holder Profile, Recovery Mechanism &amp; Heir Path
         </h3>
-        <p className="text-xs text-muted-foreground">
-          Classical disruption events only (post-quantum horizon planning is in Module B, optional
-          further reading). Inheritance options teach technical patterns only, not legal or estate
-          advice.
-        </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
           {HOLDERS.map((h) => (
@@ -69,26 +63,27 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{h.label}</span>
-              <span className="text-[11px] opacity-80 mt-0.5">{h.summary}</span>
+              <span className="type-small opacity-80 mt-0.5">{h.summary}</span>
             </Button>
           ))}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-          {MECHANISMS.map((m) => (
+          {MECHANISMS.map((id) => (
             <Button
-              key={m.id}
-              variant={config.mechanism === m.id ? 'default' : 'outline'}
-              onClick={() => setConfig((prev) => ({ ...prev, mechanism: m.id }))}
+              key={id}
+              variant={config.mechanism === id ? 'default' : 'outline'}
+              onClick={() => setConfig((prev) => ({ ...prev, mechanism: id }))}
               className="h-auto py-2 px-3 text-xs justify-start text-left whitespace-normal"
             >
-              {m.label}
+              {/* eslint-disable-next-line security/detect-object-injection */}
+              {W10_MECHANISM_LABELS[id]}
             </Button>
           ))}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs">
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">
               Recovery Delay &amp; Veto Window
             </span>
@@ -97,20 +92,25 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
                 <Button
                   key={d}
                   size="sm"
-                  variant={config.delayWindow === d ? 'default' : 'outline'}
+                  variant={shownDelay === d ? 'default' : 'outline'}
+                  disabled={!canDelay && d !== 'none'}
                   onClick={() => setConfig((prev) => ({ ...prev, delayWindow: d }))}
                 >
-                  {d === 'none'
-                    ? 'No delay'
-                    : d === '7-days'
-                      ? '7-day delay + veto'
-                      : '90+ day timelock'}
+                  {/* eslint-disable-next-line security/detect-object-injection */}
+                  {W10_DELAY_LABELS[d]}
                 </Button>
               ))}
             </div>
+            <p className="text-muted-foreground">
+              {!canDelay
+                ? 'Shares, backup cards and recovery kits have no built-in delay or veto.'
+                : config.mechanism === 'smart-account-guardians'
+                  ? 'During the delay, the owner can cancel (veto) the recovery.'
+                  : 'A Bitcoin timelock sets when a recovery path opens. It has no veto; the owner can move the coins first.'}
+            </p>
           </div>
 
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">Heir / Succession Path</span>
             <div className="flex flex-wrap gap-2">
               {(['none', 'seed-in-will', 'sealed-quorum-or-timelock'] as const).map((hp) => (
@@ -130,7 +130,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={config.independentGuardianChannels}
@@ -144,7 +144,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             <span>Guardians verified on independent out-of-band channels</span>
           </label>
 
-          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer">
+          <label className="flex items-center gap-2 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer max-md:min-h-touch">
             <input
               type="checkbox"
               checked={config.rehearsedSchedule}
@@ -182,7 +182,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
                   aria-hidden="true"
                 />
               )}
-              <h4 className="text-xs font-bold text-foreground">{o.eventLabel}</h4>
+              <h4 className="type-eyebrow">{o.eventLabel}</h4>
             </div>
             <p className="text-xs text-muted-foreground">{o.detail}</p>
           </div>
@@ -191,8 +191,8 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
 
       {/* SPOFs and G1 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div className="glass-panel p-4 space-y-2">
-          <h4 className="font-bold text-foreground">Single Points of Failure Flagged</h4>
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
+          <h4 className="type-block-title">Single Points of Failure Flagged</h4>
           {evaluation.singlePointsOfFailure.length === 0 ? (
             <p className="text-status-success">
               No major single points of failure flagged in this sample plan.
@@ -205,8 +205,8 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             </ul>
           )}
         </div>
-        <div className="glass-panel p-4 space-y-2">
-          <h4 className="font-bold text-foreground">Rule G1 Authority Assumptions</h4>
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
+          <h4 className="type-block-title">Authority Assumptions</h4>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
             {evaluation.g1Assumptions.map((g) => (
               <li key={g}>{g}</li>

@@ -22,7 +22,7 @@
  *
  * Authentication has two settings per zone (owner decision 2026-10-09):
  * firmware / project signing, and command / message authentication. Installed
- * L0–L1 command traffic is mostly unauthenticated (CISA, "Barriers to Secure OT
+ * L0–L1 command traffic is often unauthenticated (CISA, "Barriers to Secure OT
  * Communication", 2026; NIST SP 800-82r3 §5.3.6), so those zones default to
  * command authentication "none" — flagged as a present-day gap — while their
  * firmware signing keeps its classical signature and drives the forgery score.
@@ -164,7 +164,7 @@ export const OT_ZONES: OTZone[] = [
     defaultFirmwareAuth: 'classical-signature',
     defaultCommandAuth: 'classical-signature',
     defaultConf: 'classical-kex',
-    authenticityAnchor: 'OPC UA / TLS certificates that authorise control writes',
+    authenticityAnchor: 'OPC UA / TLS certificates that authorize control writes',
   },
   {
     id: 'control',

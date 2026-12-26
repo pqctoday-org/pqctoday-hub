@@ -217,14 +217,14 @@ export function LessonsHub<TPlane extends string>({
   // to THAT ancestor's box instead of the viewport.
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-scrim/60" onClick={onClose} aria-hidden="true" />
       <div className="relative w-full max-w-lg rounded-xl border border-border bg-card p-4 shadow-glow">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-primary">
+            <p className="flex items-center gap-1.5 type-small font-semibold text-primary">
               <Sparkles size={13} /> Guided lessons
             </p>
-            <h3 className="mt-0.5 text-base font-bold text-foreground">Learn by doing</h3>
+            <h3 className="type-block-title mt-0.5">Learn by doing</h3>
             <p className="mt-1 text-xs text-muted-foreground">
               Each lesson drives the real controls. Take them in order, or jump in anywhere.
             </p>
@@ -250,20 +250,20 @@ export function LessonsHub<TPlane extends string>({
                 onClick={() => onStart(l.id)}
                 className="h-auto w-full items-center justify-start gap-2.5 rounded-lg border border-border bg-background/40 p-2.5 text-left font-normal hover:border-primary/40"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border text-[11px] font-bold text-muted-foreground">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border type-small font-bold text-muted-foreground">
                   {done[l.id] ? <Check size={13} className="text-status-success" /> : i + 1}
                 </span>
                 <Icon size={15} className="shrink-0 text-primary" />
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-foreground">
+                  <span className="flex items-center gap-1.5 type-small font-semibold text-foreground">
                     {l.title}
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wide ${badge.className}`}
+                      className={`type-eyebrow rounded px-1.5 py-0.5 font-bold ${badge.className}`}
                     >
                       {badge.label}
                     </span>
                   </span>
-                  <span className="block text-[11px] text-muted-foreground">{l.blurb}</span>
+                  <span className="block type-small text-muted-foreground">{l.blurb}</span>
                 </span>
                 <ChevronRight size={15} className="shrink-0 text-muted-foreground" />
               </Button>
@@ -310,7 +310,7 @@ export function TourOverlay({
         width: rect.width + pad * 2,
         height: rect.height + pad * 2,
         borderRadius: 10,
-        boxShadow: '0 0 0 9999px rgba(0,0,0,0.6)',
+        boxShadow: '0 0 0 9999px hsl(var(--scrim) / 0.6)',
         border: '2px solid hsl(var(--primary))',
         pointerEvents: 'none',
         zIndex: 61,
@@ -336,7 +336,7 @@ export function TourOverlay({
     <div className="fixed inset-0 z-[60]">
       <div
         className="absolute inset-0"
-        style={{ background: rect ? 'transparent' : 'rgba(0,0,0,0.6)' }}
+        style={{ background: rect ? 'transparent' : 'hsl(var(--scrim) / 0.6)' }}
         onClick={onEnd}
         aria-hidden="true"
       />
@@ -347,10 +347,10 @@ export function TourOverlay({
         className="z-[62] rounded-xl border border-primary/40 bg-card p-3.5 shadow-glow"
       >
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+          <span className="inline-flex items-center gap-1 rounded bg-primary/10 px-1.5 py-0.5 type-small font-semibold text-primary">
             <Sparkles size={11} /> {lessonTitle}
           </span>
-          <span className="ml-auto text-[10.5px] font-mono text-muted-foreground">
+          <span className="ml-auto type-code font-mono text-muted-foreground">
             {stepIndex + 1} / {stepCount}
           </span>
           <Button
@@ -363,17 +363,17 @@ export function TourOverlay({
             <X size={14} />
           </Button>
         </div>
-        <h4 className="mt-2 text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title mt-2">{step.title}</h4>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.body}</p>
         <div className="mt-3 flex items-center justify-between">
           {stepIndex > 0 ? (
-            <Button variant="ghost" size="sm" onClick={onBack} className="h-7 px-2 text-[11px]">
+            <Button variant="ghost" size="sm" onClick={onBack} className="h-7 px-2 type-small">
               Back
             </Button>
           ) : (
             <span />
           )}
-          <Button size="sm" onClick={onNext} className="h-7 gap-1 px-2.5 text-[11px]">
+          <Button size="sm" onClick={onNext} className="h-7 gap-1 px-2.5 type-small">
             {stepIndex < stepCount - 1 ? (
               <>
                 Next <ChevronRight size={12} />

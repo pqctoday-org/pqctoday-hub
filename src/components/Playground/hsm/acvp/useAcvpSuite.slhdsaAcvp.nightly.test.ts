@@ -249,7 +249,7 @@ describe('SLH-DSA reference samples — both engines, real vectors', () => {
     for (const r of derived) {
       expect(r.status, r.details).toBe('pass')
       expect(r.testCase).toMatch(
-        /^SigVer · upstream sigGen tg\d+\/tc\d+ → local SigVer · pure · ctx 255B$/
+        /^SigVer · upstream sigGen tg\d+\/tc\d+ → local SigVer · pure · ctx 255 B$/
       )
       expect(r.details).toMatch(/NIST sigGen output re-used as a positive SigVer tuple/)
       expect(r.caseMeta).toMatchObject({ upstreamOperation: 'sigGen', localOperation: 'sigVer' })

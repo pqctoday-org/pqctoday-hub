@@ -8,8 +8,18 @@ interface AssessmentAlgorithm {
   keySize?: string
 }
 
+interface AssessmentProduct {
+  softwareName: string
+  categoryName?: string
+  pqcSupport?: string
+  fipsValidated?: string
+}
+
 /** A declaration is not evidence of a deployed library, key or configuration. */
-export function buildAssessmentCbom(rows: readonly AssessmentAlgorithm[]): {
+export function buildAssessmentCbom(
+  rows: readonly AssessmentAlgorithm[],
+  products: readonly AssessmentProduct[] = []
+): {
   json: string
   summary: CbomReportSummary
 } {
@@ -99,21 +109,40 @@ export function buildAssessmentCbom(rows: readonly AssessmentAlgorithm[]): {
         : {}),
     }
   })
-  const count = doc.components.length
+  const algoCount = doc.components.length
+  const uniqueProducts = [...new Map(products.map((p) => [p.softwareName, p])).values()]
+  const productComponents = uniqueProducts.map((p) => ({
+    type: 'application',
+    'bom-ref': cbomBomRef('migrate-product', `migrate:${encodeURIComponent(p.softwareName)}`),
+    name: p.softwareName,
+    description:
+      'Selected from /migrate catalog; deployment, version and configuration in your environment are not verified by this record.',
+    properties: [
+      { name: 'pqctoday:source', value: 'migrate-selection' },
+      ...(p.categoryName ? [{ name: 'pqctoday:category', value: p.categoryName }] : []),
+      ...(p.pqcSupport ? [{ name: 'pqctoday:catalogPqcSupport', value: p.pqcSupport }] : []),
+      ...(p.fipsValidated ? [{ name: 'pqctoday:catalogFipsStatus', value: p.fipsValidated }] : []),
+    ],
+  }))
+  doc.components = [...doc.components, ...productComponents]
+  const totalCount = doc.components.length
+  const byType: Record<string, number> = {}
+  if (algoCount) byType['cryptographic-asset'] = algoCount
+  if (productComponents.length) byType['application'] = productComponents.length
   return {
     json: JSON.stringify(doc, null, 2),
     summary: {
       mode: 'assessment',
       basis: 'assessment-self-report',
       generatedAt: Date.now(),
-      componentCount: count,
-      componentsWithCrypto: count,
-      cryptoAssetCount: count,
+      componentCount: totalCount,
+      componentsWithCrypto: algoCount,
+      cryptoAssetCount: algoCount,
       quantumSafeCount: 0,
       quantumVulnerableCount: 0,
-      quantumUnassessedCount: count,
+      quantumUnassessedCount: algoCount,
       algorithms,
-      byType: count ? { 'cryptographic-asset': count } : {},
+      byType,
     },
   }
 }

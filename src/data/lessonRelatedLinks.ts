@@ -194,7 +194,7 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       {
         to: '/learn/cc-eucc-certification',
         title: 'Common Criteria & EUCC',
-        reason: 'EUCC ACM v2, eIDAS QSCDs, and NIAP Policy #33',
+        reason: 'EUCC ACM v3, eIDAS QSCDs, and NIAP Policy #33',
       },
     ],
     pages: [],
@@ -446,7 +446,7 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       {
         to: '/assess',
         title: 'Risk Assessment',
-        reason: "Assess your organisation's quantum readiness",
+        reason: "Assess your organization's quantum readiness",
       },
     ],
   },
@@ -477,7 +477,7 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       {
         to: '/assess',
         title: 'Risk Assessment',
-        reason: "Assess your organisation's quantum readiness",
+        reason: "Assess your organization's quantum readiness",
       },
       {
         to: '/timeline?country=European%20Union',
@@ -499,8 +499,8 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Broader PQC migration across network security infrastructure',
       },
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN/IPsec & SSH',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
         reason: 'Another protocol facing the same PQC message-size pressure',
       },
     ],
@@ -689,7 +689,18 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Key lifecycle management for keys that live in hardware',
       },
     ],
-    pages: [],
+    pages: [
+      {
+        to: '/library?q=Homomorphic',
+        title: 'Standards Library',
+        reason: 'Browse ISO/IEC 28033, FHE library records, and IND-CPA-D security papers',
+      },
+      {
+        to: '/algorithms?highlight=ML-KEM,ML-DSA',
+        title: 'Algorithm Explorer',
+        reason: 'Compare the ML-KEM and ML-DSA primitives used to seal seeds and sign FHE key sets',
+      },
+    ],
   },
   'hsm-pqc': {
     lessons: [
@@ -899,9 +910,14 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'TLS 1.3 protocol mechanics and PQC integration points',
       },
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN & SSH with PQC',
-        reason: 'IPsec IKEv2 and OpenSSH PQC migration patterns',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
+        reason: 'IPsec IKEv2 PQC migration patterns',
+      },
+      {
+        to: '/learn/ssh-pqc',
+        title: 'SSH PQC',
+        reason: 'OpenSSH PQC migration patterns',
       },
       {
         to: '/learn/crypto-agility',
@@ -980,14 +996,19 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Where OT signing keys and their state should live',
       },
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN & SSH PQC',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
         reason: 'Hybrid key exchange for remote access and overlays',
+      },
+      {
+        to: '/learn/ssh-pqc',
+        title: 'SSH PQC',
+        reason: 'Hybrid key exchange for remote administration',
       },
       {
         to: '/learn/migration-program',
         title: 'Migration Program',
-        reason: 'Multi-year programme governance for critical infrastructure',
+        reason: 'Multi-year program governance for critical infrastructure',
       },
     ],
     pages: [],
@@ -1080,7 +1101,7 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       {
         to: '/assess',
         title: 'Risk Assessment',
-        reason: "Assess your organisation's quantum readiness",
+        reason: "Assess your organization's quantum readiness",
       },
     ],
   },
@@ -1187,7 +1208,26 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Where accelerators sit next to TPMs, HSMs and DPUs',
       },
     ],
-    pages: [],
+    pages: [
+      {
+        to: '/playground/sbx-hsm-perf-bench',
+        title: 'HSM Performance Benchmark',
+        reason:
+          'Benchmark PKCS#11 classical, PQC, and hybrid operations interactively in the Playground',
+      },
+      {
+        to: '/migrate',
+        title: 'Migrate Product Catalog',
+        reason:
+          'Browse PQC hardware IP cores, FPGA accelerators, HSMs, and optimized crypto libraries',
+      },
+      {
+        to: '/algorithms?highlight=ML-DSA,SLH-DSA,ML-KEM',
+        title: 'Algorithm Explorer',
+        reason:
+          'Compare ML-DSA, SLH-DSA, and ML-KEM parameter sizes, security levels, and primitives',
+      },
+    ],
   },
   'pqc-risk-management': {
     lessons: [
@@ -1405,8 +1445,8 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'Detailed specs for all PQC algorithms including LMS and XMSS',
       },
       {
-        to: '/library?q=stateful',
-        title: 'Software Library',
+        to: '/migrate',
+        title: 'Migrate Product Catalog',
         reason: 'PQC-ready libraries and tools with stateful signature support',
       },
       {
@@ -1419,9 +1459,14 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
   'tls-basics': {
     lessons: [
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN/IPsec & SSH',
-        reason: 'PQC in IKEv2, SSH, and WireGuard protocols',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
+        reason: 'PQC in the IKEv2 and WireGuard protocols',
+      },
+      {
+        to: '/learn/ssh-pqc',
+        title: 'SSH PQC',
+        reason: 'PQC key exchange and signatures in SSH',
       },
       {
         to: '/learn/api-security-jwt',
@@ -1484,8 +1529,49 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
       },
     ],
   },
-  'vpn-ssh-pqc': {
+  'vpn-pqc': {
     lessons: [
+      {
+        to: '/learn/ssh-pqc',
+        title: 'SSH PQC',
+        reason: 'The same migration for SSH: key exchange, host keys and user keys',
+      },
+      {
+        to: '/learn/tls-basics',
+        title: 'TLS Basics',
+        reason: 'Deep dive into TLS 1.3 handshakes and PQC integration',
+      },
+      {
+        to: '/learn/hybrid-crypto',
+        title: 'Hybrid Cryptography',
+        reason: 'Hybrid KEMs, composite signatures, and certificate comparison',
+      },
+      {
+        to: '/learn/network-security-pqc',
+        title: 'Network Security',
+        reason: 'NGFWs, TLS inspection, IDS/IPS, and ZTNA PQC migration',
+      },
+    ],
+    pages: [
+      {
+        to: '/algorithms?highlight=ML-KEM,ML-DSA',
+        title: 'Algorithm Explorer',
+        reason: 'Compare ML-KEM, ML-DSA, and classical algorithm parameters',
+      },
+      {
+        to: '/library?cat=Protocols',
+        title: 'Standards Library',
+        reason: 'RFCs, NIST FIPS, and IETF drafts for PQC protocols',
+      },
+    ],
+  },
+  'ssh-pqc': {
+    lessons: [
+      {
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
+        reason: 'The same migration for IKEv2, WireGuard and OpenVPN',
+      },
       {
         to: '/learn/tls-basics',
         title: 'TLS Basics',
@@ -1523,8 +1609,8 @@ export const LESSON_RELATED_LINKS: Readonly<Record<string, LessonRelatedLinks>> 
         reason: 'ML-KEM hybrid KEMs and TLS 1.3 handshake fundamentals',
       },
       {
-        to: '/learn/vpn-ssh-pqc',
-        title: 'VPN & SSH',
+        to: '/learn/vpn-pqc',
+        title: 'VPN/IPsec PQC',
         reason: 'PQC key exchange for tunnelled gateway traffic',
       },
       {

@@ -161,7 +161,7 @@ export const ClaimMatrixEditor: FC = () => {
               >
                 {doc.title}
               </Button>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 {m.claims.length} claim{m.claims.length === 1 ? '' : 's'} ·{' '}
                 {doc.approvalStatus ?? 'draft'}
               </span>
@@ -205,7 +205,7 @@ export const ClaimMatrixEditor: FC = () => {
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-[11px]"
+              className="h-7 px-2 type-small"
               onClick={() => load(null, null)}
             >
               Start a new matrix
@@ -216,7 +216,7 @@ export const ClaimMatrixEditor: FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-xs" data-testid="claim-matrix-table">
             <thead>
-              <tr className="text-left text-[11px] text-muted-foreground">
+              <tr className="text-left type-small text-muted-foreground">
                 <th className="p-1">#</th>
                 <th className="p-1">Claim</th>
                 <th className="p-1">Status</th>
@@ -310,7 +310,7 @@ export const ClaimMatrixEditor: FC = () => {
           <Button
             size="sm"
             variant="outline"
-            className="h-8 gap-1 text-[11px]"
+            className="h-8 gap-1 type-small"
             onClick={addRow}
             data-testid="claim-matrix-add"
           >
@@ -334,7 +334,7 @@ export const ClaimMatrixEditor: FC = () => {
         </div>
 
         {(check.errors.length > 0 || check.warnings.length > 0) && (
-          <ul className="space-y-0.5 text-[11px]" data-testid="claim-matrix-issues">
+          <ul className="space-y-0.5 type-small" data-testid="claim-matrix-issues">
             {check.errors.map((i) => (
               <li key={`e-${i.message}`} className="text-status-error">
                 {i.message}
@@ -358,11 +358,11 @@ export const ClaimMatrixEditor: FC = () => {
           >
             Save claim matrix
           </Button>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="type-small text-muted-foreground">
             You set each claim&apos;s status; the site only checks that a fact cites a record.
           </span>
           {note && (
-            <span className="text-[11px] text-status-success" role="status">
+            <span className="type-small text-status-success" role="status">
               {note}
             </span>
           )}

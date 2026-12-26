@@ -46,11 +46,11 @@ describe('AlgorithmsView (list shape)', { timeout: 60_000 }, () => {
     expect(page).not.toBeNull()
     expect(checkFirstScreen(page, 'list')).toEqual([])
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    // The same order on every tab: header, notice, tabs, filter row, then the At a glance tiles.
+    // The same order on every tab: header, notice, light learningFrame, tabs, filter row, then the At a glance tiles.
     const slots = Array.from(page.querySelectorAll(':scope > [data-shape-slot]')).map((s) =>
       s.getAttribute('data-shape-slot')
     )
-    expect(slots.slice(0, 3)).toEqual(['header', 'notice', 'tabs'])
+    expect(slots.slice(0, 4)).toEqual(['header', 'notice', 'learningFrame', 'tabs'])
     expect(slots.indexOf('filters')).toBeLessThan(slots.indexOf('tiles'))
     expect(slots.indexOf('tiles')).toBeLessThan(slots.indexOf('main'))
   })

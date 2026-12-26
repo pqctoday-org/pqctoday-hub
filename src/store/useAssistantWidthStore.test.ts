@@ -22,15 +22,14 @@ beforeEach(() => {
 afterEach(() => setViewport(1024))
 
 describe('the Assistant width', () => {
-  it('is automatic until a width is chosen: 520 px from 1,280 px, 400 px below', () => {
+  it('is automatic until a width is chosen: 440 px from 1,440 px, 380 px below', () => {
     expect(store().width).toBeNull()
-    expect(automaticWidth(1280)).toBe(520)
-    expect(automaticWidth(1440)).toBe(520)
-    expect(automaticWidth(1279)).toBe(400)
-    expect(automaticWidth(1100)).toBe(400)
+    expect(automaticWidth(1439)).toBe(380)
+    expect(automaticWidth(1440)).toBe(440)
+    expect(automaticWidth(1100)).toBe(380)
   })
 
-  it('clamps a chosen width to 400 to 640 px', () => {
+  it('clamps a chosen width to 340 to 560 px', () => {
     store().setWidth(300)
     expect(store().width).toBe(ASSISTANT_WIDTH_MIN)
     store().setWidth(900)
@@ -39,38 +38,38 @@ describe('the Assistant width', () => {
     expect(store().width).toBe(512)
   })
 
-  it('leaves the page at least 640 px, so a narrow window cannot take 640 px', () => {
-    setViewport(1200)
-    expect(maxWidthFor(1200)).toBe(560)
-    store().setWidth(640)
-    expect(store().width).toBe(560)
-    expect(clampWidth(500, 1000)).toBe(400)
+  it('leaves the page at least 640 px, so a narrow window cannot take 560 px', () => {
+    setViewport(1100)
+    expect(maxWidthFor(1100)).toBe(460)
+    store().setWidth(560)
+    expect(store().width).toBe(460)
+    expect(clampWidth(500, 1000)).toBe(360)
   })
 
   it('Wider and Narrower step by 60 px from what shows now, and stop at the limits', () => {
     store().wider()
-    expect(store().width).toBe(580)
+    expect(store().width).toBe(500)
     store().wider()
-    expect(store().width).toBe(640)
+    expect(store().width).toBe(560)
     store().wider()
-    expect(store().width).toBe(640)
+    expect(store().width).toBe(560)
     store().narrower()
-    expect(store().width).toBe(580)
-    store().setWidth(430)
+    expect(store().width).toBe(500)
+    store().setWidth(370)
     store().narrower()
-    expect(store().width).toBe(400)
+    expect(store().width).toBe(340)
   })
 
   it('goes back to automatic on reset', () => {
-    store().setWidth(600)
+    store().setWidth(520)
     store().reset()
     expect(store().width).toBeNull()
   })
 
   it('is remembered on this device, as a number and nothing else', () => {
-    store().setWidth(600)
+    store().setWidth(520)
     expect(JSON.parse(localStorage.getItem('pqc-assistant-width') ?? '{}').state).toEqual({
-      width: 600,
+      width: 520,
     })
   })
 

@@ -37,7 +37,10 @@ export function useGrammarUrl(facetKey?: string, keepKeys?: readonly string[]): 
 
   const change = useCallback(
     (c: GrammarChange) => {
-      const next = applyGrammarChange(search, c)
+      // Start from the address as it is now, not as last rendered: another write (a search box
+      // typing into ?search=) may still be waiting in its transition, and building on the
+      // rendered address would drop it from history.
+      const next = applyGrammarChange(liveSearch(pathname, search), c)
       navigate({ pathname, search: next.search, hash }, { replace: next.history === 'replace' })
     },
     [navigate, pathname, search, hash]
@@ -50,6 +53,19 @@ export function useGrammarUrl(facetKey?: string, keepKeys?: readonly string[]): 
     setTab: (slug) => change({ kind: 'tab', slug }),
     setFacet: (value) => facet && change({ kind: 'facet', key: facet, value }),
   }
+}
+
+/**
+ * The query string the browser holds now for `pathname`. The router writes the browser's
+ * history at once but shows the new address only when its transition renders, so for a short
+ * while the rendered `search` can be older than the real one. A router that keeps its history in
+ * memory (tests) never writes the browser's history: the rendered `search` is used there.
+ */
+export function liveSearch(pathname: string, search: string): string {
+  if (typeof window === 'undefined') return search
+  const state = window.history.state as { idx?: unknown } | null
+  if (typeof state?.idx !== 'number') return search
+  return window.location.pathname === pathname ? window.location.search : search
 }
 
 /** Just the open record: `const [open, setOpen] = useRecordParam()`. */

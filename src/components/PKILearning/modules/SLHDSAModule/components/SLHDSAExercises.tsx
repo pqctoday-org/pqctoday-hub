@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -36,7 +36,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
       badge: 'Parameter Tradeoff',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'SHA2-128s produces 7,856 B signatures with d=7 layers. SHA2-128f produces 17,088 B signatures with d=22 layers. More layers = faster signing, bigger proof.',
+        'SHA2-128s produces 7,856 B signatures with d=7 layers. SHA2-128f produces 17,088 B signatures with d=22 layers. More layers = faster signing, bigger signature.',
       config: { step: 0 },
     },
     {
@@ -80,7 +80,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
       badge: 'Decision Check',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'Stateless SLH-DSA avoids OTS state-exhaustion and rollback risk across ephemeral runners, at the cost of larger signatures (7,856–49,856 B). For CNSA 2.0 National Security Systems, NSA CNSA 2.0 FAQ v2.2 states SLH-DSA is not part of CNSA and not approved for any NSS use — single-tree LMS or XMSS (SP 800-208) is required for firmware/software signing, or ML-DSA-87 for general signing.',
+        'Stateless SLH-DSA avoids OTS state-exhaustion and rollback risk across ephemeral runners, at the cost of larger signatures (7,856–49,856 B). For CNSA 2.0 National Security Systems, NSA CNSA 2.0 FAQ v2.2 states SLH-DSA is not part of CNSA and not approved for any NSS use — single-tree LMS and XMSS (SP 800-208) are approved for firmware and software signing, and ML-DSA-87 is approved for all signing, firmware included.',
       config: { step: 3 },
     },
   ]
@@ -88,7 +88,7 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">SLH-DSA Exercises</h2>
+        <h2 className="type-section-title mb-2">SLH-DSA Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Hands-on scenarios to build intuition for FIPS 205 parameter tradeoffs, context strings,
           deterministic mode, and the Pure vs HashSLH-DSA distinction.
@@ -99,32 +99,26 @@ export const SLHDSAExercises: React.FC<SLHDSAExercisesProps> = ({
         {scenarios.map((scenario) => (
           <div key={scenario.id} className="glass-panel p-5 space-y-3">
             <div className="flex items-start justify-between gap-3 flex-wrap">
-              <h3 className="font-semibold text-foreground">{scenario.title}</h3>
-              <span
-                className={`text-[11px] font-medium px-2 py-0.5 rounded border ${scenario.badgeColor}`}
-              >
+              <h3 className="type-block-title">{scenario.title}</h3>
+              <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                 {scenario.badge}
-              </span>
+              </TagChip>
             </div>
 
             <p className="text-sm text-muted-foreground">{scenario.description}</p>
 
-            <div className="bg-muted/40 rounded-lg px-3 py-2 text-xs text-muted-foreground leading-relaxed">
+            <div className="px-3 py-2 text-xs text-muted-foreground leading-relaxed">
               <strong className="text-foreground">What to observe:</strong> {scenario.observe}
             </div>
 
-            <Button
-              variant="ghost"
+            <ExerciseStepButton
+              stepIndex={scenario.config.step}
+              prefills={Object.keys(scenario.config).some((k) => k !== 'step')}
               onClick={() => {
                 onSetWorkshopConfig?.(scenario.config)
                 onNavigateToWorkshop()
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors text-sm font-medium"
-            >
-              <Play size={13} />
-              Go to Workshop Step {scenario.config.step + 1}
-              <ArrowRight size={13} />
-            </Button>
+            />
           </div>
         ))}
       </div>

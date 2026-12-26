@@ -14,8 +14,14 @@ describe('the context the drawer sends with a question', () => {
     expect(result.current().page).toBe('/compliance')
   })
 
-  it('does not hold learner text: only the role, region, industry and page', () => {
+  it('does not hold learner text: only the role, region, industry, objective and page', () => {
     const { result } = renderHook(() => useAssistantContext())
-    expect(Object.keys(result.current()).sort()).toEqual(['industry', 'page', 'persona', 'region'])
+    expect(Object.keys(result.current()).sort()).toEqual([
+      'industry',
+      'objective',
+      'page',
+      'persona',
+      'region',
+    ])
   })
 })

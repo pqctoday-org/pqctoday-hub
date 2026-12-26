@@ -109,7 +109,7 @@ describe('Own-ST classical parameters through the published loader and real cons
     }
     const initial = records.find((r) => r.id === 'anssi-cc-2019-62')!
     expect(initial.date).toBe('2019-12-24')
-    expect(initial.status).toBe('Archived')
+    expect(initial.status).toBe('Active')
     expect(initial.link).toBe(
       'https://messervices.cyber.gouv.fr/visas/ANSSI-CC-2019-62-rapport.pdf'
     )

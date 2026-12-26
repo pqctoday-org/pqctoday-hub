@@ -33,6 +33,7 @@ import {
 import {
   buildCompositeCertDraft19,
   buildCompositeCertDraft19OneCall,
+  computeKeyIdentifier,
   ecdsaRawSignatureToDer,
   COMPOSITE_PROFILE_MLDSA65_ECDSA_P256_SHA512,
   ML_DSA_44_OID_STR,
@@ -115,6 +116,8 @@ export interface CertResult {
   pem: string
   parsed: string
   timingMs: number
+  caPem?: string
+  caParsed?: string
   error?: string
 }
 
@@ -159,7 +162,7 @@ export class GenerationCancelledError extends Error {
 }
 
 /**
- * Tracks the current stage of a run: reports it, honours cancellation, and
+ * Tracks the current stage of a run: reports it, honors cancellation, and
  * yields to the event loop so the UI repaints between expensive HSM calls.
  * Errors are prefixed with the stage they happened in.
  */
@@ -505,9 +508,9 @@ export class HybridCryptoService {
       const pqcSecretBytes = new Uint8Array(
         (encapResult.sharedSecretHex.match(/.{2}/g) || []).map((b) => parseInt(b, 16))
       )
-      const combined = new Uint8Array(classicalSecret.length + pqcSecretBytes.length)
-      combined.set(classicalSecret)
-      combined.set(pqcSecretBytes, classicalSecret.length)
+      const combined = new Uint8Array(pqcSecretBytes.length + classicalSecret.length)
+      combined.set(pqcSecretBytes)
+      combined.set(classicalSecret, pqcSecretBytes.length)
       const hybridSecret = await hkdfExtract(new Uint8Array(0), combined, 'SHA-256')
       const hkdfMs = performance.now() - hkdfStart
 
@@ -571,7 +574,7 @@ export class HybridCryptoService {
 
       const subj = `/CN=${label} Root CA/O=PQC Today/OU=Hybrid Certificate Sandbox`
       const certResult = await openSSLService.execute(
-        `openssl req -new -x509 -key ${prefix}_key.pem -out ${prefix}_cert.pem -days 365 -subj "${subj}"`,
+        `openssl req -new -x509 -key ${prefix}_key.pem -out ${prefix}_cert.pem -days 365 -subj "${subj}" -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" -addext "subjectKeyIdentifier=hash" -addext "authorityKeyIdentifier=keyid:always"`,
         [keyResult.fileData]
       )
       if (certResult.error) {
@@ -598,129 +601,6 @@ export class HybridCryptoService {
         parsed: '',
         timingMs: performance.now() - start,
         error: e instanceof Error ? e.message : 'CA certificate generation failed',
-      }
-    }
-  }
-
-  async generateRelatedCertPair(): Promise<{
-    classical: CertResult
-    pqc: CertResult
-    bindingHash: string
-    totalMs: number
-    error?: string
-  }> {
-    const start = performance.now()
-    const empty: CertResult = { pem: '', parsed: '', timingMs: 0 }
-    try {
-      // Generate classical cert
-      const ecKey = await this.generateKey('EC', 'rel_ec_key.pem')
-      if (ecKey.error || !ecKey.fileData) {
-        return {
-          classical: empty,
-          pqc: empty,
-          bindingHash: '',
-          totalMs: performance.now() - start,
-          error: ecKey.error,
-        }
-      }
-      const ecCert = await this.generateSelfSignedCert(
-        'rel_ec_key.pem',
-        'rel_ec_cert.pem',
-        '/CN=Related Cert A (Classical)/O=PQC Today/OU=Hybrid Certificate Sandbox',
-        ecKey.fileData
-      )
-
-      // Generate PQC cert
-      const pqcKey = await this.generateKey('ML-DSA-65', 'rel_pqc_key.pem')
-      if (pqcKey.error || !pqcKey.fileData) {
-        return {
-          classical: empty,
-          pqc: empty,
-          bindingHash: '',
-          totalMs: performance.now() - start,
-          error: pqcKey.error,
-        }
-      }
-      const pqcCert = await this.generateSelfSignedCert(
-        'rel_pqc_key.pem',
-        'rel_pqc_cert.pem',
-        '/CN=Related Cert B (PQC)/O=PQC Today/OU=Hybrid Certificate Sandbox',
-        pqcKey.fileData
-      )
-
-      if (ecCert.error || pqcCert.error) {
-        return {
-          classical: ecCert,
-          pqc: pqcCert,
-          bindingHash: '',
-          totalMs: performance.now() - start,
-          error: ecCert.error || pqcCert.error,
-        }
-      }
-
-      // Simulate binding hash: SHA-256 of the partner cert PEM
-      const encoder = new TextEncoder()
-      const pqcHash = await crypto.subtle.digest('SHA-256', encoder.encode(pqcCert.pem))
-      const bindingHash = Array.from(new Uint8Array(pqcHash))
-        .map((b) => b.toString(16).padStart(2, '0'))
-        .join(':')
-
-      return {
-        classical: ecCert,
-        pqc: pqcCert,
-        bindingHash,
-        totalMs: performance.now() - start,
-      }
-    } catch (e) {
-      return {
-        classical: empty,
-        pqc: empty,
-        bindingHash: '',
-        totalMs: performance.now() - start,
-        error: e instanceof Error ? e.message : 'Related cert pair generation failed',
-      }
-    }
-  }
-
-  async generateSelfSignedCert(
-    keyFile: string,
-    certFile: string,
-    subject?: string,
-    keyFileData?: { name: string; data: Uint8Array }
-  ): Promise<CertResult> {
-    const start = performance.now()
-    const subj = subject || '/CN=Hybrid Crypto Demo/O=PQC Today'
-    try {
-      const result = await openSSLService.execute(
-        `openssl req -new -x509 -key ${keyFile} -out ${certFile} -days 365 -subj "${subj}"`,
-        keyFileData ? [keyFileData] : []
-      )
-      if (result.error) {
-        return { pem: '', parsed: '', timingMs: performance.now() - start, error: result.error }
-      }
-
-      // Get PEM directly from FILE_CREATED event — more reliable than reading stdout
-      const certFileData = result.files.find((f) => f.name === certFile)
-      const pem = certFileData ? new TextDecoder().decode(certFileData.data) : ''
-
-      // Parse certificate by passing cert data as explicit input (avoids FS persistence dependency)
-      const parsedResult = await openSSLService.execute(
-        `openssl x509 -in ${certFile} -text -noout`,
-        certFileData ? [{ name: certFile, data: certFileData.data }] : []
-      )
-      const parsed = parsedResult.stdout || parsedResult.stderr || ''
-
-      return {
-        pem,
-        parsed,
-        timingMs: performance.now() - start,
-      }
-    } catch (e) {
-      return {
-        pem: '',
-        parsed: '',
-        timingMs: performance.now() - start,
-        error: e instanceof Error ? e.message : 'Certificate generation failed',
       }
     }
   }
@@ -1023,38 +903,57 @@ export class HybridCryptoService {
     M: SoftHSMModule,
     hSession: number,
     onKey?: KeyTracker,
-    /**
-     * Which draft §6 profile to mint. Defaults to id-MLDSA65-ECDSA-P256-SHA512,
-     * the profile §10.4 calls the "best overall balance of performance and
-     * security" — and the previous hard-coded behaviour, so existing callers
-     * are unaffected.
-     */
     profile: CompositeProfileDraft19 = COMPOSITE_PROFILE_MLDSA65_ECDSA_P256_SHA512,
-    run?: RunContext
+    run?: RunContext,
+    options?: { withIssuerCA?: boolean }
   ): Promise<CertResult> {
     const st = new Stager(run)
     const start = performance.now()
     const notBefore = new Date()
     const notAfter = new Date(notBefore.getTime() + 365 * 24 * 60 * 60 * 1000)
     try {
-      // Every per-profile fact — ML-DSA parameter set, classical family, curve,
-      // RSA size, traditional hash — comes from the profile's draft §6
-      // descriptor. Nothing about the algorithm choice is decided here, so
-      // adding a profile needs no change to this method.
-      //
-      // The traditional hash in particular is NOT the SHAxxx in the profile
-      // name: for id-MLDSA65-ECDSA-P256-SHA512 draft §6 gives "Traditional
-      // Signature Algorithm: ecdsa-with-SHA256" — the ECDSA hash tracks the
-      // CURVE, and the name's SHA512 is the pre-hash PH applied to the message.
-      // Corrected 2026-08-17; the previous SHA-512 choice produced certificates
-      // that verified against our own verifier and would be rejected by every
-      // conformant implementation.
       const mldsaParamSet =
         profile.mldsaOid === ML_DSA_44_OID_STR
           ? 44
           : profile.mldsaOid === ML_DSA_87_OID_STR
             ? 87
             : 65
+      let caPem: string | undefined
+      let caParsed: string | undefined
+      let issuerOpts: { subject: string; keyId: Uint8Array } | undefined
+      let signerMldsa: CompositeMLDSASignerFn | undefined
+      let signerClassical: SignerFn | undefined
+
+      if (options?.withIssuerCA) {
+        const caSubject = `/CN=PQC Today Composite CA (${profile.label.replace(/^id-/, '')})/O=PQC Today/OU=${SANDBOX_OU}`
+        await st.enter('Composite CA key generation')
+        const caMldsa = await this.generateMLDSAKeyPairForCert(M, hSession, onKey, mldsaParamSet)
+        const caClassical = await this.generateClassicalForProfile(profile, M, hSession, onKey)
+        const caCompositePub = new Uint8Array(
+          caMldsa.publicKey.length + caClassical.publicKey.length
+        )
+        caCompositePub.set(caMldsa.publicKey, 0)
+        caCompositePub.set(caClassical.publicKey, caMldsa.publicKey.length)
+        const caKeyId = await computeKeyIdentifier(caCompositePub)
+
+        await st.enter('Composite CA certificate signing')
+        const caDer = await buildCompositeCertDraft19(
+          profile,
+          caMldsa.publicKey,
+          caClassical.publicKey,
+          caMldsa.compositeSignerFn,
+          caClassical.signerFn,
+          caSubject,
+          new Uint8Array(0),
+          { isCA: true, keyUsage: ['keyCertSign', 'cRLSign'] }
+        )
+        caPem = derToPem(caDer, 'CERTIFICATE')
+        caParsed = buildParsedText(caDer, caSubject, notBefore, notAfter, 'composite', profile)
+        issuerOpts = { subject: caSubject, keyId: caKeyId }
+        signerMldsa = caMldsa.compositeSignerFn
+        signerClassical = caClassical.signerFn
+      }
+
       await st.enter('ML-DSA key generation')
       const mldsa = await this.generateMLDSAKeyPairForCert(M, hSession, onKey, mldsaParamSet)
       await st.enter('Classical key generation')
@@ -1065,13 +964,15 @@ export class HybridCryptoService {
         profile,
         mldsa.publicKey,
         classical.publicKey,
-        mldsa.compositeSignerFn,
-        classical.signerFn,
-        subject
+        signerMldsa ?? mldsa.compositeSignerFn,
+        signerClassical ?? classical.signerFn,
+        subject,
+        new Uint8Array(0),
+        issuerOpts ? { isCA: false, keyUsage: ['digitalSignature'], issuer: issuerOpts } : undefined
       )
       const pem = derToPem(derBytes, 'CERTIFICATE')
       const parsed = buildParsedText(derBytes, subject, notBefore, notAfter, 'composite', profile)
-      return { pem, parsed, timingMs: performance.now() - start }
+      return { pem, parsed, caPem, caParsed, timingMs: performance.now() - start }
     } catch (e) {
       if (e instanceof GenerationCancelledError) throw e
       return {
@@ -1102,7 +1003,8 @@ export class HybridCryptoService {
     hSession: number,
     onKey?: KeyTracker,
     profile: CompositeProfileDraft19 = COMPOSITE_PROFILE_MLDSA65_ECDSA_P256_SHA512,
-    run?: RunContext
+    run?: RunContext,
+    options?: { withIssuerCA?: boolean }
   ): Promise<CertResult> {
     const st = new Stager(run)
     const start = performance.now()
@@ -1121,32 +1023,63 @@ export class HybridCryptoService {
           'Not in this engine yet: the loaded engine does not advertise CKM_COMP_SIG and CKM_COMP_SIG_KEY_PAIR_GEN.'
         )
       }
-      let kp: { pubHandle: number; privHandle: number }
-      try {
-        kp = hsm_generateCompositeKeyPair(M, hSession, 'sig', set.ckp)
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e)
-        throw new Error(
-          `${set.ckpName}: CKM_COMP_SIG_KEY_PAIR_GEN refused the parameter set (${msg}).`
+
+      const mintCombinedKey = (roleTag: string) => {
+        try {
+          const pair = hsm_generateCompositeKeyPair(M, hSession, 'sig', set.ckp)
+          if (onKey) {
+            onKey(pair.privHandle, 'composite-sig', `${set.draftName} (${roleTag})`, 'private')
+            onKey(pair.pubHandle, 'composite-sig', `${set.draftName} Public (${roleTag})`, 'public')
+          }
+          return pair
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : String(e)
+          throw new Error(
+            `${set.ckpName}: CKM_COMP_SIG_KEY_PAIR_GEN refused the parameter set (${msg}).`
+          )
+        }
+      }
+
+      let caPem: string | undefined
+      let caParsed: string | undefined
+      let issuerOpts: { subject: string; keyId: Uint8Array } | undefined
+      let signerPrivHandle: number | undefined
+
+      if (options?.withIssuerCA) {
+        const caSubject = `/CN=PQC Today Composite CA (${profile.label.replace(/^id-/, '')})/O=PQC Today/OU=${SANDBOX_OU}`
+        const caKp = mintCombinedKey('CA Gen')
+        const caPublicValue = hsm_extractKeyValue(M, hSession, caKp.pubHandle)
+        const caKeyId = await computeKeyIdentifier(caPublicValue)
+        await st.enter('Composite CA signing (one CKM_COMP_SIG call)')
+        const caDer = await buildCompositeCertDraft19OneCall(
+          profile,
+          caPublicValue,
+          async (tbsDer) => hsm_compositeSign(M, hSession, caKp.privHandle, tbsDer),
+          caSubject,
+          { isCA: true, keyUsage: ['keyCertSign', 'cRLSign'] }
         )
+        caPem = derToPem(caDer, 'CERTIFICATE')
+        caParsed = buildParsedText(caDer, caSubject, notBefore, notAfter, 'composite', profile)
+        issuerOpts = { subject: caSubject, keyId: caKeyId }
+        signerPrivHandle = caKp.privHandle
       }
-      if (onKey) {
-        onKey(kp.privHandle, 'composite-sig', `${set.draftName} (Cert Gen)`, 'private')
-        onKey(kp.pubHandle, 'composite-sig', `${set.draftName} Public (Cert Gen)`, 'public')
-      }
+
+      const kp = mintCombinedKey('Cert Gen')
       // CKA_VALUE of the public object = mldsaPK || tradPK, the draft §4.1 encoding.
       const publicValue = hsm_extractKeyValue(M, hSession, kp.pubHandle)
+      const activeSignerHandle = signerPrivHandle ?? kp.privHandle
 
       await st.enter('Composite certificate signing (one CKM_COMP_SIG call)')
       const derBytes = await buildCompositeCertDraft19OneCall(
         profile,
         publicValue,
-        async (tbsDer) => hsm_compositeSign(M, hSession, kp.privHandle, tbsDer),
-        subject
+        async (tbsDer) => hsm_compositeSign(M, hSession, activeSignerHandle, tbsDer),
+        subject,
+        issuerOpts ? { isCA: false, keyUsage: ['digitalSignature'], issuer: issuerOpts } : undefined
       )
       const pem = derToPem(derBytes, 'CERTIFICATE')
       const parsed = buildParsedText(derBytes, subject, notBefore, notAfter, 'composite', profile)
-      return { pem, parsed, timingMs: performance.now() - start }
+      return { pem, parsed, caPem, caParsed, timingMs: performance.now() - start }
     } catch (e) {
       if (e instanceof GenerationCancelledError) throw e
       return {
@@ -1160,8 +1093,11 @@ export class HybridCryptoService {
 
   /**
    * Alt-Sig / Catalyst certificate (ITU-T X.509 (10/2019) §7.2.2, §9.8).
-   * ECDSA P-256 primary (DER Ecdsa-Sig-Value) with ML-DSA-65 in extensions
-   * 2.5.29.72/73/74. Self-signed: it demonstrates the extension mechanism.
+   * Mints an Alt-Sig Root CA (ECDSA P-256 primary + ML-DSA-65 alt key) and
+   * issues an Alt-Sig End-Entity certificate signed by BOTH CA keys: legacy
+   * verifiers validate the ECDSA primary signature against the CA's ECDSA key,
+   * while PQC-aware verifiers also check extension 2.5.29.74 against the CA's
+   * SubjectAltPublicKeyInfo (2.5.29.72).
    */
   async generateAltSigCert(
     subject: string,
@@ -1173,30 +1109,71 @@ export class HybridCryptoService {
     const start = performance.now()
     const st = new Stager(run)
     try {
-      await st.enter('ECDSA key generation')
+      const caSubject = `/CN=PQC Today Alt-Sig CA (ECDSA + ML-DSA-65)/O=PQC Today/OU=${SANDBOX_OU}`
+      await st.enter('Alt-Sig CA key generation')
+      const caEc = await this.generateECKeyPairForCert(M, hSession, onKey)
+      const caMldsa = await this.generateMLDSAKeyPairForCert(M, hSession, onKey)
+      const caKeyId = await computeKeyIdentifier(caEc.publicKeyRaw)
+      await st.enter('Alt-Sig CA certificate signing')
+      const caDer = await buildAltSigCert(
+        caEc.publicKeyRaw,
+        caEc.derSignerFn,
+        caMldsa.publicKey,
+        caMldsa.signerFn,
+        caSubject,
+        { isCA: true, keyUsage: ['keyCertSign', 'cRLSign'] }
+      )
+
+      await st.enter('Subject ECDSA + ML-DSA key generation')
       const ec = await this.generateECKeyPairForCert(M, hSession, onKey)
-      await st.enter('ML-DSA key generation')
       const mldsa = await this.generateMLDSAKeyPairForCert(M, hSession, onKey)
-      await st.enter('Certificate signing (alternative, then conventional)')
+      await st.enter('Subject certificate signing (CA alternative, then CA conventional)')
       const der = await buildAltSigCert(
         ec.publicKeyRaw,
         ec.derSignerFn,
         mldsa.publicKey,
         mldsa.signerFn,
-        subject
+        subject,
+        {
+          isCA: false,
+          keyUsage: ['digitalSignature'],
+          issuer: {
+            subject: caSubject,
+            keyId: caKeyId,
+            ecSignerFn: caEc.derSignerFn,
+            mldsaSignerFn: caMldsa.signerFn,
+          },
+        }
       )
       await st.enter('Verification')
+      const caCert = parseCertificate(caDer)
+      const leafCert = parseCertificate(der)
       return {
         certs: [
           this.view(
+            caDer,
+            'Workshop CA (Alt-Sig: ECDSA + ML-DSA-65)',
+            'classical',
+            'ca',
+            'alt-sig'
+          ),
+          this.view(
             der,
-            'Alt-Sig certificate: ECDSA primary + ML-DSA-65 extensions',
+            'Alt-Sig end-entity certificate: ECDSA primary + ML-DSA-65 extensions',
             'classical',
             'subject',
             'alt-sig'
           ),
         ],
-        checks: verifyAltSigCert(parseCertificate(der)),
+        checks: [
+          ...verifyAltSigCert(caCert, caCert).map((c) => ({ ...c, name: `CA: ${c.name}` })),
+          ...checkProfile(caCert, { keyUsage: ['keyCertSign', 'cRLSign'], cA: true }).map((c) => ({
+            ...c,
+            name: `CA: ${c.name}`,
+          })),
+          ...verifyAltSigCert(leafCert, caCert),
+          ...checkProfile(leafCert, { keyUsage: ['digitalSignature'], cA: false }),
+        ],
         timingMs: performance.now() - start,
       }
     } catch (e) {
@@ -1462,7 +1439,7 @@ export class HybridCryptoService {
   }
 
   /**
-   * Composite KEM certificate (draft-ietf-lamps-pq-composite-kem-23):
+   * Composite KEM certificate (draft-ietf-lamps-pq-composite-kem-24):
    * id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58), subjectPublicKey =
    * mlkem768PK (1184 B) ‖ x25519PK (32 B), ML-KEM first. Both keys live in the
    * playground HSM; the certificate is issued by the ML-DSA-65 workshop CA.

@@ -19,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Textarea } from '@/components/ui/textarea'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import type { Sp80090bResultRecord } from '@/wasm/entropy90b/resultRecord'
@@ -126,10 +127,7 @@ export const DatasetScreen: FC<{
       </Notice>
       {(['device', 'contrast', 'synthetic'] as const).map((g) => (
         <section key={g} aria-labelledby={`evl-group-${g}`} className="space-y-2">
-          <h4
-            id={`evl-group-${g}`}
-            className="flex items-center gap-2 text-sm font-semibold text-foreground"
-          >
+          <h4 id={`evl-group-${g}`} className="type-block-title flex items-center gap-2">
             {groupIcon(g)}
             {GROUP_TITLES[g].title}
           </h4>
@@ -226,14 +224,14 @@ export const ConditionsScreen: FC<{
           your browser. It is not a measurement of any device or noise source.
         </Notice>
         <section aria-label="How this sample was generated" className="text-sm space-y-2">
-          <h4 className="font-semibold">How this sample was generated</h4>
+          <h4 className="type-block-title">How this sample was generated</h4>
           <p>{syntheticCollectionSummary(labCase.id)}</p>
           <p>
             The browser analyses these generated values when you run the test. It does not contact a
             board or measure a live source.
           </p>
         </section>
-        <dl className="glass-panel p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <dl className="rounded-xl border border-border bg-card p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Sample unit">one generated symbol per byte</Field>
           <Field label="Alphabet">
             {spec.bitsPerSymbol}-bit samples: at most {2 ** spec.bitsPerSymbol} symbols
@@ -264,7 +262,7 @@ export const ConditionsScreen: FC<{
   return (
     <div className="space-y-4">
       <section aria-label="How this sample was collected" className="text-sm space-y-2">
-        <h4 className="font-semibold">How this sample was collected</h4>
+        <h4 className="type-block-title">How this sample was collected</h4>
         <p>
           {isContrast
             ? `We saved bytes returned by the operating system’s random generator on ${d.deviceDescription}. These are processed output bytes, not the underlying raw noise measurements.`
@@ -292,7 +290,7 @@ export const ConditionsScreen: FC<{
           alone, not simply running the test.
         </Notice>
       )}
-      <dl className="glass-panel p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <dl className="rounded-xl border border-border bg-card p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label="Sample unit">{d.sampleUnit}</Field>
         <Field label="Alphabet">
           {d.alphabet}
@@ -363,7 +361,7 @@ export const ConditionsScreen: FC<{
         {hashLine}
       </dl>
       {d.caveats.length > 0 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <p className="text-xs font-semibold text-foreground mb-1">
             Caveats recorded with the data
           </p>
@@ -418,7 +416,7 @@ export const TrackScreen: FC<{
         </span>
       </Button>
     </div>
-    <div className="glass-panel p-4 space-y-2 text-sm text-muted-foreground">
+    <div className="rounded-xl border border-border bg-card p-4 space-y-2 text-sm text-muted-foreground">
       <p>
         <strong className="text-foreground">Guidance.</strong> SP 800-90B §3.1.2 allows the IID
         track only when <em>all</em> of these hold: the submitter makes an IID claim with a
@@ -456,7 +454,7 @@ const RunControls: FC<{
         </Button>
       ) : (
         <Button
-          variant="gradient"
+          variant="default"
           onClick={onRun}
           disabled={disabled}
           data-testid={`${testId}-run`}
@@ -635,16 +633,16 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
     <>
       <section
         aria-label="What these recordings showed"
-        className="glass-panel p-4 space-y-3 text-sm"
+        className="rounded-xl border border-border bg-card p-4 space-y-3 text-sm"
       >
-        <h4 className="font-semibold">What these recordings showed</h4>
+        <h4 className="type-block-title">What these recordings showed</h4>
         <p>
           These observations compare our saved CPU-timing recordings from the i.MX95, KV260 and Mac.
           They are not new measurements from your current run. Some comparison datasets are not
           shipped in the Hub; their results were calculated previously with the native NIST tool.
         </p>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             1. A recording can look fine until you check what happens after restarting.
           </h5>
           <p>
@@ -661,7 +659,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           </p>
         </div>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             2. Making the machine busier did not consistently improve the results.
           </h5>
           <p>
@@ -679,7 +677,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           </p>
         </div>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             3. The same physical computer gave different results under different software
             environments.
           </h5>
@@ -694,7 +692,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           </p>
         </div>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             4. OS output scored higher, but we have not traced where its entropy came from.
           </h5>
           <p>
@@ -718,33 +716,35 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           results below show the other recorded conditions for the selected device.
         </p>
       </section>
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-semibold text-foreground cursor-pointer">
-          Other conditions for this device — precomputed native results (data not shipped)
-        </summary>
-        <p className="text-xs text-muted-foreground mt-2">
-          Native NIST tool ({manifest.nativeReference.platform}), parity run{' '}
-          {manifest.nativeReference.parityRunAt.slice(0, 10)}. These datasets stay in the private
-          evidence cache to keep the page small; the values are shown for comparison only.
-        </p>
-        <ul className="mt-2 space-y-2">
-          {rows.map((r) => (
-            <li key={r.parityId} className="text-xs">
-              <span className="text-foreground font-medium">
-                {r.kind} · {r.condition}
-              </span>
-              {r.source && <span className="text-muted-foreground"> · {r.source}</span>}
-              <span className="block font-mono text-foreground">
-                {comparisonValue(
-                  r,
-                  r.reducedSha256 ? manifest.nativeReference.bySha256[r.reducedSha256] : undefined
-                )}
-              </span>
-              <span className="block text-muted-foreground">{r.note}</span>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <div className="rounded-xl border border-border bg-card p-4">
+        <Expander
+          title="Other conditions for this device — precomputed native results (data not shipped)"
+          className="border-b-0"
+        >
+          <p className="text-xs text-muted-foreground mt-2">
+            Native NIST tool ({manifest.nativeReference.platform}), parity run{' '}
+            {manifest.nativeReference.parityRunAt.slice(0, 10)}. These datasets stay in the private
+            evidence cache to keep the page small; the values are shown for comparison only.
+          </p>
+          <ul className="mt-2 space-y-2">
+            {rows.map((r) => (
+              <li key={r.parityId} className="text-xs">
+                <span className="text-foreground font-medium">
+                  {r.kind} · {r.condition}
+                </span>
+                {r.source && <span className="text-muted-foreground"> · {r.source}</span>}
+                <span className="block font-mono text-foreground">
+                  {comparisonValue(
+                    r,
+                    r.reducedSha256 ? manifest.nativeReference.bySha256[r.reducedSha256] : undefined
+                  )}
+                </span>
+                <span className="block text-muted-foreground">{r.note}</span>
+              </li>
+            ))}
+          </ul>
+        </Expander>
+      </div>
     </>
   )
 }
@@ -780,8 +780,11 @@ export const RunScreen: FC<{
       : undefined
   return (
     <div className="space-y-5">
-      <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-seq-h">
-        <h4 id="evl-seq-h" className="text-sm font-semibold text-foreground">
+      <section
+        className="rounded-xl border border-border bg-card p-4 space-y-3"
+        aria-labelledby="evl-seq-h"
+      >
+        <h4 id="evl-seq-h" className="type-block-title">
           Sequential dataset — {trackLabel} track
         </h4>
         <SequentialTestExplanation track={p.track} />
@@ -852,7 +855,7 @@ export const RunScreen: FC<{
               cmp={p.seqReference}
               note={
                 p.track === 'iid'
-                  ? 'IID: only the deterministic fields are compared; the permutation test is randomised by the tool.'
+                  ? 'IID: only the deterministic fields are compared; the permutation test is randomized by the tool.'
                   : undefined
               }
             />
@@ -866,11 +869,11 @@ export const RunScreen: FC<{
       </section>
 
       {p.labCase.restart ? (
-        <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-restart-h">
-          <h4
-            id="evl-restart-h"
-            className="flex items-center gap-2 text-sm font-semibold text-foreground"
-          >
+        <section
+          className="rounded-xl border border-border bg-card p-4 space-y-3"
+          aria-labelledby="evl-restart-h"
+        >
+          <h4 id="evl-restart-h" className="type-block-title flex items-center gap-2">
             <Shuffle size={16} className="text-primary" aria-hidden="true" /> Restart test (SP
             800-90B §3.1.4) — 1000 restarts × 1000 samples
           </h4>
@@ -956,8 +959,11 @@ export const RunScreen: FC<{
         </section>
       ) : (
         p.labCase.provenance === 'device-raw-noise' && (
-          <section className="glass-panel p-4 space-y-2" data-testid="evl-no-restart">
-            <h4 className="text-sm font-semibold text-foreground">No restart matrix in the lab</h4>
+          <section
+            className="rounded-xl border border-border bg-card p-4 space-y-2"
+            data-testid="evl-no-restart"
+          >
+            <h4 className="type-block-title">No restart matrix in the lab</h4>
             <p className="text-xs text-muted-foreground">
               The restart matrix for this device was recorded but not published here (size budget).
               Without a restart test, the sequential result is an initial estimate only.
@@ -1006,9 +1012,9 @@ export const CutoffsScreen: FC<{
         probability SP 800-90B §4.4 uses in its examples.
       </p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground">Repetition Count Test (§4.4.1)</p>
-          <p className="text-2xl font-bold text-foreground font-mono" data-testid="evl-rct">
+          <p className="type-stat text-foreground font-mono" data-testid="evl-rct">
             C = {cutoffs.rct}
           </p>
           <p className="text-sm text-muted-foreground mb-2">
@@ -1020,9 +1026,9 @@ export const CutoffsScreen: FC<{
             times in a row signals a failure.
           </p>
         </div>
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground">Adaptive Proportion Test (§4.4.2)</p>
-          <p className="text-2xl font-bold text-foreground font-mono" data-testid="evl-apt">
+          <p className="type-stat text-foreground font-mono" data-testid="evl-apt">
             C = {cutoffs.apt}{' '}
             <span className="text-sm font-normal text-muted-foreground">
               in W = {cutoffs.aptWindow}
@@ -1040,10 +1046,10 @@ export const CutoffsScreen: FC<{
         </div>
       </div>
       <section
-        className="glass-panel p-4 space-y-2"
+        className="rounded-xl border border-border bg-card p-4 space-y-2"
         aria-label="How to interpret health-test results"
       >
-        <h4 className="text-sm font-semibold text-foreground">How to read the results</h4>
+        <h4 className="type-block-title">How to read the results</h4>
         <p className="text-sm text-muted-foreground">
           <strong>Failure signalled:</strong> the count reached the threshold. Investigate the
           source and the assumptions used to set that threshold; this result alone does not identify
@@ -1067,7 +1073,7 @@ export const CutoffsScreen: FC<{
               within a window. That does not mean the source is healthy.
             </Notice>
           )}
-          <div className="glass-panel p-4 space-y-1">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-1">
             <p className="text-xs font-semibold text-foreground">
               Applied offline to this dataset (not the device&apos;s own health test)
             </p>
@@ -1111,7 +1117,7 @@ export const ConclusionScreen: FC<{
   onExport: () => void
 }> = ({ conclusion, chosen, check, note, onChoose, onNote, onDraft, onExport }) => (
   <div className="space-y-4">
-    <fieldset className="glass-panel p-4 space-y-2">
+    <fieldset className="rounded-xl border border-border bg-card p-4 space-y-2">
       <legend className="text-sm font-semibold text-foreground px-1">
         Which conclusion does the evidence support?
       </legend>
@@ -1137,7 +1143,10 @@ export const ConclusionScreen: FC<{
     </fieldset>
 
     {chosen && (
-      <div className="glass-panel p-4 space-y-2" data-testid="evl-conclusion">
+      <div
+        className="rounded-xl border border-border bg-card p-4 space-y-2"
+        data-testid="evl-conclusion"
+      >
         <p className="text-xs text-muted-foreground">What the evidence in this lab supports</p>
         <p className="text-base font-semibold text-foreground" data-testid="evl-allowed-verdict">
           {VERDICT_LABELS[conclusion.verdict]}
@@ -1161,7 +1170,7 @@ export const ConclusionScreen: FC<{
       </div>
     )}
 
-    <div className="glass-panel p-4 space-y-2">
+    <div className="rounded-xl border border-border bg-card p-4 space-y-2">
       <label htmlFor="evl-note" className="text-sm font-semibold text-foreground">
         Your evidence conclusion, with its limits
       </label>
@@ -1176,7 +1185,7 @@ export const ConclusionScreen: FC<{
         <Button variant="outline" size="sm" onClick={onDraft} disabled={!chosen}>
           Start from a draft
         </Button>
-        <Button variant="gradient" size="sm" onClick={onExport} data-testid="evl-export-evidence">
+        <Button variant="default" size="sm" onClick={onExport} data-testid="evl-export-evidence">
           <Download size={14} className="mr-1" aria-hidden="true" /> Export evidence (JSON)
         </Button>
       </div>
@@ -1187,8 +1196,12 @@ export const ConclusionScreen: FC<{
 )
 
 export const EsvReference: FC = () => (
-  <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-esv-h" data-testid="evl-esv">
-    <h4 id="evl-esv-h" className="text-sm font-semibold text-foreground">
+  <section
+    className="rounded-xl border border-border bg-card p-4 space-y-3"
+    aria-labelledby="evl-esv-h"
+    data-testid="evl-esv"
+  >
+    <h4 id="evl-esv-h" className="type-block-title">
       Reference: public CMVP Entropy Validation Certificates for CPU-jitter noise sources
     </h4>
     <p className="text-xs text-muted-foreground">
@@ -1223,17 +1236,17 @@ export const EsvReference: FC = () => (
           <p className="text-xs text-muted-foreground">
             Validation dates: {c.validationDates.join(', ')} · Lab: {c.lab}
           </p>
-          <details className="text-xs text-muted-foreground">
-            <summary className="cursor-pointer">
-              {c.operatingEnvironments.length} operating environments listed — show OS/hardware
-              combinations
-            </summary>
+          <Expander
+            compact
+            title={`${c.operatingEnvironments.length} operating environments listed — show OS/hardware combinations`}
+            className="text-xs text-muted-foreground"
+          >
             <ul className="list-disc pl-4 mt-2 space-y-1">
               {c.operatingEnvironments.map((environment) => (
                 <li key={environment}>{environment}</li>
               ))}
             </ul>
-          </details>
+          </Expander>
           {c.sourceNote && (
             <p className="text-xs text-muted-foreground">
               Source note: {c.sourceNote} See both public sources below.

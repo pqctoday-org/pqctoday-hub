@@ -26,8 +26,8 @@ const hnPrivHandle = await hsm_injectTestKey(
       code: `# Simulated Provisioning API
 USIM.write('EF_SUCI_Calc_Info', {
   HN_PubKey: readFile('hn_pub.key'),
-  ProtectionScheme: 'Profile A (X25519) / Profile B (P-256)',
-  KeyId: 1 // 1 = Profile A (X25519), 2 = Profile B (P-256)
+  ProtectionScheme: 1, // 1 = Profile A (X25519), 2 = Profile B (P-256)
+  KeyId: 1 // Home Network Public Key Identifier: which key pair is used
 });`,
       output: `[Provisioning] Writing to USIM EF_SUCI_Calc_Info...
 [Provisioning] Success. USIM configured for selected protection scheme.`,
@@ -36,7 +36,7 @@ USIM.write('EF_SUCI_Calc_Info', {
       id: 'retrieve_key',
       title: '3. Retrieve Home Network Public Key',
       description:
-        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — 15-digit numeric identity, MSIN is 5–9 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; the full identifier is encrypted, producing more ciphertext bytes than an IMSI).',
+        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — a numeric identity of up to 15 digits; the MSIN is at most 10 digits, or 5 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; only the username part is encrypted, and the realm stays readable for routing).',
       code: `const suciInfo = USIM.readFile('EF_SUCI_Calc_Info');\nconst hnPubKey = suciInfo.HN_PubKey; // X25519 (32 bytes) or P-256 (65 bytes)`,
       output: `[USIM] Reading EF_SUCI_Calc_Info...\n[USIM] Profile A: X25519 (Curve25519) | Profile B: P-256 (secp256r1)\n[USIM] HN Public Key: ready for ECDH key agreement`,
     },
@@ -76,22 +76,19 @@ const sharedSecretHandle = hsm_ecdhDerive(
       id: 'derive_keys',
       title: '6. Derive Keys (ANSI-X9.63-KDF)',
       description:
-        'The shared secret (Z) is passed through ANSI X9.63 KDF (SHA-256, per 3GPP TS 33.501 §C.3.4) with the ephemeral public key as SharedInfo. Two iterations produce K_enc (128-bit AES) and K_mac (256-bit HMAC). SharedInfo size differs by curve: Profile A uses the raw 32 B X25519 scalar (Montgomery curves expose only the x-coordinate per RFC 7748 §5 — no 04‖x‖y uncompressed format exists); Profile B uses the 33 B compressed P-256 point (02/03‖x), which is the form the TS 33.501 Annex C.4.4.1 test vectors derive their keys from. This workshop step passes the 65 B uncompressed point (04‖x‖y per SEC 1) instead, so its derived keys differ from the Annex vectors.',
-      code: `// ANSI X9.63-KDF per 3GPP TS 33.501 §C.3.4: Z ‖ counter ‖ SharedInfo
-// SharedInfo = raw ephemeral public key (size differs by curve):
-//   Profile A (X25519): 32 bytes — Montgomery curve raw x-scalar (RFC 7748 §5)
-//   Profile B (P-256):  33 bytes — compressed point 02/03‖x (TS 33.501 Annex C.4.4.1 vectors)
-//                       this demo passes the 65-byte uncompressed 04‖x‖y instead
+        'The shared secret (Z) is passed through ANSI X9.63 KDF (SHA-256, per 3GPP TS 33.501 Annex C.3) with the ephemeral public key, in the form it is sent, as SharedInfo. Two iterations give 64 bytes, split into K_enc (128-bit AES), the initial counter block ICB (128-bit) and K_mac (256-bit HMAC). SharedInfo size differs by curve: Profile A uses the raw 32 B X25519 public key (the u-coordinate, RFC 7748 §5); Profile B uses the 33 B compressed P-256 point (02/03‖x).',
+      code: `// ANSI X9.63-KDF per 3GPP TS 33.501 Annex C.3: Z ‖ counter ‖ SharedInfo
+// SharedInfo = the ephemeral public key as sent (size differs by curve):
+//   Profile A (X25519): 32 bytes — the public key, a u-coordinate (RFC 7748 §5)
+//   Profile B (P-256):  33 bytes — compressed point 02/03‖x
 block1 = SHA-256(Z || 0x00000001 || sharedInfo)  // 32 bytes
 block2 = SHA-256(Z || 0x00000002 || sharedInfo)  // 32 bytes
 
-// K_enc = first 128 bits of block1 (AES-128)
-const kEnc = block1.slice(0, 16);
-// K_mac (this demo) = the next 256 bits after K_enc: trailing 128 bits of block1 + first 128 bits of block2.
-// TS 33.501 Annex C.3.2 splits the 64-octet KDF output as EK (16 octets) ‖ ICB (16) ‖ MK (32): there the ICB is
-// block1[16:32] and the MAC key is all of block2. This demo uses a zero IV instead of the ICB.
-const kMac = [...block1.slice(16), ...block2.slice(0, 16)];`,
-      output: `[USIM] Deriving Keys...\n[USIM] K_enc: 128-bit AES Key\n[USIM] K_mac: 256-bit HMAC Key`,
+// TS 33.501 Annex C.3.2 splits the 64 bytes as EK (16) ‖ ICB (16) ‖ MK (32)
+const kEnc = block1.slice(0, 16);   // AES-128 key
+const icb = block1.slice(16, 32);   // initial counter block for AES-CTR
+const kMac = block2;                // HMAC-SHA-256 key`,
+      output: `[USIM] Deriving Keys...\n[USIM] K_enc: 128-bit AES Key\n[USIM] ICB: 128-bit counter block\n[USIM] K_mac: 256-bit HMAC Key`,
     },
     {
       id: 'encrypt_msin',
@@ -99,11 +96,9 @@ const kMac = [...block1.slice(16), ...block2.slice(0, 16)];`,
       description:
         'This is the Encryption Point where the MSIN becomes ciphertext. AES-CTR mode is chosen deliberately: it is length-preserving — the ciphertext is exactly the same byte length as the plaintext MSIN, keeping the SUCI compact over the air interface.',
       code: `// SoftHSMv3 WASM: C_Encrypt (AES-128-CTR)
-// TS 33.501 Annex C.3.4 profiles use AES-128 in CTR mode with the ICB taken from the KDF output;
-// this demo uses a zero IV instead
-const iv = new Uint8Array(16) // zero IV (demo choice) — all 16 bytes = 0x00
+// TS 33.501 Annex C.3: AES-128 in CTR mode, starting at the ICB taken from the KDF output
 const ciphertext = hsm_aesEncrypt(
-  hsmd, sessionHandle, hKenc, msinBcd, iv, 'ctr'
+  hsmd, sessionHandle, hKenc, msinBcd, 'ctr', icb
 );`,
       output: `[USIM] Encrypting MSIN...\n[USIM] Ciphertext: 0x4f8a2b1c9d... (5 B)`,
     },
@@ -140,7 +135,7 @@ const macTagFull = hsm_hmac(
           label: 'Ciphertext',
           value: '0x4F 0x8A 0x2B ...',
           description:
-            'Encrypted MSIN (AES-128-CTR, zero IV). Length-preserving — same byte count as BCD-encoded MSIN.',
+            'Encrypted MSIN (AES-128-CTR, counter block from the KDF). Length-preserving — same byte count as BCD-encoded MSIN.',
         },
         {
           label: 'MAC Tag',
@@ -149,13 +144,13 @@ const macTagFull = hsm_hmac(
         },
         {
           label: 'SUCI (Output)',
-          value: 'suci-0-310-260-1-1-{rawX25519EphPub(32 B)}-{ciphertext}-{mac}',
+          value: 'suci-0-310-260-0-1-1-{rawX25519EphPub(32 B)}-{ciphertext}-{mac}',
           description:
-            'Concealed Identifier. Scheme ID: 1 = Profile A. The ephemeral public key is a raw 32 B X25519 scalar — Montgomery curves do not use compressed/uncompressed encoding; the key is always 32 B in both internal ECDH use and over-the-air transmission.',
+            'Concealed Identifier. Scheme ID: 1 = Profile A. The ephemeral public key is a raw 32 B X25519 value (the u-coordinate) — Montgomery curves do not use compressed/uncompressed encoding; the key is always 32 B in both internal ECDH use and over-the-air transmission.',
         },
         {
           label: 'SUCI Hex',
-          value: '737563692d302d3331302d3236302d322d31...',
+          value: '737563692d302d3331302d3236302d302d312d312d...',
           description: 'Partial Raw Hex of SUCI.',
         },
       ],
@@ -164,11 +159,11 @@ const macTagFull = hsm_hmac(
       id: 'assemble_suci',
       title: '10. Assemble SUCI',
       description:
-        'Combine parameters into the final SUCI. Profile A uses scheme ID 1: the ephemeral public key is transmitted as a raw 32 B X25519 value (Montgomery curve — no compression concept applies). Profile B uses scheme ID 2: the P-256 ephemeral key is transmitted in COMPRESSED form (33 B: 02/03 prefix + 32 B x-coordinate) per TS 33.501 Annex C.4 — not the 65 B uncompressed form used internally for ECDH.',
-      code: `// Profile A: raw 32-byte X25519 key (no compression — Montgomery curves use raw scalars)
+        'Combine parameters into the final SUCI. Profile A uses scheme ID 1: the ephemeral public key is transmitted as a raw 32 B X25519 value (Montgomery curve — no compression concept applies). Profile B uses scheme ID 2: the P-256 ephemeral key is transmitted in COMPRESSED form (33 B: 02/03 prefix + 32 B x-coordinate) per TS 33.501 Annex C.3.4.2 — not the 65 B uncompressed form used internally for ECDH.',
+      code: `// Profile A: raw 32-byte X25519 public key (no compression or prefix byte)
 const suciA = {
   scheme: 1,
-  eccPubKey: ephPubKey, // 32 bytes, raw little-endian scalar
+  eccPubKey: ephPubKey, // 32 bytes, little-endian u-coordinate
   ciphertext: encryptedMSIN,
   macTag: macTag
 };
@@ -184,7 +179,7 @@ const suciB = {
   ciphertext: encryptedMSIN,
   macTag: macTag
 };`,
-      output: `[USIM] SUCI-0-310-260-{1|2}-1-{ephPub}-0x4f8a...-0xa1b2...`,
+      output: `[USIM] SUCI-0-310-260-0-{1|2}-1-{ephPub}-0x4f8a...-0xa1b2...`,
     },
     {
       id: 'sidf_decryption',
@@ -197,22 +192,21 @@ const suciB = {
 const Z = hsm_ecdhDerive(hsmd, hSession, hnPrivHandle, ephPubBytes)
 // → C_DeriveKey(CKM_ECDH1_DERIVE) — X25519 path selected by key type
 
-// 2. ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 §C.3.4
+// 2. ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 Annex C.3
 const block1 = hsm_digest(M, hSession, concat(Z, 0x00000001, sharedInfo), CKM_SHA256)
 const block2 = hsm_digest(M, hSession, concat(Z, 0x00000002, sharedInfo), CKM_SHA256)
-const kEnc = block1.slice(0, 16)                          // 128-bit AES-128 key
-// This demo's split, as in the concealment step (TS 33.501 Annex C.3.3: ICB = block1[16:32], MK = block2)
-const kMac = [...block1.slice(16), ...block2.slice(0, 16)] // 256-bit HMAC-SHA-256 key
+// Same split as on the UE side (TS 33.501 Annex C.3.3)
+const kEnc = block1.slice(0, 16)  // AES-128 key
+const icb = block1.slice(16, 32)  // initial counter block
+const kMac = block2               // HMAC-SHA-256 key
 
 // 3. Authenticate-then-decrypt: verify MAC BEFORE decryption (per 3GPP TS 33.501)
 const macBytes = hsm_hmac(M, hSession, kMacHandle, ciphertext)
 const recomputedTag = Array.from(macBytes.slice(0, 8)).map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase()
 if (recomputedTag !== storedMacTag) throw new Error('MAC mismatch — SUCI rejected by SIDF')
 
-// 4. Decrypt MSIN only after MAC passes (AES-128-CTR; this demo uses a zero IV, whereas
-//    TS 33.501 takes the ICB from the KDF output)
-const iv = new Uint8Array(16) // all zeros
-const msinBcd = hsm_aesDecrypt(hsmd, hSession, kEncHandle, ciphertext, iv, 'ctr')
+// 4. Decrypt MSIN only after MAC passes (AES-128-CTR from the ICB)
+const msinBcd = hsm_aesDecrypt(hsmd, hSession, kEncHandle, ciphertext, icb, 'ctr')
 
 // 5. BCD decode → MSIN digits → full SUPI
 const msin = bcdDecode(msinBcd)  // e.g. '123456789'
@@ -248,8 +242,8 @@ const hnPrivHandle = await hsm_injectTestKey(
       code: `# Simulated Provisioning API
 USIM.write('EF_SUCI_Calc_Info', {
   HN_PubKey: readFile('hn_pub.key'),
-  ProtectionScheme: 'Profile B (P-256)',
-  KeyId: 2 // 2 = Profile B (P-256)
+  ProtectionScheme: 2, // 2 = Profile B (P-256)
+  KeyId: 1 // Home Network Public Key Identifier: which key pair is used
 });`,
       output: `[Provisioning] Writing to USIM EF_SUCI_Calc_Info...
 [Provisioning] Success. USIM configured for selected protection scheme.`,
@@ -258,7 +252,7 @@ USIM.write('EF_SUCI_Calc_Info', {
       id: 'retrieve_key',
       title: '3. Retrieve Home Network Public Key',
       description:
-        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — 15-digit numeric identity, MSIN is 5–9 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; the full identifier is encrypted, producing more ciphertext bytes than an IMSI).',
+        'The USIM reads the Home Network Public Key from EF_SUCI_Calc_Info. Profile A uses X25519 (Curve25519, 32 B); Profile B uses P-256 (secp256r1, 65 B uncompressed point). SUCI can conceal two SUPI types: IMSI (type 0 — a numeric identity of up to 15 digits; the MSIN is at most 10 digits, or 5 BCD bytes) or NAI (type 1 — a network-specific identifier that may be longer; only the username part is encrypted, and the realm stays readable for routing).',
       code: `const suciInfo = USIM.readFile('EF_SUCI_Calc_Info');\nconst hnPubKey = suciInfo.HN_PubKey; // P-256 (65 bytes, uncompressed)`,
       output: `[USIM] Reading EF_SUCI_Calc_Info...\n[USIM] Profile B: P-256 (secp256r1, 65 B uncompressed point)\n[USIM] HN Public Key: ready for ECDH key agreement`,
     },
@@ -294,22 +288,19 @@ const sharedSecretHandle = hsm_ecdhDerive(
       id: 'derive_keys',
       title: '6. Derive Keys (ANSI-X9.63-KDF)',
       description:
-        'The shared secret (Z) is passed through ANSI X9.63 KDF (SHA-256, per 3GPP TS 33.501 §C.3.4) with the ephemeral public key as SharedInfo. Two iterations produce K_enc (128-bit AES) and K_mac (256-bit HMAC). Profile B SharedInfo is the 33 B compressed P-256 point (02/03‖x) in the TS 33.501 Annex C.4.4.1 vectors — contrast with Profile A where 32 B are used (Montgomery x-scalar, RFC 7748 §5). This workshop step passes the 65 B uncompressed point (04‖x‖y per SEC 1) instead, so its derived keys differ from the Annex vectors.',
-      code: `// ANSI X9.63-KDF per 3GPP TS 33.501 §C.3.4: Z ‖ counter ‖ SharedInfo
-// SharedInfo = raw ephemeral public key:
-//   Profile B (P-256):  33 bytes — compressed 02/03‖x (TS 33.501 Annex C.4.4.1 vectors);
-//                       this demo passes the 65-byte uncompressed 04‖x‖y instead
-//   Profile A (X25519): 32 bytes — Montgomery curve raw x-scalar (RFC 7748 §5)
+        'The shared secret (Z) is passed through ANSI X9.63 KDF (SHA-256, per 3GPP TS 33.501 Annex C.3) with the ephemeral public key, in the form it is sent, as SharedInfo. Two iterations give 64 bytes, split into K_enc (128-bit AES), the initial counter block ICB (128-bit) and K_mac (256-bit HMAC). Profile B SharedInfo is the 33 B compressed P-256 point (02/03‖x); Profile A uses its 32 B X25519 public key (the u-coordinate, RFC 7748 §5).',
+      code: `// ANSI X9.63-KDF per 3GPP TS 33.501 Annex C.3: Z ‖ counter ‖ SharedInfo
+// SharedInfo = the ephemeral public key as sent:
+//   Profile B (P-256):  33 bytes — compressed point 02/03‖x
+//   Profile A (X25519): 32 bytes — the public key, a u-coordinate (RFC 7748 §5)
 block1 = SHA-256(Z || 0x00000001 || sharedInfo)  // 32 bytes
 block2 = SHA-256(Z || 0x00000002 || sharedInfo)  // 32 bytes
 
-// K_enc = first 128 bits of block1 (AES-128)
-const kEnc = block1.slice(0, 16);
-// K_mac (this demo) = the next 256 bits after K_enc: trailing 128 bits of block1 + first 128 bits of block2.
-// TS 33.501 Annex C.3.2 splits the 64-octet KDF output as EK (16 octets) ‖ ICB (16) ‖ MK (32): there the ICB is
-// block1[16:32] and the MAC key is all of block2. This demo uses a zero IV instead of the ICB.
-const kMac = [...block1.slice(16), ...block2.slice(0, 16)];`,
-      output: `[USIM] Deriving Keys...\n[USIM] K_enc: 128-bit AES Key\n[USIM] K_mac: 256-bit HMAC Key`,
+// TS 33.501 Annex C.3.2 splits the 64 bytes as EK (16) ‖ ICB (16) ‖ MK (32)
+const kEnc = block1.slice(0, 16);   // AES-128 key
+const icb = block1.slice(16, 32);   // initial counter block for AES-CTR
+const kMac = block2;                // HMAC-SHA-256 key`,
+      output: `[USIM] Deriving Keys...\n[USIM] K_enc: 128-bit AES Key\n[USIM] ICB: 128-bit counter block\n[USIM] K_mac: 256-bit HMAC Key`,
     },
     {
       id: 'encrypt_msin',
@@ -317,11 +308,9 @@ const kMac = [...block1.slice(16), ...block2.slice(0, 16)];`,
       description:
         'This is the Encryption Point where the MSIN becomes ciphertext. AES-CTR mode is chosen deliberately: it is length-preserving — the ciphertext is exactly the same byte length as the plaintext MSIN, keeping the SUCI compact over the air interface.',
       code: `// SoftHSMv3 WASM: C_Encrypt (AES-128-CTR)
-// TS 33.501 Annex C.3.4 profiles use AES-128 in CTR mode with the ICB taken from the KDF output;
-// this demo uses a zero IV instead
-const iv = new Uint8Array(16) // zero IV (demo choice) — all 16 bytes = 0x00
+// TS 33.501 Annex C.3: AES-128 in CTR mode, starting at the ICB taken from the KDF output
 const ciphertext = hsm_aesEncrypt(
-  hsmd, sessionHandle, hKenc, msinBcd, iv, 'ctr'
+  hsmd, sessionHandle, hKenc, msinBcd, 'ctr', icb
 );`,
       output: `[USIM] Encrypting MSIN...\n[USIM] Ciphertext: 0x4f8a2b1c9d... (5 B)`,
     },
@@ -358,7 +347,7 @@ const macTagFull = hsm_hmac(
           label: 'Ciphertext',
           value: '0x4F 0x8A 0x2B ...',
           description:
-            'Encrypted MSIN (AES-128-CTR, zero IV). Length-preserving — same byte count as BCD-encoded MSIN.',
+            'Encrypted MSIN (AES-128-CTR, counter block from the KDF). Length-preserving — same byte count as BCD-encoded MSIN.',
         },
         {
           label: 'MAC Tag',
@@ -367,13 +356,13 @@ const macTagFull = hsm_hmac(
         },
         {
           label: 'SUCI (Output)',
-          value: 'suci-0-310-260-2-1-{compressedEphPub(33 B)}-{ciphertext}-{mac}',
+          value: 'suci-0-310-260-0-2-1-{compressedEphPub(33 B)}-{ciphertext}-{mac}',
           description:
-            "Concealed Identifier. Scheme ID: 2 = Profile B (P-256). The ephemeral public key in the SUCI is COMPRESSED (33 B: 02/03 prefix + x-coord). In the TS 33.501 Annex C.4.4.1 vectors the KDF SharedInfo is this same compressed key; this workshop's ECDH step works on the 65 B uncompressed form. SIDF decompresses by solving y²=x³-3x+b (mod p).",
+            'Concealed Identifier. Scheme ID: 2 = Profile B (P-256). The ephemeral public key in the SUCI is COMPRESSED (33 B: 02/03 prefix + x-coord). The KDF SharedInfo is this same compressed key; the ECDH step works on the 65 B uncompressed form. SIDF decompresses by solving y²=x³-3x+b (mod p).',
         },
         {
           label: 'SUCI Hex',
-          value: '737563692d302d3331302d3236302d322d31...',
+          value: '737563692d302d3331302d3236302d302d322d312d...',
           description: 'Partial Raw Hex of SUCI.',
         },
       ],
@@ -382,7 +371,7 @@ const macTagFull = hsm_hmac(
       id: 'assemble_suci',
       title: '10. Assemble SUCI',
       description:
-        'Combine parameters into the final Profile B SUCI. The P-256 ephemeral key has two representations: the 65 B UNCOMPRESSED form (04 || x || y) used internally for ECDH, and the 33 B COMPRESSED form (02/03 || x) used in the over-the-air SUCI encoding per TS 33.501 Annex C.4. Compression saves 32 B on the radio interface; the SIDF reconstructs y from x using the P-256 curve equation y²=x³-3x+b (mod p). This is application-layer math — the HSM has no C_CompressECPoint; the application derives prefix from y-parity and transmits x-only.',
+        'Combine parameters into the final Profile B SUCI. The P-256 ephemeral key has two representations: the 65 B UNCOMPRESSED form (04 || x || y) used internally for ECDH, and the 33 B COMPRESSED form (02/03 || x) used in the over-the-air SUCI encoding per TS 33.501 Annex C.3.4.2. Compression saves 32 B on the radio interface; the SIDF reconstructs y from x using the P-256 curve equation y²=x³-3x+b (mod p). This is application-layer math — the HSM has no C_CompressECPoint; the application derives prefix from y-parity and transmits x-only.',
       code: `// P-256 EC point encoding — two forms, different purposes:
 //
 // UNCOMPRESSED (65 bytes) — used for ECDH key agreement inside the HSM:
@@ -407,7 +396,7 @@ const suci = {
   ciphertext: encryptedMSIN,
   macTag: macTag
 };`,
-      output: `[USIM] SUCI-0-310-260-2-1-{compressedEphPub}-0x4f8a...-0xa1b2...`,
+      output: `[USIM] SUCI-0-310-260-0-2-1-{compressedEphPub}-0x4f8a...-0xa1b2...`,
     },
     {
       id: 'sidf_decryption',
@@ -417,22 +406,21 @@ const suci = {
 // 1. Re-derive Z (ECDH P-256: HN private key + UE ephemeral public key)
 const Z = hsm_ecdhDerive(hsmd, hSession, hnPrivHandle, ephPubBytes)
 
-// 2. ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 §C.3.4
+// 2. ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 Annex C.3
 const block1 = hsm_digest(M, hSession, concat(Z, 0x00000001, sharedInfo), CKM_SHA256)
 const block2 = hsm_digest(M, hSession, concat(Z, 0x00000002, sharedInfo), CKM_SHA256)
-const kEnc = block1.slice(0, 16)                          // 128-bit AES-128 key
-// This demo's split, as in the concealment step (TS 33.501 Annex C.3.3: ICB = block1[16:32], MK = block2)
-const kMac = [...block1.slice(16), ...block2.slice(0, 16)] // 256-bit HMAC-SHA-256 key
+// Same split as on the UE side (TS 33.501 Annex C.3.3)
+const kEnc = block1.slice(0, 16)  // AES-128 key
+const icb = block1.slice(16, 32)  // initial counter block
+const kMac = block2               // HMAC-SHA-256 key
 
 // 3. Authenticate-then-decrypt: verify MAC BEFORE decryption (per 3GPP TS 33.501)
 const macBytes = hsm_hmac(M, hSession, kMacHandle, ciphertext)
 const recomputedTag = Array.from(macBytes.slice(0, 8)).map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase()
 if (recomputedTag !== storedMacTag) throw new Error('MAC mismatch — SUCI rejected by SIDF')
 
-// 4. Decrypt MSIN only after MAC passes (AES-128-CTR; this demo uses a zero IV, whereas
-//    TS 33.501 takes the ICB from the KDF output)
-const iv = new Uint8Array(16) // all zeros
-const msinBcd = hsm_aesDecrypt(hsmd, hSession, kEncHandle, ciphertext, iv, 'ctr')
+// 4. Decrypt MSIN only after MAC passes (AES-128-CTR from the ICB)
+const msinBcd = hsm_aesDecrypt(hsmd, hSession, kEncHandle, ciphertext, icb, 'ctr')
 
 // 5. BCD decode → MSIN digits → full SUPI
 const msin = bcdDecode(msinBcd)  // e.g. '123456789'
@@ -447,7 +435,7 @@ const supi = mcc + mnc + msin    // e.g. '310260123456789'`,
       id: 'init_network_key',
       title: '1. Home Network Key Generation (Profile C)',
       description:
-        'For Profile C (Post-Quantum), the home network provisions ML-KEM key material. In Hybrid mode, two keypairs are generated: an ML-KEM-768 keypair (FIPS 203, lattice-based, quantum-resistant) for the KEM component, and an X25519 keypair for the classical ECDH component. The combined shared secret Z = SHA256(Z_ecdh ‖ Z_kem) provides security against both classical and quantum adversaries. In Pure PQC mode, only the ML-KEM-768 keypair is generated. Both private keys are held in the HSM for SIDF deconcealment.',
+        'For Profile C (Post-Quantum), the home network provisions ML-KEM key material. In Hybrid mode, two keypairs are generated: an ML-KEM-768 keypair (FIPS 203, lattice-based, quantum-resistant) for the KEM component, and an X25519 keypair for the classical ECDH component. The combined shared secret Z = SHA256(Z_ecdh ‖ Z_kem) shows the data flow of a hybrid; this simplified combiner is not analyzed, so it is not evidence that Z stays secret if one part is broken. In Pure PQC mode, only the ML-KEM-768 keypair is generated. Both private keys are held in the HSM for SIDF deconcealment.',
       code: `// SoftHSMv3 WASM: Generate ML-KEM-768 + X25519 HN keypairs (Hybrid mode)
 const { pubHandle, privHandle } = hsm_generateMLKEMKeyPair(
   hsmd, sessionHandle, 768, false, '5G HN Key (ML-KEM)'
@@ -468,8 +456,8 @@ const { pubHandle: eccPub, privHandle: eccPriv } = hsm_generateECKeyPair(
       code: `# Provisioning Logic
 USIM.write('EF_SUCI_Calc_Info', {
   HN_PubKey: readFile('hn_pqc.pub'),
-  ProtectionScheme: 'Profile C (ML-KEM-768)',
-  KeyId: 3
+  ProtectionScheme: 'Profile C (ML-KEM-768)', // research sample: no 3GPP scheme number
+  KeyId: 1 // Home Network Public Key Identifier: which key pair is used
 });`,
       output: `[Provisioning] Writing large PQC key to USIM...
 [Provisioning] Success. USIM ready for Post-Quantum privacy.`,
@@ -517,7 +505,7 @@ const Z = hsm_digest(M, hSession, concat(zEcdhBytes, zKemBytes), CKM_SHA256)`,
       id: 'derive_keys',
       title: '6. Derive Keys (KDF w/ SHA3)',
       description:
-        'The shared secret is passed through ANSI X9.63 KDF using SHA3-256. This design uses SHA3-256 in place of SHA-256 for added resilience; ATIS describes SHA-256 as secure against quantum attacks for now and advises planning for larger margins such as SHA-384. Two iterations produce K_enc (256-bit AES-256, full block1) and K_mac (256-bit HMAC-SHA3-256, full block2). SharedInfo = raw X25519 ephemeral public key (32 B) for hybrid mode; empty for pure PQC. This KDF choice was made here: no 3GPP document specifies one for a post-quantum SUCI scheme, and the research proposal this profile is named after leaves the KDF generic. There are no test vectors to check it against.',
+        "The shared secret is passed through ANSI X9.63 KDF using SHA3-256. This design uses SHA3-256 in place of SHA-256; that is this project's choice, not a larger security margin. ATIS describes SHA-256 as secure against quantum attacks for now and advises planning for larger margins such as SHA-384. Two iterations produce K_enc (256-bit AES-256, full block1) and K_mac (256-bit HMAC-SHA3-256, full block2). SharedInfo = raw X25519 ephemeral public key (32 B) for hybrid mode; empty for pure PQC. This KDF choice was made here: no 3GPP document specifies one for a post-quantum SUCI scheme, and the research proposal this profile is named after leaves the KDF generic. There are no test vectors to check it against.",
       code: `# ANSI X9.63 KDF with SHA3-256, 2 iterations (this project's choice)
 # Hybrid:  Z = SHA256(Z_ecdh ‖ Z_kem), SharedInfo = raw X25519 eph pub key (32 bytes)
 # Pure PQC: Z = Z_kem,                  SharedInfo = empty
@@ -538,13 +526,13 @@ mac_key = block2  # 256-bit HMAC-SHA3-256 key (full block2)`,
           label: 'Z source',
           value: 'Hybrid: SHA256(Z_ecdh ‖ Z_kem) | Pure: Z_kem directly',
           description:
-            "This combiner is the playground's own construction: a hash over the two shared secrets alone. NIST SP 800-227 section 4.6.3 says a combiner that uses only the two shared secrets does not preserve IND-CCA security whatever the KDF, and gives one that also binds the ciphertexts and public keys; a sound combiner (for example the TLS hybrid design or X-Wing) is what keeps a combined secret safe while either component holds, and this simplified one has not been analysed for that property.",
+            "This combiner is the playground's own construction: a hash over the two shared secrets alone. NIST SP 800-227 section 4.6.3 says a combiner that uses only the two shared secrets does not preserve IND-CCA security whatever the KDF, and gives one that also binds the ciphertexts and public keys; a sound combiner (for example the TLS hybrid design or X-Wing) is what keeps a combined secret safe while either component holds, and this simplified one has not been analyzed for that property.",
         },
         {
           label: 'block1',
           value: 'SHA3-256(Z ‖ 0x00000001 ‖ SharedInfo)',
           description:
-            '32 B output. Full block1 becomes K_enc (AES-256). SHA3-256 chosen for added resilience (ATIS: SHA-256 is secure against quantum attacks for now).',
+            "32 B output. Full block1 becomes K_enc (AES-256). SHA3-256 is this project's choice, not a larger security margin than SHA-256.",
         },
         {
           label: 'block2',
@@ -580,7 +568,7 @@ mac_key = block2  # 256-bit HMAC-SHA3-256 key (full block2)`,
 // Profile C here uses AES-256-CTR with zero IV (this project's choice; TS 33.501
 // Annex C uses AES-128-CTR for Profiles A and B)
 const ciphertext = hsm_aesEncrypt(
-  hsmd, sessionHandle, hKenc, Buffer.from(msin), iv, 'ctr'
+  hsmd, sessionHandle, hKenc, msinBcd, 'ctr', zeroIv
 );`,
       output: `[USIM] Encrypting MSIN (AES-256)...\n[USIM] Ciphertext: 0x...`,
     },
@@ -749,7 +737,7 @@ const supi = mcc + mnc + bcdDecode(msinBcd)`,
       id: 'verify_ausf',
       title: '8. Check Response at AUSF',
       description:
-        'Compare that same received RES* with pending XRES* after current UE and serving-check receipts. Only an accepted local comparison consumes the pending challenge. A replay or changed response cannot reuse an earlier check.',
+        'Compare that same received RES* with pending XRES* after the UE and serving-network checks for this attempt have passed. Only an accepted local comparison consumes the pending challenge. A replay or changed response cannot reuse an earlier check.',
       code: "// Executed local browser sample activity\nawait sample.execute('verify_ausf');",
       output: '',
     },

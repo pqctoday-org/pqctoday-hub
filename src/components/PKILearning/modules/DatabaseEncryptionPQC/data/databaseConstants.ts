@@ -105,8 +105,10 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
     vendor: 'Oracle',
     dbType: 'relational',
     encryptionLayers: ['tde', 'column', 'application'],
-    tdeMechanism: 'AES-256-GCM (tablespace-level), keystore in wallet or external KMS',
-    columnEncryption: 'Oracle Transparent Column Encryption (TCE) — RSA-wrapped CEK',
+    tdeMechanism:
+      'AES tablespace encryption (XTS mode in Oracle AI Database 26ai, CFB before), symmetric TDE master key in a wallet or external key manager',
+    columnEncryption:
+      'Oracle TDE column encryption — table keys encrypted with the symmetric TDE master key',
     catalogName: 'Oracle Key Vault',
     pqcTimeline:
       'No Oracle date is cited in this module; Oracle AI Database 26ai supports ML-KEM and an ML-KEM and ECDHE hybrid for key-exchange secrets for TLS sessions (Oracle).',
@@ -116,7 +118,7 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
       'Unverified here: confirm the cryptographic module, its CMVP certificate and the approved configuration for the release and platform you run. Algorithm availability in the product says nothing about validation scope.',
     migrationComplexity: 'high',
     notes:
-      'ADMINISTER KEY MANAGEMENT SET KEY rotates the TDE master encryption key, and ALTER TABLESPACE ... ENCRYPTION ONLINE REKEY converts a tablespace online into new datafiles (Oracle Database 21c documentation). HYOK requires Oracle Key Vault. Column-level key wrapping uses RSA-2048 — must upgrade to ML-KEM-1024 wrapper (not sourced in the Library).',
+      'ADMINISTER KEY MANAGEMENT SET KEY rotates the TDE master encryption key, and ALTER TABLESPACE ... ENCRYPTION ONLINE REKEY converts a tablespace online into new datafiles (Oracle Database 21c documentation). HYOK requires Oracle Key Vault.',
   },
   {
     id: 'sqlserver',
@@ -124,8 +126,10 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
     vendor: 'Microsoft',
     dbType: 'relational',
     encryptionLayers: ['tde', 'column', 'queryable', 'application'],
-    tdeMechanism: 'AES-256 (database encryption key wrapped by service master key)',
-    columnEncryption: 'Always Encrypted with secure enclaves (VBS/SGX), RSA-OAEP CMK wrapping',
+    tdeMechanism:
+      'AES-256 database encryption key, protected by a certificate in master or an asymmetric key in an EKM (both RSA)',
+    columnEncryption:
+      'Always Encrypted with secure enclaves (VBS; also Intel SGX in Azure SQL Database), RSA-OAEP CMK wrapping',
     catalogName: 'SQL Server TDE/Always Encrypted',
     pqcTimeline: 'No Microsoft date is cited in this module.',
     keyManagement: ['provider-managed', 'byok', 'hyok'],
@@ -173,7 +177,7 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
       'MongoDB documentation: FIPS mode exists only in MongoDB Enterprise, historically ran with a FIPS 140-2 certified OpenSSL library on supported platforms (note: FIPS 140-2 certificates moved to the CMVP Historical List in September 2026 — check for a FIPS 140-3 validated module on your target release), and covers MongoDB’s use of TLS/SSL, SCRAM and X.509 authentication. The module, certificate number and approved configuration are not verified here, and the documentation does not extend this to other features.',
     migrationComplexity: 'medium',
     notes:
-      'FLE 2.0 supports equality and range queries on encrypted fields. DEK wrapping uses RSA-OAEP; ML-KEM wrapping for the key management endpoint is this module’s projection. Atlas provides BYOK via AWS/Azure/GCP KMS.',
+      'FLE 2.0 supports equality and range queries on encrypted fields. How data keys are wrapped depends on the KMS provider; ML-KEM wrapping for the key management endpoint is this module’s projection. Atlas provides BYOK via AWS/Azure/GCP KMS.',
   },
   {
     id: 'redis',
@@ -222,15 +226,14 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
     tdeMechanism: 'Enterprise Encryption at Rest — AES-128/256 store key, rotated via CLI',
     columnEncryption: 'No native CLE — application layer via SQL functions',
     catalogName: 'CockroachDB Encryption',
-    pqcTimeline:
-      'No CockroachDB PQC date is cited in this module; KMIP v2 integration is available for external key management.',
+    pqcTimeline: 'No CockroachDB PQC date is cited in this module.',
     keyManagement: ['byok'],
     hsmIntegration: false,
     fipsScope:
       'Unverified here: confirm the cryptographic module, its CMVP certificate and the approved configuration for the release and platform you run. Algorithm availability in the product says nothing about validation scope.',
     migrationComplexity: 'low',
     notes:
-      'CockroachDB encrypts store keys using AES-256; rotation via cockroach debug encryption-status. KMIP v2 support for enterprise customers allows external KMS. Distributed architecture complicates key rotation.',
+      'CockroachDB encrypts store keys using AES-256; to rotate them, restart the node with the new key and the old key in the encryption flag. Distributed architecture complicates key rotation.',
   },
   {
     id: 'oracle-ai',
@@ -238,7 +241,8 @@ export const DATABASE_PROFILES: DatabaseEncryptionProfile[] = [
     vendor: 'Oracle',
     dbType: 'relational',
     encryptionLayers: ['tde', 'column', 'field', 'application'],
-    tdeMechanism: 'In this module’s reading: AES-256-GCM TDE plus protection of vector embeddings',
+    tdeMechanism:
+      'In this module’s reading: AES-256 TDE (XTS tablespaces, GCM columns) plus protection of vector embeddings',
     columnEncryption:
       'In this module’s reading: column encryption for AI vector data, TCE for standard columns',
     catalogName: 'Oracle AI Database 26ai',
@@ -264,7 +268,7 @@ export const TDE_MIGRATION_STEPS: TDEMigrationStep[] = [
     description:
       'Enumerate all encrypted databases, map current key hierarchy (master key → DEK chain), and identify all RSA/ECC-wrapped DEKs that require PQC migration.',
     classicalApproach:
-      'Query sys.dm_database_encryption_keys (SQL Server) or V$ENCRYPTED_TABLESPACES (Oracle) to list encrypted objects. Document RSA-2048/4096 master key locations.',
+      'Query sys.dm_database_encryption_keys (SQL Server) or V$ENCRYPTED_TABLESPACES (Oracle) to list encrypted objects. Record the protector of each: SQL Server certificate or asymmetric key (RSA); Oracle TDE master key (symmetric).',
     pqcApproach:
       'Extend inventory to include algorithm metadata — annotate each DEK with wrapping algorithm, key size, and HYOK/BYOK classification. Generate CBOM (Cryptographic Bill of Materials).',
     downtime: 'None',
@@ -291,7 +295,6 @@ export const TDE_MIGRATION_STEPS: TDEMigrationStep[] = [
     tooling: [
       'Thales CipherTrust Manager (ML-KEM on its web interface from v2.20.0)',
       'AWS KMS (ML-DSA signing keys and ML-KEM key specs)',
-      'HashiCorp Vault 1.17+',
       'KMIP 3.0 client',
     ],
   },
@@ -354,9 +357,9 @@ export const TDE_MIGRATION_STEPS: TDEMigrationStep[] = [
     step: 6,
     title: 'Decommission Classical Keys',
     description:
-      'After all tablespaces/collections confirm the new protector is active, deactivate the old RSA-wrapped master keys. Destroy them only after you have inventoried every backup, archive and replica that depends on them, proven that restores work without them or that those copies are re-protected, and checked legal and contractual retention. Update KMS policy to reject new RSA key wrapping requests.',
+      'After all tablespaces/collections confirm the new protector is active, deactivate the old RSA protector keys. Destroy them only after you have inventoried every backup, archive and replica that depends on them, proven that restores work without them or that those copies are re-protected, and checked legal and contractual retention. Update KMS policy to reject new RSA key wrapping requests.',
     classicalApproach:
-      'Deactivate or archive the old key in the key manager (for example Oracle Key Vault key state management) and keep it available until every backup, archive and replica that needs it is accounted for. Example only, with a fictional 12-month hold: no destruction decision before that hold ends and the checks in this step pass. Retention length comes from your own policy and legal requirements, not from this module.',
+      'Deactivate or archive the old key in the key manager (for example Oracle Key Vault key state management) and keep it available until every backup, archive and replica that needs it is accounted for. For example, with a fictional 12-month hold, decide nothing about destruction until that hold ends and the checks in this step pass. Retention length comes from your own policy and legal requirements, not from this module.',
     pqcApproach:
       'Mark RSA keys as DEACTIVATED in KMS (not deleted — they may be needed to decrypt old backups). Move them to Destroyed (KMIP lifecycle: Deactivated → Destroyed) only after the dependency inventory, restore tests and retention checks pass; the 12-month hold in the classical column is a fictional example, not a rule. Enforce a policy that rejects new RSA wrapping once the replacement is proven.',
     downtime: 'None',
@@ -414,7 +417,7 @@ export const BYOK_ARCHITECTURES: BYOKArchitecture[] = [
     wrappingAlgorithm: 'RSA-OAEP import wrapping (customer wraps key before upload)',
     dataKey: '256-bit AES-GCM DEK, wrapped by imported CMK in cloud KMS',
     pqcUpgrade:
-      'Design target (AWS KMS import wrapping keys are RSA (SM2 in the China Regions), and AWS KMS cannot import key material into ML-KEM or ML-DSA KMS keys): download an ML-KEM-1024 public wrapping key from the Cloud KMS, generate the new CMK on-prem, run ML-KEM.Encaps to derive a shared secret and ciphertext, wrap the CMK with the shared secret (AES-KWP), and upload the ciphertext and wrapped CMK.',
+      'Design target (AWS KMS import wrapping keys are RSA (SM2 in the China Regions), and AWS KMS cannot import key material into ML-KEM or ML-DSA KMS keys): download an ML-KEM-1024 public wrapping key from the Cloud KMS, generate the new CMK on-prem, run ML-KEM.Encaps to derive a shared secret and ciphertext, wrap the CMK with the shared secret (AES-KWP), and upload the ciphertext and wrapped CMK. Google Cloud KMS already offers ML-KEM and X-Wing key import using HPKE, in Preview and for software keys only.',
     diagram: [
       'Cloud KMS (provides ML-KEM public key)',
       '         ↓ download ek',
@@ -443,20 +446,21 @@ export const BYOK_ARCHITECTURES: BYOKArchitecture[] = [
     description:
       'Customer holds the master key in on-premises infrastructure. Master-key custody: the customer. Plaintext DEK exposure: the cloud database engine sends the wrapped DEK to the on-premises service and receives the plaintext DEK back to encrypt and decrypt data, so the provider’s database process holds the plaintext DEK while it is unwrapped. Access revocation: the customer can stop unwrapping, which blocks new unwraps but does not protect data in use from a provider that operates the database process.',
     kmsProvider: 'Thales CipherTrust / Entrust DataControl / Utimaco HSM',
-    keyType: 'ML-KEM-1024 key pair in FIPS 140-3 Level 3+ on-prem HSM',
-    wrappingAlgorithm: 'ML-KEM-1024 (key encapsulation) + AES-256-KW (DEK wrap)',
+    keyType: 'ML-KEM-1024 key pair in FIPS 140-3 Level 3+ on-prem HSM (design target)',
+    wrappingAlgorithm:
+      'ML-KEM-1024 (key encapsulation) + AES-256-KW (DEK wrap), as a design target',
     dataKey: 'AES-256 DEK wrapped by ML-KEM-derived wrapping key; stored in cloud DB metadata',
     pqcUpgrade:
       'Design target: whether HYOK can use ML-KEM depends on the on-premises HSM supporting it and on the database or KMS integration accepting a KEM-based unwrap; PKCS#11 v3.2 defines ML-KEM mechanisms, but support in each HSM and integration is vendor-specific and not verified here.',
     diagram: [
       'On-Prem HSM (Customer)',
-      '    ML-KEM-1024 Master Key',
-      '         ↓ encapsulate DEK',
-      'KEM Ciphertext (1,568 B)',
+      '    ML-KEM-1024 key pair (design target)',
+      '         ↓ Encaps → shared secret → AES-KW wraps DEK',
+      'KEM Ciphertext (1,568 B) + wrapped DEK',
       '         ↓ stored in DB metadata',
       'Cloud Database Engine',
-      '         ↓ DEK request (sends ciphertext)',
-      'On-Prem HSM decapsulates',
+      '         ↓ DEK request (sends both)',
+      'On-Prem HSM decapsulates and unwraps',
       '         ↓ returns plaintext DEK',
       'Data Encryption (AES-256)',
     ],
@@ -483,12 +487,12 @@ export const QUERYABLE_ENCRYPTION_SCHEMES: QueryableEncryptionScheme[] = [
     id: 'mongodb-fle2',
     name: 'MongoDB FLE 2.0',
     vendor: 'MongoDB',
-    queryTypes: ['equality', 'range', 'prefix'],
+    queryTypes: ['equality', 'range', 'prefix', 'substring'],
     pqcCompatible: false,
     encryptionScheme:
-      'Queryable Encryption with deterministic indexes + random encryption for non-indexed fields. Uses HMAC-SHA-256 for equality tokens, AES-CBC for data encryption (not sourced in the Library).',
+      'Queryable Encryption uses randomized encryption based on structured encryption, so the same value encrypts differently each time. Uses HMAC-SHA-256 for equality tokens, AES-CBC for data encryption (not sourced in the Library).',
     limitations:
-      'No text search on FLE 2.0 fields. Aggregate pipelines limited on encrypted fields. Index size overhead ~2-3x. No support for multi-collection transactions on encrypted fields.',
+      'Prefix, suffix and substring search are generally available from MongoDB 9.0 (public preview in 8.2). Aggregate pipelines limited on encrypted fields. Encrypted, queryable fields take more storage and slow queries and writes.',
     pqcRoadmap:
       'This module’s projection, not a MongoDB statement: ML-KEM-1024 for DEK wrapping in the key management endpoint. Equality tokens use HMAC-SHA-256, which is symmetric. A range query encryption scheme that is compatible with PQC is an open question.',
   },
@@ -496,7 +500,7 @@ export const QUERYABLE_ENCRYPTION_SCHEMES: QueryableEncryptionScheme[] = [
     id: 'sqlserver-ae',
     name: 'SQL Server Always Encrypted',
     vendor: 'Microsoft',
-    queryTypes: ['equality', 'range'],
+    queryTypes: ['equality', 'range', 'prefix', 'substring', 'groupby'],
     pqcCompatible: false,
     encryptionScheme:
       'Column Master Key (CMK) wraps Column Encryption Key (CEK) using RSA-OAEP. With a secure enclave, randomized encryption supports range comparison and pattern matching inside the enclave (not sourced in the Library).',
@@ -529,7 +533,7 @@ export const QUERYABLE_ENCRYPTION_SCHEMES: QueryableEncryptionScheme[] = [
     limitations:
       'No queryable encryption. Not in upstream PostgreSQL (requires Percona or custom build). No native HSM integration; an HSM is reachable only through an external key provider such as a KMIP server. KMIP is already a supported key provider.',
     pqcRoadmap:
-      'This module’s projection, not a Percona statement: a KMIP 3.0 key provider with ML-KEM support via Thales or AWS. In this module’s reading, the TDE layer is unchanged by it. No date is cited.',
+      'This module’s projection, not a Percona statement: a KMIP 3.0 key provider with ML-KEM support, for example through Thales. In this module’s reading, the TDE layer is unchanged by it. No date is cited.',
   },
 ]
 
@@ -583,13 +587,13 @@ export const COMPLIANCE_REQUIREMENTS: ComplianceRequirement[] = [
   },
   {
     id: 'nsm8-cnsa20',
-    framework: 'NSM-8 / CNSA 2.0',
+    framework: 'CNSSP 15 / CNSA 2.0',
     requirement:
       'National Security Systems must transition to CNSA 2.0 algorithms: ML-KEM-1024 for key establishment.',
     cryptoStandard:
       'ML-KEM-1024 (FIPS 203) and ML-DSA-87 (FIPS 204), with LMS/XMSS for software and firmware signing; SLH-DSA is not part of CNSA and is not approved for any use in NSS.',
     deadlineNote:
-      'New NSS acquisitions: CNSA 2.0 required from 1 Jan 2027 (CNSSP 15). Fielded equipment transitions: by 31 Dec 2030. CNSA 2.0 mandated for use in NSS by 31 Dec 2031. NSM-8 issued Jan 2022.',
+      'New NSS acquisitions: CNSA 2.0 required from 1 Jan 2027 unless otherwise noted (CNSSP 15). Equipment and services that cannot support CNSA 2.0: phased out by 31 Dec 2030 unless excepted. CNSA 2.0 mandated for use in NSS by 31 Dec 2031. ',
     pqcImplication:
       'NSS databases (DoD, IC) must use CNSA 2.0 algorithms, with ML-KEM-1024 for key establishment, on the dates above (NSA CNSA 2.0 FAQ, CNSSP 15).',
   },

@@ -44,7 +44,14 @@ import {
   type BreachProbabilityOrigin,
 } from '@/utils/breachProbabilityOrigin'
 import { formatDateStamp, formatDuration, formatMoney as fmt } from '@/lib/format'
-import { ChartPanel, PairedSlider, PickerField, SetupSheet, StatTiles } from '@/components/grammar'
+import {
+  ChartPanel,
+  Expander,
+  PairedSlider,
+  PickerField,
+  SetupSheet,
+  StatTiles,
+} from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 
 interface CostOfInactionAnalyzerProps {
@@ -603,7 +610,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               step={10000}
               value={migrationCostUSD}
               onChange={(e) => setMigrationCostOverrideUSD(Math.max(0, Number(e.target.value)))}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
             <p className="text-xs text-muted-foreground">
               {migrationCostOverrideUSD === null
@@ -625,10 +632,10 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
         </div>
       </SetupSheet>
 
-      <details className="rounded-lg border border-border bg-muted/20 p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground">
-          Optional organization-verified consequence
-        </summary>
+      <Expander
+        title="Optional organization-verified consequence"
+        className="rounded-lg border border-border bg-muted/20 px-4"
+      >
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           No fine, contract loss or certification loss is inferred from the framework list. Enter a
           value only after your legal, compliance or commercial owner has confirmed that it applies
@@ -647,7 +654,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setVerifiedEffectiveYear(Number(e.target.value))
                 setConfirmedConsequenceScope(null)
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs text-muted-foreground">
@@ -662,7 +669,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setVerifiedAnnualConsequenceUSD(Math.max(0, Number(e.target.value)))
                 setConfirmedConsequenceScope(null)
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs text-muted-foreground">
@@ -677,7 +684,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setVerifiedOneTimeConsequenceUSD(Math.max(0, Number(e.target.value)))
                 setConfirmedConsequenceScope(null)
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs text-muted-foreground">
@@ -691,7 +698,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setConfirmedConsequenceScope(null)
               }}
               placeholder="e.g. Legal memo, 2026-10-01"
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
         </div>
@@ -714,7 +721,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
             {!consequenceReady && ' Enter an amount, an effective year and an evidence reference.'}
           </p>
         </div>
-      </details>
+      </Expander>
 
       {breachOutput && (
         <p className="text-xs text-muted-foreground flex items-center gap-1">
@@ -738,7 +745,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
         className="rounded-lg border border-primary/25 bg-primary/5 p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">Scenario assumptions</h2>
+          <h2 className="type-block-title">Scenario assumptions</h2>
           <Button
             type="button"
             variant="outline"
@@ -814,7 +821,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           <div>
             <dt className="font-semibold text-foreground">Shelf life</dt>
             <dd>
-              {shelfLifeYears} years for {DATA_SENSITIVITY_LABELS[dataSensitivityClass]} — modelling
+              {shelfLifeYears} years for {DATA_SENSITIVITY_LABELS[dataSensitivityClass]} — modeling
               assumption
             </dd>
           </div>
@@ -833,7 +840,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           aria-label="Executive decision brief"
           className="rounded-lg border border-primary/30 bg-muted/20 p-4"
         >
-          <h2 className="text-base font-semibold text-foreground">Executive decision brief</h2>
+          <h2 className="type-block-title">Executive decision brief</h2>
           <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-semibold text-foreground">Decision being tested</dt>
@@ -843,7 +850,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-foreground">Modelled direction</dt>
+              <dt className="font-semibold text-foreground">Modeled direction</dt>
               <dd className="text-muted-foreground">
                 {nearZero
                   ? 'The two choices are within $1,000 in the central scenario.'
@@ -853,7 +860,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-foreground">Largest modelled driver</dt>
+              <dt className="font-semibold text-foreground">Largest modeled driver</dt>
               <dd className="text-muted-foreground">
                 {largestDriver.label} ({fmt(largestDriver.value)} incremental NPV).
               </dd>
@@ -901,10 +908,10 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               costOfInaction < 0 ? (
                 <span className="type-small text-status-warning">
                   Negative: at a {inputs.discountRatePct}% discount rate
-                  {mandate.mandateType !== 'HARD' && ' and with no binding mandate'}, deferring the
-                  migration spend lowers the total expected discounted cost under these assumptions.
-                  That is a financing result, not a safety verdict. Set the discount rate to 0% to
-                  inspect undiscounted modelled dollars; that is not the same as an
+                  {!consequenceIncluded && ' and with no verified consequence included'}, deferring
+                  the migration spend lowers the total expected discounted cost under these
+                  assumptions. That is a financing result, not a safety verdict. Set the discount
+                  rate to 0% to inspect undiscounted modeled dollars; that is not the same as an
                   inflation-adjusted real-dollar analysis.
                 </span>
               ) : undefined,
@@ -920,7 +927,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       />
 
       <div className="rounded-lg border border-border bg-muted/20 p-4 text-sm">
-        <h2 className="font-semibold text-foreground">CRQC scenario range</h2>
+        <h2 className="type-block-title">CRQC scenario range</h2>
         <p className="mt-1 text-muted-foreground">
           Across the GRI expert-survey slow and fast bands, the incremental NPV ranges from{' '}
           <strong className="text-foreground">{fmt(scenarioLow)}</strong> to{' '}
@@ -1052,7 +1059,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                     style={{ height: `${Math.max(2, (delayed.cumulativeTotal / top) * 100)}%` }}
                   />
                 </div>
-                <span className="type-chip text-muted-foreground">{row.year}</span>
+                <span className="type-small text-muted-foreground">{row.year}</span>
               </div>
             )
           })}
@@ -1064,9 +1071,9 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           document" — the tool produced correct figures and left the reader to
           work out what they meant. Every value below is read from the same
           computation the panels above render, so the sentence cannot disagree
-          with the numbers it is summarising. */}
+          with the numbers it is summarizing. */}
       <div className="glass-panel border-l-4 border-l-primary p-4">
-        <h2 className="mb-1 text-sm font-semibold text-foreground">What this is telling you</h2>
+        <h2 className="type-block-title mb-1">What this is telling you</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {nearZero ? (
             <>
@@ -1077,7 +1084,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
             <>
               Waiting {delayYears} year{delayYears === 1 ? '' : 's'} adds approximately{' '}
               <strong className="text-foreground">{fmt(costOfInaction)}</strong> over{' '}
-              {inputs.horizonYears} years in the central scenario. The largest modelled driver is{' '}
+              {inputs.horizonYears} years in the central scenario. The largest modeled driver is{' '}
               {largestDriver.label}.
             </>
           ) : (
@@ -1096,7 +1103,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
 
       {/* Cost breakdown for delayed scenario */}
       <div className="glass-panel p-4 border-l-4 border-l-status-warning space-y-3">
-        <h2 className="text-sm font-semibold text-foreground">
+        <h2 className="type-block-title">
           Delay {formatDuration(delayYears, 'yr')} — Cost Breakdown (
           {formatDuration(inputs.horizonYears, 'yr', { prose: true })} NPV)
         </h2>
@@ -1148,11 +1155,15 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       </div>
 
       {/* Methodology */}
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-2">
-          <Info size={14} className="text-muted-foreground" />
-          How this is calculated
-        </summary>
+      <Expander
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Info size={14} className="text-muted-foreground" />
+            How this is calculated
+          </span>
+        }
+        className="glass-panel px-4"
+      >
         <div className="mt-3 text-xs text-muted-foreground space-y-2">
           <p>
             <strong>Breach loss:</strong> the same probability-weighted model as the Breach Scenario
@@ -1201,7 +1212,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           <p>
             <strong>NPV:</strong> cash flows are discounted at the learner-adjustable{' '}
             {inputs.discountRatePct}% rate over {inputs.horizonYears} years. Migration capex is
-            modelled as one payment when migration starts; it is not spread across the programme.
+            modeled as one payment when migration starts; it is not spread across the program.
           </p>
           <p className="italic">
             Illustrative financial scenario, not a forecast, actuarial opinion or investment
@@ -1210,7 +1221,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
             decision.
           </p>
         </div>
-      </details>
+      </Expander>
 
       <ExportableArtifact
         title="Cost of Inaction — Export"

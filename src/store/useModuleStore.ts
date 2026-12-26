@@ -25,7 +25,17 @@ import {
   type ScopeManifest,
 } from '../components/PKILearning/manifest/learnPathScope'
 
-const MODULE_STORE_VERSION = 20
+const MODULE_STORE_VERSION = 21
+
+/**
+ * A section the page has just marked read on its own (the reader dwelt on it) can be ticked a moment
+ * before the screen shows it, most of all on a slow device. A reader who clicks the still-empty box in
+ * that moment means "read", so a click within this window keeps the tick instead of taking it back.
+ * Kept in memory only: it is about the last second on screen, not about saved progress.
+ */
+export const UNTICK_GRACE_MS = 1000
+const recentAutoReads = new Map<string, number>()
+const readKey = (moduleId: string, sectionId: string) => `${moduleId}\u0000${sectionId}`
 const KPI_HISTORY_CAP = 30
 
 // Ephemeral session tracker — NOT in Zustand state, intentionally non-persisted.
@@ -307,6 +317,15 @@ export const useModuleStore = create<ModuleState>()(
           }
 
           const currentChecks = module.learnSectionChecks ?? {}
+          const readAt = recentAutoReads.get(readKey(moduleId, sectionId))
+          if (
+            currentChecks[sectionId] &&
+            readAt !== undefined &&
+            Date.now() - readAt < UNTICK_GRACE_MS
+          ) {
+            return state
+          }
+          recentAutoReads.delete(readKey(moduleId, sectionId))
           const nowChecked = !currentChecks[sectionId]
           const updatedChecks = { ...currentChecks, [sectionId]: nowChecked }
 
@@ -355,6 +374,7 @@ export const useModuleStore = create<ModuleState>()(
             logModuleStart(moduleId)
           }
           const updatedChecks = { ...currentChecks, [sectionId]: true }
+          recentAutoReads.set(readKey(moduleId, sectionId), Date.now())
           const required = requiredSectionIds(moduleId, module.activeLearnPath)
           const allChecked = required.length > 0 && required.every((id) => updatedChecks[id])
           let newStatus = module.status
@@ -577,7 +597,10 @@ export const useModuleStore = create<ModuleState>()(
           }
         }),
 
-      resetProgress: () => set(INITIAL_STATE),
+      resetProgress: () => {
+        recentAutoReads.clear()
+        set(INITIAL_STATE)
+      },
 
       resetModuleProgress: (moduleId) =>
         set((state) => {
@@ -968,6 +991,32 @@ export const useModuleStore = create<ModuleState>()(
           }
           state.version = '20.0.0'
           state.timestamp = Date.now()
+        }
+
+        // Version 20 → Version 21: VPN/IPsec & SSH PQC was split into vpn-pqc and ssh-pqc
+        // (2026-12-20). The rename and the move also run below on every migrate; this step
+        // re-checks, once, whether the lesson that gave content away is now complete.
+        // A merge with a device that has not updated yet can bring the old id back into data that
+        // is already version 21, so the old id triggers the step as well.
+        if (version <= 20 || state.modules?.['vpn-ssh-pqc']) {
+          if (state.modules) {
+            state.modules = reconcileMovedContentStatus(
+              applyContentMoves(applyModuleRenames(state.modules))
+            )
+          }
+          state.version = '21.0.0'
+          state.timestamp = Date.now()
+        }
+
+        // Saved SSH configurations follow the generator to ssh-pqc (idempotent, for the same reason).
+        if (Array.isArray(state.artifacts?.executiveDocuments)) {
+          state.artifacts.executiveDocuments = state.artifacts.executiveDocuments.map(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (d: any) =>
+              typeof d?.moduleId === 'string' && d.moduleId.startsWith('vpn-ssh-pqc:')
+                ? { ...d, moduleId: d.moduleId.replace('vpn-ssh-pqc:', 'ssh-pqc:') }
+                : d
+          )
         }
 
         // B2: apply the DECLARATIVE id rename-map (generalises the one-off

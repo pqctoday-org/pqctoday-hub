@@ -237,27 +237,27 @@ export function verifyInventoriedClaim(claim: InventoriedClaim): VerifiedClaimRe
     }
   }
 
-  // 2. KMIP_PQC_KEY_TYPES in KmsPqc/data/kmsConstants.ts (lines 908-1053)
-  if (claim.file.endsWith('kmsConstants.ts') && claim.line >= 900 && claim.line <= 1060) {
+  // 2. KMIP_PQC_KEY_TYPES in KmsPqc/data/kmsConstants.ts (lines 896-1041)
+  if (claim.file.endsWith('kmsConstants.ts') && claim.line >= 884 && claim.line <= 1060) {
     const kmipByLine: Record<number, keyof typeof FIPS_OBJECT_SIZES> = {
-      908: 'ML-KEM-512',
-      909: 'ML-KEM-512',
-      926: 'ML-KEM-768',
-      927: 'ML-KEM-768',
-      944: 'ML-KEM-1024',
-      945: 'ML-KEM-1024',
-      962: 'ML-DSA-44',
-      963: 'ML-DSA-44',
-      980: 'ML-DSA-65',
-      981: 'ML-DSA-65',
-      998: 'ML-DSA-87',
-      999: 'ML-DSA-87',
-      1016: 'SLH-DSA-SHA2-128s',
-      1017: 'SLH-DSA-SHA2-128s',
-      1034: 'SLH-DSA-SHA2-192s',
-      1035: 'SLH-DSA-SHA2-192s',
-      1052: 'SLH-DSA-SHA2-256s',
-      1053: 'SLH-DSA-SHA2-256s',
+      896: 'ML-KEM-512',
+      897: 'ML-KEM-512',
+      914: 'ML-KEM-768',
+      915: 'ML-KEM-768',
+      932: 'ML-KEM-1024',
+      933: 'ML-KEM-1024',
+      950: 'ML-DSA-44',
+      951: 'ML-DSA-44',
+      968: 'ML-DSA-65',
+      969: 'ML-DSA-65',
+      986: 'ML-DSA-87',
+      987: 'ML-DSA-87',
+      1004: 'SLH-DSA-SHA2-128s',
+      1005: 'SLH-DSA-SHA2-128s',
+      1022: 'SLH-DSA-SHA2-192s',
+      1023: 'SLH-DSA-SHA2-192s',
+      1040: 'SLH-DSA-SHA2-256s',
+      1041: 'SLH-DSA-SHA2-256s',
     }
     const algo = kmipByLine[claim.line]
     if (algo) {
@@ -329,15 +329,17 @@ export function verifyInventoriedClaim(claim: InventoriedClaim): VerifiedClaimRe
     }
   }
 
-  // 5. Classical RSA-1024 / RSA-2048 / RSA-3072 / RSA-4096
+  // 5. Classical RSA-1024 / RSA-1984 (EMV maximum) / RSA-2048 / RSA-3072 / RSA-4096
   if (joinedLabels.includes('RSA-')) {
-    const rsaKey = joinedLabels.includes('RSA-1024')
-      ? 'RSA-1024'
-      : joinedLabels.includes('RSA-3072')
-        ? 'RSA-3072'
-        : joinedLabels.includes('RSA-4096')
-          ? 'RSA-4096'
-          : 'RSA-2048'
+    const rsaKey = joinedLabels.includes('RSA-1984')
+      ? 'RSA-1984'
+      : joinedLabels.includes('RSA-1024')
+        ? 'RSA-1024'
+        : joinedLabels.includes('RSA-3072')
+          ? 'RSA-3072'
+          : joinedLabels.includes('RSA-4096')
+            ? 'RSA-4096'
+            : 'RSA-2048'
     const spec = CLASSICAL_RSA_SIZES[rsaKey]
     let expected: number
     let encodingScope: string
@@ -540,7 +542,7 @@ export function verifyInventoriedClaim(claim: InventoriedClaim): VerifiedClaimRe
   }
 
   // 12. SoftwareSupplyChainPQC/data/transitionData.ts line 96 (reduce initial accumulator 0)
-  if (claim.file.endsWith('transitionData.ts') && claim.line === 96) {
+  if (claim.file.endsWith('transitionData.ts') && claim.line === 104) {
     const spec = PROTOCOL_AND_ENCODED_OBJECT_SIZES['Reduce-Accumulator-Identity']
     const expected = isPubField ? spec.publicKeyBytes : spec.signatureBytes
     return {
@@ -552,7 +554,7 @@ export function verifyInventoriedClaim(claim: InventoriedClaim): VerifiedClaimRe
     }
   }
 
-  // 13. VPNSSHModule/data/protocolSizeComparisons.ts
+  // 13. common/protocolHandshakes/protocolSizeComparisons.ts
   if (claim.file.endsWith('protocolSizeComparisons.ts')) {
     const protocolByLine: Record<
       number,

@@ -40,7 +40,7 @@ export type PqcOutlook =
   /** New because of PQC: exists only because PQC algorithms behave
    *  differently. */
   | 'pqc-native'
-  /** No standardised PQC successor yet. */
+  /** No standardized PQC successor yet. */
   | 'no-successor-yet'
   /** Kept, extended with a post-quantum part running next to it (added
    *  2026-11-13 after review: Signal keeps the Double Ratchet and adds SPQR
@@ -181,8 +181,52 @@ export interface CryptoConstruction {
   explain: Explanation
 }
 
+/**
+ * The value a row writes in `pqc_constructions` when its PQC side uses its algorithms
+ * directly, with no wrapper construction (for example ML-DSA signatures under CNSA 2.0).
+ * It is a statement about the row, not a recipe, so it is not a CRYPTO_CONSTRUCTIONS
+ * entry: the loader turns it into `pqcStandalone` and an empty cell keeps meaning
+ * "not assessed yet" (added 2026-12-07).
+ */
+export const STANDALONE_CONSTRUCTION = 'Standalone'
+
 export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
   // ── Public-key encryption ─────────────────────────────────────────────
+  {
+    // Added 2026-12-07. Plain elliptic-curve key agreement followed by key derivation:
+    // ephemeral or static ECDH (SEC 1 §3.3, ECKA in BSI TR-03111). Without it, Bluetooth
+    // LE pairing, eSIM (SGP.22), tachograph and mobile driving licence sessions had to be
+    // forced into ECIES or left empty.
+    id: 'ECDH-KA',
+    label: 'Elliptic-curve key agreement (ephemeral or static ECDH + key derivation)',
+    outlook: 'replaced',
+    classical: [{ algorithms: ['ECDH'], status: 'published', proofRefs: ['SEC 1'] }],
+    successions: [
+      {
+        to: 'Hybrid-KEM',
+        relation: 'replaced-by',
+        stated: false,
+        context: 'interactive key establishment',
+        status: 'published',
+        proofRefs: ['NIST SP 800-227'],
+      },
+    ],
+    cycloneDxPrimitive: 'key-agree',
+    proofRefs: ['SEC 1'],
+    explain: {
+      plain:
+        'Two devices each combine their own elliptic-curve private key with the other’s public key and arrive at the same shared secret, which a key derivation function turns into session keys. Bluetooth pairing, eSIM provisioning and mobile driving licenses work this way.',
+      analogy:
+        'Two people mixing their own secret paint into a shared base and ending up with the same color.',
+      whyItMattersForPqc:
+        'The elliptic-curve step is broken by a quantum computer. Key encapsulation (ML-KEM), usually in a hybrid with the classical exchange, takes over the job.',
+      diagram: {
+        inputs: ['own private key', 'peer public key'],
+        combiner: 'ECDH + key derivation',
+        outputs: ['shared session keys'],
+      },
+    },
+  },
   {
     id: 'ECIES',
     label: 'ECIES (elliptic-curve integrated encryption)',
@@ -232,14 +276,14 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
         algorithms: ['ML-KEM'],
         status: 'research',
         proofRefs: ['PQ-SUCI-MLKEM-Profile-C-2025'],
-        note: 'Research proposal; the paper uses Kyber-512 (pre-FIPS 203). 3GPP has not standardised a post-quantum SUCI profile; it is studied in TR 33.703.',
+        note: 'Research proposal; the paper uses Kyber-512 (pre-FIPS 203). 3GPP has not standardized a post-quantum SUCI profile; it is studied in TR 33.703.',
       },
     ],
     cycloneDxPrimitive: 'kem',
     proofRefs: ['PQ-SUCI-MLKEM-Profile-C-2025'],
     explain: {
       plain:
-        'A proposed way to conceal a 5G subscriber’s identity with a post-quantum KEM instead of ECIES. Today’s 3GPP specification only defines elliptic-curve profiles; post-quantum profiles are being studied, not standardised.',
+        'A proposed way to conceal a 5G subscriber’s identity with a post-quantum KEM instead of ECIES. Today’s 3GPP specification only defines elliptic-curve profiles; post-quantum profiles are being studied, not standardized.',
       whyItMattersForPqc:
         'SIM cards and networks last for years, so the SUCI scheme is one of the places telecoms must plan to change before a quantum computer can reveal recorded identities.',
       glossaryTerm: 'SUCI',
@@ -389,7 +433,7 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
       {
         algorithms: ['ML-KEM'],
         status: 'draft',
-        proofRefs: ['draft-ietf-mls-combiner-02', 'draft-ietf-mls-pq-ciphersuites-07'],
+        proofRefs: ['draft-ietf-mls-combiner-02', 'draft-ietf-mls-pq-ciphersuites-08'],
         note: 'The classical half is the traditional MLS session with its own cipher suite; the post-quantum session uses an ML-KEM cipher suite.',
       },
     ],
@@ -794,7 +838,7 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
     ],
     explain: {
       plain:
-        'Key wrap encrypts one key with another key so it can be stored or sent safely, and detects any tampering when it is unwrapped. The AES key wrap modes are standardised by the IETF and NIST.',
+        'Key wrap encrypts one key with another key so it can be stored or sent safely, and detects any tampering when it is unwrapped. The AES key wrap modes are standardized by the IETF and NIST.',
       whyItMattersForPqc:
         'It is symmetric, so it stays: post-quantum designs use it after a KEM to wrap the actual key.',
       diagram: {
@@ -1023,12 +1067,12 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
     proofRefs: ['draft-ietf-plants-merkle-tree-certs'],
     explain: {
       plain:
-        'Instead of signing every certificate separately, a certificate authority signs a batch at once by signing the root of a Merkle tree; each certificate then carries a short proof that it is in the tree.',
+        'Instead of signing every certificate separately, a certificate authority records many certificates in a Merkle tree and signs parts of it (subtrees); each certificate then carries a short proof that it is in the tree.',
       whyItMattersForPqc:
         'Post-quantum signatures are large, so signing many certificates with one signature keeps the extra size off every connection.',
       diagram: {
         inputs: ['batch of certificates'],
-        combiner: 'Merkle tree + one signature on the root',
+        combiner: 'Merkle tree + signatures on subtrees',
         outputs: ['certificate + inclusion proof'],
       },
     },
@@ -1309,7 +1353,7 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
       },
     ],
     noSuccessorReason:
-      'As of 13 Nov 2026 the VRFs in RFC 9381 are elliptic-curve and RSA based, and we found no standardised post-quantum VRF.',
+      'As of 13 Nov 2026 the VRFs in RFC 9381 are elliptic-curve and RSA based, and we found no standardized post-quantum VRF.',
     noSuccessorCheckedOn: '2026-11-13',
     cycloneDxPrimitive: 'other',
     otherReason: 'CycloneDX 1.7 has no verifiable-random-function primitive.',
@@ -1318,7 +1362,7 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
       plain:
         'A verifiable random function turns an input into a random-looking output that only the key holder can compute, plus a proof anyone can check. Cardano uses one to pick who produces the next block.',
       whyItMattersForPqc:
-        'The standard VRFs use elliptic curves or RSA, which a quantum computer breaks; we found no standardised post-quantum VRF (checked 13 Nov 2026).',
+        'The standard VRFs use elliptic curves or RSA, which a quantum computer breaks; we found no standardized post-quantum VRF (checked 13 Nov 2026).',
       diagram: {
         inputs: ['secret key', 'input'],
         combiner: 'VRF evaluation',
@@ -1347,7 +1391,7 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
       },
     ],
     noSuccessorReason:
-      'As of 13 Nov 2026 the standardised token types use an elliptic-curve OPRF or blind RSA, and we found no standardised post-quantum token type.',
+      'As of 13 Nov 2026 the standardized token types use an elliptic-curve OPRF or blind RSA, and we found no standardized post-quantum token type.',
     noSuccessorCheckedOn: '2026-11-13',
     cycloneDxPrimitive: 'other',
     otherReason: 'CycloneDX 1.7 has no OPRF or blind-signature primitive.',
@@ -1359,7 +1403,7 @@ export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
       plain:
         'Privacy Pass lets a website check that a visitor passed a test, such as a CAPTCHA, earlier, without learning who they are: the visitor redeems an anonymous token issued with an oblivious function or a blind signature.',
       whyItMattersForPqc:
-        'Both token types rest on elliptic curves or RSA, and we found no standardised post-quantum version (checked 13 Nov 2026).',
+        'Both token types rest on elliptic curves or RSA, and we found no standardized post-quantum version (checked 13 Nov 2026).',
       diagram: {
         inputs: ['blinded token request'],
         combiner: 'issuer evaluates or blind-signs',

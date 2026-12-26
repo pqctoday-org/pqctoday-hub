@@ -11,6 +11,7 @@ import { useEffect, useRef } from 'react'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SimIntroFooter } from './SimIntroFooter'
 import type { PassIntro } from './useSimAutoRunPlayer'
 
 export function SimPassIntroModal({
@@ -60,23 +61,23 @@ export function SimPassIntroModal({
           <Button
             type="button"
             variant="ghost"
+            size="icon"
             onClick={onDismiss}
             aria-label="Close and pause"
-            title="Close and pause — Resume or Stop from the play bar"
-            className="absolute right-3 top-3 h-auto rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="absolute right-2 top-2 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X size={16} aria-hidden="true" />
           </Button>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+          <div className="type-eyebrow font-mono font-bold text-primary">
             Maturity climb · {pass.level} of 4
           </div>
-          <h2 id="sim-pass-intro-heading" className="mt-1 text-lg font-extrabold text-foreground">
+          <h2 id="sim-pass-intro-heading" className="type-section-title mt-1">
             {pass.name}
           </h2>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-          <p className="text-[13.5px] leading-relaxed text-muted-foreground">{pass.summary}</p>
+          <p className="type-body leading-relaxed text-muted-foreground">{pass.summary}</p>
           {/* W7.2 — a chapter states what it costs, what it produces, and ends
               by asking the learner to account for a change. Effort is measured
               from this pass's own steps (W7.3), not advertised. */}
@@ -98,36 +99,12 @@ export function SimPassIntroModal({
           </dl>
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-6 py-3">
-          <span className="font-mono text-[11px] text-muted-foreground">
-            Applied Quantum PQC Migration Framework v2.1 by Marin Ivezić ·{' '}
-            <a
-              href="https://creativecommons.org/licenses/by/4.0/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-foreground"
-            >
-              CC BY 4.0
-            </a>
-          </span>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onStop}
-              className="h-auto rounded-lg px-3 py-2 text-[12.5px] font-bold text-foreground"
-            >
-              Stop play
-            </Button>
-            <Button
-              ref={beginRef}
-              onClick={onBegin}
-              className="h-auto rounded-lg bg-primary px-5 py-2 text-[13px] font-extrabold text-background hover:opacity-90"
-            >
-              Begin this pass →
-            </Button>
-          </div>
-        </div>
+        <SimIntroFooter
+          beginLabel="Begin this pass →"
+          beginRef={beginRef}
+          onBegin={onBegin}
+          onStop={onStop}
+        />
       </div>
     </div>
   )

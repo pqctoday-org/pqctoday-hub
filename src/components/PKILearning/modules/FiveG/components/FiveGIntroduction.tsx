@@ -4,7 +4,7 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Shield, Radio, Key, Lock, Server, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface FiveGIntroductionProps {
   onNavigateToSimulate: () => void
@@ -17,7 +17,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
     <div className="space-y-6 w-full">
       {/* What is 5G Security? */}
       <section data-section-id="what-is-5g-security" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> What is 5G Security?
         </h2>
         <p className="text-foreground/80 leading-relaxed">
@@ -33,17 +33,17 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           when the home network has configured it, or when no Home Network Public Key is provisioned
           on the USIM.
         </p>
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-status-error mb-1">Pre-5G Problem</div>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
+            <div className="type-block-title text-status-error mb-1">Pre-5G Problem</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>IMSI sent in cleartext over the air</li>
               <li>IMSI catchers track & intercept users</li>
               <li>No subscriber identity privacy</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-primary mb-1">5G Solution</div>
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
+            <div className="type-block-title text-primary mb-1">5G Solution</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
                 SUCI conceals the identity; the USIM or the phone (ME) computes it, as the operator
@@ -57,8 +57,8 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
               </li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-success mb-1">PQC Future</div>
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
+            <div className="type-block-title text-success mb-1">PQC Future</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
                 Profile C: <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> (Kyber) concealment
@@ -72,7 +72,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* The Three Pillars */}
       <section data-section-id="three-pillars" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Radio size={20} /> The Three Pillars of 5G Security
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -82,7 +82,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-            <div className="text-sm font-bold text-primary mb-1">Privacy (SUCI)</div>
+            <div className="type-block-title text-primary mb-1">Privacy (SUCI)</div>
             <p className="text-xs text-muted-foreground">
               Using the Home Network Public Key that the operator provisions, the USIM or the mobile
               equipment (ME), as the operator decides, conceals the subscriber&apos;s permanent
@@ -92,7 +92,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
-            <div className="text-sm font-bold text-success mb-1">Authentication (5G-AKA)</div>
+            <div className="type-block-title text-success mb-1">Authentication (5G-AKA)</div>
             <p className="text-xs text-muted-foreground">
               Mutual authentication ensures both the network and subscriber prove their identity.
               Uses the <InlineTooltip term="MILENAGE">MILENAGE</InlineTooltip> algorithm (AES-128
@@ -100,11 +100,11 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
-            <div className="text-sm font-bold text-warning mb-1">Provisioning</div>
+            <div className="type-block-title text-warning mb-1">Provisioning</div>
             <p className="text-xs text-muted-foreground">
-              Secure SIM manufacturing and key distribution. Subscriber keys (K) are generated in{' '}
-              <InlineTooltip term="HSM">HSMs</InlineTooltip>, encrypted for transport, and stored in
-              the operator&apos;s encrypted subscriber database.
+              Secure SIM manufacturing and key distribution. Subscriber keys (K) are often generated
+              in <InlineTooltip term="HSM">HSMs</InlineTooltip>, encrypted for transport, and stored
+              in the operator&apos;s encrypted subscriber database.
             </p>
           </div>
         </div>
@@ -112,14 +112,13 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* SUCI Protection Schemes */}
       <section data-section-id="suci" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Key size={20} /> SUCI Protection Schemes
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
-          3GPP defines multiple protection schemes for SUCI concealment. Each scheme uses a
-          different asymmetric algorithm for key agreement, but all follow the same ECIES pattern:
-          generate an ephemeral key, derive a shared secret, encrypt the MSIN, and compute a MAC
-          tag.
+          3GPP defines multiple protection schemes for SUCI concealment. Profiles A and B use
+          different elliptic curves but follow the same ECIES pattern: generate an ephemeral key,
+          derive a shared secret, encrypt the MSIN, and compute a MAC tag.
         </p>
         <p className="text-xs text-muted-foreground mb-3">
           Two points sit outside that pattern. First, the null-scheme (protection scheme identifier
@@ -138,7 +137,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-            <div className="text-sm font-bold text-primary mb-2">
+            <div className="type-block-title text-primary mb-2">
               Profile A (<InlineTooltip term="X25519">X25519</InlineTooltip>)
             </div>
             <div className="space-y-1 text-xs text-muted-foreground">
@@ -152,7 +151,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </div>
           </div>
           <div className="bg-secondary/5 rounded-lg p-4 border border-secondary/20">
-            <div className="text-sm font-bold text-secondary mb-2">Profile B (P-256)</div>
+            <div className="type-block-title text-secondary mb-2">Profile B (P-256)</div>
             <div className="space-y-1 text-xs text-muted-foreground">
               <p>NIST secp256r1 curve (ECDH)</p>
               <p>33 B compressed ephemeral public key (point compression is mandatory)</p>
@@ -162,7 +161,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </div>
           </div>
           <div className="bg-tertiary/5 rounded-lg p-4 border border-tertiary/20">
-            <div className="text-sm font-bold text-tertiary mb-2">Profile C (ML-KEM)</div>
+            <div className="type-block-title text-tertiary mb-2">Profile C (ML-KEM)</div>
             <div className="space-y-1 text-xs text-muted-foreground">
               <p>ML-KEM-768 lattice-based KEM</p>
               <p>1,184 B public keys</p>
@@ -183,27 +182,30 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           3GPP&apos;s.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
-          TS 33.501 caps the output of a proprietary protection scheme at 3000 octets plus the size
-          of the input. A note to that limit says it was chosen to allow the introduction of
-          quantum-resistant protection schemes, but the specification defines none. ATIS, in its
-          analysis &quot;Preparing 5G for the Quantum Era&quot;, recommends that 3GPP specify
-          quantum-resistant key encapsulation (for example ML-KEM) for SUPI protection, with
-          optional support for hybrid cryptography (for example ECIES with ML-KEM).
+          TS 33.501 reserves protection scheme identifiers 0x3–0xB for future standard schemes and
+          leaves 0xC–0xF to the home operator&apos;s own schemes, today the only route in the
+          specification to a post-quantum one. It caps the output of such a proprietary scheme at
+          3000 octets plus the size of the input; a note says that limit was chosen to allow
+          quantum-resistant schemes. ATIS, in its analysis &quot;Preparing 5G for the Quantum
+          Era&quot;, recommends that 3GPP specify quantum-resistant key encapsulation (for example
+          ML-KEM) for SUPI protection, with optional support for hybrid cryptography (for example
+          ECIES with ML-KEM).
         </p>
       </section>
 
       {/* 5G-AKA Authentication */}
       <section data-section-id="aka" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Lock size={20} /> 5G-AKA Authentication
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
           5G-AKA (Authentication and Key Agreement) provides mutual authentication between the
           subscriber and the network. At its core is the MILENAGE algorithm, which uses AES-128 to
           compute five cryptographic functions from the subscriber key (K) and a random challenge
-          (RAND):
+          (RAND). The message authentication code (f1) also takes a sequence number (SQN) and a
+          management field (AMF):
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">f1</span>
             <span className="text-foreground/80">
@@ -253,7 +255,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* SIM Provisioning & Supply Chain */}
       <section data-section-id="provisioning" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Server size={20} /> SIM Provisioning &amp; Supply Chain
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -264,7 +266,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           generation is often performed in an HSM and that MNO–UICC-vendor transport commonly uses
           TLS.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">1.</span>
             <span className="text-foreground/80">
@@ -316,7 +318,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* Post-Quantum Threat to 5G */}
       <section data-section-id="quantum-threat" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> Post-Quantum Threat to 5G
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -333,7 +335,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20">
-            <div className="text-sm font-bold text-status-error mb-1">Quantum-Vulnerable</div>
+            <div className="type-block-title text-status-error mb-1">Quantum-Vulnerable</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>SUCI Profile A (X25519 ECDH)</li>
               <li>SUCI Profile B (P-256 ECDH)</li>
@@ -346,10 +348,13 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </ul>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
-            <div className="text-sm font-bold text-success mb-1">Quantum-Resistant</div>
+            <div className="type-block-title text-success mb-1">Quantum-Resistant</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>MILENAGE / 5G-AKA (AES-128)</li>
-              <li>SIM provisioning (AES symmetric)</li>
+              <li>
+                SIM provisioning: the AES encryption only. TLS/SFTP links and the Master Key
+                transfer between operator and SIM vendor are not quantum-safe
+              </li>
               <li>Profile C (ML-KEM lattice-based; research/demo, not adopted in TS 33.501)</li>
             </ul>
           </div>
@@ -363,15 +368,16 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </p>
         <p className="text-foreground/80 leading-relaxed mb-4 text-sm">
           Telecom bodies have published post-quantum guidance and specifications. The lesson&apos;s
-          cited TS 33.501 PDF (Release 19, V19.7.0, February 2026) contains no post-quantum SUCI
-          profile; 3GPP&apos;s official record lists a later Release 20 V20.3.0 version, so check
-          the current approved text before deployment. GSMA&apos;s PQ.03 guidelines for telecom use
+          cited TS 33.501 PDF (Release 19, V19.7.0, August 2026) contains no post-quantum SUCI
+          profile, and neither does the later Release 20 V20.3.0 (September 2026), so check the
+          current approved text before deployment. GSMA&apos;s PQ.03 guidelines for telecom use
           cases present a phased approach to migration, and ETSI TS 103 744 covers quantum-safe
-          hybrid key establishment. 3GPP&apos;s SA3 security group is studying the transition to
-          post-quantum cryptography (TR 33.703), which is under change control. A dedicated Release
-          20 &quot;Post-quantum Cryptography Migration for SUCI&quot; work item was PCG-approved and
-          is scheduled through 3 March 2027. These are active study and work-item milestones, not an
-          adopted post-quantum SUCI profile. This work is separate from TR 33.938, the inventory of
+          hybrid key establishment. 3GPP has published its study of the transition, TR 33.703
+          (V20.1.0, September 2026). It concludes that 3GPP should add at least one
+          post-quantum-only and at least one hybrid SUCI profile, and leaves the algorithm details
+          to that specification work. A Release 20 &quot;Post-quantum Cryptography Migration for
+          SUCI&quot; work item is scheduled through 3 March 2027. A study conclusion is not yet a
+          profile you can implement. This work is separate from TR 33.938, the inventory of
           cryptography used in 5G standalone specifications. See the{' '}
           <a
             href="https://portal.3gpp.org/desktopmodules/Specifications/SpecificationDetails.aspx?specificationId=4422"
@@ -401,7 +407,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           </a>
           .
         </p>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border text-xs space-y-1 mb-4">
+        <div className="text-xs space-y-1 mb-4">
           <p className="font-bold text-foreground/80">
             Hybrid Mode Secret Combination (this playground&apos;s own construction)
           </p>
@@ -428,13 +434,13 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             directly (no combination needed).
           </p>
         </div>
-        <Button
-          variant="ghost"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToSimulate}
-          className="btn btn-primary flex items-center gap-2 px-4 py-2"
+          className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
         >
           Try It in the Simulator <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </section>
 
       <ReadingCompleteButton />

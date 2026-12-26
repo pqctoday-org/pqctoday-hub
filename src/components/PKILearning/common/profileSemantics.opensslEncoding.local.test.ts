@@ -5,7 +5,13 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseX509Profile, serializeProfileExtensions } from './profileSemantics'
 import type { X509Attribute } from './types'
-import { newModule, runOpenssl, writeFile, readFileBin } from '../../../test/kat/openssl-driver'
+import {
+  BUNDLED_OPENSSL_VERSION,
+  newModule,
+  runOpenssl,
+  writeFile,
+  readFileBin,
+} from '../../../test/kat/openssl-driver'
 
 function extension(label: string, oid: string, value: string, critical = false): X509Attribute {
   return {
@@ -139,7 +145,7 @@ describe('semantic profile examples to existing OpenSSL configuration', () => {
     expect(output).toContain('IA5STRING:amf')
   })
 
-  it('encodes and independently parses actual selected profile outputs using shipped OpenSSL 3.6.3', async () => {
+  it('encodes and independently parses actual selected profile outputs using the shipped OpenSSL build', async () => {
     const files = new Map<string, Uint8Array>()
     const commands: string[][] = []
     const run = async (args: string[], outputs: string[] = []) => {
@@ -151,7 +157,9 @@ describe('semantic profile examples to existing OpenSSL configuration', () => {
       for (const name of outputs) files.set(name, readFileBin(module, `/${name}`))
       return result.stdout
     }
-    expect(await run(['version'])).toMatch(/^OpenSSL 3\.6\.3 /)
+    expect(await run(['version'])).toMatch(
+      new RegExp(`^OpenSSL ${BUNDLED_OPENSSL_VERSION.replaceAll('.', '\\.')} `)
+    )
     const rootExtensions = serializeProfileExtensions(
       profile('Cert-RootCA-GeneralIT_CABF_TLSBR_2025.csv'),
       'root'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
+import { Expander, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { Link } from 'react-router'
@@ -59,18 +59,16 @@ const ALGORITHMS: AlgorithmImpact[] = [
     type: 'asymmetric',
     breakYear: 0,
     replacement:
-      'Choose a post-quantum signature scheme for signing or a post-quantum KEM for key establishment, according to use and profile.',
-    notes:
-      'Shor-vulnerable in the modeled CRQC scenario; confirm the key use before selecting a replacement.',
+      'Choose a post-quantum signature scheme and parameters for the applicable profile.',
+    notes: 'Shor-vulnerable in the modeled CRQC scenario; ECDSA is a digital signature algorithm.',
   },
   {
     name: 'ECDSA P-384',
     type: 'asymmetric',
     breakYear: 0,
     replacement:
-      'Choose a post-quantum signature scheme for signing or a post-quantum KEM for key establishment, according to use and profile.',
-    notes:
-      'Shor-vulnerable in the modeled CRQC scenario; confirm the key use before selecting a replacement.',
+      'Choose a post-quantum signature scheme and parameters for the applicable profile.',
+    notes: 'Shor-vulnerable in the modeled CRQC scenario; ECDSA is a digital signature algorithm.',
   },
   {
     name: 'ECDH / X25519',
@@ -150,7 +148,7 @@ const COMPLIANCE_DEADLINES: ComplianceDeadline[] = [
           year: EO_14412.keyEstablishment,
           advisory: false,
           scope:
-            'Federal agencies, excluding National Security Systems; the order does not apply this date to contractors or other organisations.',
+            'Federal agencies, excluding National Security Systems; the order does not apply this date to contractors or other organizations.',
           source: EO_SOURCE,
         },
       ]),
@@ -191,7 +189,7 @@ const COMPLIANCE_DEADLINES: ComplianceDeadline[] = [
     year: 2030,
     advisory: true,
     scope:
-      'Guidance for Member States\u2019 national programmes; it is a recommended milestone, not a regulation that binds an organisation directly.',
+      'Guidance for Member States\u2019 national programs; it is a recommended milestone, not a regulation that binds an organization directly.',
     source:
       'NIS Cooperation Group Coordinated Implementation Roadmap, Part 1, version 1.1 (11 June 2025)',
   },
@@ -297,9 +295,9 @@ export function buildCrqcScenarioMarkdown({
 
   md += '\n---\n\n'
   md +=
-    '*Aligned to NIST CSWP 39 §2.3 (Constant Needs of Transition) and §6.1 (Resource Considerations). https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
+    '*For why one cryptographic transition follows another, see NIST CSWP 39 §2.3 (Constant Needs of Transition). https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only
   // (em-dash, en-dash, smart single/double quotes).
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
@@ -311,7 +309,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
   onCrqcYearChange,
 }) => {
   const { migrationDeadlineYear, industry, country, hndlRiskWindow } = useExecutiveModuleData()
-  // Default to the GRI 2025 survey's median CRQC arrival — the same curve the
+  // Default to the 50% year on the midpoint of the GRI 2025 survey's averages — the same curve the
   // Breach Scenario Simulator and Cost of Inaction Analyzer use.
   //
   // It used to be `migrationDeadlineYear + 3` (falling back to 2035), which
@@ -360,7 +358,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
 
   const seedSources: string[] = []
   if (!seedCleared) {
-    seedSources.push(`GRI 2025 consensus median (${Math.round(medianCrqcYear('consensus'))})`)
+    seedSources.push(`GRI 2025 survey midpoint (${Math.round(medianCrqcYear('consensus'))})`)
     if (migrationDeadlineYear)
       seedSources.push(`deadline ${migrationDeadlineYear} (shown separately)`)
     if (industry) seedSources.push(`industry (${industry})`)
@@ -479,27 +477,28 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           <div className="text-xs font-semibold text-foreground mb-1.5">
             Tracked threats from /threats ({myTrackedThreats.length})
           </div>
-          <p className="text-[11px] text-muted-foreground mb-2">
+          <p className="type-small text-muted-foreground mb-2">
             These threats are part of your scenario. Adjust the slider below to model when CRQC
             arrives and re-evaluate exposure.
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <ul className="space-y-1.5">
             {myTrackedThreats.slice(0, 6).map((t) => (
-              <Link
-                key={t.threatId}
-                to={`/threats?id=${encodeURIComponent(t.threatId)}`}
-                className="text-[10px] px-2 py-0.5 rounded bg-muted text-foreground border border-border hover:border-primary/40 transition-colors"
-                title={t.description}
-              >
-                {t.threatId}
-              </Link>
+              <li key={t.threatId} className="type-small text-muted-foreground">
+                <Link
+                  to={`/threats?id=${encodeURIComponent(t.threatId)}`}
+                  className="font-bold text-primary-legible underline underline-offset-2 max-md:inline-flex max-md:min-h-touch max-md:items-center"
+                >
+                  {t.threatId}
+                </Link>
+                {t.description ? <span>: {t.description}</span> : null}
+              </li>
             ))}
             {myTrackedThreats.length > 6 && (
-              <span className="text-[10px] text-muted-foreground">
+              <li className="type-small text-muted-foreground">
                 +{myTrackedThreats.length - 6} more
-              </span>
+              </li>
             )}
-          </div>
+          </ul>
         </div>
       )}
 
@@ -507,7 +506,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
       <div className="glass-panel p-6">
         <div className="flex items-center gap-3 mb-4">
           <Clock size={20} className="text-primary" />
-          <h2 className="text-lg font-semibold text-foreground">
+          <h2 className="type-section-title">
             <InlineTooltip term="CRQC">CRQC</InlineTooltip> Planning Year (Scenario)
           </h2>
         </div>
@@ -517,16 +516,17 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           assessment.
         </p>
         <p className="text-xs text-muted-foreground mb-4">
-          The default is a planning scenario derived from the median of the Global Risk
-          Institute&apos;s 2025 expert-survey estimates ({Math.round(medianCrqcYear('consensus'))};
-          consensus of 26 experts&apos; low and high bounds), not a prediction. Its slow and fast
-          survey bounds are {Math.round(medianCrqcYear('slow'))} and{' '}
+          The default is a planning scenario, not a prediction. It is the year where the midpoint of
+          the low and high average likelihoods in the Global Risk Institute&apos;s 2025 survey of 26
+          experts reaches 50% ({Math.round(medianCrqcYear('consensus'))}). This is our
+          interpolation, not a figure the survey gives. On the same curve, the low averages reach
+          50% in {Math.round(medianCrqcYear('slow'))} and the high averages in{' '}
           {Math.round(medianCrqcYear('fast'))}; these are opinion-based scenario inputs, not
           measured arrival probabilities.
           {migrationDeadlineYear
             ? ` Your migration deadline (${migrationDeadlineYear}) is a separate quantity — when you must be finished, not when the machine arrives.`
             : ''}{' '}
-          Aligned to{' '}
+          For why one cryptographic transition follows another, see{' '}
           <a
             href="https://doi.org/10.6028/NIST.CSWP.39-upd1"
             target="_blank"
@@ -535,7 +535,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           >
             NIST CSWP 39
           </a>{' '}
-          &sect;2.3 (Constant Needs of Transition) and &sect;6.1 (Resource Considerations).
+          &sect;2.3 (Constant Needs of Transition).
         </p>
 
         <p className="text-xs text-muted-foreground">
@@ -545,7 +545,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">2028</span>
-            <span className={`text-3xl font-bold ${urgencyColor}`}>{crqcYear}</span>
+            <span className={`type-stat ${urgencyColor}`}>{crqcYear}</span>
             <span className="text-sm text-muted-foreground">2045</span>
           </div>
           <SetupSheet count={1} current={String(crqcYear)}>
@@ -565,14 +565,14 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
             <span
               className={`text-xs px-2 py-0.5 rounded-full border ${urgencyBgColor} ${urgencyColor}`}
             >
-              {urgencyLevel.toUpperCase()} SCENARIO INTERVAL BAND
+              {urgencyLevel.toUpperCase()} TIME-TO-SCENARIO BAND
             </span>
           </div>
         </div>
 
         {/* Context from assessment */}
         {(industry || country || migrationDeadlineYear) && (
-          <div className="mt-4 p-3 bg-muted/50 rounded-lg border border-border">
+          <div className="mt-4 border-t border-border pt-3">
             <p className="text-xs font-medium text-muted-foreground mb-1">From your assessment:</p>
             <div className="flex flex-wrap gap-2 text-xs">
               {industry && (
@@ -608,7 +608,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
             id: 'outside-shor',
             label: 'Outside the modeled Shor break',
             value: String(otherAlgorithms.length),
-            hint: 'symmetric, hash and post-quantum entries',
+            hint: 'symmetric and hash entries',
             origin: { word: 'Catalogue' },
           },
           {
@@ -628,10 +628,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         ]}
       />
 
-      <details className="glass-panel p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground">
-          Inspect symmetric, hash and post-quantum entries
-        </summary>
+      <Expander title="Inspect symmetric and hash entries" className="glass-panel px-4">
         <dl className="mt-3 space-y-3 text-sm">
           {otherAlgorithms.map((algorithm) => (
             <div key={algorithm.name}>
@@ -648,7 +645,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         >
           NIST IR 8547, Table 1 and Section 4.1.3
         </a>
-      </details>
+      </Expander>
 
       {/* Algorithms Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -656,9 +653,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         <div className="glass-panel p-6">
           <div className="flex items-center gap-2 mb-4">
             <ShieldAlert size={18} className="text-status-error" />
-            <h2 className="text-base font-semibold text-foreground">
-              Algorithms modeled as vulnerable for {crqcYear}
-            </h2>
+            <h2 className="type-section-title">Algorithms modeled as vulnerable for {crqcYear}</h2>
           </div>
           <div
             className="space-y-2 max-h-[300px] overflow-y-auto"
@@ -691,9 +686,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         <div className="glass-panel p-6">
           <div className="flex items-center gap-2 mb-4">
             <Calendar size={18} className="text-status-warning" />
-            <h2 className="text-base font-semibold text-foreground">
-              Policy and guidance reference dates
-            </h2>
+            <h2 className="type-section-title">Policy and guidance reference dates</h2>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
             Each date applies only to systems in its own scope, and each is shown with its source
@@ -730,7 +723,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor={checkboxId}
-                      className="flex items-start gap-2 text-sm font-medium text-foreground cursor-pointer"
+                      className="flex items-start gap-2 text-sm font-medium text-foreground cursor-pointer max-md:min-h-touch"
                     >
                       <input
                         id={checkboxId}
@@ -776,9 +769,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <ShieldAlert size={18} className="text-primary" />
-          <h2 className="text-base font-semibold text-foreground">
-            HNDL retention/date-overlap illustration
-          </h2>
+          <h2 className="type-section-title">HNDL retention/date-overlap illustration</h2>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
           This table compares a retention horizon with an assumed CRQC year. It is only a

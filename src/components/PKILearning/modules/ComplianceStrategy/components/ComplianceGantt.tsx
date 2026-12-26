@@ -154,7 +154,6 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
             style={{
               borderRight: isLast ? '1px solid var(--color-border)' : 'none',
               backgroundColor: isMilestone ? 'transparent' : colors.start,
-              boxShadow: isMilestone ? 'none' : `0 0 8px ${colors.glow}`,
               opacity: isMilestone ? 1 : 0.9,
               zIndex: isFirst || isMilestone ? 20 : 0,
               contain: 'layout style',
@@ -162,7 +161,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
           >
             <Button
               variant="ghost"
-              className={`w-full h-full relative flex items-center justify-center cursor-pointer transition-transform hover:scale-[1.02] border-0 bg-transparent ${isFirst || isMilestone ? 'z-20' : 'z-0'}`}
+              className={`max-md:min-h-touch w-full h-full relative flex items-center justify-center cursor-pointer border-0 bg-transparent ${isFirst || isMilestone ? 'z-20' : 'z-0'}`}
               onClick={() => onPhaseClick(phaseData)}
               aria-label={`${phaseData.phase}: ${phaseData.title}`}
               tabIndex={isFirst ? 0 : -1}
@@ -171,7 +170,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
                 <div className="relative flex items-center justify-center">
                   <Flag className="w-4 h-4" style={{ color: colors.start, fill: colors.start }} />
                   <span
-                    className="absolute left-full ml-1 text-[10px] font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md"
+                    className="absolute left-full ml-1 type-small font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md"
                     style={{ color: colors.start }}
                   >
                     {phaseData.phase}
@@ -184,7 +183,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
                 </div>
               ) : isFirst && !isMilestone ? (
                 <div className="relative flex items-center">
-                  <span className="absolute left-2 text-[10px] font-bold text-foreground bg-background/70 px-1 rounded whitespace-nowrap drop-shadow-md select-none z-20 pointer-events-none">
+                  <span className="absolute left-2 type-small font-bold text-foreground bg-background/70 px-1 rounded whitespace-nowrap drop-shadow-md select-none z-20 pointer-events-none">
                     {phaseData.phase}
                   </span>
                   {phaseData.status && (
@@ -227,9 +226,8 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
             >
               <Flag className="w-4 h-4" style={{ color: catColors.color, fill: catColors.color }} />
               <span
-                className="absolute left-full ml-1 text-[10px] font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md max-w-[80px] truncate"
+                className="absolute left-full ml-1 type-small font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md max-w-[80px] truncate"
                 style={{ color: catColors.color }}
-                title={yearMilestones.map((m) => m.label).join(', ')}
               >
                 {first.label}
                 {yearMilestones.length > 1 ? ` +${yearMilestones.length - 1}` : ''}
@@ -362,10 +360,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
                     </td>
                   )}
                   <td className="sticky left-[160px] z-20 bg-background p-3 align-top border-r border-border">
-                    <span
-                      className="text-xs text-muted-foreground truncate block max-w-[160px]"
-                      title={dl.label}
-                    >
+                    <span className="text-xs text-muted-foreground break-words block max-w-[160px]">
                       {dl.label}
                     </span>
                   </td>
@@ -387,7 +382,6 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
                           <div
                             className="w-full h-full flex items-center justify-center relative"
                             role="img"
-                            title={`${dl.label}: ${dl.year} — ${dl.alignmentLabel ?? (dl.status === 'unknown' ? 'Obligation satisfaction not assessed' : dl.status)}`}
                             aria-label={`${dl.label}: ${dl.year} — ${dl.alignmentLabel ?? (dl.status === 'unknown' ? 'Obligation satisfaction not assessed' : dl.status)}`}
                             style={{ zIndex: 20 }}
                           >
@@ -437,10 +431,7 @@ export const ComplianceGantt: React.FC<ComplianceGanttProps> = ({
             }
             return (
               <div key={phase} className="flex items-center gap-1.5">
-                <div
-                  className="w-3 h-3 rounded-sm"
-                  style={{ backgroundColor: colors.start, boxShadow: `0 0 4px ${colors.glow}` }}
-                />
+                <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: colors.start }} />
                 <span className="text-xs text-muted-foreground">{phase}</span>
               </div>
             )

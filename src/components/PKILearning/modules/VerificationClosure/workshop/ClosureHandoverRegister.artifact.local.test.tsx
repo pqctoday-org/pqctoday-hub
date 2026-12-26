@@ -19,7 +19,7 @@ const roles = [
   ['Crypto-agility OKRs', 'Architecture', '2027-01-06'],
 ] as const
 const criteria = [
-  'Maturity ≥ Level 4 across domains',
+  'Maturity target set by your program is met',
   'Tier-1 systems 100% verified',
   'Tier-2 sample verified, failures cleared',
   'Residual risk accepted by SteerCo (owner + re-eval date)',

@@ -9,15 +9,15 @@ import { TrendingUp } from 'lucide-react'
 
 export function KpiEmptyState() {
   return (
-    <div className="glass-panel flex items-center gap-3 p-4">
+    <div className="rounded-2xl border border-border bg-card flex items-center gap-3 p-4">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
         <TrendingUp size={16} aria-hidden="true" />
       </span>
       <div>
-        <p className="text-[13.5px] font-semibold text-foreground">
+        <p className="type-body font-semibold text-foreground">
           Progress over time starts after your next assessment
         </p>
-        <p className="mt-0.5 text-[12px] text-muted-foreground">
+        <p className="mt-0.5 type-small text-muted-foreground">
           We&apos;ve saved this assessment. Re-run it later (e.g. each quarter) and this section
           charts how the educational priority index and crypto-agility model change over time.
         </p>
@@ -30,7 +30,7 @@ export function KpiEmptyState() {
  *  bars only — no fabricated scores — so nothing legible leaks behind the blur. */
 export function CategoryBreakdownPreviewSkeleton() {
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <div className="mb-4 h-3 w-32 rounded bg-muted" />
       <div className="space-y-4">
         {[70, 52, 61, 44].map((w, i) => (
@@ -52,7 +52,7 @@ export function CategoryBreakdownPreviewSkeleton() {
 /** Static skeleton used as the blurred preview behind the locked overlay. */
 export function KpiPreviewSkeleton() {
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <div className="mb-3 h-3 w-40 rounded bg-muted" />
       <div className="flex h-24 items-end gap-2">
         {[60, 48, 40].map((h, i) => (

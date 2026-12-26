@@ -36,7 +36,10 @@ for (const width of [1280, 390]) {
           : '/playground/hd-wallet'
       )
       await expect(page.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible()
-      await page.getByText('Compare a published BIP 32 example', { exact: true }).press('Enter')
+      // e4b5cc603: the example is an Expander button now, named by its title.
+      await page
+        .getByRole('button', { name: 'Compare a published BIP 32 example', exact: true })
+        .press('Enter')
       const index = page.getByLabel('Non-hardened child index')
       const compare = page.getByRole('button', { name: 'Compare public keys' })
       const status = page.getByRole('status').filter({ hasText: 'Public keys match' })

@@ -16,7 +16,7 @@ export function SignedMxExercise() {
   }
   return (
     <section className="glass-panel p-4 space-y-3">
-      <h4 className="font-semibold">Validate a signed MX answer</h4>
+      <h4 className="type-block-title">Validate a signed MX answer</h4>
       <p>
         Predict whether the resolver can authenticate the answer, needs TCP, or should reject it.
         The browser verifies the published ML-DSA-44 signature for{' '}
@@ -27,7 +27,7 @@ export function SignedMxExercise() {
       <fieldset className="space-x-3">
         <legend>UDP response budget</legend>
         {[1232, 4096].map((size) => (
-          <label key={size}>
+          <label key={size} className="inline-flex items-center gap-1 max-md:min-h-touch">
             <input
               type="radio"
               name={budgetGroup}
@@ -42,7 +42,7 @@ export function SignedMxExercise() {
         ))}
       </fieldset>
 
-      <label className="block">
+      <label className="flex items-center gap-1 max-md:min-h-touch">
         <input
           type="checkbox"
           checked={corrupt}
@@ -71,9 +71,10 @@ export function SignedMxExercise() {
       <p className="text-sm">
         When evaluating a resolver, check algorithm 18 support, its trust chain, and TCP
         reachability separately. A truncated answer alone cannot establish whether the signature is
-        valid.
+        valid. The 4,096 B budget is above the 1,400 B maximum that RFC 9715 recommends: a UDP
+        answer that large can be fragmented, which is unreliable.
       </p>
-      <a className="text-primary underline" href={fixture.source}>
+      <a className="text-primary underline" href={fixture.source} target="_blank" rel="noreferrer">
         Published MX test vector, section 6
       </a>
     </section>

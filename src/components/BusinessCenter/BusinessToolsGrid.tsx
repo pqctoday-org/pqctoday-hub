@@ -11,7 +11,7 @@ import { businessToolsHeading } from './BusinessToolsRouteState'
 import { useMemo, useEffect, useCallback, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { businessToolRank } from '@/data/businessToolRank'
-import { filterBusinessTools } from '@/data/businessToolFilters'
+import { filterBusinessTools, getEffectiveToolAudience } from '@/data/businessToolFilters'
 import { useCatalogResultFocus } from '@/hooks/useCatalogResultFocus'
 import type { BusinessToolsLinkState } from './lib/businessToolsBackLink'
 import {
@@ -24,9 +24,11 @@ import {
   Chip,
   FacetColumn,
   FilterRow,
+  LearningFrame,
   LensBar,
   ListFooter,
   ListPage,
+  NextAction,
   OutputKindChip,
   PageHeader,
   StatTiles,
@@ -36,6 +38,7 @@ import {
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PERSONAS } from '@/data/learningPersonas'
+import { PILOT_BUSINESS_TOOLS } from '@/data/pilotGrammarCopy'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { Cswp39SectionBadge } from './widgets/Cswp39SectionBadge'
 import { CSWP39_ZONE_ORDER, CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp39ZoneData'
@@ -52,13 +55,23 @@ import { getBusinessRoleSequence } from '@/data/businessRoleConfig'
 const AUDIENCE_BADGE: Record<Exclude<BusinessToolAudience, 'business'>, string> = {
   architect: 'For architects',
   developer: 'For developers',
+  ops: 'For IT Ops / DevOps',
 }
 
 const AUDIENCE_ITEMS: { id: BusinessToolAudience; label: string }[] = [
   { id: 'business', label: 'Business / GRC' },
   { id: 'architect', label: 'Architect' },
   { id: 'developer', label: 'Developer' },
+  { id: 'ops', label: 'IT Ops / DevOps' },
 ]
+
+const STEP_COUNT_WORDS: Record<number, string> = {
+  2: 'two',
+  3: 'three',
+  4: 'four',
+  5: 'five',
+  6: 'six',
+}
 
 /** Query-param names for the grid's facets, the grouping mode and the saved view. */
 const PARAM = {
@@ -289,8 +302,15 @@ export const BusinessToolsGrid = () => {
               sectionRef={tool.cswp39SectionRef}
               subSection={tool.cswp39SubSection}
             />
-            {tool.audience && tool.audience !== 'business' && (
-              <Chip family="category" word={AUDIENCE_BADGE[tool.audience]} />
+            {getEffectiveToolAudience(tool) !== 'business' && (
+              <Chip
+                family="category"
+                word={
+                  AUDIENCE_BADGE[
+                    getEffectiveToolAudience(tool) as Exclude<BusinessToolAudience, 'business'>
+                  ]
+                }
+              />
             )}
             {phoneDropped && <Chip family="category" word="Needs a desktop" />}
           </div>
@@ -362,7 +382,7 @@ export const BusinessToolsGrid = () => {
       items: AUDIENCE_ITEMS.map((a) => ({
         id: a.id,
         label: a.label,
-        count: countWithout(PARAM.audience, (t) => (t.audience ?? 'business') === a.id),
+        count: countWithout(PARAM.audience, (t) => getEffectiveToolAudience(t) === a.id),
         pressed: audienceFilter === a.id,
         onToggle: (next) => {
           logBusinessToolsFilter(next ? `audience:${a.id}` : null)
@@ -502,6 +522,7 @@ export const BusinessToolsGrid = () => {
       title="At a glance"
       hideTitle={false}
       columns={Math.min(Math.max(startHere.steps.length, 3), 6) as 3 | 4 | 5 | 6}
+      phoneLayout="two-column-actions"
       description={startHere.heading}
       info={startHere.guidance}
       tiles={startHere.steps.map((st) => ({
@@ -523,7 +544,7 @@ export const BusinessToolsGrid = () => {
       <span>{countText}</span>
       {!isMobileShell && (
         <>
-          <span className="type-chip">Group by</span>
+          <span className="type-eyebrow">Group by</span>
           {groupByControl}
         </>
       )}
@@ -567,12 +588,22 @@ export const BusinessToolsGrid = () => {
       </>
     )
 
+  const heroTakeaway = useMemo(() => {
+    const count = startHere.steps.length
+    if (count === 0) return PILOT_BUSINESS_TOOLS.takeaway
+    const word = STEP_COUNT_WORDS[count] ?? String(count) // eslint-disable-line security/detect-object-injection
+    const trail = startHere.steps.map((s) => s.label).join(' → ')
+    return `Follow the ${word}-step sequence (${trail}); every tool starts with fictional sample data.`
+  }, [startHere.steps])
+
   return (
     <ListPage
       className="mx-auto max-w-7xl px-4 py-6 sm:px-6"
       header={
         <PageHeader
-          {...businessToolsHeading}
+          title={businessToolsHeading.title}
+          decision={PILOT_BUSINESS_TOOLS.decision}
+          takeaway={heroTakeaway}
           titleClassName="page-title"
           count={{ value: BUSINESS_TOOLS.length, unit: 'tools' }}
           forYou={
@@ -585,12 +616,25 @@ export const BusinessToolsGrid = () => {
           }
         />
       }
+      learningFrame={
+        <LearningFrame
+          variant="light"
+          establishes={PILOT_BUSINESS_TOOLS.learningFrame.establishes}
+          doesNot={PILOT_BUSINESS_TOOLS.learningFrame.doesNot}
+        />
+      }
       filters={filters}
       activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
       tiles={activeFilterChips.length === 0 ? tiles : undefined}
       facets={isMobileShell ? undefined : facetColumn}
       facetsLabel="Filter the tools"
       main={main}
+      nextAction={
+        <NextAction
+          hubStep={PILOT_BUSINESS_TOOLS.nextAction.hubStep}
+          ownToolsStep={PILOT_BUSINESS_TOOLS.nextAction.ownToolsStep}
+        />
+      }
     />
   )
 }

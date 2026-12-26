@@ -27,9 +27,9 @@ const LogsTabSoftware: React.FC = () => {
   }
 
   return (
-    <div className="h-full flex flex-col animate-fade-in">
+    <div className="h-full flex flex-col">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <FileText size={18} className="text-muted-foreground" /> Operation Log
         </h3>
         <div className="flex items-center gap-4">
@@ -62,7 +62,7 @@ const LogsTabSoftware: React.FC = () => {
         <div className="overflow-y-auto flex-1 custom-scrollbar">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm table-fixed">
-              <thead className="bg-muted text-muted-foreground uppercase text-xs sticky top-0 backdrop-blur-md select-none">
+              <thead className="type-eyebrow bg-muted text-muted-foreground sticky top-0 backdrop-blur-md select-none">
                 <tr>
                   <th
                     className="p-4 font-bold cursor-pointer hover:bg-muted transition-colors relative group"

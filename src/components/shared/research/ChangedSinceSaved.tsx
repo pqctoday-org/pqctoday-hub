@@ -105,14 +105,14 @@ export const ChangedSinceSaved: FC<ChangedSinceSavedProps> = ({ placement }) => 
           type="button"
           variant="ghost"
           size="sm"
-          className="h-7 gap-1 px-2 text-[11px]"
+          className="h-7 gap-1 px-2 type-small"
           onClick={() => seen(allModules)}
           data-testid={`${testId}-seen-all`}
         >
           <Check size={12} aria-hidden="true" /> Mark all as seen
         </Button>
         {placement === 'library' && (
-          <Link to={RESEARCH_WORKSPACE_PATH} className="text-[11px] text-primary hover:underline">
+          <Link to={RESEARCH_WORKSPACE_PATH} className="type-small text-primary hover:underline">
             Open your research workspace
           </Link>
         )}
@@ -150,7 +150,7 @@ export const ChangedSinceSaved: FC<ChangedSinceSavedProps> = ({ placement }) => 
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 text-[11px]"
+                className="h-7 px-2 type-small"
                 onClick={() => seen([c.collectionModuleId], [c.referenceId])}
                 aria-label={`Mark ${c.referenceId} as seen`}
               >

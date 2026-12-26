@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { PAYMENT_NETWORKS } from '../data/paymentNetworkData'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -47,22 +48,22 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
       id: 'offline-vs-online',
       title: '2. Offline vs Online Quantum Attack Surface \u2014 Compare quantum-vulnerable steps',
       description:
-        'In the Transaction Simulator, compare Online mode with Offline CDA mode. Toggle the quantum exposure overlay for both. Count the quantum-vulnerable steps in each. Identify which mode has higher HNDL exposure.',
+        'In the Transaction Simulator, compare Online mode with Offline CDA mode. Toggle the quantum exposure overlay for both. Count the quantum-vulnerable steps in each. Identify which mode has harvest-now-decrypt-later (HNDL) exposure.',
       badge: 'Authentication',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Online mode has 2 quantum-vulnerable steps: the ICC certificate-chain verification during card authentication, and the TLS key exchange from terminal to acquirer. Issuer ARQC verification is NOT one of them — it is symmetric end to end. Offline CDA has 3 (ICC certificate verification, the combined AC+SDAD signature (Signed Dynamic Application Data), and the SDAD verification). Offline CDA is more dangerous because forged certificates enable counterfeit acceptance at any terminal without network connectivity. Online mode mitigates risk through real-time issuer authorization.',
+        'Online mode has 3 quantum-vulnerable steps: the ICC certificate-chain verification during card authentication, TLS from terminal to acquirer, and TLS between acquirer and network. Issuer ARQC verification is NOT one of them — it is symmetric end to end. Offline CDA has 3 (ICC certificate verification, the combined AC+SDAD signature (Signed Dynamic Application Data), and the SDAD verification). The counts match, but the risks differ. Online mode carries the HNDL exposure: TLS traffic recorded today could be decrypted later. Offline CDA has no HNDL exposure; its risk is forgery, once a quantum computer can break an issuer or payment-system key. Online mode also has real-time issuer authorization.',
       config: { step: 1 },
     },
     {
       id: 'cert-chain-size',
       title: '3. EMV Certificate Chain Size Impact \u2014 Compare RSA vs ML-DSA vs FN-DSA',
       description:
-        'In the Card Provisioning Visualizer, toggle between RSA-2048, ML-DSA-44, and FN-DSA-512 certificate chains. Compare the total chain size for the 3 levels (payment-system CA \u2192 Issuer \u2192 ICC); the terminal holds the payment-system CA public key, so the card itself carries the issuer and ICC certificates. Assess whether FN-DSA-512 fits within typical EMV card NVM constraints (32-64 KB).',
+        'In the Card Provisioning Visualizer, toggle between RSA (1984-bit), ML-DSA-44, and FN-DSA-512 certificate chains. Compare the total chain size for the 3 levels (payment-system CA \u2192 Issuer \u2192 ICC); the terminal holds the payment-system CA public key, so the card itself carries the issuer and ICC certificates. Decide what you would need to know about a card chip and its application before saying that FN-DSA-512 fits.',
       badge: 'Provisioning',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'RSA-2048 chain: ~1.2 KB (3 \u00d7 384 B). ML-DSA-44 chain: ~11.5 KB (3 \u00d7 3,832 B, each a 2,420 B signature + 1,312 B key + ~100 B of fields). FN-DSA-512: ~5.1 KB (3 \u00d7 1,687 B, each a 666 B signature + 897 B key + ~124 B of fields). The card itself carries only the issuer and ICC certificates (about 0.8 KB for RSA, 7.7 KB for ML-DSA-44, 3.4 KB for FN-DSA-512). FN-DSA is ~2.3\u00d7 smaller than ML-DSA but 4.4\u00d7 larger than RSA. At 5.1 KB, FN-DSA is smaller than ML-DSA at 11.5 KB; whether either fits depends on the chip and the application profile (the 32-64 KB card NVM range is this module\u2019s assumption). FIPS 206 standardization for FN-DSA (Falcon) is still pending, so it is not yet a deployable option.',
+        'RSA chain at EMV\u2019s 1984-bit maximum: 744 B (3 \u00d7 248 B, short key remainders not counted). ML-DSA-44 chain: 11,496 B (3 \u00d7 3,832 B, each a 2,420 B signature + 1,312 B key + ~100 B of fields). FN-DSA-512: 5,061 B (3 \u00d7 1,687 B, each a 666 B signature + 897 B key + ~124 B of fields). The card itself carries only the issuer and ICC certificates (about 496 B for RSA, 7,664 B for ML-DSA-44, 3,374 B for FN-DSA-512). FN-DSA is ~2.3\u00d7 smaller than ML-DSA but ~6.8\u00d7 larger than RSA. The post-quantum sizes are estimates, not an EMV format. Whether either fits depends on the chip and the application profile: IDEMIA researchers note that such chips usually have several hundred kilobytes of flash memory, yet Dilithium-5 data did not fit their prototype application. FIPS 206 standardization for FN-DSA (Falcon) is still pending, so it is not yet a deployable option.',
       config: { step: 2 },
     },
     {
@@ -118,7 +119,7 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
       badge: 'Regulation',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'Financial-sector bodies publish roadmaps and operational-resilience expectations rather than CNSA 2.0-style algorithm mandates. DORA and NIS2 impose cyber risk-management and state-of-the-art cryptography duties, while the EU NIS CG Coordinated Implementation Roadmap v1.1 sets horizontal Member State transition milestones (end-2030 high-risk, 2035 overall) without naming specific algorithms.',
+        'Financial-sector bodies publish roadmaps and operational-resilience expectations rather than CNSA 2.0-style algorithm mandates. DORA and NIS2 impose cyber risk-management duties, and expect firms to keep up with advances in cryptanalysis, while the EU NIS CG Coordinated Implementation Roadmap v1.1 sets horizontal Member State transition milestones (end-2030 high-risk, 2035 overall) without naming specific algorithms.',
       config: { step: 7 },
     },
   ]
@@ -131,12 +132,12 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to explore payment network comparisons, EMV transaction
           flows, card provisioning, tokenization, DUKPT key management, PQC migration planning,
           interbank settlement exposure, and sector regulation. Each exercise opens the matching
-          Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -146,25 +147,21 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -176,20 +173,20 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about EMV payment systems and
                 quantum-safe migration.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=emv-payment-pqc')}
+            className="max-md:min-h-touch flex items-center gap-2 px-4 py-2"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

@@ -44,7 +44,7 @@ function deriveLibraryEvents(): string[] {
     const item = byId.get(ref)
     if (!item) continue // dropped/renamed upstream — skip rather than cite a stale title
     out.push(
-      `NIST publishes "${item.documentTitle}" (${item.referenceId}) — review for {sector} impact`
+      `NIST guidance checkpoint: review "${item.documentTitle}" (${item.referenceId}) for {sector} impact`
     )
   }
   return out
@@ -57,7 +57,7 @@ function deriveLibraryEvents(): string[] {
  *  because the regulator NAME is a stable fact, unlike a claimed deadline. */
 const JURISDICTION_WARNING_TEMPLATES = [
   '{authority} opens an audit window in {country} — evidence due next review cycle',
-  '{authority} publishes updated hybrid-mandate guidance for {country} — re-check your stance',
+  '{authority} updates PQC transition guidance for {country} — re-check your hybrid vs pure-PQC stance',
 ]
 
 // ---- hand-authored fiction pool (texture; deliberately version-free) ------
@@ -65,7 +65,7 @@ const JURISDICTION_WARNING_TEMPLATES = [
 const FICTION_DANGER = [
   'Harvest-now capture suspected on classical TLS — {sector} records exposed',
   "Ransomware crew advertises 'store-now-decrypt-later' archive of your VPN traffic",
-  'Auditor flags {country} hybrid-mandate gap — remediation clock started',
+  'Auditor flags {country} PQC transition compliance gap — remediation clock started',
 ]
 const FICTION_WARNING = [
   '{country} regulator opens an audit window — evidence due in 2 quarters',

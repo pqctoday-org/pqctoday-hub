@@ -14,9 +14,11 @@ import {
 import { Button } from '@/components/ui/button'
 import {
   CRV_SIZE_TABLE,
+  HSS_FRAMING_BYTES,
   THRESHOLD_DEMO_PARAMS,
   LMS_PARAMETER_SETS,
 } from '../data/statefulSigsConstants'
+import { RoleButton } from '@/components/grammar'
 
 type Phase = 'config' | 'setup' | 'signing' | 'result'
 
@@ -161,10 +163,10 @@ export const ThresholdSigningDemo: React.FC = () => {
         <div className="xl:col-span-2 space-y-6">
           {/* ── Phase 1: Config ── */}
           {phase === 'config' && (
-            <div className="glass-panel p-6 space-y-6">
+            <div className="rounded-xl border border-border bg-card p-6 space-y-6">
               <div className="flex items-center gap-3">
                 <Network size={20} className="text-primary" />
-                <h3 className="font-semibold text-foreground text-lg">Configure Threshold</h3>
+                <h3 className="type-section-title">Configure Threshold</h3>
               </div>
 
               <p className="text-sm text-muted-foreground">
@@ -187,15 +189,15 @@ export const ThresholdSigningDemo: React.FC = () => {
                         setN(next)
                         if (t > next) setT(next)
                       }}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       −
                     </Button>
-                    <div className="flex-1 text-center text-lg font-bold text-foreground">{n}</div>
+                    <div className="type-stat flex-1 text-center">{n}</div>
                     <Button
                       variant="outline"
                       onClick={() => setN(Math.min(5, n + 1))}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       +
                     </Button>
@@ -213,15 +215,15 @@ export const ThresholdSigningDemo: React.FC = () => {
                     <Button
                       variant="outline"
                       onClick={() => setT(Math.max(1, t - 1))}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       −
                     </Button>
-                    <div className="flex-1 text-center text-lg font-bold text-foreground">{t}</div>
+                    <div className="type-stat flex-1 text-center">{t}</div>
                     <Button
                       variant="outline"
                       onClick={() => setT(Math.min(n, t + 1))}
-                      className="w-9 h-9 p-0"
+                      className="w-9 h-9 p-0 max-md:min-w-touch max-md:min-h-touch"
                     >
                       +
                     </Button>
@@ -235,34 +237,28 @@ export const ThresholdSigningDemo: React.FC = () => {
                 <span className="text-sm font-medium text-foreground">LMS Parameter Set</span>
                 <div className="flex flex-wrap gap-2">
                   {THRESHOLD_DEMO_PARAMS.map((pid) => (
-                    <Button
+                    <RoleButton
+                      emphasis={paramId === pid ? 'primary' : 'secondary'}
+                      aria-pressed={paramId === pid}
                       key={pid}
-                      variant={paramId === pid ? 'gradient' : 'outline'}
                       onClick={() => setParamId(pid)}
                       className="text-sm"
                     >
                       {PARAM_LABELS[pid]}
-                    </Button>
+                    </RoleButton>
                   ))}
                 </div>
                 {paramSet && (
                   <p className="text-xs text-muted-foreground">
-                    Sig size: {paramSet.signatureSize.toLocaleString()} B · Max sigs:{' '}
-                    {paramSet.maxSignatures.toLocaleString()}
+                    Sig size: {paramSet.signatureSize.toLocaleString()} B (includes{' '}
+                    {HSS_FRAMING_BYTES} B PKCS#11 HSS Nspk framing;{' '}
+                    {(paramSet.signatureSize - HSS_FRAMING_BYTES).toLocaleString()} B bare RFC 8554
+                    LMS) · Max sigs: {paramSet.maxSignatures.toLocaleString()}
                   </p>
                 )}
               </div>
 
-              <div className="rounded-lg bg-muted/40 border border-border p-3 text-sm text-muted-foreground flex gap-2">
-                <Info size={16} className="shrink-0 mt-0.5 text-primary" />
-                <span>
-                  This is an <strong className="text-foreground">educational simulation</strong>.
-                  Shares and signatures are illustrative — no real LMS cryptography is performed.
-                  Real CRV sizes are shown in the side panel.
-                </span>
-              </div>
-
-              <Button variant="gradient" onClick={handleBeginSetup} className="w-full py-3">
+              <Button variant="default" onClick={handleBeginSetup} className="w-full py-3">
                 Begin Dealer Setup →
               </Button>
             </div>
@@ -270,10 +266,10 @@ export const ThresholdSigningDemo: React.FC = () => {
 
           {/* ── Phase 2: Dealer Setup ── */}
           {phase === 'setup' && (
-            <div className="glass-panel p-6 space-y-6">
+            <div className="rounded-xl border border-border bg-card p-6 space-y-6">
               <div className="flex items-center gap-3">
                 <ShieldCheck size={20} className="text-primary" />
-                <h3 className="font-semibold text-foreground text-lg">
+                <h3 className="type-section-title">
                   Dealer Setup — {t}-of-{n} Threshold
                 </h3>
               </div>
@@ -281,13 +277,13 @@ export const ThresholdSigningDemo: React.FC = () => {
               <p className="text-sm text-muted-foreground">
                 A trusted dealer generates an LMS key pair and splits the Winternitz OTS tables into
                 shares using a PRF. Each trustee receives a secret share. The Common Reference Value
-                (CRV) holds correction values for each Merkle tree node; it is published and
-                accessible to an aggregator.
+                (CRV) holds correction values for each one-time key; it is published and accessible
+                to an aggregator.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Dealer */}
-                <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2">
+                <div className="p-4 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-primary text-sm">
                     <ShieldCheck size={16} />
                     Trusted Dealer
@@ -302,15 +298,15 @@ export const ThresholdSigningDemo: React.FC = () => {
                 </div>
 
                 {/* CRV */}
-                <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2">
+                <div className="p-4 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
                     <Network size={16} className="text-primary" />
                     CRV (Published)
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Correction values for each tree node. Real size ≈{' '}
-                    {n <= 3 ? CRV_SIZE_TABLE[0].twoOfThree : CRV_SIZE_TABLE[0].threeOfFive} for {t}
-                    -of-{n}.
+                    Correction values for each one-time key. The authors measured 0.6 to 8.5 GiB for
+                    32,768 keys, depending on the hash length and W. This demo tree has height{' '}
+                    {paramSet?.treeHeight ?? 5}.
                   </p>
                   <div className="space-y-1">
                     {Array.from({ length: 4 }, (_, i) => (
@@ -328,13 +324,13 @@ export const ThresholdSigningDemo: React.FC = () => {
                 </div>
 
                 {/* Trustees */}
-                <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2">
+                <div className="p-4 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
                     <Users size={16} className="text-primary" />
                     Trustees ({n})
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Each receives a secret share of the OTS key material.
+                    Each receives a short secret key and derives its shares from it.
                   </p>
                   <div className="space-y-1">
                     {trustees.map((tr) => (
@@ -350,7 +346,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 </div>
               </div>
 
-              <Button variant="gradient" onClick={handleProceedToSigning} className="w-full py-3">
+              <Button variant="default" onClick={handleProceedToSigning} className="w-full py-3">
                 Proceed to Signing →
               </Button>
             </div>
@@ -358,16 +354,19 @@ export const ThresholdSigningDemo: React.FC = () => {
 
           {/* ── Phase 3: Signing ── */}
           {phase === 'signing' && (
-            <div className="glass-panel p-6 space-y-6">
+            <div className="rounded-xl border border-border bg-card p-6 space-y-6">
               <div className="flex items-center gap-3">
                 <Users size={20} className="text-primary" />
-                <h3 className="font-semibold text-foreground text-lg">
+                <h3 className="type-section-title">
                   Threshold Signing — select {t} of {n} trustees
                 </h3>
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="threshold-message" className="text-sm font-medium text-foreground">
+                <label
+                  htmlFor="threshold-message"
+                  className="text-sm font-medium text-foreground max-md:min-h-touch"
+                >
                   Message to sign
                 </label>
                 <input
@@ -375,7 +374,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                   type="text"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 max-md:min-h-touch"
                 />
               </div>
 
@@ -396,7 +395,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                       key={tr.id}
                       variant="ghost"
                       onClick={() => toggleTrustee(tr.id)}
-                      className={`h-auto rounded-lg border p-3 text-left transition-colors flex-col items-start ${
+                      className={`h-auto rounded-lg border p-3 text-left transition-colors flex-col items-start max-md:min-h-touch ${
                         tr.selected
                           ? 'border-primary/60 bg-primary/10 text-foreground'
                           : 'border-border bg-muted/20 text-muted-foreground hover:border-primary/30 hover:bg-primary/5'
@@ -426,7 +425,7 @@ export const ThresholdSigningDemo: React.FC = () => {
               )}
 
               <Button
-                variant="gradient"
+                variant="default"
                 onClick={handleAggregate}
                 disabled={aggregating}
                 className="w-full py-3"
@@ -438,16 +437,14 @@ export const ThresholdSigningDemo: React.FC = () => {
 
           {/* ── Phase 4: Result ── */}
           {phase === 'result' && signature && (
-            <div className="glass-panel p-6 space-y-6">
+            <div className="rounded-xl border border-border bg-card p-6 space-y-6">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={20} className="text-status-success" />
-                <h3 className="font-semibold text-foreground text-lg">Signature Produced</h3>
+                <h3 className="type-section-title">Signature Produced</h3>
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  Simulated LMS Signature
-                </span>
+                <span className="type-eyebrow text-muted-foreground">Simulated LMS Signature</span>
                 <code className="block text-xs font-mono text-foreground bg-muted/60 rounded px-3 py-2 break-all">
                   {signature}
                 </code>
@@ -460,7 +457,7 @@ export const ThresholdSigningDemo: React.FC = () => {
 
               {/* Key reuse prevention comparison */}
               <div className="space-y-2">
-                <h4 className="text-sm font-semibold text-foreground">Key Reuse Prevention</h4>
+                <h4 className="type-block-title">Key Reuse Prevention</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-lg border border-status-error/30 bg-status-error/5 p-3 space-y-1">
                     <div className="flex items-center gap-2 text-sm font-medium text-status-error">
@@ -468,7 +465,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                       Single Signer
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      One device crash or bug → same OTS leaf reused → private key exposed.
+                      One device crash or bug → same OTS leaf reused → forgery becomes feasible.
                       Catastrophic.
                     </p>
                   </div>
@@ -496,7 +493,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={handleReset}
-                  className="flex-1 flex items-center justify-center gap-2 text-sm"
+                  className="flex-1 flex items-center justify-center gap-2 text-sm max-md:min-h-touch"
                 >
                   <RotateCcw size={14} />
                   Reset Demo
@@ -509,40 +506,44 @@ export const ThresholdSigningDemo: React.FC = () => {
         {/* ── Side Panel ── */}
         <div className="space-y-4">
           {/* CRV size table */}
-          <div className="glass-panel p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Network size={16} className="text-primary" />
-              <h4 className="font-semibold text-foreground text-sm">CRV Size vs. HSS Levels</h4>
+              <h4 className="type-block-title">CRV size by number of keys and W</h4>
             </div>
             <p className="text-xs text-muted-foreground">
-              Common Reference Value grows explosively with tree levels — making HSS hypertrees
-              impractical for thresholdisation.
+              Sizes measured by Kelsey, Lang &amp; Lucks (<em>Communications in Cryptology</em>,
+              2025, Table 1) for 3 signers per coalition. The size grows in step with the number of
+              one-time keys, not with the number of coalitions.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-muted-foreground border-b border-border">
-                    <th className="text-left py-1 pr-2 font-medium">Scheme</th>
-                    <th className="text-right py-1 px-1 font-medium">2-of-3</th>
-                    <th className="text-right py-1 pl-1 font-medium">3-of-5</th>
+                    <th className="text-left py-1 pr-2 font-medium">Scheme / Params</th>
+                    <th className="text-right py-1 px-1 font-medium">W=4</th>
+                    <th className="text-right py-1 pl-1 font-medium">W=8</th>
                   </tr>
                 </thead>
                 <tbody>
                   {CRV_SIZE_TABLE.map((row) => (
                     <tr
-                      key={row.levels}
+                      key={row.id}
                       className={`border-b border-border/50 ${!row.practical ? 'opacity-60' : ''}`}
                     >
-                      <td className="py-1 pr-2 text-foreground">{row.label}</td>
-                      <td
-                        className={`text-right py-1 px-1 font-mono ${row.twoOfThree === 'Impractical' ? 'text-status-error' : 'text-foreground'}`}
-                      >
-                        {row.twoOfThree}
+                      <td className="py-1 pr-2 text-foreground">
+                        <div>{row.label}</div>
+                        <div className="type-small text-muted-foreground">{row.basis}</div>
                       </td>
                       <td
-                        className={`text-right py-1 pl-1 font-mono ${row.threeOfFive === 'Impractical' ? 'text-status-error' : 'text-foreground'}`}
+                        className={`text-right py-1 px-1 font-mono ${row.practical ? 'text-foreground' : 'text-status-error'}`}
                       >
-                        {row.threeOfFive}
+                        {row.w4}
+                      </td>
+                      <td
+                        className={`text-right py-1 pl-1 font-mono ${row.practical ? 'text-foreground' : 'text-status-error'}`}
+                      >
+                        {row.w8}
                       </td>
                     </tr>
                   ))}
@@ -552,16 +553,16 @@ export const ThresholdSigningDemo: React.FC = () => {
           </div>
 
           {/* Why not HSS multi-level */}
-          <div className="glass-panel p-4 space-y-2 border border-status-warning/30">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-2 border border-status-warning/30">
             <div className="flex items-center gap-2">
               <AlertTriangle size={16} className="text-status-warning" />
-              <h4 className="font-semibold text-foreground text-sm">Why Not HSS Multi-Level?</h4>
+              <h4 className="type-block-title">Why Not HSS Multi-Level?</h4>
             </div>
             <p className="text-xs text-muted-foreground">
-              HSS hypertrees require correction values for <em>every node at every level</em>. Each
-              authorised signing subset needs its own set of correction values. For 2+ levels the
-              CRV reaches GB–TB scale, making the Haystack construction{' '}
-              <strong className="text-status-warning">explicitly impractical</strong> for HSS.
+              HSS hypertrees would need correction values for{' '}
+              <em>every one-time key at every level</em>. In their slides for NIST, the authors call
+              hypertree variants such as HSS and XMSS<sup>MT</sup>{' '}
+              <strong className="text-status-warning">not really practical</strong>.
             </p>
             <p className="text-xs text-muted-foreground">
               RFC 8554 and RFC 9858 define no threshold variant. This demo is restricted to
@@ -570,22 +571,23 @@ export const ThresholdSigningDemo: React.FC = () => {
           </div>
 
           {/* Research citation */}
-          <div className="glass-panel p-4 space-y-2">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Info size={16} className="text-primary" />
-              <h4 className="font-semibold text-foreground text-sm">Research Basis</h4>
+              <h4 className="type-block-title">Research Basis</h4>
             </div>
             <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">Haystack (Kelsey, Lucks &amp; Lang)</strong>
+              <strong className="text-foreground">Haystack (Kelsey, Lang &amp; Lucks)</strong>
               <br />
               Threshold stateful hash-based signatures (published in Communications in Cryptology,
-              2025) via a trusted dealer and a common reference value of roughly 0.1 to 10 GiB for
-              typical parameters. Each signing coalition receives only a share of the key&apos;s
-              one-time keys, so the number of coalitions has to stay small (the authors&apos;
-              example: fewer than about 100): a 5-of-10 threshold on a 2<sup>20</sup>-key LMS tree
-              leaves about 4,161 signatures per coalition, a 10-of-20 threshold only five. The
-              authors say applying it to hypertrees or to stateless hash-based signatures would
-              generally need an impractically large setup and reference string.
+              2025) via a trusted dealer and a large common reference value (typically 0.1 to 10
+              GiB, in the authors&apos; slides for NIST). Each signing coalition receives only a
+              share of the key&apos;s one-time keys, so the number of coalitions has to stay
+              manageable (their slides call more than 10 trustees not practical): a 5-of-10
+              threshold on a 2<sup>20</sup>-key LMS tree leaves about 4,161 signatures per
+              coalition, a 10-of-20 threshold only five. The authors say applying it to hypertrees
+              or to stateless hash-based signatures would generally need an impractically large
+              setup and reference string.
             </p>
             <p className="text-xs text-muted-foreground">
               FROST (RFC 9591) is a different kind of scheme: a threshold Schnorr signature that

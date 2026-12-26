@@ -9,7 +9,7 @@
  * read 8 Nov 2026.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -26,9 +26,6 @@ const renderIntro = () => {
         <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
       </MemoryRouter>
     </EmbedProvider>
-  )
-  fireEvent.click(
-    screen.getByRole('heading', { name: 'TPM 2.0 and the Path to Post-Quantum Attestation' })
   )
 }
 

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -34,7 +33,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
         'In the API Architecture Explorer (Step 1), compare JCA/JCE and OpenSSL EVP APIs. Your payment gateway needs: cross-platform support, PKCS#11 HSM integration, and ML-DSA signing for transaction authorization. How does each API reach an HSM, and what does each one offer for ML-DSA?',
       badge: 'Architecture',
       observe:
-        'JCA/JCE reaches a Luna HSM through the Luna JSP provider, while JCPROV is a separate PKCS#11 wrapper; OpenSSL reaches an HSM through its PKCS#11 engine. Both achieve HSM integration, but through different paths. For post-quantum algorithms, OpenSSL has ML-KEM, ML-DSA and SLH-DSA natively since OpenSSL 3.5, and the JDK has ML-KEM and ML-DSA in its default provider since JDK 24 (the Luna JSP route needs JDK 24/25 or later), while JCA/JCE has broader Java ecosystem integration. Choose by your key-custody, HSM and runtime requirements.',
+        'JCA/JCE reaches a Luna HSM through the Luna JSP provider, while JCPROV is a separate PKCS#11 wrapper; OpenSSL 3.x reaches an HSM through its PKCS#11 provider (pkcs11-provider, replacing the deprecated ENGINE interface). Both achieve HSM integration, but through different paths. For post-quantum algorithms, OpenSSL has ML-KEM, ML-DSA and SLH-DSA natively since OpenSSL 3.5, and the JDK has ML-KEM and ML-DSA in its default provider since JDK 24 (the Luna JSP route needs JDK 24/25 or later), while JCA/JCE has broader Java ecosystem integration. Choose by your key-custody, HSM and runtime requirements.',
       config: { step: 0 },
     },
     {
@@ -45,7 +44,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
         'Open the Language Ecosystem Comparator (Step 2). You are building a key management service that handles ML-KEM key generation, wrapping, and distribution. Compare Rust, Java, and Go on: memory safety, crypto ecosystem, FFI capability, and compile-time guarantees. Which language minimizes the risk of key material exposure?',
       badge: 'Languages',
       observe:
-        "Rust's ownership model and borrow checker prevent use-after-free on key buffers at compile time; the aws-lc-rs crate provides PQC support. The pqcrypto crates also provide it, but their own README says they are unmaintained and should not be used in new projects, and PQClean is archived. In Java, the JVM's garbage collector means key material may persist in memory longer before collection, though Bouncy Castle's zero-copy APIs reduce exposure. Go's garbage collector is non-deterministic for key cleanup, and compile-time memory guarantees are not provided by the language.",
+        "Rust's ownership model and borrow checker prevent use-after-free on key buffers at compile time; the aws-lc-rs crate provides PQC support. The pqcrypto crates also provide it, but their own README says they are unmaintained and should not be used in new projects, and PQClean is archived. In Java, the JVM's garbage collector means key material may persist in memory longer before collection. Go's garbage collector is non-deterministic for key cleanup, and compile-time memory guarantees are not provided by the language.",
       config: { step: 1 },
     },
     {
@@ -55,7 +54,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
         'In the Provider Pattern Workshop (Step 3), select the "Sign" operation. Compare how JCA/JCE, OpenSSL, and PKCS#11 all implement ML-DSA-65 signing. Note how the provider registration pattern differs in each. What is the common abstraction that enables algorithm-agile code?',
       badge: 'Patterns',
       observe:
-        'All three APIs use a two-phase pattern: (1) register/configure the provider at startup, (2) use algorithm-agnostic operations at runtime. JCA uses Security.addProvider() + Signature.getInstance("ML-DSA-65", "BC"). OpenSSL uses OSSL_PROVIDER_load() + EVP_PKEY_sign(). PKCS#11 v3.2 uses C_Initialize() + CK_MECHANISM {CKM_ML_DSA, NULL, 0} (the parameter set such as ML-DSA-65 is selected via the CKA_PARAMETER_SET key attribute). In all cases, the business logic (sign this buffer) is identical — only initialization differs.',
+        'All three APIs use a two-phase pattern: (1) select or configure the provider at startup, (2) use algorithm-agnostic operations at runtime. JCA uses Security.addProvider() + Signature.getInstance("ML-DSA-65", "BC"). OpenSSL 3.5+ has ML-DSA in its default provider, so it needs no provider load and signs with EVP_DigestSign(). PKCS#11 v3.2 uses C_Initialize() + CK_MECHANISM {CKM_ML_DSA, NULL, 0} (the parameter set such as ML-DSA-65 is selected via the CKA_PARAMETER_SET key attribute). In all cases, the business logic (sign this buffer) is identical — only initialization differs.',
       config: { step: 2 },
     },
     {
@@ -66,7 +65,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
         'In the PQC Library Explorer (Step 5), filter by FIPS Status: "Validated". Your fintech app processes payment card data (PCI DSS), needs ML-KEM and ML-DSA support, and must be FIPS 140-3 validated. Compare the available options. Which library best satisfies all three constraints?',
       badge: 'Libraries',
       observe:
-        "As of October 2026, AWS-LC (Amazon's fork of BoringSSL) is the closest fit: its AWS-LC 3 FIPS 140-3 certificates (CMVP #5298, #5314) list ML-KEM as an approved algorithm, but not ML-DSA — so ML-DSA signing would sit outside the validated boundary. Java applications reach AWS-LC through the Amazon Corretto Crypto Provider. wolfSSL has a FIPS 140-3 module and ML-KEM support, but its certificate (#4718) lists no PQC algorithm. BoringSSL's \"BoringCrypto\" FIPS module is validated but limited to Google's internal use case. FIPS and PQC support move quickly, so confirm each option against the PQC Library Explorer and current CMVP listings.",
+        "As of December 2026, AWS-LC (Amazon's fork of BoringSSL) is the closest fit among these libraries: its AWS-LC 4 FIPS 140-3 certificates (CMVP #5595, #5596; module 4.0.0) list both ML-KEM and ML-DSA as approved. The older AWS-LC 3 certificates (#5298, #5314) list ML-KEM only, so a certificate covers only the module version it names. Java applications reach AWS-LC through the Amazon Corretto Crypto Provider (its FIPS variant for validated use). Outside this list, the OpenSSL FIPS Provider 3.5.9 (#5586) lists ML-KEM, ML-DSA and SLH-DSA. wolfSSL has a FIPS 140-3 module and ML-KEM support, but its certificate (#4718) lists no PQC algorithm. BoringSSL's \"BoringCrypto\" FIPS module is validated but limited to Google's internal use case. FIPS and PQC support move quickly, so confirm each option against current CMVP listings.",
       config: { step: 4 },
     },
     {
@@ -75,7 +74,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
       description:
         'In the PQC Support Matrix (Step 6), open the KSP / CNG row. Your PKI uses Windows CNG for CA signing and PKCS#11 for HSM key storage. You need ML-DSA for CA signing and ML-KEM for key transport, and policy asks for an SLH-DSA root as a hedge against lattice breaks. Which of the three FIPS algorithms does the default CNG provider NOT implement, and what are your options for it? Click the cell to see the source and check date.',
       badge: 'Matrix',
-      observe: `CNG lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11 24H2 for desktop apps, but Microsoft's current end-to-end BCrypt examples are marked prerelease. Verify the target build and provider before relying on them; the support-table row describes primitive APIs and does not establish NCrypt/KSP persisted-key or Schannel TLS support. SLH-DSA shows "Not implemented": BCRYPT_SLHDSA_ALGORITHM is defined, but Microsoft documents it as not currently implemented by the default CNG provider. Options for the SLH-DSA root: (1) sign it with OpenSSL 3.5+ or Bouncy Castle, which implement SLH-DSA natively; (2) generate it in an HSM through PKCS#11 v3.2 (CKM_SLH_DSA); Thales documents ML-DSA and ML-KEM from Luna firmware 7.9.0 (LMS-HSS from 7.8.9), and Utimaco’s Quantum Protect page lists SLH-DSA as "in progress" and PKCS #11 "Vendor Defined Mechanisms"; (3) use a third-party CNG key storage provider that adds SLH-DSA. Also note what the matrix separates: a CNG primitive being available does not mean Schannel negotiates it in TLS.`,
+      observe: `CNG lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11 24H2 for desktop apps. Verify the target build and provider before relying on them; the support-table row describes primitive APIs and does not establish NCrypt/KSP persisted-key or Schannel TLS support. SLH-DSA shows "Not implemented": BCRYPT_SLHDSA_ALGORITHM is defined, but Microsoft documents it as not currently implemented by the default CNG provider. Options for the SLH-DSA root: (1) sign it with OpenSSL 3.5+ or Bouncy Castle, which implement SLH-DSA natively; (2) generate it in an HSM through PKCS#11 v3.2 (CKM_SLH_DSA); Thales documents ML-DSA and ML-KEM from Luna firmware 7.9.0 (LMS-HSS from 7.8.9), and Utimaco’s Quantum Protect page lists SLH-DSA as "in progress" and PKCS #11 "Vendor Defined Mechanisms"; (3) use a third-party CNG key storage provider that adds SLH-DSA. Also note what the matrix separates: a CNG primitive being available does not mean Schannel negotiates it in TLS.`,
       config: { step: 5 },
     },
     {
@@ -93,7 +92,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4">
-        <h3 className="font-bold text-foreground mb-2">Guided Exercises</h3>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Each exercise guides you through a realistic scenario using the interactive workshop
           steps. Work through them in order for the best learning progression, or jump to the
@@ -106,31 +105,27 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-start gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 flex-wrap mb-3">
-                <h3 className="font-bold text-foreground">{scenario.title}</h3>
+                <h3 className="type-block-title">{scenario.title}</h3>
                 <Chip family="category" word={scenario.badge} />
               </div>
 
               <p className="text-sm text-muted-foreground mb-4">{scenario.description}</p>
 
               <div className="bg-muted/30 rounded-lg p-4 mb-4">
-                <h4 className="font-semibold text-sm text-foreground mb-2">What to Observe</h4>
+                <h4 className="type-eyebrow mb-2">What to Observe</h4>
                 <p className="text-sm text-muted-foreground">{scenario.observe}</p>
               </div>
 
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step')}
                 onClick={() => {
                   if (onSetWorkshopConfig) {
                     onSetWorkshopConfig(scenario.config)
                   }
                   onNavigateToWorkshop()
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
-              >
-                <Play size={16} />
-                Open Workshop Step {scenario.config.step + 1}
-                <ArrowRight size={14} />
-              </Button>
+              />
             </div>
           </div>
         </div>

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import clsx from 'clsx'
+import { Chip } from '@/components/grammar'
 import type { AssessmentResult } from '../../hooks/assessmentTypes'
 import type { ROISummary } from '../shared/ROICalculatorSection'
 import { findReferenceEstate } from '../../data/assessmentScenarios'
@@ -29,11 +31,11 @@ const RISK_LEVEL_LABEL: Record<string, string> = {
   critical: 'Critical',
 }
 
-const RISK_LEVEL_BG: Record<string, string> = {
-  low: '#22c55e',
-  medium: '#f59e0b',
-  high: '#f97316',
-  critical: '#ef4444',
+const RISK_LEVEL_TONE: Record<string, { border: string; text: string }> = {
+  low: { border: 'border-success', text: 'text-success-legible' },
+  medium: { border: 'border-warning', text: 'text-warning' },
+  high: { border: 'border-destructive', text: 'text-destructive' },
+  critical: { border: 'border-critical', text: 'text-destructive-legible' },
 }
 
 function formatUSD(value: number): string {
@@ -54,23 +56,12 @@ const ScoreBar = ({
   // Concern drives colour; higher-is-better axes (e.g. Organizational Readiness)
   // invert so a high value reads green, not red.
   const concern = higherIsBetter ? max - value : value
+  const fillClass = concern >= 70 ? 'bg-destructive' : concern >= 40 ? 'bg-warning' : 'bg-success'
   return (
-    <div
-      style={{
-        height: '6px',
-        borderRadius: '3px',
-        background: '#e5e7eb',
-        marginTop: '4px',
-        overflow: 'hidden',
-      }}
-    >
+    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-border">
       <div
-        style={{
-          height: '100%',
-          width: `${(value / max) * 100}%`,
-          background: concern >= 70 ? '#ef4444' : concern >= 40 ? '#f59e0b' : '#22c55e',
-          borderRadius: '3px',
-        }}
+        className={clsx('h-full rounded-full', fillClass)}
+        style={{ width: `${(value / max) * 100}%` }}
       />
     </div>
   )
@@ -100,12 +91,18 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
   ).filter(([, v]) => !!v) as [string, string][]
 
   const riskLevel = result.riskLevel
-  const riskColor = RISK_LEVEL_BG[riskLevel] ?? '#f59e0b'
+  const riskTone = RISK_LEVEL_TONE[riskLevel] ?? RISK_LEVEL_TONE.medium
+  const severityWord = (RISK_LEVEL_LABEL[riskLevel] ?? 'Medium') as
+    'Low' | 'Medium' | 'High' | 'Critical'
   const topActions = result.recommendedActions?.slice(0, 3) ?? []
   const mandatedFrameworks = result.complianceImpacts?.filter((c) => c.requiresPQC === true) ?? []
   const hndlAtRisk = result.hndlRiskWindow?.isAtRisk
   const tnflAtRisk = result.tnflRiskWindow?.isAtRisk
   const formattedDate = formatDateStamp(generatedAt)
+  const assessUrl =
+    typeof window !== 'undefined' && window.location?.origin
+      ? `${window.location.origin}/assess`
+      : 'https://pqctoday.org/assess'
 
   // The per-domain scores are a full-assessment result: the engine emits coarse
   // ones on every track, but the report keeps them locked on a quick assessment,
@@ -117,90 +114,48 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
   return (
     <div className="exec-brief-content">
       {/* ─── Page 1: Risk Summary ─── */}
-      <div style={{ fontFamily: 'system-ui, sans-serif', color: '#111', fontSize: '11pt' }}>
+      <div className="type-body text-foreground">
         {/* Header */}
-        <div
-          style={{
-            borderBottom: '2px solid #1d4ed8',
-            paddingBottom: '8pt',
-            marginBottom: '16pt',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-          }}
-        >
+        <div className="mb-5 flex items-end justify-between border-b-2 border-primary pb-3">
           <div>
-            <h1 style={{ fontSize: '18pt', fontWeight: 700, margin: 0, color: '#1d4ed8' }}>
-              PQC Educational Priority Brief
-            </h1>
-            <p style={{ margin: '2pt 0 0', color: '#6b7280', fontSize: '9pt' }}>
+            <h1 className="type-section-title text-heading">PQC Educational Priority Brief</h1>
+            <p className="type-small mt-0.5 text-muted-foreground">
               Self-reported learning model — review assumptions before reuse
             </p>
           </div>
-          <div style={{ textAlign: 'right', fontSize: '9pt', color: '#6b7280' }}>
+          <div className="type-small text-right text-muted-foreground">
             <div>{industry}</div>
             {country && <div>{country}</div>}
             <div>{formattedDate}</div>
           </div>
         </div>
 
-        <div
-          style={{
-            marginBottom: '14pt',
-            padding: '8pt 10pt',
-            border: '1px solid #f59e0b',
-            background: '#fffbeb',
-            color: '#78350f',
-            fontSize: '8.5pt',
-            lineHeight: 1.4,
-          }}
-        >
+        <div className="type-small mb-4 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2.5 text-foreground">
           Educational output from self-reported answers and model assumptions. Not a scan, audit,
           compliance determination, certification result, measured loss probability, quote, or
           finance-approved forecast.
         </div>
 
         {referenceEstate && (
-          <div
-            style={{
-              marginBottom: '14pt',
-              padding: '8pt 10pt',
-              border: '1px solid #f59e0b',
-              background: '#fffbeb',
-              color: '#78350f',
-              fontSize: '8.5pt',
-              lineHeight: 1.4,
-            }}
-          >
+          <div className="type-small mb-4 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2.5 text-foreground">
             <strong>Reference estate: {referenceEstate.label}.</strong> {referenceEstate.caveat}
           </div>
         )}
 
         {shared && (
-          <p style={{ marginBottom: '14pt', fontSize: '9pt', color: '#374151' }}>
-            Shared assessment: programme ownership and interactive ROI scenarios are not included.
+          <p className="type-small mb-4 text-muted-foreground">
+            Shared assessment: program ownership and interactive ROI scenarios are not included.
             Saved work from this browser has not been added to this brief.
           </p>
         )}
 
         {/* Program ownership — only shown once at least one field is filled in */}
         {ownershipRows.length > 0 && (
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '16pt',
-              marginBottom: '14pt',
-              fontSize: '9pt',
-              color: '#374151',
-            }}
-          >
+          <div className="type-small mb-4 flex flex-wrap gap-5 text-foreground">
             {ownershipRows.map(([label, value]) => (
               <div key={label}>
-                <span style={{ color: '#6b7280', fontSize: '8pt', textTransform: 'uppercase' }}>
-                  {label}
-                </span>
-                <div style={{ fontWeight: 600 }}>{value}</div>
+                <span className="type-eyebrow block text-muted-foreground">{label}</span>
+                <div className="font-semibold text-foreground">{value}</div>
               </div>
             ))}
           </div>
@@ -208,45 +163,25 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
 
         {/* Risk score + level */}
         <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '24pt',
-            marginBottom: '20pt',
-            padding: '12pt 16pt',
-            border: `2px solid ${riskColor}`,
-            borderRadius: '6pt',
-          }}
+          className={clsx(
+            'mb-6 flex items-center gap-6 rounded-xl border-2 bg-card px-5 py-4',
+            riskTone.border
+          )}
         >
-          <div style={{ textAlign: 'center', minWidth: '80pt' }}>
-            <div
-              style={{
-                fontSize: '40pt',
-                fontWeight: 800,
-                lineHeight: 1,
-                color: riskColor,
-              }}
-            >
+          <div className="min-w-24 text-center">
+            <div className={clsx('type-hero-stat leading-none', riskTone.text)}>
               {result.riskScore}
             </div>
-            <div style={{ fontSize: '8pt', color: '#6b7280', marginTop: '2pt' }}>out of 100</div>
+            <div className="type-small mt-1 text-muted-foreground">out of 100</div>
           </div>
           <div>
-            <div
-              style={{
-                display: 'inline-block',
-                background: riskColor,
-                color: '#fff',
-                padding: '2pt 8pt',
-                borderRadius: '3pt',
-                fontSize: '10pt',
-                fontWeight: 700,
-                marginBottom: '6pt',
-              }}
-            >
-              {RISK_LEVEL_LABEL[riskLevel] ?? riskLevel} priority band
+            <div className="mb-1.5 flex items-center gap-2">
+              <Chip family="severity" word={severityWord} />
+              <span className="type-small font-semibold text-foreground">
+                {RISK_LEVEL_LABEL[riskLevel] ?? riskLevel} priority band
+              </span>
             </div>
-            <p style={{ margin: 0, fontSize: '9.5pt', color: '#374151', lineHeight: 1.5 }}>
+            <p className="type-small leading-relaxed text-muted-foreground">
               {result.executiveSummary ?? result.narrative ?? ''}
             </p>
           </div>
@@ -254,19 +189,9 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
 
         {/* Category scores grid */}
         {categoryScores && (
-          <div style={{ marginBottom: '20pt' }}>
-            <h2
-              style={{ fontSize: '11pt', fontWeight: 700, marginBottom: '8pt', color: '#374151' }}
-            >
-              Model Category Breakdown
-            </h2>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '8pt',
-              }}
-            >
+          <div className="mb-6">
+            <h2 className="type-block-title mb-2.5">Model Category Breakdown</h2>
+            <div className="grid grid-cols-2 gap-3">
               {[
                 { label: 'Quantum Exposure', value: categoryScores.quantumExposure },
                 { label: 'Migration Complexity', value: categoryScores.migrationComplexity },
@@ -277,23 +202,10 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
                   higherIsBetter: true,
                 },
               ].map(({ label, value, higherIsBetter }) => (
-                <div
-                  key={label}
-                  style={{
-                    padding: '8pt',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '4pt',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      fontSize: '9.5pt',
-                    }}
-                  >
-                    <span style={{ color: '#374151' }}>{label}</span>
-                    <span style={{ fontWeight: 700 }}>{value}</span>
+                <div key={label} className="rounded-lg border border-border bg-card p-3">
+                  <div className="type-small flex justify-between">
+                    <span className="text-muted-foreground">{label}</span>
+                    <span className="font-bold text-foreground">{value}</span>
                   </div>
                   <ScoreBar value={value} higherIsBetter={higherIsBetter} />
                 </div>
@@ -304,24 +216,16 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
 
         {/* Top 3 actions */}
         {topActions.length > 0 && (
-          <div style={{ marginBottom: '16pt' }}>
-            <h2
-              style={{ fontSize: '11pt', fontWeight: 700, marginBottom: '8pt', color: '#374151' }}
-            >
-              Priority Actions
-            </h2>
-            <ol style={{ margin: 0, paddingLeft: '16pt' }}>
+          <div className="mb-5">
+            <h2 className="type-block-title mb-2.5">Priority Actions</h2>
+            <ol className="list-decimal space-y-1.5 pl-5">
               {topActions.map((action, i) => (
-                <li key={i} style={{ marginBottom: '4pt', fontSize: '9.5pt', color: '#374151' }}>
+                <li key={i} className="type-small text-foreground">
                   <span
-                    style={{
-                      display: 'inline-block',
-                      fontSize: '8pt',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      color: action.category === 'immediate' ? '#ef4444' : '#f59e0b',
-                      marginRight: '4pt',
-                    }}
+                    className={clsx(
+                      'type-eyebrow mr-1.5 inline-block',
+                      action.category === 'immediate' ? 'text-destructive' : 'text-warning'
+                    )}
                   >
                     [{action.category}]
                   </span>
@@ -334,17 +238,8 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
 
         {/* HNDL / HNFL */}
         {(hndlAtRisk || tnflAtRisk) && (
-          <div
-            style={{
-              padding: '8pt 12pt',
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
-              borderRadius: '4pt',
-              fontSize: '9pt',
-              color: '#7f1d1d',
-            }}
-          >
-            <strong>Harvest-Now Risk Detected: </strong>
+          <div className="type-small rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-foreground">
+            <strong className="text-destructive">Harvest-Now Risk Detected: </strong>
             {hndlAtRisk && (
               <span>
                 Long-lived data may be at risk from &ldquo;Harvest Now, Decrypt Later&rdquo;
@@ -361,47 +256,20 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
       </div>
 
       {/* ─── Page 2: Financial Case & Next Steps ─── */}
-      <div
-        style={{
-          fontFamily: 'system-ui, sans-serif',
-          color: '#111',
-          fontSize: '11pt',
-          breakBefore: 'page',
-          paddingTop: '16pt',
-        }}
-      >
-        <h2
-          style={{
-            fontSize: '14pt',
-            fontWeight: 700,
-            marginBottom: '12pt',
-            color: '#1d4ed8',
-            borderBottom: '1px solid #e5e7eb',
-            paddingBottom: '6pt',
-          }}
-        >
+      <div className="type-body break-before-page pt-5 text-foreground">
+        <h2 className="type-section-title mb-4 border-b border-border pb-2 text-heading">
           Financial Case &amp; Compliance Obligations
         </h2>
 
         {/* ROI table */}
         {roiSummary && (
-          <div style={{ marginBottom: '20pt' }}>
-            <h3
-              style={{ fontSize: '11pt', fontWeight: 700, marginBottom: '8pt', color: '#374151' }}
-            >
-              Illustrative Financial Scenario
-            </h3>
-            <table
-              style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                fontSize: '10pt',
-              }}
-            >
+          <div className="mb-6">
+            <h3 className="type-block-title mb-2.5">Illustrative Financial Scenario</h3>
+            <table className="type-small w-full border-collapse">
               <tbody>
                 {[
                   ['Migration Budget', formatUSD(roiSummary.migrationCost)],
-                  ['Avoided Breach Cost', formatUSD(roiSummary.avoidedBreachCost)],
+                  ['Avoided Quantum Breach Loss', formatUSD(roiSummary.avoidedBreachCost)],
                   ['Compliance Savings', formatUSD(roiSummary.complianceSavings)],
                   [
                     'Net ROI',
@@ -414,16 +282,9 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
                       : 'N/A',
                   ],
                 ].map(([label, value], i) => (
-                  <tr key={i} style={{ background: i % 2 === 0 ? '#f9fafb' : '#fff' }}>
-                    <td style={{ padding: '5pt 10pt', color: '#6b7280' }}>{label}</td>
-                    <td
-                      style={{
-                        padding: '5pt 10pt',
-                        fontWeight: 600,
-                        color: '#111',
-                        textAlign: 'right',
-                      }}
-                    >
+                  <tr key={i} className={i % 2 === 0 ? 'bg-muted/30' : 'bg-card'}>
+                    <td className="px-3 py-1.5 text-muted-foreground">{label}</td>
+                    <td className="px-3 py-1.5 text-right font-semibold text-foreground">
                       {value}
                     </td>
                   </tr>
@@ -435,61 +296,22 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
 
         {/* Compliance obligations */}
         {mandatedFrameworks.length > 0 && (
-          <div style={{ marginBottom: '20pt' }}>
-            <h3
-              style={{ fontSize: '11pt', fontWeight: 700, marginBottom: '8pt', color: '#374151' }}
-            >
-              Selected Sources Stating PQC Requirements
-            </h3>
-            <table
-              style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                fontSize: '9.5pt',
-              }}
-            >
+          <div className="mb-6">
+            <h3 className="type-block-title mb-2.5">Selected Sources Stating PQC Requirements</h3>
+            <table className="type-small w-full border-collapse">
               <thead>
-                <tr style={{ background: '#f3f4f6' }}>
-                  <th
-                    style={{
-                      padding: '5pt 10pt',
-                      textAlign: 'left',
-                      fontWeight: 600,
-                      color: '#374151',
-                    }}
-                  >
-                    Framework
-                  </th>
-                  <th
-                    style={{
-                      padding: '5pt 10pt',
-                      textAlign: 'left',
-                      fontWeight: 600,
-                      color: '#374151',
-                    }}
-                  >
-                    Deadline
-                  </th>
-                  <th
-                    style={{
-                      padding: '5pt 10pt',
-                      textAlign: 'left',
-                      fontWeight: 600,
-                      color: '#374151',
-                    }}
-                  >
-                    Notes
-                  </th>
+                <tr className="bg-muted/40">
+                  <th className="px-3 py-1.5 text-left font-semibold text-foreground">Framework</th>
+                  <th className="px-3 py-1.5 text-left font-semibold text-foreground">Deadline</th>
+                  <th className="px-3 py-1.5 text-left font-semibold text-foreground">Notes</th>
                 </tr>
               </thead>
               <tbody>
                 {mandatedFrameworks.map((impact, i) => (
-                  <tr key={i} style={{ background: i % 2 === 0 ? '#fff' : '#f9fafb' }}>
-                    <td style={{ padding: '4pt 10pt', color: '#374151' }}>{impact.framework}</td>
-                    <td style={{ padding: '4pt 10pt', color: '#374151' }}>{impact.deadline}</td>
-                    <td style={{ padding: '4pt 10pt', color: '#6b7280', fontSize: '8.5pt' }}>
-                      {impact.notes}
-                    </td>
+                  <tr key={i} className={i % 2 === 0 ? 'bg-card' : 'bg-muted/30'}>
+                    <td className="px-3 py-1.5 text-foreground">{impact.framework}</td>
+                    <td className="px-3 py-1.5 text-foreground">{impact.deadline}</td>
+                    <td className="px-3 py-1.5 text-muted-foreground">{impact.notes}</td>
                   </tr>
                 ))}
               </tbody>
@@ -499,15 +321,11 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
 
         {/* Key findings */}
         {result.keyFindings && result.keyFindings.length > 0 && (
-          <div style={{ marginBottom: '16pt' }}>
-            <h3
-              style={{ fontSize: '11pt', fontWeight: 700, marginBottom: '8pt', color: '#374151' }}
-            >
-              Key Findings
-            </h3>
-            <ul style={{ margin: 0, paddingLeft: '16pt' }}>
+          <div className="mb-5">
+            <h3 className="type-block-title mb-2.5">Key Findings</h3>
+            <ul className="list-disc space-y-1 pl-5">
               {result.keyFindings.map((finding, i) => (
-                <li key={i} style={{ fontSize: '9.5pt', color: '#374151', marginBottom: '3pt' }}>
+                <li key={i} className="type-small text-foreground">
                   {finding}
                 </li>
               ))}
@@ -516,18 +334,8 @@ export const BoardBriefSection: React.FC<BoardBriefProps> = ({
         )}
 
         {/* Footer */}
-        <div
-          style={{
-            borderTop: '1px solid #e5e7eb',
-            paddingTop: '8pt',
-            marginTop: '24pt',
-            fontSize: '8pt',
-            color: '#9ca3af',
-            display: 'flex',
-            justifyContent: 'space-between',
-          }}
-        >
-          <span>pqctoday.com/assess</span>
+        <div className="type-small mt-8 flex justify-between border-t border-border pt-2.5 text-muted-foreground">
+          <span>{assessUrl}</span>
           <span>Generated {formattedDate}</span>
         </div>
       </div>

@@ -29,6 +29,7 @@ const noop = () => {}
 
 describe('HomomorphicEncryption Learn tab', () => {
   it('renders the nine lesson sections in order, then the References section and the end-of-module card', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <MemoryRouter>
         <Introduction onNavigateToWorkshop={noop} />
@@ -57,6 +58,7 @@ describe('HomomorphicEncryption Learn tab', () => {
   })
 
   it('shows the takeaways box and the new boxes in the section bodies', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <MemoryRouter>
         <FheFundamentalsSection />
@@ -84,6 +86,7 @@ describe('HomomorphicEncryption Learn tab', () => {
 
 describe('HomomorphicEncryption exercises', () => {
   it('renders eight exercises; the three Learn-based ones open the Learn tab', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <MemoryRouter>
         <FheExercises onNavigateToWorkshop={noop} onNavigateToLearn={noop} />
@@ -99,7 +102,7 @@ describe('HomomorphicEncryption exercises', () => {
       const card = heading.closest('.glass-panel') as HTMLElement
       expect(within(card).getByRole('button', { name: /Open Learn/ })).toBeInTheDocument()
     }
-    expect(screen.getAllByRole('button', { name: /Open Workshop/ })).toHaveLength(5)
+    expect(screen.getAllByRole('button', { name: /^Open step \d+$/ })).toHaveLength(5)
   })
 })
 
@@ -156,6 +159,7 @@ describe('HomomorphicEncryption Learn tab: links to the key-lifecycle views', ()
 
 describe('HomomorphicEncryption Learn tab: flooded releases at the corrected sizing', () => {
   it('section 2 states the Mac and board results, the thin margin and the earlier width', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <MemoryRouter>
         <FheSchemesSection />

@@ -303,7 +303,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     const breachCostSavings = computeAnnualBreachSavings({
       breachBaseline: industryBreachBaseline,
       breachProbabilityPct: breachProbability,
-      quantumMultiplier,
+      // PQC migration does not prevent ordinary breaches: only the quantum-added part counts.
+      quantumMultiplier: quantumMultiplier - 1,
     })
     const complianceSavings = computeAnnualComplianceSavings({
       frameworkCount: applicableFrameworks,
@@ -391,7 +392,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
       const breach = computeAnnualBreachSavings({
         breachBaseline: industryBreachBaseline,
         breachProbabilityPct: a.breachProbability,
-        quantumMultiplier: qm,
+        quantumMultiplier: qm - 1,
       })
       const comp = computeAnnualComplianceSavings({
         frameworkCount: a.applicableFrameworks,
@@ -432,7 +433,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     ].sort((a, b) => b.delta - a.delta)
   }, [assumptions, financials.npv, industryBreachBaseline])
 
-  const costOfInaction = financials.totalBenefit
+  const avoidableLoss = financials.totalBenefit
 
   const exportMarkdown = useMemo(() => {
     let md = `# PQC Migration ROI Analysis\n\n`
@@ -447,7 +448,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     md += `| ${assumptions.horizonYears}-Year Total Cost | ${formatCurrency(financials.totalCost)} |\n`
     md += `| Annual Benefit (gross) | ${formatCurrency(financials.annualBenefit)} |\n`
     md += `| Net Annual Benefit (after opex) | ${formatCurrency(financials.netAnnualBenefit)} |\n`
-    md += `| ${assumptions.horizonYears}-Year Cost of Inaction | ${formatCurrency(costOfInaction)} |\n`
+    md += `| ${assumptions.horizonYears}-Year Modeled Avoided Loss | ${formatCurrency(avoidableLoss)} |\n`
     md += `| Payback Period | ${isFinite(financials.paybackMonths) ? `${Math.round(financials.paybackMonths)} months` : 'N/A'} |\n`
     md += `| ${assumptions.horizonYears}-Year ROI | ${formatPercent(financials.roiPercent)} |\n`
     if (financials.npv !== undefined) {
@@ -521,7 +522,8 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     industryBreachBaseline,
     quantumMultiplier,
     tornado,
-    costOfInaction,
+    avoidableLoss,
+
     crossCheck,
     crossCheckWaitsForCount,
   ])
@@ -541,9 +543,9 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
     },
     {
       id: 'cost-of-inaction',
-      label: `Cost of Inaction (${formatDuration(assumptions.horizonYears, 'yr')})`,
-      value: formatCurrency(costOfInaction),
-      hint: 'Expected breach + compliance exposure',
+      label: `Avoided Loss (${formatDuration(assumptions.horizonYears, 'yr')})`,
+      value: formatCurrency(avoidableLoss),
+      hint: 'Quantum-added breach loss + compliance scenario',
       origin: { word: 'Model' },
     },
     {
@@ -642,11 +644,16 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
         current={`${assumptions.productsToMigrate.toLocaleString('en-US')} systems · ${formatDuration(assumptions.horizonYears, 'yr')}`}
       >
         {/* ── Investment (Capex + Opex) ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Settings2 size={16} className="text-primary shrink-0" />
-            Investment
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Settings2 size={16} className="text-primary shrink-0" />
+              Investment
+            </span>
+          }
+          defaultOpen
+          className="glass-panel px-4"
+        >
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <ProductCountField
@@ -696,14 +703,19 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               total
             </FormulaLine>
           </div>
-        </details>
+        </Expander>
 
         {/* ── Risk Reduction (Quantum-decomposed) ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Shield size={16} className="text-primary shrink-0" />
-            Risk Reduction
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Shield size={16} className="text-primary shrink-0" />
+              Risk Reduction
+            </span>
+          }
+          defaultOpen
+          className="glass-panel px-4"
+        >
           <div className="mt-4 space-y-4">
             <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2">
               <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
@@ -784,7 +796,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                 suffix="%"
                 formatEnd={(v) => `${v}%`}
               />
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 Default reflects the selected organization size — Cyentia IRIS 2025 anchors per
                 organization size (Figures 6 and 7 of the report). The tiers sit close together
                 because IRIS 2025's finding is that they have converged: small-firm risk has more
@@ -794,9 +806,9 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
               <p className="text-xs font-mono text-muted-foreground">
-                {formatBreachBaselineUSD(industryBreachBaseline)} × quantum amp{' '}
-                <span className="text-foreground font-bold">{quantumMultiplier.toFixed(2)}×</span> ×{' '}
-                {assumptions.breachProbability}% ={' '}
+                {formatBreachBaselineUSD(industryBreachBaseline)} × (quantum amp{' '}
+                <span className="text-foreground font-bold">{quantumMultiplier.toFixed(2)}×</span> −
+                1) × {assumptions.breachProbability}% ={' '}
                 <span className="text-primary font-bold">
                   {formatCurrency(financials.breachCostSavings)}
                 </span>
@@ -804,14 +816,19 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               </p>
             </div>
           </div>
-        </details>
+        </Expander>
 
         {/* ── Regulatory Exposure ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Scale size={16} className="text-primary shrink-0" />
-            Regulatory Exposure — Illustrative Scenario
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Scale size={16} className="text-primary shrink-0" />
+              Regulatory Exposure — Illustrative Scenario
+            </span>
+          }
+          defaultOpen
+          className="glass-panel px-4"
+        >
           <div className="mt-4 space-y-4">
             <p className="text-xs text-muted-foreground">{REGULATORY_ASSUMPTIONS_NOTE}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -849,14 +866,19 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               </p>
             </div>
           </div>
-        </details>
+        </Expander>
 
         {/* ── Financial Modeling (Horizon + WACC) ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Calendar size={16} className="text-primary shrink-0" />
-            Financial Modeling
-          </summary>
+        <Expander
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Calendar size={16} className="text-primary shrink-0" />
+              Financial Modeling
+            </span>
+          }
+          defaultOpen
+          className="glass-panel px-4"
+        >
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <PairedSlider
@@ -896,15 +918,20 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               </p>
             </div>
           </div>
-        </details>
+        </Expander>
       </SetupSheet>
 
       {/* ── Same-estate comparison using the existing profile cost model ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <Scale size={16} className="text-primary shrink-0" />
-          Cross-check vs your assessment
-        </summary>
+      <Expander
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Scale size={16} className="text-primary shrink-0" />
+            Cross-check vs your assessment
+          </span>
+        }
+        defaultOpen
+        className="glass-panel px-4"
+      >
         <div className="mt-4 space-y-3">
           {crossCheck ? (
             <>
@@ -915,26 +942,22 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
                 is not calibration.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="bg-muted/50 rounded-lg p-3 border border-border">
+                <div className="space-y-1.5">
                   <div className="text-xs text-muted-foreground mb-1">
                     Per-product model (your count)
                   </div>
-                  <div className="text-lg font-bold text-foreground">
-                    {formatCurrency(crossCheck.scenarioCost)}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground mt-1 font-mono">
+                  <div className="type-stat">{formatCurrency(crossCheck.scenarioCost)}</div>
+                  <div className="type-code text-muted-foreground mt-1 font-mono">
                     {formatCurrency(assumptions.costPerProduct)} ×{' '}
                     {assumptions.productsToMigrate.toLocaleString('en-US')} systems or products
                   </div>
                 </div>
-                <div className="bg-muted/50 rounded-lg p-3 border border-border">
+                <div className="space-y-1.5">
                   <div className="text-xs text-muted-foreground mb-1">
                     Assessment-derived estimate
                   </div>
-                  <div className="text-lg font-bold text-foreground">
-                    {formatCurrency(crossCheck.assessmentCost)}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground mt-1">
+                  <div className="type-stat">{formatCurrency(crossCheck.assessmentCost)}</div>
+                  <div className="type-small text-muted-foreground mt-1">
                     Count selects scale band {crossCheck.estate.bandLabel} (
                     {crossCheck.estate.details.sysScale}×).
                   </div>
@@ -1001,7 +1024,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               )}
             </>
           ) : crossCheckWaitsForCount ? (
-            <div className="bg-muted/50 rounded-lg p-3 border border-border flex items-start gap-2">
+            <div className="flex items-start gap-2">
               <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground" data-testid="roi-cross-check-waiting">
                 {!countUsable
@@ -1012,7 +1035,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
               </p>
             </div>
           ) : (
-            <div className="bg-muted/50 rounded-lg p-3 border border-border flex items-start gap-2">
+            <div className="flex items-start gap-2">
               <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
                 Run the{' '}
@@ -1025,7 +1048,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
             </div>
           )}
         </div>
-      </details>
+      </Expander>
 
       {/* ── Sensitivity (tornado chart), with its real table ── */}
       <ChartPanel
@@ -1082,22 +1105,23 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
       </ChartPanel>
 
       {/* Methodology note */}
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-medium text-foreground cursor-pointer">
-          Calculation Methodology
-        </summary>
+      <Expander title="Calculation Methodology" className="glass-panel px-4">
         <div className="mt-3 text-sm text-muted-foreground space-y-2">
           <p>
             <strong>Investment:</strong> Capex (your count of systems or products × per-product
             cost) plus annual opex modeled as a % of capex. Typical ongoing opex covers HSM
-            maintenance, key rotation, and audit — industry defaults are 10–20% of capex.
+            maintenance, key rotation, and audit. The per-product cost and the 15% opex are example
+            values; replace them with vendor quotes.
           </p>
           <p>
-            <strong>Risk reduction:</strong> Selected breach baseline × a composed quantum
-            amplification factor × annual breach probability. The amplification factor is 1 plus
-            three illustrative scenario components — HNDL exposure (fraction of data at risk of
-            retroactive decryption), post-CRQC attacker uplift (new capability ceiling once a CRQC
-            exists), and detection-timeline uplift (mean time to detect will lengthen).
+            <strong>Risk reduction:</strong> Selected breach baseline × (a composed quantum
+            amplification factor − 1) × annual breach probability. Ordinary breaches happen with or
+            without PQC, so only the quantum-added loss counts, as if a cryptographically relevant
+            quantum computer (CRQC) already existed. Data already harvested stays exposed, so read
+            the figure as an upper one. The amplification factor is 1 plus three illustrative
+            scenario components — HNDL exposure (fraction of data at risk of retroactive
+            decryption), post-CRQC attacker uplift (new capability ceiling once a CRQC exists), and
+            detection-timeline uplift (it assumes that breaches take longer to detect).
           </p>
           <p>
             <strong>Illustrative regulatory contribution:</strong> Selected framework count ×
@@ -1137,7 +1161,7 @@ export const ROICalculator: React.FC<ROICalculatorProps> = ({
             cash-flow model before committing capital.
           </p>
         </div>
-      </details>
+      </Expander>
 
       {/* Keep the artifact mounted so its pending autosave observes the current
           guard, rather than flushing the prior valid callback on unmount. */}

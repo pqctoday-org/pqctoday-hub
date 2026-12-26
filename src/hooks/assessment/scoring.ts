@@ -297,11 +297,14 @@ export function computeCompositeScoreWithBoosts(
     getMaxRetentionYears(input.dataRetention) > 10 &&
     input.migrationStatus !== 'started'
   ) {
-    boostFactor += 0.08
+    const isPlanning = input.migrationStatus === 'planning'
+    boostFactor += isPlanning ? 0.04 : 0.08
     boosts.push({
       id: 'hndl-urgency',
-      label: 'Critical data + >10y retention + migration not started (HNDL urgency)',
-      delta: 0.08,
+      label: isPlanning
+        ? 'Critical data + >10y retention + migration still in planning (HNDL urgency)'
+        : 'Critical data + >10y retention + migration not started (HNDL urgency)',
+      delta: isPlanning ? 0.04 : 0.08,
     })
   }
 
@@ -313,11 +316,14 @@ export function computeCompositeScoreWithBoosts(
     Math.max(...input.credentialLifetime.map((v) => CREDENTIAL_LIFETIME_YEARS[v] ?? 0)) > 10 && // eslint-disable-line security/detect-object-injection
     input.migrationStatus !== 'started'
   ) {
-    boostFactor += 0.06
+    const isPlanning = input.migrationStatus === 'planning'
+    boostFactor += isPlanning ? 0.03 : 0.06
     boosts.push({
       id: 'tnfl-urgency',
-      label: 'Signing algorithms + >10y credential lifetime + not started (HNFL urgency)',
-      delta: 0.06,
+      label: isPlanning
+        ? 'Signing algorithms + >10y credential lifetime + migration still in planning (HNFL urgency)'
+        : 'Signing algorithms + >10y credential lifetime + not started (HNFL urgency)',
+      delta: isPlanning ? 0.03 : 0.06,
     })
   }
 
@@ -327,11 +333,14 @@ export function computeCompositeScoreWithBoosts(
     input.complianceRequirements.includes('CNSA 2.0') &&
     input.migrationStatus !== 'started'
   ) {
-    boostFactor += 0.04
+    const isPlanning = input.migrationStatus === 'planning'
+    boostFactor += isPlanning ? 0.02 : 0.04
     boosts.push({
       id: 'cnsa-regulatory',
-      label: 'Gov/Defense with CNSA 2.0 obligation + not started (regulatory urgency)',
-      delta: 0.04,
+      label: isPlanning
+        ? 'Gov/Defense with CNSA 2.0 obligation + migration still in planning (regulatory urgency)'
+        : 'Gov/Defense with CNSA 2.0 obligation + not started (regulatory urgency)',
+      delta: isPlanning ? 0.02 : 0.04,
     })
   }
 

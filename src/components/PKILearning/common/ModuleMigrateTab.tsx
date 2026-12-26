@@ -23,7 +23,7 @@ interface ModuleMigrateTabProps {
   itemFilter?: (item: SoftwareItem) => boolean
 }
 
-/** The support chip (family 10): the level's word is always shown, colour only repeats it. */
+/** The support chip (family 10): the level's word is always shown, color only repeats it. */
 function SupportChip({ pqcSupport }: { pqcSupport: string }) {
   return <Chip family="support" word={pqcSupportLevel(pqcSupport)} />
 }
@@ -37,6 +37,7 @@ interface LayerGroup {
 
 function groupByLayer(items: SoftwareItem[]): LayerGroup[] {
   const groups: LayerGroup[] = []
+  const matched = new Set<SoftwareItem>()
 
   for (const layer of LAYERS) {
     const products = items.filter((item) => {
@@ -44,6 +45,7 @@ function groupByLayer(items: SoftwareItem[]): LayerGroup[] {
       return layers.includes(layer.id)
     })
     if (products.length > 0) {
+      for (const p of products) matched.add(p)
       groups.push({
         layerId: layer.id,
         label: layer.label,
@@ -51,6 +53,16 @@ function groupByLayer(items: SoftwareItem[]): LayerGroup[] {
         products,
       })
     }
+  }
+
+  const ungrouped = items.filter((item) => !matched.has(item))
+  if (ungrouped.length > 0) {
+    groups.push({
+      layerId: 'other',
+      label: 'Other',
+      icon: Package,
+      products: ungrouped,
+    })
   }
 
   return groups
@@ -111,7 +123,7 @@ export function ModuleMigrateTab({ moduleId, itemFilter }: ModuleMigrateTabProps
           : 'PQC-ready tools and products relevant to this module.'}{' '}
         All items are also available in the{' '}
         {/* `underline`, not `hover:underline`: this link sits inside a
-            paragraph, so colour alone is not a sufficient affordance
+            paragraph, so color alone is not a sufficient affordance
             (axe link-in-text-block / WCAG 1.4.1). */}
         <Link to={catalogHref} className="text-primary underline">
           Migrate Catalog

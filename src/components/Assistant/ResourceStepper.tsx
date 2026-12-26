@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
-import { Chip, Eyebrow, StoryButton } from '@/components/storybook'
+import { Check, Plus } from 'lucide-react'
+import { Chip, Eyebrow, StatusChip, StoryButton } from '@/components/storybook'
 import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
+import { formatCitationLabel } from '@/services/assistant/citationLabels'
 import { isReferenceSaved, saveReference } from '@/services/assistant/drawerSaves'
-import { CopyLinkButton } from './AnswerRowItem'
+import { useFocusedObjective, useIsDone } from '@/hooks/useJourney'
+import { useJourneyStore } from '@/store/useJourneyStore'
+import type { StepKind } from '@/services/journey/types'
+import { CopyLinkButton, RowProgressChip } from './AnswerRowItem'
+import { formatDims } from './answerRules'
 import { COPY } from './copy'
 import { HomeLessonLink } from './HomeLessonLink'
+import { RESOURCE_MODE_LABEL, resourceModeOf } from './learnAccess'
 import {
   settleNav,
   stepFrom,
@@ -86,6 +92,69 @@ function SaveReference({ row, question }: { row: AssistantRow; question: string 
   )
 }
 
+function objectiveStepKindFor(row: AssistantRow): StepKind | null {
+  const mode = resourceModeOf(row)
+  if (mode === 'interactive-workshop') return 'workshop'
+  if (mode === 'quiz') return 'quiz'
+  if (mode === 'hands-on-tool') {
+    return row.tag.startsWith('BT:') || row.link.startsWith('/business/tools/')
+      ? 'business-tool'
+      : 'tool'
+  }
+  if (mode === 'static-reading' && row.tag.startsWith('LM-') && !row.tag.includes('/')) {
+    return 'module'
+  }
+  return null
+}
+
+function ObjectiveRowAction({ row }: { row: AssistantRow }) {
+  const objective = useFocusedObjective()
+  const isDone = useIsDone()
+  const addOptionalStep = useJourneyStore((s) => s.addOptionalStep)
+  const [justAdded, setJustAdded] = useState(false)
+
+  if (!objective || objective.state !== 'active') return null
+  const existing = objective.steps.find(
+    (s) => s.resourceTag === row.tag || s.formerTags?.includes(row.tag)
+  )
+  if (existing) {
+    const done = isDone(existing.resourceTag)
+    return (
+      <StatusChip
+        status={done ? 'completed' : 'active'}
+        label={done ? 'Done in objective' : `In your objective · Step ${existing.position}`}
+      />
+    )
+  }
+
+  const kind = objectiveStepKindFor(row)
+  if (!kind) return null
+
+  return (
+    <StoryButton
+      variant="quiet"
+      onClick={() => {
+        const res = addOptionalStep(objective.id, { kind, resourceTag: row.tag })
+        if (res.added) setJustAdded(true)
+      }}
+      aria-live="polite"
+      className="min-h-[36px] gap-1 px-1.5 type-small"
+    >
+      {justAdded ? (
+        <>
+          <Check size={14} aria-hidden="true" />
+          Added to objective
+        </>
+      ) : (
+        <>
+          <Plus size={14} aria-hidden="true" />
+          Add to objective
+        </>
+      )}
+    </StoryButton>
+  )
+}
+
 export interface ResourceStepperProps {
   tabs: readonly ResourceTab[]
   /** Position of each resource in the engine's order, by tag. */
@@ -141,7 +210,9 @@ export function ResourceStepper({
   const external = row.action === 'Open reference' && isHttpsUrl(row.link)
   const actionLabel = `${row.action}: ${row.title}`
   // One line: where the record comes from, in words, then its dimensions.
-  const meta = [row.source ? `Source: ${row.source}` : null, row.dims].filter(Boolean).join(' · ')
+  const meta = [row.source ? `Source: ${row.source}` : null, formatDims(row.dims)]
+    .filter(Boolean)
+    .join(' · ')
 
   const labelOf = (kind: 'prev' | 'next') => {
     const step = kind === 'prev' ? prev : next
@@ -169,18 +240,20 @@ export function ResourceStepper({
       >
         <div
           ref={scrollRef}
-          className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pt-2 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid"
+          className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pt-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid"
         >
           <div className="flex flex-wrap items-center gap-1.5">
             <Chip>{row.kind}</Chip>
+            <Chip className="bg-muted text-foreground">
+              {RESOURCE_MODE_LABEL[resourceModeOf(row)]}
+            </Chip>
+            <RowProgressChip row={row} />
             {row.status && <Chip className="bg-highlight text-heading">{row.status}</Chip>}
             {rank !== undefined && (
               <span className="text-xs text-muted-foreground">{COPY.rankLine(rank)}</span>
             )}
           </div>
-          <h3 className="line-clamp-3 font-display text-[15px] font-bold leading-snug text-heading">
-            {row.title}
-          </h3>
+          <h3 className="type-block-title line-clamp-3">{row.title}</h3>
           {meta && (
             <p className="truncate text-xs text-muted-foreground" title={meta}>
               {meta}
@@ -191,16 +264,17 @@ export function ResourceStepper({
             <p className="text-xs text-muted-foreground">{COPY.paidReference}</p>
           ) : (
             filled(row.extract) && (
-              <p className="line-clamp-6 text-[13px] leading-snug text-foreground/90">
+              <p className="line-clamp-6 type-body leading-snug text-foreground/90">
                 {row.extract}
               </p>
             )
           )}
           <Eyebrow
             as="p"
-            className="break-all font-mono text-[10px] normal-case tracking-normal text-muted-foreground"
+            data-citation-tag={row.tag}
+            className="break-all font-mono type-code normal-case tracking-normal text-muted-foreground"
           >
-            {row.tag}
+            {formatCitationLabel(row.tag)}
           </Eyebrow>
         </div>
         {/* Not `sticky`: the nearest scrolling ancestor is the conversation list, so a sticky bar floated over the text whenever that list was shorter than the card. The bar is already below the text area, which scrolls on its own. */}
@@ -212,7 +286,7 @@ export function ResourceStepper({
               rel="noopener noreferrer"
               aria-label={actionLabel}
               data-row-action=""
-              className="inline-flex min-h-[36px] items-center justify-center rounded-full border-2 border-ink bg-primary px-3 text-sm font-bold text-primary-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+              className="inline-flex min-h-[36px] items-center justify-center rounded-[6px] border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
               {row.action}
             </a>
@@ -227,6 +301,7 @@ export function ResourceStepper({
             </StoryButton>
           )}
           <SaveReference key={row.tag} row={row} question={question} />
+          <ObjectiveRowAction key={`obj-${row.tag}`} row={row} />
           <CopyLinkButton link={row.goLink} title={row.title} className="min-h-[36px] px-1.5" />
         </div>
       </div>

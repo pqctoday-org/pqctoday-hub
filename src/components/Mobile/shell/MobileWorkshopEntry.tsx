@@ -79,10 +79,10 @@ export function MobileWorkshopEntry() {
           <Play size={15} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[10px] font-bold uppercase tracking-wide text-primary">
+          <span className="type-eyebrow block font-bold text-primary">
             Resume workshop · step {idx + 1} of {steps.length}
           </span>
-          <span className="block truncate text-[13px] font-bold text-foreground">{step.title}</span>
+          <span className="block truncate type-body font-bold text-foreground">{step.title}</span>
         </span>
         <ChevronRight size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
       </Button>
@@ -115,11 +115,11 @@ export function MobileWorkshopEntry() {
         <Play size={15} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[10px] font-bold uppercase tracking-wide text-primary">
+        <span className="type-eyebrow block font-bold text-primary">
           Start a guided workshop · ~{activeEntry?.totalEstMinutes ?? activeFlow.totalEstMinutes}{' '}
           min
         </span>
-        <span className="block truncate text-[13px] font-bold text-foreground">
+        <span className="block truncate type-body font-bold text-foreground">
           {activeFlow.title}
         </span>
       </span>

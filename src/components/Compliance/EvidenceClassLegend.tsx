@@ -15,17 +15,14 @@ const EVIDENCE_CLASSES = [
   },
   {
     label: 'No reviewed evidence',
-    detail: 'The catalogue has not linked a reviewed record for the claim.',
+    detail: 'The catalog has not linked a reviewed record for the claim.',
   },
 ] as const
 
 export function EvidenceClassLegend({ compact = false }: { compact?: boolean }) {
   return (
     <aside className="glass-panel p-3" aria-labelledby="evidence-class-legend-heading">
-      <h3
-        id="evidence-class-legend-heading"
-        className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground"
-      >
+      <h3 id="evidence-class-legend-heading" className="type-eyebrow text-muted-foreground">
         What the evidence proves
       </h3>
       <div
@@ -34,15 +31,13 @@ export function EvidenceClassLegend({ compact = false }: { compact?: boolean }) 
         {EVIDENCE_CLASSES.map((item) => (
           <div key={item.label} className="rounded-lg border border-border bg-card/60 p-2.5">
             <p className="text-xs font-semibold text-foreground">{item.label}</p>
-            <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
-              {item.detail}
-            </p>
+            <p className="mt-0.5 type-small leading-relaxed text-muted-foreground">{item.detail}</p>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[10.5px] text-muted-foreground">
+      <p className="mt-2 type-small text-muted-foreground">
         None of these records, by itself, proves that a deployed system is configured correctly or
-        compliant with an organisation&apos;s obligations.
+        compliant with an organization&apos;s obligations.
       </p>
     </aside>
   )

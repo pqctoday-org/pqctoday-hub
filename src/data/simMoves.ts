@@ -273,10 +273,10 @@ export const SIM_MOVES: Partial<Record<PhaseId, SimMove[]>> = {
       label: 'Deploy to a FIPS-required system before a validated module exists',
       desc: 'Push PQC into the regulated estate now.',
       evaluate: trap(
-        "Fails. A FIPS-required environment is only compliant with the specific FIPS 140-3-validated module and version named on its CMVP certificate — a PQC build that is not that module is non-compliant however good its algorithms are. Validated PQC modules do exist now (e.g. AWS-LC 3 Cryptographic Module, CMVP #5314, June 2026, lists ML-KEM under Approved Algorithms), but many certificates still carry ML-KEM/ML-DSA only in their non-approved table — read your module's Security Policy, not just its coverage summary, and deploy first where validation is not mandated."
+        "Fails. A FIPS-required environment is only compliant with the specific FIPS 140-3-validated module and version named on its CMVP certificate — a PQC build that is not that module is non-compliant however good its algorithms are. Validated PQC modules exist (e.g. AWS-LC 3 CMVP #5314 for software and Level 3 HSM certs #5282, #5450, #5497, #5503), but many certificates still carry ML-KEM/ML-DSA only in their non-approved table — read your module's Security Policy, not just its coverage summary, and deploy first where validation is not mandated."
       ),
       freshness: {
-        asOf: '2026-09-17',
+        asOf: '2026-12-13',
         recheck: 'https://csrc.nist.gov/projects/cryptographic-module-validation-program',
       },
     },
@@ -312,7 +312,7 @@ export const SIM_MOVES: Partial<Record<PhaseId, SimMove[]>> = {
     },
     {
       label: 'Skip capacity planning for high-volume TLS termination',
-      desc: 'Roll PQC to the CDN/load-balancer edge without modelling load.',
+      desc: 'Roll PQC to the CDN/load-balancer edge without modeling load.',
       evaluate: trap(
         'Fails. Common failure: neglected capacity planning. PQC bandwidth/CPU growth at aggregate edge scale swamps unmodelled capacity, and the outage surfaces under peak load. Model CDN/LB capacity before broad rollout.'
       ),
@@ -370,7 +370,7 @@ export const SIM_MOVES: Partial<Record<PhaseId, SimMove[]>> = {
   'verify-close': [
     {
       label: 'Prove each migration against the evidence standard & log decommissioning',
-      desc: 'Assemble the dossier (observed PQC negotiation, negative testing, attestation), re-encrypt long-lived archives under PQC, then record SP 800-88 (Rev. 2) decommissioning of the classical keys.',
+      desc: 'Assemble the dossier (observed PQC negotiation, negative testing, attestation), re-encrypt long-lived archives under PQC, then record witnessed HSM zeroization / key-destruction decommissioning of the classical keys.',
       evaluate: sound(
         'Sound. "Done" now means proven: the 5-point evidence dossier plus a logged classical-key decommissioning turn a declared migration into a verifiable, audit-ready one — and close the *forward* harvest-now-decrypt-later exposure. Traffic already harvested before migration is permanently gone; that is why archives get re-encrypted under PQC before the classical keys protecting them are destroyed, not after.'
       ),

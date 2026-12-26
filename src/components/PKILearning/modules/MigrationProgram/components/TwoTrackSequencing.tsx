@@ -33,7 +33,7 @@ const COMPARISON: TrackRow[] = [
   {
     label: 'Threat driver',
     kem: 'Harvest-Now-Decrypt-Later (HNDL) — ciphertext captured today is broken retroactively.',
-    sig: 'Harvest-Now-Forge-Later (HNFL) — a forged signature only has value at use-time.',
+    sig: 'Trust-Now-Forge-Later (TNFL) — a forged signature only has value at use-time.',
   },
   {
     label: 'Clock',
@@ -52,7 +52,7 @@ const COMPARISON: TrackRow[] = [
   },
   {
     label: 'Sequencing rule',
-    kem: 'Lead. Prioritise by data secrecy-lifetime vs. Mosca window.',
+    kem: 'Lead. Prioritize with the Mosca window: how long the data must stay secret plus how long migration takes, compared with when a CRQC may arrive.',
     sig: 'Plan in parallel. Sequence by signature lifetime, PKI interoperability, implementation and HSM readiness.',
   },
 ]
@@ -69,9 +69,7 @@ const TrackCard: React.FC<{
     <div className="flex items-center gap-3 mb-2">
       <div className="p-2 rounded-lg bg-background/60">{icon}</div>
       <div>
-        <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-          {track}
-        </div>
+        <div className="type-eyebrow text-muted-foreground">{track}</div>
         <div className="text-sm font-bold text-foreground">{title}</div>
       </div>
     </div>
@@ -94,7 +92,7 @@ export const TwoTrackSequencing: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Layers size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Sequence the Program as Two Tracks</h2>
+        <h2 className="type-section-title">Sequence the Program as Two Tracks</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -102,7 +100,7 @@ export const TwoTrackSequencing: React.FC = () => (
           different drivers, different clocks, and different standards readiness. Confusing them
           leads programs either to over-invest early in signatures (where the threat is gated on a{' '}
           <InlineTooltip term="CRQC">CRQC</InlineTooltip> that does not yet exist) or to
-          under-prioritise confidentiality (where the{' '}
+          under-prioritize confidentiality (where the{' '}
           <InlineTooltip term="HNDL">Harvest-Now-Decrypt-Later</InlineTooltip> clock is already
           running).
         </p>
@@ -115,7 +113,7 @@ export const TwoTrackSequencing: React.FC = () => (
             accent="border-primary/30 bg-primary/5"
             bullets={[
               'Migrate key establishment first: TLS, VPN/IPsec, stored-data key wrapping.',
-              'Prioritise by data secrecy-lifetime — long-lived secrets are already exposed.',
+              'Prioritize by data secrecy-lifetime — long-lived secrets are already exposed.',
               'ML-KEM (FIPS 203) is standardized. RFC 10024 specifies PQ/T hybrid key agreement for TLS 1.3; endpoint support and deployment readiness still need to be checked.',
             ]}
           />
@@ -123,7 +121,7 @@ export const TwoTrackSequencing: React.FC = () => (
             icon={<FileSignature size={20} className="text-secondary" />}
             track="Track B — follow / parallel"
             title="Authenticity (Signatures)"
-            subtitle="Defends against Harvest-Now-Forge-Later."
+            subtitle="Defends against Trust-Now-Forge-Later."
             accent="border-secondary/30 bg-secondary/5"
             bullets={[
               'Migrate signing & PKI: code-signing, firmware, document & certificate signing.',
@@ -141,7 +139,7 @@ export const TwoTrackSequencing: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <ShieldAlert size={24} className="text-primary" />
         </div>
-        <h3 className="text-lg font-bold text-gradient">Track-A vs Track-B at a glance</h3>
+        <h3 className="type-block-title">Track-A vs Track-B at a glance</h3>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-xs border-collapse">
@@ -170,14 +168,15 @@ export const TwoTrackSequencing: React.FC = () => (
         </table>
       </div>
       <p className="text-xs text-muted-foreground mt-3">
-        Rule of thumb: <strong>lead with KEM</strong> ordered by data secrecy-lifetime, run
-        signatures in parallel gated on PKI readiness, and never block the confidentiality track
-        waiting on signature-standard finalisation.
+        Rule of thumb: <strong>lead with KEM</strong> starting with the data that must stay secret
+        longest. Run the signature track in parallel, moving each step forward only when the PKI is
+        ready for it. Never hold up the key exchange track while you wait for signature support in
+        the PKI, the HSMs and the systems that verify signatures.
       </p>
     </section>
 
     <section className="glass-panel p-6 border-secondary/20">
-      <h3 className="text-lg font-bold text-gradient mb-3">Where this connects</h3>
+      <h3 className="type-block-title mb-3">Where this connects</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <Link
           to="/learn/quantum-threats"
@@ -187,7 +186,7 @@ export const TwoTrackSequencing: React.FC = () => (
           <div>
             <div className="text-sm font-medium text-foreground">Quantum Threats</div>
             <div className="text-xs text-muted-foreground">
-              The HNDL vs HNFL threat split in depth
+              The HNDL vs TNFL threat split in depth
             </div>
           </div>
         </Link>
@@ -204,7 +203,7 @@ export const TwoTrackSequencing: React.FC = () => (
           </div>
         </Link>
       </div>
-      <p className="text-[11px] text-muted-foreground mt-3 flex items-center gap-1">
+      <p className="type-small text-muted-foreground mt-3 flex items-center gap-1">
         Source: Applied Quantum PQC Migration Framework §5 (Migration Execution).
         <ArrowRight size={12} className="shrink-0" />
       </p>

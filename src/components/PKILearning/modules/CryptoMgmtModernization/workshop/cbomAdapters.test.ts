@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   matchLibrary,
+  componentValidation,
   libraryToCbomInput,
   hsmToCbomInput,
   fileArtifactToCbomInput,
@@ -36,9 +37,24 @@ describe('matchLibrary — version-aware SBOM → catalog matching', () => {
   it('resolves openssl@3.5.0 to the PQC-capable 3.5 record', () => {
     const m = matchLibrary('openssl', '3.5.0')
     expect(m?.id).toBe('openssl-3.5')
-    // CMVP #4985 (checked 2026-09-24) lists no ML-KEM/ML-DSA/SLH-DSA as approved,
-    // so the record must not claim an active PQC-covering certificate.
-    expect(m?.fipsStatus).toBe('active')
+    // Certificate #5586 names module version 3.5.9, so 3.5.0 does not inherit its status.
+    expect(componentValidation(m!, '3.5.0').fipsStatus).toBe('unknown')
+    expect(componentValidation(m!, '3.5.9').fipsStatus).toBe('active-pqc')
+  })
+
+  it('gives a certificate status only to a version the certificate names', () => {
+    const status = (name: string, version: string) => {
+      const lib = matchLibrary(name, version)
+      return lib ? componentValidation(lib, version).fipsStatus : 'unknown'
+    }
+    expect(status('openssl', '3.1.2')).toBe('active')
+    expect(status('openssl', '3.6.1')).toBe('unknown')
+    expect(status('openssl', '1.0.2')).toBe('unknown')
+    expect(status('bcprov-fips', '2.0.0')).toBe('unknown')
+    expect(status('bcprov-fips', '2.1.1')).toBe('active')
+    expect(status('boringssl', '20250310')).toBe('unknown')
+    expect(status('aws-lc', '1.38.0')).toBe('unknown')
+    expect(status('liboqs', '0.17.0')).toBe('not-validated')
   })
 
   it('aliases bc-fips package names to the Bouncy Castle FIPS catalog entry', () => {

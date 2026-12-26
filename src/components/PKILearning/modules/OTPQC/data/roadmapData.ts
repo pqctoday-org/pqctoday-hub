@@ -8,7 +8,7 @@
  *   - jurisdiction → which regulatory milestones appear
  *   - planningYear → flags phases that finish after your CRQC planning year
  *   - siteCount    → the site-rollout phase length (sites ÷ sites per year)
- *   - orgSize      → sites per year the programme can handle
+ *   - orgSize      → sites per year the program can handle
  *   - budget       → pace (duration multiplier)
  * Dollar costs and FTE counts were removed: they had no source.
  *
@@ -19,6 +19,8 @@
 import type { OTSector } from './otProtocolData'
 import {
   CNSA_2022_PREFERRED_LABEL,
+  CNSA_ACQUISITION_LABEL,
+  CNSA_MANDATE_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 
@@ -106,9 +108,9 @@ const PHASES: PhaseTemplate[] = [
     description:
       'Hybrid ML-KEM on VPNs, jump hosts and inter-site links — the recorded-traffic exposure.',
     assets: {
-      energy: 'ICCP / control-centre links, vendor remote access',
+      energy: 'ICCP / control-center links, vendor remote access',
       water: 'Vendor and on-call VPNs, telemetry backhaul',
-      rail: 'Control-centre WAN, maintenance access',
+      rail: 'Control-center WAN, maintenance access',
       manufacturing: 'Plant DMZ, vendor remote support',
       building: 'Integrator remote access, cloud BMS links',
     },
@@ -132,7 +134,7 @@ const PHASES: PhaseTemplate[] = [
   },
   {
     id: 'supervisory',
-    name: 'Control centre & supervisory',
+    name: 'Control center & supervisory',
     startMonth: 18,
     baseMonths: 12,
     description: 'SCADA, historians and OPC UA / TLS servers move to PQC-capable stacks.',
@@ -171,7 +173,7 @@ const PHASES: PhaseTemplate[] = [
     assets: {
       energy: 'Serial RTUs, legacy relays',
       water: 'Legacy PLCs, plain Modbus',
-      rail: 'Pre-ETCS signalling interfaces',
+      rail: 'Pre-ETCS signaling interfaces',
       manufacturing: 'Legacy PLCs and fieldbus',
       building: 'BACnet/IP and MS/TP controllers',
     },
@@ -192,7 +194,7 @@ export interface RoadmapPhase {
   afterPlanningYear: boolean
 }
 
-/** Calendar year in which programme month `m` ends (month 1–12 = 2026). */
+/** Calendar year in which program month `m` ends (month 1–12 = 2026). */
 export function monthToYear(m: number): number {
   return ROADMAP_START_YEAR + Math.max(0, Math.ceil(m / 12) - 1)
 }
@@ -257,8 +259,18 @@ export function milestonesFor(inputs: RoadmapInputs): Milestone[] {
       regime: 'NSA CNSA 2.0',
     })
     m.push({
+      year: 2027,
+      label: CNSA_ACQUISITION_LABEL,
+      regime: 'NSA CNSA 2.0',
+    })
+    m.push({
       year: 2030,
       label: CNSA_PHASE_OUT_LABEL,
+      regime: 'NSA CNSA 2.0',
+    })
+    m.push({
+      year: 2031,
+      label: CNSA_MANDATE_LABEL,
       regime: 'NSA CNSA 2.0',
     })
     if (inputs.sector === 'energy') {

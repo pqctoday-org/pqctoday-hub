@@ -13,24 +13,17 @@
   src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
 }
 
-/* Storybook Blue faces — self-hosted for the same reason (CSP `font-src 'self'`).
-   Latin subset of the variable fonts from the Google Fonts repository (SIL OFL 1.1);
+/* Editorial italic serif — self-hosted for CSP `font-src 'self'`.
+   Latin subset (opsz 24, weight 400) from the Google Fonts repository (SIL OFL 1.1);
    source, licence and sha256 are recorded in src/data/sbomAssets.json.
-   Fredoka is the display face (headings, wordmark), Nunito the text face. */
+   Inter is the upright Swiss sans for titles, body and controls; Newsreader Italic
+   is reserved strictly for one focal question or takeaway per view. */
 @font-face {
-  font-family: 'Fredoka';
-  font-style: normal;
-  font-weight: 300 700;
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 400;
   font-display: swap;
-  src: url('/fonts/fredoka-latin-wght-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Nunito';
-  font-style: normal;
-  font-weight: 200 1000;
-  font-display: swap;
-  src: url('/fonts/nunito-latin-wght-normal.woff2') format('woff2');
+  src: url('/fonts/newsreader-latin-italic.woff2') format('woff2');
 }
 
 @theme {
@@ -73,6 +66,11 @@
 
   --color-tertiary: hsl(var(--tertiary));
   --color-tertiary-foreground: hsl(var(--tertiary-foreground));
+  /* World City groups: the legend swatches. The 3D rings under the buildings use the same values
+     (GROUP_RING_COLOR in src/components/World/cityPalette.ts); cityBuildings.test.ts keeps them equal. */
+  --color-city-life: #4b9a8c;
+  --color-city-support: #d5a35e;
+  --color-city-shared: #8a75ae;
 
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
@@ -130,9 +128,11 @@
   --color-pillar-architecture: hsl(var(--pillar-architecture));
   --color-pillar-architecture-foreground: hsl(var(--pillar-architecture-foreground));
 
+  --radius-3xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-xl: var(--radius);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
   --radius-sm: calc(var(--radius) - 4px);
 
   --color-file-key: hsl(var(--file-key));
@@ -150,13 +150,13 @@
   --color-embed-table-row: var(--embed-table-row-bg, var(--color-background));
   --color-embed-text: var(--embed-text-color, var(--color-foreground));
 
-  /* Storybook Blue type. Nunito is the text face and
-     the default; Fredoka is the display face, used through `font-display`. */
-  --font-family-sans: 'Nunito', Arial, sans-serif;
-  /* Tailwind v4 `font-sans` utility + preflight default. Mirrors
-     --font-family-sans so existing `font-sans` usages resolve to Nunito too. */
-  --font-sans: 'Nunito', Arial, sans-serif;
-  --font-display: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  /* Swiss sans + editorial italic serif hierarchy. Helvetica Neue / Inter is the upright sans
+     for controls, body and titles; Georgia / Newsreader Italic is for one major question or takeaway. */
+  --font-family-sans:
+    'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-sans: 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-display: 'Helvetica Neue', 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-editorial: 'Georgia', 'Newsreader', 'Iowan Old Style', serif;
 
   /* Z-index scale — centralised stacking order */
   --z-index-wip-badge: 51;
@@ -167,7 +167,6 @@
   --z-index-nav-backdrop: 69;
   --z-index-nav: 70;
   --z-index-modal: 70;
-  --z-index-airplane-toast: 80;
   --z-index-toast: 99;
   --z-index-overlay: 100;
   --z-index-dialog: 101;
@@ -197,6 +196,62 @@
   --mobile-nav-height: calc(55px + max(4px, env(safe-area-inset-bottom)));
 }
 
+/* Faded status colours: bg-status-error/10, border-status-success/30, hover:bg-status-info/5 and
+   the like. The four status names map to the base tokens (error → destructive, success → success,
+   warning → warning, info → info), mixed to the given opacity the same way bg-destructive/10 is.
+   They are functional utilities that need the /N part, so no plain bg-status-error or
+   text-status-error utility is generated: those stay the component classes further down, with
+   their own tint, border and legible text, and the [data-embed] overrides still apply. The
+   tones are `inline reference`, so no new custom property is written to :root. */
+@theme inline reference {
+  --status-tone-error: var(--color-destructive);
+  --status-tone-success: var(--color-success);
+  --status-tone-warning: var(--color-warning);
+  --status-tone-info: var(--color-info);
+}
+
+/* prettier-ignore */
+@utility bg-status-* {
+  background-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  background-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  background-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility border-status-* {
+  border-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  border-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  border-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility text-status-* {
+  color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility fill-status-* {
+  fill: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  fill: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  fill: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility decoration-status-* {
+  text-decoration-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  text-decoration-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  text-decoration-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility ring-status-* {
+  --tw-ring-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  --tw-ring-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  --tw-ring-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
 /* The phone record viewer is a bottom sheet (min(40dvh,340px)). When the phone shell's bottom bar
    is on the page, the sheet sits above it instead of under it, so none of its rows are hidden. */
 @media (max-width: 767px) {
@@ -207,6 +262,51 @@
   body:has([data-mobile-bottom-bar]) [data-pkcs11-panel] {
     bottom: var(--mobile-nav-height);
     max-height: calc(70dvh - var(--mobile-nav-height));
+  }
+  /* Compact docked bottom Save bar on phone tool pages: 44 px touch target, translucent card surface,
+     and matching scroll-padding + footer clearance so body prose, controls, and footer lines are
+     never occluded behind the fixed bar. */
+  [data-pinned-save] {
+    padding: 0.375rem 0.75rem;
+    background-color: hsl(var(--card) / 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  [data-pinned-save] > button {
+    height: var(--spacing-touch, 2.75rem);
+    min-height: var(--spacing-touch, 2.75rem);
+  }
+  html:has([data-pinned-save]),
+  body:has([data-pinned-save]),
+  .overflow-y-auto:has([data-pinned-save]) {
+    scroll-padding-bottom: calc(var(--mobile-nav-height, 0px) + 4.25rem);
+  }
+  body:has([data-pinned-save]) footer {
+    padding-bottom: 5rem;
+  }
+  /* Visible disclosure chevron on mobile Contents <details><summary> (ProseBlock / ContentsNav). */
+  nav[aria-label='Contents'] > details > summary {
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  nav[aria-label='Contents'] > details > summary::after {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-right: 2px solid hsl(var(--muted-foreground));
+    border-bottom: 2px solid hsl(var(--muted-foreground));
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 150ms ease;
+  }
+  nav[aria-label='Contents'] > details[open] > summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+  /* Wrap the 4 short summary tiles on mobile /about so "656 vendors" never clips at the right edge. */
+  [data-about-tiles] ul {
+    flex-wrap: wrap;
+    overflow-x: visible;
   }
 }
 
@@ -394,7 +494,9 @@
        the warning/20 tint (protocol chips). 21% and 26% give 4.9:1 on those tints and
        more on the ground, card and muted. */
     --success-legible: 142.1 76.2% 21%;
-    --warning-legible: 38 92% 26%;
+    /* 4.232: the faded status tints now render; the status text has to clear 4.5:1 on its own
+       tint up to /30 (tokens.contrast.test.ts, "status text on its own faded tint"). */
+    --warning-legible: 38 92% 23%;
     /* a11y (WS9, 2026-08-02): 53% lightness gave 4.39:1 on the light page
        background — just under the 4.5:1 WCAG AA floor, so `.text-status-info`
        failed axe at 12px. 50% gives 4.83:1. This token exists precisely to be
@@ -403,7 +505,9 @@
        and 4.4:1 on the muted fill. 44% (lightness only, hue and saturation kept)
        clears 4.5:1 on ground, card, muted and highlight; the contrast test in
        src/styles/tokens.contrast.test.ts holds it. */
-    --info-legible: 217 91% 44%;
+    /* 4.232: the faded status tints now render; the status text has to clear 4.5:1 on its own
+       tint up to /30 (tokens.contrast.test.ts, "status text on its own faded tint"). */
+    --info-legible: 217 91% 39%;
     /* Wave A (2026-09-18): 38% measured 4.23:1 on bg-destructive/30 (#f5babb,
        the error-boundary "Reload" button). 36% gives 4.57:1 there and 5.28:1+
        on the /10–/15 tints. */
@@ -414,11 +518,11 @@
        45% gives 5.17:1 solid and 4.72:1 at /90. */
     --destructive: 0 84.2% 45%;
     --destructive-foreground: 210 40% 98%;
-    /* Storybook Blue 2026-11-25: card edge #BCD0DC; inputs are outlined in ink. */
+    /* Structural 1 px rules (#BCD0DC), 6 px corner radius, 2 px violet focus ring (#6E42F0). */
     --border: 202.5 31.4% 80%;
-    --input: 36 13.5% 14.5%;
-    --ring: 189 90% 24%;
-    --radius: 1rem;
+    --input: 202.5 31.4% 80%;
+    --ring: 255 85% 60%;
+    --radius: 0.375rem;
     --success: 142.1 76.2% 25%;
     --success-foreground: 355.7 100% 97.3%;
     --warning: 38 92% 26%;
@@ -477,11 +581,17 @@
     --graph-patent: 245 55% 38%;
     --graph-leader: 10 60% 36%;
     --graph-vendor: 180 60% 30%;
+    --graph-module: 218 72% 38%;
+    --graph-tool: 24 78% 34%;
+    --graph-certification: 142 58% 28%;
+    --graph-threat: 0 72% 40%;
+    --graph-timeline: 192 68% 30%;
+    --graph-governance: 262 52% 40%;
     --stack-mix-base: white;
 
     /* Storybook Blue tokens (light): outline, heading, offset edge, selected fill and border, chip, ribbon, caution. */
-    --ink: 36 13.5% 14.5%; /* #2A2620 outlines of sticker cards, pills, chips, inputs */
-    --heading: 188.7 90.2% 23.9%; /* #066474 headings, eyebrow labels, wordmark */
+    --ink: 36 13.5% 14.5%; /* #2A2620 dark ink */
+    --heading: 36 13.5% 14.5%; /* #2A2620 solid ink headings (never tinted teal) */
     --edge: 202.5 31.4% 80%; /* #BCD0DC offset edge under sticker cards and primary buttons */
     --highlight: 255 92.3% 94.9%; /* #ECE6FE selected or current item */
     --highlight-border: 255 85% 60%; /* violet #6E42F0, the board's --secondary; 3:1 or more on the card, ground and highlight fill so a selected item is seen */
@@ -553,8 +663,8 @@
        contrast test holds it. */
     --tertiary-legible: 270 91% 74%;
     --border: 194.6 29.6% 24.5%;
-    --input: 196.2 19.8% 63.3%;
-    --ring: 185.2 53.9% 62.5%;
+    --input: 194.6 29.6% 24.5%;
+    --ring: 253 87% 76%;
     --warning: 47.9 95.8% 53.1%;
     --warning-foreground: 26 83.3% 14.1%;
     --info: 213 93% 68%;
@@ -563,7 +673,9 @@
        .dark (it inherits the :root value), so its legible variant must be
        restated here or dark mode would pick up the darkened light-mode one. */
     --warning-legible: 47.9 95.8% 53.1%;
-    --info-legible: 213 93% 68%;
+    /* 4.232: the faded status tints now render; the status text has to clear 4.5:1 on its own
+       tint up to /30 (tokens.contrast.test.ts, "status text on its own faded tint"). */
+    --info-legible: 213 93% 77%;
     /* Storybook Blue 2026-11-25: 36.3% measured 4.3:1 on the new muted and
        highlight fills (4.8:1 on the card). 40% (lightness only) gives 5.2:1 on
        those and 5.8:1 on the card. */
@@ -613,10 +725,16 @@
     --graph-patent: 245 85% 76%;
     --graph-leader: 10 85% 68%;
     --graph-vendor: 180 75% 60%;
+    --graph-module: 218 88% 72%;
+    --graph-tool: 24 90% 64%;
+    --graph-certification: 142 68% 58%;
+    --graph-threat: 0 86% 68%;
+    --graph-timeline: 192 80% 62%;
+    --graph-governance: 262 82% 75%;
 
     /* Storybook Blue tokens (dark, proposed). */
     --ink: 196.2 19.8% 63.3%; /* #8FAAB4 */
-    --heading: 184.3 53% 74.1%; /* #9ADBE0 */
+    --heading: 156 17.2% 94.3%; /* #EEF3F1 solid ink headings (never tinted teal) */
     --edge: 190.1 76.3% 18.2%; /* #0B4652 deep teal under cards */
     --highlight: 247 36.8% 22.9%; /* #2A2550 */
     --highlight-border: 253 87% 76%; /* violet #A58EF7, the board's dark --secondary; 3:1 or more on the card, ground and highlight fill */
@@ -657,6 +775,15 @@
 
   /* Print: force light-mode values so dark-theme text is visible on white paper */
   @media print {
+    /* A closed Expander or ClosedSection with printOpen prints open. The base layer hides
+       [hidden] with an important rule, so this joins that layer with a more specific selector. */
+    [data-print-open][hidden] {
+      display: block !important;
+    }
+    [data-print-open='flex'][hidden] {
+      display: flex !important;
+    }
+
     /* Repeating header — position:fixed at top:0 renders on every page */
     .print-header {
       position: fixed;
@@ -781,8 +908,8 @@
       --primary-legible: 189 90% 25%;
       --accent-legible: 153 60% 26%;
       --success-legible: 142.1 76.2% 21%;
-      --warning-legible: 38 92% 26%;
-      --info-legible: 217 91% 44%;
+      --warning-legible: 38 92% 23%;
+      --info-legible: 217 91% 39%;
       --destructive-legible: 0 84.2% 34%;
       --tertiary-legible: 270 95% 50%;
       --critical: 340 85% 38%;
@@ -906,16 +1033,21 @@
     padding-top: env(safe-area-inset-top);
   }
 
-  /* Sticker card: ink outline, large radius, flat offset edge.
-     A card inside another card, or one given `glass-panel-row`, is a plain bordered row. */
+  /* Structural surface container: 1 px border, 6 px structural corners, no ornamental shadow. */
   .glass-panel {
-    @apply bg-card border-2 border-ink rounded-3xl;
-    box-shadow: 0 6px 0 hsl(var(--edge));
+    @apply bg-card border border-border rounded-[6px];
+    box-shadow: none;
   }
 
   .glass-panel .glass-panel,
-  .glass-panel-row {
-    @apply border border-border rounded-2xl;
+  .glass-panel-row,
+  table .glass-panel,
+  [data-block='table'] .glass-panel,
+  [data-block='compare'] .glass-panel,
+  table [data-card='sticker'],
+  [data-block='table'] [data-card='sticker'],
+  [data-block='compare'] [data-card='sticker'] {
+    @apply border border-border rounded-[6px];
     box-shadow: none;
   }
 
@@ -932,39 +1064,34 @@
     display: block;
   }
 
-  .dark .brand-logo {
-    outline: 1px solid hsl(var(--border));
-  }
-
-  /* Page title (H1): the one style of every page title except the Home and Sponsor heroes.
-     20px bold on phones, 36px bold from 768px up (the Tailwind md width), Fredoka. Pages and
-     titles set only layout beside it (margins, flex), never their own size or weight. */
+  /* Page title (H1): 20px bold on phones, 26px bold from 768px up, upright Swiss sans in solid ink. */
   .page-title {
     font-family: var(--font-display);
     font-size: 20px;
     font-weight: 700;
     line-height: 1.2;
-    color: hsl(var(--heading));
+    letter-spacing: -0.02em;
+    color: hsl(var(--foreground));
   }
 
   @media (min-width: 768px) {
     .page-title {
-      font-size: 36px;
+      font-size: 26px;
     }
   }
 
-  /* Kept as a name for existing call sites: a heading-coloured title, no gradient. */
+  /* Kept as a name for existing call sites: solid ink title, no gradient. */
   .text-gradient {
-    @apply text-heading;
+    @apply text-foreground;
   }
 
   .btn-primary {
-    @apply bg-primary text-primary-foreground font-bold py-3 px-6 rounded-full border-2 border-ink transition-colors duration-200 hover:bg-primary/90;
-    box-shadow: 0 4px 0 hsl(var(--edge));
+    @apply bg-primary text-primary-foreground font-semibold py-2.5 px-4 rounded-[6px] border border-primary transition-colors duration-150 hover:bg-primary-hover;
+    box-shadow: none;
   }
 
   .btn-secondary {
-    @apply bg-card text-card-foreground border-2 border-ink font-bold py-3 px-6 rounded-full transition-colors duration-200 hover:bg-muted;
+    @apply bg-card text-card-foreground border border-border font-semibold py-2.5 px-4 rounded-[6px] transition-colors duration-150 hover:bg-muted;
   }
 
   /* Make all select dropdown options opaque for readability */
@@ -1349,4 +1476,21 @@ code:not(pre code) {
   min-height: 0 !important;
   box-shadow: none !important;
   background: none !important;
+}
+
+/* Hide a section's original heading row when LearnReader provides the fold header above it. */
+[data-section-fold-managed='true'] [data-fold-orig-heading='true'] {
+  display: none;
+}
+
+@media print {
+  [hidden='until-found'] {
+    display: block !important;
+    content-visibility: visible !important;
+    margin: revert !important;
+    padding: revert !important;
+    border-width: revert !important;
+    min-height: revert !important;
+    background: revert !important;
+  }
 }

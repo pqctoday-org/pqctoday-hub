@@ -66,7 +66,7 @@ export const CIA_PRINCIPLES_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0728-06',
-          text: 'As reported in FIPS 200, FIPS 199 requires agencies to categorize their information systems as low-impact, moderate-impact, or high-impact for the security objectives of confidentiality, integrity, and availability.',
+          text: 'FIPS 200 notes that FIPS 199 requires agencies to categorize their information systems as low-impact, moderate-impact, or high-impact for the security objectives of confidentiality, integrity, and availability.',
           sourceId: 'FIPS-200-Minimum-Security-Requirements-for-Federal-Informati',
           edition:
             'FIPS 200 — Minimum Security Requirements for Federal Information and Information Systems, 2006-03',

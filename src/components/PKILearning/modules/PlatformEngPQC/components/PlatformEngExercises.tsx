@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { BookOpen } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { PIPELINE_STAGES } from '../data/pipelineStagesData'
 import { assessProtectionWindows, describeWindowCounts } from '../utils/protectionWindows'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -50,7 +51,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
       id: 'crqc-countdown',
       title: '2. CRQC Countdown — Compare confidentiality and authenticity windows',
       description:
-        'In the Quantum Threat Timeline (Step 2), select the illustrative 2030 scenario, then 2035. Compare the confidentiality and authenticity window counts for the 2026 sample cohort. Inspect the Runtime stage: why does its 1-hour SVID window not replace the separately stated 10+year payload window? Return to All Stages before comparing the findings below.',
+        'In the Quantum Threat Timeline (Step 2), select the illustrative 2030 scenario, then 2035. Compare the confidentiality and authenticity window counts for the 2026 sample cohort. Inspect the Runtime stage: why does its 1-hour SVID window not replace the separately stated 10+ year payload window? Return to All Stages before comparing the findings below.',
       badge: 'Timeline',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe: `${timelineFindings} Open bounds and ranges can leave an answer indeterminate. Signature/credential authenticity is distinct from recorded-payload confidentiality (HNDL). A window ending by the horizon does not protect newly issued classical credentials. These are explicit fictional planning inputs, not a forecast or a production migration result.`,
@@ -69,13 +70,13 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
     },
     {
       id: 'policy-enforcement-design',
-      title: '4. Policy Design — Write a cert-manager algorithm enforcement policy',
+      title: '4. Policy Design — Audit the pinned ML-DSA cert-manager OPA rule',
       description:
-        'In the Policy-as-Code Enforcer (Step 4), expand the "Block Non-PQC Certificate Algorithms" OPA rule. Study the Rego code. Then explain: (a) what trigger causes the violation, and (b) which string prefixes are used to identify PQC algorithms.',
+        'In the Policy-as-Code Enforcer (Step 4), expand the "Check the Pinned ML-DSA Certificate Profile" OPA rule. Study the Rego v1 code. Then explain: (a) what values spec.privateKey.algorithm and size must satisfy, and (b) how the policy handles spec.signatureAlgorithm.',
       badge: 'Policy',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'The violation fires when: (a) the resource is a cert-manager Certificate, and (b) the spec.privateKey.algorithm does not start with "ml" (ML-DSA family) or "slh" (SLH-DSA family). The string prefix check (startswith(lower(algo), "ml") / startswith(lower(algo), "slh")) is algorithm-agnostic for the ML-DSA parameter set — it matches MLDSA44, MLDSA65, and MLDSA87 without listing each variant explicitly.',
+        'The policy (CERT_MANAGER_MLDSA_POLICY) checks AdmissionReview inputs for cert-manager.io/v1 Certificate resources and fires a violation unless valid_mldsa_profile holds: (a) spec.privateKey.algorithm == "MLDSA" and size is 44, 65, 87, or omitted/0 (which uses the pinned snapshot’s ML-DSA-44 default), and (b) spec.signatureAlgorithm is absent or empty (explicit signatureAlgorithm values are rejected). Note that this targets a pre-release cert-manager snapshot with MLDSAPrivateKeys=true enabled on both controller and webhook — released v1.21.3 cannot issue it (1.22.0 added ML-DSA as an alpha feature, not tested here), and a policy pass does not prove certificate issuance without testing the real issuer, Secret, and renewal.',
       config: { step: 3 },
     },
     {
@@ -86,7 +87,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
       badge: 'Capacity',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/50',
       observe:
-        "For 500 certificates, the module's illustrative sizes of 3 KB and 14 KB per key-and-certificate pair give about 1.5 MB and 7 MB, or 4.7×. This is a sample byte estimate, not measured etcd usage. In etcd v3.5, the backend quota starts at 2 GiB unless configured otherwise; the documentation suggests 8 GiB as an upper size for normal environments, not the default. Assess the configured quota, existing objects, retained history and operational headroom before drawing a capacity conclusion. The sample alone does not establish whether storage should change a migration plan. The 12 ms and 28 ms handshake values are also illustrative; test the intended configuration and workload with production tools.",
+        "For 500 certificates, the module's illustrative sizes of 3 KB and 14 KB per key-and-certificate pair give about 1.46 MiB and 6.84 MiB, or 4.7×. This is a sample byte estimate, not measured etcd usage. In etcd v3.5, the backend quota starts at 2 GiB unless configured otherwise; the documentation suggests 8 GiB as an upper size for normal environments, not the default. Assess the configured quota, existing objects, retained history and operational headroom before drawing a capacity conclusion. The sample alone does not establish whether storage should change a migration plan. The 12 ms and 28 ms handshake values are also illustrative; test the intended configuration and workload with production tools.",
       config: { step: 4 },
     },
     {
@@ -109,7 +110,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <BookOpen size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Guided Practice Exercises</h2>
+          <h2 className="type-section-title">Guided Practice Exercises</h2>
         </div>
         <p className="text-muted-foreground">
           Six exercises map to the six workshop steps. Each exercise gives you a specific task to
@@ -123,20 +124,16 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
         <div key={scenario.id} className="glass-panel p-6 space-y-4">
           <div className="flex items-start gap-3">
             <div
-              className={`text-[10px] px-2 py-1 rounded border font-bold shrink-0 mt-1 ${scenario.badgeColor}`}
+              className={`type-small px-2 py-1 rounded border font-bold shrink-0 mt-1 ${scenario.badgeColor}`}
             >
               {scenario.badge}
             </div>
-            <h3 className="text-base font-bold text-foreground leading-snug">{scenario.title}</h3>
+            <h3 className="type-block-title">{scenario.title}</h3>
           </div>
 
           <p className="text-sm text-muted-foreground">{scenario.description}</p>
 
-          <details className="group">
-            <summary className="cursor-pointer text-xs font-medium text-primary hover:opacity-80 flex items-center gap-1">
-              <ArrowRight size={12} className="transition-transform group-open:rotate-90" />
-              Reveal expected findings
-            </summary>
+          <Expander title="Reveal expected findings" compact>
             <div className="mt-3 p-3 rounded-lg bg-status-success/10 border border-status-success/20">
               <p className="text-xs text-muted-foreground">{scenario.observe}</p>
               {scenario.id === 'capacity-impact' && (
@@ -150,19 +147,16 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
                 </a>
               )}
             </div>
-          </details>
+          </Expander>
 
-          <Button
-            variant="ghost"
+          <ExerciseStepButton
+            stepIndex={scenario.config.step}
+            prefills={Object.keys(scenario.config).some((k) => k !== 'step')}
             onClick={() => {
               if (onSetWorkshopConfig) onSetWorkshopConfig(scenario.config)
               onNavigateToWorkshop()
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium"
-          >
-            <Play size={14} />
-            Open Step {scenario.config.step + 1}
-          </Button>
+          />
         </div>
       ))}
     </div>

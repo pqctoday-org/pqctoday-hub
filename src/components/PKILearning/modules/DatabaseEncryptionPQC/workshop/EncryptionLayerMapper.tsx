@@ -11,6 +11,7 @@ import {
   type DatabaseEncryptionProfile,
 } from '../data/databaseConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 interface LayerInfo {
   id: EncryptionLayer
@@ -31,9 +32,10 @@ const LAYER_INFO: LayerInfo[] = [
     description: 'Encryption performed by the application before data reaches the database.',
     whatItEncrypts:
       'Individual fields, objects, or payloads — application controls all key material.',
-    classicalAlgorithm: 'AES-256-GCM with RSA-OAEP or ECDH key exchange for key agreement.',
+    classicalAlgorithm:
+      'AES-256-GCM for the data, with RSA-OAEP key wrapping or ECDH key agreement for the data key.',
     pqcUpgradePath:
-      'Replace ECDH key agreement with ML-KEM-768 or ML-KEM-1024. Update application crypto library (OpenSSL 3.5+, Bouncy Castle 1.79+). Symmetric AES-256-GCM unchanged.',
+      'Replace the RSA-OAEP or ECDH step with key encapsulation using ML-KEM-768 or ML-KEM-1024. Update application crypto library (OpenSSL 3.5+, Bouncy Castle 1.79+). Symmetric AES-256-GCM unchanged.',
     depth: 'Outermost',
   },
   {
@@ -47,7 +49,7 @@ const LAYER_INFO: LayerInfo[] = [
     classicalAlgorithm:
       'MongoDB FLE 2.0: HMAC-SHA-256 tokens + AES-CBC. SQL Server AE: RSA-OAEP (CMK) + AES-256 (CEK).',
     pqcUpgradePath:
-      'CMK/DEK wrapping: replace RSA-OAEP with ML-KEM-1024 (cloud KMS upgrade required). Token MAC: upgrade to HMAC-SHA3-256. Range query schemes under PQC standardization review.',
+      'CMK/DEK wrapping: where it uses RSA (SQL Server Always Encrypted), replace it with ML-KEM-1024 (key store and provider support required). For MongoDB, check what your KMS provider uses. Token MAC: HMAC-SHA-256 is already quantum-safe, so no change is needed. We found no post-quantum standard for range query schemes.',
     depth: 'Upper-middle',
   },
   {
@@ -59,9 +61,9 @@ const LAYER_INFO: LayerInfo[] = [
     whatItEncrypts:
       'Sensitive columns (PAN, SSN, PHI) — encrypted with per-column keys (CEK) wrapped by a Column Master Key (CMK).',
     classicalAlgorithm:
-      'AES-256-CBC or AES-256-GCM for data; RSA-2048/4096 OAEP for CMK wrapping. SQL Server Always Encrypted, Oracle TCE.',
+      'AES-256-CBC or AES-256-GCM for data. SQL Server Always Encrypted wraps the column encryption key with RSA-OAEP. Oracle TDE column encryption uses a symmetric TDE master key.',
     pqcUpgradePath:
-      'This module’s projection, not a Microsoft statement: CMK wrapping algorithm: RSA-OAEP → ML-KEM-1024. Requires CMK rotation which triggers CEK re-wrapping. Data encryption (AES-256) unchanged.',
+      'This module’s projection, not a Microsoft statement: CMK wrapping algorithm: RSA-OAEP → ML-KEM-1024. Requires CMK rotation which triggers CEK re-wrapping. Data encryption (AES-256) unchanged. Oracle TDE has no RSA wrap to replace at this layer.',
     depth: 'Middle',
   },
   {
@@ -73,9 +75,9 @@ const LAYER_INFO: LayerInfo[] = [
     whatItEncrypts:
       'Individual document fields (MongoDB FLE 1.0/2.0) or row cells. Key material managed entirely by the client.',
     classicalAlgorithm:
-      'AES-256-CBC (deterministic) or AES-256-AEAD (random). DEK wrapped by Customer Master Key using RSA-OAEP.',
+      'AES-256-CBC (deterministic) or AES-256-AEAD (random). DEK wrapped by a Customer Master Key; the wrapping method depends on the KMS provider.',
     pqcUpgradePath:
-      'CMK/DEK wrapping: migrate to ML-KEM-1024. Client encryption library must support PQC wrapping.',
+      'Check how your KMS provider wraps DEKs. An RSA wrap needs a post-quantum replacement such as ML-KEM-1024, and the client encryption library must support it.',
     depth: 'Inner',
   },
   {
@@ -87,7 +89,7 @@ const LAYER_INFO: LayerInfo[] = [
     whatItEncrypts:
       'Entire database files (data pages, log files, backups) at the storage I/O layer. Protects against physical theft.',
     classicalAlgorithm:
-      'AES-based encryption of data files (cipher and mode vary by product; for example AES-CBC in pg_tde). In the products this module models, the DEK is wrapped by a master key; where that wrap uses RSA-OAEP, it is the part that needs a post-quantum replacement.',
+      'AES-based encryption of data files (cipher and mode vary by product; for example AES-CBC in pg_tde). The DEK is wrapped by a higher key. In SQL Server TDE that is an RSA certificate or asymmetric key, which needs a post-quantum replacement. Oracle TDE, pg_tde and MongoDB encrypted storage use a symmetric master or principal key there.',
     pqcUpgradePath:
       'A sufficiently strong symmetric data cipher such as AES-256 is not broken by Shor’s algorithm. Review asymmetric key establishment and key wrapping across the database/KMS path. ML-KEM-1024 via an external KMS/HSM is a design proposal unless the named product documents support. Oracle online tablespace rekey and SQL Server DEK regeneration change/re-encrypt data keys; they are not simple protector re-wraps.',
     depth: 'Innermost (storage)',
@@ -142,7 +144,7 @@ export const EncryptionLayerMapper: React.FC = () => {
                   variant="ghost"
                   key={layer.id}
                   onClick={() => handleLayerClick(layer.id)}
-                  className={`w-full h-auto whitespace-normal text-left px-4 py-3 rounded-lg border transition-all text-sm font-medium flex items-center justify-between gap-2 ${
+                  className={`max-md:min-h-touch w-full h-auto whitespace-normal text-left px-4 py-3 rounded-lg border transition-all text-sm font-medium flex items-center justify-between gap-2 ${
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary'
                       : isSupported
@@ -160,13 +162,13 @@ export const EncryptionLayerMapper: React.FC = () => {
                   </span>
                   <span className="flex items-center gap-2 shrink-0">
                     {isSupported ? (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30 font-bold">
+                      <TagChip className="px-1.5 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30">
                         Supported
-                      </span>
+                      </TagChip>
                     ) : (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border font-bold">
+                      <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                         Not Available
-                      </span>
+                      </TagChip>
                     )}
                     {isSelected && <ChevronRight size={14} className="rotate-90 text-primary" />}
                   </span>
@@ -187,18 +189,18 @@ export const EncryptionLayerMapper: React.FC = () => {
         <div className="space-y-4">
           {activeLayerInfo ? (
             <div className="space-y-3">
-              <div className="glass-panel p-4">
+              <div className="rounded-2xl border border-border bg-card p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Layers size={18} className="text-primary" />
-                  <h3 className="text-base font-bold text-foreground">{activeLayerInfo.label}</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold">
+                  <h3 className="type-block-title">{activeLayerInfo.label}</h3>
+                  <TagChip className="px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                     {activeLayerInfo.depth}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-muted-foreground">{activeLayerInfo.description}</p>
               </div>
 
-              <div className="glass-panel p-4 space-y-3">
+              <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
                 <div>
                   <div className="text-xs font-bold text-foreground mb-1">What It Encrypts</div>
                   <p className="text-xs text-muted-foreground">{activeLayerInfo.whatItEncrypts}</p>
@@ -220,7 +222,7 @@ export const EncryptionLayerMapper: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="glass-panel p-6 flex flex-col items-center justify-center min-h-[200px] text-center">
+            <div className="rounded-2xl border border-border bg-card p-6 flex flex-col items-center justify-center min-h-[200px] text-center">
               <Layers size={32} className="text-muted-foreground mb-3" />
               <p className="text-muted-foreground text-sm">
                 Select a layer from the stack to see details
@@ -233,7 +235,7 @@ export const EncryptionLayerMapper: React.FC = () => {
 
           {/* Database coverage summary */}
           {selectedDb && (
-            <div className="glass-panel p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="text-xs font-bold text-foreground mb-3">
                 {selectedDb.dbName} — Coverage Analysis
               </div>
@@ -271,15 +273,15 @@ export const EncryptionLayerMapper: React.FC = () => {
                     </span>
                   </div>
                   <div className="pt-1">
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="type-small text-muted-foreground">
                       FIPS 140 scope (module, certificate, configuration)
                     </div>
-                    <div className="text-[10px] text-foreground">{selectedDb.fipsScope}</div>
+                    <div className="type-small text-foreground">{selectedDb.fipsScope}</div>
                   </div>
                   {selectedDb.pqcTimeline && (
                     <div className="pt-1">
-                      <div className="text-[10px] text-muted-foreground">PQC Timeline</div>
-                      <div className="text-[10px] text-primary">{selectedDb.pqcTimeline}</div>
+                      <div className="type-small text-muted-foreground">PQC Timeline</div>
+                      <div className="type-small text-primary">{selectedDb.pqcTimeline}</div>
                     </div>
                   )}
                 </div>

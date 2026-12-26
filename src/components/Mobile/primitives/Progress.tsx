@@ -19,9 +19,7 @@ export function MobileProgress({ value, label, className, tone = 'accent' }: Mob
   const clamped = Math.max(0, Math.min(100, value))
   return (
     <div className={cn('w-full', className)}>
-      {label && (
-        <div className="mb-1 text-[10.5px] font-semibold text-muted-foreground">{label}</div>
-      )}
+      {label && <div className="mb-1 type-small font-semibold text-muted-foreground">{label}</div>}
       <div
         role="progressbar"
         aria-valuenow={Math.round(clamped)}

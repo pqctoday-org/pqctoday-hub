@@ -169,7 +169,7 @@ export const PersonaPathView = ({
                     <div className="text-xs font-semibold text-foreground">
                       Checkpoint quiz — {phase.title}
                     </div>
-                    <div className="text-[11px] text-muted-foreground">
+                    <div className="type-small text-muted-foreground">
                       Short quiz on the {phase.categories.length} topic
                       {phase.categories.length === 1 ? '' : 's'} of this phase.
                     </div>

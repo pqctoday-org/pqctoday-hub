@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Expander } from '@/components/grammar'
 import { ClaimList } from '@/components/common/ClaimCard'
 import {
   UnresolvedEstimatesNotice,
@@ -99,12 +100,16 @@ export const EstimateClaims: React.FC<EstimateClaimsProps> = ({
     <div data-testid="estimate-claims" className="mt-4 space-y-3">
       {intro === 'notice' && <UnresolvedEstimatesNotice detail="claimsShown" />}
       {collapsible ? (
-        <details className="rounded-md border border-border bg-muted/20">
-          <summary className="cursor-pointer rounded-md px-3 py-2 text-xs font-semibold text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            What each source says, in its own words
-          </summary>
-          <div className="p-3">{body}</div>
-        </details>
+        <Expander
+          title={
+            <span className="text-xs font-semibold text-foreground">
+              What each source says, in its own words
+            </span>
+          }
+          className="rounded-md border border-border bg-muted/20 px-3"
+        >
+          <div className="pt-1">{body}</div>
+        </Expander>
       ) : subsections ? (
         <>
           <ClaimList

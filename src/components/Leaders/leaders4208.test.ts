@@ -218,14 +218,14 @@ describe('industry relevance', () => {
 })
 
 describe('assistant question', () => {
-  it('reads cleanly when a row has no role or organization', () => {
-    const base = { name: 'X', bio: '', title: '', organizations: [] } as unknown as Leader
-    expect(leaderAssistantQuestion(base)).toBe("What is X's role in post-quantum cryptography?")
-    expect(leaderAssistantQuestion({ ...base, title: 'Inventor' })).toContain('They are Inventor.')
-    expect(leaderAssistantQuestion({ ...base, organizations: ['ACME'] })).toContain(
-      'They work with ACME.'
-    )
-    for (const l of leadersData)
-      expect(leaderAssistantQuestion(l)).not.toMatch(/They are {2}|They are \.| at \./)
+  it("asks who the person is, by name alone (the Assistant's people format)", () => {
+    const base = {
+      name: ' X ',
+      bio: 'b',
+      title: 'Inventor',
+      organizations: ['ACME'],
+    } as unknown as Leader
+    expect(leaderAssistantQuestion(base)).toBe('Who is X?')
+    for (const l of leadersData) expect(leaderAssistantQuestion(l)).toMatch(/^Who is \S.*\?$/)
   })
 })

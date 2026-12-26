@@ -51,7 +51,7 @@ export const ARM_WORK: ArmWork[] = [
     measured: 'CBC unchanged (0.98–0.99×), GCM 1.15–1.19× — same speed, no flag to forget',
     where: 'M4 Pro, 2026-09-27',
     status: 'merged',
-    ref: 'hsm #283',
+    ref: 'hsm PR 283',
   },
   {
     area: 'AES',
@@ -62,7 +62,7 @@ export const ARM_WORK: ArmWork[] = [
       'AES-128-GCM 16 KiB: KV260 board 6.1–7.6× (5,455 → 35,603/s), i.MX 95 Pro board 6.5–7.0× (11,743 → 76,682/s), M4 Pro 5.6–6.5×',
     where: 'KV260 + i.MX 95 Pro on-board A/B, M4 Pro, 2026-09-27',
     status: 'shipped',
-    ref: 'hsm #291',
+    ref: 'hsm PR 291',
   },
   {
     area: 'AES',
@@ -73,13 +73,13 @@ export const ARM_WORK: ArmWork[] = [
       'AES-128-CBC 64 B: KV260 board 3.2–3.3× (46k → 150k/s), i.MX 95 Pro board 4.1–4.4× (up to 5.0× at 6 workers, 87k → 435k/s). The old engine did not scale past 1 worker; the new one scales near-linearly. Single worker 5–18% lower (known trade-off, follow-up planned)',
     where: 'KV260 + i.MX 95 Pro on-board A/B, M4 Pro, 2026-09-27',
     status: 'shipped',
-    ref: 'hsm #298',
+    ref: 'hsm PR 298',
   },
   {
     area: 'AES',
-    what: 'Compile the appliance engine at full optimisation',
+    what: 'Compile the appliance engine at full optimization',
     model: 'software',
-    mechanism: 'opt-level 3 instead of size-optimised',
+    mechanism: 'opt-level 3 instead of size-optimized',
     measured: 'AES-CBC 16 KiB 1.40–1.53×, 64 B 1.23×',
     where: 'M4 Pro, 2026-09-27',
     status: 'shipped',
@@ -95,17 +95,18 @@ export const ARM_WORK: ArmWork[] = [
       'On/off on the M4 Pro (same engine, AWS-LC path disabled vs enabled): ML-DSA-65 sign 18.2k → 72.7k/s (4.0×), verify 4.0×, keygen 7.7×; ML-DSA-87 sign 3.4×; ML-KEM-768 decapsulate 1.5×. Earlier container test with SHA-3 masked (A53/A55-like): ML-DSA-65 sign 3.8×, verify 3.3×',
     where: 'M4 Pro A-B-A-B, 2026-09-27; container, 2026-09-24',
     status: 'shipped',
-    ref: 'hsm #254 (98b67e63)',
+    ref: 'hsm PR 254 (98b67e63)',
   },
   {
     area: 'ML-DSA',
     what: 'Decode each private key and expand its matrix once, not on every signature',
     model: 'software',
     mechanism: 'Per-key expanded signing context, cached',
-    measured: 'Host CPU per FPGA-assisted signature 0.252 → 0.041 of a CPU-only signature',
+    measured:
+      'Host CPU time per FPGA-assisted signature fell from 25% to 4% of a CPU-only signature',
     where: 'arm64 container model',
     status: 'shipped',
-    ref: 'hsm #254 (e2246faf)',
+    ref: 'hsm PR 254 (e2246faf)',
   },
   {
     area: 'ML-DSA',
@@ -116,7 +117,7 @@ export const ARM_WORK: ArmWork[] = [
       '404 → 523 sign/s at 4 workers (+29%); later 515 → 975 at 8 threads with the host-path work',
     where: 'KV260 board',
     status: 'shipped',
-    ref: 'hsm #254, cacp images',
+    ref: 'hsm PR 254, cacp images',
   },
   // ── SLH-DSA ──────────────────────────────────────────────────────────────
   {
@@ -151,11 +152,11 @@ export const ARM_WORK: ArmWork[] = [
   },
   {
     area: 'SLH-DSA',
-    what: 'Use the Armv8.2 SHA-3 instructions for SHAKE (M4-class cores)',
+    what: 'Use the Arm SHA-3 instructions for SHAKE (M4-class cores)',
     model: 'isa',
     mechanism: 'Rust keccak crate “asm” feature — tested as an A/B build, not yet in the engine',
     measured:
-      'M4 Pro: SHAKE 1.17–1.20×, SLH-DSA-SHAKE-128s sign 14.5 → 17.5/s (1.19×), SHA3-256 digest 1.14–1.15×; SHA-2 controls 1.00×. A55/A53 lack the instructions, so no effect there',
+      'M4 Pro: SHAKE 1.17–1.20×, SLH-DSA-SHAKE-128s sign 14.5 → 17.25/s (1.19×), SHA3-256 digest 1.14–1.15×; SHA-2 controls 1.00×. A55/A53 lack the instructions, so no effect there',
     where: 'M4 Pro A-B-A-B, 2026-09-27 (M5 Max partial run agrees: 1.17–1.22×)',
     status: 'planned',
     ref: 'A/B build of hsm 476f97d1',
@@ -169,18 +170,18 @@ export const ARM_WORK: ArmWork[] = [
       'Same board, FPGA on vs off: SLH-DSA-SHAKE-128s sign 0.46 → 13.0/s (28.4×), 192s 30.6×, 256s 26.4×, keygen 14–15×; SHAKE-f and SHA-2 sets unchanged (not routed to the fabric)',
     where: 'KV260 board, 2026-09-27 (re-proves the 09-25 result: 2.12 s → 69 ms)',
     status: 'shipped',
-    ref: 'hsm #254, cacp #34',
+    ref: 'hsm PR 254, cacp PR 34',
   },
   // ── AWS-LC for classical (still needed in hybrid deployments) ─────────────
   {
     area: 'AWS-LC (RSA)',
     what: 'Move RSA (and NIST-curve ECDH) onto AWS-LC',
     model: 'software',
-    mechanism: 'aws-lc-rs: optimised, constant-time big-number code',
+    mechanism: 'aws-lc-rs: optimized, constant-time big-number code',
     measured: 'RSA-2048 sign 49.4 → 68.6/s (1 thread), 235.6 → 326.8/s (6 threads)',
     where: 'i.MX 95 board',
     status: 'shipped',
-    ref: 'hsm #239',
+    ref: 'hsm PR 239',
   },
   {
     area: 'AWS-LC (RSA)',
@@ -190,7 +191,7 @@ export const ARM_WORK: ArmWork[] = [
     measured: 'RSA-2048 sign 80.8 → 105.4/s (1 thread), 356 → 481/s (6 threads)',
     where: 'i.MX 95 board, pinned core',
     status: 'shipped',
-    ref: 'hsm #240',
+    ref: 'hsm PR 240',
   },
   {
     area: 'AWS-LC (RSA)',
@@ -201,7 +202,7 @@ export const ARM_WORK: ArmWork[] = [
       'RSA-OAEP-2048 decrypt: KV260 board 167 → 347/s (2.05–2.11×), i.MX 95 Pro board 321 → 642/s (2.00×), M4 Pro 4,144 → 8,295/s',
     where: 'KV260 + i.MX 95 Pro on-board A/B, M4 Pro, 2026-09-27',
     status: 'shipped',
-    ref: 'hsm #289',
+    ref: 'hsm PR 289',
   },
   {
     area: 'AWS-LC (RSA)',
@@ -210,10 +211,10 @@ export const ARM_WORK: ArmWork[] = [
     mechanism:
       'Patch AWS-LC’s kernel choice (it picks a server-tuned NEON kernel that is slower on A5x)',
     measured:
-      'On-board, stock vs patched engine from one commit: RSA-OAEP decrypt 2048/3072/4096 — i.MX 95 (A55) 1.27× / 1.60× / 1.21–1.26×, KV260 (A53) 1.28–1.39× / 1.64–1.69× / 1.22–1.25×. RSA-PSS sign unaffected (pure Rust)',
+      'On-board, stock vs patched engine from one commit: RSA-OAEP decrypt 2048/3072/4096 — i.MX 95 (A55) 1.27× / 1.60× / 1.21–1.26×, KV260 (A53) 1.28–1.39× / 1.64–1.69× / 1.22–1.25×. At that commit RSA-PSS sign was unaffected (pure Rust); it later moved to AWS-LC',
     where: 'i.MX 95 + KV260 boards, 2026-09-27',
-    status: 'review',
-    ref: 'AWS-LC dispatch patch (hsm PR in review)',
+    status: 'shipped',
+    ref: 'hsm PR 303',
   },
 ]
 

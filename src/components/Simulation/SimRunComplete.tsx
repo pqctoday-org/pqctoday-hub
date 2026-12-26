@@ -19,7 +19,9 @@ import { Link } from 'react-router'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Trophy, ShieldCheck, LayoutDashboard, CalendarClock, Users, FileDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { LearningFrame, RoleButton } from '@/components/grammar'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { Expander } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { readTrapTally, remediation, phaseName } from './simTrapTally'
 import { personaDebrief, completionTypeNote } from '@/simulation/personaDebrief'
@@ -71,6 +73,9 @@ export interface SimRunCompleteProps {
    *  Previously the only path was the header's COMMIT PLAN, which had to be
    *  remembered BEFORE the ceremony. Omit to hide. */
   onSaveRoadmap?: () => void
+  /** Two-tier win ceremony: 'l2' fires when all 9 lifecycle phases clear the L2 governance floor;
+   *  'l4' fires when all 9 phases reach their top mastery band (default). */
+  tier?: 'l2' | 'l4'
   onClose: () => void
 }
 
@@ -92,6 +97,7 @@ export function SimRunComplete({
   score,
   onCopyChallenge,
   onSaveRoadmap,
+  tier = 'l4',
   onClose,
 }: SimRunCompleteProps) {
   const reduce = useReducedMotion()
@@ -156,11 +162,13 @@ export function SimRunComplete({
             <Trophy size={30} aria-hidden="true" />
           </div>
 
-          <div className="mb-1 font-mono text-sim-micro font-bold uppercase tracking-[0.16em] text-primary">
-            Migration program complete
+          <div className="type-eyebrow mb-1 font-mono text-sim-micro font-bold text-primary">
+            {tier === 'l2' ? 'Governance floor cleared (9/9)' : 'Migration program complete'}
           </div>
-          <h2 className="mb-3 text-xl font-bold text-foreground">
-            Program maturity {Math.round(maturity)} / 4
+          <h2 className="type-section-title mb-3">
+            {tier === 'l2'
+              ? `Program initiated — Maturity ${Math.round(maturity)} / 4`
+              : `Program maturity ${Math.round(maturity)} / 4`}
           </h2>
 
           {score && (
@@ -169,15 +177,13 @@ export function SimRunComplete({
               data-testid="run-grade-card"
             >
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-mono text-sim-micro font-bold uppercase tracking-wide">
-                  Run grade
-                </span>
+                <span className="type-eyebrow font-mono text-sim-micro font-bold">Run grade</span>
                 <span className="text-2xl font-black leading-none">{score.grade}</span>
               </div>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-foreground/80 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 type-small text-foreground/80 sm:grid-cols-4">
                 <div>
                   Pace <b>{score.paceScore}</b>
-                  <div className="text-[10px]">par {score.parQuarters}q</div>
+                  <div className="type-small">par {score.parQuarters}q</div>
                 </div>
                 <div>
                   Discipline <b>{score.trapScore}</b>
@@ -187,13 +193,14 @@ export function SimRunComplete({
                   <b>{score.alignmentScore === null ? 'not evaluated' : score.alignmentScore}</b>
                 </div>
                 <div>
-                  On-time <b>{score.onTimeScore}</b>
+                  On-time <b>{Math.round(score.onTimeScore)}</b>
                 </div>
               </div>
-              <details className="mt-2 text-[11px] text-foreground/70">
-                <summary className="cursor-pointer font-semibold text-foreground/80">
-                  How scoring works
-                </summary>
+              <Expander
+                compact
+                className="mt-2 type-small text-foreground/70"
+                title="How scoring works"
+              >
                 <p className="mt-1 leading-snug">
                   Each sub-score starts at 100: Pace loses {PACE_POINTS_PER_QUARTER_OVER_PAR} points
                   per quarter over par ({score.parQuarters} quarters for this difficulty),
@@ -202,7 +209,7 @@ export function SimRunComplete({
                   their deadline year. The grade is the average: A ≥ {GRADE_THRESHOLDS.A} · B ≥{' '}
                   {GRADE_THRESHOLDS.B} · C ≥ {GRADE_THRESHOLDS.C} · below that, D.
                 </p>
-              </details>
+              </Expander>
             </div>
           )}
 
@@ -248,8 +255,19 @@ export function SimRunComplete({
               sponsor's view: it left an architect without technical evidence,
               an operator without a cadence and a newcomer without a plain
               explanation. Sponsorship and assurance are stated separately. */}
+          <LearningFrame
+            className="mb-4 text-left"
+            shows={`How ${seat} decisions across phases and turns affect sample readiness, risk exposure, and milestone dates.`}
+            limits={
+              claimsFullFrameworkMaturity
+                ? `This run models a fictional organization through ${programEndYear}; it does not verify live systems or certify regulatory compliance.`
+                : 'This run reflects the exercises currently included in the simulation — it does not verify live systems or certify production readiness.'
+            }
+            withYourTools={`${debrief.nextAction} Evidence to collect: ${debrief.evidenceObligation}`}
+          />
+
           <div className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-left">
-            <div className="mb-1.5 font-mono text-sim-micro font-bold uppercase tracking-wide text-primary">
+            <div className="type-eyebrow mb-1.5 font-mono text-sim-micro font-bold text-primary">
               Your debrief · {seat}
             </div>
             <p className="mb-2 text-xs leading-snug text-muted-foreground">
@@ -280,14 +298,14 @@ export function SimRunComplete({
 
           {topTraps.length > 0 && (
             <div className="mb-4 rounded-lg border border-warning/30 bg-warning/5 p-3 text-left">
-              <div className="mb-1.5 font-mono text-sim-micro font-bold uppercase tracking-wide text-warning">
+              <div className="type-eyebrow mb-1.5 font-mono text-sim-micro font-bold text-warning">
                 What you&rsquo;d do differently
               </div>
               <ol className="space-y-1">
                 {topTraps.map((t, i) => {
                   const rem = remediation(t.phaseId, t.label)
                   return (
-                    <li key={`${t.phaseId} ${t.label}`} className="text-[12px] leading-snug">
+                    <li key={`${t.phaseId} ${t.label}`} className="type-small leading-snug">
                       <span className="font-semibold text-foreground">
                         {i + 1}. {t.label}
                       </span>{' '}
@@ -356,15 +374,15 @@ export function SimRunComplete({
             )}
           </div>
 
-          <Button
+          <RoleButton
             ref={primaryRef}
             type="button"
-            variant="gradient"
+            emphasis="primary"
             onClick={onClose}
             className="w-full"
           >
-            Back to the board
-          </Button>
+            {tier === 'l2' ? 'Continue to Full Mastery (L4)' : 'Back to the board'}
+          </RoleButton>
         </motion.div>
       </motion.div>
     </AnimatePresence>

@@ -7,7 +7,7 @@
  * builders, so comparing to the frozen golden is what keeps the guard honest).
  */
 import { describe, it, expect } from 'vitest'
-import { MANIFESTS } from './registry'
+import { MANIFESTS as ALL_MANIFESTS } from './registry'
 import type { ResolvedModuleManifest } from './types'
 import {
   buildCatalog,
@@ -18,8 +18,48 @@ import {
   buildPlaygroundTools,
   buildTaxonomy,
 } from './derive'
-import golden from './__golden__/legacyMaps.golden.json'
-import readerSections4229 from './__golden__/readerSections4229.json'
+import goldenMaps from './__golden__/legacyMaps.golden.json'
+import readerSections4229Frozen from './__golden__/readerSections4229.json'
+
+// The former VPN/IPsec & SSH lesson was split into vpn-pqc and ssh-pqc (20 December 2026). The old
+// id is left out of the snapshot and its two successors out of the live set; what the two lessons
+// must look like is asserted on its own at the end of this file.
+const SPLIT_FROM = 'vpn-ssh-pqc'
+const SPLIT_INTO = ['vpn-pqc', 'ssh-pqc']
+const MANIFESTS = ALL_MANIFESTS.filter((m) => !SPLIT_INTO.includes(m.id))
+function withoutSplit<T>(value: T): T {
+  if (Array.isArray(value))
+    return value
+      .filter((x) => (x as { id?: string } | null)?.id !== SPLIT_FROM)
+      .map(withoutSplit) as T
+  if (typeof value === 'object' && value !== null)
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([k]) => k !== SPLIT_FROM)
+        .map(([k, v]) => [k, withoutSplit(v)])
+    ) as T
+  return value
+}
+
+/** The site moved to US spelling (24 December 2026). The snapshots stay frozen; only their labels are read this way. */
+function usLabels<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(usLabels) as T
+  if (typeof value === 'object' && value !== null)
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [
+        k,
+        k === 'label' && typeof v === 'string'
+          ? v
+              .replace(/isation\b/g, 'ization')
+              .replace(/isational\b/g, 'izational')
+              .replace(/behaviour/g, 'behavior')
+          : usLabels(v),
+      ])
+    ) as T
+  return value
+}
+const golden = usLabels(withoutSplit(goldenMaps))
+const readerSections4229 = usLabels(readerSections4229Frozen)
 
 /** Strip editable prose descriptions when comparing structural legacy contracts against the frozen golden. */
 function omitDescription<T extends { description?: string }>(entry: T): Omit<T, 'description'> {
@@ -135,10 +175,22 @@ const postCutoverAICryptoAttacksCatalog = {
   lm_id: 'LM-087',
   title: 'AI as an Attacker of Cryptography',
   description:
-    'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-11-21.',
+    'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesized risks as of 2026-11-21.',
   duration: '50 min',
   difficulty: 'intermediate',
   frameworkPhase: 'foundations',
+}
+
+const postCutoverWebCryptoPqcCatalog = {
+  id: 'web-crypto-pqc',
+  lm_id: 'LM-089',
+  title: 'Web Crypto & PQC',
+  description:
+    'Post-quantum algorithms in browsers and JavaScript runtimes: the Web Cryptography API and its Modern Algorithms draft, what Chrome, Firefox, Safari, Node.js, Deno and Bun support, the native-first pattern with a JavaScript fallback, and how to plan a web PQC change. The workshop checks your own runtime and runs ML-KEM and ML-DSA natively or through a fallback, checked against published test vectors.',
+  duration: '45 min',
+  difficulty: 'intermediate',
+  frameworkPhase: 'foundations',
+  workInProgress: true,
 }
 
 const postCutoverPqcAlgorithmsCatalog = {
@@ -146,7 +198,7 @@ const postCutoverPqcAlgorithmsCatalog = {
   lm_id: 'LM-088',
   title: 'The PQC Algorithms: How They Work and How to Choose',
   description:
-    'How the standardised post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes.',
+    'How the standardized post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes.',
   duration: '40 min',
   difficulty: 'intermediate',
   frameworkPhase: 'foundations',
@@ -156,7 +208,13 @@ const postCutoverPqcAlgorithmsCatalog = {
 // learn sections (placed, in order, after `after`) and the module's longer duration.
 const sectionAdditions: Record<
   string,
-  { after: string; sections: { id: string; label: string }[]; duration: string }
+  {
+    after: string
+    sections: { id: string; label: string }[]
+    /** Sections placed before every other one. */
+    first?: { id: string; label: string }[]
+    duration: string
+  }
 > = {
   'network-security-pqc': {
     after: 'zero-trust-pqc',
@@ -233,8 +291,18 @@ const sectionAdditions: Record<
     duration: '65 min',
   },
   'digital-assets': {
+    first: [
+      {
+        id: 'chain-pqc-status',
+        label: 'Blockchain PQC Is Not Final, and Often Not FIPS-Compatible',
+      },
+    ],
     after: 'pqc-blockchain',
-    sections: [{ id: 'air-gapped-vault-design', label: 'Air-Gapped Vault Design' }],
+    sections: [
+      { id: 'solana-key-registry', label: "Solana's Post-Quantum Key Registry" },
+      { id: 'chain-scheme-variants', label: 'FIPS Standards vs. Blockchain Versions' },
+      { id: 'air-gapped-vault-design', label: 'Air-Gapped Vault Design' },
+    ],
     duration: '55 min',
   },
   'government-defense-pqc': {
@@ -292,7 +360,12 @@ const withSectionAdditions = <T extends Record<string, { id: string; label: stri
     const at = list.findIndex((x) => x.id === add.after)
     expect(at).toBeGreaterThanOrEqual(0)
     // eslint-disable-next-line security/detect-object-injection
-    out[id] = [...list.slice(0, at + 1), ...add.sections, ...list.slice(at + 1)]
+    out[id] = [
+      ...(add.first ?? []),
+      ...list.slice(0, at + 1),
+      ...add.sections,
+      ...list.slice(at + 1),
+    ]
   }
   return out as T
 }
@@ -320,6 +393,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           'custody-governance': postCutoverCustodyGovernanceCatalog,
           'ai-crypto-attacks': postCutoverAICryptoAttacksCatalog,
           'pqc-algorithms': postCutoverPqcAlgorithmsCatalog,
+          'web-crypto-pqc': postCutoverWebCryptoPqcCatalog,
         })
       )
     )
@@ -338,6 +412,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'custody-governance': 1,
       'ai-crypto-attacks': 5,
       'pqc-algorithms': 3,
+      'web-crypto-pqc': 3,
       'tls-basics': 5,
       // 2026-11-27: the MLS workshop is one step per tool (the two tools that sat below the
       // visualizer became steps after the earlier two, whose numbers are unchanged).
@@ -373,6 +448,11 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           { id: 'kms-byok-storage', label: 'Cloud KMS, BYOK & Storage' },
           { id: 'saas-and-governance', label: 'SaaS, Federation & Evidence' },
         ],
+        // The last step of this lesson (and of pqc-governance and pqc-grc, below) is only the
+        // "Start Workshop" button, so it is an optional section with no read control.
+        'skills-team-structure': golden.LEARN_SECTIONS['skills-team-structure'].map((s) =>
+          s.id === 'resources' ? { ...s, optional: true } : s
+        ),
         'pqc-implementation-security': [
           { id: 'constant-time-pqc', label: 'Constant-Time PQC Pitfalls' },
           { id: 'fo-implicit-rejection', label: 'FO Transform & Implicit Rejection' },
@@ -425,14 +505,40 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           { id: 'takeaways', label: '9C. Governance & Assurance Takeaways' },
         ],
         'ai-crypto-attacks': [
-          { id: 'two-threats', label: 'Two Threats: Quantum vs AI' },
-          { id: 'keys-in-software', label: 'Keys & Secrets in Software' },
-          { id: 'finding-flaws', label: 'Finding Flaws in Crypto Code' },
-          { id: 'side-channels', label: 'AI-Enhanced Side Channels' },
-          { id: 'kms-hsm-attacks', label: 'KMS, HSM & Key-Policy Attacks' },
-          { id: 'ai-cryptanalysis', label: 'AI Cryptanalysis & Its Limits' },
-          { id: 'defences', label: 'Defences & Verification' },
-          { id: 'takeaways', label: 'Takeaways & Executive Verdict' },
+          {
+            id: 'two-threats',
+            label: 'Two Threats That Now Interact: Quantum and AI — and the Capability Rubric',
+          },
+          {
+            id: 'keys-in-software',
+            label: 'Keys & Secrets in Software (Operational Evidence First)',
+          },
+          {
+            id: 'finding-flaws',
+            label: 'Finding Implementation & Protocol Flaws in Cryptographic Code',
+          },
+          {
+            id: 'side-channels',
+            label: 'AI-Enhanced Side-Channel Analysis (Profiled vs Non-Profiled)',
+          },
+          { id: 'kms-hsm-attacks', label: 'KMS, HSM & Key-Policy Attacks (Control Plane First)' },
+          {
+            id: 'ai-cryptanalysis',
+            label: 'AI-Enhanced Mathematical Cryptanalysis & Its Parameter Bounds',
+          },
+          { id: 'defences', label: 'Defenses, Verification Boundaries & PQC Migration Hygiene' },
+          { id: 'takeaways', label: 'Layer Takeaways & Executive Verdict (As-of 2026-12-05)' },
+        ],
+        'web-crypto-pqc': [
+          { id: 'three-layers-of-pqc-on-the-web', label: 'Three layers of PQC on the web' },
+          {
+            id: 'web-cryptography-api-and-modern-algorithms',
+            label: 'The Web Cryptography API and Modern Algorithms',
+          },
+          { id: 'what-each-runtime-supports-today', label: 'What each runtime supports today' },
+          { id: 'native-first-javascript-fallback', label: 'Native first, JavaScript fallback' },
+          { id: 'hybrid-kems-hpke-and-tokens', label: 'Hybrid KEMs, HPKE and tokens in web apps' },
+          { id: 'planning-a-web-pqc-change', label: 'Planning a web PQC change' },
         ],
         'pqc-algorithms': [
           { id: 'two-jobs-new-tools', label: 'Two jobs, new tools' },
@@ -452,7 +558,51 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       }),
       // Release 4.229.0 (the Learn reader): every heading sits inside a section, new sections carry their
       // own id, and a section is named by its first heading. These are the whole lists for those lessons.
-      ...readerSections4229,
+      ...withoutSplit(readerSections4229),
+      'mls-group-messaging': readerSections4229['mls-group-messaging'].map((s) =>
+        s.id === 'group-messaging-at-scale'
+          ? { ...s, label: 'Group messaging at scale, with PKCS#11 key custody' }
+          : s
+      ),
+      qkd: readerSections4229['qkd'].map((s) =>
+        s.id === 'limitations-nist-position' ? { ...s, label: 'Limitations & Agency Positions' } : s
+      ),
+      'pqc-governance': readerSections4229['pqc-governance'].map((s) =>
+        s.id === 'kpi' ? { ...s, optional: true } : s
+      ),
+      'pqc-grc': readerSections4229['pqc-grc'].map((s) =>
+        s.id === 'resources' ? { ...s, optional: true } : s
+      ),
+      'pqc-testing-validation': (() => {
+        const secs = readerSections4229['pqc-testing-validation']
+        const idx = secs.findIndex((s) => s.id === 'system-integration')
+        return [
+          ...secs.slice(0, idx),
+          { id: 'capacity-verification', label: 'Capacity Planning & Handshake Verification' },
+          ...secs.slice(idx),
+        ]
+      })(),
+      'exec-quantum-impact': (() => {
+        const secs = readerSections4229['exec-quantum-impact']
+        const idx = secs.findIndex((s) => s.id === 'how-to-act')
+        return [
+          ...secs.slice(0, idx),
+          { id: 'service-checklists', label: 'Service Scope & Educational Checklists' },
+          ...secs.slice(idx),
+        ]
+      })(),
+      // 2026-12-23: relabelled, because these sections describe planning paths, not a finished move.
+      'os-pqc': readerSections4229['os-pqc'].map((s) =>
+        s.id === 'ssh-host-keys'
+          ? { ...s, label: 'SSH Host Keys: Planning the Move to ML-DSA' }
+          : s.id === 'package-signing'
+            ? { ...s, label: 'Package Manager Signing: Post-Quantum Paths for RPM and DEB' }
+            : s
+      ),
+      // 2026-12-19: updated CMVP route table label to Management Manual v2.8 (20 November 2026).
+      'fips-140-3-certification': golden.LEARN_SECTIONS['fips-140-3-certification'].map((s) =>
+        s.id === 'fips-route-table' ? { ...s, label: 'CMVP submission routes (Manual v2.8)' } : s
+      ),
     })
   })
   it('WORKSHOP_STEPS', () => {
@@ -530,16 +680,35 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         { id: 'key-policy-review', label: 'KMS & HSM Key-Policy Review' },
         { id: 'trace-learning', label: 'Synthetic Trace Learning Lab' },
         { id: 'claim-sorter', label: 'Claim & Rubric Sorter' },
-        { id: 'defence-planner', label: 'Layered Defence Planner' },
+        { id: 'defence-planner', label: 'Layered Defense Planner' },
+      ],
+      'web-crypto-pqc': [
+        { id: 'feature-detection', label: 'Check Your Runtime' },
+        { id: 'native-or-fallback', label: 'Native or Fallback, Same Result' },
+        { id: 'size-check', label: 'Size Check' },
       ],
       'pqc-algorithms': [
         { id: 'ml-kem-round-trip', label: 'ML-KEM Round Trip' },
         { id: 'ml-dsa-sign-verify', label: 'ML-DSA Sign and Verify' },
         { id: 'size-comparator', label: 'Size Comparator' },
       ],
+      // 2026-12-18: retitled Quantum Threats Step 6 to match CrqcTrajectoryChart.
+      'quantum-threats': golden.WORKSHOP_STEPS['quantum-threats'].map((s) =>
+        s.id === 'crqc-trajectory' ? { ...s, label: 'CRQC Progress Evidence' } : s
+      ),
+      // 2026-12-13: 4.242 Learn audit clarified workshop step labels in compliance-strategy & tls-basics.
+      'compliance-strategy': golden.WORKSHOP_STEPS['compliance-strategy'].map((s) =>
+        s.id === 'audit-readiness'
+          ? { ...s, label: 'Audit Planning Topics' }
+          : s.id === 'regulatory-gap-assessment'
+            ? { ...s, label: 'Regulatory Gap Case' }
+            : s
+      ),
       // 2026-11-26: the downgrade scenario became the last step (earlier step numbers unchanged).
       'tls-basics': [
-        ...golden.WORKSHOP_STEPS['tls-basics'],
+        ...golden.WORKSHOP_STEPS['tls-basics'].map((s) =>
+          s.id === 'hsm-demo' ? { ...s, label: 'Captured CertificateVerify Check' } : s
+        ),
         { id: 'downgrade', label: 'Quantum Downgrade Attack' },
       ],
       'mls-group-messaging': [
@@ -571,7 +740,14 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         }
       }
       if (track.track === 'Software Infrastructure') {
-        return { ...track, modules: [...modules, omitDescription(postCutoverCloudPqcCatalog)] }
+        return {
+          ...track,
+          modules: [
+            ...modules,
+            omitDescription(postCutoverCloudPqcCatalog),
+            omitDescription(postCutoverWebCryptoPqcCatalog),
+          ],
+        }
       }
       if (track.track === 'Hardware Infrastructure') {
         return {
@@ -601,7 +777,16 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
     expect(actual).toEqual(expected)
   })
   it('MODULE_PLAYGROUND_TOOL', () =>
-    expect(buildPlaygroundTools(MANIFESTS)).toEqual(golden.MODULE_PLAYGROUND_TOOL))
+    expect(buildPlaygroundTools(MANIFESTS)).toEqual({
+      ...golden.MODULE_PLAYGROUND_TOOL,
+      // Lessons whose playground tool already names them as its home now name the tool back.
+      'crypto-agility': 'cacp-kmip',
+      'iam-pqc': 'token-migration',
+      'secure-boot-pqc': 'firmware-signing',
+      'crypto-dev-apis': 'openssl-studio',
+      'confidential-computing': 'tee-channel',
+      qkd: 'kdf-derivation',
+    }))
   it('MODULE_TAXONOMY', () => {
     const hybrid = golden.MODULE_TAXONOMY['hybrid-crypto']
     const cryptoRegistry = golden.MODULE_TAXONOMY['crypto-registry']
@@ -638,6 +823,33 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'soc-implementation-pqc': {
         ...socImpl,
         standards: [socImpl.standards[0], 'RFC 10024', ...socImpl.standards.slice(1)],
+      },
+      'merkle-tree-certs': {
+        algorithms: ['ML-DSA'],
+        standards: ['FIPS 204', 'RFC 9162', 'draft-ietf-plants-merkle-tree-certs'],
+      },
+      'api-security-jwt': {
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
+        standards: ['JOSE', 'RFC 9964'],
+      },
+      'secure-boot-pqc': {
+        ...golden.MODULE_TAXONOMY['secure-boot-pqc'],
+        algorithms: ['ML-DSA', 'ML-KEM', 'SLH-DSA', 'LMS/XMSS'],
+      },
+      'pqc-101': {
+        ...golden.MODULE_TAXONOMY['pqc-101'],
+        standards: [
+          'FIPS 203',
+          'FIPS 204',
+          'FIPS 205',
+          'NIST IR 8547',
+          'OMB M-26-15',
+          'NSA CNSA 2.0',
+        ],
+      },
+      'pqc-candidates': {
+        ...golden.MODULE_TAXONOMY['pqc-candidates'],
+        standards: ['NIST IR 8545', 'BSI TR-02102-1'],
       },
       'cert-quantum-impact': {
         algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
@@ -721,6 +933,10 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           'PKCS#11',
         ],
       },
+      'web-crypto-pqc': {
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'X25519'],
+        standards: ['FIPS 203', 'FIPS 204', 'FIPS 205', 'RFC 10024'],
+      },
       'pqc-algorithms': {
         algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'LMS/XMSS', 'HQC', 'Falcon', 'RSA', 'ECDSA'],
         standards: [
@@ -753,5 +969,36 @@ describe('derive.ts editable field propagation (fixture)', () => {
     const tracks = buildModuleTracks([fixture])
     const derived = tracks.flatMap((t) => t.modules).find((m) => m.id === 'pqc-101')
     expect(derived?.description).toBe(distinctiveDescription)
+  })
+})
+
+describe('the lesson split of 20 December 2026', () => {
+  const ids = (id: string, field: 'learnSections' | 'workshopSteps') =>
+    (ALL_MANIFESTS.find((m) => m.id === id)?.[field] ?? []).map((x) => x.id)
+
+  it('keeps every section and step of the former lesson in one of the two lessons', () => {
+    const before = readerSections4229[SPLIT_FROM].map((x) => x.id)
+    const after = SPLIT_INTO.flatMap((id) => ids(id, 'learnSections'))
+    expect(before.filter((id) => !after.includes(id))).toEqual([])
+    const steps = goldenMaps.WORKSHOP_STEPS[SPLIT_FROM].map((x) => x.id)
+    const stepsAfter = SPLIT_INTO.flatMap((id) => ids(id, 'workshopSteps'))
+    expect(steps.filter((id) => !stepsAfter.includes(id))).toEqual([])
+  })
+
+  it('gives no section or step id to both lessons', () => {
+    for (const field of ['learnSections', 'workshopSteps'] as const) {
+      expect(ids('vpn-pqc', field).filter((id) => ids('ssh-pqc', field).includes(id))).toEqual([])
+    }
+  })
+
+  it('lists the two lessons next to each other in the Protocols track', () => {
+    const protocols = buildModuleTracks(ALL_MANIFESTS).find((t) => t.track === 'Protocols')
+    const order = protocols?.modules.map((m) => m.id) ?? []
+    expect(order.indexOf('ssh-pqc')).toBe(order.indexOf('vpn-pqc') + 1)
+    expect(order.indexOf('vpn-pqc')).toBeGreaterThanOrEqual(0)
+    expect(buildPlaygroundTools(ALL_MANIFESTS)).toMatchObject({
+      'vpn-pqc': 'vpn-sim',
+      'ssh-pqc': 'pqc-ssh-sim',
+    })
   })
 })

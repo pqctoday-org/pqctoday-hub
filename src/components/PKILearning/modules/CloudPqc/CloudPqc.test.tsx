@@ -16,6 +16,11 @@ import { EdgeTlsKmsPlanner } from './workshop/EdgeTlsKmsPlanner'
 import { SaasBoundaryChecklist } from './workshop/SaasBoundaryChecklist'
 import { CloudPqcExercises } from './components/CloudPqcExercises'
 import { resolveManifest } from '@/components/PKILearning/manifest/resolve'
+import {
+  CUTOVER_FAILURE_MODES,
+  CUTOVER_PHASES,
+  PROVIDER_CAPABILITY_MATRIX,
+} from './data/cloudPqcData'
 
 const manifest = resolveManifest(rawManifest)
 
@@ -31,12 +36,13 @@ describe('CloudPqc module (LM-080)', () => {
     expect(manifest.trackOrder).toBe(9)
     expect(content.moduleId).toBe('cloud-pqc')
     expect(content.lastReviewed).toBeUndefined()
-    expect(content.lastEdited).toBe('2026-11-28')
+    expect(content.lastEdited).toBe('2026-12-24')
     expect(content.standards.length).toBeGreaterThanOrEqual(8)
-    expect(content.algorithms.length).toBe(6)
+    expect(content.algorithms.length).toBe(8)
   })
 
   it('renders the gradient header, description, all 6 tabs, and all 4 Learn sections', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter initialEntries={['/learn/cloud-pqc']}>
@@ -48,9 +54,7 @@ describe('CloudPqc module (LM-080)', () => {
     expect(
       screen.getByRole('heading', { name: 'Cloud-Native & SaaS PQC Migration' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Plan and verify post-quantum migration across AWS, Azure, GCP, and SaaS/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
 
     for (const name of [
       'Learn',
@@ -64,10 +68,10 @@ describe('CloudPqc module (LM-080)', () => {
     }
 
     for (const heading of [
-      /1\. Shared Responsibility & Protected Assets/,
-      /2\. Edge, CDN & Origin TLS/,
-      /3\. Cloud KMS, BYOK & Storage Boundaries/,
-      /4\. SaaS, Federation & Verifiable Evidence/,
+      /Shared Responsibility & Assets/,
+      /Edge, CDN & Origin TLS/,
+      /Cloud KMS, BYOK & Storage/,
+      /SaaS, Federation & Evidence/,
     ]) {
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
     }
@@ -114,6 +118,23 @@ describe('CloudPqc module (LM-080)', () => {
     const markButtons = screen.getAllByRole('button', { name: 'Mark Reviewed' })
     fireEvent.click(markButtons[0])
     expect(screen.getByText(/2 \/ 4 sample gates reviewed/i)).toBeInTheDocument()
+  })
+
+  it('provider facts keep their limits: origin leg, defaults, FIPS approval, key import', () => {
+    const row = (id: string) => PROVIDER_CAPABILITY_MATRIX.find((r) => r.id === id)!
+    const mode = (id: string) => CUTOVER_FAILURE_MODES.find((m) => m.id === id)!
+
+    expect(mode('edge-origin-mismatch').mitigation).toMatch(
+      /CloudFront does not offer a hybrid group to origins/
+    )
+    expect(CUTOVER_PHASES[1].gateCriteria).not.toMatch(/both legs/)
+    expect(row('gcp-edge-tls').verificationCommand).toContain('postQuantumKeyExchange')
+    expect(row('gcp-edge-tls').regionalOrTierCaveat).toContain('DEFERRED')
+    expect(row('aws-edge-tls').regionalOrTierCaveat).toContain('ELBSecurityPolicy-2016-08')
+    expect(row('aws-cloudhsm').summary).toContain('lists ML-DSA as non-approved')
+    expect(row('azure-edge-tls').verificationCommand).not.toContain('application-gateway')
+    expect(row('azure-kv-byok').summary).toContain('no ML-KEM, ML-DSA or SLH-DSA')
+    expect(mode('rsa-byok-constraint').sampleTelemetry).toContain('GetParametersForImport')
   })
 
   it('Step 4 (SaasBoundaryChecklist) enforces Unknown-never-means-low-exposure invariant and marks step complete', () => {
@@ -175,9 +196,7 @@ describe('CloudPqc module (LM-080)', () => {
       screen.getByText(/Identify the archiving\/storage platform as the business service/i)
     ).toBeInTheDocument()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Open Step 3: Edge TLS & KMS Cutover Lab/i })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Open step 3' }))
     expect(jumpedStep).toBe(2)
   })
 })

@@ -31,12 +31,13 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     expect(manifest.trackOrder).toBe(10)
     expect(content.moduleId).toBe('energy-utilities-pqc')
     expect(content.lastReviewed).toBeUndefined()
-    expect(content.lastEdited).toBe('2026-11-28')
+    expect(content.lastEdited).toBe('2026-12-24')
     expect(content.standards.length).toBeGreaterThanOrEqual(20)
-    expect(content.algorithms.length).toBe(6)
+    expect(content.algorithms.length).toBe(7)
   })
 
   it('renders the gradient header, description, all 6 tabs, and all 4 Learn sections', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter initialEntries={['/learn/energy-utilities-pqc']}>
@@ -48,9 +49,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     expect(
       screen.getByRole('heading', { name: 'Energy, Utilities & Grid PQC' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Plan and verify post-quantum migration across power generation/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
 
     for (const name of [
       'Learn',
@@ -64,10 +63,10 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     }
 
     for (const heading of [
-      /1\. Grid Threat Model: Services vs\. Protected Assets/,
-      /2\. Substation & SCADA Protocols: Real-Time Loops vs\. Control Planes/,
-      /3\. AMI Smart Meters, DER Edge & 15–25 Year Field Lifecycles/,
-      /4\. Regulatory Scope & Verifiable Vendor Evidence/,
+      /Grid Threat Model & Assets/,
+      /Substation & SCADA Protocols/,
+      /AMI & Field Lifecycles/,
+      /Regulation & Evidence Scope/,
     ]) {
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
     }
@@ -91,7 +90,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
   it('Step 2 (SubstationMtuBudget) fails ML-DSA-44 on L2 GOOSE and passes HMAC-SHA-256 with exact FIPS byte sizes', () => {
     render(<SubstationMtuBudget />)
 
-    // Default: GOOSE L2 (1,500 B MTU, <4 ms) + ML-DSA-44 (2,420 B signature) -> FAIL
+    // Default: GOOSE L2 (1,500 B MTU, 3 ms) + ML-DSA-44 (2,420 B signature) -> FAIL
     expect(
       screen.getByText(/FAIL — Exceeds Hard Real-Time \/ Layer 2 Constraint/i)
     ).toBeInTheDocument()
@@ -102,6 +101,37 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     fireEvent.click(hmacBtn)
     expect(hmacBtn).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(/PASS — Quantum-Safe & Within Link Budget/i)).toBeInTheDocument()
+  })
+
+  it('Step 2 words each verdict after what the numbers show', () => {
+    render(<SubstationMtuBudget />)
+    const pick = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+    const verdict = () => screen.getByRole('status').textContent ?? ''
+
+    // GOOSE trip limit is 3 ms: RSA-2048 fits the frame but misses the time limit
+    pick(/RSA-2048/)
+    expect(verdict()).toMatch(/exceeds the 3 ms budget/)
+    expect(verdict()).not.toMatch(/cannot fragment/)
+
+    // Meter mesh: a 284 B ECDSA message does not fit a 127 B frame
+    pick(/AMI Smart-Meter RF-Mesh/)
+    pick(/ECDSA P-256/)
+    expect(verdict()).toMatch(/needs 3 frames/)
+    expect(verdict()).not.toMatch(/fits within/)
+
+    // Meter mesh: per-message symmetric MACs are not advised against
+    pick(/HMAC-SHA-256/)
+    expect(verdict()).toMatch(/smallest option/)
+    expect(verdict()).not.toMatch(/avoid per-message use/)
+  })
+
+  it('Step 3 does not say a unit outliving the horizon falls within it', () => {
+    render(<SmartMeterLifecyclePlanner />)
+    fireEvent.click(screen.getByRole('button', { name: /DER Inverter/ }))
+    const verdict = screen.getByRole('status')
+    expect(verdict).toHaveTextContent(/Mitigations Required/)
+    expect(verdict).toHaveTextContent(/still in service in 2035 or later/)
+    expect(verdict).not.toHaveTextContent(/falls within/)
   })
 
   it('Step 3 (SmartMeterLifecyclePlanner) switches field asset profiles and evaluates Mosca gap', () => {
@@ -178,9 +208,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
       screen.getByText(/2,420 B ML-DSA-44 signature exceeds a 1,500 B Layer 2 Ethernet MTU/i)
     ).toBeInTheDocument()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Open Step 3: Field Asset Lifecycle Planner/i })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Open step 3' }))
     expect(jumpedStep).toBe(2)
   })
 })

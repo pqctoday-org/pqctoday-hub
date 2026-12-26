@@ -54,7 +54,9 @@ export function minimumContentCharacters(route: SearchRoute): number {
   ) {
     return 400
   }
-  if (route.path === '/navigate' || route.path === '/simulation') return 300
+  // Full-screen visual pages: the scene carries the content, the text around it is short.
+  if (route.path === '/navigate' || route.path === '/simulation' || route.path === '/world')
+    return 300
   // The quiz opens on a setup that asks one question at a time (focus layout), so its first screen is short by design.
   if (route.path === '/learn/quiz') return 250
   return 600

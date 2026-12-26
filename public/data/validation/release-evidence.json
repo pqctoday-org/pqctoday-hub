@@ -16,19 +16,19 @@
     "evidence/acvp-xplat/2026-09-25-kv260-default/targets.json": "fbb4a93a7c36dcadd333debe7857946d32e1f31e7031cda459c926a2d69c9ac5",
     "evidence/acvp-xplat/2026-09-25-native/matrix.json": "2bf46211678ecf95a8e283d9db0aa05a43e5604544de9ac802d73951517471d4",
     "evidence/acvp-xplat/2026-09-25-native/targets.json": "4beb1c02010466c5987963b0abf649ba08c17acf4116e86c835b28a766e1bc18",
-    "public/data/validation/coverage-matrix.json": "e848d24bb888b89924f34cbba50cc3b8996239607e45b5ecd5eaccd8745a94f6",
-    "src/data/validation/coverage-waivers.json": "67a60b365bb4b9b55ee7d992f52a02cf59ef8649017d95f5945ad4e6a597fa99",
-    "src/data/validation/native-conformance.generated.json": "dacd169b03823adb896d61e4a939bf15273633ef26580bc7b26f15dfe57d0700",
-    "src/data/validation/open-gaps.json": "fdb9f768b8901caf0f5e2f044e00688796bc3d39bfedcb7185f4d00fc0fde7d1",
-    "src/data/validation/run-results/wasm-node-errorPathProbes.json": "b0b7ed7661e07bef8039fa4fc35b6388b1c992c494664fdf068148e4d21a0b4a",
-    "src/data/validation/run-results/wasm-node-katRunner.json": "f8c458ba8f79c9065cb5dc14e2c425fb073f00f2cf78acef2363af98230b9ebb",
-    "src/data/validation/run-results/wasm-node-useAcvpSuite.json": "27de80b7569bbad21255e6305a7f751314f2626db6e18d8940b11722bb9f104e",
-    "src/data/validation/validation-counts.generated.json": "7c611e26745eca8191a97fb0ba645c1667b49e57fb1395eba203c1c8fde3a8ec",
-    "src/data/validation/vector-manifest.json": "a3ae937eaf449b12a8d2823373e37cc679032f2be0259cca6a6bc68442467352"
+    "public/data/validation/coverage-matrix.json": "a2fef6dbf2d16ae59ea4d2db9b774b542acbf76ee635274aa79b83b51dcfedf2",
+    "src/data/validation/coverage-waivers.json": "098414065584b51aec015ef08948710393b6dba338f9b186e7bc6604d15ba462",
+    "src/data/validation/native-conformance.generated.json": "96d8311966dbaab80d7439720cdf0e6f3332156a4ce0583e01e7bad6799a3bbb",
+    "src/data/validation/open-gaps.json": "15474c6ebb6674302c3ca0ad1dc9d67d8c58992ef3e80f822ea06885cb8c48df",
+    "src/data/validation/run-results/wasm-node-errorPathProbes.json": "f7650902dae3240b56b8036adde36c075b0e668782f2d488cfa76c5d20feb6ba",
+    "src/data/validation/run-results/wasm-node-katRunner.json": "f62c762016a1d52878f0f4c6a9a528e63ee67a2a41a41aa3f0f0ab7c96d228e7",
+    "src/data/validation/run-results/wasm-node-useAcvpSuite.json": "1cee7e98e2dd9a7127b245da78f5939a04384e414976dfe0d8df225006ff0b6a",
+    "src/data/validation/validation-counts.generated.json": "c7bb5a943a8e92d58c71b2ca72d34a12115470ed9fc7ef4961ab78d7fb8e14c3",
+    "src/data/validation/vector-manifest.json": "94330d3dad350f5f9dd35115d12cfd8a7e090d5fd790cdf82880e7f29af080f4"
   },
   "vectors": {
     "source": "src/data/validation/validation-counts.generated.json",
-    "manifestCanonicalSha256": "7d17c9bfa6012d22c4a55cdcab36967d85fcaccd6d5bf40fc098cc62f79d2605",
+    "manifestCanonicalSha256": "6f9d45f9aff24164d9665c9cba947f6c872b3d81c9199c111e4c44c77daccffe",
     "nistReferenceSampleFiles": 58,
     "nistReferenceSampleCases": 1280,
     "vectorFiles": {
@@ -48,9 +48,9 @@
       "unverified": 0
     },
     "cases": {
-      "total": 5615,
+      "total": 5613,
       "active": 5557,
-      "quarantined": 58
+      "quarantined": 56
     },
     "activeCasesByClass": {
       "nist-acvp-reference-sample": 1280,
@@ -91,24 +91,24 @@
       "unsupported"
     ],
     "polarities": ["positive", "negative", "boundary", "state-error"],
-    "matrixRows": 2243,
+    "matrixRows": 2247,
     "byEngine": {
       "cpp": {
         "label": "C++",
-        "mechanismCount": 165,
-        "advertisedCells": 2211,
-        "unsupportedCells": 32,
+        "mechanismCount": 163,
+        "advertisedCells": 2208,
+        "unsupportedCells": 39,
         "overall": {
           "covered": 16,
           "sampled": 2173,
-          "untested": 22
+          "untested": 19
         },
         "byPolarity": {
           "positive": {
             "covered": 250,
             "sampled": 1828,
-            "untested": 133,
-            "denominator": 2211,
+            "untested": 130,
+            "denominator": 2208,
             "byStatus": {
               "acvts-issued": 0,
               "nist-reference": 744,
@@ -117,15 +117,15 @@
               "differential": 0,
               "round-trip": 850,
               "behavior-only": 458,
-              "untested": 133,
+              "untested": 130,
               "unsupported": 0
             }
           },
           "negative": {
             "covered": 93,
             "sampled": 63,
-            "untested": 2055,
-            "denominator": 2211,
+            "untested": 2052,
+            "denominator": 2208,
             "byStatus": {
               "acvts-issued": 0,
               "nist-reference": 118,
@@ -134,15 +134,15 @@
               "differential": 0,
               "round-trip": 0,
               "behavior-only": 27,
-              "untested": 2055,
+              "untested": 2052,
               "unsupported": 0
             }
           },
           "boundary": {
             "covered": 46,
             "sampled": 193,
-            "untested": 1972,
-            "denominator": 2211,
+            "untested": 1969,
+            "denominator": 2208,
             "byStatus": {
               "acvts-issued": 0,
               "nist-reference": 178,
@@ -151,15 +151,15 @@
               "differential": 0,
               "round-trip": 54,
               "behavior-only": 0,
-              "untested": 1972,
+              "untested": 1969,
               "unsupported": 0
             }
           },
           "state-error": {
             "covered": 917,
             "sampled": 0,
-            "untested": 1294,
-            "denominator": 2211,
+            "untested": 1291,
+            "denominator": 2208,
             "byStatus": {
               "acvts-issued": 0,
               "nist-reference": 0,
@@ -168,7 +168,7 @@
               "differential": 0,
               "round-trip": 0,
               "behavior-only": 917,
-              "untested": 1294,
+              "untested": 1291,
               "unsupported": 0
             }
           }
@@ -199,54 +199,54 @@
       },
       "rust": {
         "label": "Rust",
-        "mechanismCount": 179,
-        "advertisedCells": 2235,
+        "mechanismCount": 181,
+        "advertisedCells": 2239,
         "unsupportedCells": 8,
         "overall": {
           "covered": 16,
-          "sampled": 2193,
-          "untested": 26
+          "sampled": 2194,
+          "untested": 29
         },
         "byPolarity": {
           "positive": {
             "covered": 254,
-            "sampled": 1851,
-            "untested": 130,
-            "denominator": 2235,
+            "sampled": 1852,
+            "untested": 133,
+            "denominator": 2239,
             "byStatus": {
               "acvts-issued": 0,
-              "nist-reference": 744,
+              "nist-reference": 745,
               "standard-kat": 5,
               "oracle": 25,
               "differential": 0,
               "round-trip": 869,
               "behavior-only": 462,
-              "untested": 130,
+              "untested": 133,
               "unsupported": 0
             }
           },
           "negative": {
             "covered": 94,
-            "sampled": 66,
-            "untested": 2075,
-            "denominator": 2235,
+            "sampled": 67,
+            "untested": 2078,
+            "denominator": 2239,
             "byStatus": {
               "acvts-issued": 0,
-              "nist-reference": 118,
+              "nist-reference": 119,
               "standard-kat": 0,
               "oracle": 11,
               "differential": 0,
               "round-trip": 0,
               "behavior-only": 31,
-              "untested": 2075,
+              "untested": 2078,
               "unsupported": 0
             }
           },
           "boundary": {
             "covered": 47,
             "sampled": 193,
-            "untested": 1995,
-            "denominator": 2235,
+            "untested": 1999,
+            "denominator": 2239,
             "byStatus": {
               "acvts-issued": 0,
               "nist-reference": 178,
@@ -255,15 +255,15 @@
               "differential": 0,
               "round-trip": 54,
               "behavior-only": 0,
-              "untested": 1995,
+              "untested": 1999,
               "unsupported": 0
             }
           },
           "state-error": {
             "covered": 923,
             "sampled": 1,
-            "untested": 1311,
-            "denominator": 2235,
+            "untested": 1315,
+            "denominator": 2239,
             "byStatus": {
               "acvts-issued": 0,
               "nist-reference": 0,
@@ -272,7 +272,7 @@
               "differential": 0,
               "round-trip": 0,
               "behavior-only": 924,
-              "untested": 1311,
+              "untested": 1315,
               "unsupported": 0
             }
           }
@@ -280,8 +280,8 @@
         "byArtifact": {
           "wasm": {
             "status": "registered",
-            "registeredCells": 2209,
-            "passedCells": 2197,
+            "registeredCells": 2210,
+            "passedCells": 2198,
             "failedCells": 5,
             "skippedCells": 0
           },
@@ -306,32 +306,32 @@
       "positive": {
         "parity": 2056,
         "divergent": 1,
-        "not-established": 147,
-        "single-engine": 39
+        "not-established": 144,
+        "single-engine": 46
       },
       "negative": {
         "parity": 150,
         "divergent": 6,
-        "not-established": 2048,
-        "single-engine": 39
+        "not-established": 2045,
+        "single-engine": 46
       },
       "boundary": {
         "parity": 236,
         "divergent": 3,
-        "not-established": 1965,
-        "single-engine": 39
+        "not-established": 1962,
+        "single-engine": 46
       },
       "state-error": {
         "parity": 913,
         "divergent": 0,
-        "not-established": 1291,
-        "single-engine": 39
+        "not-established": 1288,
+        "single-engine": 46
       }
     },
     "artifactKinds": {
       "wasm": {
         "status": "registered; partly recorded",
-        "note": "Registered tests target the shipped WebAssembly engines. Recorded results: 4988 from errorPathProbes (every registered error-path case, dual engine) (Node.js via vitest local venue (not a browser), 2026-10-30, hub 9e61dd12c); 96 from katRunner (every registered KatKind) (Node.js via vitest local venue (not a browser), 2026-10-30, hub 9e61dd12c); 14092 from useAcvpSuite (all categories, dual engine) (Node.js via vitest local venue (not a browser), 2026-11-13, hub d6011cede). Tests without a recorded result are never reported as passed."
+        "note": "Registered tests target the shipped WebAssembly engines. Recorded results: 4988 from errorPathProbes (every registered error-path case, dual engine) (Node.js via vitest local venue (not a browser), 2026-12-18, hub c57504de4); 96 from katRunner (every registered KatKind) (Node.js via vitest local venue (not a browser), 2026-12-18, hub c57504de4); 14094 from useAcvpSuite (all categories, dual engine) (Node.js via vitest local venue (not a browser), 2026-12-18, hub c57504de4). Tests without a recorded result are never reported as passed."
       },
       "native": {
         "status": "not-run",
@@ -345,27 +345,27 @@
     "engines": {
       "cpp": {
         "label": "C++",
-        "sourceCommit": "d1f62a418ce02d6d4aa90fc32674b7aad1a5f2a0",
-        "inventorySha256": "3d7d00d25931940d12f33c90a19cd02f71c7a88836b94dca4cf64b202b2202cd",
+        "sourceCommit": "defcff88307405343ddefb10822c54ca6b36a208",
+        "inventorySha256": "19b0f9ef864c1fd4008b90f0afc61cb3868856dce0785152d5fcb0cd776a1da1",
         "artifacts": [
           {
             "path": "public/wasm/softhsm.wasm",
-            "sha256": "9ce56d71c324a4893b7fd0080a63ff8ec379b9bf654ee6216915587ff13ad83b"
+            "sha256": "d9c090cda553504e03ecac7492adeccff5401a807cb82f4e23a850ab0d5905c5"
           },
           {
             "path": "public/wasm/softhsm.js",
-            "sha256": "367f93cfbcd2bab3575cd05d8e5aeb244ec7e054b69445ae7cdd018e5fbd0547"
+            "sha256": "2b154d4f52d18639ec1fdedaaebfda504a0cf2a7e1d8ac6401cdaafc5b50a4a3"
           }
         ]
       },
       "rust": {
         "label": "Rust",
-        "sourceCommit": "5443f045961e32ced16fdecc48b2700a4a1bc015",
-        "inventorySha256": "e14b4db3a4785dd1c8bdaf46db1f4fd427f8500a4970b20280479ded04973ed6",
+        "sourceCommit": "defcff88307405343ddefb10822c54ca6b36a208",
+        "inventorySha256": "6f5da627b83bfaadbb7ef18e45abf9a09509327d03dc522e443a761de50246cb",
         "artifacts": [
           {
             "path": "src/wasm/softhsmrustv3_bg.wasm",
-            "sha256": "fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0"
+            "sha256": "9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd"
           },
           {
             "path": "src/wasm/softhsmrustv3_bg.js",
@@ -377,15 +377,16 @@
   },
   "waivers": {
     "source": "src/data/validation/coverage-waivers.json",
-    "entries": 19,
+    "entries": 21,
     "byStatus": {
-      "approved": 19
+      "approved": 19,
+      "baseline-pending-review": 2
     },
     "approvedEntries": 19,
     "waivedCells": 48,
-    "pendingReviewCells": 0,
-    "staleCells": 0,
-    "statement": "0 of 19 waivers are baseline-pending-review (not approvals); 19 approved."
+    "pendingReviewCells": 3,
+    "staleCells": 3,
+    "statement": "2 of 21 waivers are baseline-pending-review (not approvals); 19 approved."
   },
   "nativeSuites": {
     "source": "src/data/validation/native-conformance.generated.json",
@@ -426,9 +427,9 @@
           "commitsBehindPinnedHsmMain": 22,
           "engineCommitOnPinnedMainHistory": true,
           "wasmBundle": "softhsm-cpp-engine",
-          "wasmBundleHsmCommit": "d1f62a418ce02d6d4aa90fc32674b7aad1a5f2a0",
+          "wasmBundleHsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
           "engineCommitEqualsWasmBundleCommit": false,
-          "commitsFromEngineToWasmBundle": 2,
+          "commitsFromEngineToWasmBundle": 105,
           "commitsFromWasmBundleToEngine": 0
         }
       },
@@ -464,10 +465,10 @@
           "commitsBehindPinnedHsmMain": 3,
           "engineCommitOnPinnedMainHistory": true,
           "wasmBundle": "softhsmrustv3-engine",
-          "wasmBundleHsmCommit": "5443f045961e32ced16fdecc48b2700a4a1bc015",
+          "wasmBundleHsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
           "engineCommitEqualsWasmBundleCommit": false,
-          "commitsFromEngineToWasmBundle": 0,
-          "commitsFromWasmBundleToEngine": 7
+          "commitsFromEngineToWasmBundle": 81,
+          "commitsFromWasmBundleToEngine": 0
         }
       },
       {
@@ -489,8 +490,8 @@
       "runner": "errorPathProbes (every registered error-path case, dual engine)",
       "artifactKind": "wasm",
       "host": "Node.js via vitest local venue (not a browser)",
-      "hubCommit": "9e61dd12cd10947bba86e05456b51686b8b3a86c",
-      "recordedAt": "2026-10-30",
+      "hubCommit": "c57504de4f1d92bb65b17846cdfe7917cdada80b",
+      "recordedAt": "2026-12-18",
       "results": 4988,
       "byEngine": {
         "cpp": {
@@ -509,8 +510,8 @@
       "runner": "katRunner (every registered KatKind)",
       "artifactKind": "wasm",
       "host": "Node.js via vitest local venue (not a browser)",
-      "hubCommit": "9e61dd12cd10947bba86e05456b51686b8b3a86c",
-      "recordedAt": "2026-10-30",
+      "hubCommit": "c57504de4f1d92bb65b17846cdfe7917cdada80b",
+      "recordedAt": "2026-12-18",
       "results": 96,
       "byEngine": {
         "rust": {
@@ -524,9 +525,9 @@
       "runner": "useAcvpSuite (all categories, dual engine)",
       "artifactKind": "wasm",
       "host": "Node.js via vitest local venue (not a browser)",
-      "hubCommit": "d6011cede34ec94acb361e0feb6f7d34aca457c3",
-      "recordedAt": "2026-11-13",
-      "results": 14092,
+      "hubCommit": "c57504de4f1d92bb65b17846cdfe7917cdada80b",
+      "recordedAt": "2026-12-18",
+      "results": 14094,
       "byEngine": {
         "cpp": {
           "pass": 7029,
@@ -534,7 +535,7 @@
           "skip": 4
         },
         "rust": {
-          "pass": 7015,
+          "pass": 7017,
           "fail": 31
         }
       },
@@ -2310,17 +2311,17 @@
   },
   "openGaps": {
     "source": "public/data/validation/coverage-matrix.json (openGaps; curated entries from src/data/validation/open-gaps.json)",
-    "total": 95,
+    "total": 97,
     "byStatus": {
-      "open": 86,
+      "open": 88,
       "in-progress": 1,
       "accepted-limitation": 8
     },
     "byOrigin": {
       "curated": 30,
-      "generated": 65
+      "generated": 67
     },
-    "unassignedOwner": 95,
+    "unassignedOwner": 97,
     "curated": [
       {
         "id": "kmac256-quarantined",
@@ -2587,11 +2588,11 @@
     "validRecords": 96,
     "statusCounts": {
       "source-verified": 96,
-      "awaiting-review": 25
+      "awaiting-review": 27
     },
     "awaiting": {
       "vector-source": 2,
-      "coverage-waiver": 19,
+      "coverage-waiver": 21,
       "public-claim": 3,
       "learn-module-practitioner": 1
     },
@@ -3416,6 +3417,20 @@
         "status": "awaiting-review"
       },
       {
+        "id": "coverage-waiver:baseline-CKM_KMAC128",
+        "kind": "coverage-waiver",
+        "title": "CKM_KMAC128 (rust): 1 cell pattern(s), status baseline-pending-review",
+        "requirement": "Two distinct named reviewers confirm the untested cells may stay untested for this release (or reject the waiver).",
+        "status": "awaiting-review"
+      },
+      {
+        "id": "coverage-waiver:baseline-CKM_KMAC256",
+        "kind": "coverage-waiver",
+        "title": "CKM_KMAC256 (rust): 2 cell pattern(s), status baseline-pending-review",
+        "requirement": "Two distinct named reviewers confirm the untested cells may stay untested for this release (or reject the waiver).",
+        "status": "awaiting-review"
+      },
+      {
         "id": "public-claim:coverage-matrix",
         "kind": "public-claim",
         "title": "Published coverage matrix (public/data/validation/coverage-matrix.json)",
@@ -3455,7 +3470,7 @@
         "src/data/validation/validation-counts.generated.json",
         "src/utils/katEvidence.test.ts"
       ],
-      "basis": "All 9769 registered cases carry one of the 8 plan §2.1 classes and 0 active cases are unverified. UI wording is held to those classes by the static guards in src/utils/katEvidence.test.ts (unit suite, not re-run here)."
+      "basis": "All 9771 registered cases carry one of the 8 plan §2.1 classes and 0 active cases are unverified. UI wording is held to those classes by the static guards in src/utils/katEvidence.test.ts (unit suite, not re-run here)."
     },
     {
       "n": 2,
@@ -3465,7 +3480,7 @@
         "src/data/validation/vector-manifest.json",
         "src/data/validation/validation-counts.generated.json"
       ],
-      "basis": "98 active vector files, 0 without provenance; 58 case(s) quarantined. Recorded publishability gaps (provenance present but incomplete): oracle-version-not-recorded ×1."
+      "basis": "98 active vector files, 0 without provenance; 56 case(s) quarantined. Recorded publishability gaps (provenance present but incomplete): oracle-version-not-recorded ×1."
     },
     {
       "n": 3,

@@ -313,7 +313,13 @@ export const HsmPlayground = () => {
         const curve = ['P-256', 'P-384', 'P-521'].includes(algo ?? '')
           ? (algo as 'P-256' | 'P-384' | 'P-521')
           : 'P-256'
-        const { pubHandle, privHandle } = hsm_generateECKeyPair(M, hSession, curve, false, 'sign')
+        const { pubHandle, privHandle } = hsm_generateECKeyPair(
+          M,
+          hSession,
+          curve,
+          false,
+          'ecdh-auto'
+        )
         registerKey(M, hSession, {
           handle: pubHandle,
           family: 'ecdh',
@@ -675,7 +681,7 @@ export const HsmPlayground = () => {
             data-tour="pkcs-rail"
             className="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar lg:overflow-visible -mx-1 px-1 lg:mx-0 lg:px-0 lg:sticky lg:top-0"
           >
-            <span className="hidden lg:block text-[10px] font-bold uppercase tracking-wide text-muted-foreground px-2 pb-1">
+            <span className="type-eyebrow hidden lg:block font-bold text-muted-foreground px-2 pb-1">
               Primitives
             </span>
             {RAIL.map((r) => {
@@ -701,7 +707,7 @@ export const HsmPlayground = () => {
                 >
                   <span
                     className={clsx(
-                      'font-mono text-[10px] rounded px-1 py-0.5',
+                      'font-mono type-code rounded px-1 py-0.5',
                       // bg-primary/20 under text-primary sat at 4.05:1 (round-9 probe); /10 clears AA.
                       on ? 'bg-primary/10' : 'bg-muted'
                     )}
@@ -721,7 +727,7 @@ export const HsmPlayground = () => {
               <TokenSetupPanel />
             </div>
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <h4 className="text-base font-semibold flex items-center gap-2 font-display text-heading">
+              <h4 className="type-block-title flex items-center gap-2">
                 <activeRail.icon size={16} className="text-primary" aria-hidden="true" />
                 {activeRail.label}
               </h4>
@@ -798,7 +804,7 @@ export const HsmPlayground = () => {
       {/* Unconditional, above the role-gated banner: the only sentence on this
           surface that said what it is used to live inside ExecutiveRedirectBanner,
           rendered for executive/grc only — so the developer persona, the persona
-          most likely to carry an artefact out of here, saw nothing
+          most likely to carry an artifact out of here, saw nothing
           (education-notice remediation 2026-09-26). */}
       <EducationNotice tone="strong" className="mb-4 shrink-0" />
       {(role === 'executive' || role === 'grc') && (

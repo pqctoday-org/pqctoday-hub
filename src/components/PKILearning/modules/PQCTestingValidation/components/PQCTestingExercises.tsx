@@ -27,7 +27,7 @@ interface Scenario {
   paths: string[]
 }
 
-const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
+const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven']
 
 export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
   onNavigateToWorkshop,
@@ -42,7 +42,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
       badge: 'Passive Discovery',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'Modbus TCP appears as plaintext (no encryption at all) — highest risk. TLS 1.2 with CBC mode is present on the historian. DNP3 uses HMAC-SHA-256 (authentication only, no confidentiality). Only one segment uses hybrid TLS. Critical finding: three connections transmitting operational data with zero cryptographic protection.',
+        'Modbus TCP appears as plaintext (no encryption at all) — highest risk. TLS 1.2 with CBC mode is present on the historian. DNP3 uses HMAC-SHA-256 (authentication only, no confidentiality). No hybrid TLS appears on this segment (hybrid flows show up in the datacenter and cloud segments). Critical finding: Modbus TCP carries operational data with no cryptographic protection, and DNP3 gives authentication without confidentiality.',
       productionCheck:
         'Decision & evidence: Keep OT inventory strictly passive (SPAN/TAP), classify unobserved capabilities as "unknown" rather than "unsupported", and corroborate with vendor firmware records before scheduling maintenance-window changes.',
       config: { step: 0 },
@@ -56,7 +56,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
       badge: 'Active Scanning',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/50',
       observe:
-        'VPN gateway shows DH Group 14 (2048-bit) — quantum-vulnerable and scheduled for NIST deprecation after 2030. RSA-2048 certificate also flags for replacement. SSH bastion uses legacy curve25519 key exchange without hybrid. The cloud proxy is already using X25519+ML-KEM-768 hybrid TLS — ahead of the VPN.',
+        'VPN gateway shows DH Group 14 (2048-bit) — quantum-vulnerable and scheduled for NIST deprecation after 2030. RSA-2048 certificate also flags for replacement. SSH bastion already uses the hybrid sntrup761x25519 key exchange (Streamlined NTRU Prime, not ML-KEM), while the devbox SSH endpoint uses curve25519 without hybrid. The cloud proxy is already using X25519+ML-KEM-768 hybrid TLS — ahead of the VPN.',
       productionCheck:
         'Decision & evidence: Obtain operations approval before active probing, capture negotiated IKEv2/SSH/TLS parameters per endpoint, and pair scan output with change-controlled firmware upgrade windows.',
       config: { step: 1 },
@@ -84,7 +84,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
       badge: 'Interop Testing',
       badgeColor: 'bg-warning/20 text-status-warning border-warning/50',
       observe:
-        'Chrome sends an oversized hybrid ClientHello (it adds about 1.2 KB: a 1,216 B key share vs 32 B). Legacy TLS 1.2 servers with small receive buffers reject the connection. Servers with default TLS 1.3 settings work correctly because the client can fall back to a classical key exchange the server supports. Root cause: 3 internal applications still on TLS 1.2 with default buffer sizes. Fix: update TLS 1.2 configurations or accelerate those apps to TLS 1.3.',
+        'Chrome sends an oversized hybrid ClientHello (it adds about 1.2 KB: a 1,216 B key share vs 32 B). Some older servers or middleboxes mishandle a hello that large. A TLS 1.3 server without the hybrid group can pick a classical group that the client also offers. Capture traces before you name a cause, then update the server or middlebox that drops the hello.',
       productionCheck:
         'Decision & evidence: Capture packet traces across client, middlebox, and origin server to confirm negotiated groups (RFC 10024 / RFC 9954) and verify that any fallback to classical TLS is visible and policy-approved.',
       config: { step: 3 },
@@ -125,10 +125,24 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
       config: { step: 5 },
       paths: [NETWORK_PATH],
     },
+    {
+      id: 'acvp-validation-tests',
+      title: 'ACVP Workflow & Known-Answer Validation',
+      description:
+        'A vendor claims their cryptographic library has passed NIST CAVP algorithm testing for ML-KEM and ML-DSA. In the ACVP Workflow & Validation Tests lab (Step 7), watch the simulated ACVP session, then run live PKCS#11 known-answer and functional tests against the SoftHSMv3 WASM engine. Distinguish each test’s evidence class and identify what a local round-trip test does and does not prove.',
+      badge: 'ACVP Validation',
+      badgeColor: 'bg-primary/20 text-primary border-primary/50',
+      observe:
+        'The console playback illustrates the ACVP submission flow without running cryptography, while the live panel executes real PKCS#11 calls locally against SoftHSMv3 WASM. Known-answer vectors compare outputs against published expected values, whereas round-trip tests only verify self-consistency. Neither constitutes an accredited ACVTS verdict or a NIST CMVP/CAVP certificate.',
+      productionCheck:
+        'Decision & evidence: Verify the vendor’s exact CMVP/CAVP certificate number, validated module version, operating environment, and approved algorithm list on NIST’s database, and run published NIST ACVP-Server vector sets in your own CI harness.',
+      config: { step: 6 },
+      paths: [NETWORK_PATH, CERTIFICATION_PATH],
+    },
   ]
 
-  // The certification route keeps only the scenario for its own part of the lesson (TVLA);
-  // every other route, and the view with no route chosen, keeps all six.
+  // The certification route keeps only the scenarios for its own parts of the lesson (TVLA and ACVP);
+  // every other route, and the view with no route chosen, keeps all seven.
   const scenarios = useLearnPathFilter(allScenarios, 'pqc-testing-validation')
 
   const handleTryIt = (scenario: Scenario) => {
@@ -141,7 +155,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Practice Scenarios</h2>
+        <h2 className="type-section-title mb-2">Practice Scenarios</h2>
         <p className="text-sm text-muted-foreground">
           {COUNT_WORDS[scenarios.length] ?? scenarios.length} real-world PQC testing{' '}
           {scenarios.length === 1 ? 'scenario — designed' : 'scenarios — each designed'} to reveal a
@@ -154,7 +168,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
         {scenarios.map((scenario, index) => (
           <div key={scenario.id} className="glass-panel p-6 space-y-3">
             <div className="flex items-start justify-between gap-4">
-              <h3 className="font-bold text-foreground">
+              <h3 className="type-block-title">
                 {index + 1}. {scenario.title}
               </h3>
               <span
@@ -184,7 +198,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
             <Button
               variant="ghost"
               onClick={() => handleTryIt(scenario)}
-              className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
+              className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
             >
               <Play size={14} />
               Try It

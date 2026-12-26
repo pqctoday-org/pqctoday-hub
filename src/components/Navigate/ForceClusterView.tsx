@@ -14,23 +14,34 @@
  * directly instead.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, ChevronDown, Filter, Home, Search, X } from 'lucide-react'
+import { BookOpen, ChevronDown, Filter, Home, Minus, Plus, Search, X } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import {
+  faceCameraQuaternion,
+  loadNodeShapes,
+  shapeScaleForDistance,
+  writeNodeLayerMatrices,
+  type NodeShapeGeometries,
+} from './nodeShapes'
+import {
   buildForceClusterGraph,
+  loadPatentsIntoGraph,
+  resolveGraphNodeId,
   type ForceClusterGraph,
   type ForceClusterNode,
   type ForceClusterNodeType,
 } from '@/data/forceClusterGraph'
 import { NavigateDetailPanel } from './NavigateDetailPanel'
 import { NavigateSearch } from './NavigateSearch'
-import { GRAPH_TOKEN, NODE_TYPES, TYPE_LABEL } from './graphVisuals'
+import { DEFAULT_ENABLED_TYPES, GRAPH_TOKEN, NODE_TYPES, TYPE_LABEL } from './graphVisuals'
+import { Expander, resolveChartColor, type ChartTokenSpec } from '@/components/grammar'
 import {
   buildVisibleSubgraph,
   DEFAULT_MAX_NODES,
+  dimensionOptions,
   filterNodes,
   MAX_NODES_STEP,
   MIN_MAX_NODES,
@@ -60,21 +71,26 @@ import { TourCaption } from './TourCaption'
 import { Button } from '@/components/ui/button'
 import { NavigateGuide, NavigateRelatedPages } from './NavigateGuide'
 import { NAVIGATE_ROLE_START } from './navigateRoleStart'
+import { cn } from '@/lib/utils'
 import { PERSONAS } from '@/data/learningPersonas'
-import { BlockFrame, BlockSkeleton, NoticeLine, PageHeader } from '@/components/grammar'
+import {
+  BlockFrame,
+  BlockSkeleton,
+  CANVAS_PAGE_COLUMN,
+  CANVAS_STAGE,
+  NoticeLine,
+  PageHeader,
+} from '@/components/grammar'
 import { guideStartsClosed, isGuideVisible, REOPEN_GUIDE } from './guideState'
 import { usePersonaStore } from '@/store/usePersonaStore'
 
-function resolveGraphColor(varName: string, fallback: string): THREE.Color {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim()
-  if (!raw) return new THREE.Color(fallback)
-  // The design tokens store channels in the modern space-separated CSS4 form
-  // ("200 75% 32%"), but three.js's Color.setStyle() hsl parser only matches
-  // the legacy comma-separated form ("200, 75%, 32%") — without commas it
-  // silently fails to match and leaves the color unset (found via real
-  // browser verification, 2026-08-28: every node rendered flat gray).
-  const commaSeparated = raw.trim().split(/\s+/).join(', ')
-  return new THREE.Color().setStyle(`hsl(${commaSeparated})`)
+function resolveGraphColor(token: ChartTokenSpec): THREE.Color {
+  const isDark = document.documentElement.classList.contains('dark')
+  const cssColor = resolveChartColor(
+    token.varName,
+    isDark ? token.fallback.dark : token.fallback.light
+  )
+  return new THREE.Color().setStyle(cssColor)
 }
 
 /** Evenly distributes `count` points on a sphere of the given radius (golden-angle spiral). */
@@ -171,7 +187,9 @@ const EDGE_TARGET_DIST = 3.2
 const EDGE_ATTRACTION = 0.012
 const SUB_HOME_RESTORE = 0.05
 const TYPE_HOME_RESTORE = 0.006
-const RELAX_ITERATIONS = 60
+const RELAX_ITERATIONS = 24
+// Time budget cap so initial warm-up settles well under 2s even on constrained CPUs.
+const RELAX_MAX_MS = 800
 
 interface GraphLayout {
   position: Map<string, THREE.Vector3>
@@ -257,7 +275,17 @@ function computeLayout(
   const cellKey = (p: THREE.Vector3) =>
     `${Math.floor(p.x / cellSize)}_${Math.floor(p.y / cellSize)}_${Math.floor(p.z / cellSize)}`
 
+  const tmp = new THREE.Vector3()
+  const relaxStart = typeof performance !== 'undefined' ? performance.now() : 0
+
   for (let iter = 0; iter < RELAX_ITERATIONS; iter++) {
+    if (
+      iter > 0 &&
+      typeof performance !== 'undefined' &&
+      performance.now() - relaxStart >= RELAX_MAX_MS
+    ) {
+      break
+    }
     for (const [, nodes] of byType) {
       const grid = new Map<string, ForceClusterNode[]>()
       for (const node of nodes) {
@@ -288,14 +316,12 @@ function computeLayout(
                 checked.add(pairKey)
                 const b = position.get(other.id)
                 if (!b) continue
-                const diff = a.clone().sub(b)
-                const dist = Math.max(diff.length(), 0.001)
+                tmp.subVectors(a, b)
+                const dist = Math.max(tmp.length(), 0.001)
                 if (dist < REPULSION_MIN_SEP) {
-                  const push = diff
-                    .normalize()
-                    .multiplyScalar((REPULSION_MIN_SEP - dist) * REPULSION_STRENGTH)
-                  a.add(push)
-                  b.sub(push)
+                  tmp.multiplyScalar(((REPULSION_MIN_SEP - dist) * REPULSION_STRENGTH) / dist)
+                  a.add(tmp)
+                  b.sub(tmp)
                 }
               }
             }
@@ -307,12 +333,12 @@ function computeLayout(
       const a = position.get(edge.from)
       const b = position.get(edge.to)
       if (!a || !b) continue
-      const diff = b.clone().sub(a)
-      const dist = diff.length()
+      tmp.subVectors(b, a)
+      const dist = tmp.length()
       if (dist > EDGE_TARGET_DIST) {
-        const pull = diff.normalize().multiplyScalar((dist - EDGE_TARGET_DIST) * EDGE_ATTRACTION)
-        a.add(pull)
-        b.sub(pull)
+        tmp.multiplyScalar(((dist - EDGE_TARGET_DIST) * EDGE_ATTRACTION) / dist)
+        a.add(tmp)
+        b.sub(tmp)
       }
     }
     for (const node of graph.nodes) {
@@ -320,8 +346,10 @@ function computeLayout(
       const sHome = subHome.get(node.id)
       const tHome = typeHome.get(node.id)
       if (!pos || !sHome || !tHome) continue
-      pos.add(sHome.clone().sub(pos).multiplyScalar(SUB_HOME_RESTORE))
-      pos.add(tHome.clone().sub(pos).multiplyScalar(TYPE_HOME_RESTORE))
+      tmp.subVectors(sHome, pos).multiplyScalar(SUB_HOME_RESTORE)
+      pos.add(tmp)
+      tmp.subVectors(tHome, pos).multiplyScalar(TYPE_HOME_RESTORE)
+      pos.add(tmp)
     }
     // Held in place every pass (not restored once at the end) so a new node
     // relaxes against the neighbours as the reader sees them, not against
@@ -407,8 +435,9 @@ interface MotionPrefs {
 }
 
 function defaultMotionMode(): MotionMode {
-  if (typeof window === 'undefined') return 'spin'
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'off' : 'spin'
+  // Start stationary by default so readers can inspect nodes without motion sickness;
+  // Spin and Tour remain one click away in MotionControls.
+  return 'off'
 }
 
 /** Reads persisted mode/speed from localStorage, falling back safely on anything malformed — a corrupt or hand-edited value must not wedge the page. */
@@ -525,28 +554,40 @@ interface BuiltScene {
    * otherwise; a real re-cluster is what "refresh the clustering" means.
    */
   applyFilters: (filters: GraphFilters, options?: { keepPositions?: boolean }) => LayoutSnapshot
+  /** Swap the backing graph (e.g. after merging the lazy-loaded `patents` shard) before re-applying filters. */
+  setGraph: (nextGraph: ForceClusterGraph) => void
   /** The layout produced by buildScene's own initial applyFilters() call, so callers don't need to re-derive it. */
   initialLayout: LayoutSnapshot
 }
 
+/** Shape orientation before the first frame turns it toward the camera; the per-frame pass in ForceClusterView replaces it. */
+const INITIAL_SHAPE_ORIENTATION = new THREE.Quaternion()
+
 function buildScene(
   graph: ForceClusterGraph,
   handlers: SceneHandlers,
-  initialFilters: GraphFilters
+  initialFilters: GraphFilters,
+  shapes: NodeShapeGeometries
 ): BuiltScene {
+  let currentGraph = graph
   const scene = new THREE.Scene()
-  scene.add(new THREE.AmbientLight(0xffffff, 0.6))
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.8)
+  // Sky/ground fill plus a key and a rim light, so the node shapes' bevels and
+  // raised details read as solid forms; flat ambient light hid them.
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb8c0cc, 0.75))
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.9)
   dirLight.position.set(30, 40, 20)
   scene.add(dirLight)
+  const rimLight = new THREE.DirectionalLight(0xffffff, 0.35)
+  rimLight.position.set(-25, 10, -30)
+  scene.add(rimLight)
 
   // Sizing stays keyed to each node's degree in the FULL graph (not the
   // filtered subgraph) so a node's size doesn't jump around just because
   // something else got filtered out — only its presence/position does.
   const maxDegree = graph.nodes.reduce((m, n) => Math.max(m, n.degree), 0)
 
-  const geometry = new THREE.SphereGeometry(1, 10, 10)
-  const dummy = new THREE.Object3D()
+  // A type the shape file doesn't provide falls back to this sphere.
+  const fallbackGeometry = new THREE.SphereGeometry(1, 10, 10)
   const rotatingGroup = new THREE.Group()
   rotatingGroup.name = 'force-cluster-graph'
   scene.add(rotatingGroup)
@@ -562,7 +603,9 @@ function buildScene(
     for (const child of [...rotatingGroup.children]) {
       rotatingGroup.remove(child)
       if (child instanceof THREE.Mesh || child instanceof THREE.LineSegments) {
-        child.geometry.dispose()
+        // Node layers share one geometry per type across every re-filter;
+        // only the per-layer edge geometry is owned by the child.
+        if (!child.userData.sharedGeometry) child.geometry.dispose()
         const material = Array.isArray(child.material) ? child.material : [child.material]
         for (const m of material) m.dispose()
       } else if (child instanceof CSS2DObject) {
@@ -574,7 +617,7 @@ function buildScene(
       }
     }
 
-    const subgraph = buildVisibleSubgraph(graph, filters)
+    const subgraph = buildVisibleSubgraph(currentGraph, filters)
     const { nodes: visibleNodes, edges: visibleEdges } = subgraph
     const nodesById = new Map(visibleNodes.map((n) => [n.id, n]))
 
@@ -625,7 +668,7 @@ function buildScene(
     for (const [type, nodes] of byType) {
       // eslint-disable-next-line security/detect-object-injection -- type is drawn from the typed ForceClusterNodeType union, not user input
       const token = GRAPH_TOKEN[type]
-      const baseColor = resolveGraphColor(token.varName, token.fallback)
+      const baseColor = resolveGraphColor(token)
 
       const nodesByTier = new Map<number, ForceClusterNode[]>()
       for (const node of nodes) {
@@ -642,30 +685,23 @@ function buildScene(
           transparent: opacity < 1,
           opacity,
         })
+        const geometry = shapes.get(type) ?? fallbackGeometry
         const mesh = new THREE.InstancedMesh(geometry, material, tierNodes.length)
+        mesh.userData.sharedGeometry = true
         mesh.name = `graph-layer-${type}-tier${tier}`
         // Click-to-select (§ detail panel) resolves an InstancedMesh raycast hit's
         // instanceId back to a real node via this — three.js's userData bag is the
         // straightforward way to carry app data alongside a scene object.
         mesh.userData.nodes = tierNodes
-        // A category/sub-category spotlight hides non-matching instances by
-        // zeroing their scale (see applySpotlightVisibility) rather than
-        // moving/rebuilding anything — baseMatrices is what lets that be
-        // undone exactly, restoring each instance to its real clustered
-        // position instead of re-running layout.
-        const baseMatrices: THREE.Matrix4[] = []
-        tierNodes.forEach((node, i) => {
-          const pos = positionById.get(node.id)
-          if (!pos) return
-          dummy.position.copy(pos)
-          dummy.scale.setScalar(NODE_RADIUS)
-          dummy.updateMatrix()
-          mesh.setMatrixAt(i, dummy.matrix)
-          // eslint-disable-next-line security/detect-object-injection -- i is tierNodes.forEach's own numeric loop index, not user input
-          baseMatrices[i] = dummy.matrix.clone()
-        })
-        mesh.userData.baseMatrices = baseMatrices
-        mesh.instanceMatrix.needsUpdate = true
+        // Instance matrices are rebuilt from these each time the shapes turn
+        // toward the camera (ForceClusterView's per-frame pass) or a
+        // category/sub-category spotlight hides non-matching instances by
+        // zeroing their scale (applySpotlightVisibility) — nothing moves or
+        // relayouts, and a cleared spotlight restores each instance exactly.
+        mesh.userData.positions = tierNodes.map((node) => positionById.get(node.id))
+        mesh.userData.hidden = tierNodes.map(() => false)
+        mesh.userData.radius = NODE_RADIUS
+        writeNodeLayerMatrices(mesh, INITIAL_SHAPE_ORIENTATION)
         rotatingGroup.add(mesh)
       }
     }
@@ -715,7 +751,7 @@ function buildScene(
     )
     edgeGeometry.setAttribute('position', edgePositionAttr)
     const edgeMaterial = new THREE.LineBasicMaterial({
-      color: resolveGraphColor('--muted-foreground', '#8a8f98'),
+      color: new THREE.Color().setStyle(resolveChartColor('--muted-foreground', [220, 10, 48])),
       transparent: true,
       opacity: 0.12,
       depthWrite: false,
@@ -857,8 +893,12 @@ function buildScene(
     return { positionById, typeCenters, subCenters, visibleNodes }
   }
 
+  const setGraph = (nextGraph: ForceClusterGraph) => {
+    currentGraph = nextGraph
+  }
+
   const initialLayout = applyFilters(initialFilters)
-  return { scene, applyFilters, initialLayout }
+  return { scene, applyFilters, setGraph, initialLayout }
 }
 
 export function ForceClusterView() {
@@ -869,6 +909,12 @@ export function ForceClusterView() {
   const [loading, setLoading] = useState(true)
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [graph, setGraph] = useState<ForceClusterGraph | null>(null)
+  const graphRef = useRef<ForceClusterGraph | null>(null)
+  useEffect(() => {
+    graphRef.current = graph
+  }, [graph])
+  const sceneSetGraphRef = useRef<((nextGraph: ForceClusterGraph) => void) | null>(null)
+  const patentsLoadingRef = useRef<Promise<ForceClusterGraph> | null>(null)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const selectedNodeIdRef = useRef<string | null>(null)
   useEffect(() => {
@@ -889,21 +935,33 @@ export function ForceClusterView() {
 
   const [maxNodes, setMaxNodes] = useState(DEFAULT_MAX_NODES)
   const [enabledTypes, setEnabledTypes] = useState<ReadonlySet<ForceClusterNodeType>>(
-    () => new Set(NODE_TYPES)
+    () => new Set(DEFAULT_ENABLED_TYPES)
   )
   // Sub-categories switched off, keyed by graphFilters.subKey — see
   // GraphFilters.disabledSubs for why these are exclusions.
   const [disabledSubs, setDisabledSubs] = useState<ReadonlySet<string>>(() => new Set())
+  const [roleFilter, setRoleFilter] = useState<string | null>(null)
+  const [geoFilter, setGeoFilter] = useState<string | null>(null)
+  const [profFilter, setProfFilter] = useState<string | null>(null)
+  const [dimensionsOpen, setDimensionsOpen] = useState(false)
   // Which category's sub-category chip row is expanded in the filter panel
-  // (one at a time — 12 rows of up to 26 chips would swamp the panel).
+  // (one at a time — 18 rows of chips would swamp the panel).
   const [expandedType, setExpandedType] = useState<ForceClusterNodeType | null>(null)
   // Nodes the reader followed a drawer connection to that the filters or the
   // count cap would otherwise hide — see GraphFilters.pinnedNodeIds. Cleared by
   // any filter change (applyLayout), which re-clusters from scratch anyway.
   const [revealedNodeIds, setRevealedNodeIds] = useState<ReadonlySet<string>>(EMPTY_NODE_IDS)
   const filters = useMemo<GraphFilters>(
-    () => ({ enabledTypes, disabledSubs, maxNodes, pinnedNodeIds: revealedNodeIds }),
-    [enabledTypes, disabledSubs, maxNodes, revealedNodeIds]
+    () => ({
+      enabledTypes,
+      disabledSubs,
+      maxNodes,
+      pinnedNodeIds: revealedNodeIds,
+      roleFilter,
+      geoFilter,
+      profFilter,
+    }),
+    [enabledTypes, disabledSubs, maxNodes, revealedNodeIds, roleFilter, geoFilter, profFilter]
   )
   // The scene-setup effect runs once and needs the filters current at that
   // moment for buildScene's initial layout — same mirror pattern as
@@ -1011,6 +1069,7 @@ export function ForceClusterView() {
 
   // And for the Home button: flies the camera back to the overview.
   const resetViewRef = useRef<(() => void) | null>(null)
+  const zoomByRef = useRef<((factor: number) => void) | null>(null)
 
   const motionModeRef = useRef<MotionMode>(motionMode)
   const motionSpeedRef = useRef<number>(motionSpeed)
@@ -1090,6 +1149,9 @@ export function ForceClusterView() {
     setEnabledTypes(next.enabledTypes)
     setDisabledSubs(next.disabledSubs)
     setMaxNodes(next.maxNodes)
+    setRoleFilter(next.roleFilter ?? null)
+    setGeoFilter(next.geoFilter ?? null)
+    setProfFilter(next.profFilter ?? null)
     setSelectedNodeId(null) // a relayout invalidates the previously selected node's on-screen position
     setClusterSelection(null) // ...and the meshes/edges a spotlight was tracking
     setRevealedNodeIds(EMPTY_NODE_IDS) // a filter change is a fresh view: revealed nodes go back to the cap
@@ -1103,11 +1165,37 @@ export function ForceClusterView() {
     }
   }
 
+  const ensurePatentsLoaded = (): Promise<ForceClusterGraph | null> => {
+    const current = graphRef.current
+    if (!current) return Promise.resolve(null)
+    if (current.patentsLoaded) return Promise.resolve(current)
+    patentsLoadingRef.current ??= loadPatentsIntoGraph(current)
+      .then((merged) => {
+        graphRef.current = merged
+        sceneSetGraphRef.current?.(merged)
+        setGraph(merged)
+        return merged
+      })
+      .finally(() => {
+        patentsLoadingRef.current = null
+      })
+    return patentsLoadingRef.current
+  }
+
   const toggleType = (type: ForceClusterNodeType) => {
     const next = new Set(enabledTypes)
-    if (next.has(type)) next.delete(type)
-    else next.add(type)
-    applyLayout({ ...filters, enabledTypes: next })
+    const turningOn = !next.has(type)
+    if (turningOn) next.add(type)
+    else next.delete(type)
+    const nextFilters: GraphFilters = { ...filters, enabledTypes: next }
+    if (type === 'patent' && turningOn && graphRef.current && !graphRef.current.patentsLoaded) {
+      setEnabledTypes(next)
+      void ensurePatentsLoaded().then((merged) => {
+        if (merged) applyLayout(nextFilters)
+      })
+      return
+    }
+    applyLayout(nextFilters)
   }
 
   const toggleSub = (type: ForceClusterNodeType, sub: string) => {
@@ -1297,6 +1385,9 @@ export function ForceClusterView() {
     MIN_MAX_NODES,
     Math.ceil(filteredCount / MAX_NODES_STEP) * MAX_NODES_STEP
   )
+  const dims = useMemo(() => (graph ? dimensionOptions(graph, 8) : null), [graph])
+  const activeDimCount = (roleFilter ? 1 : 0) + (geoFilter ? 1 : 0) + (profFilter ? 1 : 0)
+
   const subsByType = useMemo(() => {
     const map = new Map<ForceClusterNodeType, { sub: string; count: number }[]>()
     if (graph) for (const type of NODE_TYPES) map.set(type, subCategoriesOf(graph, type))
@@ -1334,9 +1425,19 @@ export function ForceClusterView() {
     const nodeParam = searchParams.get('node')
     const typeParam = searchParams.get('type')
     const subParam = searchParams.get('sub')
-    if (nodeParam && nodesById.has(nodeParam)) {
-      openedFromLinkRef.current = true
-      focusNode(nodeParam)
+    if (nodeParam) {
+      const resolvedId = resolveGraphNodeId(graph, nodeParam)
+      if (resolvedId) {
+        openedFromLinkRef.current = true
+        focusNode(resolvedId)
+      } else if (!graph.patentsLoaded && /^(PAT:|pat-)/i.test(nodeParam)) {
+        openedFromLinkRef.current = true
+        void ensurePatentsLoaded().then((merged) => {
+          if (!merged) return
+          const patentId = resolveGraphNodeId(merged, nodeParam)
+          if (patentId) focusNode(patentId)
+        })
+      }
     } else if (!error && typeParam && (NODE_TYPES as readonly string[]).includes(typeParam)) {
       openedFromLinkRef.current = Boolean(breadcrumbSelectRef.current)
       const type = typeParam as ForceClusterNodeType
@@ -1377,12 +1478,17 @@ export function ForceClusterView() {
     let pointerDownAt: { x: number; y: number } | null = null
     let canvasEl: HTMLCanvasElement | null = null
     let controlsStartHandler: (() => void) | null = null
+    let shapeGeometries: NodeShapeGeometries | null = null
     const container = containerRef.current
 
     async function setup() {
       if (!container) return
 
-      const builtGraph = await buildForceClusterGraph()
+      const [builtGraph, nodeShapes] = await Promise.all([
+        buildForceClusterGraph(),
+        loadNodeShapes(),
+      ])
+      shapeGeometries = nodeShapes
       if (cancelled || !container) return
       setGraph(builtGraph)
       if (builtGraph.nodes.length === 0) {
@@ -1484,12 +1590,27 @@ export function ForceClusterView() {
         flyToSpotlight(null) // null target = the default overview
       }
 
-      const { scene, applyFilters, initialLayout } = buildScene(
-        builtGraph,
-        handlers,
-        filtersRef.current
-      )
+      zoomByRef.current = (factor: number) => {
+        if (!controls) return
+        pauseTourIfRunning()
+        const offset = camera.position.clone().sub(controls.target)
+        const nextLen = Math.max(
+          controls.minDistance,
+          Math.min(controls.maxDistance, offset.length() * factor)
+        )
+        offset.setLength(nextLen)
+        camera.position.copy(controls.target).add(offset)
+        controls.update()
+      }
+
+      const {
+        scene,
+        applyFilters,
+        setGraph: setSceneGraph,
+        initialLayout,
+      } = buildScene(builtGraph, handlers, filtersRef.current, nodeShapes)
       applyFiltersRef.current = applyFilters
+      sceneSetGraphRef.current = setSceneGraph
       layoutSnapshotRef.current = initialLayout
       const rotatingGroup = scene.getObjectByName('force-cluster-graph')
 
@@ -1744,7 +1865,50 @@ export function ForceClusterView() {
           applyTourLabelFocus({ kind: 'node', type: node.type, node })
       }
 
-      const SPOTLIGHT_HIDE_SCALE = new THREE.Matrix4().makeScale(0, 0, 0)
+      // Every node shape faces the camera (a gear or a page seen edge-on is
+      // a line). In the overview (no spotlight, no selected node) shapes
+      // draw bigger the further out the camera is, so they stay readable
+      // (shapeScaleForDistance); a spotlight or a selection frames a tight
+      // cluster, where that would make shapes overlap, so they ease back to
+      // their own size there. Layers are rewritten only when the orientation
+      // or scale changes, or when a re-filter adds new ones (their
+      // orientedVersion doesn't match yet).
+      const shapeOrientation = new THREE.Quaternion()
+      const nextShapeOrientation = new THREE.Quaternion()
+      let shapeScale = 1
+      let shapeOrientationVersion = 0
+      function orientNodeShapes() {
+        if (!rotatingGroup) return
+        faceCameraQuaternion(camera, rotatingGroup, nextShapeOrientation)
+        const overview = !clusterSelectionRef.current && !selectedNodeIdRef.current
+        const targetScale = overview
+          ? shapeScaleForDistance(
+              controls ? camera.position.distanceTo(controls.target) : camera.position.length()
+            )
+          : 1
+        // Ease toward the target so entering or leaving a spotlight never jumps.
+        const nextScale =
+          Math.abs(targetScale - shapeScale) < 2e-3
+            ? targetScale
+            : shapeScale + (targetScale - shapeScale) * 0.15
+        if (
+          shapeOrientation.angleTo(nextShapeOrientation) > 1e-4 ||
+          Math.abs(nextScale - shapeScale) > 1e-3
+        ) {
+          shapeOrientation.copy(nextShapeOrientation)
+          shapeScale = nextScale
+          shapeOrientationVersion += 1
+        }
+        for (const child of rotatingGroup.children) {
+          if (
+            child instanceof THREE.InstancedMesh &&
+            child.userData.orientedVersion !== shapeOrientationVersion
+          ) {
+            writeNodeLayerMatrices(child, shapeOrientation, shapeScale)
+            child.userData.orientedVersion = shapeOrientationVersion
+          }
+        }
+      }
 
       /** Hides every node/edge outside `target` in place — zeroes non-matching instance scales and collapses non-matching edge segments to a point, using the base matrices/positions captured at layout time, so nothing relayouts or jumps. */
       function applySpotlightVisibility(target: ClusterSelection | null) {
@@ -1754,16 +1918,8 @@ export function ForceClusterView() {
         for (const child of rotatingGroup.children) {
           if (child instanceof THREE.InstancedMesh) {
             const nodes = child.userData.nodes as ForceClusterNode[]
-            const baseMatrices = child.userData.baseMatrices as THREE.Matrix4[]
-            for (let i = 0; i < nodes.length; i++) {
-              // eslint-disable-next-line security/detect-object-injection -- i is this loop's own numeric index bounded by nodes.length, not user input
-              const node = nodes[i]
-              // eslint-disable-next-line security/detect-object-injection -- i is this loop's own numeric index bounded by nodes.length, not user input
-              const base = baseMatrices[i]
-              if (!base) continue
-              child.setMatrixAt(i, matches(node.type, node.sub) ? base : SPOTLIGHT_HIDE_SCALE)
-            }
-            child.instanceMatrix.needsUpdate = true
+            child.userData.hidden = nodes.map((node) => !matches(node.type, node.sub))
+            writeNodeLayerMatrices(child, shapeOrientation, shapeScale)
           } else if (child.name === 'graph-edges' && child instanceof THREE.LineSegments) {
             const edgeMeta = child.userData.edgeMeta as {
               fromType: ForceClusterNodeType
@@ -1930,7 +2086,8 @@ export function ForceClusterView() {
       ) {
         const layout = layoutSnapshotRef.current
         if (!layout) return
-        const stops = buildItinerary(layout.visibleNodes, TOUR_TOP_N)
+        const topN = enabledTypesNow.size > 12 ? 1 : TOUR_TOP_N
+        const stops = buildItinerary(layout.visibleNodes, topN)
         setSkippedCategoryLabels(
           // eslint-disable-next-line security/detect-object-injection -- t is drawn from the typed ForceClusterNodeType union (NODE_TYPES), not user input
           skippedCategories(layout.visibleNodes, enabledTypesNow).map((t) => TYPE_LABEL[t])
@@ -2111,6 +2268,7 @@ export function ForceClusterView() {
             spotlightFlightRef.current = null
         }
         controls?.update()
+        orientNodeShapes()
         if (!touring) updateLod()
         renderer?.render(scene, camera)
         labelRenderer.render(scene, camera)
@@ -2195,6 +2353,7 @@ export function ForceClusterView() {
         controls.removeEventListener('start', controlsStartHandler)
       controls?.dispose()
       renderer?.setAnimationLoop(null)
+      for (const geometry of shapeGeometries?.values() ?? []) geometry.dispose()
       renderer?.dispose()
       container?.replaceChildren()
       applyFiltersRef.current = null
@@ -2202,6 +2361,7 @@ export function ForceClusterView() {
       tourControlRef.current = null
       focusNodeRef.current = null
       resetViewRef.current = null
+      zoomByRef.current = null
     }
   }, [loadAttempt])
 
@@ -2218,11 +2378,18 @@ export function ForceClusterView() {
   )
 
   return (
-    <div className="flex h-full w-full flex-col bg-background">
+    // A canvas page in the grammar: compact header on a phone, then the
+    // stage (CANVAS_STAGE), which keeps at least 70% of the screen height.
+    // On a phone the header used to leave the graph a strip about 55px tall.
+    // The column scrolls itself (CANVAS_PAGE_COLUMN): its box ends above the
+    // phone's bottom bar, so the stage's bottom controls stay reachable.
+    <div className={cn(CANVAS_PAGE_COLUMN, 'bg-background')}>
       {/* A compact header above the canvas (decision 98): the page name and the record count
           are visible, and the graph keeps the rest of the screen. */}
       <div className="shrink-0 px-3 pb-2 pt-3 sm:px-4">
         <PageHeader
+          // The summary's words are in "About this graph" (NavigateGuide).
+          phone="compact"
           eyebrow="Navigate"
           title="Navigate: the PQC Today knowledge graph"
           summary="Each node is a hub record; each line is a declared relationship."
@@ -2258,8 +2425,10 @@ export function ForceClusterView() {
         />
         {!loading && (!graph || emptyGraph) && <NavigateRelatedPages persona={selectedPersona} />}
       </div>
-      <div className="relative min-h-0 flex-1">
-        <div ref={containerRef} className="h-full w-full" data-scene-viewport="" />
+      <div className={CANVAS_STAGE}>
+        {/* Pinned to the edges, not h-full: this box's height can come from
+            its min-height, which a percentage height can't resolve against. */}
+        <div ref={containerRef} className="absolute inset-0" data-scene-viewport="" />
         {listOnly && graph ? (
           <section
             ref={listRegion}
@@ -2267,10 +2436,14 @@ export function ForceClusterView() {
             className="absolute inset-0 space-y-3 overflow-y-auto bg-background p-4"
           >
             <p role="status" className="text-sm text-muted-foreground">
-              3D graphics are unavailable. Search the catalogue and follow the same relationships
+              3D graphics are unavailable. Search the catalog and follow the same relationships
               here.
             </p>
-            <NavigateSearch graph={graph} onPick={focusNode} />
+            <NavigateSearch
+              graph={graph}
+              onPick={focusNode}
+              onEnsurePatents={() => void ensurePatentsLoaded()}
+            />
             {detailPanel}
             <ul aria-label="Most connected visible records" className="space-y-1">
               {visibleNodeList.slice(0, 12).map((node) => (
@@ -2292,18 +2465,42 @@ export function ForceClusterView() {
           detailPanel
         )}
         {graphReady && (
-          <Button
-            variant="secondary"
-            size="icon"
-            className={`glass-panel absolute right-3 top-3 z-10 h-9 w-9 rounded-full ${
+          <div
+            className={`absolute right-3 top-3 z-10 flex flex-col gap-1.5 ${
               selectedNode ? 'sm:right-[372px]' : ''
             }`}
-            onClick={resetView}
-            aria-label="Reset view"
-            title="Reset view"
           >
-            <Home className="h-4 w-4" aria-hidden="true" />
-          </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="glass-panel h-9 w-9 rounded-full"
+              onClick={resetView}
+              aria-label="Reset view"
+              title="Reset view"
+            >
+              <Home className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="glass-panel h-9 w-9 rounded-full"
+              onClick={() => zoomByRef.current?.(0.78)}
+              aria-label="Zoom in"
+              title="Zoom in"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="glass-panel h-9 w-9 rounded-full"
+              onClick={() => zoomByRef.current?.(1.28)}
+              aria-label="Zoom out"
+              title="Zoom out"
+            >
+              <Minus className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
         )}
         {guideVisible && (
           <NavigateGuide
@@ -2322,7 +2519,7 @@ export function ForceClusterView() {
           />
         )}
         {graphReady && !panelOpen && (
-          <div className="absolute bottom-4 left-4 z-10 flex gap-2">
+          <div className="absolute bottom-4 left-4 z-10 flex gap-2 max-md:bottom-[calc(var(--mobile-nav-height,64px)+0.75rem)]">
             <Button
               variant="secondary"
               size="sm"
@@ -2409,7 +2606,12 @@ export function ForceClusterView() {
               </div>
             </div>
             {graph && (
-              <NavigateSearch graph={graph} onPick={focusNode} focusOnMount={searchRequested} />
+              <NavigateSearch
+                graph={graph}
+                onPick={focusNode}
+                focusOnMount={searchRequested}
+                onEnsurePatents={() => void ensurePatentsLoaded()}
+              />
             )}
             <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-1.5">
               {NODE_TYPES.map((type) => {
@@ -2510,7 +2712,7 @@ export function ForceClusterView() {
                         variant={on ? 'secondary' : 'outline'}
                         size="sm"
                         onClick={() => toggleSub(expandedType, sub)}
-                        className="h-auto gap-1 rounded-full px-2 py-0.5 text-[11px]"
+                        className="h-auto gap-1 rounded-full px-2 py-0.5 type-small"
                         aria-pressed={on}
                       >
                         {sub || 'Unspecified'}
@@ -2520,6 +2722,90 @@ export function ForceClusterView() {
                   })}
                 </div>
               </div>
+            )}
+            {dims && (dims.roles.length > 0 || dims.geos.length > 0 || dims.profs.length > 0) && (
+              <Expander
+                compact
+                open={dimensionsOpen}
+                onOpenChange={setDimensionsOpen}
+                title={activeDimCount > 0 ? `Dimensions (${activeDimCount} active)` : 'Dimensions'}
+              >
+                <div className="space-y-2 pt-1.5">
+                  {dims.profs.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Proficiency</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.profs.map(({ value }) => {
+                          const on = profFilter === value
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, profFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs"
+                              aria-pressed={on}
+                            >
+                              {value}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {dims.roles.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Role</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.roles.map(({ value }) => {
+                          const on = roleFilter === value
+                          const label = value.replace(/-/g, ' ')
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, roleFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs capitalize"
+                              aria-pressed={on}
+                            >
+                              {label}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {dims.geos.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Region</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.geos.map(({ value }) => {
+                          const on = geoFilter === value
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, geoFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs"
+                              aria-pressed={on}
+                            >
+                              {value}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Expander>
             )}
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="w-24 shrink-0 whitespace-nowrap">
@@ -2537,6 +2823,90 @@ export function ForceClusterView() {
                 aria-label="Maximum number of nodes shown; each category contributes its most-connected nodes"
               />
             </label>
+            {dims && (dims.roles.length > 0 || dims.geos.length > 0 || dims.profs.length > 0) && (
+              <Expander
+                compact
+                open={dimensionsOpen}
+                onOpenChange={setDimensionsOpen}
+                title={activeDimCount > 0 ? `Dimensions (${activeDimCount} active)` : 'Dimensions'}
+              >
+                <div className="space-y-2 pt-1.5">
+                  {dims.profs.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Proficiency</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.profs.map(({ value }) => {
+                          const on = profFilter === value
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, profFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs"
+                              aria-pressed={on}
+                            >
+                              {value}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {dims.roles.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Role</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.roles.map(({ value }) => {
+                          const on = roleFilter === value
+                          const label = value.replace(/-/g, ' ')
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, roleFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs capitalize"
+                              aria-pressed={on}
+                            >
+                              {label}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {dims.geos.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Region</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.geos.map(({ value }) => {
+                          const on = geoFilter === value
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, geoFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs"
+                              aria-pressed={on}
+                            >
+                              {value}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Expander>
+            )}
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="w-24 shrink-0 whitespace-nowrap">Labels {labelBudget}</span>
               <input

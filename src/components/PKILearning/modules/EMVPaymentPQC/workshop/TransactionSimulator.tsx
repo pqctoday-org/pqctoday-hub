@@ -13,6 +13,7 @@ import {
   ArrowDown,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SegmentedControl, RoleButton } from '@/components/grammar'
 import { TRANSACTION_FLOWS } from '../data/transactionFlowData'
 import {
   TRANSACTION_MODE_LABELS,
@@ -26,10 +27,10 @@ import type { KatTestSpec } from '@/utils/katRunner'
 
 export const EMV_KAT_SPECS: KatTestSpec[] = [
   {
-    // CORRECTED 2026-08-22. This ran ML-DSA-44 over a message labelled "EMV ARQC"
+    // CORRECTED 2026-08-22. This ran ML-DSA-44 over a message labeled "EMV ARQC"
     // and called it "EMV transaction authorization". An ARQC is not signed. It is a
     // symmetric MAC, and putting a post-quantum SIGNATURE on it taught two wrong
-    // things at once: that EMV authorises transactions with a signature, and that
+    // things at once: that EMV authorizes transactions with a signature, and that
     // the symmetric side needs PQC migration.
     //
     // Bettale/De Oliveira/Dottax (IDEMIA), "Post-Quantum Protocols for Banking
@@ -47,7 +48,7 @@ export const EMV_KAT_SPECS: KatTestSpec[] = [
     //
     // The demo is therefore repointed at Combined Data Authentication, which is the
     // RSA-based step that genuinely has to migrate. The ARPC entry below already
-    // modelled the symmetric half correctly as AES-CMAC; the two are now consistent.
+    // modeled the symmetric half correctly as AES-CMAC; the two are now consistent.
     id: 'emv-cda-sign',
     useCase: 'Experimental card authentication signature on sample data (ML-DSA-44)',
     standard: 'FIPS 204 primitive demonstration',
@@ -58,7 +59,7 @@ export const EMV_KAT_SPECS: KatTestSpec[] = [
   },
   {
     id: 'emv-card-ecdsa',
-    useCase: 'Card authentication (ECDSA P-256)',
+    useCase: 'ECDSA P-256 primitive demo (EMV\u2019s elliptic-curve option uses EC-SDSA)',
     standard: 'FIPS 186-5',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/186-5/final',
     kind: { type: 'ecdsa-sigver', curve: 'P-256' },
@@ -97,41 +98,41 @@ function AuthorizationEvidencePractice() {
   return (
     <section
       aria-label="Separate card authentication from issuer authorization"
-      className="glass-panel space-y-3 p-4"
+      className="rounded-2xl border border-border bg-card space-y-3 p-4"
     >
-      <h3 className="font-semibold">Separate card authentication from issuer authorization</h3>
+      <h3 className="type-block-title">Separate card authentication from issuer authorization</h3>
       <p className="text-sm text-muted-foreground">
         Change one observation in this fictional payment. Local card authentication is checked by
         the terminal. The issuer verifies the symmetric request cryptogram and makes a separate
         authorization decision.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">
-          Local card authentication
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-          <select
-            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
+        <div className="block space-y-1.5 text-sm">
+          <span className="block font-medium">Local card authentication</span>
+          <SegmentedControl
+            ariaLabel="Local card authentication"
             value={card}
-            onChange={(event) => setCard(event.target.value)}
-          >
-            <option>Verified</option>
-            <option>Failed</option>
-            <option>Not performed</option>
-          </select>
-        </label>
-        <label className="block text-sm">
-          Issuer response
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-          <select
-            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
+            options={[
+              { value: 'Verified', label: 'Verified' },
+              { value: 'Failed', label: 'Failed' },
+              { value: 'Not performed', label: 'Not performed' },
+            ]}
+            onChange={setCard}
+          />
+        </div>
+        <div className="block space-y-1.5 text-sm">
+          <span className="block font-medium">Issuer response</span>
+          <SegmentedControl
+            ariaLabel="Issuer response"
             value={issuer}
-            onChange={(event) => setIssuer(event.target.value)}
-          >
-            <option>Declined</option>
-            <option>Approved</option>
-            <option>No response</option>
-          </select>
-        </label>
+            options={[
+              { value: 'Declined', label: 'Declined' },
+              { value: 'Approved', label: 'Approved' },
+              { value: 'No response', label: 'No response' },
+            ]}
+            onChange={setIssuer}
+          />
+        </div>
       </div>
       <div role="status" aria-label="Recorded payment observations" className="space-y-1 text-sm">
         <p>Terminal card check — {card}</p>
@@ -242,22 +243,22 @@ export const TransactionSimulator: React.FC = () => {
       {/* Mode selector */}
       <div className="flex flex-wrap gap-2">
         {MODE_ORDER.map((mode) => (
-          <Button
+          <RoleButton
+            emphasis="primary"
             key={mode}
-            variant={selectedMode === mode ? 'gradient' : 'outline'}
-            size="sm"
+            dense
             aria-pressed={selectedMode === mode}
             className="min-h-touch"
             onClick={() => handleModeChange(mode)}
           >
             {TRANSACTION_MODE_LABELS[mode]}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 
       {/* Flow description */}
-      <div className="glass-panel p-4">
-        <h3 className="font-semibold text-foreground mb-1">{flow.name}</h3>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h3 className="type-block-title mb-1">{flow.name}</h3>
         <p className="text-sm text-muted-foreground">{flow.description}</p>
       </div>
 
@@ -265,19 +266,19 @@ export const TransactionSimulator: React.FC = () => {
 
       {/* Summary stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <Zap size={18} className="mx-auto text-primary mb-1" />
-          <div className="text-xl font-bold text-foreground">{flow.steps.length}</div>
+          <div className="type-stat">{flow.steps.length}</div>
           <div className="text-xs text-muted-foreground">Total Steps</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <ShieldAlert size={18} className="mx-auto text-status-error mb-1" />
-          <div className="text-xl font-bold text-status-error">{vulnerableCount}</div>
+          <div className="type-stat text-status-error">{vulnerableCount}</div>
           <div className="text-xs text-muted-foreground">Steps flagged for PQC review</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <Clock size={18} className="mx-auto text-primary mb-1" />
-          <div className="text-xl font-bold text-foreground">{totalLatency} ms</div>
+          <div className="type-stat">{totalLatency} ms</div>
           <div className="text-xs text-muted-foreground">Illustrative total latency</div>
         </div>
       </div>
@@ -289,11 +290,11 @@ export const TransactionSimulator: React.FC = () => {
             <Pause size={14} className="mr-1" /> Pause
           </Button>
         ) : (
-          <Button variant="gradient" size="sm" onClick={handlePlay}>
+          <RoleButton emphasis="primary" dense onClick={handlePlay}>
             <Play size={14} className="mr-1" /> Play
-          </Button>
+          </RoleButton>
         )}
-        <Button variant="ghost" size="sm" onClick={handleReset}>
+        <Button className="max-md:min-h-touch" variant="ghost" size="sm" onClick={handleReset}>
           <RotateCcw size={14} className="mr-1" /> Reset
         </Button>
 
@@ -305,7 +306,7 @@ export const TransactionSimulator: React.FC = () => {
               key={opt.label}
               variant={speedIndex === i ? 'secondary' : 'ghost'}
               size="sm"
-              className="px-2 py-1 text-xs"
+              className="px-2 py-1 text-xs max-md:min-h-touch"
               onClick={() => setSpeedIndex(i)}
             >
               {opt.label}
@@ -322,7 +323,7 @@ export const TransactionSimulator: React.FC = () => {
             aria-checked={quantumExposure}
             aria-label="Quantum exposure"
             onClick={() => setQuantumExposure((p) => !p)}
-            className={`relative w-10 h-5 rounded-full transition-colors ${
+            className={`max-md:min-h-touch max-md:min-w-touch relative w-10 h-5 rounded-full transition-colors ${
               quantumExposure ? 'bg-status-error' : 'bg-muted'
             }`}
           >
@@ -356,8 +357,8 @@ export const TransactionSimulator: React.FC = () => {
                 tabIndex={0}
                 aria-label={`Step ${step.order}: ${step.label}`}
                 aria-current={isActive ? 'step' : undefined}
-                className={`glass-panel p-4 transition-all duration-300 cursor-pointer ${
-                  isActive ? 'ring-2 ring-primary shadow-glow' : ''
+                className={`rounded-2xl border border-border bg-card p-4 max-md:min-h-touch transition-all duration-300 cursor-pointer ${
+                  isActive ? 'ring-2 ring-primary' : ''
                 } ${isPast ? 'opacity-60' : ''} ${dimmed ? 'opacity-30' : ''} ${
                   quantumExposure && step.quantumVulnerable
                     ? 'border-l-4 border-l-status-error'
@@ -382,7 +383,7 @@ export const TransactionSimulator: React.FC = () => {
                   <div className="flex-1 space-y-2 min-w-0">
                     {/* Label row */}
                     <div className="flex items-center flex-wrap gap-2">
-                      <h4 className="font-semibold text-foreground text-sm">{step.label}</h4>
+                      <h4 className="type-block-title">{step.label}</h4>
                       {step.quantumVulnerable ? (
                         <span className="flex items-center gap-1 text-xs text-status-error">
                           <ShieldAlert size={13} /> PQC review
@@ -441,8 +442,8 @@ export const TransactionSimulator: React.FC = () => {
       </div>
 
       {/* Latency bar */}
-      <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title flex items-center gap-2">
           <AlertTriangle size={14} className="text-status-warning" />
           Latency Contribution
         </h3>
@@ -474,7 +475,7 @@ export const TransactionSimulator: React.FC = () => {
       <KatValidationPanel
         specs={EMV_KAT_SPECS}
         label="EMV Payment PQC Known Answer Tests"
-        authorityNote="EMVCo · FIPS 204 · FIPS 186-5 · SP 800-38D"
+        authorityNote="EMVCo · FIPS 204 · FIPS 186-5 · SP 800-38D · SP 800-38B"
       />
     </div>
   )

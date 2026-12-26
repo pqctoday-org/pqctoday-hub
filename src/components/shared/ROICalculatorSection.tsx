@@ -23,7 +23,6 @@ import { Button } from '@/components/ui/button'
 import {
   DEFAULT_COMPLIANCE_INCIDENT_RATE,
   breachProbabilityFromRiskScore,
-  computeAnnualBreachSavings,
   computeAnnualComplianceSavings,
   computeMigrationCostFromProfile,
   computeROI,
@@ -31,6 +30,16 @@ import {
   selectCompliancePenalty,
   type MigrationCostDetails,
 } from '@/utils/roiMath'
+import { computeBreachCosts } from '@/utils/breachCostModel'
+
+/**
+ * Only the loss a migration can avoid counts as a saving: the extra cost that
+ * later quantum decryption adds to a breach, weighted by the chance that such a
+ * computer exists within the horizon. Ordinary breaches happen either way.
+ * Sample data scope; the breakdown shows it to the reader.
+ */
+const SAMPLE_YEARS_OF_DATA = 5
+const SAMPLE_HARVESTED_PCT = 30
 
 export interface ROISummary {
   migrationCost: number
@@ -40,7 +49,7 @@ export interface ROISummary {
   paybackMonths: number
   /** Added in Phase 2. Lifetime cost = migrationCost + annualOpex × horizon. */
   totalCost?: number
-  /** Added in Phase 2. horizonYears × (annual breach savings + annual compliance savings). */
+  /** Added in Phase 2. horizonYears × (annual avoided quantum breach loss + annual compliance savings). */
   costOfInaction?: number
   /** Added in Phase 2. Present when a discount rate is in effect. */
   npv?: number
@@ -111,7 +120,7 @@ function MultiplierBadge({ value }: { value: number }) {
   const isNeutral = value === 1
   return (
     <span
-      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+      className={`type-code font-mono px-1.5 py-0.5 rounded ${
         isNeutral
           ? 'bg-muted text-muted-foreground'
           : isDiscount
@@ -143,7 +152,7 @@ function BreakdownRow({
           {multiplier !== undefined && <MultiplierBadge value={multiplier} />}
         </div>
         {detail && (
-          <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">{detail}</p>
+          <p className="type-small text-muted-foreground leading-tight mt-0.5">{detail}</p>
         )}
       </div>
       <span className="text-xs font-mono text-foreground shrink-0">{value}</span>
@@ -204,9 +213,7 @@ function ComputationBreakdown({
         <div className="glass-panel mt-3 p-4 space-y-4">
           {/* Migration Cost Derivation */}
           <div>
-            <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              Migration Cost
-            </p>
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">Migration Cost</p>
             <div className="divide-y divide-border/50">
               <BreakdownRow
                 label="Algorithm base"
@@ -260,9 +267,7 @@ function ComputationBreakdown({
 
           {/* Breach Probability */}
           <div>
-            <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              Breach Probability
-            </p>
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">Breach Probability</p>
             <div className="divide-y divide-border/50">
               <BreakdownRow
                 label="Risk score"
@@ -278,14 +283,17 @@ function ComputationBreakdown({
                 value={formatBreachBaselineUSD(breachBaseline)}
                 detail={describeIndustryBreachBaseline(industry).label}
               />
+              <BreakdownRow
+                label="Loss counted as avoided"
+                value="Quantum part only"
+                detail={`Ordinary breaches happen with or without a migration, so they are not a saving. Sample scope: ${SAMPLE_YEARS_OF_DATA} years of personal data, ${SAMPLE_HARVESTED_PCT}% of it harvested, weighted by the chance of a quantum computer able to decrypt it within the horizon.`}
+              />
             </div>
           </div>
 
           {/* Compliance Penalty */}
           <div>
-            <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              Compliance Penalty
-            </p>
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">Compliance Penalty</p>
             <div className="divide-y divide-border/50">
               <BreakdownRow
                 label="PQC-mandating frameworks"
@@ -358,10 +366,18 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
     const mandatedFrameworkCount =
       result.complianceImpacts?.filter((c) => c.requiresPQC === true).length ?? 0
 
-    const annualBreachSavings = computeAnnualBreachSavings({
-      breachBaseline,
-      breachProbabilityPct,
+    const breach = computeBreachCosts({
+      baseline: breachBaseline,
+      breachScale: 1,
+      yearsOfData: SAMPLE_YEARS_OF_DATA,
+      hndlFactorPct: SAMPLE_HARVESTED_PCT,
+      annualBreachProbPct: breachProbabilityPct,
+      dataSensitivityClass: 'general-pii',
+      asOfYear: new Date().getFullYear(),
+      planningHorizonYears: horizon,
+      discountRateAnnual: discountRatePct / 100,
     })
+    const annualBreachSavings = Math.max(0, breach.quantumALE - breach.classicalALE)
     const annualComplianceSavings = computeAnnualComplianceSavings({
       frameworkCount: mandatedFrameworkCount,
       penaltyPerIncident: compliancePenalty,
@@ -401,16 +417,15 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
     onSummaryChange(computed)
   }, [computed, onSummaryChange])
 
-  // Resolve CSS vars for Recharts (runs after mount, safe in component body)
-  const style = getComputedStyle(document.documentElement)
-  const primaryColor = `hsl(${style.getPropertyValue('--primary').trim()})`
-  const successColor = `hsl(${style.getPropertyValue('--success') || '142 71% 45%'})`
-  const destructiveColor = `hsl(${style.getPropertyValue('--destructive').trim()})`
-  const accentColor = `hsl(${style.getPropertyValue('--accent').trim()})`
+  // Semantic CSS vars for Recharts (adapts automatically to light/dark theme)
+  const primaryColor = 'hsl(var(--primary))'
+  const successColor = 'hsl(var(--success))'
+  const destructiveColor = 'hsl(var(--destructive))'
+  const accentColor = 'hsl(var(--accent))'
 
   const chartData = [
     { name: 'Migration Cost', value: computed.migrationCost, fill: destructiveColor },
-    { name: 'Avoided Breach Cost', value: computed.avoidedBreachCost, fill: primaryColor },
+    { name: 'Avoided Quantum Breach Loss', value: computed.avoidedBreachCost, fill: primaryColor },
     { name: 'Compliance Savings', value: computed.complianceSavings, fill: accentColor },
   ]
 
@@ -444,7 +459,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
                 <td>{formatUSD(computed.totalCost ?? computed.migrationCost)}</td>
               </tr>
               <tr>
-                <td className="py-1 pr-4 font-medium">Avoided Breach Cost</td>
+                <td className="py-1 pr-4 font-medium">Avoided Quantum Breach Loss</td>
                 <td>{formatUSD(computed.avoidedBreachCost)}</td>
               </tr>
               <tr>
@@ -452,7 +467,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
                 <td>{formatUSD(computed.complianceSavings)}</td>
               </tr>
               <tr>
-                <td className="py-1 pr-4 font-medium">Cost of Inaction ({horizon} yr)</td>
+                <td className="py-1 pr-4 font-medium">Avoided Loss ({horizon} yr)</td>
                 <td>{formatUSD(computed.costOfInaction ?? 0)}</td>
               </tr>
               <tr>
@@ -605,22 +620,20 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
         <div className="glass-panel p-4 text-center">
           <DollarSign size={16} className="text-muted-foreground mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Total Cost ({horizon} yr)</p>
-          <p className="text-lg font-bold text-foreground">
+          <p className="type-stat text-foreground">
             {formatUSD(computed.totalCost ?? computed.migrationCost)}
           </p>
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingDown size={16} className="text-status-warning mx-auto mb-1" />
-          <p className="text-xs text-muted-foreground">Cost of Inaction</p>
-          <p className="text-lg font-bold text-status-warning">
-            {formatUSD(computed.costOfInaction ?? 0)}
-          </p>
+          <p className="text-xs text-muted-foreground">Avoided Loss</p>
+          <p className="type-stat text-status-warning">{formatUSD(computed.costOfInaction ?? 0)}</p>
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingUp size={16} className="mx-auto mb-1" style={{ color: roiColor }} />
           <p className="text-xs text-muted-foreground">NPV @ {discountRatePct}%</p>
           <p
-            className="text-lg font-bold"
+            className="type-stat"
             style={{
               color: (computed.npv ?? 0) >= 0 ? successColor : destructiveColor,
             }}
@@ -631,14 +644,14 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
         <div className="glass-panel p-4 text-center">
           <TrendingUp size={16} className="mx-auto mb-1" style={{ color: roiColor }} />
           <p className="text-xs text-muted-foreground">Net ROI ({horizon} yr)</p>
-          <p className="text-lg font-bold" style={{ color: roiColor }}>
+          <p className="type-stat" style={{ color: roiColor }}>
             {formatPercent(computed.netRoiPercent)}
           </p>
         </div>
         <div className="glass-panel p-4 text-center">
           <Clock size={16} className="text-muted-foreground mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Payback</p>
-          <p className="text-lg font-bold text-foreground">
+          <p className="type-stat text-foreground">
             {isFinite(computed.paybackMonths) ? `${Math.ceil(computed.paybackMonths)} mo` : 'N/A'}
           </p>
         </div>
@@ -651,7 +664,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
             <XAxis
               dataKey="name"
               tick={{
-                fill: `hsl(${style.getPropertyValue('--muted-foreground').trim()})`,
+                fill: 'hsl(var(--muted-foreground))',
                 fontSize: 11,
               }}
               axisLine={false}
@@ -660,7 +673,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
             <YAxis
               tickFormatter={formatUSD}
               tick={{
-                fill: `hsl(${style.getPropertyValue('--muted-foreground').trim()})`,
+                fill: 'hsl(var(--muted-foreground))',
                 fontSize: 11,
               }}
               axisLine={false}

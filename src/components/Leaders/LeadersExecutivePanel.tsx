@@ -3,14 +3,14 @@ import { useMemo } from 'react'
 import { Building2, Compass } from 'lucide-react'
 import type { Leader } from '@/data/leadersData'
 import { LEADER_CATEGORIES } from './leadersConstants'
-import { Button } from '@/components/ui/button'
+import { Heading, RoleButton } from '@/components/grammar'
 
 // Why each contributor category can help a reader navigate the directory.
 const CATEGORY_WHY: Record<string, string> = {
   Government:
     'Find people associated with public policy and agency guidance, then read the cited source.',
   Standards:
-    'Find contributors associated with standards work; applicability still depends on your system and programme.',
+    'Find contributors associated with standards work; applicability still depends on your system and program.',
   'Industry Vendor':
     'Explore supplier and implementation perspectives without treating inclusion as a readiness rating.',
   'Industry Adopter':
@@ -61,65 +61,61 @@ export function LeadersExecutivePanel({
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Building2 size={16} className="text-primary" aria-hidden="true" />
-          <h2 className="text-sm font-semibold font-display text-heading">
-            Representation in this directory
-          </h2>
+          <Heading className="type-block-title">Representation in this directory</Heading>
         </div>
-        <p className="text-xs text-muted-foreground mb-3">
+        <p className="type-small text-muted-foreground mb-3">
           Organizations named on the most profiles in the current dataset. This measures directory
           representation, not influence, quality, or institutional endorsement.
         </p>
         <ol className="space-y-1.5">
           {topOrgs.map(([org, count], i) => (
-            <li key={org} className="flex items-center gap-2 text-sm">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
+            <li key={org} className="flex items-center gap-2 type-small">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted type-small font-semibold text-muted-foreground">
                 {i + 1}
               </span>
               {onSelectOrganization ? (
-                <Button
-                  variant="ghost"
+                <RoleButton
+                  emphasis="quiet"
+                  dense
                   onClick={() => onSelectOrganization(org)}
-                  className="h-auto min-w-0 flex-1 justify-start truncate p-0 text-sm font-normal text-foreground hover:text-primary hover:underline"
-                  title={`Show people at ${org}`}
+                  className="min-w-0 flex-1 justify-start truncate text-left"
                 >
                   {org}
-                </Button>
+                </RoleButton>
               ) : (
                 <span className="min-w-0 flex-1 truncate text-foreground">{org}</span>
               )}
-              <span className="shrink-0 text-xs text-muted-foreground">{count}</span>
+              <span className="shrink-0 type-small text-muted-foreground">{count}</span>
             </li>
           ))}
         </ol>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Compass size={16} className="text-primary" aria-hidden="true" />
-          <h2 className="text-sm font-semibold font-display text-heading">
-            Why each group matters to you
-          </h2>
+          <Heading className="type-block-title">Why each group matters to you</Heading>
         </div>
-        <p className="text-xs text-muted-foreground mb-3">
+        <p className="type-small text-muted-foreground mb-3">
           Counts use each profile's primary category across the full dataset. The directory can show
           curated profiles only and apply other filters; category filters can also include patent
           and project cross-references. Its result counts can therefore differ.
         </p>
         <ul className="space-y-2">
           {LEADER_CATEGORIES.map((cat) => (
-            <li key={cat} className="text-sm">
+            <li key={cat} className="type-small">
               {onSelectCategory ? (
-                <Button
-                  variant="ghost"
+                <RoleButton
+                  emphasis="quiet"
+                  dense
                   onClick={() => onSelectCategory(cat)}
-                  className="h-auto p-0 align-baseline text-sm font-medium text-foreground hover:text-primary hover:underline"
-                  title={`Show ${cat} profiles`}
+                  className="align-baseline"
                 >
                   {cat}
-                </Button>
+                </RoleButton>
               ) : (
                 <span className="font-medium text-foreground">{cat}</span>
               )}

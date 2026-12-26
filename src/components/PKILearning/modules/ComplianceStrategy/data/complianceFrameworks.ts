@@ -36,16 +36,16 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
   {
     jurisdictionId: 'us',
     jurisdictionLabel: 'United States',
-    primaryFramework: 'CNSA 2.0 / NIST IR 8547',
+    primaryFramework: 'CNSA 2.0 / EO 14412 / NIST IR 8547',
     secondaryFrameworks: ['FIPS 140-3', 'NIST SP 800-131A', 'CMMC 2.0'],
     requirements: [
       {
         id: 'us-inv-1',
         category: 'Inventory',
         requirement:
-          'Maintain a complete cryptographic inventory of all assets using classical public-key algorithms',
-        framework: 'NIST IR 8547',
-        csvId: 'NIST-IR-8547',
+          'If you are a federal agency: keep a prioritized cryptographic inventory of systems that use quantum-vulnerable algorithms and submit it every year',
+        framework: 'OMB M-23-02',
+        csvId: 'OMB-M-23-02',
         commonGap: true,
         effort: 'Medium',
       },
@@ -53,7 +53,7 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'us-alg-1',
         category: 'Algorithm',
         requirement:
-          'Deploy ML-KEM for all new key establishment; plan migration of existing RSA/ECDH systems',
+          'If the system is a national security system: use ML-KEM-1024 for new key establishment and plan the replacement of existing RSA/ECDH',
         framework: 'CNSA 2.0',
         csvId: 'CNSA-2',
         commonGap: true,
@@ -64,9 +64,19 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'us-alg-2',
         category: 'Algorithm',
         requirement:
-          'Use ML-DSA-87 for digital signatures (and LMS/XMSS for software and firmware signing); SLH-DSA is not part of CNSA and is not approved for any use in NSS',
+          'If the system is a national security system: use ML-DSA-87 for digital signatures (and LMS/XMSS for software and firmware signing); SLH-DSA is not part of CNSA and is not approved for any use in NSS',
         framework: 'CNSA 2.0',
         csvId: 'CNSA-2',
+        commonGap: true,
+        effort: 'High',
+        deadline: 2030,
+      },
+      {
+        id: 'us-alg-3',
+        category: 'Algorithm',
+        requirement:
+          'Federal civilian agencies (national security systems excluded): move High Value Assets and high-impact systems to PQC for key establishment by 31 December 2030 and for digital signatures by 31 December 2031',
+        framework: 'EO 14412',
         commonGap: true,
         effort: 'High',
         deadline: 2030,
@@ -85,7 +95,7 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'us-pol-1',
         category: 'Policy',
         requirement:
-          'Document PQC migration plan with timeline aligned to the CNSA 2.0 FAQ dates: new acquisitions from 1 January 2027, unsupported equipment phased out by 31 December 2030, algorithms mandated by 31 December 2031',
+          'If the system is a national security system: document a PQC migration plan with a timeline aligned to the CNSA 2.0 FAQ dates: new acquisitions from 1 January 2027, unsupported equipment phased out by 31 December 2030, algorithms mandated by 31 December 2031',
         framework: 'CNSA 2.0',
         csvId: 'CNSA-2',
         commonGap: true,
@@ -96,7 +106,7 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'us-sc-1',
         category: 'Supply Chain',
         requirement:
-          'Assess all third-party software and hardware vendors for PQC migration readiness',
+          'Include PQC migration readiness when you assess software and hardware vendors (SP 800-161 covers supply chain risk in general and sets no PQC test)',
         framework: 'NIST SP 800-161',
         commonGap: true,
         effort: 'Medium',
@@ -123,8 +133,8 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'eu-alg-1',
         category: 'Algorithm',
         requirement:
-          'Adopt ETSI-recommended hybrid PQC/classical schemes for transition period key establishment',
-        framework: 'ETSI TR 103 619',
+          'Plan hybrid PQC/classical key establishment for the transition period: the EU PQC roadmap recommends standardized and tested hybrid solutions whenever feasible, and ETSI TS 103 744 specifies hybrid key establishment',
+        framework: 'EU PQC Roadmap v1.1 / ETSI TS 103 744',
         commonGap: false,
         effort: 'High',
       },
@@ -205,7 +215,7 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         category: 'Inventory',
         requirement:
           'Complete cryptographic inventory as recommended by the Canadian Centre for Cyber Security',
-        framework: 'CCCS ITSAP.40.006',
+        framework: 'CCCS ITSM.40.001',
         commonGap: true,
         effort: 'Medium',
       },
@@ -248,8 +258,8 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'sg-alg-1',
         category: 'Algorithm',
         requirement:
-          'Monitor MAS advisory on PQC algorithm adoption; align with NIST standards as they are finalized',
-        framework: 'MAS Technology Risk Management',
+          'Use the finalized NIST PQC standards (FIPS 203, 204, 205) as a baseline, and note that MAS has proposed (November 2026, not final, not legally binding) that financial institutions migrate critical systems by 31 December 2030 and the rest by 31 December 2034',
+        framework: 'MAS consultation P019-2026',
         commonGap: false,
         effort: 'Medium',
       },
@@ -257,8 +267,8 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'sg-pol-1',
         category: 'Policy',
         requirement:
-          'Ask MAS, or check its current notices, whether your institution is expected to report quantum risk exposure or a migration timeline; this lesson does not assert such a duty',
-        framework: 'MAS TRM Guidelines',
+          'Financial institutions: check whether MAS has issued its proposed circular. The November 2026 proposal expects a migration plan by 31 December 2027; critical information infrastructure owners, domestic systemically important banks and NETS would send theirs to MAS by 30 June 2027',
+        framework: 'MAS consultation P019-2026',
         commonGap: true,
         effort: 'Low',
       },
@@ -283,10 +293,11 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'au-alg-1',
         category: 'Algorithm',
         requirement:
-          'Transition to NIST PQC standards; ASD/ACSC tracks NIST SP 800-131A revision guidance',
+          'Plan for ML-KEM-1024 and ML-DSA-87: the ISM (June 2026) says traditional asymmetric algorithms, ML-KEM-768 and ML-DSA-65 will not be approved beyond 2030',
         framework: 'ASD ISM',
         commonGap: false,
         effort: 'High',
+        deadline: 2030,
       },
       {
         id: 'au-pol-1',

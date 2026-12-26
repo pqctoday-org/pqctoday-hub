@@ -22,29 +22,32 @@ export function RelatedContentPanel({ id, entries, className }: RelatedContentPa
     <section
       aria-labelledby={`related-content-${id}`}
       data-testid="related-content"
-      className={cn('glass-panel p-4 sm:p-5', className)}
+      className={cn('border-t border-border pt-5', className)}
     >
-      <div className="mb-3 flex items-center gap-2">
-        <Network size={18} className="shrink-0 text-primary" aria-hidden="true" />
-        <h2
-          id={`related-content-${id}`}
-          className="font-display text-sm font-semibold text-heading"
-        >
+      <div className="mb-2 flex items-center gap-2">
+        <Network size={16} className="shrink-0 text-primary-legible" aria-hidden="true" />
+        <h2 id={`related-content-${id}`} className="type-section-title">
           Related content
         </h2>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="grid border-t border-border sm:grid-cols-2 sm:gap-x-8">
         {entries.map((entry) => (
-          <li key={entry.to}>
+          <li key={entry.to} className="border-b border-border">
             <Link
               to={entry.to}
-              className="flex items-start gap-2.5 rounded-2xl border border-border bg-card px-3 py-2.5 text-sm transition-colors hover:bg-highlight"
+              className="flex items-start justify-between gap-3 py-3 text-sm transition-colors hover:bg-muted/50"
             >
-              <ArrowRight size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
               <span className="min-w-0">
-                <span className="block font-medium text-foreground">{entry.title}</span>
-                <span className="block text-[11px] text-muted-foreground">{entry.reason}</span>
+                <span className="block font-semibold text-primary-legible">{entry.title}</span>
+                <span className="mt-0.5 block type-small text-muted-foreground">
+                  {entry.reason}
+                </span>
               </span>
+              <ArrowRight
+                size={15}
+                className="mt-0.5 shrink-0 text-primary-legible"
+                aria-hidden="true"
+              />
             </Link>
           </li>
         ))}

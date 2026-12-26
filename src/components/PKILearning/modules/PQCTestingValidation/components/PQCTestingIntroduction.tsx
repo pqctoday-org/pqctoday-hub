@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -10,7 +10,6 @@ import {
   BarChart2,
   GitBranch,
   Cpu,
-  ChevronRight,
   ArrowRight,
   AlertTriangle,
   CheckCircle,
@@ -21,7 +20,7 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Cite } from '@/components/PKILearning/modules/AcvpLabWorkflow/components/Cite'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import manifest from '../manifest'
 import { CERTIFICATION_PATH } from '../data/learnPathTags'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
@@ -29,45 +28,20 @@ import { SYSTEM_INTEGRATION_SECTION } from '../data/systemIntegrationSection'
 import { STATIC_DISCOVERY_SECTION } from '../data/staticDiscoverySection'
 
 interface CollapsibleSectionProps {
-  icon: React.ReactNode
+  /** Kept for the call sites; the closed-section row has no icon slot. */
+  icon?: React.ReactNode
   title: string
   defaultOpen?: boolean
   children: React.ReactNode
   sectionId?: string
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
-  title,
-  defaultOpen = false,
-  children,
-  sectionId,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section data-section-id={sectionId} className="glass-panel p-6 scroll-mt-20">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        // `Button` sets `whitespace-nowrap`; without `whitespace-normal` + `min-w-0`
-        // the flex-1 heading takes its full intrinsic width (up to ~500px) and pushes
-        // the whole section past a 390px viewport.
-        className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
-      >
-        <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="min-w-0 flex-1 break-words text-lg font-bold text-gradient sm:text-xl">
-          {title}
-        </h2>
-        <ChevronRight
-          size={18}
-          className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
-        />
-      </Button>
-      {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
-    </section>
-  )
-}
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children, sectionId }) => (
+  <section data-section-id={sectionId} className="border-b border-border pb-6 scroll-mt-24">
+    <h2 className="type-section-title mb-3 text-heading">{title}</h2>
+    <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+  </section>
+)
 
 interface PQCTestingIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -128,9 +102,8 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <p>
           Classical crypto testing assumed algorithms were computationally secure if implemented
-          correctly. PQC testing adds a third dimension:{' '}
-          <em>are implementations physically secure</em> against side-channel attacks on the new
-          mathematical structures?
+          correctly. PQC testing also asks: <em>are implementations physically secure</em> against
+          side-channel attacks on the new mathematical structures?
         </p>
 
         <div className="p-4 rounded-lg bg-muted border border-border mt-2">
@@ -169,7 +142,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
           <div className="space-y-3">
-            <h3 className="font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <Radio size={16} className="text-status-success" />
               Passive Discovery
             </h3>
@@ -203,7 +176,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
           </div>
 
           <div className="space-y-3">
-            <h3 className="font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <ScanSearch size={16} className="text-status-info" />
               Active Scanning
             </h3>
@@ -227,7 +200,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               </li>
               <li className="flex gap-2">
                 <AlertTriangle size={12} className="text-status-warning mt-0.5 shrink-0" />
-                <span>May miss ephemeral or inbound-only services</span>
+                <span>May miss short-lived services and clients that only connect outward</span>
               </li>
             </ul>
             <p className="text-xs text-muted-foreground">Tools: pqcscan, SSLyze, CryptoLyzer</p>
@@ -255,7 +228,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <div className="space-y-3 mt-2">
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">1</span>
+            <span className="type-block-title text-primary">1</span>
             <div>
               <p className="font-semibold text-foreground text-sm">Establish Classical Baseline</p>
               <p className="text-xs text-muted-foreground">
@@ -266,7 +239,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </div>
           </div>
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">2</span>
+            <span className="type-block-title text-primary">2</span>
             <div>
               <p className="font-semibold text-foreground text-sm">
                 Test Hybrid Configuration First
@@ -279,7 +252,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </div>
           </div>
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">3</span>
+            <span className="type-block-title text-primary">3</span>
             <div>
               <p className="font-semibold text-foreground text-sm">
                 Identify Certificate Size Impact
@@ -294,7 +267,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </div>
           </div>
           <div className="flex gap-3 p-3 rounded-lg bg-muted border border-border">
-            <span className="font-bold text-primary text-lg">4</span>
+            <span className="type-block-title text-primary">4</span>
             <div>
               <p className="font-semibold text-foreground text-sm">Stress Test at Scale</p>
               <p className="text-xs text-muted-foreground">
@@ -338,11 +311,11 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               workload per hop.
             </p>
             <p className="text-xs mt-2">
-              A typical enterprise proxy chain (NGFW → SGW → DLP) means each connection pays the PQC
-              handshake cost <strong>three times</strong>. Where VIAVI&apos;s white paper Testing,
-              Measuring and Managing PQC Migration reports a sharp drop in connection rate on a
-              clean path, enterprises with inspection chains should expect a much larger one (our
-              estimate).
+              In an enterprise proxy chain (NGFW → SGW → DLP) where all three terminate TLS, one
+              connection becomes four TLS legs, so it pays the PQC handshake cost{' '}
+              <strong>four times</strong>. VIAVI&apos;s white paper Testing, Measuring and Managing
+              PQC Migration reports a sharp drop in connection rate on a clean path. With an
+              inspection chain, expect a much larger drop (our estimate).
             </p>
           </div>
 
@@ -393,10 +366,11 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               Mitigation: TLS Session Resumption
             </p>
             <p className="text-xs">
-              TLS session resumption allows returning clients to reuse previously negotiated
-              parameters via Pre-Shared Keys (PSK), skipping the expensive PQC key exchange
-              entirely. VIAVI&apos;s white paper says this eliminates <strong>80-90%</strong> of the
-              PQC performance impact for returning users.
+              TLS session resumption lets returning clients use a pre-shared key (PSK) from an
+              earlier session, so the server does not send and sign its certificate again.
+              VIAVI&apos;s white paper says this eliminates <strong>80-90%</strong> of the PQC
+              performance impact for returning users. With the usual <code>psk_dhe_ke</code> mode
+              the key exchange, ML-KEM included, still runs (RFC 9846).
             </p>
             <p className="text-xs mt-2">
               Combined with hardware acceleration (AVX2/AVX-512 or FPGA accelerators for lattice
@@ -420,8 +394,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             <strong>lower throughput</strong>,{' '}
             <strong>client response times an order of magnitude higher</strong>, and{' '}
             <strong>VPN tunnel setup rates cut to a fraction</strong>. The paper sits behind a
-            registration wall, so its other figures are not reproduced here. Those results represent
-            the floor — enterprise middlebox chains multiply them further.
+            registration wall; the Performance Benchmark Designer reproduces its
+            classical-versus-hybrid HTTP and VPN figures for comparison. Those results represent the
+            floor — enterprise middlebox chains multiply them further.
           </p>
         </div>
 
@@ -442,11 +417,11 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
           <div className="p-4 rounded-lg bg-primary/10 border border-primary/30">
-            <p className="font-semibold text-primary text-sm mb-2">Rule 1: Shared Component</p>
+            <p className="font-semibold text-primary text-sm mb-2">Rule 1: Shared Group</p>
             <p className="text-xs">
-              At least one component algorithm must be supported by both parties. A pure-PQC client
-              cannot connect to a classical-only server and vice versa — there&apos;s no shared
-              algorithm to fall back to.
+              Both sides must enable the same key-exchange group. Sharing one component inside a
+              hybrid is not enough: a pure ML-KEM-768 client cannot connect to a server that offers
+              only X25519MLKEM768, or only classical groups.
             </p>
           </div>
           <div className="p-4 rounded-lg bg-secondary/10 border border-secondary/30">
@@ -536,9 +511,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <p className="mt-3">
           The NTT (Number Theoretic Transform) is the core of lattice operations. Unmasked
-          implementations consistently leak at this stage. First-order masking mitigates
-          single-trace attacks but higher-order leakage can persist — requiring additional analysis
-          rounds.
+          implementations consistently leak at this stage. First-order masking counters first-order
+          power analysis, but single-trace and higher-order attacks can still work, so further
+          analysis is needed.
         </p>
 
         <p className="text-xs text-muted-foreground mt-2">
@@ -614,10 +589,10 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             </Link>
             .
           </p>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Sources: ISO catalogue pages above; NIST SP 800-140F (March 2020) abstract and §6.2; SP
             800-140F Rev. 1 draft (August 2021) §6.2; FIPS 140-3 Implementation Guidance (last
-            update 19 August 2026) IG 12.A, Additional Comments and Resolution.
+            update 3 December 2026) IG 12.A, Additional Comments and Resolution.
           </p>
         </div>
 
@@ -694,10 +669,10 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
         sectionId="capacity-verification"
       >
         <p>
-          PQC is not free at scale. Larger keys and signatures, plus heavier key generation, change
-          the load profile of every endpoint that terminates a handshake. Before a wave cutover,
-          size the infrastructure: model the <strong>per-handshake cost increase</strong> against
-          peak connections-per-second, not just average load.
+          PQC is not free at scale. Larger keys, ciphertexts and signatures change the load profile
+          of every endpoint that terminates a handshake. Before a wave cutover, size the
+          infrastructure: model the <strong>per-handshake cost increase</strong> against peak
+          connections-per-second, not just average load.
         </p>
 
         <div className="overflow-x-auto mt-2">
@@ -733,7 +708,7 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
                 {
                   dim: 'Session memory / state',
                   base: 'Small per-session keys',
-                  pqc: 'Larger KEM secrets & buffers — multiply by concurrent sessions',
+                  pqc: 'Larger public keys, ciphertexts & buffers — multiply by concurrent sessions',
                 },
                 {
                   dim: 'HSM throughput',
@@ -753,12 +728,13 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
 
         <div className="p-4 rounded-lg bg-status-success/10 border border-status-success/30 mt-3">
           <p className="font-semibold text-status-success text-sm mb-1 flex items-center gap-2">
-            <CheckCircle size={16} />A successful PQC handshake states a fact
+            <CheckCircle size={16} />
+            What a successful PQC handshake shows
           </p>
           <p className="text-xs">
-            A completed hybrid or pure-PQC handshake is positive proof: both endpoints negotiated,
-            exchanged, and verified post-quantum material end to end. It is the cheapest, most
-            trustworthy verification signal you have — far stronger than a config flag or an
+            A completed hybrid or pure-PQC handshake shows that this connection used a post-quantum
+            key exchange between these two endpoints. It says nothing about the certificate, or
+            about later hops behind a proxy. It is still stronger evidence than a config flag or an
             inventory record. Instrument your edge to{' '}
             <strong>count negotiated PQC handshakes</strong> as a live migration KPI: the curve
             climbing toward the 100% target is your real cutover evidence, and a stalled curve
@@ -797,20 +773,20 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
         className="flex flex-col sm:flex-row items-center gap-4"
       >
         <div className="flex-1">
-          <h3 className="font-bold text-foreground">Ready to test your knowledge?</h3>
+          <h3 className="type-block-title">Ready to test your knowledge?</h3>
           <p className="text-sm text-muted-foreground mt-1">
             {onCertificationRoute
               ? 'Work through the 2 workshop steps on your route (TVLA leakage analysis and ACVP validation).'
               : 'Work through 7 interactive workshops covering passive discovery, active scanning, performance benchmarking, interop testing, TVLA analysis, strategy building, and ACVP validation.'}
           </p>
         </div>
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors whitespace-nowrap"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
       </ReaderSection>
     </div>
   )

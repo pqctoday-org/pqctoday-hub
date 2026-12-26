@@ -69,8 +69,10 @@ describe('sanitizeDeepLink', () => {
 const EXPECTED_KEYS: Record<string, readonly string[]> = {
   '/timeline': [
     'event',
+    'ev',
     'country',
     'region',
+    'industry',
     'q',
     'cat',
     'tier',
@@ -121,6 +123,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'mechanism',
     'construction',
     'usecase',
+    'param',
   ],
   '/library': [
     'open',
@@ -146,6 +149,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
   '/threats': [
     'id',
     'industry',
+    'country',
     'criticality',
     'class',
     'q',
@@ -255,6 +259,28 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'sq',
   ],
   '/navigate': ['node', 'type', 'sub'],
+  '/world': [
+    'level',
+    'building',
+    'room',
+    'usecase',
+    'threat',
+    'module',
+    'tool',
+    'product',
+    'ref',
+    'protocol',
+    'mechanism',
+    'industry',
+    'mode',
+    'focus',
+    'sites',
+    'country',
+    'site',
+    'vendor',
+    'layer',
+    'role',
+  ],
 }
 
 function keysFor(path: string): readonly string[] {
@@ -322,8 +348,22 @@ describe('deep-link grammar per-route key sets', () => {
       '/algorithms?algo=ml-kem-768',
       '/navigate?node=std-fips-203',
       '/navigate?type=standard&sub=FIPS',
+      '/learn/tls-basics?tab=exercises&exercise=hybrid-handshake',
+      '/learn/pki-workshop?tab=visual&view=video',
     ]
     for (const url of ok) expect(validateDeepLink(url), url).toBeNull()
+  })
+
+  it('allows per-scenario exercise and companion video deep-linking on /learn/<slug>', () => {
+    for (const url of [
+      '/learn/tls-basics?tab=exercises&exercise=hybrid-handshake',
+      '/learn/pki-workshop?tab=visual&view=video',
+      '/learn/merkle-tree-certs?tab=visual&view=video',
+      '/learn/cbom?tab=visual&view=video',
+    ]) {
+      expect(validateDeepLink(url)).toBeNull()
+      expect(sanitizeDeepLink(url)).toEqual({ url, strippedKeys: [] })
+    }
   })
 })
 
@@ -346,6 +386,7 @@ const PAGE_SOURCES: Record<string, readonly string[]> = {
   '/migrate': ['src/components/Migrate'],
   '/patents': ['src/components/Patents'],
   '/navigate': ['src/components/Navigate'],
+  '/world': ['src/components/World'],
 }
 
 const PENDING_PAGE_KEYS: Record<string, readonly string[]> = {}
@@ -398,6 +439,8 @@ const READ_BUT_NOT_EMITTED: Record<string, readonly string[]> = {
   '/threats': ['threat'],
   // Legacy aliases of ?ind= / ?country= (canonical forms are in the grammar).
   '/compliance': ['industry', 'sector', 'geo'],
+  // Alternative spelling of ?usecase=, which every Hub link uses.
+  '/world': ['useCase'],
 }
 
 const URL_READ =

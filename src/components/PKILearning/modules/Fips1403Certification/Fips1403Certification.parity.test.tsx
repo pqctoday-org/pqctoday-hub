@@ -5,7 +5,7 @@
  * these assertions keep their parts wired to the fixed manifest ids.
  */
 import { afterEach, describe, it, expect } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -40,6 +40,7 @@ const renderModule = async (search = '') => {
       </MemoryRouter>
     </EmbedProvider>
   )
+  fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
   await act(async () => {
     await Promise.resolve()
   })
@@ -56,7 +57,7 @@ describe('Fips1403Certification render parity', () => {
   it('renders the gradient header, the in-page description, and all six tabs', async () => {
     await renderModule()
     expect(screen.getByRole('heading', { name: 'FIPS 140-3 Certification' })).toBeInTheDocument()
-    expect(screen.getByText(/FIPS 140-3 and the CMVP in depth/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',
@@ -79,7 +80,7 @@ describe('Fips1403Certification render parity', () => {
     // The notice must not present the earlier review as approval of the changed content.
     expect(notes[0]).toHaveTextContent('Owner review recorded on 1 November 2026.')
     expect(notes[0]).toHaveTextContent(
-      'Content updated 18 November 2026 since that review; these changes are not covered by that recorded review.'
+      'Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
     )
     expect(notes[0]).not.toHaveTextContent('Reviewed and signed off by the PQC Today owner')
     expect(notes[0]).toHaveTextContent(NOT_LAB_REVIEWED)

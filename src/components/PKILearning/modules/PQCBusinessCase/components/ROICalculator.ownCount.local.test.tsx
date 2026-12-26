@@ -139,7 +139,7 @@ describe('the learner enters their own count of systems or products', () => {
     expect(exportText()).toContain('Systems or products in scenario (your count): 2,500')
   })
 
-  it('opens with an editable example of 50 that is labelled as an example', () => {
+  it('opens with an editable example of 50 that is labeled as an example', () => {
     mockData = { ...baseMockData, totalProducts: 10 }
     renderCalc()
     expect(countField()).toHaveValue('50')
@@ -290,7 +290,7 @@ describe('the learner enters their own count of systems or products', () => {
     expect(exportText()).toContain('| Per-product model (your count) | $600K |')
   })
 
-  it('restores an old saved model without the marker with its count labelled, not as an inventory', () => {
+  it('restores an old saved model without the marker with its count labeled, not as an inventory', () => {
     saved.inputs = { productsToMigrate: 10, costPerProduct: 75_000 } // saved before the count was the learner's
     mockData = { ...baseMockData, isAssessmentComplete: true, assessmentResult: assessment }
     renderCalc()
@@ -400,11 +400,10 @@ describe('the comparison wording', () => {
     })
     expect(screen.getByText('Outside sample comparison band.')).toBeInTheDocument()
     expect(screen.getByLabelText('ROI export')).not.toHaveTextContent('independent second estimate')
-    expect(
-      within(screen.getByText('Cross-check vs your assessment').closest('details')!).getByText(
-        /Agreement is not calibration/
-      )
-    ).toBeInTheDocument()
+    const crossCheck = screen
+      .getByText('Cross-check vs your assessment')
+      .closest('[data-fixed-line="expander"]')! as HTMLElement
+    expect(within(crossCheck).getByText(/Agreement is not calibration/)).toBeInTheDocument()
   })
 
   it('describes an actual returned floor without diagnosing profile completeness or universal model reliability', () => {

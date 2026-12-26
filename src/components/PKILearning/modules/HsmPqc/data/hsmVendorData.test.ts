@@ -90,3 +90,15 @@ describe('HSM vendor hybrid flags', () => {
     expect(HSM_VENDORS.filter((v) => v.hybridSupport !== undefined)).toEqual([])
   })
 })
+
+describe('HSM_PKCS11_OPERATIONS — ML-DSA parameters (PKCS#11 v3.2 §6.67.5)', () => {
+  it.each(['sign', 'verify'])('%s passes no per-message parameter', (id) => {
+    const command = HSM_PKCS11_OPERATIONS.find((o) => o.id === id)?.command ?? ''
+    expect(command).toMatch(/Message\(\n {2}hSession,\n {2}NULL,/)
+    expect(command).not.toMatch(/&params/)
+  })
+  it('does not promise hedged signing under CKH_HEDGE_PREFERRED', () => {
+    const output = HSM_PKCS11_OPERATIONS.find((o) => o.id === 'sign')?.output ?? ''
+    expect(output).toMatch(/may sign hedged or\s+deterministically/)
+  })
+})

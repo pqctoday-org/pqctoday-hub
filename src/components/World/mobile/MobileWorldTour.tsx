@@ -1,0 +1,293 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Phone Critical Threats Tour: a compact 2D route mini-map strip above a step-by-step card deck
+// covering every Critical attack record along smoothRoute (cityTour.ts).
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import { ChevronLeft, ChevronRight, Images } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
+import { canonicalThreatIndustry } from '@/data/threatRowRules'
+import type { CityBuilding } from '../cityBuildings'
+import { placePicture } from '../cityPlaces'
+import type { CityStory } from '../cityStories'
+import { threatHeadline, threatsUrl } from '../cityThreats'
+import { THREAT_STORY, storyById, type TourStop } from '../cityTour'
+import { projectCityPoint } from './MobileCityMap'
+
+interface MobileWorldTourProps {
+  stops: TourStop[]
+  buildings: CityBuilding[]
+  nameOf: (id: string) => string
+  leftOut: number
+  index?: number
+  onChangeIndex?: (next: number) => void
+  onInspectBuilding: (id: string) => void
+  onOpenStory: (story: CityStory) => void
+  onGoToMap: () => void
+}
+
+const MINI_W = 340
+const MINI_H = 84
+
+export function MobileWorldTour({
+  stops,
+  buildings,
+  nameOf,
+  leftOut,
+  index: controlledIndex,
+  onChangeIndex,
+  onInspectBuilding,
+  onOpenStory,
+  onGoToMap,
+}: MobileWorldTourProps) {
+  const [localIndex, setLocalIndex] = useState(0)
+  const index = controlledIndex ?? localIndex
+  const setIndex = (next: number | ((prev: number) => number)) => {
+    const resolved = typeof next === 'function' ? next(index) : next
+    if (onChangeIndex) onChangeIndex(resolved)
+    else setLocalIndex(resolved)
+  }
+
+  const byId = useMemo(() => new Map(buildings.map((b) => [b.id, b])), [buildings])
+  const done = index >= stops.length
+  const stop = done ? undefined : stops[index]
+  const building = stop ? byId.get(stop.buildingId) : undefined
+  const pic = building ? placePicture(building.id) : undefined
+
+  const routePoints = useMemo(
+    () =>
+      stops.map((s) => {
+        const b = byId.get(s.buildingId)
+        return b ? projectCityPoint(b.x, b.z, MINI_W, MINI_H) : ([MINI_W / 2, MINI_H / 2] as const)
+      }),
+    [stops, byId]
+  )
+
+  const pathD = routePoints
+    .map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`)
+    .join(' ')
+
+  const totalAttacks = useMemo(() => stops.reduce((n, s) => n + s.threats.length, 0), [stops])
+  const totalUnderway = useMemo(() => stops.reduce((n, s) => n + s.underway.length, 0), [stops])
+
+  if (stops.length === 0) {
+    return (
+      <div className="p-4 text-center text-sm text-fg2">
+        No Critical threat tour stops are listed yet.
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-3 p-3 pb-24" data-mobile-world-tour>
+      {/* Compact 2D route mini-map strip with interactive stop dots */}
+      <section className="rounded-2xl border border-border bg-card p-3">
+        <div className="mb-1.5 flex items-center justify-between text-xs">
+          <span className="font-bold text-foreground">Critical Threats Tour</span>
+          <span className="font-semibold text-primary">
+            {done ? 'Tour complete' : `Stop ${index + 1} of ${stops.length}`}
+          </span>
+        </div>
+        <svg
+          role="img"
+          aria-label="Route progress through the city"
+          viewBox={`0 0 ${MINI_W} ${MINI_H}`}
+          className="h-[84px] w-full rounded-xl border border-border bg-background"
+        >
+          <path
+            d={pathD}
+            fill="none"
+            className="stroke-primary"
+            strokeWidth={2}
+            strokeDasharray="4 3"
+            opacity={0.65}
+          />
+          {routePoints.map(([cx, cy], i) => {
+            const isCurrent = !done && i === index
+            const isVisited = done || i < index
+            const label = nameOf(stops[i].buildingId)
+            return (
+              <g
+                key={stops[i].buildingId}
+                role="button"
+                tabIndex={0}
+                aria-label={`Jump to stop ${i + 1}: ${label}`}
+                className="cursor-pointer"
+                onClick={() => setIndex(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setIndex(i)
+                  }
+                }}
+              >
+                <circle cx={cx} cy={cy} r={14} fill="transparent" />
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={isCurrent ? 6.5 : 4}
+                  className={
+                    isCurrent
+                      ? 'fill-primary stroke-foreground'
+                      : isVisited
+                        ? 'fill-status-success stroke-primary'
+                        : 'fill-card stroke-primary'
+                  }
+                  strokeWidth={2}
+                />
+              </g>
+            )
+          })}
+        </svg>
+      </section>
+
+      {done ? (
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <h2 className="type-section-title">All {stops.length} critical stops visited</h2>
+          <p className="text-sm text-fg2">
+            You walked through {totalAttacks} published Critical attack record
+            {totalAttacks === 1 ? '' : 's'}
+            {totalUnderway > 0 ? ` and ${totalUnderway} underway migration milestones` : ''}.
+            {leftOut > 0
+              ? ` ${leftOut} other Critical non-attack record${leftOut === 1 ? '' : 's'} sit on the `
+              : ' Every record is listed on the '}
+            <Link to="/threats" className="font-semibold text-primary hover:underline">
+              Threats page
+            </Link>
+            .
+          </p>
+          <p className="text-xs text-fg2">
+            Next steps:{' '}
+            <Link to="/assess" className="font-semibold text-primary hover:underline">
+              Assess your readiness
+            </Link>{' '}
+            ·{' '}
+            <Link to="/learn" className="font-semibold text-primary hover:underline">
+              Continue in Learn
+            </Link>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="default" className="flex-1" onClick={onGoToMap}>
+              Explore 2D Map
+            </Button>
+            <Button type="button" variant="outline" className="flex-1" onClick={() => setIndex(0)}>
+              Restart tour
+            </Button>
+          </div>
+        </section>
+      ) : (
+        stop && (
+          <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-start gap-3">
+              {pic && (
+                <img
+                  src={pic.src}
+                  alt={pic.alt}
+                  width={96}
+                  height={64}
+                  className="h-16 w-24 shrink-0 rounded-xl border border-border bg-muted/40 object-contain"
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="type-eyebrow">
+                  Stop {index + 1} of {stops.length}
+                </p>
+                <h2 className="type-section-title">{nameOf(stop.buildingId)}</h2>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <h3 className="type-eyebrow text-status-error">
+                Critical attack records ({stop.threats.length})
+              </h3>
+              <ul className="grid gap-2">
+                {stop.threats.map((t) => {
+                  const sid = THREAT_STORY[t.threatId]
+                  const story = sid ? storyById(sid) : undefined
+                  return (
+                    <li
+                      key={t.threatId}
+                      className="rounded-xl border border-border bg-background p-2.5 text-sm"
+                    >
+                      <Link
+                        to={threatsUrl(canonicalThreatIndustry(t.industry), t.threatId)}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        {threatHeadline(t)}
+                      </Link>
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-fg2">
+                        <span>{THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]}</span>
+                        {story && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="gap-1"
+                            onClick={() => onOpenStory(story)}
+                          >
+                            <Images className="h-3.5 w-3.5" aria-hidden />
+                            See what happens
+                          </Button>
+                        )}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+
+            {stop.underway.length > 0 && (
+              <div className="rounded-xl border border-border bg-background p-2.5 text-xs text-fg2">
+                <span className="font-semibold text-foreground">Also on record here: </span>
+                {stop.underway.map((u, idx) => (
+                  <span key={u.threatId}>
+                    {idx > 0 && ' · '}
+                    <Link
+                      to={threatsUrl(canonicalThreatIndustry(u.industry), u.threatId)}
+                      className="text-primary hover:underline"
+                    >
+                      {threatHeadline(u)}
+                    </Link>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => onInspectBuilding(stop.buildingId)}
+            >
+              Inspect {nameOf(stop.buildingId)}
+            </Button>
+          </section>
+        )
+      )}
+
+      {!done && (
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="flex-1 gap-1"
+            disabled={index === 0}
+            onClick={() => setIndex((i) => Math.max(0, i - 1))}
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+            Previous
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            className="flex-1 gap-1"
+            onClick={() => setIndex((i) => Math.min(stops.length, i + 1))}
+          >
+            {index + 1 === stops.length ? 'Finish tour' : 'Next stop'}
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { Loader2, KeyRound, CheckCircle2 } from 'lucide-react'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
-import { ToolOutput } from '@/components/grammar'
+import { Expander, ToolOutput } from '@/components/grammar'
 import { CopyableOutput } from '@/components/ui/CopyableOutput'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
@@ -88,7 +88,7 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
           />
         </div>
         <Button
-          variant="gradient"
+          variant="default"
           onClick={handleGenerate}
           disabled={busy}
           className="flex items-center gap-2"
@@ -113,27 +113,19 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
               <code className="text-xs">{EE_KEY_PATH}</code>
             </span>
           </div>
-          <details className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">
-              Inspect PEM
-            </summary>
+          <Expander title="Inspect PEM" className="border-t border-border">
             <div className="mt-2">
               <CopyableOutput
                 value={keyPem}
                 label="Private Key PEM"
                 rows={5}
                 downloadFilename="ee-key.pem"
-                className="text-[10px]"
+                className="type-small"
               />
             </div>
-          </details>
+          </Expander>
         </div>
       )}
-
-      <p className="text-xs text-muted-foreground">
-        Educational use only — generated keys never leave the browser and are not certified for
-        production. Real CA enrollment requires a vetted HSM and audited issuance pipeline.
-      </p>
     </div>
   )
 }

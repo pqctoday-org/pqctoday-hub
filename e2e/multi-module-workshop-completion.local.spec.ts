@@ -91,10 +91,16 @@ const modules = [
     ],
   },
   {
-    id: 'vpn-ssh-pqc',
-    title: 'VPN/IPsec & SSH PQC',
-    steps: ['Step 1: IKEv2 Handshake', 'Step 2: SSH Key Exchange', 'Step 3: Protocol Comparison'],
-    ids: ['ikev2-handshake', 'ssh-key-exchange', 'protocol-comparison'],
+    id: 'vpn-pqc',
+    title: 'VPN/IPsec PQC',
+    steps: ['Step 1: IKEv2 Handshake', 'Step 2: Protocol Comparison'],
+    ids: ['ikev2-handshake', 'protocol-comparison'],
+  },
+  {
+    id: 'ssh-pqc',
+    title: 'SSH PQC',
+    steps: ['Step 1: SSH Key Exchange', 'Step 2: OpenSSH Handshake', 'Step 3: Protocol Comparison'],
+    ids: ['ssh-key-exchange', 'openssh-handshake', 'ssh-protocol-comparison'],
   },
   {
     id: 'pqc-grc',

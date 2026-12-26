@@ -7,7 +7,7 @@ import '@testing-library/jest-dom'
 import { AppliedQuantumCredit, CC_BY_4_URL, APPLIED_QUANTUM_FRAMEWORK_URL } from './FrameworkCredit'
 
 describe('AppliedQuantumCredit (CC BY 4.0 attribution)', () => {
-  it('names the creator, links the source and the licence, and says the work was adapted', () => {
+  it('names the creator, links the source and the license, and says the work was adapted', () => {
     render(<AppliedQuantumCredit section="SOC Implementation" pages="165–175" />)
     const credit = screen.getByTestId('cc-by-credit')
     expect(credit).toHaveTextContent('Marin Ivezić / Applied Quantum')
@@ -27,7 +27,9 @@ describe('AppliedQuantumCredit (CC BY 4.0 attribution)', () => {
         join(__dirname, '..', 'modules', mod, 'components', 'Introduction.tsx'),
         'utf8'
       )
-      expect(intro).toMatch(/<AppliedQuantumCredit section="[^"]+" pages="[^"]+" \/>/)
+      expect(intro).toMatch(
+        /<AppliedQuantumCredit section="[^"]+" pages="[^"]+"( version="[^"]+")? \/>/
+      )
     }
   )
 })

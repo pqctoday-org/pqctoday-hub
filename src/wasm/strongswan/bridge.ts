@@ -16,6 +16,25 @@ export type StrongSwanState = 'UNINITIALIZED' | 'LOADING' | 'READY' | 'RUNNING' 
  */
 export const STRONGSWAN_LOAD_TIMEOUT_MS = 150_000
 
+/**
+ * RFC 8784 post-quantum pre-shared key for one run. A peer whose secret is empty
+ * has no PPK at all (it does not send N(USE_PPK)), which is how a "PPK required
+ * but missing" run is set up.
+ */
+export interface VpnPpkOptions {
+  id: string
+  initiatorSecret: string
+  responderSecret: string
+  /** Both peers refuse an IKE_SA that does not use the PPK. */
+  required: boolean
+}
+
+/** Timed rekey, started by the initiator that many seconds after the IKE_SA is up. */
+export interface VpnRekeyOptions {
+  ikeSecs: number
+  childSecs: number
+}
+
 export interface Pkcs11RpcCallback {
   (sab: SharedArrayBuffer, role: 'initiator' | 'responder'): void
 }
@@ -38,6 +57,14 @@ export interface Pkcs11TraceEvent {
 // + destIpStr formatting below both use this convention.
 const RESPONDER_IP_U32 = 0x0200a8c0 // 192.168.0.2 (network-LE)
 
+interface NetPacket {
+  pkt: Uint8Array
+  srcIp: number
+  srcPort: number
+  destIp: number
+  destPort: number
+}
+
 export class StrongSwanEngine {
   private initWorker: Worker | null = null // 192.168.0.1
   private respWorker: Worker | null = null // 192.168.0.2
@@ -49,6 +76,21 @@ export class StrongSwanEngine {
   private respNetSab: SharedArrayBuffer | null = null
 
   public packetCount = 0
+
+  /**
+   * Each worker's network SAB holds ONE packet. The worker clears its "ready" flag once it has copied
+   * the packet out; a packet written before that would overwrite the unread one (or its bytes mid-copy).
+   * IKE fragments and their retransmits go out back to back, so on a slow machine fragments were lost
+   * and the handshake stalled. Packets wait here, in order, until the destination's slot is free.
+   */
+  private netQueue: Record<'initiator' | 'responder', NetPacket[]> = {
+    initiator: [],
+    responder: [],
+  }
+  private netWaiting: Record<'initiator' | 'responder', boolean> = {
+    initiator: false,
+    responder: false,
+  }
 
   private rpcHandler: Pkcs11RpcCallback | null = null
   private logListeners = new Set<(log: StrongSwanLog) => void>()
@@ -122,7 +164,8 @@ export class StrongSwanEngine {
   public pkcs11(
     role: 'initiator' | 'responder',
     op: string,
-    args: Record<string, unknown> = {}
+    args: Record<string, unknown> = {},
+    timeoutMs = 30_000
   ): Promise<{ rv: number; data: Record<string, unknown> }> {
     const worker = role === 'initiator' ? this.initWorker : this.respWorker
     if (!worker) {
@@ -133,13 +176,14 @@ export class StrongSwanEngine {
       this.panelPkcs11Pending.set(reqId, { resolve, reject })
       worker.postMessage({ type: 'PANEL_PKCS11', payload: { reqId, op, args } })
       // Safety timeout — softhsm ops in WASM should complete in < 1s; ML-DSA
-      // keygen may take a few seconds. Fail loudly if no reply in 30s.
+      // keygen may take a few seconds and RSA keygen longer. Fail loudly if no
+      // reply within the allowed time (30 s unless the caller asks for more).
       setTimeout(() => {
         if (this.panelPkcs11Pending.has(reqId)) {
           this.panelPkcs11Pending.delete(reqId)
-          reject(new Error(`pkcs11(${op}) timeout after 30s`))
+          reject(new Error(`pkcs11(${op}) timeout after ${Math.round(timeoutMs / 1000)}s`))
         }
-      }, 30000)
+      }, timeoutMs)
     })
   }
 
@@ -209,7 +253,14 @@ export class StrongSwanEngine {
      * WASM_IKE_PROPOSAL env read, letting a caller request an explicit IKE
      * proposal (e.g. "aes256-sha256-mlkem512!") to exercise ML-KEM-512/1024,
      * which the UI has no selector for yet. Not wired to any UI control. */
-    kemOverride?: string
+    kemOverride?: string,
+    /** This peer's PPK (secret empty = none) and, for the initiator only, the rekey timers. */
+    extra?: {
+      ppk?: { id: string; secret: string; required: boolean }
+      rekey?: VpnRekeyOptions
+      /** Composite ML-DSA: file the daemon loads its own private key from (WASM_LOCAL_PRIVKEY_FILE). */
+      privKeyFile?: string
+    }
   ): Worker {
     const worker = new Worker(`/wasm/strongswan_worker.js?v=${Date.now()}`)
     const spawnEpoch = this._epoch // Capture epoch at spawn time
@@ -420,8 +471,6 @@ export class StrongSwanEngine {
             break
           }
 
-          const i32 = new Int32Array(targetSab, 0, 6)
-          const bytes = new Uint8Array(targetSab)
           const pkt = new Uint8Array(data)
 
           // 24 B header (6 × i32) precedes the payload in the SAB. Anything
@@ -434,14 +483,14 @@ export class StrongSwanEngine {
             break
           }
 
-          i32[1] = pkt.length
-          i32[2] = srcIp
-          i32[3] = srcPort
-          i32[4] = destIp
-          i32[5] = payload.destPort || 500
-          bytes.set(pkt, 24)
-          Atomics.store(i32, 0, 1) // PACKET_READY
-          Atomics.notify(i32, 0, 1) // wake blocked poll/recvfrom
+          this.netQueue[target].push({
+            pkt,
+            srcIp,
+            srcPort,
+            destIp,
+            destPort: payload.destPort || 500,
+          })
+          this.pumpNet(target, this._epoch)
           this.packetCount++
           this.dispatchLog({
             level: 'info',
@@ -493,6 +542,9 @@ export class StrongSwanEngine {
         fragmentation: this._fragmentation,
         childSa: this._childSa,
         kemOverride,
+        ppk: extra?.ppk,
+        rekey: extra?.rekey,
+        privKeyFile: extra?.privKeyFile,
       },
     })
     return worker
@@ -520,11 +572,18 @@ export class StrongSwanEngine {
       kemOverride?: string
       /** Optional independent responder proposal for the local peer exercise. */
       responderKemOverride?: string
+      /** RFC 8784 PPK (WASM_PPK_ID / WASM_PPK / WASM_PPK_REQUIRED in each peer's ENV at INIT). */
+      ppk?: VpnPpkOptions
+      /** Rekey the running tunnel (WASM_IKE_REKEY_SECS / WASM_CHILD_REKEY_SECS, initiator only). */
+      rekey?: VpnRekeyOptions
+      /** Composite ML-DSA on both peers: each daemon holds its own key at /etc/ipsec.d/private/<role>.key. */
+      compositeKeys?: boolean
     }
   ): Promise<void> {
     if (this.initWorker) return Promise.resolve()
 
     this._epoch++
+    this.resetNetQueues()
     this._phase = options?.phase ?? 'full'
     this._fragmentation = options?.fragmentation ?? true
     this._childSa = options?.childSa ?? false
@@ -578,7 +637,16 @@ export class StrongSwanEngine {
       this._authMode,
       initKeyId, // local for initiator
       respKeyId, // remote for initiator
-      options?.kemOverride
+      options?.kemOverride,
+      {
+        ppk: options?.ppk && {
+          id: options.ppk.id,
+          secret: options.ppk.initiatorSecret,
+          required: options.ppk.required,
+        },
+        rekey: options?.rekey,
+        privKeyFile: options?.compositeKeys ? '/etc/ipsec.d/private/initiator.key' : undefined,
+      }
     )
     this.respWorker = this._spawnWorker(
       respConfigs,
@@ -591,7 +659,15 @@ export class StrongSwanEngine {
       this._authMode,
       respKeyId, // local for responder
       initKeyId, // remote for responder
-      options?.responderKemOverride ?? options?.kemOverride
+      options?.responderKemOverride ?? options?.kemOverride,
+      {
+        ppk: options?.ppk && {
+          id: options.ppk.id,
+          secret: options.ppk.responderSecret,
+          required: options.ppk.required,
+        },
+        privKeyFile: options?.compositeKeys ? '/etc/ipsec.d/private/responder.key' : undefined,
+      }
     )
     return readyPromise
   }
@@ -641,6 +717,7 @@ export class StrongSwanEngine {
     this._clearLoadTimer()
     // Bump the epoch so late messages/errors from the terminated workers are ignored.
     this._epoch++
+    this.resetNetQueues()
     this._keysReadyResolve = null
     this._keysReadyReject = null
     if (this.initWorker) {
@@ -656,6 +733,68 @@ export class StrongSwanEngine {
     this.initNetSab = null
     this.respNetSab = null
     this.setState('UNINITIALIZED')
+  }
+
+  private resetNetQueues(): void {
+    // Wake any wait still pending on the old buffers: its worker may be gone, so nothing else would settle it.
+    // The woken callback sees the new epoch and returns without touching the fresh queues.
+    for (const sab of [this.initNetSab, this.respNetSab]) {
+      if (sab) Atomics.notify(new Int32Array(sab, 0, 1), 0)
+    }
+    this.netQueue = { initiator: [], responder: [] }
+    this.netWaiting = { initiator: false, responder: false }
+  }
+
+  /** Writes queued packets into `target`'s slot, one at a time, each only once the worker took the last. */
+  private pumpNet(target: 'initiator' | 'responder', epoch: number): void {
+    if (epoch !== this._epoch) return // an older session: the queues now belong to a newer one
+    const queue = this.netQueue[target]
+    const sab = target === 'responder' ? this.respNetSab : this.initNetSab
+    if (!sab) {
+      queue.length = 0
+      return
+    }
+    if (this.netWaiting[target]) return
+    const i32 = new Int32Array(sab, 0, 6)
+    const bytes = new Uint8Array(sab)
+    while (queue.length) {
+      const flag = Atomics.load(i32, 0)
+      if (flag !== 0) {
+        // The worker has not copied the previous packet out yet: wait for it to clear the flag.
+        this.netWaiting[target] = true
+        const resume = () => {
+          if (epoch !== this._epoch) return // a later session reset the queues; nothing of ours is left
+          this.netWaiting[target] = false
+          this.pumpNet(target, epoch)
+        }
+        const waitAsync = (
+          Atomics as unknown as {
+            waitAsync?: (
+              a: Int32Array,
+              i: number,
+              v: number
+            ) => { async: boolean; value: Promise<string> | string }
+          }
+        ).waitAsync
+        if (typeof waitAsync === 'function') {
+          const r = waitAsync(i32, 0, flag) // wait on the value seen, so an unexpected one cannot spin
+          if (r.async) void (r.value as Promise<string>).then(resume)
+          else queueMicrotask(resume)
+        } else {
+          setTimeout(resume, 1)
+        }
+        return
+      }
+      const p = queue.shift()!
+      i32[1] = p.pkt.length
+      i32[2] = p.srcIp
+      i32[3] = p.srcPort
+      i32[4] = p.destIp
+      i32[5] = p.destPort
+      bytes.set(p.pkt, 24)
+      Atomics.store(i32, 0, 1) // PACKET_READY
+      Atomics.notify(i32, 0, 1) // wake blocked poll/recvfrom
+    }
   }
 }
 

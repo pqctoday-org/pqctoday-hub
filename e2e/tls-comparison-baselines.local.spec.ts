@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 for (const width of [1280, 390]) {
   test(`TLS comparison keeps failed attempts out of the baseline at ${width}px`, async ({
@@ -27,7 +28,7 @@ for (const width of [1280, 390]) {
       name: /^(Start Full Interaction|Run Again|Run handshake)$/,
     })
     const history = page.getByRole('region', { name: 'Protocol Crypto Overhead' })
-    const baseline = history.getByRole('combobox', { name: 'Completed comparison baseline' })
+    const baseline = history.getByRole('button', { name: 'Completed comparison baseline' })
     const row = (id: number) =>
       history.getByRole('row').filter({
         has: page.getByRole('rowheader', { name: `Run ${id}`, exact: true }),
@@ -46,7 +47,7 @@ for (const width of [1280, 390]) {
     await run.click()
     await expect(row(3)).toContainText('Completed', { timeout: 25_000 })
     await expect(row(3)).toContainText('RSA-PSS / RSAE / SHA-256')
-    await expect(baseline).toHaveValue('3')
+    await expect(baseline).toHaveAttribute('data-selected-id', '3')
 
     for (const group of await page.getByRole('button', { name: /^X25519MLKEM768/ }).all()) {
       await group.press('Space')
@@ -54,8 +55,10 @@ for (const width of [1280, 390]) {
     await run.click()
     await expect(row(4)).toContainText('Completed', { timeout: 25_000 })
     await expect(row(4).getByRole('cell', { name: /^x25519$/i })).toBeVisible()
-    await expect(baseline.getByRole('option')).toHaveCount(2)
-    await baseline.selectOption('4')
+    await baseline.click()
+    await expect(page.locator('[role="listbox"]:visible').last().getByRole('option')).toHaveCount(2)
+    await baseline.press('Escape')
+    await chooseSiteOption(baseline, '4')
     await expect(row(4)).toContainText('Baseline')
     await expect(row(3).getByRole('cell').last()).toHaveText(/^\+\d+%$/)
     await expect(row(1).getByRole('cell').last()).toHaveText('Not compared')

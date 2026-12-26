@@ -12,11 +12,26 @@ import { NextStepCard } from '@/components/shared/NextStepCard'
 import { MobileNextStepCard } from '@/components/Mobile/MobileNextStepCard'
 import { useHomeRolePickerShowing } from './useHomeRolePickerShowing'
 
+/** Routes that already render the shared NextAction exit inside their own page shape (avoid duplicate exits). */
+const ROUTES_WITH_NATIVE_NEXT_ACTION = new Set([
+  '/library',
+  '/compliance',
+  '/algorithms',
+  '/threats',
+  '/timeline',
+  '/patents',
+  '/leaders',
+  '/learn',
+  '/playground',
+  '/business/tools',
+])
+
 export function RouteNextStep({ mobile }: { mobile: boolean }) {
   const { pathname } = useLocation()
   const route = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
   const rolePickerShowing = useHomeRolePickerShowing(route)
   if (!PAGE_NEXT_STEP_ROUTES.has(route)) return null
+  if (ROUTES_WITH_NATIVE_NEXT_ACTION.has(route)) return null
   if (rolePickerShowing) return null
   return mobile ? (
     <div className="px-4 pb-4">

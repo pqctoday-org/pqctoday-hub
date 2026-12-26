@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Button } from '@/components/ui/button'
+import { Link } from 'react-router'
+import { TagChip } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface SkillsTeamStructureExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -35,7 +37,7 @@ const EXERCISES = [
     scenario:
       'Your CISO wants to outsource the entire migration to a single consultancy for speed. You believe some capabilities must be built internally for lasting value, while others are genuinely scarce and should be borrowed. You have 20 minutes in the next leadership meeting to defend a sourcing model per capability.',
     hint: 'Review the Build/Borrow/Buy guidance in the Learn tab. Argue Build for program management, PKI modernization, and vendor governance (institutional value and outage risk); Buy the discovery tooling but run it internally; and Borrow strategic quantum CTI, which is specialized and scarce.',
-    step: 0,
+    learnLink: '/learn/skills-team-structure?tab=learn',
   },
   {
     id: 'champion-rollout',
@@ -44,7 +46,7 @@ const EXERCISES = [
     badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
     scenario:
       "Your program has six platform teams (web, mobile, data, infrastructure, OT, identity) but only a four-person core team. Every new system design review is becoming a bottleneck because the Cryptographic Architect must personally approve crypto readiness. You need to scale the program's reach without hiring six more cryptographers.",
-    hint: 'Use the Crypto Champion Builder (Step 2). Assign one named champion per platform and track the four commitments (foundations training, quarterly briefings, design-review sign-off, library-upgrade shepherding). Flag any unstaffed platform as a program risk before the next review cycle.',
+    hint: 'Use the Crypto Champion Roster (Step 2). Assign one named champion per platform and track the four commitments (foundations training, quarterly briefings, design-review sign-off, library-upgrade shepherding). Flag any unstaffed platform as a program risk before the next review cycle.',
     step: 1,
   },
 ]
@@ -55,7 +57,7 @@ export const SkillsTeamStructureExercises: React.FC<SkillsTeamStructureExercises
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Team-Building Exercises</h2>
+        <h2 className="type-section-title mb-2">Team-Building Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these staffing scenarios. Each one mirrors a decision you face when standing
           up a PQC migration team &mdash; sizing, sourcing, and scaling. Click &quot;Go to
@@ -69,25 +71,29 @@ export const SkillsTeamStructureExercises: React.FC<SkillsTeamStructureExercises
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{exercise.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{exercise.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${exercise.badgeColor}`}>
                     {exercise.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{exercise.scenario}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>How to approach:</strong> {exercise.hint}
                 </p>
               </div>
-              <Button
-                variant="gradient"
-                onClick={() => onNavigateToWorkshop(exercise.step)}
-                className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-              >
-                Go to Workshop
-              </Button>
+              {'learnLink' in exercise && exercise.learnLink ? (
+                <Link
+                  to={exercise.learnLink}
+                  className="inline-flex items-center justify-center rounded-lg border border-primary bg-primary/10 px-4 py-2 text-sm font-bold text-primary hover:bg-primary/20 transition-colors shrink-0 max-md:min-h-touch"
+                >
+                  Open Learn Tab
+                </Link>
+              ) : (
+                <ExerciseStepButton
+                  stepIndex={exercise.step ?? 0}
+                  onClick={() => onNavigateToWorkshop(exercise.step)}
+                />
+              )}
             </div>
           </div>
         ))}

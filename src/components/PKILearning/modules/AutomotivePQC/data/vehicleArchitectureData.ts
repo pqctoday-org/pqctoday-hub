@@ -48,7 +48,7 @@ export const ECU_ZONES: ECUZoneConfig[] = [
     primaryBus: 'flexray',
     secondaryBus: 'can-fd',
     currentCrypto: ['AES-128 CMAC (FlexRay auth)', 'ECDSA P-256 (secure boot)'],
-    quantumVulnerablePoints: ['ECU secure boot (ECDSA P-256)', 'Inter-ECU command authentication'],
+    quantumVulnerablePoints: ['ECU secure boot (ECDSA P-256)'],
     pqcRecommendation: {
       kem: 'ML-KEM-512',
       signature: 'ML-DSA-44 (fast verification for safety-critical path)',
@@ -95,10 +95,7 @@ export const ECU_ZONES: ECUZoneConfig[] = [
     primaryBus: 'lin',
     secondaryBus: 'can',
     currentCrypto: ['AES-128 (immobilizer)', 'ECDH P-256 / ECDSA P-256 (CCC Digital Key)'],
-    quantumVulnerablePoints: [
-      'Digital car key (ECDH/ECDSA P-256)',
-      'Immobilizer challenge-response',
-    ],
+    quantumVulnerablePoints: ['Digital car key (ECDH/ECDSA P-256)'],
     pqcRecommendation: {
       kem: 'ML-KEM-768 (BLE/UWB key agreement)',
       signature: 'ML-DSA-44 (key attestation)',
@@ -189,7 +186,7 @@ export const BUS_PROFILES: BusProfile[] = [
   },
   {
     id: 'can-fd',
-    name: 'CAN FD (ISO 11898-1:2015)',
+    name: 'CAN FD (ISO 11898-1:2024)',
     maxBandwidthMbps: 5,
     maxPayloadBytes: 64,
     authenticationSupport: 'SecOC with CMAC; CAN XL (future) up to 2048 B',
@@ -215,7 +212,7 @@ export const BUS_PROFILES: BusProfile[] = [
     authenticationSupport: 'Optional frame-level authentication',
     pqcFeasibility: 'challenging',
     notes:
-      '254 B payload could carry FN-DSA-512 signatures (666 B with fragmentation) but not ML-DSA. Being phased out in favor of Automotive Ethernet.',
+      '254 B payload: a PQC signature has to be fragmented (FN-DSA-512, 666 B, needs 3 frames; ML-DSA-44, 2,420 B, needs 10). Being phased out in favor of Automotive Ethernet.',
   },
   {
     id: 'automotive-ethernet',
@@ -225,7 +222,7 @@ export const BUS_PROFILES: BusProfile[] = [
     authenticationSupport: 'MACsec (IEEE 802.1AE), TLS/DTLS, IPsec',
     pqcFeasibility: 'good',
     notes:
-      'Standard Ethernet MTU (1500 B) and MACsec support make PQC feasible. ML-KEM-768 encapsulation (1088 B) fits in one frame.',
+      'Standard Ethernet MTU (1500 B) and MACsec support make PQC feasible. ML-KEM-768 ciphertext (1088 B) fits in one frame.',
   },
 ]
 

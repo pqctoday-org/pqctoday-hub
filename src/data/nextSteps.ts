@@ -6,7 +6,7 @@
  * Keyed by route. Rendered as the exit of playground tools, business tools and pages by
  * NextStepCard (desktop) and MobileNextStepCard (phone). Lesson pages do not show it: their
  * way on is the "Related modules" panel and Your journey. The module entries are kept and still
- * pinned by nextSteps.test.ts, but no page reads them now. The chain is module → the tool that practises
+ * pinned by nextSteps.test.ts, but no page reads them now. The chain is module → the tool that practices
  * it → the business tool that produces the phase's deliverable → the report;
  * where a link in the chain does not exist the entry points at the next module
  * in the track instead. Entries were generated from the registries
@@ -33,12 +33,12 @@ export const NEXT_STEPS: Record<string, NextStep> = {
   '/learn/ai-crypto-attacks': {
     to: '/learn/pqc-implementation-security',
     label: 'Continue hardening implementations: PQC Implementation Security',
-    why: 'PQC Implementation Security deepens the constant-time, masking, TVLA, and FIPS 140-3 / EUCC evaluation defences introduced in AI as an Attacker of Cryptography.',
+    why: 'PQC Implementation Security deepens the constant-time, masking, TVLA, and FIPS 140-3 / EUCC evaluation defenses introduced in AI as an Attacker of Cryptography.',
   },
   '/learn/pqc-algorithms': {
     to: '/learn/pqc-candidates',
     label: 'Continue to PQC Candidates & Lifecycle',
-    why: 'PQC Candidates & Lifecycle is where this module hands off the history of how the standardised algorithms were selected.',
+    why: 'PQC Candidates & Lifecycle is where this module hands off the history of how the standardized algorithms were selected.',
   },
   // ── module→business ──
   '/learn/ai-security-pqc': {
@@ -379,18 +379,18 @@ export const NEXT_STEPS: Record<string, NextStep> = {
   },
   // ── module→tool ── (hand-authored, WS-I 2026-09-24: the HSM Playground's
   // Developer → Validation workbench hosts the same ACVP-format prototype and
-  // the evidence-labelled validation suite this module teaches)
-  // Curious role guide → the catalogue it tells readers to point to: each
+  // the evidence-labeled validation suite this module teaches)
+  // Curious role guide → the catalog it tells readers to point to: each
   // product's post-quantum support and certificate stage from public records.
   '/learn/talking-about-pqc': {
     to: '/migrate',
     label: 'Check a claim: who has actually shipped',
-    why: 'The Migrate catalogue shows each product’s post-quantum support and certificate stage, taken from public records — the evidence this module tells you to point to.',
+    why: 'The Migrate catalog shows each product’s post-quantum support and certificate stage, taken from public records — the evidence this module tells you to point to.',
   },
   '/learn/acvp-lab-workflow': {
     to: '/playground/hsm',
     label: 'Practice it: HSM Playground validation workbench',
-    why: 'The HSM Playground’s Developer → Validation workbench runs the evidence-labelled validation suite and the same ACVP-format import/export prototype on both PKCS#11 engines.',
+    why: 'The HSM Playground’s Developer → Validation workbench runs the evidence-labeled validation suite and the same ACVP-format import/export prototype on both PKCS#11 engines.',
   },
   '/learn/platform-eng-pqc': {
     to: '/business/tools/management-tools-audit',
@@ -476,10 +476,15 @@ export const NEXT_STEPS: Record<string, NextStep> = {
     why: 'This module belongs to phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase in the Command Center.',
   },
   // ── module→tool ──
-  '/learn/vpn-ssh-pqc': {
+  '/learn/vpn-pqc': {
     to: '/playground/vpn-sim',
     label: 'Practice it: PQC VPN Simulator',
     why: 'PQC VPN Simulator is the hands-on version of this module: the same ideas, run in your browser.',
+  },
+  '/learn/ssh-pqc': {
+    to: '/playground/pqc-ssh-sim',
+    label: 'Practice it: PQC SSH Simulator',
+    why: 'PQC SSH Simulator is the hands-on version of this module: the same ideas, run in your browser.',
   },
   // ── module→business ──
   '/learn/vendor-risk': {
@@ -491,6 +496,11 @@ export const NEXT_STEPS: Record<string, NextStep> = {
     to: '/business/tools/migration-verification',
     label: 'Produce the artifact: Migration Verification & Closure',
     why: 'This module belongs to the Verification & Closure phase; Migration Verification & Closure produces a deliverable of that phase in the Command Center.',
+  },
+  '/learn/web-crypto-pqc': {
+    to: '/learn/web-gateway-pqc',
+    label: 'Next module: Web Gateway PQC',
+    why: 'Web Gateway PQC follows this module in the Software Infrastructure track and covers the TLS side of the same web stack.',
   },
   '/learn/web-gateway-pqc': {
     to: '/business/tools/infra-modernization-planner',
@@ -507,156 +517,156 @@ export const NEXT_STEPS: Record<string, NextStep> = {
   '/playground/hsm-capacity': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the PKI module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the PKI module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   '/playground/hybrid-encrypt': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the Hybrid Cryptography module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the Hybrid Cryptography module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/envelope-encrypt': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the KMS & PQC Key Management module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the KMS & PQC Key Management module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   '/playground/cloud-kms-key-exchange': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the KMS & PQC Key Management module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the KMS & PQC Key Management module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   '/playground/token-migration': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the Identity & Access Management with PQC module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the Identity & Access Management with PQC module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/firmware-signing': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the Secure Boot & Firmware PQC module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the Secure Boot & Firmware PQC module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   // ── tool→module ──
   '/playground/slh-dsa': {
     to: '/learn/soc-implementation-pqc',
     label: 'Keep learning: SOC Implementation for PQC',
-    why: 'SOC Implementation for PQC follows SLH-DSA: Stateless Hash Signatures, the module this tool practises, in the Software Infrastructure track.',
+    why: 'SOC Implementation for PQC follows SLH-DSA: Stateless Hash Signatures, the module this tool practices, in the Software Infrastructure track.',
   },
   '/playground/lms-hss': {
     to: '/learn/slh-dsa',
     label: 'Keep learning: SLH-DSA: Stateless Hash Signatures',
-    why: 'SLH-DSA: Stateless Hash Signatures follows Stateful Hash Signatures, the module this tool practises, in the Software Infrastructure track.',
+    why: 'SLH-DSA: Stateless Hash Signatures follows Stateful Hash Signatures, the module this tool practices, in the Software Infrastructure track.',
   },
   // ── tool→business ──
   '/playground/hybrid-sigs': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the Hybrid Cryptography module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the Hybrid Cryptography module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/kdf-derivation': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the KMS & PQC Key Management module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the KMS & PQC Key Management module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   '/playground/tee-channel': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the Confidential Computing & TEEs module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the Confidential Computing & TEEs module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   '/playground/tls-simulator': {
     to: '/business/tools/mti-negotiator',
     label: 'Turn it into a plan: MTI Negotiator',
-    why: 'This tool practises the TLS Basics module, phase 5 (Pilots & Migration); MTI Negotiator produces a deliverable of that phase.',
+    why: 'This tool practices the TLS Basics module, phase 5 (Pilots & Migration); MTI Negotiator produces a deliverable of that phase.',
   },
   '/playground/vpn-sim': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the VPN/IPsec & SSH module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the VPN/IPsec & SSH module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/pqc-ssh-sim': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the VPN/IPsec & SSH module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the VPN/IPsec & SSH module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/suci-flow': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the 5G Security module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the 5G Security module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/mls-group-messaging': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the MLS — Group Messaging module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the MLS — Group Messaging module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/tpm-playground': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the Secure Boot & Firmware PQC module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the Secure Boot & Firmware PQC module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   // ── tool→module ──
   '/playground/rng-demo': {
     to: '/learn/pqc-101',
     label: 'Keep learning: PQC 101',
-    why: 'PQC 101 follows Entropy & Randomness, the module this tool practises, in the Foundations track.',
+    why: 'PQC 101 follows Entropy & Randomness, the module this tool practices, in the Foundations track.',
   },
   '/playground/qrng-demo': {
     to: '/learn/pqc-101',
     label: 'Keep learning: PQC 101',
-    why: 'PQC 101 follows Entropy & Randomness, the module this tool practises, in the Foundations track.',
+    why: 'PQC 101 follows Entropy & Randomness, the module this tool practices, in the Foundations track.',
   },
   '/playground/entropy-test': {
     to: '/learn/pqc-101',
     label: 'Keep learning: PQC 101',
-    why: 'PQC 101 follows Entropy & Randomness, the module this tool practises, in the Foundations track.',
+    why: 'PQC 101 follows Entropy & Randomness, the module this tool practices, in the Foundations track.',
   },
   '/playground/drbg-demo': {
     to: '/learn/pqc-101',
     label: 'Keep learning: PQC 101',
-    why: 'PQC 101 follows Entropy & Randomness, the module this tool practises, in the Foundations track.',
+    why: 'PQC 101 follows Entropy & Randomness, the module this tool practices, in the Foundations track.',
   },
   '/playground/source-combining': {
     to: '/learn/pqc-101',
     label: 'Keep learning: PQC 101',
-    why: 'PQC 101 follows Entropy & Randomness, the module this tool practises, in the Foundations track.',
+    why: 'PQC 101 follows Entropy & Randomness, the module this tool practices, in the Foundations track.',
   },
   // ── tool→business ──
   '/playground/pki-workshop': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the PKI module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the PKI module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   '/playground/cert-capacity': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the PKI module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the PKI module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   '/playground/hybrid-certs': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the Hybrid Cryptography module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the Hybrid Cryptography module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/merkle-proof': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Turn it into a plan: Infrastructure Modernization Planner',
-    why: 'This tool practises the Merkle Tree Certificates module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
+    why: 'This tool practices the Merkle Tree Certificates module, phase 6 (Infrastructure & Performance); Infrastructure Modernization Planner produces a deliverable of that phase.',
   },
   '/playground/digital-id': {
     to: '/business/tools/deployment-playbook',
     label: 'Turn it into a plan: Deployment Playbook',
-    why: 'This tool practises the Digital ID module, phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase.',
+    why: 'This tool practices the Digital ID module, phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase.',
   },
   '/playground/bitcoin-flow': {
     to: '/business/tools/deployment-playbook',
     label: 'Turn it into a plan: Deployment Playbook',
-    why: 'This tool practises the Digital Assets module, phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase.',
+    why: 'This tool practices the Digital Assets module, phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase.',
   },
   '/playground/hd-wallet': {
     to: '/business/tools/deployment-playbook',
     label: 'Turn it into a plan: Deployment Playbook',
-    why: 'This tool practises the Digital Assets module, phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase.',
+    why: 'This tool practices the Digital Assets module, phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase.',
   },
   '/playground/solana-flow': {
     to: '/business/tools/deployment-playbook',
     label: 'Turn it into a plan: Deployment Playbook',
-    why: 'This tool practises the Digital Assets module, phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase.',
+    why: 'This tool practices the Digital Assets module, phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase.',
   },
   // ── tool→report ──
   '/playground/openssl-studio': {
@@ -668,17 +678,17 @@ export const NEXT_STEPS: Record<string, NextStep> = {
   '/playground/api-security-jwt': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the API Security & JWT module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the API Security & JWT module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/pki-enrollment': {
     to: '/business/tools/hybrid-transition-planner',
     label: 'Turn it into a plan: Hybrid Transition Planner',
-    why: 'This tool practises the PKI Enrollment Protocols (EST & CMP) module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
+    why: 'This tool practices the PKI Enrollment Protocols (EST & CMP) module, phase 5 (Pilots & Migration); Hybrid Transition Planner produces a deliverable of that phase.',
   },
   '/playground/email-signing': {
     to: '/business/tools/mti-negotiator',
     label: 'Turn it into a plan: MTI Negotiator',
-    why: 'This tool practises the Email & Document Signing module, phase 5 (Pilots & Migration); MTI Negotiator produces a deliverable of that phase.',
+    why: 'This tool practices the Email & Document Signing module, phase 5 (Pilots & Migration); MTI Negotiator produces a deliverable of that phase.',
   },
   // ── business→next ──
   '/business/tools/roi-calculator': {
@@ -899,7 +909,7 @@ export const NEXT_STEPS: Record<string, NextStep> = {
   '/playground': {
     to: '/learn',
     label: 'Learn the theory behind the tools',
-    why: 'Every Playground tool links to the Learn module it practises.',
+    why: 'Every Playground tool links to the Learn module it practices.',
   },
   '/playground/cacp': {
     to: '/learn/kms-pqc',
@@ -914,7 +924,12 @@ export const NEXT_STEPS: Record<string, NextStep> = {
   '/playground/interactive': {
     to: '/learn',
     label: 'Learn the theory behind the tools',
-    why: 'Every Playground tool links to the Learn module it practises.',
+    why: 'Every Playground tool links to the Learn module it practices.',
+  },
+  '/playground/docker': {
+    to: '/playground',
+    label: 'Try the in-browser Playground tools',
+    why: 'Run real WebAssembly cryptography in your browser with no container setup, or pick a specific scenario counterpart.',
   },
   '/openssl': {
     to: '/playground',
@@ -934,7 +949,7 @@ export const NEXT_STEPS: Record<string, NextStep> = {
   '/migrate': {
     to: '/business/tools/roadmap-builder',
     label: 'Build the roadmap',
-    why: 'The Roadmap Builder sequences the migration the catalogue rows describe.',
+    why: 'The Roadmap Builder sequences the migration the catalog rows describe.',
   },
   '/business': {
     to: '/business/tools/initial-scoping',
@@ -944,7 +959,7 @@ export const NEXT_STEPS: Record<string, NextStep> = {
   '/timeline': {
     to: '/migrate',
     label: 'Check your vendors against the dates',
-    why: 'The migration catalogue records when each product supports PQC.',
+    why: 'The migration catalog records when each product supports PQC.',
   },
   '/library': {
     to: '/revisions',
@@ -1031,11 +1046,16 @@ export const PAGE_NEXT_STEP_ROUTES: ReadonlySet<string> = new Set(
 )
 
 function isToolRoute(route: string): boolean {
-  // Playground TOOL routes carry their own card; the three playground PAGES
-  // (/playground/cacp, /playground/hsm, /playground/interactive) do not.
+  // Playground TOOL routes carry their own card; the four playground PAGES
+  // (/playground/cacp, /playground/hsm, /playground/interactive, /playground/docker) do not.
   return (
     route.startsWith('/playground/') &&
-    !['/playground/cacp', '/playground/hsm', '/playground/interactive'].includes(route)
+    ![
+      '/playground/cacp',
+      '/playground/hsm',
+      '/playground/interactive',
+      '/playground/docker',
+    ].includes(route)
   )
 }
 
@@ -1098,6 +1118,16 @@ export const PERSONA_NEXT_STEPS: Partial<Record<PersonaId, Record<string, NextSt
       why: 'This module is optional orientation on who writes standards, who certifies and who mandates; the first essential module frames how PQC reshapes validation engineering.',
     },
     '/learn/cert-quantum-impact': {
+      to: '/learn/ai-crypto-attacks',
+      label: 'Next on your path: AI as an Attacker of Cryptography',
+      why: 'The next module on your path covers how AI speeds up attacks on keys and secrets in software, crypto code, side channels, and KMS and HSM key policy.',
+    },
+    '/learn/ai-crypto-attacks': {
+      to: '/learn/pqc-algorithms',
+      label: 'Next on your path: The PQC Algorithms',
+      why: 'The next module on your path explains how ML-KEM, ML-DSA and the hash-based signatures work, read from the standards one sentence at a time.',
+    },
+    '/learn/pqc-algorithms': {
       to: '/learn/crypto-product-certification',
       label: 'Next on your path: certification fundamentals',
       why: 'The next module on your path covers what a cryptographic product certificate establishes across FIPS 140-3, Common Criteria, and PCI.',
@@ -1138,6 +1168,11 @@ export const PERSONA_NEXT_STEPS: Partial<Record<PersonaId, Record<string, NextSt
       why: 'The next module on your path covers the tests that produce the evidence a certificate rests on.',
     },
     '/learn/cc-eucc-certification': {
+      to: '/learn/pqc-hw-acceleration',
+      label: 'Next on your path: PQC Hardware Acceleration',
+      why: 'The next module on your path covers how post-quantum algorithms are accelerated in hardware, which the implementation-security module after it builds on.',
+    },
+    '/learn/pqc-hw-acceleration': {
       to: '/learn/pqc-implementation-security',
       label: 'Next on your path: PQC Implementation Security & Side-Channel Resistance',
       why: 'The next module on your path covers constant-time pitfalls, FO implicit rejection, masking, and TVLA evidence behind FIPS 140-3 and EUCC evaluations.',
@@ -1150,33 +1185,38 @@ export const PERSONA_NEXT_STEPS: Partial<Record<PersonaId, Record<string, NextSt
     '/playground/entropy-test': {
       to: '/learn/cbom',
       label: 'Next on your path: Cryptographic Bill of Materials (CBOM)',
-      why: 'Entropy & Randomness, the module this tool practises, is followed on your path by Cryptographic Bill of Materials (CBOM).',
+      why: 'Entropy & Randomness, the module this tool practices, is followed on your path by Cryptographic Bill of Materials (CBOM).',
     },
     '/playground/drbg-demo': {
       to: '/learn/cbom',
       label: 'Next on your path: Cryptographic Bill of Materials (CBOM)',
-      why: 'Entropy & Randomness, the module this tool practises, is followed on your path by Cryptographic Bill of Materials (CBOM).',
+      why: 'Entropy & Randomness, the module this tool practices, is followed on your path by Cryptographic Bill of Materials (CBOM).',
     },
     // Tools that practise the later path lessons hand on to the lesson after them.
     '/playground/slh-dsa': {
       to: '/learn/hybrid-crypto',
       label: 'Next on your path: Hybrid Cryptography',
-      why: 'SLH-DSA: Stateless Hash Signatures, the module this tool practises, is followed on your path by Hybrid Cryptography.',
+      why: 'SLH-DSA: Stateless Hash Signatures, the module this tool practices, is followed on your path by Hybrid Cryptography.',
     },
     '/playground/hybrid-certs': {
       to: '/learn/secure-boot-pqc',
       label: 'Next on your path: Secure Boot & Firmware PQC',
-      why: 'Hybrid Cryptography, the module this tool practises, is followed on your path by Secure Boot & Firmware PQC.',
+      why: 'Hybrid Cryptography, the module this tool practices, is followed on your path by Secure Boot & Firmware PQC.',
     },
     '/playground/firmware-signing': {
       to: '/learn/custody-governance',
       label: 'Next on your path: Custody Governance & Assurance',
-      why: 'Secure Boot & Firmware PQC, the module this tool practises, is followed on your path by Custody Governance & Assurance.',
+      why: 'Secure Boot & Firmware PQC, the module this tool practices, is followed on your path by Custody Governance & Assurance.',
     },
     '/learn/custody-governance': {
+      to: '/learn/homomorphic-encryption',
+      label: 'Next on your path: Homomorphic Encryption (FHE)',
+      why: 'The next module on your path has an advanced HSM-custody route written for certification engineers: how FHE keys are held and what assurance covers them.',
+    },
+    '/learn/homomorphic-encryption': {
       to: '/learn/pci-certification',
       label: 'Next on your path: PCI Certification',
-      why: 'Custody Governance & Assurance separates SOC 1/ISAE 3402, SOC 2, and ISAE 3000 scopes before PCI Certification closes your path.',
+      why: 'PCI Certification closes your path; the quiz after it checks the whole path.',
     },
     // The validation workbench is the lab behind the ACVP lesson, so the page points at that lesson.
     '/playground/hsm': {

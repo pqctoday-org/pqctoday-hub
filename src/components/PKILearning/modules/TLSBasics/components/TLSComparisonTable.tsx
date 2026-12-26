@@ -4,6 +4,7 @@ import { useTLSStore } from '@/store/tls-learning.store'
 import type { TLSRunRecord } from '@/store/tls-learning.store'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 
 const ALGO_DISPLAY: Record<string, string> = {
   mldsa44: 'ML-DSA-44',
@@ -13,17 +14,23 @@ const ALGO_DISPLAY: Record<string, string> = {
   'slhdsa-sha2-128f': 'SLH-DSA-128f',
   ecdsa_secp256r1_sha256: 'ECDSA P-256',
   ecdsa_secp384r1_sha384: 'ECDSA P-384',
+  ecdsa_secp521r1_sha512: 'ECDSA P-521',
   rsa_pss_rsae_sha256: 'RSA-PSS / RSAE / SHA-256',
   rsa_pss_rsae_sha384: 'RSA-PSS / RSAE / SHA-384',
   rsa_pss_pss_sha256: 'RSA-PSS / PSS / SHA-256',
   ed25519: 'Ed25519',
   X25519MLKEM768: 'X25519+ML-KEM-768',
   SecP256r1MLKEM768: 'P-256+ML-KEM-768',
+  SecP384r1MLKEM1024: 'P-384+ML-KEM-1024',
+  MLKEM512: 'ML-KEM-512',
+  MLKEM768: 'ML-KEM-768',
+  MLKEM1024: 'ML-KEM-1024',
   'ML-KEM-512': 'ML-KEM-512',
   'ML-KEM-768': 'ML-KEM-768',
   'ML-KEM-1024': 'ML-KEM-1024',
   TLS_AES_256_GCM_SHA384: 'AES-256-GCM-SHA384',
   TLS_AES_128_GCM_SHA256: 'AES-128-GCM-SHA256',
+  TLS_AES_128_CCM_SHA256: 'AES-128-CCM-SHA256',
   TLS_CHACHA20_POLY1305_SHA256: 'ChaCha20-Poly1305',
 }
 const fmt = (name: string) => ALGO_DISPLAY[name] ?? name
@@ -48,14 +55,14 @@ export const TLSComparisonTable: React.FC = () => {
       className="border border-border rounded-lg overflow-hidden"
     >
       <div className="flex items-center justify-between px-4 py-2 bg-muted/30 border-b border-border">
-        <h3 className="font-bold text-sm">Protocol Crypto Overhead</h3>
+        <h3 className="type-block-title">Protocol Crypto Overhead</h3>
         <Button
           variant="ghost"
           onClick={() => {
             clearRunHistory()
             setBaselineId(null)
           }}
-          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors"
+          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors max-md:min-h-touch"
         >
           <Trash2 size={12} />
           Clear
@@ -64,21 +71,21 @@ export const TLSComparisonTable: React.FC = () => {
 
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-2 text-sm">
         {baseline ? (
-          <label className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span>Completed comparison baseline</span>
-            {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-            <select
-              className="min-h-touch rounded-md border border-border bg-background px-2"
-              value={baseline.id}
-              onChange={(event) => setBaselineId(Number(event.target.value))}
-            >
-              {completed.map((run) => (
-                <option key={run.id} value={run.id}>
-                  Run {run.id} · {fmt(run.keyExchange)}
-                </option>
-              ))}
-            </select>
-          </label>
+            <FilterDropdown
+              noContainer
+              hideDefaultOption
+              size="sm"
+              ariaLabel="Completed comparison baseline"
+              selectedId={String(baseline.id)}
+              items={completed.map((run) => ({
+                id: String(run.id),
+                label: `Run ${run.id} · ${fmt(run.keyExchange)}`,
+              }))}
+              onSelect={(value) => setBaselineId(Number(value))}
+            />
+          </div>
         ) : (
           <p>No completed run with handshake measurements yet.</p>
         )}
@@ -106,8 +113,11 @@ export const TLSComparisonTable: React.FC = () => {
               </th>
               <th className="px-3 py-2 text-left font-bold border-r border-border">Cipher</th>
               <th className="px-3 py-2 text-center font-bold border-r border-border">RTT</th>
-              <th className="px-3 py-2 text-right font-bold border-r border-border">Total Data</th>
+              <th className="px-3 py-2 text-right font-bold border-r border-border">Total Wire</th>
               <th className="px-3 py-2 text-right font-bold border-r border-border">Handshake</th>
+              <th className="px-3 py-2 text-right font-bold border-r border-border">
+                Session Tickets
+              </th>
               <th className="px-3 py-2 text-right font-bold border-r border-border">App Data</th>
               <th className="px-3 py-2 text-right font-bold">vs baseline</th>
             </tr>
@@ -156,9 +166,7 @@ export const TLSComparisonTable: React.FC = () => {
                   </span>
                 </td>
                 <td className="px-3 py-2 font-mono border-r border-border">
-                  <span
-                    className={run.keyExchange.includes('ML-KEM') ? 'text-success font-bold' : ''}
-                  >
+                  <span className={/ML-?KEM/.test(run.keyExchange) ? 'text-success font-bold' : ''}>
                     {fmt(run.keyExchange)}
                   </span>
                 </td>
@@ -175,6 +183,9 @@ export const TLSComparisonTable: React.FC = () => {
                 </td>
                 <td className="px-3 py-2 text-right font-mono border-r border-border">
                   {(run.handshakeBytes / 1024).toFixed(2)} KiB
+                </td>
+                <td className="px-3 py-2 text-right font-mono border-r border-border">
+                  {run.sessionTicketBytes !== undefined ? `${run.sessionTicketBytes} B` : '—'}
                 </td>
                 <td className="px-3 py-2 text-right font-mono border-r border-border">
                   {run.appDataBytes} B

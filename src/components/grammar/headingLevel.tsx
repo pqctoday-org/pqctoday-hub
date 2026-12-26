@@ -98,8 +98,8 @@ export function PageSection({
   return (
     <section aria-labelledby={headingId} id={id} className={cn('flex flex-col gap-2.5', className)}>
       {aside && !hideTitle ? (
-        <div className="flex items-baseline gap-2.5">
-          <h2 id={headingId} className="type-section-title flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <h2 id={headingId} className="type-section-title flex-auto">
             {title}
           </h2>
           <span className="type-small text-muted-foreground">{aside}</span>

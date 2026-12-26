@@ -12,6 +12,8 @@
 //                        cross-plane audit trail every op emits.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
+import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
+import { ClosedSection, Expander } from '@/components/grammar'
 import {
   Cpu,
   KeyRound,
@@ -33,7 +35,6 @@ import {
   Workflow,
   Clock,
   BookOpen,
-  X,
   Code2,
   Flag,
   Search,
@@ -424,10 +425,11 @@ export function KmipPlaygroundView() {
   // algorithm changes so a stale curve choice can't leak onto a PQC pick.
   const [keyLength, setKeyLength] = useState<number | undefined>(undefined)
   const [message, setMessage] = useState('hello post-quantum world')
-  /** CACP guide overlay — the canonical markdown guide is staged next to the
+  /** CACP guide, opened in the page — the canonical markdown guide is staged next to the
    * policies by scripts/build-kmip-wasm.sh, so it always matches the shipped
    * policy set. Fetched lazily on first open. */
   const [guideOpen, setGuideOpen] = useState(false)
+  useScrollToWhenOpen(guideOpen, 'cacp-guide')
   const [guideMd, setGuideMd] = useState<string | null>(null)
   const openGuide = () => {
     setGuideOpen(true)
@@ -438,16 +440,6 @@ export function KmipPlaygroundView() {
         .catch(() => setGuideMd('# Guide unavailable\n\nCould not load CACP_GUIDE.md.'))
     }
   }
-  // Keyboard-accessible dismissal (the backdrop's click-to-close is
-  // pointer-only) — Escape closes the guide overlay while it's open.
-  useEffect(() => {
-    if (!guideOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setGuideOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [guideOpen])
 
   // Share lives ONLY in the top bar (2026-08-27 remediation) — register this
   // page's title/text so the global ShareButton (MainLayout.tsx) shows the
@@ -829,7 +821,7 @@ export function KmipPlaygroundView() {
       steps: [
         {
           title: 'Why crypto-agility?',
-          body: 'A "harvest-now, decrypt-later" attacker is already recording your encrypted traffic, betting a future quantum computer will crack it. The defence isn\'t a one-time swap to PQC — it\'s changing algorithms by policy, so a key-management caller that looks keys up by a stable name can keep making the same calls. Anyone who verifies signatures or holds public keys still needs the new public keys, reissued certificates and algorithm support, rolled out together. Watch the policy change live.',
+          body: 'A "harvest-now, decrypt-later" attacker is already recording your encrypted traffic, betting a future quantum computer will crack it. The defense isn\'t a one-time swap to PQC — it\'s changing algorithms by policy, so a key-management caller that looks keys up by a stable name can keep making the same calls. Anyone who verifies signatures or holds public keys still needs the new public keys, reissued certificates and algorithm support, rolled out together. Watch the policy change live.',
         },
         {
           title: 'Start on the "before"',
@@ -1023,7 +1015,7 @@ export function KmipPlaygroundView() {
           body: 'Walkthroughs 7–9 in the Learn tab run the new capabilities live: split a key 3-of-5 and watch 2 shares honestly fail to recover it; queue a background job and redeem its correlation value; try to sneak a read-only attribute past the server.',
         },
         {
-          title: 'Every operation, honestly labelled',
+          title: 'Every operation, honestly labeled',
           plane: 'operate',
           target: '[data-tour="kmip-operate-mode"] button',
           targetText: 'Single Request',
@@ -1164,7 +1156,7 @@ export function KmipPlaygroundView() {
   }
 
   return (
-    <div className="h-full overflow-auto animate-fade-in p-1">
+    <div className="h-full overflow-auto p-1">
       {/* B+ remediation 4.5 (2026-08-10). This was an ExecutiveRedirectBanner
           — "this is a hands-on engineering workbench", plus three links away.
           The site's clearest demonstration of crypto agility answered its most
@@ -1185,7 +1177,7 @@ export function KmipPlaygroundView() {
             variant="ghost"
             size="sm"
             onClick={() => setStaleNotice(false)}
-            className="ml-auto h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+            className="ml-auto h-6 px-2 type-small text-muted-foreground hover:text-foreground"
           >
             dismiss
           </Button>
@@ -1202,7 +1194,7 @@ export function KmipPlaygroundView() {
             variant="ghost"
             onClick={openGuide}
             data-testid="cacp-spec-status-chip"
-            className="ml-1 h-auto rounded-full border border-status-warning/40 bg-status-warning/10 px-2 py-0.5 text-[10.5px] font-semibold text-status-warning hover:bg-status-warning/20"
+            className="ml-1 h-auto rounded-full border border-status-warning/40 bg-status-warning/10 px-2 py-0.5 type-small font-semibold text-status-warning hover:bg-status-warning/20"
             title="KMIP 3.0 is an OASIS committee draft (CSD02, May 2026), not yet a ratified Standard — what that means"
           >
             <Flag size={10} className="mr-1" /> CSD02
@@ -1227,7 +1219,7 @@ export function KmipPlaygroundView() {
             >
               <Route size={13} /> Guided Tour
             </Button>
-            <span className="hidden sm:inline text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+            <span className="type-eyebrow hidden sm:inline text-muted-foreground font-semibold">
               View
             </span>
             <div
@@ -1256,80 +1248,90 @@ export function KmipPlaygroundView() {
         }
         preamble={
           <>
-            <PersonaPageNote route="/playground/cacp" className="mb-3" />
-            <p className="text-sm text-muted-foreground -mt-1 mb-2">
-              An educational <Term t="KMIP" /> 3.0 control plane + <Term t="PKCS#11" /> SoftHSM
-              sandbox, compiled to WebAssembly and running{' '}
-              <span className="font-medium text-foreground">entirely in this tab</span> — no server,
-              no Docker. Every operation is a genuine KMIP request answered by the in-browser Rust
-              engine.
-            </p>
-            {/* In-scope chip (A-grade review item #8) — this sandbox proves the
-                control-plane decision + key-management-at-rest path; it does not
-                stand in for a TLS handshake or persistent storage. */}
-            <p className="mb-1 text-[11px] text-muted-foreground">
-              <span className="mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-foreground">
-                In scope
-              </span>
-              control plane + key management{' '}
-              <span className="font-medium text-foreground">at rest</span>{' '}
-              <ShieldCheck size={11} className="inline text-status-success" aria-hidden="true" /> ·{' '}
-              educational WASM sandbox (not a FIPS 140-3 CMVP-validated HSM) ·{' '}
-              <span className="italic">TLS handshake &amp; persistence → full Docker sandbox</span>
-            </p>
-            {/* Spec-status disclosure. "Real KMIP 3.0" is true of the engine but
-                says nothing about the standard's maturity, and KMIP 3.0 is NOT a
-                ratified OASIS Standard — it is committee draft CSD02 (7 May 2026),
-                whose public review closed 13 Aug 2026. These three strings are the
-                complete set to update on ratification: here, the Commands
-                op-count claim, and the corpus palette's disclosure banner
-                (KmipCorpusPalette.tsx's KmipCorpusDisclosure). */}
-            <p className="mb-3 text-[11px] text-muted-foreground">
-              <span className="mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-foreground">
-                Spec status
-              </span>
-              KMIP 3.0 is an{' '}
-              <span className="font-medium text-foreground">OASIS committee draft</span> (CSD02, May
-              2026), not yet a ratified Standard —{' '}
-              <Button
-                variant="link"
-                onClick={openGuide}
-                data-testid="cacp-spec-status-link"
-                className="h-auto p-0 align-baseline text-[11px] font-normal text-muted-foreground underline underline-offset-2 hover:text-foreground"
-              >
-                what that means
-              </Button>
-            </p>
-            {/* ── Why crypto-agility, not just "post-quantum" (A-grade review E1) ── */}
-            {!whyDismissed && (
-              <div className="mb-4 flex items-start gap-3 rounded-xl border border-status-warning/30 bg-status-warning/10 p-3.5">
-                <Info size={16} className="mt-0.5 shrink-0 text-status-warning" />
-                <div className="min-w-0 flex-1 text-xs text-foreground">
-                  <p className="font-semibold">Why crypto-agility, not just "post-quantum"</p>
-                  <p className="mt-1 text-muted-foreground">
-                    Data encrypted today with classical algorithms can be harvested now and
-                    decrypted later, once a cryptographically-relevant quantum computer exists —{' '}
-                    <span className="font-medium text-foreground">harvest-now, decrypt-later</span>.
-                    The fix isn&apos;t swapping in a PQC algorithm once; it&apos;s a control plane
-                    that can migrate keys again whenever the roadmap changes,{' '}
-                    <span className="font-medium text-foreground">
-                      so a key-management caller that uses stable key names can keep its calls
-                    </span>
-                    . Public keys, certificates, verifier support and the rollout order still have
-                    to be planned. Everything below is that idea made hands-on — flip the policy
-                    strip and watch the same request behave differently.
-                  </p>
-                </div>
+            <PersonaPageNote route="/playground/cacp" className="mb-2" />
+            <div className="mb-2 space-y-1.5">
+              <p className="text-sm text-muted-foreground">
+                An educational <Term t="KMIP" /> 3.0 control plane + <Term t="PKCS#11" /> SoftHSM
+                sandbox, compiled to WebAssembly and running{' '}
+                <span className="font-medium text-foreground">entirely in this tab</span> — no
+                server, no Docker. Every operation is a genuine KMIP request answered by the
+                in-browser Rust engine.
+              </p>
+              {/* In-scope chip (A-grade review item #8) — this sandbox proves the
+                  control-plane decision + key-management-at-rest path; it does not
+                  stand in for a TLS handshake or persistent storage. */}
+              <p className="type-small text-muted-foreground">
+                <span className="type-eyebrow mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-bold text-foreground">
+                  In scope
+                </span>
+                control plane + key management{' '}
+                <span className="font-medium text-foreground">at rest</span>{' '}
+                <ShieldCheck size={11} className="inline text-status-success" aria-hidden="true" />{' '}
+                · educational WASM sandbox (not a FIPS 140-3 CMVP-validated HSM) ·{' '}
+                <span className="italic">
+                  TLS handshake &amp; persistence → full Docker sandbox
+                </span>
+              </p>
+              {/* Spec-status disclosure. "Real KMIP 3.0" is true of the engine but
+                  says nothing about the standard's maturity, and KMIP 3.0 is NOT a
+                  ratified OASIS Standard — it is committee draft CSD02 (7 May 2026),
+                  whose public review closed 13 Aug 2026. These three strings are the
+                  complete set to update on ratification: here, the Commands
+                  op-count claim, and the corpus palette's disclosure banner
+                  (KmipCorpusPalette.tsx's KmipCorpusDisclosure). */}
+              <p className="type-small text-muted-foreground">
+                <span className="type-eyebrow mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-bold text-foreground">
+                  Spec status
+                </span>
+                KMIP 3.0 is an{' '}
+                <span className="font-medium text-foreground">OASIS committee draft</span> (CSD02,
+                May 2026), not yet a ratified Standard —{' '}
                 <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={dismissWhy}
-                  className="h-6 shrink-0 px-2 text-[10px] text-muted-foreground hover:text-foreground"
+                  variant="link"
+                  onClick={openGuide}
+                  data-testid="cacp-spec-status-link"
+                  className="h-auto p-0 align-baseline type-small font-normal text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 >
-                  Got it
+                  what that means
                 </Button>
-              </div>
-            )}
+              </p>
+              {/* ── Why crypto-agility, not just "post-quantum" (A-grade review E1) ── */}
+              {!whyDismissed && (
+                <Expander title='Why crypto-agility, not just "post-quantum"'>
+                  <div className="mt-1 flex items-start gap-3 rounded-xl border border-status-warning/30 bg-status-warning/10 p-3.5">
+                    <Info size={16} className="mt-0.5 shrink-0 text-status-warning" />
+                    <div className="min-w-0 flex-1 text-xs text-foreground">
+                      <p className="font-semibold">
+                        Why crypto-agility, not just &quot;post-quantum&quot;
+                      </p>
+                      <p className="mt-1 text-muted-foreground">
+                        Data encrypted today with classical algorithms can be harvested now and
+                        decrypted later, once a cryptographically-relevant quantum computer exists —{' '}
+                        <span className="font-medium text-foreground">
+                          harvest-now, decrypt-later
+                        </span>
+                        . The fix isn&apos;t swapping in a PQC algorithm once; it&apos;s a control
+                        plane that can migrate keys again whenever the roadmap changes,{' '}
+                        <span className="font-medium text-foreground">
+                          so a key-management caller that uses stable key names can keep its calls
+                        </span>
+                        . Public keys, certificates, verifier support and the rollout order still
+                        have to be planned. Everything below is that idea made hands-on — flip the
+                        policy strip and watch the same request behave differently.
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={dismissWhy}
+                      className="h-6 shrink-0 px-2 type-small text-muted-foreground hover:text-foreground"
+                    >
+                      Got it
+                    </Button>
+                  </div>
+                </Expander>
+              )}
+            </div>
           </>
         }
         tabs={[
@@ -1451,7 +1453,7 @@ export function KmipPlaygroundView() {
                     {operateMode === 'single' && (
                       <>
                         <div className="mb-3 flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                          <span className="type-eyebrow font-bold text-muted-foreground">
                             Guided lifecycle
                           </span>
                           <span className="text-xs text-muted-foreground">
@@ -1463,7 +1465,7 @@ export function KmipPlaygroundView() {
                             size="sm"
                             disabled={busy}
                             onClick={onReset}
-                            className="ml-auto h-7 gap-1.5 px-2.5 text-[11px] text-muted-foreground hover:text-foreground"
+                            className="ml-auto h-7 gap-1.5 px-2.5 type-small text-muted-foreground hover:text-foreground"
                           >
                             <RotateCcw size={13} /> Reset
                           </Button>
@@ -1471,7 +1473,7 @@ export function KmipPlaygroundView() {
                         <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 items-start">
                           {/* ── Left · Operate (Plane 2 — KMIP lifecycle) ─────────────────── */}
                           <section className="rounded-xl border border-border bg-card p-4">
-                            <h3 className="font-semibold flex items-center gap-2 text-primary">
+                            <h3 className="type-block-title flex items-center gap-2">
                               <KeyRound size={16} /> Plane 2 · KMIP Lifecycle
                             </h3>
                             <p className="text-xs text-muted-foreground mt-1 mb-3">
@@ -1496,7 +1498,7 @@ export function KmipPlaygroundView() {
                             >
                               <h3
                                 id="kmip-lifecycle-result"
-                                className="font-semibold flex items-center gap-2 text-foreground"
+                                className="type-block-title flex items-center gap-2"
                               >
                                 <ScrollText size={16} /> Result
                               </h3>
@@ -1531,7 +1533,7 @@ export function KmipPlaygroundView() {
                                             : 'text-destructive'
                                       return (
                                         <span
-                                          className={`text-[10px] px-1.5 rounded bg-muted font-semibold ${tone}`}
+                                          className={`type-small px-1.5 rounded bg-muted font-semibold ${tone}`}
                                         >
                                           policy: {d.kind}
                                           {d.algorithm ? ` → ${d.algorithm}` : ''}
@@ -1647,7 +1649,7 @@ export function KmipPlaygroundView() {
         tabListTourId="kmip-tabs"
       />
 
-      <p className="text-[11px] text-muted-foreground mt-4">
+      <p className="type-small text-muted-foreground mt-4">
         Want the full-fidelity version with TLS transport and the REST control plane? Run the real{' '}
         <code className="text-foreground">pqctoday-kmip</code> server from the{' '}
         <a className="text-primary hover:underline" href="/playground/docker">
@@ -1681,45 +1683,24 @@ export function KmipPlaygroundView() {
           hybrid status; content staged beside the policies so it matches the
           shipped engine. */}
       {guideOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Decorative click-to-dismiss backdrop; not a tab stop — keyboard
-              users dismiss via Escape (handled above) or the close button. */}
-          <div
-            className="absolute inset-0 bg-black/60"
-            aria-hidden="true"
-            onClick={() => setGuideOpen(false)}
-          />
-          <div
-            className="relative flex h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl"
-            role="dialog"
-            aria-modal="true"
-            aria-label="KMIP Control Plane guide"
-          >
-            <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                <BookOpen size={14} className="text-primary" /> CACP guide
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setGuideOpen(false)}
-                aria-label="Close guide"
-                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-              >
-                <X size={14} />
-              </Button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 py-4" data-testid="cacp-guide-body">
-              {guideMd === null ? (
-                <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Loader2 size={13} className="animate-spin" /> Loading guide…
-                </p>
-              ) : (
-                <MarkdownView content={guideMd} />
-              )}
-            </div>
+        <ClosedSection
+          id="cacp-guide"
+          title="CACP guide"
+          summary="KMIP Control Plane guide"
+          open={guideOpen}
+          onOpenChange={setGuideOpen}
+          className="mt-4"
+        >
+          <div data-testid="cacp-guide-body">
+            {guideMd === null ? (
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Loader2 size={13} className="animate-spin" /> Loading guide…
+              </p>
+            ) : (
+              <MarkdownView content={guideMd} />
+            )}
           </div>
-        </div>
+        </ClosedSection>
       )}
     </div>
   )

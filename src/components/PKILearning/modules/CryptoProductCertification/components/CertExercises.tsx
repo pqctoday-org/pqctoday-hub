@@ -6,11 +6,12 @@
  * untagged items are shared), and opens the exercise's workshop step with its
  * optional pre-fill. Authors add exercises in their own data file only.
  */
-import { ArrowRight, BookOpen, Play } from 'lucide-react'
+import { ArrowRight, BookOpen } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useLearnPathFilter } from '@/components/PKILearning/common/useLearnPath'
 import { OptionalReferenceBadge } from '@/components/PKILearning/common/LearnPathPicker'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 import type { ExerciseItem } from '../data/types'
 import { EmptyState } from '@/components/ui/empty-state'
 
@@ -29,7 +30,7 @@ export const CertExercises = ({ exercises, hasPaths, onOpenStep }: CertExercises
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="mb-2 text-xl font-bold text-gradient">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-sm text-muted-foreground">
           Each exercise opens a workshop step.
           {hasPaths
@@ -50,7 +51,7 @@ export const CertExercises = ({ exercises, hasPaths, onOpenStep }: CertExercises
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-bold text-foreground">
+                    <h3 className="type-block-title">
                       {i + 1}. {exercise.title}
                     </h3>
                     {exercise.optional ? <OptionalReferenceBadge /> : null}
@@ -60,13 +61,11 @@ export const CertExercises = ({ exercises, hasPaths, onOpenStep }: CertExercises
                     <strong>What to observe:</strong> {exercise.observe}
                   </p>
                 </div>
-                <Button
-                  variant="outline"
+                <ExerciseStepButton
+                  stepId={exercise.stepId}
+                  prefills={Boolean(exercise.config && Object.keys(exercise.config).length > 0)}
                   onClick={() => onOpenStep(exercise.stepId, exercise.config)}
-                  className="shrink-0"
-                >
-                  <Play size={14} className="mr-2" aria-hidden="true" /> Load &amp; Run
-                </Button>
+                />
               </div>
             </div>
           ))}
@@ -78,13 +77,16 @@ export const CertExercises = ({ exercises, hasPaths, onOpenStep }: CertExercises
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="shrink-0 text-primary" aria-hidden="true" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to check what you have learned.
               </p>
             </div>
           </div>
-          <Button variant="outline" onClick={() => navigate('/learn/quiz')}>
+          <Button
+            variant="outline"
+            onClick={() => navigate('/learn/quiz?category=crypto-product-certification')}
+          >
             Take Quiz <ArrowRight size={14} className="ml-2" aria-hidden="true" />
           </Button>
         </div>

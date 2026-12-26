@@ -73,7 +73,7 @@ export function StageCollapseToggle({ persona, value, onChange }: StageCollapseT
         ]
 
   return (
-    <div className="inline-flex items-center gap-2 text-[11px] text-muted-foreground">
+    <div className="inline-flex items-center gap-2 type-small text-muted-foreground">
       <span>Palette</span>
       <div
         className="inline-flex rounded-md border border-border bg-card p-0.5"
@@ -89,7 +89,7 @@ export function StageCollapseToggle({ persona, value, onChange }: StageCollapseT
               variant={active ? 'gradient' : 'ghost'}
               size="sm"
               onClick={() => onChange(id)}
-              className="h-6 gap-1 px-2 text-[11px]"
+              className="h-6 gap-1 px-2 type-small"
               aria-pressed={active}
               title={title}
             >

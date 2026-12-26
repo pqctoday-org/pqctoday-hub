@@ -29,12 +29,13 @@ export const content: ModuleContent = {
   lastReviewed: '2026-11-01',
   // lastReviewed is the owner's sign-off of 1 November 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
-  version: '0.1.0',
-  lastEdited: '2026-11-18',
+  version: '1.0.0',
+  lastEdited: '2026-12-24',
 
   standards: [
     // ── PCI (public PCI SSC pages only, plan r2 D4; Document Library PDFs are not declared) ──
     getStandard('PCI-SSC-Blog-Publishes-PTS-HSM-v5-0'),
+    getStandard('PCI-SSC-Bulletin-PTS-HSM-v4-Extension'),
     getStandard('PCI-PTS-Listing-Field-Definitions'),
     getStandard('PCI-SSC-P2PE-Program-Page'),
     getStandard('PCI-SSC-Blog-KMO-v1-0-Published'),
@@ -58,5 +59,14 @@ export const content: ModuleContent = {
     // clocks (plan r2 §5.8) are cited to their library rows in the prose.
   ],
 
-  narratives: {},
+  narratives: {
+    overview:
+      'PCI Certification examines payment cryptography device approvals and operational assessments across four PCI Security Standards Council programs: PCI PTS HSM device approval alongside the payment operating stack (PCI PIN Security, Point-to-Point Encryption P2PE, and Key Management Operations KMO v1.0), plus their relationship to PCI DSS v4.0.1 and separate NIST FIPS 140-3 module validations.',
+    keyConcepts:
+      'Device approval is distinct from entity operational assessment: PCI PTS HSM evaluates and lists hardware security module devices (marking approvals restricted or unrestricted, and recording PQC capability notations whose implementation details live in the device Security Policy), whereas PIN Security, P2PE (v3.2 mandatory for new submissions from 1 January 2026), and KMO v1.0 (published 14 September 2026) govern how organizations operate HSMs and manage payment keys. A FIPS 140-3 Level 3 certificate is separate evidence under CMVP and never automatically grants PCI PTS HSM approval. Grounded strictly in public PCI SSC sources, the module also tracks PTS HSM v5.0 transition clocks, symmetric key-block migration context, and PCI SSC post-quantum readiness guidance.',
+    workshopSummary:
+      'The Payment HSM evidence review workshop walks practitioners through cross-checking a payment HSM’s public PCI PTS listing fields, device version and firmware scope, Security Policy PQC notation, separate CMVP FIPS 140-3 certificate status, and the operational KMO/PIN/P2PE assessment boundary before relying on a vendor claim.',
+    relatedStandards:
+      'PCI PTS HSM v5.0 announcement and PCI PTS Listing Field Definitions; PCI Key Management Operations (KMO v1.0, September 2026); PCI Point-to-Point Encryption (P2PE v3.2 program requirements); PCI PIN Security v3.1 and PCI Key Blocks guidance; PCI DSS v4.0.1; the PCI SSC statement on acceptable cryptography (8 December 2026) and its "The Quantum Leap" interview series; and the NIST CMVP FIPS 140-2 to 140-3 transition timeline.',
+  },
 }

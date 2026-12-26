@@ -25,9 +25,9 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
-import { Button } from '@/components/ui/button'
 import { SourcedLearnSection } from '@/components/PKILearning/common/SourcedSection'
 import { KEY_ESCROW_SECTION } from '../data/keyEscrowSection'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface KmsPqcIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -102,29 +102,34 @@ const AWS_EXCHANGE_PATHS: ExchangePath[] = [
 
 const CloudKeyExchange: React.FC = () => (
   <div className="space-y-4" data-testid="cloud-key-exchange">
-    <h3 className="text-base font-bold text-foreground">
-      Exchanging keys with a third-party HSM or KMS
-    </h3>
+    <h3 className="type-block-title">Exchanging keys with a third-party HSM or KMS</h3>
     <p className="text-muted-foreground">
       Moving a key between a partner HSM or key manager and a cloud KMS is a different problem from
       encrypting data with a KMS. This section sets out what AWS KMS, Google Cloud KMS and Azure Key
       Vault document for key import and key establishment as of November 2026, whether each path is
       quantum-safe, and where the key ends up. Workshop Step 7, &ldquo;Cloud KMS Key
-      Exchange,&rdquo; simulates these flows in the browser; no cloud service is called.
+      Exchange,&rdquo; simulates these flows in the browser (also available standalone in the{' '}
+      <Link
+        to="/playground/cloud-kms-key-exchange"
+        className="text-primary underline hover:text-foreground"
+      >
+        Cloud KMS Key Exchange Playground
+      </Link>
+      ); no cloud service is called.
     </p>
     <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
       <p className="text-sm text-foreground">
-        <strong>Headline, November 2026.</strong> The AWS and Azure pages cited here describe
+        <strong>Headline, December 2026.</strong> The AWS and Azure pages cited here describe
         RSA-based key import only (AWS adds an SM2 wrapping key in the China Regions): for AWS KMS
         and Azure Key Vault there is no quantum-safe import path in these pages, and they describe
-        no preview of one. Google Cloud KMS documents a quantum-safe import built on HPKE, in
-        Preview, for software-protected keys. A quantum-safe transport protects the API call that
-        carries a wrapped key; it does not change how the key is wrapped.
+        no preview of one. Google Cloud KMS offers a quantum-safe import built on HPKE, generally
+        available since 17 December 2026, for software-protected keys. A quantum-safe transport
+        protects the API call that carries a wrapped key; it does not change how the key is wrapped.
       </p>
     </div>
 
     <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-      <h4 className="font-semibold text-foreground">AWS KMS</h4>
+      <h4 className="type-block-title">AWS KMS</h4>
       <p className="text-sm text-muted-foreground">
         AWS KMS offers ML-DSA signing keys (ML_DSA_44, ML_DSA_65, ML_DSA_87) and ML-KEM
         key-establishment keys (ML_KEM_512, ML_KEM_768, ML_KEM_1024). AWS added ML-KEM keys to AWS
@@ -171,9 +176,9 @@ const CloudKeyExchange: React.FC = () => (
         own key import and export methods; they are not covered here. AWS KMS supports hybrid
         post-quantum TLS that combines ECDH with ML-KEM on its service endpoints. AWS lists hybrid
         post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS
-        Payment Cryptography and the AWS CloudHSM control plane. AWS pages differ on the edges, so
-        check the endpoint and Region you use: the AWS KMS hybrid post-quantum TLS page says all
-        endpoints including FIPS 140-3 validated endpoints in the Regions where AWS KMS is
+        Payment Cryptography and the AWS CloudHSM control plane. AWS pages differ on the China
+        Regions, so check the endpoint and Region you use: the AWS KMS hybrid post-quantum TLS page
+        says all endpoints including FIPS 140-3 validated endpoints in the Regions where AWS KMS is
         available, the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US
         GovCloud Regions as launched, and the{' '}
         <a
@@ -184,8 +189,7 @@ const CloudKeyExchange: React.FC = () => (
         >
           Infrastructure security in AWS KMS
         </a>{' '}
-        page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions
-        and does not support it on AWS GovCloud (US) FIPS endpoints.
+        page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions.
       </p>
       <p className="text-sm text-muted-foreground">
         AWS&apos;s post-quantum keys page notes that AWS KMS is closely tracking the IETF
@@ -195,18 +199,18 @@ const CloudKeyExchange: React.FC = () => (
     </div>
 
     <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-      <h4 className="font-semibold text-foreground">Google Cloud KMS</h4>
+      <h4 className="type-block-title">Google Cloud KMS</h4>
       <p className="text-sm text-muted-foreground">
         Google Cloud KMS key import wraps key material for transfer using RSA-based import methods.
-        The quantum-safe HPKE methods are a separate set of import methods in Preview. The RSA
-        methods use RSAES-OAEP with SHA-1 plus AES-KWP, or with SHA-256 with or without AES-KWP,
-        under a 3072-bit or 4096-bit import-job key.
+        The quantum-safe HPKE methods are a separate set of import methods. The RSA methods use
+        RSAES-OAEP with SHA-1 plus AES-KWP, or with SHA-256 with or without AES-KWP, under a
+        3072-bit or 4096-bit import-job key.
       </p>
       <p className="text-sm text-muted-foreground">
-        Google Cloud KMS quantum-safe key import, in Preview, wraps imported key material with HPKE
-        using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM. The Cloud KMS
-        release notes date the Preview to 6 August 2026. It is supported for software-backed keys
-        (SOFTWARE protection level) only.
+        Google Cloud KMS quantum-safe key import wraps imported key material with HPKE using X-Wing,
+        ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM. It started as a Preview on 6
+        August 2026, and Google announced general availability on 17 December 2026. It is supported
+        for software-backed keys (SOFTWARE protection level) only, ML-KEM and ML-DSA keys included.
       </p>
       <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
         <li>
@@ -232,7 +236,7 @@ const CloudKeyExchange: React.FC = () => (
     </div>
 
     <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-      <h4 className="font-semibold text-foreground">Azure Key Vault and Managed HSM</h4>
+      <h4 className="type-block-title">Azure Key Vault and Managed HSM</h4>
       <p className="text-sm text-muted-foreground">
         Azure Key Vault BYOK transfers a key wrapped with CKM_RSA_AES_KEY_WRAP under an RSA-HSM key
         exchange key of 2048, 3072 or 4096 bits. Azure Managed HSM BYOK uses an RSA-HSM key exchange
@@ -250,8 +254,8 @@ const CloudKeyExchange: React.FC = () => (
       <li>
         <strong>Transport is not the wrap.</strong> Hybrid post-quantum TLS to a KMS endpoint
         protects the request. Whether a key moved between two HSMs is quantum-safe depends on the
-        key-wrapping step, which is RSA for AWS KMS and Azure and HPKE for Google&apos;s Preview
-        import.
+        key-wrapping step, which is RSA for AWS KMS and Azure and HPKE for Google&apos;s
+        quantum-safe import.
       </li>
       <li>
         <strong>A plain ML-KEM exchange hands the secret to the application.</strong> The
@@ -262,7 +266,7 @@ const CloudKeyExchange: React.FC = () => (
         <strong>HPKE is the pattern.</strong> Google&apos;s import shows what a post-quantum import
         looks like: the sender runs HPKE Seal to the service&apos;s public key, and the service
         opens it inside its boundary. The Workshop step shows the same flow as a candidate design
-        for AWS and Azure, labelled as not offered by those providers.
+        for AWS and Azure, labeled as not offered by those providers.
       </li>
     </ul>
   </div>
@@ -287,12 +291,12 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
         <p>
           Post-quantum cryptography fundamentally changes how organizations manage keys.{' '}
           <strong>
-            <InlineTooltip term="NIST SP 800-227">NIST SP 800-227</InlineTooltip>
+            <InlineTooltip term="FIPS 203">FIPS 203</InlineTooltip>
           </strong>{' '}
-          establishes that <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> is a{' '}
-          <strong>Key Encapsulation Mechanism only</strong> &mdash; it cannot sign. Similarly,{' '}
-          <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> is for signatures only &mdash; it
-          cannot encapsulate. This strict algorithm separation replaces the dual-use nature of{' '}
+          defines <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> as a{' '}
+          <strong>Key Encapsulation Mechanism only</strong> &mdash; it cannot sign. FIPS 204 defines{' '}
+          <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> for signatures only &mdash; it cannot
+          encapsulate. This strict algorithm separation replaces the dual-use nature of{' '}
           <InlineTooltip term="RSA">RSA</InlineTooltip>, which could both encrypt and sign.
         </p>
 
@@ -400,7 +404,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             PQC public keys are about 3&times; (ML-KEM-512) to 10&times; (ML-DSA-87) the size of the
             RSA-2048 modulus width, and up to about 40&times; the size of an uncompressed ECDSA
             P-256 public point. Budget certificate and network sizes using the actual encodings and
@@ -430,7 +434,21 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           module&apos;s design, ML-KEM encapsulates &rarr; derives a wrapping key via HKDF &rarr;
           wraps the DEK with AES-KW. The shared secret key from ML-KEM does not itself require
           further key derivation (NIST PQC FAQ); the HKDF step binds the wrapping key to this
-          protocol and version.
+          protocol and version. You can run this flow end-to-end in the{' '}
+          <Link
+            to="/playground/envelope-encrypt"
+            className="text-primary underline hover:text-foreground"
+          >
+            Envelope Encryption Playground
+          </Link>
+          .
+        </p>
+
+        <p>
+          The key wrap is urgent because of &quot;harvest now, decrypt later&quot;: someone can copy
+          encrypted data and its wrapped data key today, then break the RSA or ECDH wrap once a
+          cryptographically relevant quantum computer (CRQC) exists. Re-wrapping the key later does
+          not protect a copy already taken.
         </p>
 
         <div className="space-y-3">
@@ -444,19 +462,19 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20">
-                  <div className="text-[10px] font-bold text-destructive mb-1">
+                  <div className="type-small font-bold text-destructive mb-1">
                     Classical (RSA-OAEP)
                   </div>
                   <p className="text-xs text-muted-foreground mb-2">{step.classicalDescription}</p>
-                  <div className="flex items-center justify-between text-[10px]">
+                  <div className="flex items-center justify-between type-small">
                     <span className="text-foreground/70">{step.classicalArtifact}</span>
                     <span className="font-mono text-destructive">{step.classicalSize}</span>
                   </div>
                 </div>
                 <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-                  <div className="text-[10px] font-bold text-primary mb-1">PQC (ML-KEM)</div>
+                  <div className="type-small font-bold text-primary mb-1">PQC (ML-KEM)</div>
                   <p className="text-xs text-muted-foreground mb-2">{step.pqcDescription}</p>
-                  <div className="flex items-center justify-between text-[10px]">
+                  <div className="flex items-center justify-between type-small">
                     <span className="text-foreground/70">{step.pqcArtifact}</span>
                     <span className="font-mono text-primary">{step.pqcSize}</span>
                   </div>
@@ -502,8 +520,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           <strong>
             <InlineTooltip term="NIST SP 800-227">SP 800-227</InlineTooltip>
           </strong>{' '}
-          recommends hybrid combiners that derive a single key from both a classical and PQC shared
-          secret:{' '}
+          describes approved ways to combine a classical and a PQC shared secret into a single key:{' '}
           <code className="text-xs bg-muted px-1.5 py-0.5 rounded border border-border">
             KDF(classical_shared || pqc_shared)
           </code>
@@ -532,22 +549,22 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                   <span className="text-primary font-bold shrink-0">PQC:</span>
                   <span>{mode.pqc}</span>
                 </div>
-                <div className="bg-background p-2 rounded border border-border font-mono text-[10px] break-all">
+                <div className="bg-background p-2 rounded border border-border font-mono type-code break-all">
                   {mode.combiner}
                 </div>
-                <div className="flex justify-between text-[10px]">
+                <div className="flex justify-between type-small">
                   <span>
                     Output: <strong>{mode.outputKeySize * 8}-bit</strong> key
                   </span>
                   <span className="text-warning">{mode.totalOverhead}</span>
                 </div>
                 {mode.completeEnvelopeBytes && (
-                  <div className="text-[10px] text-warning">
+                  <div className="type-small text-warning">
                     Complete HKE1 sample envelope: {mode.completeEnvelopeBytes.toLocaleString()} B
                     (project sample format, not a standard)
                   </div>
                 )}
-                <p className="text-[10px] text-foreground/70">{mode.useCase}</p>
+                <p className="type-small text-foreground/70">{mode.useCase}</p>
               </div>
             </div>
           ))}
@@ -592,18 +609,16 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                 <div className="bg-muted/50 rounded-lg p-4 border border-border">
                   <div className="flex items-center gap-2 mb-3 flex-wrap">
                     <span className="text-sm font-bold text-foreground">{provider.product}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border uppercase">
+                    <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                       {provider.type}
-                    </span>
+                    </TagChip>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}
                     >
                       {status.label}
                     </span>
                     {provider.fipsLevel && (
-                      <span className="text-[10px] text-muted-foreground">
-                        {provider.fipsLevel}
-                      </span>
+                      <span className="type-small text-muted-foreground">{provider.fipsLevel}</span>
                     )}
                   </div>
 
@@ -611,10 +626,10 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
                     {provider.pqcAlgorithms.kem.length > 0 && (
                       <div>
-                        <div className="text-[10px] font-bold text-primary mb-1">KEM</div>
+                        <div className="type-small font-bold text-primary mb-1">KEM</div>
                         <div className="space-y-1">
                           {provider.pqcAlgorithms.kem.map((algo) => (
-                            <div key={algo.name} className="text-[10px] text-muted-foreground">
+                            <div key={algo.name} className="type-small text-muted-foreground">
                               {algo.name}{' '}
                               <span className="text-foreground/50">&mdash; {algo.status}</span>
                             </div>
@@ -624,10 +639,10 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                     )}
                     {provider.pqcAlgorithms.sign.length > 0 && (
                       <div>
-                        <div className="text-[10px] font-bold text-secondary mb-1">Signing</div>
+                        <div className="type-small font-bold text-secondary mb-1">Signing</div>
                         <div className="space-y-1">
                           {provider.pqcAlgorithms.sign.map((algo) => (
-                            <div key={algo.name} className="text-[10px] text-muted-foreground">
+                            <div key={algo.name} className="type-small text-muted-foreground">
                               {algo.name}{' '}
                               <span className="text-foreground/50">&mdash; {algo.status}</span>
                             </div>
@@ -638,18 +653,18 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                   </div>
 
                   {/* API Pattern */}
-                  <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre mb-2">
+                  <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre mb-2">
                     {provider.apiPattern}
                   </pre>
 
                   {provider.launchStageNote && (
-                    <p className="text-[10px] text-warning mb-2">{provider.launchStageNote}</p>
+                    <p className="type-small text-warning mb-2">{provider.launchStageNote}</p>
                   )}
-                  <p className="text-[10px] text-muted-foreground">{provider.notes}</p>
-                  <p className="text-[10px] text-muted-foreground mt-2">
+                  <p className="type-small text-muted-foreground">{provider.notes}</p>
+                  <p className="type-small text-muted-foreground mt-2">
                     <strong>Key import:</strong> {provider.keyImportPath}
                   </p>
-                  <p className="text-[10px] text-muted-foreground mt-1">
+                  <p className="type-small text-muted-foreground mt-1">
                     <strong>Rotation:</strong> {provider.autoRotationNote}
                   </p>
                 </div>
@@ -679,20 +694,18 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
             <div className="bg-background rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-foreground">
-                {ENTERPRISE_SCENARIO.totalCertificates}
-              </div>
-              <div className="text-[10px] text-muted-foreground">Total Keys and Certificates</div>
+              <div className="type-stat">{ENTERPRISE_SCENARIO.totalCertificates}</div>
+              <div className="type-small text-muted-foreground">Total Keys and Certificates</div>
             </div>
             <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20 text-center">
-              <div className="text-lg font-bold text-destructive">400</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-stat text-destructive">400</div>
+              <div className="type-small text-muted-foreground">
                 Quantum-Vulnerable (RSA and ECDSA)
               </div>
             </div>
             <div className="bg-success/5 rounded-lg p-3 border border-success/20 text-center">
-              <div className="text-lg font-bold text-success">100</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-stat text-success">100</div>
+              <div className="type-small text-muted-foreground">
                 Already Safe (100 AES-256 data keys)
               </div>
             </div>
@@ -738,7 +751,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             <div key={p.phase} className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs font-bold text-foreground">{p.phase}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                <span className="type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                   {p.timeline}
                 </span>
               </div>
@@ -754,12 +767,12 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             {ENTERPRISE_SCENARIO.complianceDeadlines.map((d) => (
               <div
                 key={d.framework}
-                className="flex items-start gap-3 bg-background rounded-lg p-3 border border-border"
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-start gap-3"
               >
                 <span className="text-sm font-bold text-primary shrink-0 w-16">{d.deadline}</span>
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-bold text-foreground">{d.framework}</div>
-                  <p className="text-[10px] text-muted-foreground">{d.requirement}</p>
+                  <p className="type-small text-muted-foreground">{d.requirement}</p>
                 </div>
               </div>
             ))}
@@ -778,7 +791,8 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           Multi-cloud PQC key management requires a unified architecture that abstracts
           provider-specific APIs while maintaining centralized policy control.{' '}
           <InlineTooltip term="KMIP">KMIP</InlineTooltip> (Key Management Interoperability Protocol)
-          provides a vendor-neutral interface for cross-provider key operations.
+          provides a vendor-neutral interface for key operations between KMIP-capable servers. AWS
+          KMS, Google Cloud KMS and Azure Key Vault need their own APIs or an adapter.
         </p>
 
         {/* Architecture diagram */}
@@ -788,13 +802,13 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           </div>
           <div className="space-y-2 text-center">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
                 Applications
               </div>
-              <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
                 Microservices
               </div>
-              <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
                 IoT / Edge
               </div>
             </div>
@@ -804,22 +818,22 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             </div>
             <div className="text-muted-foreground text-xs">&darr; Provider APIs &darr;</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 rounded bg-success/10 text-success text-[10px] font-bold">
+              <div className="p-2 rounded bg-success/10 text-success type-small font-bold">
                 AWS KMS
               </div>
-              <div className="p-2 rounded bg-success/10 text-success text-[10px] font-bold">
+              <div className="p-2 rounded bg-success/10 text-success type-small font-bold">
                 Google Cloud KMS
               </div>
-              <div className="p-2 rounded bg-success/10 text-success text-[10px] font-bold">
+              <div className="p-2 rounded bg-success/10 text-success type-small font-bold">
                 Azure Key Vault
               </div>
             </div>
             <div className="text-muted-foreground text-xs">&darr; HSM-backed &darr;</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div className="p-2 rounded bg-warning/10 text-warning text-[10px] font-bold">
+              <div className="p-2 rounded bg-warning/10 text-warning type-small font-bold">
                 On-Prem HSM (Thales / Entrust)
               </div>
-              <div className="p-2 rounded bg-warning/10 text-warning text-[10px] font-bold">
+              <div className="p-2 rounded bg-warning/10 text-warning type-small font-bold">
                 Vault Transit Engine
               </div>
             </div>
@@ -833,16 +847,16 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             <p className="text-xs text-muted-foreground">
               KMIP 3.0 (Committee Specification Draft 02, 7 May 2026) adds the FIPS 203, 204 and 205
               algorithms (ML-KEM, ML-DSA, SLH-DSA) and includes Encapsulate and Decapsulate
-              operations; KMIP 2.1 is the OASIS Standard. Use KMIP as the abstraction layer for
-              cross-provider key operations: Create Key Pair, Get (with a wrapping specification),
-              Re-key Key Pair, Revoke and Destroy. KMIP has no Wrap, Unwrap or Rotate operation.
-              Re-key replaces a symmetric key; Re-key Key Pair replaces a key pair, which is what an
-              ML-KEM or ML-DSA key needs. A key moves Pre-Active, Active, Deactivated, Destroyed
-              (Compromised is a further state), and Destroy applies only to Pre-Active or
-              Deactivated objects, so an Active key is first deactivated with Revoke.
+              operations; KMIP 2.1 is the OASIS Standard. Use KMIP as the abstraction layer for key
+              operations across KMIP-capable servers: Create Key Pair, Get (with a wrapping
+              specification), Re-key Key Pair, Revoke and Destroy. KMIP has no Wrap, Unwrap or
+              Rotate operation. Re-key replaces a symmetric key; Re-key Key Pair replaces a key
+              pair, which is what an ML-KEM or ML-DSA key needs. A key moves Pre-Active, Active,
+              Deactivated, Destroyed (Compromised is a further state), and Destroy applies only to
+              Pre-Active or Deactivated objects, so an Active key is first deactivated with Revoke.
             </p>
             <div
-              className="mt-2 flex flex-wrap items-center gap-1 text-[10px]"
+              className="mt-2 flex flex-wrap items-center gap-1 type-small"
               role="img"
               aria-label="KMIP key lifecycle: Pre-Active, then Activate to Active, then Revoke to Deactivated, then Destroy to Destroyed"
             >
@@ -866,7 +880,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               In this module&apos;s design, PQC key backup uses quantum-safe wrapping for the backup
               envelope: ML-KEM wraps the backup keys, with M-of-N key splitting for disaster
               recovery, and backup HSMs run PQC-capable firmware. For HSMs that cannot yet be
-              upgraded, the Applied Quantum framework (v2.1) suggests PQC key-wrapping around
+              upgraded, the Applied Quantum framework (v3.0) suggests PQC key-wrapping around
               classical HSM operations as interim protection.
             </p>
           </div>
@@ -889,33 +903,19 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             {ENTERPRISE_SCENARIO.kmsProviders.map((p) => (
               <div
                 key={p.id}
-                className="flex items-start gap-3 bg-background rounded-lg p-3 border border-border"
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-start gap-3"
               >
                 <Shield size={14} className="text-primary shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-bold text-foreground">{p.name}</div>
-                  <p className="text-[10px] text-muted-foreground">{p.rotationFeature}</p>
-                  <p className="text-[10px] text-primary/80">{p.pqcCapability}</p>
+                  <p className="type-small text-muted-foreground">{p.rotationFeature}</p>
+                  <p className="type-small text-primary/80">{p.pqcCapability}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
       </LearnSection>
-
-      {/* CTA */}
-      <div className="text-center">
-        <Button
-          variant="gradient"
-          onClick={onNavigateToWorkshop}
-          className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
-        >
-          Start Workshop <ArrowRight size={18} />
-        </Button>
-        <p className="text-xs text-muted-foreground mt-2">
-          Design key hierarchies, visualize envelope encryption, and plan PQC rotation strategies.
-        </p>
-      </div>
 
       <LearnSection
         sectionId="cloud-responsibility"
@@ -949,10 +949,8 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             },
           ].map((m) => (
             <div key={m.model} className="p-4 rounded-lg bg-muted/50 border border-border">
-              <h4 className="font-semibold text-foreground">{m.model}</h4>
-              <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
-                Root of trust
-              </p>
+              <h4 className="type-block-title">{m.model}</h4>
+              <p className="type-eyebrow mt-1 text-muted-foreground">Root of trust</p>
               <p className="text-sm text-foreground">{m.root}</p>
               <p className="mt-2 text-sm text-muted-foreground">{m.migration}</p>
             </div>
@@ -963,7 +961,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           className="p-4 rounded-lg bg-muted/50 border border-border space-y-2"
           data-testid="key-release-attested"
         >
-          <h4 className="font-semibold text-foreground">Key release to an attested workload</h4>
+          <h4 className="type-block-title">Key release to an attested workload</h4>
           <p className="text-sm text-muted-foreground">
             A key service can also decide when a key is used: only after the workload shows what it
             is running. Two documented examples. Azure Key Vault Secure Key Release (Managed HSM and
@@ -1040,6 +1038,20 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
         section={KEY_ESCROW_SECTION}
         icon={<Lock size={20} className="text-primary" />}
       />
+
+      {/* CTA */}
+      <div className="text-center">
+        <RoleButton
+          emphasis="primary"
+          onClick={onNavigateToWorkshop}
+          className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
+        >
+          Start Workshop <ArrowRight size={18} />
+        </RoleButton>
+        <p className="text-xs text-muted-foreground mt-2">
+          Design key hierarchies, visualize envelope encryption, and plan PQC rotation strategies.
+        </p>
+      </div>
 
       <RecordDecisionLink topic="kms-design" />
       <ReadingCompleteButton />

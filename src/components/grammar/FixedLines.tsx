@@ -4,7 +4,7 @@
  * expander and data-source line. Each has one form; a page never writes its own.
  */
 import * as React from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatDataSourceLine, formatDate, type DateInput } from '@/lib/format'
@@ -83,9 +83,68 @@ export interface NoticeLineProps {
   action?: { label: string; href?: string; onClick?: () => void }
   /** With `onMore`: whether what More opens is showing now (written as `aria-expanded` on More). */
   expanded?: boolean
+  /** R-Header: compact one-line text notice without the thick pill banner. */
+  compact?: boolean
+  /** Whether the reader can dismiss the notice to reclaim vertical space (default true). Remembered per page; a notice with no key (JSX text without `dismissKey` or `notA`) is not dismissible. */
+  dismissible?: boolean
+  /** Explicit persistence key in localStorage (defaults to a deterministic key derived from notA / text). */
+  dismissKey?: string
+  /** Called after the reader dismisses the notice (a notice that also records what was read). */
+  onDismiss?: () => void
   className?: string
   /** More controls after the line (for example two quiet buttons). */
   actions?: React.ReactNode
+}
+
+const DISMISSED_NOTICES_STORAGE_KEY = 'pqc-dismissed-notices'
+
+function readDismissedNotices(): Set<string> {
+  if (typeof window === 'undefined') return new Set()
+  try {
+    const raw = window.localStorage.getItem(DISMISSED_NOTICES_STORAGE_KEY)
+    if (!raw) return new Set()
+    const parsed: unknown = JSON.parse(raw)
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((v): v is string => typeof v === 'string'))
+    }
+  } catch {
+    // localStorage unavailable or corrupted
+  }
+  return new Set()
+}
+
+function persistDismissedNotice(key: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    const current = readDismissedNotices()
+    current.add(key)
+    window.localStorage.setItem(DISMISSED_NOTICES_STORAGE_KEY, JSON.stringify([...current]))
+  } catch {
+    // localStorage unavailable or quota exceeded
+  }
+}
+
+/** Reset persisted notice dismissals (for tests and troubleshooting). */
+export function clearDismissedNotices(): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.removeItem(DISMISSED_NOTICES_STORAGE_KEY)
+  } catch {
+    // localStorage unavailable
+  }
+}
+
+function resolveNoticeDismissKey(
+  dismissKey: string | undefined,
+  notA: string | undefined,
+  about: string | undefined,
+  text: React.ReactNode
+): string | null {
+  const page = typeof window === 'undefined' ? '' : window.location.pathname
+  if (dismissKey) return `${page}|${dismissKey}`
+  if (typeof text === 'string' && text.trim()) return `${page}|text:${text.trim()}`
+  if (notA) return `${page}|notA:${about ? `${about}:` : ''}${notA}`
+  return null
 }
 
 function NoticeActionLink({
@@ -111,7 +170,7 @@ function NoticeActionLink({
 }
 
 const MORE_CLASS =
-  'shrink-0 rounded-full px-1 text-[12.5px] font-extrabold text-primary-legible hover:text-heading max-md:min-h-touch max-md:px-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+  'shrink-0 rounded-[4px] px-1 text-[12.5px] font-semibold text-primary-legible hover:text-heading max-md:min-h-touch max-md:px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
 
 /**
  * Part B, the notice band: a slim row with an ⓘ mark, "About this content: educational — not [what
@@ -133,17 +192,59 @@ export function NoticeLine({
   className,
   actions,
   expanded,
+  compact = false,
+  dismissible = true,
+  dismissKey,
+  onDismiss,
 }: NoticeLineProps) {
   const [open, setOpen] = React.useState(defaultOpen)
+  const resolvedDismissKey = resolveNoticeDismissKey(dismissKey, notA, about, text)
+  const [dismissed, setDismissed] = React.useState(
+    () =>
+      dismissible && resolvedDismissKey !== null && readDismissedNotices().has(resolvedDismissKey)
+  )
+  React.useEffect(() => {
+    if (!dismissible) {
+      setDismissed(false)
+      return
+    }
+    setDismissed(resolvedDismissKey !== null && readDismissedNotices().has(resolvedDismissKey))
+  }, [dismissible, resolvedDismissKey])
+
   const foldId = React.useId()
   const label = moreLabel ?? 'More ›'
+
+  const canDismiss = dismissible && resolvedDismissKey !== null
+  if (canDismiss && dismissed) return null
+
+  const handleDismiss = () => {
+    if (resolvedDismissKey !== null) {
+      persistDismissedNotice(resolvedDismissKey)
+    }
+    // The focused button is about to unmount: hand focus to the main content, not to <body>.
+    const main = typeof document === 'undefined' ? null : document.getElementById('main-content')
+    if (main) {
+      if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1')
+      main.focus({ preventScroll: true })
+    }
+    setDismissed(true)
+    onDismiss?.()
+  }
+
   return (
     <div data-fixed-line="notice" className={cn('flex flex-col gap-2', className)}>
-      <div className="flex min-h-[32px] items-center gap-2 rounded-[22px] border-2 border-ink bg-muted px-3.5 py-1 max-md:min-h-[44px]">
+      <div
+        className={cn(
+          'flex items-center gap-2 max-md:flex-wrap',
+          compact
+            ? 'min-h-[24px] py-0.5'
+            : 'min-h-[28px] border-l-2 border-border bg-transparent pl-3 py-0.5 max-md:min-h-[40px]'
+        )}
+      >
         <span aria-hidden="true" className="shrink-0 text-[13px] font-bold text-warning-legible">
           ⓘ
         </span>
-        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2">
+        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2 max-md:min-w-[12rem]">
           {text ?? (
             <>
               About this content: educational — {about ? `${about}, ` : ''}not {notA}.
@@ -181,13 +282,24 @@ export function NoticeLine({
             </button>
           ))}
         {actions}
+        {canDismiss && (
+          // eslint-disable-next-line no-restricted-syntax -- a slim band holds an inline dismiss icon button, which Button's 36 px pill cannot be
+          <button
+            type="button"
+            aria-label="Hide notice"
+            onClick={handleDismiss}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] text-muted-foreground hover:bg-background/60 hover:text-foreground max-md:min-h-touch max-md:min-w-touch md:h-6 md:w-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        )}
       </div>
       {more && (
         <div
           id={foldId}
           hidden={!open}
           data-notice-more
-          className="rounded-2xl border border-border bg-card p-3 text-[12.5px] leading-relaxed text-fg2"
+          className="rounded-[6px] border border-border bg-card p-3 text-[12.5px] leading-relaxed text-fg2"
         >
           {more}
         </div>
@@ -222,7 +334,7 @@ export function EmptyState({ thing, reason, action, className }: EmptyStateProps
     <div
       data-fixed-line="empty"
       className={cn(
-        'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-dashed border-border bg-card px-3 py-2.5',
+        'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[6px] border border-dashed border-border bg-card px-3 py-2.5',
         className
       )}
     >
@@ -251,6 +363,21 @@ export interface ExpanderProps {
    * text opens under it. Still 44 px to touch on a phone.
    */
   compact?: boolean
+  /** Printed open: the closed text is in the page already (hidden on screen) and shows on paper. */
+  printOpen?: boolean
+  /**
+   * Attributes for the panel the toggle controls: give it the id, role and name a page already
+   * uses (a named log region, an id other code links to), so `aria-controls` points at that
+   * element rather than at a wrapper around it.
+   */
+  panelProps?: ExpanderPanelProps
+  className?: string
+}
+
+export interface ExpanderPanelProps {
+  id?: string
+  role?: React.AriaRole
+  'aria-label'?: string
   className?: string
 }
 
@@ -262,11 +389,15 @@ export function Expander({
   open,
   onOpenChange,
   compact,
+  printOpen,
+  panelProps,
   className,
 }: ExpanderProps) {
   const [inner, setInner] = React.useState(defaultOpen)
   const isOpen = open ?? inner
-  const id = React.useId()
+  const autoId = React.useId()
+  const id = panelProps?.id ?? autoId
+  const panelAttrs = { role: panelProps?.role, 'aria-label': panelProps?.['aria-label'] }
   const toggle = () => {
     const next = !isOpen
     if (open === undefined) setInner(next)
@@ -280,8 +411,9 @@ export function Expander({
           type="button"
           aria-expanded={isOpen}
           aria-controls={id}
+          aria-label={typeof title === 'string' && title.trim() ? title : 'Toggle details'}
           onClick={toggle}
-          className="inline-flex min-h-[24px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch"
+          className="inline-flex min-h-[28px] items-center gap-1 self-start type-small font-semibold text-primary-legible underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-[36px]"
         >
           {title}
           <span
@@ -294,7 +426,13 @@ export function Expander({
             ▸
           </span>
         </button>
-        <div id={id} hidden={!isOpen} className="type-small text-fg2">
+        <div
+          {...panelAttrs}
+          id={id}
+          hidden={!isOpen}
+          data-print-open={printOpen ? '' : undefined}
+          className={cn('type-small text-fg2', panelProps?.className)}
+        >
           {children}
         </div>
       </div>
@@ -307,7 +445,7 @@ export function Expander({
         aria-expanded={isOpen}
         aria-controls={id}
         onClick={toggle}
-        className="flex w-full min-h-touch items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+        className="flex w-full min-h-touch items-center justify-between gap-3 py-2 text-left type-body font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       >
         <span>{title}</span>
         <ChevronDown
@@ -319,7 +457,13 @@ export function Expander({
           )}
         />
       </button>
-      <div id={id} hidden={!isOpen} className="pb-3">
+      <div
+        {...panelAttrs}
+        id={id}
+        hidden={!isOpen}
+        data-print-open={printOpen ? '' : undefined}
+        className={cn('pb-3', panelProps?.className)}
+      >
         {children}
       </div>
     </div>

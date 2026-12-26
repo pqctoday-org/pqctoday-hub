@@ -8,6 +8,8 @@ import { AsnConvert, OctetString } from '@peculiar/asn1-schema'
 import { ContentInfo, SignedData } from '@peculiar/asn1-cms'
 import { RsaSaPssParams } from '@peculiar/asn1-rsa'
 import { inspectDualCms, type ExpectedDualSigner } from './dualCmsInspection'
+import { cmsDigestFor } from './cmsDigest'
+import type { CmsAlg } from './CMSSigningService'
 
 const cli = process.env.PQC_A131_OPENSSL_BIN || 'openssl'
 let directory: string
@@ -179,14 +181,16 @@ beforeAll(() => {
         '-inkey',
         cl + '.key',
       ]
+      // SHA-512 for ML-DSA (RFC 9882), SHA-256 for SLH-DSA-SHA2-128s (RFC 9814).
+      const md = cmsDigestFor(pq as CmsAlg)
       if (cl === 'RSA-PSS')
         args.push(
           '-keyopt',
           'rsa_padding_mode:pss',
           '-keyopt',
-          'rsa_pss_saltlen:32',
+          `rsa_pss_saltlen:${md === 'sha512' ? 64 : 32}`,
           '-keyopt',
-          'rsa_mgf1_md:sha256'
+          `rsa_mgf1_md:${md}`
         )
       run([
         ...args,
@@ -199,7 +203,7 @@ beforeAll(() => {
         '-out',
         'signed.der',
         '-md',
-        'sha256',
+        md,
       ])
       const bytes = read('signed.der')
       // Independent CLI inspection and joint mathematics, not a parser self-roundtrip.
@@ -213,7 +217,8 @@ beforeAll(() => {
         'signed.der',
       ]).toString()
       expect(printed.split('signerInfos:')[1].match(/issuerAndSerialNumber:/g)).toHaveLength(2)
-      expect(printed).toContain(cl === 'RSA-PSS' ? 'rsassaPss' : 'ecdsa-with-SHA256')
+      expect(printed).toContain(cl === 'RSA-PSS' ? 'rsassaPss' : `ecdsa-with-${md.toUpperCase()}`)
+      expect(printed.split('signerInfos:')[1]).toContain(`algorithm: ${md} (`)
       expect(joint(bytes)).toBe(true)
       expect(readFileSync(join(directory, 'recovered'), 'utf8')).toBe('Fictional two-signer sample')
       samples.push({
@@ -237,6 +242,35 @@ describe('actual CMS pair identity and existing selected profiles', () => {
       expect(inspectDualCms(sample.bytes, sample.expected)).toBe(2)
     }
   )
+  it('rejects a genuine ML-DSA-65 pair that was signed with SHA-256', () => {
+    run([
+      'cms',
+      '-sign',
+      '-signer',
+      'ML-DSA-65.crt',
+      '-inkey',
+      'ML-DSA-65.key',
+      '-signer',
+      'EC.crt',
+      '-inkey',
+      'EC.key',
+      '-in',
+      'payload',
+      '-binary',
+      '-nodetach',
+      '-outform',
+      'DER',
+      '-out',
+      'weak.der',
+      '-md',
+      'sha256',
+    ])
+    const sample = samples.find((s) => s.name === 'ML-DSA-65 + EC')!
+    expect(joint(read('weak.der'))).toBe(true)
+    expect(() => inspectDualCms(read('weak.der'), sample.expected)).toThrow(
+      /signature algorithm|digest algorithm/
+    )
+  })
   it('does not depend on SignerInfo order', () => {
     const sample = samples[0]
     expect(
@@ -303,7 +337,7 @@ describe('actual CMS pair identity and existing selected profiles', () => {
       )!
       const oid =
         algorithm === 'EC'
-          ? '1.2.840.10045.4.3.2'
+          ? '1.2.840.10045.4.3.4'
           : algorithm === 'ML-DSA-44'
             ? '2.16.840.1.101.3.4.3.17'
             : '2.16.840.1.101.3.4.3.20'

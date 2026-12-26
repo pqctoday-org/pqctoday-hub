@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect } from 'react'
 import { useTLSStore } from '@/store/tls-learning.store'
-import { freshSampleIdentities, sampleCaForCertificate } from './sampleTrust'
+import {
+  freshSampleIdentities,
+  sampleCaForCertificate,
+  shouldFollowSampleDefaultCa,
+} from './sampleTrust'
 
 /** Shared selection behavior for both existing TLS entry points; no trust inference. */
 export function useSampleTrustDefaults(): void {
@@ -15,17 +19,25 @@ export function useSampleTrustDefaults(): void {
     }
     const clientCa = sampleCaForCertificate(serverConfig.certificates.certPem) ?? ''
     if (
-      clientConfig.trustSelection === 'sample-default' &&
-      (clientConfig.certificates.caPem ?? '') !== clientCa
+      shouldFollowSampleDefaultCa(clientConfig) &&
+      ((clientConfig.certificates.caPem ?? '') !== clientCa ||
+        clientConfig.trustSelection !== 'sample-default')
     ) {
-      setClientConfig({ certificates: { ...clientConfig.certificates, caPem: clientCa } })
+      setClientConfig({
+        trustSelection: 'sample-default',
+        certificates: { ...clientConfig.certificates, caPem: clientCa },
+      })
     }
     const serverCa = sampleCaForCertificate(clientConfig.certificates.certPem) ?? ''
     if (
-      serverConfig.trustSelection === 'sample-default' &&
-      (serverConfig.certificates.caPem ?? '') !== serverCa
+      shouldFollowSampleDefaultCa(serverConfig) &&
+      ((serverConfig.certificates.caPem ?? '') !== serverCa ||
+        serverConfig.trustSelection !== 'sample-default')
     ) {
-      setServerConfig({ certificates: { ...serverConfig.certificates, caPem: serverCa } })
+      setServerConfig({
+        trustSelection: 'sample-default',
+        certificates: { ...serverConfig.certificates, caPem: serverCa },
+      })
     }
   }, [clientConfig, serverConfig, setClientConfig, setServerConfig])
 }

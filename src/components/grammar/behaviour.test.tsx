@@ -357,10 +357,10 @@ describe('part H: record viewer', () => {
     for (const name of ['Ask Assistant', 'Copy link', 'Save', 'Close'])
       expect(screen.getByRole('button', { name: new RegExp(name) })).toBeInTheDocument()
   })
-  it('caps the phone sheet at min(40dvh, 340px) and expands to full screen', () => {
+  it('caps the phone sheet at min(78dvh, 680px) and expands to full screen', () => {
     render(<RecordViewer record={record} {...handlers()} />)
     const aside = document.querySelector('[data-record-viewer]') as HTMLElement
-    expect(aside.style.getPropertyValue('--viewer-cap')).toBe('min(40dvh,340px)')
+    expect(aside.style.getPropertyValue('--viewer-cap')).toBe('min(78dvh,680px)')
     expect(aside.className).toContain('max-md:max-h-[var(--viewer-cap)]')
     fireEvent.click(screen.getByRole('button', { name: 'Expand' }))
     expect(aside).toHaveAttribute('data-expanded')
@@ -455,8 +455,8 @@ describe('URL hook', () => {
 
 describe('tool frame and tool components', () => {
   it('draws only the slots an archetype uses', () => {
-    expect(checkSlots('calculator', { T1: 'x', T9: 'y' }).unused).toEqual(['T9'])
-    expect(() => render(<ToolFrame archetype="calculator" slots={{ T1: 'x', T9: 'y' }} />)).toThrow(
+    expect(checkSlots('calculator', { T1: 'x', T3: 'y' }).unused).toEqual(['T3'])
+    expect(() => render(<ToolFrame archetype="calculator" slots={{ T1: 'x', T3: 'y' }} />)).toThrow(
       /not used by the "calculator"/
     )
     render(<ToolFrame archetype="cryptoLab" slots={{ T1: <h1>Tool</h1>, T12: <p>Export</p> }} />)

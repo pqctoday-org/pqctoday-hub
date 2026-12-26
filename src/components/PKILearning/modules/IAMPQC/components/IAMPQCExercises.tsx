@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -45,11 +46,11 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
       id: 'token-signing-migration',
       title: '2. Token Signing Migration',
       description:
-        'Use the Token Migration Lab to compare RS256, ES256, and the three ML-DSA variants side-by-side. Click "Sign Token" for each algorithm and observe the signature size difference. Note how the JWT header "alg" field changes — and why relying parties need updated JWKS validation.',
+        'Use the Token Migration Lab to compare RS256, ES256, and the three ML-DSA variants side-by-side. Click "Sign" (or "Show signature illustration") for each algorithm and observe the signature size difference. Note how the JWT header "alg" field changes — and why relying parties need updated JWKS validation.',
       badge: 'Token Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'ML-DSA-65 signature (3,309 B) is ~13x larger than RS256 (256 B) and ~52x larger than ES256 (64 B). ML-DSA signing is fast (typically a few milliseconds, well under most network round trips), but the token size increase can impact HTTP Authorization header limits. Check your load balancer max header size.',
+        'ML-DSA-65 signature (3,309 B) is ~13x larger than RS256 (256 B) and ~52x larger than ES256 (64 B). Measure signing time on your own hardware; the token size increase can also affect HTTP Authorization header limits. Check your load balancer max header size.',
       config: { step: 1 },
     },
     {
@@ -60,7 +61,7 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
       badge: 'Directory',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        "The Active Directory quantum exposure is PKINIT key delivery (Diffie-Hellman or RSA, RFC 4556): breaking a captured exchange yields that client's reply key and TGT session key, not the KRBTGT key a Golden Ticket needs. AS-REP roasting, Golden Ticket key theft and NTLM credential exposure are classical weaknesses, not quantum threats. Microsoft Entra ID issues long-lived refresh tokens; unlike access-token JWTs these are opaque, encrypted artifacts (not RSA-signed), so the main quantum exposure is the TLS transport and the RSA/ECDSA-signed access tokens (JWTs) minted from them.",
+        "The Active Directory quantum exposure is PKINIT key delivery (Diffie-Hellman or RSA, RFC 4556): breaking a captured exchange yields that client's reply key and TGT session key, which also open the recorded traffic keyed from them after the ticket has expired. That is still not the KRBTGT key a Golden Ticket needs. AS-REP roasting, Golden Ticket key theft and NTLM credential exposure are classical weaknesses, not quantum threats. Microsoft Entra ID issues long-lived refresh tokens; unlike access-token JWTs these are opaque, encrypted artifacts (not RSA-signed), so the main quantum exposure is the TLS transport and the RSA/ECDSA-signed access tokens (JWTs) minted from them.",
       config: { step: 2 },
     },
     {
@@ -106,12 +107,12 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master IAM PQC migration: audit cryptographic exposure,
           migrate token signing, analyze directory services, evaluate vendors, design a zero trust
-          roadmap, and bridge legacy apps with an identity proxy. Each exercise pre-configures the
-          Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          roadmap, and bridge legacy apps with an identity proxy. Each exercise opens the matching
+          Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -121,9 +122,9 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -133,13 +134,11 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" aria-hidden="true" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -151,19 +150,19 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" aria-hidden="true" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about IAM and PQC migration.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=iam-pqc')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} aria-hidden="true" />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

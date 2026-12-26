@@ -81,7 +81,7 @@ export function BlockSkeleton({ rows = 4, height = 38 }: { rows?: number; height
           key={i}
           style={{ height }}
           className={cn(
-            'rounded-xl bg-muted motion-safe:animate-pulse',
+            'rounded-[6px] bg-muted motion-safe:animate-pulse',
             i === rows - 1 && rows > 1 && 'w-4/5'
           )}
         />
@@ -155,7 +155,7 @@ export function BlockFrame({
         </>
       ) : (
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <Heading id={headingId} className="type-section-title flex-1 text-heading">
+          <Heading id={headingId} className="type-section-title flex-auto text-heading">
             {title}
             {info && (
               // eslint-disable-next-line no-restricted-syntax -- a small mark inside the heading line
@@ -166,7 +166,7 @@ export function BlockFrame({
                 aria-label={`About ${title}`}
                 onClick={() => setInfoOpen((v) => !v)}
                 data-block-info
-                className="ml-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full align-middle text-[14px] font-bold text-primary-legible hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid max-md:h-touch max-md:w-touch"
+                className="ml-1.5 inline-flex h-6 w-6 items-center justify-center rounded-[4px] align-middle text-[14px] font-bold text-primary-legible hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid max-md:h-touch max-md:w-touch"
               >
                 <span aria-hidden="true">ⓘ</span>
               </button>
@@ -184,7 +184,7 @@ export function BlockFrame({
           id={infoId}
           hidden={!infoOpen}
           data-block-info-text
-          className="type-small rounded-2xl border border-border bg-card px-3 py-2 text-fg2"
+          className="type-small rounded-[6px] border border-border bg-card px-3 py-2 text-fg2"
         >
           {info}
         </div>
@@ -197,7 +197,7 @@ export function BlockFrame({
       )}
       {status === 'empty' && emptyReason && <EmptyState thing={emptyThing} reason={emptyReason} />}
       {status === 'empty' && !emptyReason && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-dashed border-border bg-card px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[6px] border border-dashed border-border bg-card px-3 py-2.5">
           <p className="type-body font-bold">
             {emptyTitle ?? `No ${emptyThing} match these filters.`}
           </p>
@@ -227,7 +227,7 @@ export function BlockFrame({
       {status === 'error' && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border-2 border-chip-critical-border bg-card px-3 py-2.5"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[6px] border-2 border-chip-critical-border bg-card px-3 py-2.5"
         >
           <p className="type-body">
             <b>We couldn&rsquo;t load {errorThing ?? title}.</b>{' '}

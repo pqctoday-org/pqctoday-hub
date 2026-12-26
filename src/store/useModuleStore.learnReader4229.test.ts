@@ -55,9 +55,9 @@ describe('store version 20: reading progress under the 4.229.0 sections', () => 
     for (const id of newIn4229) expect(ids(LESSON)).toContain(id)
   })
 
-  it('persists at version 20 and reports the new data version', () => {
-    expect(useModuleStore.persist.getOptions().version).toBe(20)
-    expect(migrate()(stored4228({}), 19).version).toBe('20.0.0')
+  it('persists at version 21 and reports the new data version', () => {
+    expect(useModuleStore.persist.getOptions().version).toBe(21)
+    expect(migrate()(stored4228({}), 19).version).toBe('21.0.0')
   })
 
   it('a lesson completed before 4.229 shows every section as read, and nothing else changes', () => {
@@ -108,7 +108,7 @@ describe('store version 20: reading progress under the 4.229.0 sections', () => 
   it('a new learner has no progress made up for them', () => {
     expect(migrate()(stored4228({}), 19).modules).toEqual({})
     const fresh = migrate()({ version: '1.0.0', timestamp: 1 }, 0)
-    expect(fresh.version).toBe('20.0.0')
+    expect(fresh.version).toBe('21.0.0')
     expect(Object.keys(fresh.modules ?? {})).toEqual([])
   })
 

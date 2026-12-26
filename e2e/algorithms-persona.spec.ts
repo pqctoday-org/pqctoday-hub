@@ -45,7 +45,7 @@ async function openForYou(page: Page, roleLabel: string) {
   // The route's loading screen draws the same header (and empty tiles); wait for the page itself,
   // whose transition rows come with the records, so the line opened is the page's own.
   await expect(page.locator('tbody tr[data-record-tag]').first()).toBeVisible({ timeout: 15000 })
-  const summary = page.locator('[data-for-you] summary')
+  const summary = page.locator('[data-for-you] button[aria-expanded]')
   await expect(summary).toContainText(`For you, ${roleLabel}`, { timeout: 15000 })
   await summary.click()
   await expect(page.getByTestId('persona-page-note')).toBeVisible()

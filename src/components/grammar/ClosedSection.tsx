@@ -10,13 +10,31 @@
  * `hideTitle`: the section's row is its visible heading, the block keeps its name for a screen reader.
  */
 import * as React from 'react'
-import { ChevronDown } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Heading, HeadingLevelBelow, useHeadingLevel } from './headingLevel'
+
+export type LadderLevel = 'evidence' | 'limits' | 'related' | 'details'
+
+export const LADDER_ORDER: Record<LadderLevel, number> = {
+  evidence: 4,
+  limits: 5,
+  related: 6,
+  details: 7,
+}
+
+export const LADDER_LABELS: Record<LadderLevel, string> = {
+  evidence: 'Evidence',
+  limits: 'Limits',
+  related: 'Related',
+  details: 'Details',
+}
 
 export interface ClosedSectionProps {
   /** The address anchor (`#<id>`) and the section's marker. */
   id: string
+  /** R-Ladder level tag; ShapeSections sorts tagged sections in ladder order. */
+  level?: LadderLevel
   workshopTarget?: string
   title: string
   /** One line on what the section holds ("Exposure clocks for each sector"). */
@@ -28,20 +46,21 @@ export interface ClosedSectionProps {
   /** Controlled: the section is open. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /** The content is always in the page: hidden on screen while closed, printed open. */
+  printOpen?: boolean
   className?: string
   children: React.ReactNode
 }
 
 /** The site's expander icon at the right of an opening row; it turns over when open (decision 43). */
 export function ExpanderIcon({ open }: { open: boolean }) {
+  const Icon = open ? Minus : Plus
   return (
-    <ChevronDown
-      size={18}
+    <Icon
+      size={16}
+      strokeWidth={1.75}
       aria-hidden="true"
-      className={cn(
-        'shrink-0 text-primary-legible transition-transform motion-reduce:transition-none',
-        open && 'rotate-180'
-      )}
+      className="shrink-0 text-primary-legible"
     />
   )
 }
@@ -55,6 +74,7 @@ function useHashOpens(id: string): boolean {
 
 export function ClosedSection({
   id,
+  level: ladderLevel,
   workshopTarget,
   title,
   summary,
@@ -62,6 +82,7 @@ export function ClosedSection({
   defaultOpen = false,
   open: controlled,
   onOpenChange,
+  printOpen,
   className,
   children,
 }: ClosedSectionProps) {
@@ -69,8 +90,8 @@ export function ClosedSection({
   const level = useHeadingLevel()
   const [own, setOwn] = React.useState(defaultOpen || byHash)
   const open = controlled ?? own
-  const [mounted, setMounted] = React.useState(open)
-  if (open && !mounted) setMounted(true)
+  const [mounted, setMounted] = React.useState(open || Boolean(printOpen))
+  if ((open || printOpen) && !mounted) setMounted(true)
   const panelId = `${id}-panel`
   const rowRef = React.useRef<HTMLDivElement>(null)
   // `#<id>` opens the section also when the page holds its open state itself (a controlled
@@ -91,8 +112,9 @@ export function ClosedSection({
       id={id}
       ref={rowRef}
       data-closed-section={id}
+      data-ladder-level={ladderLevel}
       data-open={open ? 'true' : 'false'}
-      className={cn('scroll-mt-20 rounded-2xl border-2 border-ink bg-card', className)}
+      className={cn('scroll-mt-20 border-t border-border bg-transparent', className)}
     >
       <Heading className="m-0">
         {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
@@ -103,10 +125,16 @@ export function ClosedSection({
           aria-controls={panelId}
           onClick={toggle}
           className={cn(
-            'flex min-h-touch w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
-            open && 'rounded-b-none bg-highlight'
+            'flex min-h-touch w-full items-center gap-3 px-1 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+            open && 'bg-transparent'
           )}
         >
+          {ladderLevel && (
+            <span aria-hidden="true" className="type-eyebrow shrink-0 text-muted-foreground">
+              {/* eslint-disable-next-line security/detect-object-injection -- ladderLevel is a typed union */}
+              {LADDER_LABELS[ladderLevel]}
+            </span>
+          )}
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="type-block-title text-heading">{title}</span>
             {summary && (
@@ -116,7 +144,7 @@ export function ClosedSection({
           {count !== undefined && (
             <span
               data-closed-count
-              className="type-chip shrink-0 whitespace-nowrap rounded-full border-[1.5px] border-chip-info-border bg-chip-info-bg px-2.5 py-0.5 text-chip-info-fg"
+              className="font-mono text-xs shrink-0 whitespace-nowrap tabular-nums text-muted-foreground"
             >
               {typeof count === 'number' ? count.toLocaleString('en-GB') : count}
             </span>
@@ -124,7 +152,12 @@ export function ClosedSection({
           <ExpanderIcon open={open} />
         </button>
       </Heading>
-      <div id={panelId} hidden={!open} className="flex flex-col gap-3 px-4 pb-4 pt-3">
+      <div
+        id={panelId}
+        hidden={!open}
+        data-print-open={printOpen ? 'flex' : undefined}
+        className="flex flex-col gap-3 px-1 pb-5 pt-2"
+      >
         {mounted && <HeadingLevelBelow level={level}>{children}</HeadingLevelBelow>}
       </div>
     </div>

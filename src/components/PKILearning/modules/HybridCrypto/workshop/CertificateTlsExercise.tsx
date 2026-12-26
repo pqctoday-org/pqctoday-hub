@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useId, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import {
   runCertificateTlsExercise,
@@ -65,8 +68,11 @@ export function CertificateTlsExercise() {
     }
   }
   return (
-    <section className="glass-panel p-5 space-y-4" aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`} className="text-lg font-semibold">
+    <section
+      className="rounded-xl border border-border bg-card p-5 space-y-4"
+      aria-labelledby={`${id}-title`}
+    >
+      <h3 id={`${id}-title`} className="type-block-title">
         Certificate-to-TLS exercise
       </h3>
       <p className="text-sm text-muted-foreground">
@@ -78,7 +84,7 @@ export function CertificateTlsExercise() {
         <legend className="px-1 text-sm font-medium">
           Can the server keep its RSA certificate when it switches only the key exchange group?
         </legend>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
           <input
             type="radio"
             name={`${id}-prediction`}
@@ -87,7 +93,7 @@ export function CertificateTlsExercise() {
           />
           Yes, the same RSA certificate can be used
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
           <input
             type="radio"
             name={`${id}-prediction`}
@@ -183,36 +189,42 @@ export function CertificateTlsExercise() {
             </table>
           </div>
           <div className="space-y-2 rounded border border-border p-3 text-sm">
-            <label className="block">
-              Required key exchange group
-              {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-              <select
-                className="mt-1 block min-h-touch max-w-full rounded border border-border bg-background p-2"
-                value={requiredGroup}
-                onChange={(event) => setRequiredGroup(event.target.value)}
-              >
-                {TLS_EXERCISE_HYBRID_GROUPS.map((group) => (
-                  <option key={group} value={group}>
-                    {group}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              Required authentication with {requiredGroup}
-              {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-              <select
-                className="mt-1 block max-w-full rounded border border-border bg-background p-2"
-                value={authenticationPolicy}
-                onChange={(event) => setAuthenticationPolicy(event.target.value)}
-              >
-                <option value="rsa">RSA authentication</option>
-                <option value="single-pq">Single-algorithm ML-DSA-65 authentication</option>
-                <option value="mixed-issuer">RSA leaf with an ML-DSA-65 issuer signature</option>
-                <option value="composite">Composite ML-DSA authentication</option>
-                <option value="kem-leaf">ML-KEM-768 certificate as the signing credential</option>
-              </select>
-            </label>
+            <div className="block space-y-1">
+              <label htmlFor={`${id}-group`} className="block">
+                Required key exchange group
+              </label>
+              <FilterDropdown
+                noContainer
+                hideDefaultOption
+                triggerId={`${id}-group`}
+                ariaLabel="Required key exchange group"
+                className="w-full"
+                selectedId={requiredGroup}
+                items={TLS_EXERCISE_HYBRID_GROUPS.map((group) => ({ id: group, label: group }))}
+                onSelect={setRequiredGroup}
+              />
+            </div>
+            <div className="block space-y-1">
+              <label htmlFor={`${id}-auth`} className="block">
+                Required authentication with {requiredGroup}
+              </label>
+              <FilterDropdown
+                noContainer
+                hideDefaultOption
+                triggerId={`${id}-auth`}
+                ariaLabel={`Required authentication with ${requiredGroup}`}
+                className="w-full"
+                selectedId={authenticationPolicy}
+                items={[
+                  { id: 'rsa', label: 'RSA authentication' },
+                  { id: 'single-pq', label: 'Single-algorithm ML-DSA-65 authentication' },
+                  { id: 'mixed-issuer', label: 'RSA leaf with an ML-DSA-65 issuer signature' },
+                  { id: 'composite', label: 'Composite ML-DSA authentication' },
+                  { id: 'kem-leaf', label: 'ML-KEM-768 certificate as the signing credential' },
+                ]}
+                onSelect={setAuthenticationPolicy}
+              />
+            </div>
             <p role="status" aria-label="TLS authentication evidence">
               {matchingRun
                 ? mixedIssuer
@@ -228,21 +240,21 @@ export function CertificateTlsExercise() {
             </p>
           </div>
           {evidence.checks.map((c) => (
-            <details key={c.label} className="text-sm">
-              <summary>
-                {c.passed ? 'Passed' : 'Failed'} — {c.label}
-              </summary>
+            <Expander
+              key={c.label}
+              compact
+              title={`${c.passed ? 'Passed' : 'Failed'} — ${c.label}`}
+              className="text-sm"
+            >
               <pre className="whitespace-pre-wrap break-all text-xs p-2">{c.detail}</pre>
-            </details>
+            </Expander>
           ))}
           {evidence.certificates.map((cert) => (
-            <details key={cert.label}>
-              <summary className="text-sm">Inspect {cert.label}</summary>
+            <Expander key={cert.label} compact title={`Inspect ${cert.label}`}>
               <pre className="overflow-x-auto text-xs p-2">{cert.pem}</pre>
-            </details>
+            </Expander>
           ))}
-          <details>
-            <summary className="text-sm">Inspect handshake traces</summary>
+          <Expander compact title="Inspect handshake traces">
             <pre className="text-xs whitespace-pre-wrap break-all p-2">
               {JSON.stringify(
                 evidence.runs.map(({ label, trace }) => ({ label, trace })),
@@ -250,7 +262,7 @@ export function CertificateTlsExercise() {
                 2
               )}
             </pre>
-          </details>
+          </Expander>
         </div>
       )}
       <p className="text-sm">
@@ -259,26 +271,31 @@ export function CertificateTlsExercise() {
         <a
           className="text-primary underline"
           href="https://datatracker.ietf.org/doc/draft-ietf-tls-composite-mldsa/"
+          target="_blank"
+          rel="noopener noreferrer"
         >
           TLS working group’s Composite ML-DSA draft
         </a>{' '}
-        proposes separate CertificateVerify schemes. Both peers need a compatible scheme for
-        composite TLS authentication.
+        (<code>draft-ietf-tls-composite-mldsa</code>, working-group Internet-Draft) proposes
+        separate CertificateVerify schemes. Both peers need a compatible scheme for composite TLS
+        authentication.
       </p>
       <p className="text-sm">
         <a
           className="text-primary underline"
           href="https://www.rfc-editor.org/rfc/rfc9935.html#section-5"
+          target="_blank"
+          rel="noopener noreferrer"
         >
           RFC 9935
         </a>{' '}
         specifies encipherment usage for an ML-KEM subject key. In TLS 1.3,{' '}
-        <a
+        <Link
           className="text-primary underline"
-          href="https://www.ietf.org/ietf-ftp/rfc/rfc9846.html#section-4.5.2"
+          to="/library?ref=RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1"
         >
-          CertificateVerify
-        </a>{' '}
+          CertificateVerify (RFC 9846 §4.5.2)
+        </Link>{' '}
         requires a compatible signing key from the end-entity certificate.
       </p>
       <p className="text-xs text-muted-foreground">
@@ -287,9 +304,9 @@ export function CertificateTlsExercise() {
         inspect the negotiated group and signature scheme, and test incompatible peers and trust
         anchors. These sample results do not assess a deployed service or public-browser trust.
       </p>
-      <a className="text-sm text-primary underline" href="/learn/tls-basics?tab=workshop">
+      <Link className="text-sm text-primary underline" to="/learn/tls-basics?tab=workshop">
         Explore the TLS simulator
-      </a>
+      </Link>
     </section>
   )
 }

@@ -217,9 +217,7 @@ function DefaultPill({ label, value }: { label: string; value: PolicyDefault }) 
   const pqc = !!algo && /^(ML-|SLH-|FN-|Falcon|HQC|BIKE|Frodo|Classic)/i.test(algo)
   return (
     <div className="rounded-lg border border-border bg-background/60 px-3 py-2">
-      <p className="text-[9.5px] font-semibold uppercase tracking-wide text-muted-foreground">
-        {label} →
-      </p>
+      <p className="type-eyebrow font-semibold text-muted-foreground">{label} →</p>
       <p
         className={cn(
           'mt-0.5 font-mono text-sm font-semibold',
@@ -512,13 +510,13 @@ export function PolicyView({
         data-tour="policy-library"
         className={cn('rounded-xl border border-border bg-card p-3', visualActive && 'hidden')}
       >
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <h3 className="type-block-title flex items-center gap-2">
           <Library size={15} className="text-primary" /> Policy library
-          <span className="ml-auto text-[10px] font-mono text-muted-foreground">
+          <span className="ml-auto type-code font-mono text-muted-foreground">
             {POLICY_PRESETS.length}
           </span>
         </h3>
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 type-small text-muted-foreground">
           Selecting a policy activates it — every plane obeys it instantly.
         </p>
 
@@ -526,7 +524,7 @@ export function PolicyView({
             same onLoadPolicy handler as the catalog below, just entered by
             regulator name instead of by what the rule illustrates. */}
         <div className="mt-3 rounded-lg border border-border bg-background/40 p-2">
-          <p className="flex items-center gap-1 text-[10px] font-semibold text-foreground">
+          <p className="flex items-center gap-1 type-small font-semibold text-foreground">
             <Landmark size={11} className="text-primary" /> Which regime governs you?
           </p>
           <div className="mt-1.5 flex flex-wrap gap-1">
@@ -543,7 +541,7 @@ export function PolicyView({
                   onClick={() => onLoadPolicy(preset)}
                   title={preset.blurb}
                   className={cn(
-                    'h-auto rounded-full border px-2 py-0.5 text-[10.5px] font-medium',
+                    'h-auto rounded-full border px-2 py-0.5 type-small font-medium',
                     on
                       ? 'border-primary/60 bg-primary/10 text-primary'
                       : 'border-border bg-background/60 text-muted-foreground hover:border-primary/40 hover:text-foreground'
@@ -562,9 +560,7 @@ export function PolicyView({
             if (presets.length === 0) return null
             return (
               <div key={cat}>
-                <p className="mb-1 text-[9.5px] font-bold uppercase tracking-wide text-muted-foreground">
-                  {cat}
-                </p>
+                <p className="type-eyebrow mb-1 font-bold text-muted-foreground">{cat}</p>
                 <div className="space-y-1">
                   {presets.map((p) => {
                     const on = isActive(p, policy)
@@ -585,21 +581,19 @@ export function PolicyView({
                       >
                         <div className="flex w-full items-center gap-2">
                           <span className={cn('h-2 w-2 shrink-0 rounded-full', TONE_DOT[p.tone])} />
-                          <span className="text-[12.5px] font-semibold text-foreground">
+                          <span className="type-small font-semibold text-foreground">
                             {p.label}
                           </span>
                           {on && (
-                            <span className="text-[8.5px] font-bold uppercase tracking-wide text-primary">
-                              active
-                            </span>
+                            <span className="type-eyebrow font-bold text-primary">active</span>
                           )}
                           {typeof ruleCount === 'number' && (
-                            <span className="ml-auto text-[9px] font-mono text-muted-foreground">
+                            <span className="ml-auto type-code font-mono text-muted-foreground">
                               {ruleCount} rule{ruleCount === 1 ? '' : 's'}
                             </span>
                           )}
                         </div>
-                        <p className="text-[10.5px] font-normal leading-snug text-muted-foreground">
+                        <p className="type-small font-normal leading-snug text-muted-foreground">
                           {p.illustrates}
                         </p>
                       </Button>
@@ -618,16 +612,14 @@ export function PolicyView({
         <section className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <h3 className="text-base font-bold text-foreground">
-                {activePreset?.label ?? 'Built-in permissive'}
-              </h3>
+              <h3 className="type-block-title">{activePreset?.label ?? 'Built-in permissive'}</h3>
               <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
                 {activeModel?.description ??
                   activePreset?.blurb ??
                   'Allows everything — pick a policy from the library to constrain the engine.'}
               </p>
             </div>
-            <div className="text-right text-[10px] text-muted-foreground shrink-0">
+            <div className="text-right type-small text-muted-foreground shrink-0">
               {activeModel?.authority && (
                 <p>
                   authority{' '}
@@ -649,7 +641,7 @@ export function PolicyView({
               {activeModel.compliance.map((c, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1 rounded border border-border bg-muted/30 px-1.5 py-0.5 text-[10px] text-foreground"
+                  className="inline-flex items-center gap-1 rounded border border-border bg-muted/30 px-1.5 py-0.5 type-small text-foreground"
                 >
                   <ShieldCheck size={10} className="text-status-info" />
                   {c.framework}
@@ -663,7 +655,7 @@ export function PolicyView({
               defaults above, the List matrix, and Compare; drag to watch a
               temporal cutoff flip live instead of only reading about it. */}
           <div className="mt-3 flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="type-eyebrow inline-flex items-center gap-1 font-semibold text-muted-foreground">
               <CalendarClock size={11} /> As of
             </span>
             <input
@@ -678,13 +670,13 @@ export function PolicyView({
               className="w-36 accent-primary"
               aria-label="As-of date"
             />
-            <span className="font-mono text-[11px] text-foreground">{asOfDate}</span>
+            <span className="font-mono type-code text-foreground">{asOfDate}</span>
             {asOfDate !== todayIso && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setAsOfDate(todayIso)}
-                className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground"
+                className="h-6 px-1.5 type-small text-muted-foreground hover:text-foreground"
               >
                 today
               </Button>
@@ -693,15 +685,13 @@ export function PolicyView({
 
           {/* Resolved defaults (authoritative) */}
           <div className="mt-3 flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="type-eyebrow inline-flex items-center gap-1 font-semibold text-muted-foreground">
               <FlaskConical size={11} /> Resolved defaults
             </span>
             <DefaultPill label="Signing" value={signDefault} />
             <DefaultPill label="Key exchange" value={kemDefault} />
             <div className="rounded-lg border border-border bg-background/60 px-3 py-2 text-center">
-              <p className="text-[9.5px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Rules
-              </p>
+              <p className="type-eyebrow font-semibold text-muted-foreground">Rules</p>
               <p className="mt-0.5 text-sm font-bold text-foreground">
                 {typeof policy.rules === 'number' ? policy.rules : (activeModel?.rules.length ?? 0)}
               </p>
@@ -730,7 +720,7 @@ export function PolicyView({
                 aria-selected={on}
                 onClick={() => setDetailTab(t.id)}
                 className={cn(
-                  '-mb-px inline-flex h-auto items-center gap-1.5 rounded-none border-b-2 px-3 py-2 text-[12.5px] font-medium transition-colors hover:bg-transparent',
+                  '-mb-px inline-flex h-auto items-center gap-1.5 rounded-none border-b-2 px-3 py-2 type-small font-medium transition-colors hover:bg-transparent',
                   on
                     ? 'border-primary font-semibold text-foreground'
                     : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -742,7 +732,7 @@ export function PolicyView({
             )
           })}
           {visualActive && (
-            <span className="ml-auto pr-2 text-[10.5px] text-muted-foreground">
+            <span className="ml-auto pr-2 type-small text-muted-foreground">
               graph is the source of truth
             </span>
           )}
@@ -753,7 +743,7 @@ export function PolicyView({
           <>
             {activeModel && (
               <section className="rounded-xl border border-border bg-card p-4">
-                <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                <h4 className="type-block-title flex items-center gap-2">
                   <Grid3x3 size={14} className="text-primary" /> Algorithm disposition
                 </h4>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -782,10 +772,10 @@ export function PolicyView({
                             : `${algo}: ${s.label}${op ? ' (live engine verdict)' : ' (from rule text)'}`
                         }
                       >
-                        <span className="font-mono text-[10.5px] text-foreground">{algo}</span>
-                        <span className="ml-1.5 text-[9px] font-semibold">{s.label}</span>
+                        <span className="font-mono type-code text-foreground">{algo}</span>
+                        <span className="ml-1.5 type-small font-semibold">{s.label}</span>
                         {specOnly && (
-                          <span className="ml-1.5 text-[8.5px] font-semibold uppercase tracking-wide text-status-warning">
+                          <span className="type-eyebrow ml-1.5 font-semibold text-status-warning">
                             spec-only
                           </span>
                         )}
@@ -793,7 +783,7 @@ export function PolicyView({
                     )
                   })}
                 </div>
-                <p className="mt-2 text-[9.5px] text-muted-foreground">
+                <p className="mt-2 type-small text-muted-foreground">
                   Most cells are a real per-cell dry-run against the active policy right now (not a
                   static heuristic). Three mechanism-only entries (SHA-256/SHA-1/3DES) are still
                   derived from rule text, and a "spec-only" cell means the policy names a real
@@ -811,7 +801,7 @@ export function PolicyView({
                     className="flex h-auto w-full items-center justify-start gap-1.5 p-0 text-left font-normal hover:bg-transparent"
                   >
                     <LayoutGrid size={12} className="text-primary" />
-                    <span className="text-[11px] font-semibold text-foreground">
+                    <span className="type-small font-semibold text-foreground">
                       Coverage sweep — creation vs. use, every op
                     </span>
                     <ChevronRight
@@ -824,7 +814,7 @@ export function PolicyView({
                   </Button>
                   {coverageOpen && coverageDispositions && (
                     <div className="mt-2 overflow-x-auto">
-                      <table className="w-full text-[10.5px]">
+                      <table className="w-full type-small">
                         <thead className="border-b border-border text-left text-muted-foreground">
                           <tr>
                             <th className="py-1 pr-3 font-semibold">Algorithm</th>
@@ -850,7 +840,7 @@ export function PolicyView({
                                 <td className="py-1 pr-3">
                                   <span title={protectOp}>{DISPOSITION_STYLE[dProtect].label}</span>
                                   {dCreate !== dProtect && (
-                                    <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wide text-status-warning">
+                                    <span className="type-eyebrow ml-1.5 font-bold text-status-warning">
                                       differs
                                     </span>
                                   )}
@@ -858,7 +848,7 @@ export function PolicyView({
                                 <td className="py-1">
                                   <span title={recoverOp}>{DISPOSITION_STYLE[dRecover].label}</span>
                                   {dRecover === 'denied' && dProtect !== 'denied' && (
-                                    <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wide text-destructive">
+                                    <span className="type-eyebrow ml-1.5 font-bold text-destructive">
                                       legacy locked out
                                     </span>
                                   )}
@@ -868,10 +858,10 @@ export function PolicyView({
                           })}
                         </tbody>
                       </table>
-                      <p className="mt-1.5 text-[9.5px] text-muted-foreground">
+                      <p className="mt-1.5 type-small text-muted-foreground">
                         "Create" = new key of this algorithm. "Protect" = Sign / Encrypt /
                         Encapsulate with an existing key. "Recover" = Verify / Decrypt / Decapsulate
-                        — the ops transition policies keep open so legacy artefacts stay readable; a
+                        — the ops transition policies keep open so legacy artifacts stay readable; a
                         denial here on an otherwise-allowed algorithm is a red flag. Sweeps run with
                         the governance tags supplied (classification, hybrid-partner, purpose), so
                         cells reflect the ALGORITHM verdict, not a missing tag.
@@ -884,7 +874,7 @@ export function PolicyView({
 
             <section className="rounded-xl border border-border bg-card p-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h4 className="text-xs font-semibold text-foreground">What this policy enforces</h4>
+                <h4 className="type-block-title">What this policy enforces</h4>
                 {activeModel && <PolicyRulesLegend rules={activeModel.rules} />}
               </div>
               <div className="mt-3">
@@ -916,10 +906,10 @@ export function PolicyView({
         {/* ── Compare: two policies, one per-algorithm verdict diff ───────── */}
         {detailTab === 'compare' && (
           <section className="rounded-xl border border-border bg-card p-4">
-            <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            <h4 className="type-block-title flex items-center gap-2">
               <GitCompare size={14} className="text-primary" /> Compare two policies
             </h4>
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 type-small text-muted-foreground">
               A real per-algorithm dry-run for each side — the same "flip the policy, watch it
               change" story, held side by side instead of one at a time. Comparing briefly loads
               each policy into the engine (you'll see it noted in the Activity trail), then restores
@@ -942,10 +932,10 @@ export function PolicyView({
               />
             </div>
             {!compareResult ? (
-              <p className="mt-4 text-[12px] text-muted-foreground italic">Loading…</p>
+              <p className="mt-4 type-small text-muted-foreground italic">Loading…</p>
             ) : (
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-[11px]">
+                <table className="w-full type-small">
                   <thead className="border-b border-border text-left text-muted-foreground">
                     <tr>
                       <th className="py-1 pr-3 font-semibold">Algorithm</th>
@@ -970,7 +960,7 @@ export function PolicyView({
                           <td className="py-1 pr-3 font-mono text-foreground">
                             {algo}
                             {!isRunnable(algo) && (
-                              <span className="ml-1 text-[8.5px] font-semibold uppercase text-status-warning">
+                              <span className="type-eyebrow ml-1 font-semibold text-status-warning">
                                 spec-only
                               </span>
                             )}
@@ -995,7 +985,7 @@ export function PolicyView({
                           >
                             {DISPOSITION_STYLE[dB].label}
                             {differs && (
-                              <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wide text-primary">
+                              <span className="type-eyebrow ml-1.5 font-bold text-primary">
                                 differs
                               </span>
                             )}
@@ -1013,7 +1003,7 @@ export function PolicyView({
         {/* ── Timeline ──────────────────────────────────────────────────── */}
         {detailTab === 'timeline' && (
           <section className="rounded-xl border border-border bg-card p-4">
-            <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            <h4 className="type-block-title flex items-center gap-2">
               <CalendarClock size={14} className="text-status-warning" /> Timeline — time-bounded
               rules
             </h4>
@@ -1024,7 +1014,7 @@ export function PolicyView({
                   asOf={new Date(`${asOfDate}T00:00:00Z`).getTime()}
                 />
               ) : (
-                <p className="text-[12px] text-muted-foreground">
+                <p className="type-small text-muted-foreground">
                   This policy has no time-bounded rules (temporal cutoffs or effective windows).
                 </p>
               )}
@@ -1048,15 +1038,15 @@ export function PolicyView({
 
         {detailTab === 'yaml' && (
           <section className="rounded-xl border border-border bg-card p-4">
-            <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            <h4 className="type-block-title flex items-center gap-2">
               <Code2 size={14} className="text-primary" /> Policy source (YAML)
             </h4>
             {policyYaml ? (
-              <pre className="mt-2 max-h-[32rem] overflow-auto whitespace-pre rounded border border-border bg-muted/40 p-2 font-mono text-[10.5px] leading-relaxed">
+              <pre className="mt-2 max-h-[32rem] overflow-auto whitespace-pre rounded border border-border bg-muted/40 p-2 font-mono type-code leading-relaxed">
                 {policyYaml}
               </pre>
             ) : (
-              <p className="mt-2 text-[12px] text-muted-foreground">
+              <p className="mt-2 type-small text-muted-foreground">
                 Built-in permissive policy — no source file. Pick a policy from the library.
               </p>
             )}

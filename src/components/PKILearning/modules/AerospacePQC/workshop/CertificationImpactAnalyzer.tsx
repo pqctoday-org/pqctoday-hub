@@ -8,6 +8,7 @@ import {
   CERTIFICATION_AUTHORITIES,
 } from '../data/certificationData'
 import { DAL_COLORS } from '../data/aerospaceConstants'
+import { TagChip } from '@/components/grammar'
 
 const systemItems = AVIONICS_SYSTEMS.map((s) => ({ id: s.id, label: `${s.acronym} — ${s.name}` }))
 
@@ -48,16 +49,14 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       </div>
 
       {/* System Overview */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             {system.acronym}: {system.name}
           </h3>
-          <span
-            className={`px-3 py-1 rounded-full text-xs font-bold border ${DAL_COLORS[system.dalLevel]}`}
-          >
+          <TagChip className={`px-3 py-1 border ${DAL_COLORS[system.dalLevel]}`}>
             DAL-{system.dalLevel}: {dalInfo.name}
-          </span>
+          </TagChip>
         </div>
         <p className="text-xs text-muted-foreground">{system.description}</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
@@ -87,8 +86,8 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       {/* Cost & Timeline Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Retrofit */}
-        <div className="glass-panel p-4 space-y-3 border-l-4 border-status-warning">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3 border-l-4 border-status-warning">
+          <h3 className="type-block-title flex items-center gap-2">
             <DollarSign size={16} className="text-status-warning" />
             Retrofit (STC)
           </h3>
@@ -111,7 +110,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
               </span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">MC/DC Explosion:</span>
+              <span className="text-muted-foreground">Test-case growth:</span>
               <span className="font-bold text-status-warning">
                 +{system.mcdcExplosionPct}% test cases
               </span>
@@ -120,8 +119,8 @@ export const CertificationImpactAnalyzer: React.FC = () => {
         </div>
 
         {/* Clean Sheet */}
-        <div className="glass-panel p-4 space-y-3 border-l-4 border-status-success">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3 border-l-4 border-status-success">
+          <h3 className="type-block-title flex items-center gap-2">
             <Clock size={16} className="text-status-success" />
             Clean-Sheet (New TC)
           </h3>
@@ -159,31 +158,23 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       </div>
 
       {/* Code Impact */}
-      <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Code Impact Assessment</h3>
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Code Impact Assessment</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-foreground">
-              {(system.linesOfCodeEstimate / 1000).toFixed(0)}K
-            </div>
+            <div className="type-stat">{(system.linesOfCodeEstimate / 1000).toFixed(0)}K</div>
             <div className="text-muted-foreground">Existing LoC</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-primary">
-              +{(pqcLibraryLoC / 1000).toFixed(0)}K
-            </div>
+            <div className="type-stat text-primary">+{(pqcLibraryLoC / 1000).toFixed(0)}K</div>
             <div className="text-muted-foreground">PQC Library LoC</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-status-warning">
-              +{addedTestCases.toLocaleString()}
-            </div>
+            <div className="type-stat text-status-warning">+{addedTestCases.toLocaleString()}</div>
             <div className="text-muted-foreground">New Test Cases</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-foreground">
-              {system.do254Required ? 'Yes' : 'No'}
-            </div>
+            <div className="type-stat">{system.do254Required ? 'Yes' : 'No'}</div>
             <div className="text-muted-foreground">DO-254 (Hardware)</div>
           </div>
         </div>
@@ -197,8 +188,8 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       </div>
 
       {/* Certification Authorities */}
-      <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Certification Authority Guidance</h3>
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Certification Authority Guidance</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {CERTIFICATION_AUTHORITIES.map((auth) => (
             <div key={auth.id} className="bg-muted/50 rounded-lg p-3 text-xs">
@@ -209,15 +200,11 @@ export const CertificationImpactAnalyzer: React.FC = () => {
               <div className="text-muted-foreground mb-1">
                 {auth.framework} &middot; {auth.standard}
               </div>
-              <span
-                className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
-                  auth.status.includes('Mandated')
-                    ? 'bg-status-success/15 text-status-success border-status-success/30'
-                    : 'bg-status-warning/15 text-status-warning border-status-warning/30'
-                }`}
+              <TagChip
+                className={`px-2 py-0.5 rounded border ${auth.status.includes('Mandated') ? 'bg-status-success/15 text-status-success border-status-success/30' : 'bg-status-warning/15 text-status-warning border-status-warning/30'}`}
               >
                 {auth.status}
-              </span>
+              </TagChip>
             </div>
           ))}
         </div>

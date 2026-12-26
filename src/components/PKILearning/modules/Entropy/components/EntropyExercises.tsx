@@ -15,6 +15,7 @@ import {
   Microscope,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander, RoleButton } from '@/components/grammar'
 import { Link } from 'react-router'
 
 export interface WorkshopConfig {
@@ -44,7 +45,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
   onSetWorkshopConfig,
 }) => {
   // Entropy remediation P0 cleanup (2026-09-24): every exercise asks for a
-  // decision about the current step's behaviour. Step indices follow
+  // decision about the current step's behavior. Step indices follow
   // manifest.ts workshopSteps: 0 random-generation, 1 entropy-testing,
   // 2 esv-walkthrough, 3 drbg-state-machine, 4 source-combining. Outcomes
   // quoted in "observe" were checked against utils/entropyTests.ts and
@@ -132,7 +133,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
       id: 'bad-rng-challenge',
       title: '7. Bad RNG Challenge',
       description:
-        'Enable all four sources (Web Crypto, OpenSSL, Math.random, Timestamp LCG), generate, and use Predict Next 4 Bytes to show the LCG is fully predictable. Then press Compare All Tests. Decide what verdict about a generator the visual-check group can support.',
+        'Enable all four sources (Web Crypto, OpenSSL, Math.random, Timestamp LCG), generate, and use Predict Next 4 Bytes to show the LCG is fully predictable. Then press Run output checks. Decide what verdict about a generator the visual-check group can support.',
       badge: 'Security',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       borderColor: 'border-warning',
@@ -191,7 +192,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
     <div className="space-y-6 w-full">
       {/* Intro */}
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Hands-On Exercises</h2>
+        <h2 className="type-section-title mb-2">Hands-On Exercises</h2>
         <p className="text-muted-foreground text-sm">
           These exercises guide you through practical entropy analysis scenarios. Each exercise
           opens the Workshop tab with pre-configured settings.
@@ -208,22 +209,23 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <Icon size={18} className="text-primary shrink-0" />
-                    <h3 className="text-lg font-bold text-foreground">{exercise.title}</h3>
+                    <h3 className="type-block-title">{exercise.title}</h3>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
                     >
                       {exercise.badge}
                     </span>
                   </div>
                   <p className="text-sm text-foreground/80 mb-2">{exercise.description}</p>
-                  <details className="text-xs text-muted-foreground">
-                    <summary className="cursor-pointer font-medium text-foreground/70">
-                      Reveal what to observe after your attempt
-                    </summary>
+                  <Expander
+                    compact
+                    title="Reveal what to observe after your attempt"
+                    className="text-xs text-muted-foreground"
+                  >
                     <p className="mt-2">
                       <strong>What to observe:</strong> {exercise.observe}
                     </p>
-                  </details>
+                  </Expander>
                 </div>
                 <Button
                   variant="outline"
@@ -241,14 +243,14 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
       {/* Quiz Link */}
       <section className="glass-panel p-6 text-center">
         <BookOpen className="mx-auto mb-3 text-primary" size={32} />
-        <h3 className="text-lg font-bold text-foreground mb-2">Test Your Knowledge</h3>
+        <h3 className="type-block-title mb-2">Test Your Knowledge</h3>
         <p className="text-muted-foreground mb-4">
           Ready to test what you&apos;ve learned about entropy and randomness?
         </p>
-        <Link to="/learn/quiz">
-          <Button variant="gradient">
+        <Link to="/learn/quiz?category=entropy-randomness">
+          <RoleButton emphasis="primary">
             Take the Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </Link>
       </section>
     </div>

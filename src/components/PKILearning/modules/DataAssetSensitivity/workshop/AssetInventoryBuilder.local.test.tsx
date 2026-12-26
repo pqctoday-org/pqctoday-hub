@@ -53,14 +53,13 @@ describe('HNDL threshold year explanation', () => {
         crqcYear={2034}
       />
     )
-    const future = screen.getByText('2027')
-    expect(future.getAttribute('title')).toMatch(/captured from this year on/)
-    const reached = screen.getByText(/2004 \(at risk\)/).closest('span[title]')!
-    expect(reached.getAttribute('title')).toMatch(/captured now/)
-    for (const el of [future, reached]) {
-      expect(el.getAttribute('title')).not.toMatch(/adversary archives/)
-      expect(el.getAttribute('title')).not.toMatch(/Data encrypted before/)
-    }
+    expect(screen.getByText('2027')).toBeInTheDocument()
+    expect(screen.getByText(/2004 \(at risk\)/)).toBeInTheDocument()
+    // The row values carry no hover text; the visible note under the table explains both cases.
+    const note = screen.getByText(/threshold year for/i).closest('div')!.textContent!
+    expect(note).toMatch(/already been reached/)
+    expect(note).not.toMatch(/adversary archives/)
+    expect(note).not.toMatch(/Data encrypted before/)
   })
 })
 
@@ -94,7 +93,7 @@ async function addAsset(name: string, tick: string[] = []) {
 }
 
 describe('Applicable laws and standards control', () => {
-  it('is a labelled group with the helper sentence, and every checkbox has an accessible name', () => {
+  it('is a labeled group with the helper sentence, and every checkbox has an accessible name', () => {
     render(<AssetInventoryBuilder assets={[]} onAssetsChange={() => {}} />)
     const group = screen.getByRole('group', { name: 'Applicable laws and standards' })
     expect(group).toHaveAccessibleDescription(HELPER_TEXT)
@@ -155,12 +154,16 @@ describe('Applicable laws and standards control', () => {
     expect(ticked.compositeScore).toBeGreaterThan(unticked.compositeScore)
 
     // The expanded breakdown for each asset says what was scored.
-    const buttons = screen.getAllByRole('button', { name: 'Show breakdown' })
-    expect(buttons).toHaveLength(2)
-    // The engine lists the higher score first.
-    await user.click(buttons[0])
-    expect(screen.getByText('2 framework(s)')).toBeInTheDocument()
-    expect(screen.queryByText('Applicability not stated (scored 0)')).not.toBeInTheDocument()
+    // Each scored asset's row is a fold-out named by the asset; the ticked one scores higher.
+    expect(
+      screen.getByRole('button', { name: /Unticked asset/, expanded: false })
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Ticked asset/, expanded: false }))
+    expect(screen.getByText('2 framework(s)')).toBeVisible()
+    // The unticked asset's closed fold-out keeps its text in the page, hidden.
+    for (const el of screen.queryAllByText('Applicability not stated (scored 0)')) {
+      expect(el).not.toBeVisible()
+    }
   })
 
   it('still says "Applicability not stated (scored 0)" when none is ticked', async () => {
@@ -170,7 +173,7 @@ describe('Applicable laws and standards control', () => {
     await addAsset('Plain asset')
     expect(latest[0].complianceFlags).toEqual([])
     expect(latest[0].complianceScore).toBe(0)
-    await user.click(screen.getByRole('button', { name: 'Show breakdown' }))
+    await user.click(screen.getByRole('button', { name: /Plain asset/, expanded: false }))
     expect(screen.getByText('Applicability not stated (scored 0)')).toBeInTheDocument()
   })
 
@@ -220,7 +223,7 @@ describe('Applicable laws and standards control', () => {
     expect(within(table).getByRole('columnheader', { name: 'Laws and standards' })).toBeVisible()
     expect(cellsOf('Plain asset').map((c) => c.textContent)).toContain('Not stated')
     expect(cellsOf(DEFAULT_ASSETS[0].name).map((c) => c.textContent)).toContain(
-      'GDPR, PCI DSS v4.0'
+      'GDPR, PCI DSS v4.0.1'
     )
   })
 })

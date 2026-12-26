@@ -25,7 +25,7 @@ function lessonText(): string {
   )
   // The reader opens every section by default; each is already expanded.
   for (const title of SECTION_TITLES) {
-    expect(screen.getByRole('button', { name: title })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
   }
   return (document.body.textContent ?? '').replace(/\s+/g, ' ')
 }
@@ -41,8 +41,8 @@ const CLAIM_SENTENCES = [
   'AWS KMS GenerateDataKeyPair can return ML-KEM data key pairs, with the private key in seed format, encrypted under a symmetric KMS key.',
   'AWS KMS supports hybrid post-quantum TLS that combines ECDH with ML-KEM on its service endpoints.',
   'AWS lists hybrid post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS Payment Cryptography and the AWS CloudHSM control plane.',
-  'Google Cloud KMS quantum-safe key import, in Preview, wraps imported key material with HPKE using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
-  'The Cloud KMS release notes date the Preview to 6 August 2026.',
+  'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
+  'It started as a Preview on 6 August 2026, and Google announced general availability on 17 December 2026.',
   'Google Cloud KMS key import wraps key material for transfer using RSA-based import methods.',
   'Google Cloud KMS release notes list the ML-KEM and X-Wing key encapsulation algorithms as Preview since 23 September 2025.',
   'Azure Key Vault BYOK transfers a key wrapped with CKM_RSA_AES_KEY_WRAP under an RSA-HSM key exchange key of 2048, 3072 or 4096 bits.',
@@ -50,14 +50,14 @@ const CLAIM_SENTENCES = [
 ]
 
 describe('KmsPqcIntroduction: exchanging keys with a third-party HSM or KMS', () => {
-  it('states the headline: no quantum-safe import for AWS KMS or Azure, an HPKE import in Preview for Google', () => {
+  it('states the headline: no quantum-safe import for AWS KMS or Azure, an HPKE import for Google', () => {
     const text = lessonText()
     expect(text).toMatch(/Exchanging keys with a third-party HSM or KMS/)
     expect(text).toMatch(
       /for AWS KMS and Azure Key Vault there is no quantum-safe import path in these pages, and they describe no preview of one/
     )
     expect(text).toMatch(
-      /Google Cloud KMS documents a quantum-safe import built on HPKE, in Preview, for software-protected keys/
+      /Google Cloud KMS offers a quantum-safe import built on HPKE, generally available since 17 December 2026, for software-protected keys/
     )
     expect(text).toMatch(
       /does not\s+change how the key is wrapped|does not change how the key is wrapped/
@@ -96,9 +96,9 @@ describe('KmsPqcIntroduction: exchanging keys with a third-party HSM or KMS', ()
     expect(text).toMatch(/The Azure pages cited here describe no post-quantum option/)
   })
 
-  it('says what each of the three AWS pages says about FIPS, China and GovCloud, and links the Infrastructure security page', () => {
+  it('says what each of the three AWS pages says about FIPS and the China Regions, and links the Infrastructure security page', () => {
     const text = lessonText()
-    expect(text).toMatch(/AWS pages differ on the edges/)
+    expect(text).toMatch(/AWS pages differ on the China Regions/)
     expect(text).not.toMatch(/another AWS page/)
     expect(text).toMatch(
       /the AWS KMS hybrid post-quantum TLS page says all endpoints including FIPS 140-3 validated endpoints in the Regions where AWS KMS is available/
@@ -107,7 +107,7 @@ describe('KmsPqcIntroduction: exchanging keys with a third-party HSM or KMS', ()
       /the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched/
     )
     expect(text).toMatch(
-      /Infrastructure security in AWS KMS page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions and does not support it on AWS GovCloud \(US\) FIPS endpoints/
+      /Infrastructure security in AWS KMS page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions/
     )
     expect(text).not.toMatch(/non-FIPS endpoints across all AWS Regions/)
     const link = screen.getByRole('link', { name: 'Infrastructure security in AWS KMS' })
@@ -170,7 +170,7 @@ describe('KmsPqcIntroduction: corrected module statements', () => {
   it('sources the interim key-wrapping statement to the framework and says where it applies', () => {
     const text = lessonText()
     expect(text).toMatch(
-      /For HSMs that cannot yet be upgraded, the Applied Quantum framework \(v2\.1\) suggests PQC key-wrapping around classical HSM operations as interim protection/
+      /For HSMs that cannot yet be upgraded, the Applied Quantum framework \(v3\.0\) suggests PQC key-wrapping around classical HSM operations as interim protection/
     )
   })
 
@@ -199,6 +199,6 @@ describe('KmsPqcIntroduction: corrected module statements', () => {
 
   it('splits the Google badge note: signing GA, key encapsulation sources differ', () => {
     const text = lessonText()
-    expect(text).toMatch(/Quantum-safe key import: Preview since 6 Aug 2026/)
+    expect(text).toMatch(/Quantum-safe key import: GA since 17 Dec 2026/)
   })
 })

@@ -33,6 +33,7 @@ import {
   MPC_HSM_VARIANTS,
   TAKEAWAYS_MATRIX,
 } from '../data/custodyThreatsData'
+import { TagChip } from '@/components/grammar'
 
 interface CustodyThreatsIntroductionProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -79,28 +80,29 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           Foundational curve mechanics (secp256k1 vs Ed25519), deterministic ECDSA nonce derivation
           under RFC 6979, HD wallets, and the five-layer custody stack are taught in{' '}
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            Digital Assets (LM-045)
+            Digital Assets
           </Link>{' '}
           and are linked rather than repeated here. This module begins where key placement ends: who
           can make a custody system sign, and what stops unauthorized authority.
         </p>
 
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-1.1" chip="Nonce Integrity" />
           <ClaimLine id="DA-1.3a" chip="Smart-Contract Quorum" />
           <ClaimLine id="DA-1.3b" chip="Smart-Contract Quorum" />
           <ClaimLine id="DA-1.4" chip="Delegated EOA Authority" />
         </div>
 
-        <ReadingNote title="Rule G1 (Authority Assumptions)">
+        <ReadingNote title="Authority assumptions">
           <p>
             Every claim in this module that a control &ldquo;holds&rdquo; explicitly states which
             signer, guardian, recovery, and contract-upgrade authorities an attacker must{' '}
             <em>not</em> hold for that guarantee to remain intact. Note how{' '}
             <code className="text-foreground">checkNSignatures</code> depends on caller-supplied
-            threshold and executor arguments unless gated by{' '}
-            <code className="text-foreground">checkSignatures</code> reading storage, and how
-            EIP-7702 lets an EOA delegate execution persistently without exposing its private key.
+            threshold and executor arguments unless{' '}
+            <code className="text-foreground">checkSignatures</code> first reads the threshold from
+            storage, and how EIP-7702 lets an EOA delegate execution persistently without exposing
+            its private key.
           </p>
         </ReadingNote>
       </LearnSection>
@@ -118,7 +120,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             to="/learn/digital-assets?tab=workshop&flow=custody-architecture"
             className="text-primary hover:underline"
           >
-            LM-045 Custody Architecture withdrawal flow
+            withdrawal flow in Digital Assets, Custody Architecture
           </Link>{' '}
           that it attacks — including paths that leave the key untouched inside hardware or require
           no victim key at all.
@@ -135,9 +137,9 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             <thead className="bg-muted/60 text-foreground">
               <tr>
                 <th className="p-3 font-semibold">Group &amp; Path</th>
-                <th className="p-3 font-semibold">Attacked LM-045 Step</th>
+                <th className="p-3 font-semibold">Step attacked</th>
                 <th className="p-3 font-semibold">Mechanism</th>
-                <th className="p-3 font-semibold">G1 Authorities Attacker Must Not Hold</th>
+                <th className="p-3 font-semibold">Powers the attacker must not have</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -158,7 +160,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           </table>
         </div>
 
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-2.6" chip="Threat Landscape" />
           <ClaimLine id="DA-2.7" chip="Physical Coercion" />
           <ClaimLine id="DA-2.8" chip="No-Key Attack" />
@@ -233,7 +235,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           spend policy sits inside the signing boundary rather than inside the agent&rsquo;s prompt.
         </p>
 
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-8.1" chip="AP2 Guidance" />
           <ClaimLine id="DA-8.6a" chip="Enclave Agent Keys" />
           <ClaimLine id="DA-8.6b" chip="Scoped Grant (Early Deployment)" />
@@ -253,17 +255,15 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
               Agent wallet MCP integrations (such as Coinbase Wallet MCP&rsquo;s scoped agent-wallet
               mode) remain early-deployment capabilities. See{' '}
               <Link to="/learn/ai-security-pqc" className="text-primary underline">
-                AI Security &amp; PQC (LM-033)
+                AI Security &amp; PQC
               </Link>{' '}
               for agentic-commerce framing. Post-quantum credential binding for x402 remains an
               individual Internet-Draft (research, no working-group adoption).
             </li>
             <li>
-              <strong className="text-foreground">
-                Module AI (LM-087, optional further reading):
-              </strong>{' '}
-              How these control models limit AI-scaled attacks is taught in depth in Module AI
-              (LM-087); Section 2c and Workshop Step 5 here are complete on their own.
+              <strong className="text-foreground">AI security (optional further reading):</strong>{' '}
+              How these control models limit AI-scaled attacks is taught in depth in the AI security
+              module; Section 2c and Workshop Step 5 here are complete on their own.
             </li>
           </ul>
         </ReadingNote>
@@ -288,20 +288,18 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           Each incident below keeps the <strong>victim statement</strong>,{' '}
           <strong>investigator findings</strong>, and{' '}
           <strong>official government attribution</strong> strictly separated and dated, followed by
-          the control combination and G1 assumptions required to interrupt it.
+          the control combination and authority assumptions required to interrupt it.
         </p>
 
         {/* Case 1: Bybit */}
-        <div className="p-4 rounded-xl border border-border bg-card space-y-3">
+        <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">
-              Case 1 — Bybit (21 February 2025)
-            </h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
+            <h3 className="type-block-title">Case 1 — Bybit (21 February 2025)</h3>
+            <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary">
               UI Tampering + Blind Signing + delegatecall
-            </span>
+            </TagChip>
           </div>
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-2.1a-bybit" chip="Victim Statement (2025-02-26)" />
             <ClaimLine id="DA-2.3" chip="Safe Foundation Statement (2025-02-28)" />
             <ClaimLine id="DA-2.2a" chip="Investigator — Sygnia" />
@@ -311,7 +309,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             <ClaimLine id="DA-2.1b" chip="FBI Campaign Name" />
           </div>
           <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Mitigation &amp; G1 assumptions:</strong>{' '}
+            <strong className="text-foreground">Mitigation &amp; authority assumptions:</strong>{' '}
             Independent clear-signing hardware devices (trusted display decoding calldata outside
             the browser DOM) plus an HSM/on-chain policy blocking unapproved{' '}
             <code className="text-foreground">delegatecall</code> proxy upgrades. Assumes the
@@ -321,21 +319,21 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         </div>
 
         {/* Case 2: Drift */}
-        <div className="p-4 rounded-xl border border-border bg-card space-y-3">
+        <div className="space-y-3 border-t border-border pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">Case 2 — Drift (1 April 2026)</h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
+            <h3 className="type-block-title">Case 2 — Drift (1 April 2026)</h3>
+            <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary">
               Social Engineering + Durable Nonce Pre-Approvals
-            </span>
+            </TagChip>
           </div>
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-2.4a" chip="Victim Loss & Recovery Pool (2026-04-16)" />
             <ClaimLine id="DA-2.4b" chip="Relayed Post-Mortem Caveat (2026-04-09)" />
             <ClaimLine id="DA-2.4c" chip="On-Chain Staging vs Relayed Social Engineering" />
             <ClaimLine id="DA-2.4d" chip="Relaunch Controls (2026-04-16)" />
           </div>
           <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Epistemic note &amp; G1 assumptions:</strong>{' '}
+            <strong className="text-foreground">Epistemic note &amp; authority assumptions:</strong>{' '}
             Chainalysis explicitly noted its durable-nonce account relayed Drift&rsquo;s own
             post-mortem and was not yet independently verified, and reported a $285M estimate while
             Drift&rsquo;s 16 April update stated $295M in outstanding user losses. Mitigation
@@ -346,18 +344,18 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         </div>
 
         {/* Case 3: Binance — strictly populated dynamically from canonicalBinanceIncident */}
-        <div className="p-4 rounded-xl border border-border bg-card space-y-3">
+        <div className="space-y-3 border-t border-border pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">
-              Case 3 — {BINANCE_INCIDENT_METADATA.title}
-            </h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
+            <h3 className="type-block-title">Case 3 — {BINANCE_INCIDENT_METADATA.title}</h3>
+            <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary">
               Signing-Service Abuse + EIP-7702 Persistence
-            </span>
+            </TagChip>
           </div>
 
           <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Epistemic status &amp; published figures:</strong>{' '}
+            <strong className="text-foreground">
+              How certain this is, and the published figures:
+            </strong>{' '}
             {BINANCE_INCIDENT_METADATA.epistemicStatus}{' '}
             {BINANCE_INCIDENT_IMPACT.totalImpactedUsdDisplay} impacted (
             {BINANCE_INCIDENT_IMPACT.frozenOrInterceptedUsdDisplay} frozen or intercepted; FBI
@@ -365,12 +363,9 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             &rdquo;). {BINANCE_INCIDENT_ATTRIBUTION.separationNote}
           </p>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {BINANCE_INCIDENT_STAGES.map((stage) => (
-              <div
-                key={stage.id}
-                className="p-3 rounded-lg bg-muted/40 border border-border text-xs"
-              >
+              <div key={stage.id} className="py-2 first:pt-0 last:pb-0 text-xs">
                 <p className="font-semibold text-foreground">
                   Stage {stage.sequenceOrder} ({stage.dateDisplay}): {stage.title}
                 </p>
@@ -379,7 +374,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             ))}
           </div>
 
-          <div className="p-3 rounded-lg bg-muted/40 border border-border text-xs space-y-1">
+          <div className="border-t border-border pt-3 text-xs space-y-1">
             <p className="font-semibold text-foreground">
               Containment &amp; On-Chain Persistence (
               {BINANCE_INCIDENT_CONTAINMENT.eip7702Exploitation.targetHotWalletLabel})
@@ -391,7 +386,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine
               id="DA-2.5a"
               chip={`Victim Report (${BINANCE_INCIDENT_METADATA.binanceReportPublishedDate})`}
@@ -405,13 +400,14 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           </div>
 
           <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Mitigation &amp; G1 assumptions:</strong> Enforce
-            transaction-type and delegation policy inside the MPC/HSM signing boundary (blocking
-            unapproved EIP-7702 authorizations), require quorum approval for container deployments
-            and signing-service configuration, and maintain pre-tested on-chain revocation runbooks.{' '}
+            <strong className="text-foreground">Mitigation &amp; authority assumptions:</strong>{' '}
+            Enforce transaction-type and delegation policy inside the MPC/HSM signing boundary
+            (blocking unapproved EIP-7702 authorizations), require quorum approval for container
+            deployments and signing-service configuration, and maintain pre-tested on-chain
+            revocation runbooks.{' '}
             <em>
-              (How the internal AI tool pivot relates to AI-scaled attacks is taught in Module AI
-              (LM-087), optional further reading.)
+              (How the internal AI tool pivot relates to AI-scaled attacks is taught in the AI
+              security module, optional further reading.)
             </em>
           </p>
         </div>
@@ -426,19 +422,17 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <p className="text-muted-foreground">
           Base definitions of HSMs, MPC, and Confidential Computing are taught in{' '}
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
-            LM-045
+            Digital Assets
           </Link>{' '}
           and{' '}
           <Link to="/learn/confidential-computing" className="text-primary hover:underline">
-            Confidential Computing (LM-019)
+            Confidential Computing
           </Link>
           . Here we focus strictly on what each technology does <em>not</em> guarantee on its own.
         </p>
 
-        <h3 className="text-sm font-semibold text-foreground">
-          HSMs: Key Protection Without Transaction Judgment
-        </h3>
-        <div className="grid grid-cols-1 gap-2">
+        <h3 className="type-block-title">HSMs: Key Protection Without Transaction Judgment</h3>
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-3.1" chip="PKCS#11 v3.2" />
           <ClaimLine id="DA-3.1n" chip="Negative Check" />
           <ClaimLine id="DA-3.2a" chip="IETF RATS Draft" />
@@ -447,16 +441,20 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         </div>
         <p className="text-xs text-muted-foreground">
           Note the FIPS 140-3 Implementation Guidance distinction: CAVP validates an algorithm
-          implementation, not the whole cryptographic module; custom code loaded inside the module
-          enclosure may sit in <strong>Excluded Components</strong> (IG 2.3.D) outside the validated
-          boundary and requires checking the <strong>Approved Security Service Indicator</strong>{' '}
-          (IG 2.4.A/C) and <strong>Software/Firmware Loading</strong> rules (IG 10.3.F).
+          implementation, not the whole cryptographic module; custom code loaded into a validated
+          module must itself be validated before loading, or the module is no longer running as
+          validated (<strong>Software/Firmware Loading</strong>, IG 10.3.F). Check that the
+          certificate covers it. An <strong>Excluded Component</strong> (IG 2.3.D) is inside the
+          module boundary but excluded from the standard&rsquo;s requirements, and must not be able
+          to compromise secure operation, so code that holds a key share and decides whether to sign
+          does not fit. Also check the <strong>Approved Security Service Indicator</strong> (IG
+          2.4.C).
         </p>
 
-        <h3 className="text-sm font-semibold text-foreground pt-2">
+        <h3 className="type-block-title pt-2">
           MPC: Protocol Proofs, Lifecycle &amp; Host Exposure
         </h3>
-        <div className="grid grid-cols-1 gap-2">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-3.10" chip="RFC 9591 FROST" />
           <ClaimLine id="DA-13.2a" chip="BitForge Disclosure" />
           <ClaimLine id="DA-13.2b" chip="GHSA-h24c-6p6p-m3vx" />
@@ -465,13 +463,15 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <p className="text-xs text-muted-foreground">
           &ldquo;No single place holds the key&rdquo; holds only under distributed key generation
           (never dealer import), patched zero-knowledge proof checks (such as CGGMP21 Paillier-Blum
-          and No Small Factor proofs), and independent policy enforcement per party.
+          and No Small Factor proofs), and independent policy enforcement per party. RFC 9591 itself
+          does not specify distributed key generation (DKG): key generation is out of its scope, and
+          its appendix describes a trusted dealer. A DKG is an addition to the RFC.
         </p>
 
-        <h3 className="text-sm font-semibold text-foreground pt-2">
+        <h3 className="type-block-title pt-2">
           Confidential Computing: Attestation Limits &amp; Physical / CPU Attacks
         </h3>
-        <div className="grid grid-cols-1 gap-2">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-13.3g" chip="NIST IR 8320E (ipd)" />
           <ClaimLine id="DA-13.3f" chip="CCC v1.3 Threat Model" />
           <ClaimLine id="DA-13.3a" chip="Intel SGX — Foreshadow" />
@@ -503,7 +503,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           <p className="text-muted-foreground">
             Effective custody stacks combine components so transaction parsing, policy checks, and
             quorum verification all execute inside protected boundaries. Each combination below
-            states what it mitigates, its Rule G1 assumptions, and its residual risk.
+            states what it mitigates, its authority assumptions, and its residual risk.
           </p>
 
           <ControlBoundaryDiagram />
@@ -513,7 +513,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           subsectionId="combinations-claims-in-hsm-policy-ska"
           title="In-HSM Policy (SKA)"
         >
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-3.3" chip="In-HSM Policy (SKA)" />
             <ClaimLine id="DA-3.5" chip="HSM + Trusted Display" />
             <ClaimLine id="DA-3.15" chip="ERC-7730 Clear Signing" />
@@ -525,7 +525,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           subsectionId="combinations-claims-erc-8176-expiry-revocation"
           title="ERC-8176 Expiry & Revocation"
         >
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-13.7" chip="ERC-8176 Expiry & Revocation" />
             <ClaimLine id="DA-3.6" chip="Enclave Policy Engine" />
             <ClaimLine id="DA-3.7a" chip="Pattern (i) KMS + Attestation" />
@@ -537,7 +537,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           subsectionId="combinations-claims-aws-kms-policy-release"
           title="AWS KMS Policy Release"
         >
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-3.8a" chip="AWS KMS Policy Release" />
             <ClaimLine id="DA-3.8b" chip="Pattern (ii) Azure SKR" />
             <ClaimLine id="DA-3.9" chip="MPC + Enclave Co-Signer" />
@@ -549,14 +549,14 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           subsectionId="combinations-claims-google-cloud-reference-architecture"
           title="Google Cloud Reference Architecture"
         >
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-13.5" chip="Google Cloud Reference Architecture" />
           </div>
         </ReaderSubsection>
 
         <ReaderSubsection
           subsectionId="combinations-table"
-          title="Control combinations, G1 authority assumptions, and residual risk"
+          title="Control combinations, authority assumptions, and residual risk"
           className="space-y-4"
         >
           <div
@@ -564,14 +564,14 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- WCAG scrollable-region-focusable: scrollable table region must be keyboard-reachable
             tabIndex={0}
             role="region"
-            aria-label="Control combinations, G1 authority assumptions, and residual risk"
+            aria-label="Control combinations, authority assumptions, and residual risk"
           >
             <table className="w-full text-left text-xs">
               <thead className="bg-muted/60 text-foreground">
                 <tr>
                   <th className="p-3 font-semibold">Combination</th>
                   <th className="p-3 font-semibold">Mitigates</th>
-                  <th className="p-3 font-semibold">Authority Assumptions (Rule G1)</th>
+                  <th className="p-3 font-semibold">Authority assumptions</th>
                   <th className="p-3 font-semibold">Residual Risk</th>
                 </tr>
               </thead>
@@ -643,7 +643,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
                 <th className="p-3 font-semibold">Variant</th>
                 <th className="p-3 font-semibold">Where Share Used &amp; Policy Checked</th>
                 <th className="p-3 font-semibold">Compromised MPC Node / Operator Gets</th>
-                <th className="p-3 font-semibold">G1 Assumptions</th>
+                <th className="p-3 font-semibold">Authority Assumptions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -670,7 +670,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           </table>
         </div>
 
-        <div className="grid grid-cols-1 gap-2">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-10.1a" chip="Wrapped-Key Alternative to MPC" />
           <ClaimLine id="DA-10.1b" chip="Customer-Owned HSM Anchor" />
           <ClaimLine id="DA-10.1c" chip="KeyLink HSM Key Custody" />
@@ -686,19 +686,25 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <ReadingNote title="Further reading across the custody series (optional further reading)">
           <ul className="list-disc pl-5 space-y-1">
             <li>
-              <strong className="text-foreground">Module A2 (optional further reading):</strong>{' '}
-              Variant (d) key generation &amp; refresh (Module A2 §5a), recovery (Module A2 §5f),
-              ceremonies (Module A2 §5g), and backup/DR (Module A2 §5j) are taught operationally in
-              Module A2.
+              <strong className="text-foreground">
+                Custody operations (optional further reading):
+              </strong>{' '}
+              Variant (d) key generation &amp; refresh, recovery, ceremonies, and backup/DR are
+              taught operationally in separate custody-operations material.
             </li>
             <li>
-              <strong className="text-foreground">Module B (optional further reading):</strong>{' '}
-              Post-quantum custody migration and PQC envelope considerations are covered in Module B
-              (&ldquo;Custody PQC Migration&rdquo;).
+              <strong className="text-foreground">
+                Custody PQC migration (optional further reading):
+              </strong>{' '}
+              Post-quantum custody migration and PQC envelope considerations are covered in separate
+              custody PQC migration material.
             </li>
             <li>
-              <strong className="text-foreground">Module C (optional further reading):</strong>{' '}
-              Regulatory custody expectations (SFC, VARA, MAS, FINMA, DORA) are covered in Module C.
+              <strong className="text-foreground">
+                Custody regulation (optional further reading):
+              </strong>{' '}
+              Regulatory custody expectations (SFC, VARA, MAS, FINMA, DORA) are covered in separate
+              regulatory material.
             </li>
           </ul>
         </ReadingNote>
@@ -709,7 +715,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           onClick={() => onNavigateToWorkshop(2)}
           className="text-xs"
         >
-          Run 2-of-3 RFC 9591 FROST &amp; §5b Toggle (Step 3){' '}
+          Run 2-of-3 RFC 9591 FROST &amp; Share-Location Toggle (Step 3){' '}
           <ArrowRight size={14} className="ml-1" />
         </Button>
       </LearnSection>
@@ -722,8 +728,8 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
       >
         <p className="text-muted-foreground">
           Use this decision matrix to map each custody attack path to the control combination that
-          mitigates it, the Rule G1 authorities that must stay uncompromised, and the residual risk
-          your operations team still must manage.
+          mitigates it, the authorities that must stay uncompromised, and the residual risk your
+          operations team still must manage.
         </p>
 
         <div
@@ -731,14 +737,14 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- WCAG scrollable-region-focusable: scrollable table region must be keyboard-reachable
           tabIndex={0}
           role="region"
-          aria-label="Takeaways matrix: attack path by control combination, G1 assumptions, and residual risk"
+          aria-label="Takeaways matrix: attack path by control combination, authority assumptions, and residual risk"
         >
           <table className="w-full text-left text-xs">
             <thead className="bg-muted/60 text-foreground">
               <tr>
                 <th className="p-3 font-semibold">Attack Path</th>
                 <th className="p-3 font-semibold">Control Combination</th>
-                <th className="p-3 font-semibold">G1 Authority Assumptions</th>
+                <th className="p-3 font-semibold">Authority Assumptions</th>
                 <th className="p-3 font-semibold">Residual Risk</th>
               </tr>
             </thead>

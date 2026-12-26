@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type { PatentItem, NistStatus } from '@/types/PatentTypes'
 import { logExternalLink } from '@/utils/analytics'
 import { EndorseButton } from '@/components/ui/EndorseButton'
@@ -171,9 +172,7 @@ function GridCard({
 }) {
   return (
     <div className={`glass-panel rounded-2xl p-2.5 space-y-1.5 ${full ? 'sm:col-span-2' : ''}`}>
-      <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
-        {title}
-      </div>
+      <div className="type-eyebrow font-semibold text-muted-foreground">{title}</div>
       {children}
     </div>
   )
@@ -227,7 +226,7 @@ function ClaimNode({
       <div
         className={`flex items-baseline gap-1.5 py-0.5 text-xs ${depth === 0 ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}
       >
-        <span className="shrink-0 font-mono tabular-nums text-[10px] text-muted-foreground w-6 text-right">
+        <span className="shrink-0 font-mono tabular-nums type-code text-muted-foreground w-6 text-right">
           {claim.claim}
         </span>
         <span>{claim.subject}</span>
@@ -345,7 +344,7 @@ export function PatentDetail({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground mb-1">
             <span className="font-mono whitespace-nowrap">{patent.patentNumber}</span>
             <span
-              className="rounded border border-border px-1 text-[10px] uppercase tracking-wide"
+              className="type-eyebrow rounded border border-border px-1"
               title={PUBLICATION_KIND_HINT}
             >
               {patent.publicationKind === 'published_application'
@@ -381,9 +380,7 @@ export function PatentDetail({
               Google Patents
             </a>
           </div>
-          <h2 className="text-sm font-semibold leading-snug font-display text-heading">
-            {patent.title}
-          </h2>
+          <h2 className="type-section-title">{patent.title}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {publicationScope(patent)}{' '}
             <a
@@ -449,7 +446,7 @@ export function PatentDetail({
             </p>
           )}
           {patent.cpcCodes && (
-            <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed break-all">
+            <p className="mt-1 type-small text-muted-foreground leading-relaxed break-all">
               <span className="font-sans">
                 <InlineTooltip term="CPC Code">CPC</InlineTooltip>:{' '}
               </span>
@@ -524,7 +521,7 @@ export function PatentDetail({
         <div className="glass-panel rounded-2xl p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-foreground">
-              Hub catalogue analysis score
+              Hub catalog analysis score
             </span>
             <span className={`text-xs font-bold ${IMPACT_COLOR[patent.impactLevel]}`}>
               {patent.impactLevel}
@@ -545,7 +542,7 @@ export function PatentDetail({
             Half of this Hub score comes from what the record names (FIPS 203/204/205 standards,
             protocols, hardware, application domains and data types protected), half from its
             1&ndash;10 PQC migration score. High is 72 or more, Medium 35&ndash;71. It is a reading
-            aid for this catalogue: it does not establish patent validity, enforceability, licensing
+            aid for this catalog: it does not establish patent validity, enforceability, licensing
             terms or IP value.
           </p>
           {patent.pqcMigrationScore != null && (
@@ -570,7 +567,7 @@ export function PatentDetail({
             <span className="flex items-center gap-1">
               Quantum:{' '}
               <span
-                className={`inline-block rounded border px-1 py-px text-[10px] font-medium ${QUANTUM_RELEVANCE_COLOR[patent.quantumRelevance] ?? QUANTUM_RELEVANCE_COLOR.none}`}
+                className={`inline-block rounded border px-1 py-px type-small font-medium ${QUANTUM_RELEVANCE_COLOR[patent.quantumRelevance] ?? QUANTUM_RELEVANCE_COLOR.none}`}
               >
                 {patent.quantumRelevance.replace(/_/g, ' ')}
               </span>
@@ -581,9 +578,7 @@ export function PatentDetail({
         {/* Summary */}
         {patent.summary && (
           <div className="space-y-1">
-            <div className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              Summary
-            </div>
+            <div className="type-eyebrow font-extrabold text-heading">Summary</div>
             <p className="text-sm text-foreground leading-relaxed">{patent.summary}</p>
           </div>
         )}
@@ -591,7 +586,7 @@ export function PatentDetail({
         {/* Primary inventive claim */}
         {patent.primaryInventiveClaim && (
           <div className="space-y-1">
-            <div className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <div className="type-eyebrow font-extrabold text-heading">
               <InlineTooltip term="Independent Claim">Primary Inventive Claim</InlineTooltip>
             </div>
             <p className="text-sm text-foreground leading-relaxed">
@@ -606,9 +601,7 @@ export function PatentDetail({
             `pqcAlgorithms` has no way to say so. */}
         {patent.quantumSafeBasis && patent.quantumSafeBasis !== 'pqc_algorithm' && (
           <div className="space-y-1">
-            <div className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              Quantum-safe basis
-            </div>
+            <div className="type-eyebrow font-extrabold text-heading">Quantum-safe basis</div>
             <p className="text-sm text-foreground leading-relaxed">
               {QUANTUM_SAFE_BASIS_LABEL[patent.quantumSafeBasis]}
             </p>
@@ -618,16 +611,14 @@ export function PatentDetail({
         {/* Quantum notes */}
         {patent.quantumNotes && patent.quantumNotes !== 'none' && (
           <div className="space-y-1">
-            <div className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              Quantum Notes
-            </div>
+            <div className="type-eyebrow font-extrabold text-heading">Quantum Notes</div>
             <p className="text-sm text-muted-foreground leading-relaxed">{patent.quantumNotes}</p>
           </div>
         )}
 
         {/* Cryptographic profile — card grid */}
         <div className="border-t border-border pt-4 space-y-2">
-          <div className="flex items-center gap-1.5 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <div className="type-eyebrow flex items-center gap-1.5 font-extrabold text-heading">
             <Shield className="h-3 w-3" /> Cryptographic Profile
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -719,7 +710,7 @@ export function PatentDetail({
         {/* NIST Round Status */}
         {patent.nistRoundStatus.length > 0 && (
           <div className="border-t border-border pt-4 space-y-2">
-            <div className="flex items-center gap-1.5 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <div className="type-eyebrow flex items-center gap-1.5 font-extrabold text-heading">
               <Zap className="h-3 w-3" /> NIST PQC Status
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -733,7 +724,7 @@ export function PatentDetail({
         {/* Claim structure */}
         {patent.claimDependencies.length > 0 && (
           <div className="border-t border-border pt-4 space-y-2">
-            <div className="flex items-center gap-1.5 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <div className="type-eyebrow flex items-center gap-1.5 font-extrabold text-heading">
               <GitBranch className="h-3 w-3" /> Claim Structure
             </div>
             <ClaimTree claims={patent.claimDependencies} />
@@ -743,7 +734,7 @@ export function PatentDetail({
         {/* Citation graph */}
         {patent.citationGraph.length > 0 && (
           <div className="border-t border-border pt-4 space-y-2">
-            <div className="flex items-center gap-1.5 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <div className="type-eyebrow flex items-center gap-1.5 font-extrabold text-heading">
               <BookOpen className="h-3 w-3" /> Prior Art Citations ({patent.citationGraph.length})
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -783,7 +774,7 @@ export function PatentDetail({
             wrote a closed-drawer history entry, so Back lost the patent. */}
         {(patent.pqcAlgorithms.length > 0 || patent.standardsReferenced.length > 0) && (
           <div className="border-t border-border pt-4 space-y-2">
-            <div className="flex items-center gap-1.5 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <div className="type-eyebrow flex items-center gap-1.5 font-extrabold text-heading">
               Explore Related
             </div>
             <div className="flex flex-wrap gap-2">
@@ -816,14 +807,18 @@ export function PatentDetail({
         {/* General questions only (owner decision 2026-11-14): the catalogue
             records no licence, pledge or assertion history, so nothing here
             says what applies to any one patent. */}
-        <details className="border-t border-border pt-4 text-xs text-muted-foreground">
-          <summary className="cursor-pointer font-semibold uppercase tracking-wide">
-            Questions to take to your counsel
-          </summary>
-          <ul className="mt-2 list-disc space-y-1 pl-4 leading-relaxed">
+        <Expander
+          title={
+            <span className="type-eyebrow font-semibold text-muted-foreground">
+              Questions to take to your counsel
+            </span>
+          }
+          className="border-t border-b-0 border-border pt-2 text-xs text-muted-foreground"
+        >
+          <ul className="mt-1 list-disc space-y-1 pl-4 leading-relaxed">
             <li>What does the current official record say about this application or grant?</li>
             <li>
-              Do the claims cover the standardised algorithm itself, or one implementation, protocol
+              Do the claims cover the standardized algorithm itself, or one implementation, protocol
               or hardware design that a product may or may not use?
             </li>
             <li>
@@ -842,7 +837,7 @@ export function PatentDetail({
             </li>
             <li>Does your supplier contract include an intellectual property indemnity?</li>
           </ul>
-        </details>
+        </Expander>
 
         {/* Disclaimer */}
         <p className="border-t border-border pt-4 text-xs text-muted-foreground leading-relaxed">

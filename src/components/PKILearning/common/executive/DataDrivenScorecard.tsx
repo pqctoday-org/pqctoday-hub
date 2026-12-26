@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { OriginChip, PairedSlider, StatTiles } from '@/components/grammar'
+import { Expander, OriginChip, PairedSlider, StatTiles } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { inventoryCoverageText, SYSTEMS_INVENTORIED } from './inventoryCoverage'
 import React, { useState, useCallback, useMemo, useEffect, useId } from 'react'
 import { ChevronDown, ChevronUp, Lock, Target } from 'lucide-react'
@@ -554,7 +555,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
         {allowWeightEditing && Math.abs(intendedWeight - 1) > 0.01 && (
           <p className="text-xs text-status-warning">
             Configured weights sum to {(intendedWeight * 100).toFixed(0)}% — overall score
-            auto-normalises.
+            auto-normalizes.
           </p>
         )}
       </div>
@@ -568,7 +569,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
             onClick={() => setShowWeights((v) => !v)}
             className="w-full flex items-center justify-between"
           >
-            <span className="text-sm font-medium">Customise Weights</span>
+            <span className="text-sm font-medium">Customize Weights</span>
             {showWeights ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </Button>
           {showWeights && (
@@ -654,7 +655,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                     {d.label}
                   </p>
                   <p className="text-xs text-muted-foreground">{d.description}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                  <p className="mt-1 flex flex-wrap items-center gap-2 type-small text-muted-foreground">
                     <OriginChip word={kpiOriginChipWord(valueOrigin(d), d.disabled)} />
                     <span>Origin: {originLabel(d)}</span>
                   </p>
@@ -670,7 +671,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                     </span>
                   ) : (
                     <span
-                      className={`text-lg font-bold ${d.reportingOnly ? 'text-foreground' : getScoreColor(score, colorScale)}`}
+                      className={`type-stat ${d.reportingOnly ? 'text-foreground' : getScoreColor(score, colorScale)}`}
                     >
                       {score}
                       {d.reportingOnly ? '%' : ''}
@@ -792,11 +793,13 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                   )}
                 </div>
               )}
-              <details className="mt-3 rounded-md border border-border/70 bg-muted/20 p-3">
-                <summary className="cursor-pointer text-xs font-medium text-foreground">
-                  Sample measure notes
-                </summary>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Expander
+                title={
+                  <span className="text-xs font-medium text-foreground">Sample measure notes</span>
+                }
+                className="mt-3 rounded-md border border-border/70 bg-muted/20 px-3 py-1"
+              >
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   {(d.reportingOnly || d.id === SYSTEMS_INVENTORIED) && (
                     <label className="space-y-1 text-xs text-muted-foreground">
                       <span>Reporting scope</span>
@@ -811,7 +814,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                             scope: event.target.value,
                           })
                         }
-                        placeholder="Fictional programme or service"
+                        placeholder="Fictional program or service"
                         className="block w-full rounded border border-border bg-background p-2"
                       />
                     </label>
@@ -856,27 +859,31 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                       />
                     </label>
                   ))}
-                  <label className="space-y-1 text-xs text-muted-foreground">
-                    <span>Sample review label (learner recorded)</span>
-                    {/* Native select is intentional: this evidence-state field needs a compact,
-                        form-associated control inside each repeated KPI row. */}
-                    {/* eslint-disable-next-line no-restricted-syntax */}
-                    <select
-                      value={observations[d.id]?.verificationState ?? 'not-verified'}
-                      onChange={(event) =>
+                  <div className="space-y-1 text-xs text-muted-foreground">
+                    <span className="block">Sample review label (learner recorded)</span>
+                    <FilterDropdown
+                      noContainer
+                      hideDefaultOption
+                      size="sm"
+                      className="w-full"
+                      selectedId={observations[d.id]?.verificationState ?? 'not-verified'}
+                      ariaLabel={`${d.label} Verification state`}
+                      items={[
+                        { id: 'not-verified', label: 'Sample: not verified' },
+                        { id: 'owner-reviewed', label: 'Sample: reviewed by owner' },
+                        {
+                          id: 'independently-checked',
+                          label: 'Sample: independently checked',
+                        },
+                      ]}
+                      onSelect={(value) =>
                         onObservationChange?.(d.id, {
                           ...observations[d.id],
-                          verificationState: event.target.value as ScorecardVerificationState,
+                          verificationState: value as ScorecardVerificationState,
                         })
                       }
-                      className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-foreground"
-                      aria-label={`${d.label} Verification state`}
-                    >
-                      <option value="not-verified">Sample: not verified</option>
-                      <option value="owner-reviewed">Sample: reviewed by owner</option>
-                      <option value="independently-checked">Sample: independently checked</option>
-                    </select>
-                  </label>
+                    />
+                  </div>
                 </div>
                 {d.id === SYSTEMS_INVENTORIED && (
                   <p role="status" className="mt-2 text-xs font-medium text-foreground">
@@ -884,14 +891,14 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                       'Enter counts for the same reporting scope to calculate inventory coverage.'}
                   </p>
                 )}
-                <p className="mt-2 text-[11px] text-muted-foreground">
+                <p className="mt-2 type-small text-muted-foreground">
                   {d.reportingOnly
                     ? 'The raw reported percent may exceed 100 and is independent of the optional actual-spend and approved-budget notes; the Hub does not calculate or verify their consistency.'
                     : 'The slider is an illustrative 0–100 value.'}{' '}
                   These optional fictional measure notes and review labels do not affect
                   scored-value coverage. The Hub does not verify them or assess a deployed system.
                 </p>
-              </details>
+              </Expander>
             </div>
           )
         })}

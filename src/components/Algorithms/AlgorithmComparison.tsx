@@ -6,6 +6,7 @@
  * filters, tiles, the phone wizard) are slots of the list shape (AlgorithmsView).
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import {
   Chip,
   DataTable,
@@ -24,12 +25,13 @@ import {
   loadPQCAlgorithmsData,
   type AlgorithmDetail,
 } from '../../data/pqcAlgorithmsData'
+import { getTrustedSource } from '@/data/trustedSourcesData'
 import { logEvent } from '../../utils/analytics'
 import { transitionMatchesHighlight, transitionRowId } from './highlightMatch'
 import { transitionGroupKey, transitionKnowledgeTag } from './transitionGroups'
 import { AlgoCtaStrip } from './AlgoCtaStrip'
 import { compareMissingLast, isMissingDataLabel } from '@/components/ui/missingData'
-import { MissingAwareText } from '@/components/ui/NeedsDataCue'
+import { SpacedMissingAwareText } from './MissingValueCue'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { jurisdictionStanceForRegion, type JurisdictionStance } from './cnsa20'
 import { isCertifiedTier } from '../../data/algorithmStatusTier'
@@ -37,6 +39,7 @@ import { tierChip } from './algorithmChips'
 import { transitionConsequence } from '@/data/algorithmConsequence'
 import {
   DATE_SOURCE_NOT_RECORDED_NOTE,
+  IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE,
   TRANSITION_GUIDANCE_NOTE,
   transitionDateSource,
 } from './transitionGuidance'
@@ -97,12 +100,24 @@ interface AlgorithmComparisonProps {
   onClearFilters?: () => void
 }
 
+/**
+ * Replacement text for a transition row. Distinguishes regional regulator deprecation-only
+ * deadlines (no PQC replacement named by the regulator) from genuinely unreviewed gaps.
+ */
+function transitionReplacementLabel(t: AlgorithmTransition): string {
+  if (t.pqc) return t.pqc
+  if (t.statusTier === 'regional' && t.deprecationDate && !t.standardizationDate) {
+    return 'No PQC replacement named by the regulator'
+  }
+  return 'No reviewed replacement recorded'
+}
+
 /** What the viewer shows for one transition row: its own path, dates, source notes and actions. */
 function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undefined): ViewerExtra {
   const pqcName = pqcNameOf(t)
   const consequence = transitionConsequence(t.classical, pqcName)
   const stance = HYBRID_FUNCTIONS.has(t.function) ? jurisdictionStanceForRegion(t.region) : null
-  const source = transitionDateSource(t.deprecationDate, t.region)
+  const source = transitionDateSource(t.deprecationDate, t.region, t.function)
   return {
     status: t.status ? tierChip(t.statusTier) : undefined,
     omitFacts: [
@@ -121,7 +136,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
       {
         key: 'pqc',
         label: 'Candidate PQC path',
-        value: t.pqc || 'No reviewed replacement recorded',
+        value: transitionReplacementLabel(t),
         full: true,
       },
       { key: 'region', label: 'Region', value: t.region, full: true },
@@ -134,7 +149,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
       {
         key: 'standard',
         label: t.statusTier === 'final' ? 'Standard published' : 'Standards status',
-        value: t.standardizationDate || 'not recorded in this catalogue',
+        value: t.standardizationDate || 'not recorded in this catalog',
         full: true,
       },
     ].filter((f) => f.value),
@@ -151,6 +166,11 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
         {source === 'nist-ir-8547' && (
           <p className="type-small text-muted-foreground">{TRANSITION_GUIDANCE_NOTE}</p>
         )}
+        {source === 'ietf-hybrid-classical-nist-ir-8547' && (
+          <p className="type-small text-muted-foreground">
+            {IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE}
+          </p>
+        )}
         {source === 'not-recorded' && (
           <p className="type-small text-muted-foreground">{DATE_SOURCE_NOT_RECORDED_NOTE}</p>
         )}
@@ -158,8 +178,28 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
           algoName={pqcName}
           trailing={detail ? <AlgorithmCheckButton algorithm={detail} /> : null}
         />
+        <div className="flex flex-wrap gap-3 pt-1">
+          <Link
+            to="/compliance"
+            className="type-small font-semibold text-primary-legible underline underline-offset-4"
+          >
+            Compliance deadlines →
+          </Link>
+          <Link
+            to="/timeline"
+            className="type-small font-semibold text-primary-legible underline underline-offset-4"
+          >
+            Migration timeline →
+          </Link>
+        </div>
       </div>
     ),
+    openSource: (() => {
+      const href =
+        detail?.statusUrl?.trim() ||
+        (detail?.trustedSourceId ? getTrustedSource(detail.trustedSourceId)?.primaryUrl : undefined)
+      return href ? { href, label: 'Open document' } : undefined
+    })(),
   }
 }
 
@@ -327,7 +367,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         const consequence = transitionConsequence(r.t.classical, pqcNameOf(r.t))
         return (
           <span className="flex flex-col gap-1">
-            <span className="font-semibold">{r.t.pqc || 'No reviewed replacement recorded'}</span>
+            <span className="font-semibold">{transitionReplacementLabel(r.t)}</span>
             {consequence && (
               <span className="type-small text-muted-foreground">{consequence.sentence}</span>
             )}
@@ -337,7 +377,8 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
                   <Chip family="category" word={`L${detail.securityLevel}`} />
                 )}
                 <span className="type-small text-muted-foreground">
-                  Public key: <MissingAwareText text={formatAlgorithmSize(detail, 'publicKey')} />
+                  Public key:{' '}
+                  <SpacedMissingAwareText text={formatAlgorithmSize(detail, 'publicKey')} />
                 </span>
               </span>
             )}
@@ -377,20 +418,23 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       className: 'w-[5.5rem]',
       phone: 'status',
       render: (r) => {
-        // A row with several paths shows each distinct status its paths carry.
+        // Group header row: show one status only when all candidate paths share it; otherwise
+        // defer per-candidate status to the expanded rows so no row carries conflicting statuses.
         if (r.kids) {
           const tiers = Array.from(
             new Map(r.kids.filter((k) => k.t.status).map((k) => [k.t.statusTier, k.t])).values()
           )
+          if (tiers.length === 1) {
+            const single = tiers[0]
+            return (
+              <span className="hidden flex-col items-start gap-1 md:flex">
+                <Chip {...tierChip(single.statusTier)} title={`Catalog status: ${single.status}`} />
+              </span>
+            )
+          }
           return (
-            <span className="hidden flex-col items-start gap-1 md:flex">
-              {tiers.map((t) => (
-                <Chip
-                  key={t.statusTier}
-                  {...tierChip(t.statusTier)}
-                  title={`Catalogue status: ${t.status}`}
-                />
-              ))}
+            <span className="hidden type-small text-muted-foreground md:inline">
+              Per path ({r.kids.length})
             </span>
           )
         }
@@ -406,11 +450,11 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
                 rel="noopener noreferrer"
                 className="hidden md:inline-flex"
               >
-                <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+                <Chip {...tierChip(r.t.statusTier)} title={`Catalog status: ${r.t.status}`} />
               </a>
             </>
           ) : (
-            <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+            <Chip {...tierChip(r.t.statusTier)} title={`Catalog status: ${r.t.status}`} />
           )
         ) : null
       },
@@ -423,15 +467,31 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       phone: 'meta',
       phoneText: (r) => r.t.deprecationDate || 'No reviewed transition date recorded',
       render: (r) => {
-        const source = transitionDateSource(r.t.deprecationDate, r.t.region)
+        const source = transitionDateSource(r.t.deprecationDate, r.t.region, r.t.function)
         return (
           <span className="flex flex-col gap-1">
-            <span title={source === 'nist-ir-8547' ? TRANSITION_GUIDANCE_NOTE : undefined}>
+            <span
+              title={
+                source === 'nist-ir-8547'
+                  ? TRANSITION_GUIDANCE_NOTE
+                  : source === 'ietf-hybrid-classical-nist-ir-8547'
+                    ? IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE
+                    : undefined
+              }
+            >
               {r.t.deprecationDate || 'No reviewed transition date recorded'}
               {source === 'nist-ir-8547' && (
                 <span className="type-small text-muted-foreground"> · NIST IR 8547 (final)</span>
               )}
             </span>
+            {source === 'ietf-hybrid-classical-nist-ir-8547' && (
+              <span
+                className="type-small text-muted-foreground"
+                title={IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE}
+              >
+                NIST IR 8547 classical-component disallowance (not an IETF mandate)
+              </span>
+            )}
             {source === 'not-recorded' && (
               <span
                 className="type-small text-muted-foreground"
@@ -442,7 +502,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
             )}
             <span className="type-small text-muted-foreground">
               {r.t.statusTier === 'final' ? 'Standard published:' : 'Standards status:'}{' '}
-              {r.t.standardizationDate || 'not recorded in this catalogue'}
+              {r.t.standardizationDate || 'not recorded in this catalog'}
             </span>
           </span>
         )

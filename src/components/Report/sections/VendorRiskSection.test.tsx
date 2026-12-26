@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { VendorRiskSection } from './VendorRiskSection'
@@ -62,9 +62,10 @@ describe('VendorRiskSection', () => {
 
   it('lists matched products with a "not tracked" fallback for unknown vendors', () => {
     renderSection({ relevantSoftware: [makeSoftware({ vendorId: undefined })] })
-    expect(screen.getByText('Example Product')).toBeInTheDocument()
-    expect(screen.getByText('Not tracked')).toBeInTheDocument()
-    expect(screen.getByText('—')).toBeInTheDocument()
+    const table = within(screen.getByRole('table'))
+    expect(table.getByText('Example Product')).toBeInTheDocument()
+    expect(table.getByText('Not tracked')).toBeInTheDocument()
+    expect(table.getByText('—')).toBeInTheDocument()
   })
 
   it('links to the Migrate catalog when products are shown', () => {

@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import { DockerPlaygroundView } from './DockerPlaygroundView'
+import { useSandboxStore } from '@/store/useSandboxStore'
 
 const BASE_URL = 'http://localhost:4000'
 
@@ -11,6 +12,7 @@ describe('DockerPlaygroundView (playground.md item 2 — reuses useSandboxAvaila
   })
 
   afterEach(() => {
+    useSandboxStore.getState().setLocalSandboxEnabled(false)
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
@@ -45,6 +47,7 @@ describe('DockerPlaygroundView (playground.md item 2 — reuses useSandboxAvaila
   })
 
   it('renders the live iframe once the sandbox health check succeeds', async () => {
+    useSandboxStore.getState().setLocalSandboxEnabled(true)
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 200 })))
     render(<DockerPlaygroundView />)
 

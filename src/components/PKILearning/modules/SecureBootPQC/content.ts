@@ -14,9 +14,9 @@ import { citedStandards } from '../trustHardwareCitations'
 
 export const content: ModuleContent = {
   moduleId: 'secure-boot-pqc',
-  version: '1.1.0',
-  lastReviewed: '2026-10-27',
-  lastEdited: '2026-11-28',
+  version: '1.1.1',
+  lastReviewed: '2026-12-19',
+  lastEdited: '2026-12-24',
 
   // DECLARED 2026-08-22. This module renders <LibRef> links — clickable, reader-facing
   // citations into the library — for eleven documents while declaring three, so eight of
@@ -80,6 +80,13 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-140'),
     getStandard('NIST-SP-800-140B'),
     getStandard('NIST-SP-800-140C'),
+    getStandard('RFC-9124'),
+    getStandard('NIST-SP-800-57-Pt1-R5'),
+    getStandard('TCG-TPM-V185-Part0'),
+    getStandard('TCG-TPM-V185-Part2'),
+    getStandard('FIDO-FDO-v1.1-PS'),
+    getStandard('FIDO-FDO-v2.0-PS'),
+    getStandard('IEEE-P802.1AReg-ML-DSA'),
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('secure-boot-pqc'),
   ],

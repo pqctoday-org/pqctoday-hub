@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
@@ -99,7 +99,7 @@ describe('Network comparator volume total', () => {
     view.unmount()
   })
 
-  it('keeps all five networks visible with dated or older-labelled figures', () => {
+  it('keeps all five networks visible with dated or older-labeled figures', () => {
     const view = renderComparator()
     for (const name of [
       'Visa',
@@ -121,9 +121,10 @@ describe('Network comparator volume total', () => {
 
   it('states on the page that scores need a sourced basis and shows the rubric', () => {
     const view = renderComparator()
-    expect(
-      screen.getByText('How the six radar scores are assigned (authored rubric)')
-    ).toBeInTheDocument()
+    const rubric = screen.getByRole('button', {
+      name: 'How the six radar scores are assigned (authored rubric)',
+    })
+    fireEvent.click(rubric)
     expect(screen.getAllByText(/Radar scores are teaching aids/).length).toBeGreaterThanOrEqual(1)
     for (const label of [
       'Scale',

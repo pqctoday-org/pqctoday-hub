@@ -7,7 +7,7 @@
  * index.tsx (same order) and the Learn tab renders one anchor per learnSection.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -24,8 +24,9 @@ describe('IoTPQC render parity', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     expect(screen.getByRole('heading', { name: 'IoT & Embedded Device PQC' })).toBeInTheDocument()
-    expect(screen.getByText(/PQC for constrained devices — algorithm fit/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

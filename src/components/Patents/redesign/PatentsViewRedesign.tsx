@@ -51,7 +51,7 @@ import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { patentsHeading, patentsNoticeSubject, patentsTabs } from '@/components/cataloguePageCopy'
 import { PATENT_FILTER_PARAMS, resolvePatentTab } from '@/components/Patents/patentDeepLink'
 import { AGILITY_LABELS } from '@/data/patentAgilityLabels'
-import { formatDate, formatDateStamp } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { labelFor } from '@/data/recordTypes'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
@@ -73,6 +73,8 @@ import {
   SortControl,
   StatTiles,
   ViewSwitch,
+  LearningFrame,
+  NextAction,
   type ActiveFilter,
   type DataColumn,
   type FacetColumnGroup,
@@ -80,6 +82,7 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { PATENT_FACETS, facetValues } from '../patentFacets'
+import { PILOT_PATENTS } from '@/data/pilotGrammarCopy'
 import { mapsToFips, numberOfTag, patentRichRow, patentTag, tagOfNumber } from '../patentRowParts'
 
 const SORT_LS_KEY = 'pqc-patents-sort'
@@ -93,7 +96,20 @@ const VALID_SORT_DIRS: SortDir[] = ['asc', 'desc']
 // PQC_ONLY_LS_KEY / SCOPE_PARAM moved to '@/data/patentsScope' (pure-move
 // extraction E-4, IMPLEMENTATION-PLAN.md §5.4) so the mobile Patents screen
 // reads/writes the same scope state this page does.
-const SEARCH_QUERY_PARAM = 'sq'
+const PATENTS_VIEW_LS_KEY = 'pqc-dir-view:patents'
+
+function readSavedPatentView(params: URLSearchParams): 'cards' | 'table' {
+  const v = params.get('view')
+  if (v === 'cards') return 'cards'
+  if (v === 'table') return 'table'
+  try {
+    const saved = localStorage.getItem(PATENTS_VIEW_LS_KEY)
+    if (saved === 'cards' || saved === 'table') return saved
+  } catch {
+    /* ignore */
+  }
+  return 'table'
+}
 
 function readSavedSort(): { key: SortKey; dir: SortDir } {
   try {
@@ -241,7 +257,7 @@ const TABLE_COLUMNS: Record<ColumnId, DataColumn<PatentItem>> = {
   quantumRelevance: {
     key: 'quantumRelevance',
     header: COLUMN_LABELS.quantumRelevance,
-    // eslint-disable-next-line security/detect-object-injection -- typed union key
+
     render: (p) => RELEVANCE_LABELS[p.quantumRelevance] ?? p.quantumRelevance,
   },
   threatModel: {
@@ -294,6 +310,11 @@ const SORT_CHOICES: { id: string; label: string; key: SortKey; dir: SortDir }[] 
   { id: 'title:desc', label: 'Title Z–A', key: 'title', dir: 'desc' },
 ]
 
+/** The patents file, as the Data source line at the bottom of the page (Info goes to it). */
+const PATENTS_DATA_SOURCE = patentsMetadata
+  ? { name: patentsMetadata.filename, updated: patentsMetadata.lastUpdate }
+  : undefined
+
 export function PatentsViewRedesign({
   simEmbed = false,
 }: {
@@ -315,7 +336,8 @@ export function PatentsViewRedesign({
   const activeTab = resolvePatentTab(params, [...PATENT_FILTER_PARAMS, 'year'])
   // ?open=PAT:<number> (older ?patent=<number> reads as the same record)
   const selectedPatent = numberOfTag(rawParams.get('open')) ?? rawParams.get('patent')
-  const view: 'cards' | 'table' = rawParams.get('view') === 'cards' ? 'cards' : 'table'
+  const SEARCH_QUERY_PARAM = 'sq'
+  const view: 'cards' | 'table' = readSavedPatentView(rawParams)
   const [preset, setPreset] = useState<PresetKey>(readSavedPreset)
 
   const [savedPqcOnly, setPqcOnly] = useState<boolean>(
@@ -597,17 +619,13 @@ export function PatentsViewRedesign({
   const previousPatent = viewerIndex > 0 ? viewerResults.at(viewerIndex - 1) : undefined
   const nextPatent = viewerIndex >= 0 ? viewerResults.at(viewerIndex + 1) : undefined
 
-  const dataSource = patentsMetadata
-    ? `${displayPatents.length} patents · enriched ${formatDateStamp(patentsMetadata.lastUpdate)}`
-    : `${displayPatents.length} patents`
-
   useEffect(() => {
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     const details =
-      '**Page:** PQC Patents — cryptographic patents relevant to post-quantum migration.'
+      '**Page:** PQC Patents — USPTO PQC & hybrid patent filings relevant to post-quantum migration.'
     setPageActions({
       title: 'PQC Patents',
-      dataSource,
+      dataSource: PATENTS_DATA_SOURCE,
       onExport: handleExport,
       endorseUrl: buildEndorsementUrl({
         category: 'patent-endorsement',
@@ -631,7 +649,7 @@ export function PatentsViewRedesign({
       flagResourceType: 'Patents',
     })
     return () => clearPageActions()
-  }, [dataSource, handleExport])
+  }, [handleExport])
 
   const viewerExtra = useCallback(
     (rec: { id: string }) => {
@@ -670,14 +688,22 @@ export function PatentsViewRedesign({
     .map((k) => {
       const def = facetTitle.get(k)
       const raw = params.get(k) ?? ''
+      const displayValue =
+        k === 'year' && raw === 'undated'
+          ? 'Without filing year'
+          : def?.label
+            ? def.label(raw)
+            : raw
       return {
         id: k,
-        label: `${def ? def.title : labelFor(k)}: ${def?.label ? def.label(raw) : raw}`,
+        label: `${def ? def.title : labelFor(k)}: ${displayValue}`,
         onClear: () => removeFilter(k),
       }
     })
   const tabs: PageTab[] = patentsTabs.map((tab) =>
-    tab.slug === 'explore' ? { ...tab, count: exploreResults.length } : tab
+    tab.slug === 'explore'
+      ? { ...tab, label: `${tab.label} (${exploreResults.length.toLocaleString('en-GB')})` }
+      : tab
   )
   const tiles = [
     {
@@ -711,7 +737,7 @@ export function PatentsViewRedesign({
       id: 'fips',
       label: 'Map to FIPS 203/4/5',
       value: kpis.fipsMapped.toLocaleString('en-GB'),
-      hint: 'standardised algorithms',
+      hint: 'standardized algorithms',
       action: 'See the list ›',
       onSelect: () => applyDrill({ fips: '1' }),
     },
@@ -918,7 +944,12 @@ export function PatentsViewRedesign({
           { value: 'table', label: 'Table' },
         ]}
         value={view}
-        onChange={(v) =>
+        onChange={(v) => {
+          try {
+            localStorage.setItem(PATENTS_VIEW_LS_KEY, v)
+          } catch {
+            /* ignore */
+          }
           update(
             (n) => {
               if (v === 'cards') n.set('view', 'cards')
@@ -926,7 +957,7 @@ export function PatentsViewRedesign({
             },
             { replace: true }
           )
-        }
+        }}
       />
       {view === 'table' && !isPhone && (
         <ViewSwitch
@@ -981,7 +1012,9 @@ export function PatentsViewRedesign({
   // ── The header, and the notice band: not legal, IP or freedom-to-operate advice ──
   const header = simEmbed ? null : (
     <PageHeader
-      {...patentsHeading}
+      title={patentsHeading.title}
+      decision={PILOT_PATENTS.decision}
+      takeaway={PILOT_PATENTS.takeaway}
       titleClassName="page-title"
       count={{ value: displayPatents.length, unit: pqcOnly ? 'PQC patents' : 'patents' }}
       forYou={forYou}
@@ -990,6 +1023,7 @@ export function PatentsViewRedesign({
   const notice = simEmbed ? null : (
     <>
       <NoticeLine
+        compact
         notA={patentsNoticeSubject}
         more={
           <div className="flex flex-col gap-2">
@@ -1010,8 +1044,9 @@ export function PatentsViewRedesign({
               bibliography remain Unassigned.
             </p>
             <p>
-              Patent data sourced from USPTO. For research and education — not legal, IP, or
-              freedom-to-operate (FTO) advice.
+              Patent data sourced from USPTO (US-jurisdiction skew) with an ~18-month publication
+              lag, so recent years appear lower than actual filing activity. For research and
+              education — not legal, IP, or freedom-to-operate (FTO) advice.
             </p>
             {selectedPersona === 'curious' && (
               <PreviewBanner pageContext="Researcher, Architect, Developer" variant="suggestion" />
@@ -1068,7 +1103,7 @@ export function PatentsViewRedesign({
           <RecordList
             title="Latest grants and publications"
             hideTitle
-            description={`${recentlyAdded.length} in the last 90 days of the catalogue · by date, not when added`}
+            description={`${recentlyAdded.length} in the last 90 days of the catalog · by date, not when added`}
             rows={recentlyAdded}
             total={recentlyAdded.length}
             toRow={(p) => patentRichRow(p)}
@@ -1108,9 +1143,18 @@ export function PatentsViewRedesign({
 
   return (
     <ListPage
-      className={cn('animate-fade-in pb-24', phoneGutter)}
+      className={cn('pb-24', phoneGutter)}
       header={header}
       notice={notice}
+      learningFrame={
+        simEmbed ? undefined : (
+          <LearningFrame
+            variant="light"
+            establishes={PILOT_PATENTS.learningFrame.establishes}
+            doesNot={PILOT_PATENTS.learningFrame.doesNot}
+          />
+        )
+      }
       tabs={<PageTabBar tabs={tabs} value={activeTab} onChange={setTab} label="Patents views" />}
       filters={filters}
       activeFilters={explore ? { filters: activeFilters, onClearAll: clearFilters } : undefined}
@@ -1118,6 +1162,14 @@ export function PatentsViewRedesign({
       facets={explore && !isPhone ? facetColumn : undefined}
       facetsLabel="Filter the patents"
       main={main}
+      nextAction={
+        simEmbed ? undefined : (
+          <NextAction
+            hubStep={PILOT_PATENTS.nextAction.hubStep}
+            ownToolsStep={PILOT_PATENTS.nextAction.ownToolsStep}
+          />
+        )
+      }
       sections={sections}
       viewer={
         <KnowledgeRecordViewer

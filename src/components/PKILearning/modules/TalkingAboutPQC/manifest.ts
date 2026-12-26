@@ -20,6 +20,7 @@ const manifest: ModuleManifest = {
     step: 'claim-checker',
     text: 'Pick the most accurate version of each claim in the Claim Checker: six sentences you will hear in pitches and press releases, each with the reason one version holds up and the others do not.',
   },
+  embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.TalkingAboutPQCModule })),
 }
 

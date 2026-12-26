@@ -36,7 +36,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       prompt:
         'What changes if the product is procured for an EU regulated operator requiring EUCC high-assurance evaluation instead of a U.S. federal FIPS 140-3 procurement?',
       changedAssumptionOutcome:
-        'A U.S. CMVP FIPS 140-3 certificate alone does not satisfy EUCC; the certification engineer must verify EUCC v2.0 ACM / Protection Profile applicability and national scheme acceptance criteria.',
+        'A U.S. CMVP FIPS 140-3 certificate alone does not satisfy EUCC; the certification engineer must verify ECCG ACM v3 / Protection Profile applicability and national scheme acceptance criteria.',
     },
     productionToolCheck:
       'Look up the vendor certificate numbers directly on NIST CMVP/CAVP/ESV portals and verify that the exact deployed firmware version, approved mode, and PQC algorithm OIDs appear in the Security Policy.',
@@ -128,7 +128,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
         'Those texts belong in the accounting and banking-permissibility context band — not key-management control cells — so cryptographic controls, segregation, and Rule G1 authority assumptions must still be evaluated separately.',
     },
     productionToolCheck:
-      'Verify primary regulatory articles by entity licence, inspect SOC/ISAE system descriptions and CSOC carve-outs, review insurer exclusion schedules (collusion, social engineering, hot-wallet sub-limits), and test Q1–Q6 authority assumptions.',
+      'Verify primary regulatory articles by entity license, inspect SOC/ISAE system descriptions and CSOC carve-outs, review insurer exclusion schedules (collusion, social engineering, hot-wallet sub-limits), and test Q1–Q6 authority assumptions.',
   },
   'energy-utilities-pqc': {
     moduleId: 'energy-utilities-pqc',
@@ -138,9 +138,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     artifactLabel: 'Fictional substation IED firmware update ML-DSA-65 manifest signature',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
-      'A valid ML-DSA-65 signature over the fictional substation IED firmware manifest verifies cleanly at the gateway/provisioning boundary, protecting 20-year field devices without touching the sub-4 ms GOOSE trip path.',
+      'A valid ML-DSA-65 signature over the fictional substation IED firmware manifest verifies cleanly at the gateway/provisioning boundary, protecting 20-year field devices without touching the GOOSE trip path and its 3 ms transfer limit.',
     adverseFailureExplanation:
-      'Flipping byte 0 of the ML-DSA-65 firmware manifest causes deterministic FIPS 204 verification failure and blocks deployment; conversely, forcing asymmetric PQC signatures into real-time GOOSE frames violates the 4 ms protection-relay latency budget.',
+      'Flipping byte 0 of the ML-DSA-65 firmware manifest causes deterministic FIPS 204 verification failure and blocks deployment; conversely, forcing asymmetric PQC signatures into real-time GOOSE frames breaks the 3 ms transfer-time limit for GOOSE trip messages.',
     recoveryActionExplanation:
       'Restore the intact ML-DSA-65 signed firmware manifest to pass verification, and keep real-time protection-relay traffic on symmetric IEC 62351-6 MACs with PQC-protected key distribution at the substation gateway.',
     transferQuestion: {
@@ -222,9 +222,9 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
   'ai-crypto-attacks': {
     moduleId: 'ai-crypto-attacks',
     domainTitle:
-      'Evidence-Bounded AI Threat Assessment & PQC Library Patch / Key-Policy Prioritisation',
+      'Evidence-Bounded AI Threat Assessment & PQC Library Patch / Key-Policy Prioritization',
     roleDecisionPrompt:
-      'Decide whether a reported AI cryptanalysis benchmark or an AI-discovered implementation flaw (such as a digest/OID check omission in a PQC-enabled library build) warrants delaying PQC migration or prioritising immediate library patching and secret/key-policy hardening.',
+      'Decide whether a reported AI cryptanalysis benchmark or an AI-discovered implementation flaw (such as a digest/OID check omission in a PQC-enabled library build) warrants delaying PQC migration or prioritizing immediate library patching and secret/key-policy hardening.',
     artifactLabel: 'Fictional AI-threat executive verdict & ML-DSA-65 release signature artifact',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
@@ -330,11 +330,11 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     productionToolCheck:
       'Run `openssl s_client -groups X25519MLKEM768` against staging TLS terminators and inspect packet captures for codepoint `0x11EC` and `Finished` verification.',
   },
-  'vpn-ssh-pqc': {
-    moduleId: 'vpn-ssh-pqc',
-    domainTitle: 'IKEv2 RFC 9370 ADDKE & OpenSSH mlkem768x25519-sha256 Tunnel Key Exchange',
+  'vpn-pqc': {
+    moduleId: 'vpn-pqc',
+    domainTitle: 'IKEv2 RFC 9370 ADDKE Tunnel Key Exchange',
     roleDecisionPrompt:
-      'Verify that site-to-site IPsec IKEv2 (RFC 9370) and OpenSSH 9.9+ hybrid key exchanges reject tampered ML-KEM-768 key-exchange payloads before establishing tunnel SAs.',
+      'Verify that site-to-site IPsec IKEv2 (RFC 9370) hybrid key exchanges reject tampered ML-KEM-768 key-exchange payloads before establishing tunnel SAs.',
     artifactLabel: 'Fictional IKEv2 IKE_INTERMEDIATE ML-KEM-768 ADDKE payload',
     algorithmVariant: { operation: 'kem', variant: 768 },
     validCaseExplanation:
@@ -347,10 +347,30 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       prompt:
         'What changes if a remote-access VPN tunnel carries long-lived classified traffic over a 10-year retention window but IKEv2 migration is delayed past 2030?',
       changedAssumptionOutcome:
-        'Recorded classical IKEv2 pcaps remain vulnerable to HNDL decryption even if SSH host-key signatures are upgraded first; key-establishment migration must be prioritized.',
+        'Recorded classical IKEv2 pcaps remain vulnerable to HNDL decryption even if certificate signatures are upgraded first; key-establishment migration must be prioritized.',
     },
-    productionToolCheck:
-      'Verify `swanctl --list-sas` for RFC 9370 `ADDKE` transforms and `sshd -T | grep kexalgorithms` for `mlkem768x25519-sha256`.',
+    productionToolCheck: 'Verify `swanctl --list-sas` for RFC 9370 `ADDKE` transforms.',
+  },
+  'ssh-pqc': {
+    moduleId: 'ssh-pqc',
+    domainTitle: 'OpenSSH mlkem768x25519-sha256 Key Exchange',
+    roleDecisionPrompt:
+      'Verify that OpenSSH 9.9+ hybrid key exchanges reject tampered ML-KEM-768 key-exchange payloads before a session opens.',
+    artifactLabel: 'Fictional SSH_MSG_KEX_HYBRID_REPLY ML-KEM-768 ciphertext',
+    algorithmVariant: { operation: 'kem', variant: 768 },
+    validCaseExplanation:
+      'An intact ML-KEM-768 ciphertext gives client and server the same `K_PQ`, so both compute the same exchange hash `H` and the host-key signature over `H` verifies.',
+    adverseFailureExplanation:
+      'A 1 B mutation in the ML-KEM-768 ciphertext produces a different `K_PQ` through implicit rejection. The client computes a different exchange hash, so the host-key signature does not verify and the connection ends.',
+    recoveryActionExplanation:
+      'Compare the key exchange methods both ends offer with `ssh -vv`. Check that a proxy or inspection device on the path does not alter the exchange, then repeat the connection and confirm the negotiated method.',
+    transferQuestion: {
+      prompt:
+        'What changes if every host key is moved to a post-quantum signature first, while the servers still negotiate `curve25519-sha256`?',
+      changedAssumptionOutcome:
+        'Recorded sessions stay open to later decryption, because the key exchange is what protects them. Move the key exchange first; host and user keys follow.',
+    },
+    productionToolCheck: 'Run `sshd -T | grep kexalgorithms` and look for `mlkem768x25519-sha256`.',
   },
   'dnssec-pqc': {
     moduleId: 'dnssec-pqc',
@@ -562,15 +582,15 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     adverseFailureExplanation:
       'Flipping 1 byte of the `ML-KEM-768` ciphertext triggers implicit rejection and fails AEAD confirmation, terminating the payment gateway session safely.',
     recoveryActionExplanation:
-      'Restore valid key establishment and record the negotiated hybrid cipher suites in the annual PCI DSS Req. 12.3.3 cryptographic inventory.',
+      'Restore valid key establishment and record the negotiated hybrid cipher suites in the PCI DSS Req. 12.3.3 cryptographic inventory.',
     transferQuestion: {
       prompt:
         'What changes if a QSA review checks whether PCI DSS v4.0.1 itself mandates post-quantum cryptography by 2030 versus an internal bank policy?',
       changedAssumptionOutcome:
-        'PCI DSS v4.0.1 Req. 12.3.3 mandates an annual cryptographic inventory and industry-trend monitoring rather than a hard PQC cutover date, whereas an internal bank policy with a 2030 deadline enforces a binding organizational milestone.',
+        'PCI DSS v4.0.1 Req. 12.3.3 requires an up-to-date cryptographic inventory, industry-trend monitoring and a documented response plan rather than a hard PQC cutover date, whereas an internal bank policy with a 2030 deadline enforces a binding organizational milestone.',
     },
     productionToolCheck:
-      'Audit your annual PCI DSS Req. 12.3.3 inventory artifact and verify payment-gateway TLS 1.3 configurations in staging.',
+      'Audit your PCI DSS Req. 12.3.3 inventory artifact and verify payment-gateway TLS 1.3 configurations in staging.',
   },
   'data-asset-sensitivity': {
     moduleId: 'data-asset-sensitivity',
@@ -1077,6 +1097,28 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     },
     productionToolCheck:
       'Validate Ring-LWE parameters (`N`, `q`) against the HomomorphicEncryption.org security tables (`>= 128-bit`) and enforce authenticated PQC transport envelopes.',
+  },
+  'web-crypto-pqc': {
+    moduleId: 'web-crypto-pqc',
+    domainTitle: 'Browser and JavaScript Runtime ML-DSA-65 Signatures with a Native-First Fallback',
+    roleDecisionPrompt:
+      'Ask `SubtleCrypto.supports()` whether the runtime offers `ML-DSA-65`, use `crypto.subtle` when it does, and otherwise use a pinned JavaScript fallback that matches the published test vectors.',
+    artifactLabel: 'Fictional web application ML-DSA-65 signature over a request body',
+    algorithmVariant: { operation: 'signature', variant: 65 },
+    validCaseExplanation:
+      'Verifying the intact 3,309 B `ML-DSA-65` signature with `crypto.subtle.verify` (or the pinned fallback) returns `true`, and both paths agree on the same test vector.',
+    adverseFailureExplanation:
+      'Flipping 1 byte of the signature makes verification return `false` on the native path and on the fallback, so the tampered request is rejected.',
+    recoveryActionExplanation:
+      'Re-send the unmodified signed body, and keep the fallback pinned to a reviewed version that passes the NIST ACVP and Wycheproof vectors byte for byte.',
+    transferQuestion: {
+      prompt:
+        'What changes if a site ships the fallback library unpinned from a CDN instead of bundling a reviewed, pinned version?',
+      changedAssumptionOutcome:
+        'A changed or compromised fallback could accept forged signatures without the site noticing, so the supply-chain check, not the algorithm, becomes the weak point.',
+    },
+    productionToolCheck:
+      'In each target browser and runtime, record what `SubtleCrypto.supports()` reports and run the known-answer vectors through both the native path and the fallback.',
   },
   'web-gateway-pqc': {
     moduleId: 'web-gateway-pqc',
@@ -1877,11 +1919,10 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
   },
   'skills-team-structure': {
     moduleId: 'skills-team-structure',
-    domainTitle:
-      'NICE Workforce Framework (SP 800-181r1) PQC Center of Excellence Lab Verification',
+    domainTitle: 'NICE Workforce Framework (SP 800-181r1) PQC Lab Verification',
     roleDecisionPrompt:
       'Assess cross-functional engineering and GRC readiness through practical `ML-DSA-65` tamper diagnosis and policy-scope evaluation rather than slide-only completion.',
-    artifactLabel: 'Fictional PQC CoE practitioner lab verification artifact (ML-DSA-65)',
+    artifactLabel: 'Fictional PQC practitioner lab verification artifact (ML-DSA-65)',
     algorithmVariant: { operation: 'signature', variant: 65 },
     validCaseExplanation:
       'The practitioner verifies the positive `ML-DSA-65` control and aligns role responsibilities across Architecture, DevSecOps, PKI Ops, and GRC.',
@@ -1891,7 +1932,7 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
       'Restore the valid signature artifact and remediate the policy/primitive configuration to demonstrate operational competency.',
     transferQuestion: {
       prompt:
-        'What changes if a PQC Center of Excellence trains only central cryptographers, without equipping application developers and SREs to handle 3–5 KB PQC artifacts andMTU fragmentation?',
+        'What changes if the program trains only central cryptographers, without equipping application developers and SREs to handle 3–5 KB PQC artifacts and MTU fragmentation?',
       changedAssumptionOutcome:
         'Central standards stall at the deployment phase because product and SRE teams lack the practical debugging skills to resolve buffer and handshake failures.',
     },

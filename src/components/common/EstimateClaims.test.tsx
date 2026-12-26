@@ -41,7 +41,7 @@ describe('EstimateClaims', () => {
     expect(screen.getByRole('note').textContent).toContain(APPROVED_SENTENCE)
     const cards = screen.getAllByTestId('claim-card')
     // seven headline cards (five estimates + two other open questions) plus any earlier statements inside them
-    expect(cards.filter((c) => c.closest('details') === null)).toHaveLength(7)
+    expect(cards.filter((c) => c.closest('[data-fixed-line="expander"]') === null)).toHaveLength(7)
     expect(screen.getByText('Other questions that are still open')).toBeInTheDocument()
   })
 
@@ -63,11 +63,8 @@ describe('EstimateClaims', () => {
   it('folds the cards into a keyboard-friendly control when collapsible, keeping the sentence visible', () => {
     render(<EstimateClaims estimates={CRQC_ESTIMATES.slice(0, 3)} headingLevel={5} collapsible />)
     expect(screen.getByRole('note')).toBeVisible()
-    const summary = screen.getByText('What each source says, in its own words', {
-      selector: 'summary',
-    })
-    expect(summary.tagName).toBe('SUMMARY')
-    expect(summary.closest('details')).not.toHaveAttribute('open')
+    const toggle = screen.getByRole('button', { name: 'What each source says, in its own words' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('renders nothing when there is no claim to show', () => {

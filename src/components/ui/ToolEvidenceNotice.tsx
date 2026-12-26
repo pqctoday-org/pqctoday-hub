@@ -34,7 +34,7 @@ export function ToolEvidenceBadges({
           key={kind}
           className={cn(
             'inline-flex items-center rounded border font-semibold',
-            compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-xs',
+            compact ? 'px-1.5 py-0.5 type-small' : 'px-2 py-1 text-xs',
             TONE[kind]
           )}
         >

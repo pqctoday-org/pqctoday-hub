@@ -11,7 +11,7 @@ import { JURISDICTIONS_LEGACY as JURISDICTIONS } from '@/data/jurisdictionsData'
 import { useAssessmentSnapshot } from '@/hooks/assessment/useAssessmentSnapshot'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
-import { FacetPill, useToolUrlParamOrLocal } from '@/components/grammar'
+import { FacetPill, useToolUrlParamOrLocal, Expander } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { useComplianceSelectionStore } from '@/store/useComplianceSelectionStore'
 import { complianceFrameworks } from '@/data/complianceData'
@@ -77,7 +77,7 @@ export function ComplianceTimelineBuilderStandalone() {
   // selection is respected instead of being re-seeded from assessment data.
   const restoredJurisdictions = restoreStringList(savedTimelineInputs?.selectedJurisdictions)
   const hasSavedJurisdictions = restoredJurisdictions !== undefined
-  const savedJurisdictionIds = restoredJurisdictions ?? []
+  const savedJurisdictionIds = (restoredJurisdictions ?? []).map((id) => (id === 'uk' ? 'gb' : id))
   const assessmentJurisdictionIds = deriveJurisdictionIdsFromCountry(input?.country)
   const myFrameworkJurisdictionIds = deriveJurisdictionIdsFromFrameworks(myFrameworks)
   const myTimelineJurisdictionIds = deriveJurisdictionIdsFromTimelineCountries(myTimelineCountries)
@@ -169,7 +169,7 @@ export function ComplianceTimelineBuilderStandalone() {
       )}
 
       {pqcImpacts.length > 0 && (
-        <div className="glass-panel rounded-2xl p-3 border-l-4">
+        <div className="rounded-2xl border border-border bg-card rounded-2xl p-3 border-l-4">
           <div className="text-xs font-semibold text-foreground mb-1.5">
             Frameworks requiring PQC (from your assessment)
           </div>
@@ -199,12 +199,14 @@ export function ComplianceTimelineBuilderStandalone() {
                       none: 'no set date',
                     }
                     return (
-                      <span
-                        className="text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground"
-                        title="How this obligation's date behaves, per the compliance catalog"
-                      >
-                        {label[kind] ?? kind}
-                      </span>
+                      <>
+                        <span className="type-small px-1.5 py-0.5 rounded border border-border text-muted-foreground">
+                          {label[kind] ?? kind}
+                        </span>
+                        <Expander compact title="What this means">
+                          How this obligation's date behaves, per the compliance catalog
+                        </Expander>
+                      </>
                     )
                   })()}
                   {c.notes && <span className="text-muted-foreground/80">· {c.notes}</span>}
@@ -212,7 +214,7 @@ export function ComplianceTimelineBuilderStandalone() {
                     <Button
                       variant={isMine ? 'secondary' : 'outline'}
                       size="sm"
-                      className="h-6 px-2 text-[10px] ml-auto"
+                      className="h-6 px-2 type-small ml-auto"
                       aria-pressed={isMine}
                       onClick={() => toggleMyFramework(fwId)}
                       title={
@@ -236,10 +238,10 @@ export function ComplianceTimelineBuilderStandalone() {
         </div>
       )}
 
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Globe size={16} className="text-primary" />
-          <h2 className="text-sm font-semibold font-display text-heading">Select jurisdictions</h2>
+          <h2 className="type-section-title">Select jurisdictions</h2>
           <span className="text-xs text-muted-foreground">
             ({selectedJurisdictions.length} selected)
           </span>

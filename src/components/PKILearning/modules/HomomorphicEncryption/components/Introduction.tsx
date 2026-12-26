@@ -12,8 +12,8 @@ import {
   ShieldCheck,
   Sigma,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import {
@@ -31,16 +31,20 @@ import {
   FheUseCasesSection,
 } from './FheContextSections'
 import type { OpenLifecycleView } from '../workshop/fheRotationSharedData'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
   /** Open the key-rotation or shared-decryption view in the concepts or the flows step. */
   onOpenLifecycleView?: OpenLifecycleView
+  /** False on the foundations path, where the rotation and shared-decryption cards are hidden. */
+  showAdvancedViews?: boolean
 }
 
 export const Introduction: React.FC<IntroductionProps> = ({
   onNavigateToWorkshop,
   onOpenLifecycleView,
+  showAdvancedViews = true,
 }) => {
   useSectionAnchors()
 
@@ -108,7 +112,10 @@ export const Introduction: React.FC<IntroductionProps> = ({
         title="Open-Source Implementations"
         icon={<Server size={24} className="text-primary" />}
       >
-        <FheImplementationsSection onOpenLifecycleView={onOpenLifecycleView} />
+        <FheImplementationsSection
+          onOpenLifecycleView={onOpenLifecycleView}
+          showAdvancedViews={showAdvancedViews}
+        />
       </LearnSection>
 
       <LearnSection
@@ -125,19 +132,20 @@ export const Introduction: React.FC<IntroductionProps> = ({
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Ready to test the concepts?</h3>
+            <h3 className="type-block-title">Ready to test the concepts?</h3>
             <p className="text-sm text-muted-foreground">
               Start with noise, encoding and circuit design. The advanced path then follows HSM
               custody, controlled decryption, rotation and shared decryption.
             </p>
           </div>
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="shrink-0">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">
             Open Workshop <ArrowRight size={14} className="ml-1" />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 
       {/* ── Reading Complete ─────────────────────────────────────────────── */}
+      <RecordDecisionLink topic="kms-design" />
       <ReadingCompleteButton />
     </div>
   )

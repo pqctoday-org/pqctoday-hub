@@ -1,14 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import {
-  CheckCircle,
-  XCircle,
-  Clock,
-  AlertTriangle,
-  ChevronDown,
-  ChevronRight,
-  HelpCircle,
-} from 'lucide-react'
+import { CheckCircle, XCircle, Clock, AlertTriangle, HelpCircle } from 'lucide-react'
 import {
   VENDOR_MIGRATION_DATA,
   PQC_STATUS_LABELS,
@@ -20,6 +12,7 @@ import {
 } from '../data/networkProviderData'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 function StatusIcon({ status }: { status: PQCStatusKey | 'not-supported' | 'not-stated' }) {
   if (status === 'not-stated')
@@ -37,6 +30,8 @@ function SupportStatusIcon({ status }: { status: SupportStatusKey }) {
   if (status === 'partial') return <Clock size={12} className="text-primary inline" />
   if (status === 'roadmap')
     return <AlertTriangle size={12} className="text-status-warning inline" />
+  if (status === 'not-stated')
+    return <HelpCircle size={12} className="text-muted-foreground inline" />
   return <XCircle size={12} className="text-status-error inline" />
 }
 
@@ -73,13 +68,14 @@ export const VendorMigrationMatrix: React.FC = () => {
     const ga = VENDOR_MIGRATION_DATA.filter((v) => getVendorPqcStatus(v) === 'ga').length
     const beta = VENDOR_MIGRATION_DATA.filter((v) => getVendorPqcStatus(v) === 'beta').length
     const roadmap = VENDOR_MIGRATION_DATA.filter((v) => getVendorPqcStatus(v) === 'roadmap').length
-    return { ga, beta, roadmap, total: VENDOR_MIGRATION_DATA.length }
+    const none = VENDOR_MIGRATION_DATA.filter((v) => getVendorPqcStatus(v) === 'not-planned').length
+    return { ga, beta, roadmap, none, total: VENDOR_MIGRATION_DATA.length }
   }, [])
 
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Vendor Migration Matrix</h3>
+        <h3 className="type-section-title mb-2">Vendor Migration Matrix</h3>
         <p className="text-sm text-muted-foreground">
           Compare PQC migration readiness across major NGFW vendors. Filter by feature to identify
           which platforms support your requirements today.
@@ -87,18 +83,22 @@ export const VendorMigrationMatrix: React.FC = () => {
       </div>
 
       {/* Readiness Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-panel p-4 text-center">
-          <div className="text-2xl font-bold text-status-success">{readinessBreakdown.ga}</div>
-          <div className="text-[10px] text-muted-foreground">GA Support</div>
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
+          <div className="type-stat text-status-success">{readinessBreakdown.ga}</div>
+          <div className="type-small text-muted-foreground">GA Support</div>
         </div>
-        <div className="glass-panel p-4 text-center">
-          <div className="text-2xl font-bold text-primary">{readinessBreakdown.beta}</div>
-          <div className="text-[10px] text-muted-foreground">Beta / Preview</div>
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
+          <div className="type-stat text-primary">{readinessBreakdown.beta}</div>
+          <div className="type-small text-muted-foreground">Partial</div>
         </div>
-        <div className="glass-panel p-4 text-center">
-          <div className="text-2xl font-bold text-status-warning">{readinessBreakdown.roadmap}</div>
-          <div className="text-[10px] text-muted-foreground">On Roadmap</div>
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
+          <div className="type-stat text-status-warning">{readinessBreakdown.roadmap}</div>
+          <div className="type-small text-muted-foreground">On Roadmap</div>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-4 text-center">
+          <div className="type-stat text-status-error">{readinessBreakdown.none}</div>
+          <div className="type-small text-muted-foreground">None today</div>
         </div>
       </div>
 
@@ -118,7 +118,7 @@ export const VendorMigrationMatrix: React.FC = () => {
       </div>
 
       {/* Desktop Table */}
-      <div className="glass-panel overflow-hidden hidden md:block">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead className="bg-muted/50">
@@ -152,9 +152,9 @@ export const VendorMigrationMatrix: React.FC = () => {
                     >
                       <td className="py-3 px-3">
                         <div className="font-bold text-foreground">{vendor.vendor}</div>
-                        <div className="text-[10px] text-muted-foreground">{vendor.product}</div>
+                        <div className="type-small text-muted-foreground">{vendor.product}</div>
                         <span
-                          className={`text-[9px] px-1.5 py-0.5 rounded border font-bold ${
+                          className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                             vendor.tier === 'enterprise'
                               ? 'bg-primary/10 text-primary border-primary/30'
                               : vendor.tier === 'mid-market'
@@ -167,26 +167,26 @@ export const VendorMigrationMatrix: React.FC = () => {
                       </td>
                       <td className="py-3 px-2 text-center">
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${pqcLabel.className}`}
+                          className={`type-small px-1.5 py-0.5 rounded border font-bold ${pqcLabel.className}`}
                         >
                           {pqcLabel.label}
                         </span>
                       </td>
                       <td className="py-3 px-2 text-center">
                         <SupportStatusIcon status={vendor.tlsInspectionPQC as SupportStatusKey} />
-                        <div className="text-[9px] text-muted-foreground mt-0.5">
+                        <div className="type-small text-muted-foreground mt-0.5">
                           {SUPPORT_STATUS_LABELS[vendor.tlsInspectionPQC as SupportStatusKey].label}
                         </div>
                       </td>
                       <td className="py-3 px-2 text-center">
                         <StatusIcon status={vendor.mlKemStatus} />
-                        <div className="text-[9px] text-muted-foreground mt-0.5">
+                        <div className="type-small text-muted-foreground mt-0.5">
                           {PQC_STATUS_LABELS[vendor.mlKemStatus].label}
                         </div>
                       </td>
                       <td className="py-3 px-2 text-center">
                         <StatusIcon status={vendor.mlDsaStatus} />
-                        <div className="text-[9px] text-muted-foreground mt-0.5">
+                        <div className="type-small text-muted-foreground mt-0.5">
                           {PQC_STATUS_LABELS[vendor.mlDsaStatus].label}
                         </div>
                       </td>
@@ -204,10 +204,11 @@ export const VendorMigrationMatrix: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setExpandedId(isExpanded ? null : vendor.id)}
-                          className="text-muted-foreground hover:text-primary transition-colors"
-                          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${vendor.vendor} details`}
+                          className="text-xs text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
+                          aria-expanded={isExpanded}
+                          aria-label={`${isExpanded ? 'Hide' : 'Show'} ${vendor.vendor} details`}
                         >
-                          {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                          {isExpanded ? 'Hide' : 'Show'}
                         </Button>
                       </td>
                     </tr>
@@ -230,13 +231,13 @@ export const VendorMigrationMatrix: React.FC = () => {
                               <p className="text-xs text-muted-foreground">{vendor.notes}</p>
                             </div>
                           </div>
-                          <div className="mt-3 flex items-center gap-4 text-[10px] text-muted-foreground">
+                          <div className="mt-3 flex items-center gap-4 type-small text-muted-foreground">
                             <span>
                               Cert size limit:{' '}
                               <strong className="text-foreground">{vendor.certSizeLimit}</strong>
                             </span>
                             <span>
-                              FIPS:{' '}
+                              FIPS 140 (classical algorithms):{' '}
                               <strong
                                 className={
                                   vendor.fipsCompliant ? 'text-status-success' : 'text-status-error'
@@ -281,19 +282,19 @@ export const VendorMigrationMatrix: React.FC = () => {
           const pqcLabel = PQC_STATUS_LABELS[getVendorPqcStatus(vendor)]
           const isExpanded = expandedId === vendor.id
           return (
-            <div key={vendor.id} className="glass-panel p-4">
+            <div key={vendor.id} className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-start justify-between gap-2 mb-3">
                 <div>
                   <div className="text-sm font-bold text-foreground">{vendor.vendor}</div>
-                  <div className="text-[10px] text-muted-foreground">{vendor.product}</div>
+                  <div className="type-small text-muted-foreground">{vendor.product}</div>
                 </div>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${pqcLabel.className}`}
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ${pqcLabel.className}`}
                 >
                   {pqcLabel.label}
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px] mb-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 type-small mb-3">
                 <div className="flex items-center gap-1">
                   <SupportStatusIcon status={vendor.tlsInspectionPQC as SupportStatusKey} />
                   <span className="text-muted-foreground">TLS Inspect</span>
@@ -315,29 +316,28 @@ export const VendorMigrationMatrix: React.FC = () => {
                   <span className="text-muted-foreground">HW Offload</span>
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                onClick={() => setExpandedId(isExpanded ? null : vendor.id)}
-                className="text-xs text-primary hover:text-primary/80 transition-colors flex items-center gap-1"
+              <Expander
+                compact
+                title={isExpanded ? 'Hide details' : 'Show details'}
+                open={isExpanded}
+                onOpenChange={(o) => setExpandedId(o ? vendor.id : null)}
               >
-                {isExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                {isExpanded ? 'Hide details' : 'Show details'}
-              </Button>
-              {isExpanded && (
-                <div className="mt-3 pt-3 border-t border-border space-y-2">
-                  <p className="text-[10px] text-muted-foreground">{vendor.notes}</p>
-                  <p className="text-[10px] text-muted-foreground">
-                    <strong>Cert size limit:</strong> {vendor.certSizeLimit}
-                  </p>
-                </div>
-              )}
+                {isExpanded && (
+                  <div className="space-y-2">
+                    <p className="type-small text-muted-foreground">{vendor.notes}</p>
+                    <p className="type-small text-muted-foreground">
+                      <strong>Cert size limit:</strong> {vendor.certSizeLimit}
+                    </p>
+                  </div>
+                )}
+              </Expander>
             </div>
           )
         })}
       </div>
 
       {filteredVendors.length === 0 && (
-        <div className="glass-panel p-8 text-center">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center">
           <p className="text-muted-foreground text-sm">
             No vendors match the selected filter. Try a different filter criterion.
           </p>

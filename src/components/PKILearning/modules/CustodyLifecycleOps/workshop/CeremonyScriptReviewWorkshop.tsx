@@ -18,9 +18,9 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-5 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <ScrollText size={16} className="text-primary" aria-hidden="true" />
             W12: Audit Sample Key-Ceremony Script ({totalDefects} Planted Defects)
           </h3>
@@ -31,9 +31,10 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
           ) : null}
         </div>
         <p className="text-xs text-muted-foreground">
-          Check every step that violates custody ceremony controls or cited standards. Do not flag
-          steps that the cited reference text permits (for example, CA/B Forum TLS BR §6.1.1.1
-          allows either a Qualified Auditor witness OR a full video recording).
+          Check every step that breaks a custody ceremony control. Do not flag a step only because
+          it uses one of two accepted forms of evidence. For comparison, the rule for public TLS
+          root CAs (CA/B Forum TLS BR §6.1.1.1) accepts either a Qualified Auditor witness OR a full
+          video recording.
         </p>
       </div>
 
@@ -43,7 +44,7 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
           const isRight = isMarked === step.isDefect
           const inputId = `w12-${step.id}`
           return (
-            <div key={step.id} className="glass-panel p-4 space-y-2.5">
+            <div key={step.id} className="rounded-2xl border border-border bg-card p-4 space-y-2.5">
               <div className="flex items-start gap-3">
                 <input
                   id={inputId}
@@ -52,7 +53,7 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
                   onChange={() => toggleFlag(step.id)}
                   className="mt-1 cursor-pointer"
                 />
-                <label htmlFor={inputId} className="flex-1 cursor-pointer">
+                <label htmlFor={inputId} className="flex-1 cursor-pointer max-md:min-h-touch">
                   <span className="block text-xs font-bold text-foreground">
                     Step {step.stepNumber}: {step.title}
                   </span>
@@ -89,7 +90,7 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
                     </span>
                   </div>
                   <p className="text-foreground/90">{step.explanation}</p>
-                  <ClaimLine id={step.claimId} />
+                  {step.claimId ? <ClaimLine id={step.claimId} /> : null}
                 </div>
               ) : null}
             </div>

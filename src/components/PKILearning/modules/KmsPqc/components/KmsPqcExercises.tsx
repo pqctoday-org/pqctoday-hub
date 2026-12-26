@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { useEmbeddedLearn } from '../../../embeddedLearnContext'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -73,14 +74,14 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
       badge: 'Multi-Cloud',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        "As of November 2026: AWS KMS supports ML-DSA signing (ML-DSA-44/65/87) and, since 26 October 2026, ML-KEM key-establishment keys, with keys and signature operations in FIPS 140-3 Level 3 validated HSMs (AWS KMS Developer Guide). Google Cloud KMS signing has been generally available since 16 July 2026. For key encapsulation the sources differ: Google's 28 July 2026 announcement says ML-KEM is generally available, while the Cloud KMS release notes list ML-KEM and X-Wing as Preview since 23 September 2025. Check each provider's current documentation, Azure Key Vault included, for the latest.",
+        "As of December 2026: AWS KMS supports ML-DSA signing (ML-DSA-44/65/87) and, since 26 October 2026, ML-KEM key-establishment keys, with keys and signature operations in FIPS 140-3 Level 3 validated HSMs (AWS KMS Developer Guide). AWS states this, but the HSM certificate (CMVP #4884) lists no ML-DSA or ML-KEM algorithm. Google Cloud KMS signing has been generally available since 16 July 2026. For key encapsulation the sources differ: Google's 28 July 2026 announcement says ML-KEM is generally available, while the Cloud KMS release notes list ML-KEM and X-Wing as Preview since 23 September 2025. Check each provider's current documentation, Azure Key Vault included, for the latest.",
       config: { step: 2 },
     },
     {
       id: 'compliance-rotation',
       title: '5. Compliance-Driven Rotation',
       description:
-        'Plan a key rotation schedule for 500 keys and certificates (400 quantum-vulnerable RSA and ECDSA ones plus 100 AES-256 data keys) against CNSA 2.0 FAQ version 2.2 (2027/2030/2031), and provider-specific rotation capabilities. Calculate storage and bandwidth impact across three migration phases.',
+        'Plan a key rotation schedule for 500 keys and certificates (400 quantum-vulnerable RSA and ECDSA ones plus 100 AES-256 data keys) against CNSA 2.0 FAQ version 2.2 (2027/2030/2031), and provider-specific rotation capabilities. Compare raw key-material sizes across three migration phases: they are the same in every phase, and bandwidth is not assessed.',
       badge: 'Compliance',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
@@ -117,7 +118,7 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
       badge: 'Key exchange',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys. The import wrap therefore stays classical even though the API call can ride hybrid post-quantum TLS. An ML-KEM exchange is quantum-safe, but AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application, so deriving a wrapping key and wrapping the AES key happen outside the HSM. Google Cloud KMS quantum-safe key import is in Preview and covers software-protected keys only.',
+        'AWS KMS imports key material under an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096), or an SM2 wrapping key in the China Regions, and cannot import key material into ML-DSA or ML-KEM KMS keys. The import wrap therefore stays classical even though the API call can ride hybrid post-quantum TLS. An ML-KEM exchange is quantum-safe, but AWS KMS Decapsulate returns the 32 B ML-KEM shared secret in plaintext to the calling application, so deriving a wrapping key and wrapping the AES key happen outside the HSM. Google Cloud KMS quantum-safe key import has been generally available since 17 December 2026 and covers software-protected keys only.',
       config: { step: 6 },
     },
   ]
@@ -130,11 +131,11 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master PQC key management patterns, envelope encryption,
-          hybrid wrapping, and compliance-driven rotation planning. Each exercise pre-configures the
-          Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          hybrid wrapping, and compliance-driven rotation planning. Each exercise opens the relevant
+          Workshop step with a guided scenario &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -144,9 +145,9 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -156,13 +157,11 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -174,20 +173,20 @@ export const KmsPqcExercises: React.FC<KmsPqcExercisesProps> = ({
             <div className="flex items-center gap-3">
               <BookOpen size={24} className="text-primary" />
               <div>
-                <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+                <h3 className="type-block-title">Test Your Knowledge</h3>
                 <p className="text-sm text-muted-foreground">
                   Take the PQC quiz to test what you&apos;ve learned about KMS and PQC key
                   management.
                 </p>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/learn/quiz')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            <RoleButton
+              emphasis="secondary"
+              onClick={() => navigate('/learn/quiz?category=kms-pqc')}
+              className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
             >
               Take Quiz <ArrowRight size={14} />
-            </Button>
+            </RoleButton>
           </div>
         </div>
       )}

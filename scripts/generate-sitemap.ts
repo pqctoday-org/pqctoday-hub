@@ -51,7 +51,11 @@ const ROUTE_SOURCES: Record<string, string[]> = {
   '/playground': ['src/components/Playground', 'src/data/playground_content_*'],
   '/openssl': ['src/components/OpenSSLStudio', 'src/data/openssl_docs_map.csv'],
   '/compliance': ['src/components/Compliance', 'src/data/compliance_*'],
-  '/migrate': ['src/components/Migrate', 'src/data/pqc_product_catalog_*'],
+  '/migrate': [
+    'src/components/Migrate',
+    'src/data/pqc_product_catalog_*',
+    'src/data/product_documents_*',
+  ],
   '/business': ['src/components/BusinessCenter', 'src/data/business_tools_content_*'],
   '/business/tools': ['src/components/BusinessCenter', 'src/data/business_tools_content_*'],
   '/assess': ['src/components/Assess', 'src/data/pqcassessment_*'],
@@ -59,6 +63,12 @@ const ROUTE_SOURCES: Record<string, string[]> = {
   '/threats': ['src/components/Threats', 'src/data/quantum_threats_hsm_industries_*'],
   '/leaders': ['src/components/Leaders', 'src/data/leaders_*'],
   '/library': ['src/components/Library', 'src/data/library_*'],
+  '/ai': ['src/components/AI', 'src/data/ai_documents_*', 'src/data/ai_findings_*'],
+  '/quantum': [
+    'src/components/Quantum',
+    'src/data/quantum_documents_*',
+    'src/data/quantum_findings_*',
+  ],
   '/faq': ['src/components/FAQ'],
   '/about': ['src/components/About'],
   '/terms': ['src/components/Terms'],
@@ -71,6 +81,7 @@ const ROUTE_SOURCES: Record<string, string[]> = {
   '/explore': ['src/components/Explore'],
   '/patents': ['src/components/Patents', 'src/data/patents_*'],
   '/navigate': ['src/components/Navigate', 'src/data/forceClusterGraph.ts'],
+  '/world': ['src/components/World', 'src/data/world_*', 'public/world/globe.html'],
 }
 
 function git(...args: string[]): string {
@@ -146,7 +157,16 @@ function priorityFor(route: string): { priority: string; changefreq: string } {
     route.startsWith('/business/tools/')
   )
     return { priority: '0.6', changefreq: 'monthly' }
-  const weekly = new Set(['/timeline', '/compliance', '/threats', '/changelog', '/library'])
+  const weekly = new Set([
+    '/timeline',
+    '/compliance',
+    '/threats',
+    '/changelog',
+    '/library',
+    '/ai',
+    '/quantum',
+    '/world',
+  ])
   if (weekly.has(route)) return { priority: '0.9', changefreq: 'weekly' }
   const flagship = new Set([
     '/algorithms',
@@ -204,10 +224,24 @@ if (process.argv.includes('--check')) {
   }
   console.log(`✅ sitemap.xml covers all ${want.size} indexable routes.`)
 } else {
-  writeFileSync(OUT, xml, 'utf-8')
+  let existing = ''
+  try {
+    existing = readFileSync(OUT, 'utf-8')
+  } catch {
+    // file does not exist yet
+  }
   const newest = entries
     .map((e) => e.lastmod)
     .sort()
     .at(-1)
-  console.log(`✅ Wrote ${entries.length} routes to public/sitemap.xml (newest lastmod ${newest}).`)
+  if (existing === xml) {
+    console.log(
+      `✅ public/sitemap.xml already up to date (${entries.length} routes, newest lastmod ${newest}).`
+    )
+  } else {
+    writeFileSync(OUT, xml, 'utf-8')
+    console.log(
+      `✅ Wrote ${entries.length} routes to public/sitemap.xml (newest lastmod ${newest}).`
+    )
+  }
 }

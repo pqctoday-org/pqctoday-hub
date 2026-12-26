@@ -53,26 +53,26 @@ function BeltHeader() {
       <div className="flex items-center gap-2 flex-wrap">
         <div
           className="w-5 h-5 rounded-full border border-border shrink-0"
-          style={{ backgroundColor: hasStarted ? belt.color : '#F5F5F5' }}
+          style={{ backgroundColor: hasStarted ? belt.color : 'hsl(var(--muted))' }}
           title={hasStarted ? belt.name : 'White Belt'}
         />
         <span className="text-xs font-semibold text-foreground">
           {hasStarted ? belt.name : 'White Belt'}
         </span>
-        <span className="text-[10px] text-muted-foreground tabular-nums">{score}/100</span>
-        <span className="text-muted-foreground/30 text-[10px]">|</span>
+        <span className="type-small text-muted-foreground tabular-nums">{score}/100</span>
+        <span className="text-muted-foreground/30 type-small">|</span>
         {personaLabel && (
-          <span className="text-[10px] text-primary font-medium truncate max-w-[120px]">
+          <span className="type-small text-primary font-medium truncate max-w-[120px]">
             {personaLabel}
           </span>
         )}
         {regionLabel && (
-          <span className="text-[10px] text-muted-foreground bg-muted/40 rounded px-1 py-px">
+          <span className="type-small text-muted-foreground bg-muted/40 rounded px-1 py-px">
             {regionLabel}
           </span>
         )}
         {industryLabel && (
-          <span className="text-[10px] text-muted-foreground bg-muted/40 rounded px-1 py-px truncate max-w-[120px]">
+          <span className="type-small text-muted-foreground bg-muted/40 rounded px-1 py-px truncate max-w-[120px]">
             {industryLabel}
           </span>
         )}
@@ -81,7 +81,7 @@ function BeltHeader() {
       {/* Row 2: Progress bar toward next belt */}
       {hasStarted && nextBelt && (
         <div>
-          <div className="flex justify-between text-[10px] text-muted-foreground mb-0.5">
+          <div className="flex justify-between type-small text-muted-foreground mb-0.5">
             <span>
               {pointsToNextBelt > 0
                 ? `${pointsToNextBelt} pts to ${nextBelt.name}`
@@ -108,7 +108,7 @@ function BeltHeader() {
           <Link
             to="/"
             onClick={close}
-            className="flex items-center gap-1 text-[10px] text-primary hover:underline mt-1"
+            className="flex items-center gap-1 type-small text-primary hover:underline mt-1"
           >
             <Sparkles size={10} />
             Ready to specialize? Pick a role path
@@ -129,7 +129,7 @@ function NoPersonaPrompt() {
         <Map size={32} className="text-muted-foreground" />
       </div>
       <div>
-        <h3 className="text-sm font-semibold text-foreground mb-1">No journey map yet</h3>
+        <h3 className="type-block-title mb-1">No journey map yet</h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Select a persona on the home page to get a personalized learning journey tailored to your
           role.
@@ -163,9 +163,7 @@ function RecentActivity() {
 
   return (
     <div>
-      <h4 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
-        Recent Activity
-      </h4>
+      <h4 className="type-eyebrow font-mono text-muted-foreground mb-1.5">Recent Activity</h4>
       <div className="space-y-0.5">
         {recentEvents.map((event) => (
           <HistoryEventRow key={event.id} event={event} />
@@ -185,9 +183,7 @@ function OffPathSection() {
 
   return (
     <div>
-      <h4 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
-        Off the Beaten Path
-      </h4>
+      <h4 className="type-eyebrow font-mono text-muted-foreground mb-1.5">Off the Beaten Path</h4>
       <div className="space-y-0.5">
         {outsidePath.map((item) => (
           <Link
@@ -203,11 +199,11 @@ function OffPathSection() {
             >
               {item.label}
               {item.track && (
-                <span className="text-[10px] text-muted-foreground ml-1">({item.track})</span>
+                <span className="type-small text-muted-foreground ml-1">({item.track})</span>
               )}
             </span>
             {item.stepProgress && (
-              <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+              <span className="type-small text-muted-foreground tabular-nums shrink-0">
                 {item.stepProgress.done}/{item.stepProgress.total}
               </span>
             )}
@@ -233,7 +229,7 @@ export const JourneyMapPanel: React.FC = () => {
       <div className="px-4 py-3 border-b border-border space-y-2.5 shrink-0">
         <BeltHeader />
         <div>
-          <div className="flex justify-between text-[10px] text-muted-foreground mb-1">
+          <div className="flex justify-between type-small text-muted-foreground mb-1">
             <span>Journey Progress</span>
             <span className="tabular-nums">
               {overall.done}/{overall.total} steps · {overall.percent}%

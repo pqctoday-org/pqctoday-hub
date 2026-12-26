@@ -153,7 +153,7 @@ export function PolicyRulesView({ yaml }: { yaml: string | null }) {
   const [showSource, setShowSource] = useState(false)
   if (!yaml) {
     return (
-      <p className="text-[11px] text-muted-foreground italic mt-2">
+      <p className="type-small text-muted-foreground italic mt-2">
         Built-in permissive — allows everything. Pick a policy above to see its rules.
       </p>
     )
@@ -164,14 +164,14 @@ export function PolicyRulesView({ yaml }: { yaml: string | null }) {
     <div className="mt-3">
       {compliance.length > 0 && (
         <div className="mb-2.5">
-          <p className="text-[11px] font-semibold text-muted-foreground mb-1">
+          <p className="type-small font-semibold text-muted-foreground mb-1">
             Maps to compliance frameworks
           </p>
           <div className="flex flex-wrap items-center gap-1">
             {compliance.map((c, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1 rounded border border-border bg-muted/30 px-1.5 py-0.5 text-[10px] text-foreground"
+                className="inline-flex items-center gap-1 rounded border border-border bg-muted/30 px-1.5 py-0.5 type-small text-foreground"
               >
                 <ShieldCheck size={10} className="text-status-info" />
                 {c.framework}
@@ -181,11 +181,11 @@ export function PolicyRulesView({ yaml }: { yaml: string | null }) {
           </div>
         </div>
       )}
-      <p className="text-[11px] font-semibold text-muted-foreground mb-1.5">
+      <p className="type-small font-semibold text-muted-foreground mb-1.5">
         What this policy enforces
       </p>
       {rules.length === 0 ? (
-        <p className="text-[11px] text-muted-foreground italic">No rules — allows everything.</p>
+        <p className="type-small text-muted-foreground italic">No rules — allows everything.</p>
       ) : (
         <div className="space-y-1.5">
           {rules.map((r, i) => (
@@ -194,14 +194,14 @@ export function PolicyRulesView({ yaml }: { yaml: string | null }) {
                 {toneIcon[r.tone]}
                 <span className="font-semibold text-foreground">{r.label}</span>
                 {r.ops.length > 0 && (
-                  <span className="text-[10px] text-muted-foreground font-mono">
+                  <span className="type-code text-muted-foreground font-mono">
                     {r.ops.join(', ')}
                   </span>
                 )}
                 <span className="text-foreground font-mono break-all">{r.detail}</span>
               </div>
               {r.reason && (
-                <p className="text-[10px] text-muted-foreground mt-0.5 ml-5">{r.reason}</p>
+                <p className="type-small text-muted-foreground mt-0.5 ml-5">{r.reason}</p>
               )}
             </div>
           ))}
@@ -211,12 +211,12 @@ export function PolicyRulesView({ yaml }: { yaml: string | null }) {
         variant="ghost"
         size="sm"
         onClick={() => setShowSource((s) => !s)}
-        className="mt-2 h-auto px-1 py-0.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+        className="mt-2 h-auto px-1 py-0.5 inline-flex items-center gap-1 type-small text-muted-foreground hover:text-foreground"
       >
         {showSource ? <ChevronDown size={12} /> : <ChevronRight size={12} />} policy source (YAML)
       </Button>
       {showSource && (
-        <pre className="mt-1 text-[10px] font-mono bg-muted/40 border border-border rounded p-2 overflow-auto max-h-56 whitespace-pre-wrap">
+        <pre className="mt-1 type-code font-mono bg-muted/40 border border-border rounded p-2 overflow-auto max-h-56 whitespace-pre-wrap">
           {yaml}
         </pre>
       )}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState, useEffect, useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { lazy, Suspense, useState, useMemo } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import toast from 'react-hot-toast'
 import {
   CardGrid,
@@ -12,8 +12,8 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { PILOT_HOME } from '@/data/pilotGrammarCopy'
 import type { PersonaId } from '@/data/learningPersonas'
-import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
 import {
   ALGORITHM_COUNT_ESTIMATE,
   TIMELINE_EVENT_COUNT_ESTIMATE,
@@ -26,56 +26,32 @@ import { UnifiedStorageService } from '@/services/storage/UnifiedStorageService'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { useModuleStore } from '@/store/useModuleStore'
 import { LEARN_MODULE_COUNT } from '@/components/PKILearning/moduleData'
-import { ScoreCard } from './ScoreCard'
+const ScoreCard = lazy(() => import('./ScoreCard').then((m) => ({ default: m.ScoreCard })))
 import { OnboardingCTAs } from './OnboardingCTAs'
+import { LANDING_QUESTION } from '@/utils/askAssistantQuestions'
 import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { TransparencyBanner } from './TransparencyBanner'
+import { ReleaseNotice } from './ReleaseNotice'
 import { UpdatedSinceLastVisit } from './UpdatedSinceLastVisit'
 import { ResumeBanner } from '@/components/common/ResumeBanner'
 import { CuriousGuide } from '@/components/common/CuriousGuide'
-import { logEvent, personaLabel } from '@/utils/analytics'
+import { logEvent, personaLabel, logPersonaSelected } from '@/utils/analytics'
 import { RoleHomeView } from '@/components/RoleHome/RoleHomeView'
 import { PersonaBoardView } from '@/components/PersonaJourney/PersonaBoardView'
 import { CuriousMobileBoard } from '@/components/PersonaJourney/CuriousMobileBoard'
-import { ResearcherFieldWatchCard } from '@/components/PersonaJourney/ResearcherFieldWatchCard'
+const ResearcherFieldWatchCard = lazy(() =>
+  import('@/components/PersonaJourney/ResearcherFieldWatchCard').then((m) => ({
+    default: m.ResearcherFieldWatchCard,
+  }))
+)
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileHomeBoard } from '@/components/Mobile/screens/MobileHomeBoard'
+const MobileHomeBoard = lazy(() =>
+  import('@/components/Mobile/screens/MobileHomeBoard').then((m) => ({
+    default: m.MobileHomeBoard,
+  }))
+)
 import { MobileRoleSelection } from '@/components/Mobile/shell/MobileRoleSelection'
-
-const PERSONA_HERO_CTA: Record<
-  string,
-  { primary: { label: string; path: string }; secondary: { label: string; path: string } }
-> = {
-  executive: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Open Command Center', path: '/business' },
-  },
-  developer: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Playground', path: '/playground' },
-  },
-  architect: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Timeline', path: '/timeline' },
-  },
-  researcher: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Algorithms', path: '/algorithms?tab=detailed-comparison' },
-  },
-  'cert-engineer': {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Validation', path: '/algorithms?tab=validation' },
-  },
-  ops: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Migration Workbench', path: '/migrate' },
-  },
-  curious: {
-    primary: { label: 'Start Learning', path: '/learn' },
-    secondary: { label: 'What Is the Quantum Threat?', path: '/learn/pqc-101' },
-  },
-}
 
 // Persona-specific second-line urgency framing under the hero copy. Speaks to
 // each role's natural worry: deadlines for execs, library choices for devs,
@@ -168,13 +144,14 @@ const BackupRestoreCards = () => (
 
 /**
  * What every Home page adds to its main block: the notice band (what this resource is, the
- * "updated since your last visit" line, the resume link) and the closed sections after it (the
+ * "Updated to <release>" line, the "updated since your last visit" line, the resume link) and the closed sections after it (the
  * doors, the learning journey and belt, Backup & Restore).
  */
 function homeExtras(persona: PersonaId | null, region: Region | null) {
   const notice = (
     <>
       <TransparencyBanner />
+      <ReleaseNotice />
       <UpdatedSinceLastVisit />
       <div data-notice className="empty:hidden">
         <ResumeBanner dismissKey="landing-persona-board" />
@@ -185,21 +162,28 @@ function homeExtras(persona: PersonaId | null, region: Region | null) {
     {
       id: 'start',
       title: 'Where would you like to start?',
-      summary: 'A guided tour, the workshops, or the learning modules',
-      count: 3,
+      summary: 'A guided tour, the workshops, the learning modules, or the interactive World map',
+      count: 4,
+      level: 'related',
       content: <OnboardingCTAs persona={persona} region={region} />,
     },
     {
       id: 'journey',
       title: 'Learning journey',
       summary: 'Your belt, your score and how scoring works',
-      content: <ScoreCard />,
+      level: 'related',
+      content: (
+        <Suspense fallback={null}>
+          <ScoreCard />
+        </Suspense>
+      ),
     },
     {
       id: 'backup',
       title: 'Backup & Restore progress',
       summary: 'Export or import your saved progress',
       count: 2,
+      level: 'details',
       content: <BackupRestoreCards />,
     },
   ]
@@ -246,6 +230,7 @@ export const LandingView = () => {
   // `useIsBelowLgViewport` is the SAME breakpoint MainLayout.tsx's rail uses
   // (`hidden lg:flex` / `lg:hidden`) so the two components can never disagree
   // about which viewport width means "mobile" here — see the hook's own docs.
+  const navigate = useNavigate()
   const isBelowLg = useIsBelowLgViewport()
   const isMobileShell = useIsMobileShell()
   const [homeRoleSwitchOpen, setHomeRoleSwitchOpen] = useState(false)
@@ -258,10 +243,9 @@ export const LandingView = () => {
     [moduleModules]
   )
 
-  // Context-aware hero CTA — evolves based on user progress
+  // Context-aware hero CTA for the unfiltered "Show me everything" landing view
   const heroCta = useMemo(() => {
-    // eslint-disable-next-line security/detect-object-injection
-    const base = (selectedPersona && PERSONA_HERO_CTA[selectedPersona]) || DEFAULT_HERO_CTA
+    const base = DEFAULT_HERO_CTA
     if (assessmentStatus === 'complete') {
       return {
         primary: { label: 'View Your Report', path: '/report' },
@@ -275,26 +259,14 @@ export const LandingView = () => {
       }
     }
     return base
-  }, [selectedPersona, hasLearningProgress, assessmentStatus])
+  }, [hasLearningProgress, assessmentStatus])
 
-  // Seeded from build-time estimates (src/data/landingCounts.generated.ts) so
-  // the hero counters render a real number on first paint instead of '...' —
-  // the async loads below still run and self-correct the count if it's ever
-  // off; they're kept because they also derive nssDeadline/latestRfc below,
-  // which genuinely do need the full datasets, not just a count.
-  const [algorithmCount, setAlgorithmCount] = useState<number | null>(ALGORITHM_COUNT_ESTIMATE)
-  const [timelineEventCount, setTimelineEventCount] = useState<number | null>(
-    TIMELINE_EVENT_COUNT_ESTIMATE
-  )
-  const [libraryCount, setLibraryCount] = useState<number | null>(LIBRARY_COUNT_ESTIMATE)
-
-  useEffect(() => {
-    loadPQCAlgorithmsData().then((data) => setAlgorithmCount(data.length))
-    import('@/data/timelineData').then(({ timelineData }) => {
-      setTimelineEventCount(timelineData.flatMap((c) => c.bodies.flatMap((b) => b.events)).length)
-    })
-    import('@/data/libraryData').then(({ libraryData }) => setLibraryCount(libraryData.length))
-  }, [])
+  // Seeded from build-time counts (src/data/landingCounts.generated.ts) so the
+  // hero counters render exact numbers on first paint without downloading 5+ MB
+  // of library/timeline CSV chunks on the landing route.
+  const algorithmCount = ALGORITHM_COUNT_ESTIMATE
+  const timelineEventCount = TIMELINE_EVENT_COUNT_ESTIMATE
+  const libraryCount = LIBRARY_COUNT_ESTIMATE
 
   // The reader's role board: one list page at every width (the phone adds its role row on top).
   // A reader who has not picked a role and has not skipped the choice sees the role chooser.
@@ -303,14 +275,16 @@ export const LandingView = () => {
   if (isMobileShell && selectedPersona) {
     return (
       <>
-        <MobileHomeBoard
-          persona={selectedPersona}
-          variantId={activeVariantId}
-          onSelectVariant={handleSelectVariant}
-          onOpenRoleSwitch={() => setHomeRoleSwitchOpen(true)}
-          notice={notice}
-          extraSections={extraSections}
-        />
+        <Suspense fallback={null}>
+          <MobileHomeBoard
+            persona={selectedPersona}
+            variantId={activeVariantId}
+            onSelectVariant={handleSelectVariant}
+            onOpenRoleSwitch={() => setHomeRoleSwitchOpen(true)}
+            notice={notice}
+            extraSections={extraSections}
+          />
+        </Suspense>
         <MobileRoleSelection
           variant="switch"
           open={homeRoleSwitchOpen}
@@ -324,7 +298,19 @@ export const LandingView = () => {
   // Role Home is the pre-personalization front door: shown until the reader either picks a role or
   // explicitly skips ("Show me everything" sets `hasSkippedPersonalization`).
   if (!selectedPersona && !hasSkippedPersonalization) {
-    return <RoleHomeView onSelectPersona={setPersona} onSkip={skipPersonalization} />
+    return (
+      <RoleHomeView
+        onSelectPersona={(id) => {
+          setPersona(id)
+          logPersonaSelected(id, 'picker')
+        }}
+        onSkip={skipPersonalization}
+        onExploreWorld={() => {
+          logEvent('Landing', 'Home to World Bridge', 'role-home')
+          navigate('/world?mode=quantum')
+        }}
+      />
+    )
   }
 
   // Curious on a narrow screen with the phone shell switched off: its own standalone board.
@@ -345,7 +331,9 @@ export const LandingView = () => {
             selectedPersona === 'researcher' &&
             resolveRoleBoardVariant(selectedPersona, activeVariantId).id ===
               RESEARCHER_FIELD_WATCH_VARIANT_ID ? (
-              <ResearcherFieldWatchCard />
+              <Suspense fallback={null}>
+                <ResearcherFieldWatchCard />
+              </Suspense>
             ) : undefined
           }
         />
@@ -364,6 +352,8 @@ export const LandingView = () => {
             eyebrow="Prepare for the Quantum Era"
             title="The quantum era is here."
             titleClassName="type-hero"
+            decision={PILOT_HOME.decision}
+            takeaway={PILOT_HOME.takeaway}
             summary="Quantum computers will break today's encryption. This free platform walks you from understanding the threat to deploying quantum-resistant cryptography — step by step."
             forYou={forYou}
             actions={
@@ -388,11 +378,18 @@ export const LandingView = () => {
                 >
                   {heroCta.secondary.label}
                 </Link>
+                <Link
+                  to="/world?mode=quantum"
+                  onClick={() => logEvent('Landing', 'Home to World Bridge', 'unfiltered')}
+                  className={roleButtonClass('secondary')}
+                >
+                  Explore the World
+                </Link>
                 <AskAssistantButton
                   variant="text"
                   label="Ask the PQC Assistant"
                   className="block sm:inline-block"
-                  question="What should I know about post-quantum cryptography?"
+                  question={LANDING_QUESTION}
                 />
                 {isMobileShell && (
                   <RoleButton emphasis="quiet" onClick={() => setHomeRoleSwitchOpen(true)}>
@@ -410,10 +407,30 @@ export const LandingView = () => {
             hideTitle={false}
             aside="The Hub in numbers"
             tiles={[
-              { id: 'algorithms', label: 'Algorithms', value: count(algorithmCount) },
-              { id: 'events', label: 'Timeline events', value: count(timelineEventCount) },
-              { id: 'library', label: 'Library documents', value: count(libraryCount) },
-              { id: 'modules', label: 'Learning modules', value: String(LEARN_MODULE_COUNT) },
+              {
+                id: 'algorithms',
+                label: 'Algorithms',
+                value: count(algorithmCount),
+                href: '/algorithms',
+              },
+              {
+                id: 'events',
+                label: 'Timeline events',
+                value: count(timelineEventCount),
+                href: '/timeline',
+              },
+              {
+                id: 'library',
+                label: 'Library documents',
+                value: count(libraryCount),
+                href: '/library',
+              },
+              {
+                id: 'modules',
+                label: 'Learning modules',
+                value: String(LEARN_MODULE_COUNT),
+                href: '/learn',
+              },
             ]}
           />
         }

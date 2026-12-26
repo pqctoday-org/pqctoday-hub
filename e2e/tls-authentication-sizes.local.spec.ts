@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { openSection } from './fixtures/learnSection'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -23,7 +24,10 @@ for (const width of [1280, 390]) {
     // The size references sit in the client and server settings (second step); the buffer
     // measurement is on the fourth step.
     await page.goto('/learn/tls-basics?tab=workshop&step=1')
-    const references = page.getByText('Signature and public key sizes', { exact: true })
+    const references = page.getByRole('button', {
+      name: 'Signature and public key sizes',
+      exact: true,
+    })
     await expect(references).toHaveCount(2)
     for (const reference of await references.all()) {
       await reference.click()
@@ -40,10 +44,10 @@ for (const width of [1280, 390]) {
     }
 
     await page.goto('/learn/tls-basics?tab=workshop&step=3')
-    const measure = page.locator('details').filter({
-      has: page.getByText('Measure a public key buffer', { exact: true }),
+    const measure = page.locator('[data-fixed-line="expander"]').filter({
+      has: page.getByRole('button', { name: 'Measure a public key buffer', exact: true }),
     })
-    await measure.getByText('Measure a public key buffer').click()
+    await measure.getByRole('button', { name: 'Measure a public key buffer', exact: true }).click()
     await measure.getByRole('button', { name: 'Generate and measure RSA-2048' }).press('Space')
     const result = measure.getByRole('status')
     await expect(result).toContainText('Measured DER SPKI: 294 B.')
@@ -64,15 +68,26 @@ for (const width of [1280, 390]) {
     test(`${module} shows the current TLS scope at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto(`/learn/${module}?tab=learn`)
-      // The lesson reads one part at a time: go to the section that holds the correction. A section
-      // header that is already open (aria-expanded) is left open.
-      const section = {
-        'secrets-management-pqc': 'HNDL Risk for Secrets in Transit and at Rest',
-        'email-signing': 'Migration Challenges',
+      // Only the first section is open on arrival, and a long section shows its parts as steps: go to the
+      // section that holds the correction (and the step, where it has one). A part that is already open is
+      // left open.
+      const place: { section: string; step?: string } | undefined = {
+        'secrets-management-pqc': { section: 'HNDL Transit & At Rest' },
+        'email-signing': { section: 'Certificate Migration', step: 'Migration Challenges' },
+        'iot-pqc': { section: 'Certificates and device identity' },
       }[module as string]
-      if (section) {
-        const go = page.getByRole('button', { name: section, exact: true }).first()
-        if ((await go.getAttribute('aria-expanded')) !== 'true') await go.click()
+      if (place) {
+        const closed = page
+          .locator('button[aria-expanded="false"]')
+          .filter({ hasText: new RegExp(`^Section\\s*\\d+\\s*${place.section}`) })
+        await expect(
+          closed.or(page.getByRole('button', { name: /^Section\s*\d+/ })).first()
+        ).toBeVisible({
+          timeout: 60_000,
+        })
+        if (await closed.count()) await openSection(page, place.section)
+        if (place.step)
+          await page.getByRole('button', { name: new RegExp(`${place.step}$`) }).click()
       }
       await expect(page.getByText(correction)).toBeVisible()
     })

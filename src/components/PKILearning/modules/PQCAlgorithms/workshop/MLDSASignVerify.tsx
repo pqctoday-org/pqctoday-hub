@@ -9,7 +9,7 @@
  */
 import { useEffect, useState } from 'react'
 import { PenLine } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
@@ -56,7 +56,8 @@ export const MLDSASignVerify = () => {
 
   useEffect(() => () => removeFiles(OWN_FILES), [])
 
-  const contextOk = isCarriableContext(context) && isCarriableContext(verifyContext)
+  const contextOk = isCarriableContext(context)
+  const verifyContextOk = isCarriableContext(verifyContext)
 
   const guard = async (work: () => Promise<void>) => {
     setBusy(true)
@@ -133,13 +134,13 @@ export const MLDSASignVerify = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <PenLine size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">ML-DSA sign and verify</h3>
+            <h3 className="type-block-title">ML-DSA sign and verify</h3>
             <p className="text-sm text-muted-foreground">
               Generate a key pair, sign a message, then verify it with the same or a changed message
               or context string.
@@ -147,38 +148,34 @@ export const MLDSASignVerify = () => {
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          Educational use only. Do not use keys generated here for any real purpose.
-        </p>
-
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Parameter set</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Parameter set">
             {DSA_PARAMETER_SETS.map((p) => (
-              <Button
+              <RoleButton
                 key={p}
-                type="button"
-                variant={alg === p ? 'gradient' : 'outline'}
+                dense
+                emphasis={alg === p ? 'primary' : 'secondary'}
+                aria-pressed={alg === p}
                 onClick={() => chooseAlgorithm(p)}
                 disabled={busy}
-                className="text-xs"
               >
                 {p}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
 
         <ClaimLine id="ALG-B04" />
 
-        <Button type="button" variant="gradient" onClick={generate} disabled={busy}>
+        <RoleButton emphasis="primary" onClick={generate} disabled={busy}>
           1. Generate a key pair
-        </Button>
+        </RoleButton>
         {keys ? <p className="text-sm text-foreground">Key pair generated for {alg}.</p> : null}
       </section>
 
-      <section className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gradient">Sign</h3>
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
+        <h3 className="type-block-title">Sign</h3>
 
         <div className="space-y-1">
           <label htmlFor="pqca-message" className="text-xs text-muted-foreground">
@@ -208,24 +205,24 @@ export const MLDSASignVerify = () => {
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Signing mode</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Signing mode">
-            <Button
-              type="button"
-              variant={!deterministic ? 'gradient' : 'outline'}
+            <RoleButton
+              dense
+              emphasis={!deterministic ? 'primary' : 'secondary'}
+              aria-pressed={!deterministic}
               onClick={() => setDeterministic(false)}
               disabled={busy}
-              className="text-xs"
             >
               Hedged (default)
-            </Button>
-            <Button
-              type="button"
-              variant={deterministic ? 'gradient' : 'outline'}
+            </RoleButton>
+            <RoleButton
+              dense
+              emphasis={deterministic ? 'primary' : 'secondary'}
+              aria-pressed={deterministic}
               onClick={() => setDeterministic(true)}
               disabled={busy}
-              className="text-xs"
             >
               Deterministic
-            </Button>
+            </RoleButton>
           </div>
         </div>
 
@@ -235,21 +232,16 @@ export const MLDSASignVerify = () => {
           </p>
         ) : null}
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={sign}
-          disabled={busy || !keys || !contextOk}
-        >
+        <RoleButton emphasis="secondary" onClick={sign} disabled={busy || !keys || !contextOk}>
           2. Sign the message
-        </Button>
+        </RoleButton>
         <p className="text-sm text-muted-foreground">
           Sign the same message twice in each mode and compare the two results.
         </p>
 
         <div aria-live="polite" className="space-y-2">
           {signed ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1 text-sm">
+            <div className="space-y-1 text-sm">
               <p className="text-xs text-muted-foreground">Signing returned</p>
               <p className="text-foreground">
                 Signature: {signed.signature.length} B (
@@ -273,8 +265,8 @@ export const MLDSASignVerify = () => {
         <ClaimLine id="ALG-B14" />
       </section>
 
-      <section className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gradient">Verify</h3>
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
+        <h3 className="type-block-title">Verify</h3>
         <p className="text-sm text-muted-foreground">
           Change one character of the message, or change the context string, and verify again.
         </p>
@@ -304,14 +296,19 @@ export const MLDSASignVerify = () => {
           />
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
+        {!verifyContextOk ? (
+          <p className="text-xs text-status-error">
+            Use printable characters without quotes or backslashes in a context string.
+          </p>
+        ) : null}
+
+        <RoleButton
+          emphasis="secondary"
           onClick={verify}
-          disabled={busy || !signed || !contextOk}
+          disabled={busy || !signed || !verifyContextOk}
         >
           3. Verify the signature
-        </Button>
+        </RoleButton>
 
         {error ? <ErrorAlert message={error} /> : null}
 

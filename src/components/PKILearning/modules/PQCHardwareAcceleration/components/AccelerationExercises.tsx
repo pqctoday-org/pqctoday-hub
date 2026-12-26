@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
 import type { ModelId } from '../data/models'
+import { RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface SimulationConfig {
   step: number
@@ -78,7 +79,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Measured',
     badgeColor: 'bg-success/20 text-success border-success/50',
     observe:
-      'NEON assembly on the A53 alone reached about five times the FPGA-assisted ML-DSA rate. Meanwhile the FPGA made the KV260 13× faster than the i.MX 95 on SLH-DSA-SHAKE-128s. Accelerate the workload that is actually stuck.',
+      'NEON assembly on the A53 alone reached about five times the older engine’s FPGA-assisted ML-DSA rate (about three times that of the later FPGA path). Meanwhile the FPGA made the KV260 13× faster than the i.MX 95 on SLH-DSA-SHAKE-128s. Accelerate the workload that is actually stuck.',
     config: { step: 2 },
   },
   {
@@ -111,7 +112,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Measured',
     badgeColor: 'bg-success/20 text-success border-success/50',
     observe:
-      'The hybrid rows are direct PKCS#11 v3.3 HSM operations: component secrets are combined inside the HSM. Do not add separate classical and PQC TPS values, and use one-worker versus whole-platform views to see the measured scaling.',
+      'The hybrid rows are direct OASIS PKCS#11 v3.3 working-draft HSM operations (extending ratified PKCS#11 v3.2): component secrets are combined inside the HSM. Do not add separate classical and PQC TPS values, and use one-worker versus whole-platform views to see the measured scaling.',
     config: { step: 2 },
   },
 ]
@@ -130,7 +131,7 @@ export const AccelerationExercises: React.FC<AccelerationExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Each exercise opens the right Workshop step. Predict the answer first, then check it
           against the diagram or our measurements.
@@ -143,9 +144,9 @@ export const AccelerationExercises: React.FC<AccelerationExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -155,13 +156,11 @@ export const AccelerationExercises: React.FC<AccelerationExercisesProps> = ({
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -172,19 +171,19 @@ export const AccelerationExercises: React.FC<AccelerationExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about PQC hardware acceleration.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=pqc-hw-acceleration')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

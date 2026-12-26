@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-business-case',
   version: '1.0.2',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('NIST IR 8547'),
@@ -75,12 +75,12 @@ export const content: ModuleContent = {
 
   narratives: {
     overview:
-      "The PQC Business Case module helps CISOs and executives build a compelling financial justification for post-quantum cryptography migration. It covers ROI calculation with weighted cost dimensions, breach scenario simulation comparing classical vs. quantum-enabled breach costs, and a structured board pitch builder that produces exportable executive presentations. All workshops integrate live data from the app's migration catalog, compliance frameworks, and assessment engine.",
+      'The PQC Business Case module helps CISOs and executives build a compelling financial justification for post-quantum cryptography migration. It covers ROI calculation with weighted cost dimensions, breach scenario simulation comparing classical vs. quantum-enabled breach costs, and a structured board pitch builder that produces exportable executive presentations. The tools use your inputs and example defaults; some fields are pre-filled from your assessment. They do not measure your infrastructure.',
     keyConcepts:
-      'PQC Migration Cost Categories — four dimensions: migration costs (infrastructure layer upgrades), breach avoidance (quantum-enabled attack prevention), compliance penalties (regulatory fine avoidance), and operational/competitive advantages. ROI Calculation — computed from three inputs rather than a fixed weighted scorecard: migration cost (products to migrate × cost per product, plus annual opex), breach-avoidance savings (industry breach baseline × quantum multiplier × breach probability), and compliance savings (framework count × penalty per incident × incident rate) — combined into a payback period and multi-year ROI percentage.',
+      'PQC Migration Cost Categories — four dimensions: migration costs (infrastructure layer upgrades), breach avoidance (quantum-enabled attack prevention), compliance penalties (regulatory fine avoidance), and operational/competitive advantages. ROI Calculation — computed from three inputs rather than a fixed weighted scorecard: migration cost (products to migrate × cost per product, plus annual opex), breach-avoidance savings (industry breach baseline × (quantum multiplier − 1) × breach probability, the quantum-added loss only), and compliance savings (framework count × penalty per incident × incident rate) — combined into a payback period and multi-year ROI percentage.',
     workshopSummary:
-      'The workshop has 5 interactive steps: Cost Model Explorer — compares six costing models on one scenario before committing to a number. ROI Calculator — computes migration cost, annual benefit, payback period, and 3-year ROI percentage from live migration-catalog data. Breach Scenario Simulator — adjustable sliders for data records, regulatory fines, and HNDL years; compares classical vs. quantum breach costs with industry-specific baselines. Cost of Inaction — compares start-now and delayed-migration scenarios over the same 10-year horizon. Board Pitch Builder — assembles a board-ready executive brief populated from the earlier steps.',
+      'The workshop has 5 interactive steps: Cost Model Explorer — compares five costing models on one scenario, with the cost of inaction as a reference line, before committing to a number. ROI Calculator — computes migration cost, annual benefit, payback period, and 3-year ROI percentage from the product count and per-product cost you enter. Breach Scenario Simulator — adjustable inputs for severity multiplier, corpus years, organization size, breach probability, HNDL factor, data sensitivity, planning horizon, discount rate, migration duration, and region; compares classical vs. quantum breach costs with industry-specific baselines. Cost of Inaction — compares start-now and delayed-migration scenarios over the same 10-year horizon. Board Pitch Builder — assembles a board-ready executive brief populated from the earlier steps.',
     relatedStandards:
-      'NIST IR 8547 (Transition to Post-Quantum Cryptography Standards, final October 2026). NSA CNSA 2.0 (FAQ v2.2, National Security Systems only). EO 14412 & OMB M-26-15 (U.S. federal civilian agencies). EU PQC Coordinated Implementation Roadmap v1.1 (advisory; DORA/NIS2 impose cyber risk-management duties rather than fixed PQC dates). NIST CSWP 39. Ponemon Institute / IBM Cost of a Data Breach methodology. FAIR (Factor Analysis of Information Risk)',
+      'NIST IR 8547 (Transition to Post-Quantum Cryptography Standards, final October 2026). NSA CNSA 2.0 (FAQ v2.2, National Security Systems only). EO 14412 & OMB M-26-15 (U.S. federal civilian agencies). EU PQC Coordinated Implementation Roadmap v1.1 (advisory; DORA/NIS2 impose cyber risk-management duties rather than fixed PQC dates). NIST CSWP 39. Ponemon Institute / IBM Cost of a Data Breach methodology.',
   },
 }

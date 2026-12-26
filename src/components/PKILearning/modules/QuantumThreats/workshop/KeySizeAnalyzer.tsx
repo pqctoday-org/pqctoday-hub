@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { Chip } from '@/components/grammar'
 import { ALGORITHM_SECURITY_DATA } from '../data/quantumConstants'
 
 interface KeySizeAnalyzerProps {
@@ -23,30 +24,18 @@ export const KeySizeAnalyzer: React.FC<KeySizeAnalyzerProps> = ({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'broken':
-        return (
-          <span className="text-xs px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20 font-bold">
-            CRQC-VULNERABLE
-          </span>
-        )
+        return <Chip family="category" word="CRQC-VULNERABLE" tone="critical" />
       case 'weakened':
-        return (
-          <span className="text-xs px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
-            WEAKENED
-          </span>
-        )
+        return <Chip family="category" word="WEAKENED" tone="warn" />
       case 'safe':
-        return (
-          <span className="text-xs px-2 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
-            NO KNOWN EFFICIENT QUANTUM ATTACK
-          </span>
-        )
+        return <Chip family="category" word="NO KNOWN EFFICIENT QUANTUM ATTACK" tone="ok" />
     }
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Key Size Analyzer</h3>
+        <h3 className="type-block-title mb-2">Key Size Analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Compare two algorithms side-by-side to see how their security profiles differ under
           quantum attack.
@@ -195,11 +184,11 @@ export const KeySizeAnalyzer: React.FC<KeySizeAnalyzerProps> = ({
       {/* Notes */}
       {dataA && dataB && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="rounded-lg border border-border p-3">
             <div className="text-xs font-bold text-primary mb-1">{dataA.name}</div>
             <p className="text-xs text-muted-foreground">{dataA.notes}</p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="rounded-lg border border-border p-3">
             <div className="text-xs font-bold text-secondary mb-1">{dataB.name}</div>
             <p className="text-xs text-muted-foreground">{dataB.notes}</p>
           </div>

@@ -11,7 +11,7 @@ export const AGENT_IDENTITY_PROFILES: AgentIdentityProfile[] = [
     description:
       'A fully autonomous agent that operates independently — monitoring systems, executing trades, or managing infrastructure. Has its own long-lived identity (X.509 cert or API key) not tied to a specific user session.',
     typicalCredentialLifetimeHours: 8760, // 1 year
-    renewalStrategy: 'Certificate rotation via ACME/EST with 90-day renewal cycle',
+    renewalStrategy: '1-year certificate, renewed through ACME or EST before it expires',
     hndlExposureNotes:
       "Long-lived credentials are exposed once a CRQC exists: it could forge the agent's identity and impersonate it. That is a forgery risk, not harvest-now-decrypt-later, which concerns encrypted data (NIST IR 8547). High priority for PQC migration.",
   },
@@ -23,7 +23,7 @@ export const AGENT_IDENTITY_PROFILES: AgentIdentityProfile[] = [
       'An agent authorized by a human to perform specific tasks on their behalf — booking flights, making purchases, or filing documents. Receives a scoped delegation token with time and action constraints.',
     typicalCredentialLifetimeHours: 1,
     renewalStrategy:
-      'Per-session delegation token issued by identity provider. Short-lived by design. Refreshed via OAuth2 DPoP with proof-of-possession.',
+      'Per-session delegation token issued by identity provider. Short-lived by design. Bound to the agent’s own key with OAuth 2.0 DPoP (proof of possession).',
     hndlExposureNotes:
       "A short credential lifetime shortens the window for a forged token, but the delegation signing key (human's private key) is the critical target. If the human's key is compromised via CRQC, all delegation tokens can be forged.",
   },

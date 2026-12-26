@@ -59,7 +59,7 @@ export const BundleReviewer: FC = () => {
   return (
     <div className="space-y-3" data-testid="bundle-reviewer">
       <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor="bundle-reviewer-file" className="text-[11px] text-muted-foreground">
+        <label htmlFor="bundle-reviewer-file" className="type-small text-muted-foreground">
           Evidence bundle zip
         </label>
         <Input
@@ -72,7 +72,7 @@ export const BundleReviewer: FC = () => {
         />
         {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
       </div>
-      {error && <p className="text-[11px] text-status-error">{error}</p>}
+      {error && <p className="type-small text-status-error">{error}</p>}
 
       {bundle && (
         <div className="space-y-3 text-xs" data-testid="bundle-reviewer-result">

@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'media-drm-pqc',
   whyThisMatters:
-    'Content-protection and provenance specifications use ECDSA, RSA and Diffie-Hellman for signatures and key exchange, and the editions this module reads do not mention quantum computing. The useful skill is reading each link precisely: which primitive it uses, which NIST table lists that kind of primitive, and who can change or revoke something on it.',
+    'Content-protection and provenance specifications use ECDSA, RSA and Diffie-Hellman for signatures and key exchange, and the disc, broadcast and film-industry editions this module reads do not mention quantum computing, while C2PA 2.5 already allows ML-DSA signatures. The useful skill is reading each link precisely: which primitive it uses, which NIST table lists that kind of primitive, and who can change or revoke something on it.',
   learnSections: [
     { id: 'threat-model', label: 'Why Content Protection Differs' },
     { id: 'disc-keys', label: 'The AACS Key Ladder' },
@@ -22,6 +22,7 @@ const manifest: ModuleManifest = {
     step: 'key-ladder-explorer',
     text: 'Open the Key Ladder Explorer, pick AACS or CI Plus, and see which rungs of the ladder use a public-key primitive and which use AES, DES or a hash.',
   },
+  embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.MediaDrmPQCModule })),
 }
 

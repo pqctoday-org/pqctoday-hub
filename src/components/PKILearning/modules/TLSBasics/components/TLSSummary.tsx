@@ -2,6 +2,7 @@
 import React from 'react'
 import { CheckCircle, XCircle } from 'lucide-react'
 import type { TraceEvent } from './CryptoLogDisplay'
+import { calculateTlsProtocolOverhead } from '../utils/parseTLSSimulationResult'
 
 interface TLSSummaryProps {
   events: TraceEvent[]
@@ -20,23 +21,9 @@ export const TLSSummary: React.FC<TLSSummaryProps> = ({ events, status, mTLSEnab
   const sigEvent = events.find((e) => e.details.includes('Peer Signature Algorithm:'))
   const signature = sigEvent?.details.match(/Peer Signature Algorithm: (.+)/)?.[1]
 
-  // Calculate overhead
-  let totalBytes = 0
-  let handshakeBytes = 0
-  let appDataBytes = 0
-  let handshakeComplete = false
-  events.forEach((e) => {
-    if (e.event === 'handshake_done') handshakeComplete = true
-    if (e.event === 'crypto_trace_state') {
-      const match = e.details.match(/^dec (\d+)/)
-      if (match) {
-        const bytes = parseInt(match[1], 10)
-        totalBytes += bytes
-        if (!handshakeComplete) handshakeBytes += bytes
-        else appDataBytes += bytes
-      }
-    }
-  })
+  // Calculate true network wire overhead (handshake, session tickets, application data)
+  const { totalBytes, handshakeBytes, sessionTicketBytes, appDataBytes } =
+    calculateTlsProtocolOverhead(events)
 
   // Detect HelloRetryRequest
   const hrrEvent = events.find(
@@ -64,7 +51,7 @@ export const TLSSummary: React.FC<TLSSummaryProps> = ({ events, status, mTLSEnab
   const isSuccess = status === 'success'
 
   return (
-    <div className="glass-panel p-4 mb-4 border-l-4 border-l-primary/50">
+    <div className="rounded-xl border border-border bg-card p-4 mb-4 border-l-4 border-l-primary/50">
       <div className="flex items-start gap-3">
         {isSuccess ? (
           <CheckCircle size={20} className="text-success shrink-0 mt-0.5" />
@@ -103,7 +90,14 @@ export const TLSSummary: React.FC<TLSSummaryProps> = ({ events, status, mTLSEnab
                   <strong className="text-foreground">
                     {(handshakeBytes / 1024).toFixed(2)} KiB
                   </strong>{' '}
-                  of data.
+                  on the wire.
+                  {sessionTicketBytes > 0 && (
+                    <>
+                      {' '}
+                      Post-handshake session tickets used{' '}
+                      <strong className="text-foreground">{sessionTicketBytes} B</strong>.
+                    </>
+                  )}
                   {appDataBytes > 0 && (
                     <>
                       {' '}
@@ -167,9 +161,9 @@ export const TLSSummary: React.FC<TLSSummaryProps> = ({ events, status, mTLSEnab
                     <p className="font-medium">The TLS handshake failed.</p>
                     {certError ? (
                       <p className="mt-1 text-status-error">
-                        Certificate verification error — the server&apos;s certificate could not be
-                        validated. Make sure the Trusted Root CA in the client panel matches the CA
-                        that signed the server certificate.
+                        {certError.side === 'server'
+                          ? 'Certificate verification error — the client certificate could not be validated by the server. Make sure the Trusted Root CA in the server panel matches the CA that signed the client certificate.'
+                          : 'Certificate verification error — the server certificate could not be validated. Make sure the Trusted Root CA in the client panel matches the CA that signed the server certificate.'}
                       </p>
                     ) : noGroupMatch ? (
                       <p className="mt-1 text-status-error">

@@ -7,7 +7,7 @@ const manifest: ModuleManifest = {
     "A migration isn't done when the ticket closes — it's done when the system's observed behavior proves it, and closing the program without that evidence just defers the risk instead of retiring it.",
   learnSections: [
     { id: 'decommission', label: 'Retire classical crypto safely' },
-    { id: 'verify-evidence', label: 'Prove it from observed behaviour' },
+    { id: 'verify-evidence', label: 'Prove it from observed behavior' },
     { id: 'verify-coverage', label: 'Coverage at estate scale' },
     { id: 'closure-handover', label: 'Close into business-as-usual' },
   ],

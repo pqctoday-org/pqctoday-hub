@@ -35,16 +35,16 @@ const mount = () =>
   )
 
 const region = () => screen.getByRole('region', { name: 'Assistant' })
-const handle = () => screen.getByRole('separator', { name: 'Resize the Assistant' })
+const handle = (name = 'Resize Assistant') => screen.getByRole('separator', { name })
 
 describe('the docked drawer width', () => {
-  it('is 520 px on a wide window, with a labelled resize handle on its left edge', () => {
+  it('is 440 px on a wide window (1440 px) and 380 px on a 1280 px laptop, with a labelled resize handle on its left edge', () => {
     mount()
-    expect(region()).toHaveStyle({ width: '520px' })
+    expect(region()).toHaveStyle({ width: '440px' })
     expect(handle()).toHaveAttribute('aria-orientation', 'vertical')
-    expect(handle()).toHaveAttribute('aria-valuemin', '400')
-    expect(handle()).toHaveAttribute('aria-valuemax', '640')
-    expect(handle()).toHaveAttribute('aria-valuenow', '520')
+    expect(handle()).toHaveAttribute('aria-valuemin', '340')
+    expect(handle()).toHaveAttribute('aria-valuemax', '560')
+    expect(handle()).toHaveAttribute('aria-valuenow', '440')
     expect(handle()).toHaveAttribute('tabindex', '0')
   })
 
@@ -53,12 +53,12 @@ describe('the docked drawer width', () => {
     mount()
     handle().focus()
     await user.keyboard('{ArrowLeft}')
-    expect(region()).toHaveStyle({ width: '540px' })
-    expect(handle()).toHaveAttribute('aria-valuenow', '540')
+    expect(region()).toHaveStyle({ width: '460px' })
+    expect(handle()).toHaveAttribute('aria-valuenow', '460')
     await user.keyboard('{ArrowRight}{ArrowRight}')
-    expect(region()).toHaveStyle({ width: '500px' })
+    expect(region()).toHaveStyle({ width: '420px' })
     await user.dblClick(handle())
-    expect(region()).toHaveStyle({ width: '520px' })
+    expect(region()).toHaveStyle({ width: '440px' })
     expect(useAssistantWidthStore.getState().width).toBeNull()
   })
 
@@ -66,34 +66,44 @@ describe('the docked drawer width', () => {
     const user = userEvent.setup()
     mount()
     await user.click(screen.getByRole('button', { name: 'Wider' }))
-    expect(region()).toHaveStyle({ width: '580px' })
+    expect(region()).toHaveStyle({ width: '500px' })
     await user.click(screen.getByRole('button', { name: 'Wider' }))
-    expect(region()).toHaveStyle({ width: '640px' })
+    expect(region()).toHaveStyle({ width: '560px' })
     const wider = screen.getByRole('button', { name: 'Wider' })
     expect(wider).toHaveAttribute('aria-disabled', 'true')
     expect(wider).not.toBeDisabled()
     await user.click(wider)
-    expect(region()).toHaveStyle({ width: '640px' })
+    expect(region()).toHaveStyle({ width: '560px' })
     await user.click(screen.getByRole('button', { name: 'Narrower' }))
     await user.click(screen.getByRole('button', { name: 'Narrower' }))
     await user.click(screen.getByRole('button', { name: 'Narrower' }))
-    expect(region()).toHaveStyle({ width: '460px' })
+    expect(region()).toHaveStyle({ width: '380px' })
     await user.click(screen.getByRole('button', { name: 'Narrower' }))
-    await user.click(screen.getByRole('button', { name: 'Narrower' }))
-    expect(region()).toHaveStyle({ width: '400px' })
+    expect(region()).toHaveStyle({ width: '340px' })
     expect(screen.getByRole('button', { name: 'Narrower' })).toHaveAttribute(
       'aria-disabled',
       'true'
     )
   })
 
-  it('is shared by the other drawer views, which carry the handle but not the buttons', () => {
+  it('is shared by the other drawer views, which carry a drawer-specific handle label and not the buttons', () => {
     useRightPanelStore.setState({ isOpen: true, activeTab: 'bookmarks' })
-    useAssistantWidthStore.getState().setWidth(600)
+    useAssistantWidthStore.getState().setWidth(520)
     mount()
-    expect(screen.getByRole('region', { name: 'Bookmarks' })).toHaveStyle({ width: '600px' })
+    const bookmarksDialog = screen.getByRole('dialog', { name: 'Bookmarks' })
+    expect(bookmarksDialog).toHaveStyle({ width: '520px' })
+    expect(bookmarksDialog).not.toHaveAttribute('aria-modal', 'true')
     expect(screen.queryByRole('button', { name: 'Wider' })).toBeNull()
-    expect(handle()).toBeInTheDocument()
+    expect(handle('Resize Bookmarks')).toBeInTheDocument()
+  })
+
+  it('labels the Page guide resize handle as Resize Page guide instead of Assistant', () => {
+    useRightPanelStore.setState({ isOpen: true, activeTab: 'guide' })
+    mount()
+    const guideDialog = screen.getByRole('dialog', { name: 'Page guide' })
+    expect(guideDialog).not.toHaveAttribute('aria-modal', 'true')
+    expect(handle('Resize Page guide')).toBeInTheDocument()
+    expect(screen.queryByRole('separator', { name: /Assistant/i })).toBeNull()
   })
 
   it('has no handle and no width buttons on the full-screen sheet', () => {

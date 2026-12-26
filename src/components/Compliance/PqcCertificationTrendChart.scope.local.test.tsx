@@ -16,12 +16,12 @@ describe('chart scope reflects selected data branch', () => {
   it('catalogue evidence scope does not claim surrounding current/all record filtering', async () => {
     const view = render(<PqcCertificationTrendChart data={[]} asOf={asOf} recordScope="current" />)
     await waitFor(() => expect(screen.queryByText('Loading…')).not.toBeInTheDocument())
-    const text = screen.getByText(/Catalogue evidence scope:/).textContent
+    const text = screen.getByText(/Catalog evidence scope:/).textContent
     expect(text).toContain('does not restrict this product evidence set')
     expect(text).toContain('specific module and configuration scope')
     expect(screen.queryByText('current and validated records only')).not.toBeInTheDocument()
     view.rerender(<PqcCertificationTrendChart data={[]} asOf={asOf} recordScope="all" />)
-    expect(screen.getByText(/Catalogue evidence scope:/).textContent).toBe(text)
+    expect(screen.getByText(/Catalog evidence scope:/).textContent).toBe(text)
     expect(
       screen.queryByText('current plus historical, archived and revoked records')
     ).not.toBeInTheDocument()
@@ -31,13 +31,13 @@ describe('chart scope reflects selected data branch', () => {
     await waitFor(() => expect(screen.queryByText('Loading…')).not.toBeInTheDocument())
     fireEvent.click(screen.getByRole('button', { name: 'NIST listings' }))
     expect(screen.getByText('current and validated records only')).toBeInTheDocument()
-    expect(screen.queryByText(/Catalogue evidence scope:/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Catalog evidence scope:/)).not.toBeInTheDocument()
     view.rerender(<PqcCertificationTrendChart data={[]} asOf={asOf} recordScope="all" />)
     expect(
       screen.getByText('current plus historical, archived and revoked records')
     ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Catalogue products' }))
-    expect(screen.getByText(/Catalogue evidence scope:/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Catalog products' }))
+    expect(screen.getByText(/Catalog evidence scope:/)).toBeInTheDocument()
     expect(
       screen.queryByText('current plus historical, archived and revoked records')
     ).not.toBeInTheDocument()

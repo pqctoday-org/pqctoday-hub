@@ -22,7 +22,7 @@ interface ProductCountFieldProps {
 }
 
 /**
- * The learner's own count of systems or products to migrate: a labelled number field with the unit
+ * The learner's own count of systems or products to migrate: a labeled number field with the unit
  * under it, an "example" tag while the opening value is in place, and a polite message for an entry
  * that cannot be used. The Hub catalogue is context only and never sets or limits this number.
  */
@@ -43,7 +43,7 @@ export const ProductCountField: React.FC<ProductCountFieldProps> = ({
       {source === 'example' && (
         <span
           id="roi-products-source"
-          className="rounded-full border border-status-warning/40 bg-status-warning/10 px-2 py-0.5 text-[11px] font-medium text-foreground"
+          className="rounded-full border border-status-warning/40 bg-status-warning/10 px-2 py-0.5 type-small font-medium text-foreground"
         >
           Example: change to your own count
         </span>

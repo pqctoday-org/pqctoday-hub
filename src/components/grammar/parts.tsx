@@ -11,11 +11,12 @@ import * as React from 'react'
 import { ChevronRight, Search } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
+import { renderInlineCode } from './InlineCodeText'
 import { formatDate, type DateInput } from '@/lib/format'
 import { StoryRow } from '@/components/storybook'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { FacetPill } from './FacetPill'
-import { ToneDot } from './Chip'
+import { ToneDot, TONE_CLASS } from './Chip'
 import type { ChipTone } from './chipRegistry'
 import { RoleButton } from './RoleButton'
 import { ViewSwitch } from './ViewTools'
@@ -37,18 +38,31 @@ export interface ForYouLineProps {
   className?: string
 }
 
-/** "For you, <role>: what this means ▸" and the note it opens (the page header's line, and a tool page's brief). */
+/** "For you, <role>: what this means ▸" and the note it opens (accessible button disclosure). */
 export function ForYouLine({ roleName, content, className }: ForYouLineProps) {
+  const [open, setOpen] = React.useState(false)
+  const panelId = React.useId()
   return (
-    <details className={cn('type-small', className)} data-for-you>
-      <summary className="cursor-pointer min-h-[24px] list-none truncate text-muted-foreground max-md:min-h-touch max-md:leading-[44px] [&::-webkit-details-marker]:hidden">
-        For you, {roleName}:{' '}
-        <b className="text-primary">
-          what this means <span aria-hidden="true">▸</span>
-        </b>
-      </summary>
-      <div className="pt-2">{content}</div>
-    </details>
+    <div className={cn('type-small', className)} data-for-you>
+      {/* eslint-disable-next-line no-restricted-syntax -- compact inline disclosure toggle */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex min-h-[24px] max-w-full cursor-pointer items-center gap-1 truncate text-left text-muted-foreground max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      >
+        <span className="truncate">
+          For you, {roleName}:{' '}
+          <b className="text-primary">
+            what this means <span aria-hidden="true">{open ? '▾' : '▸'}</span>
+          </b>
+        </span>
+      </button>
+      <div id={panelId} hidden={!open} className="max-w-[70ch] pt-1.5">
+        {content}
+      </div>
+    </div>
   )
 }
 
@@ -80,10 +94,39 @@ export interface PageHeaderProps {
   titleAside?: React.ReactNode
   /** Page actions (a button or two) at the right end of the summary line, for a page whose one action is not a tab. */
   actions?: React.ReactNode
+  /** R-Header: the decision this role is making ("Your decision: …"), always visible on desktop and phone. */
+  decision?: React.ReactNode
+  /** R-Header: one-line takeaway with a 3 px heading-colour bar on the left, always visible on desktop and phone. */
+  takeaway?: React.ReactNode
+  /** Optional single focal italic serif question or takeaway ("Where should we start?"). */
+  editorialQuestion?: React.ReactNode
   className?: string
   /** The id of the title, for a section that names itself by it (`aria-labelledby`). */
   headingId?: string
+  /**
+   * `compact` (a canvas page, see `CANVAS_STAGE`): on a phone the eyebrow and the summary are not
+   * drawn, so the stage below gets the height; the title, count chip and For-you line stay. Put
+   * the summary's words where the page explains itself (its About panel). Default `full`.
+   */
+  phone?: 'full' | 'compact'
 }
+
+/**
+ * The stage of a canvas page (a 3D graph, a scene): it fills the height under the header and never
+ * drops below 70 % of the screen (and 18 rem), so a short or landscape phone still gets a usable
+ * canvas; the page scrolls to reach it. The stage is `relative`: pin the canvas host inside it with
+ * `absolute inset-0` (a percentage height cannot resolve against a min-height). Pair it with
+ * `PageHeader phone="compact"`, inside `CANVAS_PAGE_COLUMN`.
+ */
+export const CANVAS_STAGE = 'relative min-h-[max(70dvh,18rem)] flex-1'
+
+/**
+ * The column of a canvas page: the header, then `CANVAS_STAGE`. It scrolls itself rather than
+ * overflowing into the site's scroll area: its box ends above the phone's fixed bottom bar, so
+ * controls pinned to the bottom of the stage can always be scrolled into view (overflow out of a
+ * full-height page cannot be scrolled clear of that bar).
+ */
+export const CANVAS_PAGE_COLUMN = 'flex h-full w-full flex-col overflow-y-auto'
 
 export function PageHeader({
   breadcrumb,
@@ -98,13 +141,24 @@ export function PageHeader({
   meta,
   titleAside,
   actions,
+  decision,
+  takeaway,
+  editorialQuestion,
   className,
   headingId,
+  phone = 'full',
 }: PageHeaderProps) {
   const Title = headingLevel === 2 ? 'h2' : 'h1'
+  const phoneHidden = phone === 'compact' ? 'max-md:hidden' : undefined
   const inRouter = useInRouterContext()
   return (
-    <header data-page-part="A" className={cn('flex flex-col gap-2', className)}>
+    <header
+      data-page-part="A"
+      className={cn(
+        'flex flex-col gap-1.5 border-b-[1.5px] border-foreground/20 pb-2.5',
+        className
+      )}
+    >
       {breadcrumb && breadcrumb.length > 0 && (
         <nav aria-label="Breadcrumb" className="type-small text-muted-foreground">
           <ol className="flex flex-wrap items-center gap-1">
@@ -155,7 +209,7 @@ export function PageHeader({
         </nav>
       )}
       {mark && <div className="mb-1">{mark}</div>}
-      {eyebrow && <p className="type-eyebrow text-heading -mb-1">{eyebrow}</p>}
+      {eyebrow && <p className={cn('type-eyebrow -mb-0.5', phoneHidden)}>{eyebrow}</p>}
       {count || titleAside ? (
         <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
@@ -169,7 +223,7 @@ export function PageHeader({
               data-count
               data-chip-count
               title={count.title}
-              className="type-chip mb-1 shrink-0 whitespace-nowrap rounded-full border-[1.5px] px-2.5 py-0.5 bg-chip-info-bg text-chip-info-fg border-chip-info-border"
+              className="font-mono text-xs mb-1 shrink-0 whitespace-nowrap tabular-nums text-muted-foreground"
             >
               {count.value.toLocaleString('en-GB')} {count.unit}
             </span>
@@ -180,14 +234,39 @@ export function PageHeader({
           {title}
         </Title>
       )}
+      {editorialQuestion && (
+        <p data-page-part="editorial" className="type-editorial text-foreground">
+          {editorialQuestion}
+        </p>
+      )}
       {meta}
+      {decision && (
+        <p
+          data-page-part="decision"
+          className="type-body max-w-[70ch] font-semibold text-foreground"
+        >
+          {typeof decision === 'string' ? renderInlineCode(decision) : decision}
+        </p>
+      )}
+      {takeaway && (
+        <p
+          data-page-part="takeaway"
+          className="type-body max-w-[70ch] border-l-2 border-primary pl-3 text-muted-foreground"
+        >
+          {typeof takeaway === 'string' ? renderInlineCode(takeaway) : takeaway}
+        </p>
+      )}
       {summary && actions ? (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="type-body text-muted-foreground">{summary}</p>
+          <p className={cn('type-body max-w-[70ch] text-muted-foreground', phoneHidden)}>
+            {typeof summary === 'string' ? renderInlineCode(summary) : summary}
+          </p>
           <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
         </div>
       ) : summary ? (
-        <p className="type-body text-muted-foreground">{summary}</p>
+        <p className={cn('type-body max-w-[70ch] text-muted-foreground', phoneHidden)}>
+          {typeof summary === 'string' ? renderInlineCode(summary) : summary}
+        </p>
       ) : actions ? (
         <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
       ) : null}
@@ -257,6 +336,30 @@ export function PageTabBar({
   if (import.meta.env.DEV && visible.length > 6)
     throw new Error('A page has at most 6 tabs (handoff 4.1, part C)')
   const refs = React.useRef<Record<string, HTMLButtonElement | null>>({})
+  const listRef = React.useRef<HTMLDivElement>(null)
+  const [canScrollRight, setCanScrollRight] = React.useState(false)
+  const updateScrollCue = React.useCallback(() => {
+    const el = listRef.current
+    if (!el) return
+    setCanScrollRight(el.scrollWidth - el.clientWidth - el.scrollLeft > 2)
+  }, [])
+  React.useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    updateScrollCue()
+    el.addEventListener('scroll', updateScrollCue, { passive: true })
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollCue) : null
+    ro?.observe(el)
+    return () => {
+      el.removeEventListener('scroll', updateScrollCue)
+      ro?.disconnect()
+    }
+  }, [updateScrollCue, visible.length])
+  // Labels, counts and late fonts change scrollWidth without resizing the bar.
+  const tabsSignature = visible.map((t) => `${t.label}|${t.count ?? ''}|${t.note ?? ''}`).join('\n')
+  React.useEffect(() => {
+    updateScrollCue()
+  }, [tabsSignature, updateScrollCue])
   const move = (to: number) => {
     const t = visible[(to + visible.length) % visible.length]
     rememberTabMove({ label, slug: t.slug })
@@ -282,58 +385,69 @@ export function PageTabBar({
     // refs is a ref object read at effect time, not render time
 
     refs.current[value]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [value])
+    updateScrollCue()
+  }, [value, updateScrollCue])
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      data-page-part="C"
-      className={cn('flex gap-0.5 overflow-x-auto border-b border-border', className)}
-    >
-      {visible.map((t, i) => {
-        const selected = t.slug === value
-        return (
-          // eslint-disable-next-line no-restricted-syntax -- a tab is not a Button: the tablist pattern needs role="tab" on the raw element
-          <button
-            key={t.slug}
-            ref={(el) => {
-              refs.current[t.slug] = el
-            }}
-            role="tab"
-            type="button"
-            id={tabId ? tabId(t.slug) : `tab-${t.slug}`}
-            aria-selected={selected}
-            aria-controls={selected && panelId ? panelId(t.slug) : undefined}
-            title={t.dot ? 'In progress' : undefined}
-            data-workshop-target={t.workshopTarget ?? `tab-${t.slug}`}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => {
-              rememberTabMove(null)
-              onChange(t.slug)
-            }}
-            onKeyDown={(e) => onKeyDown(e, i)}
-            className={cn(
-              // The board's tab: 13 px, 800, 39 px high (44 px on a phone); the chosen tab is ink text
-              // over a 3 px violet underline, the others are the secondary text colour.
-              'min-h-[39px] shrink-0 whitespace-nowrap px-3 py-2 font-sans text-[13px] font-extrabold leading-tight max-md:min-h-touch border-b-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-              selected
-                ? 'border-highlight-border text-foreground'
-                : 'border-transparent text-fg2 hover:text-foreground'
-            )}
-          >
-            {t.label}
-            {t.count !== undefined && <span className="ml-1 font-semibold">{t.count}</span>}
-            {t.note && <span className="ml-1.5 font-semibold text-muted-foreground">{t.note}</span>}
-            {t.dot && (
-              <span
-                aria-hidden="true"
-                data-tab-dot
-                className="ml-1.5 inline-block size-1.5 rounded-full bg-primary align-middle"
-              />
-            )}
-          </button>
-        )
-      })}
+    <div className={cn('relative', className)}>
+      <div
+        ref={listRef}
+        role="tablist"
+        aria-label={label}
+        data-page-part="C"
+        className="flex gap-5 overflow-x-auto border-b border-border"
+      >
+        {visible.map((t, i) => {
+          const selected = t.slug === value
+          return (
+            // eslint-disable-next-line no-restricted-syntax -- a tab is not a Button: the tablist pattern needs role="tab" on the raw element
+            <button
+              key={t.slug}
+              ref={(el) => {
+                refs.current[t.slug] = el
+              }}
+              role="tab"
+              type="button"
+              id={tabId ? tabId(t.slug) : `tab-${t.slug}`}
+              aria-selected={selected}
+              aria-controls={selected && panelId ? panelId(t.slug) : undefined}
+              title={t.dot ? 'In progress' : undefined}
+              data-workshop-target={t.workshopTarget ?? `tab-${t.slug}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => {
+                rememberTabMove(null)
+                onChange(t.slug)
+              }}
+              onKeyDown={(e) => onKeyDown(e, i)}
+              className={cn(
+                'min-h-[40px] shrink-0 whitespace-nowrap px-0.5 py-2.5 font-sans text-[14px] leading-tight transition-colors duration-120 max-md:min-h-touch border-b-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                selected
+                  ? 'border-highlight-border font-bold text-foreground'
+                  : 'border-transparent font-medium text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {t.label}
+              {t.count !== undefined && <span className="ml-1 font-semibold">{t.count}</span>}
+              {t.note && (
+                <span className="ml-1.5 font-semibold text-muted-foreground">{t.note}</span>
+              )}
+              {t.dot && (
+                <span
+                  aria-hidden="true"
+                  data-tab-dot
+                  className="ml-1.5 inline-block size-1.5 rounded-full bg-primary align-middle"
+                />
+              )}
+            </button>
+          )
+        })}
+      </div>
+      {canScrollRight && (
+        <span
+          aria-hidden="true"
+          data-tab-scroll-fade
+          className="pointer-events-none absolute top-0 bottom-px right-0 w-8 bg-gradient-to-l from-background via-background/80 to-transparent"
+        />
+      )}
     </div>
   )
 }
@@ -370,14 +484,17 @@ export interface LensBarProps {
   pillsLabel?: string
   /** The order of the pills, when a page draws them in another order than the five-dimension default. Dimensions left out follow in the default order. */
   order?: readonly LensDimension[]
-  /** One dashed pill, "Not mapped: Industry, Geography", for every dimension the page has no values for, instead of one pill each. */
+  /** One dashed pill, "Not mapped: Industry, Geography", for every dimension the page has no values for (legacy opt-in; hidden by default under R-Ladder Level 7). */
   groupNotMapped?: boolean
+  /** Explicitly show unmapped dimensions in the bar (default false — Level 7 metadata stays out of the top filter row). */
+  showNotMapped?: boolean
 }
 
 /**
- * The lens row: the word "Lens", then one pill per dimension ("Role ▾") that opens its choices.
- * Only the dimensions the page's records have; the rest named in one dashed "Not mapped: A, B" pill
- * at the end, never a badge on every card.
+ * The lens row: the word "Lens", then one pill per mapped/available dimension ("Role ▾").
+ * Unmapped dimensions are hidden from the top filter row by default (R-Ladder Level 7) so they
+ * never crowd the primary filters or clip the search box. When no dimension is available, the
+ * bar renders nothing.
  */
 export function LensBar({
   dimensions,
@@ -386,6 +503,7 @@ export function LensBar({
   pillsLabel = 'Lens',
   order,
   groupNotMapped,
+  showNotMapped = false,
 }: LensBarProps) {
   // The pills follow `order`; the dimensions it leaves out keep the default order after it.
   const sequence = [...(order ?? []), ...LENS_DIMENSIONS.filter((d) => !order?.includes(d))]
@@ -393,8 +511,8 @@ export function LensBar({
     .map((d) => dimensions.find((x) => x.dimension === d))
     .filter((x): x is LensDimensionState => x !== undefined)
   const ordered = all.filter((d) => d.control || d.available)
-  // The dimensions the page's records do not have are named once, in one dashed pill at the end.
-  const notMapped = all.filter((d) => !d.control && !d.available)
+  const notMapped = showNotMapped ? all.filter((d) => !d.control && !d.available) : []
+  if (ordered.length === 0 && notMapped.length === 0) return null
   return (
     <div
       data-page-part="D"
@@ -424,7 +542,7 @@ export function LensBar({
         ) : null
       )}
       {!groupNotMapped && notMapped.length > 0 && (
-        <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-dashed border-ink px-3 py-1 type-chip text-foreground">
+        <span className="inline-flex items-center gap-2 rounded-[4px] border border-dashed border-border px-3 py-1 type-chip text-foreground">
           Not mapped:{' '}
           {notMapped
             .map(
@@ -437,7 +555,7 @@ export function LensBar({
       {groupNotMapped && notMapped.length > 0 && (
         <span
           data-lens-not-mapped
-          className="inline-flex items-center gap-2 rounded-full border-2 border-dashed border-ink px-3 py-1 type-small font-bold"
+          className="inline-flex items-center gap-2 rounded-[4px] border border-dashed border-border px-3 py-1 type-small font-semibold"
         >
           Not mapped: {notMapped.map((d) => d.dimension).join(', ')}
         </span>
@@ -561,7 +679,10 @@ export function FilterRow({
       {lens && (
         <div className="contents" data-filter-lens>
           {lens}
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-border max-md:hidden" />
+          <span
+            aria-hidden="true"
+            className="mx-1 hidden h-5 w-px bg-border max-md:hidden [[data-page-part=D]+&]:inline-block"
+          />
         </div>
       )}
       {label && <span className="type-eyebrow text-muted-foreground mr-1">{label}</span>}
@@ -610,8 +731,8 @@ export function FilterRow({
           data-fit-item
           className={cn(
             'relative max-md:w-full',
-            // In the one filter row the search takes what is left at the right, never less than 120 px.
-            lens && 'ml-auto min-w-[120px] max-w-[220px] flex-1 [&>input]:w-full'
+            // In the one filter row the search takes what is left at the right, never less than 180 px.
+            lens && 'ml-auto min-w-[180px] max-w-[260px] flex-1 [&>input]:w-full'
           )}
         >
           <Search
@@ -629,7 +750,7 @@ export function FilterRow({
             {...search.dataAttrs}
             className={cn(
               search.placeholder ? 'w-[220px]' : 'w-[160px]',
-              'min-h-[32px] max-md:min-h-touch max-md:w-full max-md:text-base rounded-full border-2 border-ink bg-card pl-8 pr-3 type-small font-semibold'
+              'min-h-[32px] max-md:min-h-touch max-md:w-full max-md:text-base rounded-[6px] border border-transparent bg-muted focus:bg-card focus:border-border pl-8 pr-3 type-small font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
             )}
           />
         </div>
@@ -697,13 +818,30 @@ export interface RecordRowProps {
   trailing?: React.ReactNode
   /** A hover note on the row: why the record is listed. */
   hint?: string
+  /** R-Order: title + status on line 1, summary on line 2, muted metadata on line 3. */
+  ladderOrder?: boolean
 }
 
-/** A free word (a topic) in the one chip shape: neutral tone, no glyph. Registry words use `Chip`. */
-export function TagChip({ children }: { children: React.ReactNode }) {
+export interface TagChipProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** A tone for a word the registry does not hold (a difficulty, "Relevant"); neutral by default. */
+  tone?: ChipTone
+  /** The word shown, when it is not given as children. */
+  word?: React.ReactNode
+}
+
+/** A free word (a topic) in the one chip shape: neutral tone unless given one, no glyph. Registry words use `Chip`. */
+export function TagChip({ children, className, tone = 'neutral', word, ...rest }: TagChipProps) {
   return (
-    <span className="type-chip inline-flex items-center rounded-full border-[1.5px] border-chip-neutral-border bg-chip-neutral-bg px-2.5 py-1 whitespace-nowrap text-chip-neutral-fg">
-      {children}
+    <span
+      {...rest}
+      data-chip-tone={tone === 'neutral' ? undefined : tone}
+      className={cn(
+        'type-chip inline-flex items-center gap-1 rounded-[6px] border-[1.5px] px-2.5 py-1 whitespace-nowrap',
+        TONE_CLASS[tone],
+        className
+      )}
+    >
+      {word ?? children}
     </span>
   )
 }
@@ -736,6 +874,7 @@ export function RecordRow({
   trailing,
   hint,
   progress,
+  ladderOrder = false,
 }: RecordRowProps) {
   const [expanded, setExpanded] = React.useState(false)
   const panelId = React.useId()
@@ -749,7 +888,7 @@ export function RecordRow({
         (leading || trailing) && 'flex items-center gap-2',
         own &&
           cn(
-            'flex flex-wrap items-center rounded-2xl border bg-card text-card-foreground md:flex-nowrap',
+            'flex flex-wrap items-center rounded-[6px] border bg-card text-card-foreground md:flex-nowrap',
             hasMore && 'md:flex-wrap',
             selected ? 'border-2 border-highlight-border bg-highlight' : 'border-border'
           )
@@ -778,19 +917,21 @@ export function RecordRow({
         className={cn(
           'flex min-h-touch cursor-pointer items-center gap-2.5 px-3 py-2',
           !!progress?.length && 'max-sm:flex-wrap',
-          selected && !own && 'border-2',
+          selected && !own && 'border-l-[3px] border-l-highlight-border',
           own && 'min-w-0 flex-1 border-0 bg-transparent',
           (leading || trailing) && 'min-w-0 flex-1',
-          'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
           className
         )}
       >
-        {/* On a phone the type chip leads line 2 instead (two lines, decision 118). */}
-        {before && <div className="shrink-0 self-start pt-0.5 max-md:hidden">{before}</div>}
+        {/* On a phone the type chip leads line 2 instead (two lines, decision 118). Under R-Order (`ladderOrder`), type moves to metadata line 3. */}
+        {!ladderOrder && before && (
+          <div className="shrink-0 self-start pt-0.5 max-md:hidden">{before}</div>
+        )}
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              'text-[13.5px] font-extrabold leading-[1.15] text-card-foreground',
+              'text-[14px] font-semibold leading-[1.25] text-foreground',
               wrap ? 'break-words' : 'line-clamp-1 max-md:line-clamp-2'
             )}
           >
@@ -802,25 +943,51 @@ export function RecordRow({
               </span>
             )}
           </p>
-          {line2.length > 0 && (
-            <p
-              className="line-clamp-1 text-xs leading-[1.3] text-muted-foreground max-md:hidden"
-              data-row-line2
-            >
-              {line2.join(' · ')}
-            </p>
-          )}
-          {(before || (meta && meta.length > 0)) && (
-            // Phone line 2: the type chip, then the last two meta fields (publisher, date).
-            <div
-              className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-[1.3] text-muted-foreground md:hidden"
-              data-row-line2-phone
-            >
-              {before && <span className="shrink-0">{before}</span>}
-              <span className="truncate">
-                {(meta ?? []).slice(0, metaLimit).slice(-2).join(' · ')}
-              </span>
-            </div>
+          {ladderOrder ? (
+            <>
+              {summary && (
+                <p
+                  className="mt-0.5 line-clamp-2 text-[13px] leading-[1.35] text-foreground"
+                  data-row-summary
+                >
+                  {summary}
+                </p>
+              )}
+              {(before || (meta && meta.length > 0)) && (
+                <div
+                  className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs leading-[1.3] text-muted-foreground"
+                  data-row-metadata
+                >
+                  {before && <span className="shrink-0">{before}</span>}
+                  {meta && meta.length > 0 && (
+                    <span className="truncate">{meta.slice(0, metaLimit).join(' · ')}</span>
+                  )}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {line2.length > 0 && (
+                <p
+                  className="line-clamp-1 text-xs leading-[1.3] text-muted-foreground max-md:hidden"
+                  data-row-line2
+                >
+                  {line2.join(' · ')}
+                </p>
+              )}
+              {(before || (meta && meta.length > 0)) && (
+                // Phone line 2: the type chip, then the last two meta fields (publisher, date).
+                <div
+                  className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-[1.3] text-muted-foreground md:hidden"
+                  data-row-line2-phone
+                >
+                  {before && <span className="shrink-0">{before}</span>}
+                  <span className="truncate">
+                    {(meta ?? []).slice(0, metaLimit).slice(-2).join(' · ')}
+                  </span>
+                </div>
+              )}
+            </>
           )}
         </div>
         {progress && progress.length > 0 && (
@@ -866,7 +1033,7 @@ export function RecordRow({
         {!own && (
           <ChevronRight
             size={16}
-            strokeWidth={3}
+            strokeWidth={1.75}
             aria-hidden="true"
             className="shrink-0 text-primary"
           />
@@ -885,7 +1052,7 @@ export function RecordRow({
               aria-label={`${expanded ? 'Hide' : 'Show'} details of ${title}`}
               onClick={() => setExpanded((v) => !v)}
               data-row-expand
-              className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full text-primary-legible hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch max-md:min-w-touch"
+              className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-[4px] text-primary-legible hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid max-md:min-h-touch max-md:min-w-touch"
             >
               <ChevronRight
                 size={16}

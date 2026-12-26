@@ -19,6 +19,7 @@ import {
 } from '@/wasm/softhsm'
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { formatSessionTime } from '@/lib/format'
+import { RoleButton, WorkshopSchematicView } from '@/components/grammar'
 
 const CODE_SIGNING_KAT_SPECS: KatTestSpec[] = [
   {
@@ -215,9 +216,16 @@ export const BinarySigning: React.FC = () => {
       await new Promise((resolve) => setTimeout(resolve, 800))
       if (epoch !== operationEpoch.current) return
       const keyBytes = algInfo?.keyBytes ?? 1952
+      // FIPS 204 private key sizes (ML-DSA-44/65/87); SLH-DSA-128s private key is 64 B
+      const privateKeyBytes: Record<string, number> = {
+        'ML-DSA-44': 2560,
+        'ML-DSA-65': 4032,
+        'ML-DSA-87': 4896,
+        'SLH-DSA-SHA2-128s': 64,
+      }
       setKeyPair({
         publicKey: generateHex(keyBytes),
-        privateKey: generateHex(keyBytes + 64),
+        privateKey: generateHex(privateKeyBytes[selectedAlgorithm] ?? keyBytes * 2),
         algorithm: selectedAlgorithm,
       })
     }
@@ -339,10 +347,10 @@ export const BinarySigning: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Binary Signing with ML-DSA</h3>
+        <h3 className="type-section-title mb-2">Binary Signing with ML-DSA</h3>
         <p className="text-sm text-muted-foreground">
           Explore the signing sequence and example output sizes in the illustrative walkthrough, or
-          generate sample keys, hash the sample message, then sign and check its signature using the
+          generate sample keys, then sign the sample message and check its signature using the
           browser engine in live mode.
         </p>
       </div>
@@ -363,9 +371,65 @@ export const BinarySigning: React.FC = () => {
         </p>
       )}
 
+      {/* Dual Plain-Language / Engineering schematic switch */}
+      <WorkshopSchematicView
+        testId="code-signing-schematic-view"
+        label="Code signing workshop view"
+        steps={[
+          {
+            id: 'select',
+            label: `Parameter Set (${selectedAlgorithm})`,
+            standard: 'FIPS 204 ML-DSA',
+            state: 'done',
+            detail: algInfo
+              ? `pk ${algInfo.keyBytes.toLocaleString()} B · sig ${algInfo.sigBytes.toLocaleString()} B`
+              : 'Select NIST security category',
+          },
+          {
+            id: 'keygen',
+            label: 'Generate Signing Keypair',
+            standard: 'CKM_ML_DSA_KEY_PAIR_GEN',
+            state: keyPair ? 'done' : 'current',
+            detail: 'Private signing key stays in signer/HSM; public key ships to verifiers',
+          },
+          {
+            id: 'sign',
+            label: 'Sign Artifact',
+            standard: 'ML-DSA Sign (FIPS 204)',
+            state: signatureResult ? 'done' : keyPair ? 'current' : 'next',
+            detail: 'Detached signature binds release binary to signer identity',
+          },
+          {
+            id: 'verify',
+            label: 'Verifier Check on Target',
+            standard: 'ML-DSA Verify (FIPS 204)',
+            state:
+              signatureResult?.verified === true ? 'done' : signatureResult ? 'current' : 'next',
+            detail: 'Verifiers must accept ML-DSA before signers retire RSA/ECDSA',
+          },
+        ]}
+        terms={[
+          {
+            plain: 'Tamper-evident seal',
+            engineering: `${selectedAlgorithm} detached signature`,
+            note: 'Detects any bit flip in the release binary',
+          },
+          {
+            plain: 'Fingerprint of the file',
+            engineering: 'SHA-256 digest (32 B)',
+            note: 'Shown separately; ML-DSA here signs the message itself',
+          },
+          {
+            plain: 'Trusted verifier root',
+            engineering: 'Pinned ML-DSA public key / cert',
+            note: 'Deployed to endpoints before signer cutover',
+          },
+        ]}
+      />
+
       {/* Algorithm Selection */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">1. Select Algorithm</h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-3">1. Select Algorithm</h4>
         <div className="flex flex-wrap gap-2">
           {ALGORITHM_OPTIONS.map((alg) => (
             <Button
@@ -379,14 +443,14 @@ export const BinarySigning: React.FC = () => {
                 setKeyPair(null)
                 setSignatureResult(null)
               }}
-              className={`h-auto whitespace-normal px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`max-md:min-h-touch h-auto whitespace-normal px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 selectedAlgorithm === alg.name
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
               }`}
             >
               <div>{alg.name}</div>
-              <div className="text-[10px]">{alg.level}</div>
+              <div className="type-small">{alg.level}</div>
             </Button>
           ))}
         </div>
@@ -400,9 +464,9 @@ export const BinarySigning: React.FC = () => {
       </div>
 
       {/* Key Generation */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-bold text-foreground">2. Generate Keypair</h4>
+          <h4 className="type-block-title">2. Generate Keypair</h4>
           <div className="flex gap-2">
             <Button
               variant="outline"
@@ -426,7 +490,7 @@ export const BinarySigning: React.FC = () => {
                 variant="ghost"
                 onClick={handleReset}
                 disabled={isGenerating || isSigning}
-                className="text-sm"
+                className="text-sm max-md:min-h-touch"
               >
                 <RotateCcw size={14} className="mr-1" /> Reset
               </Button>
@@ -435,11 +499,11 @@ export const BinarySigning: React.FC = () => {
         </div>
 
         {keyPair && (
-          <div className="space-y-3 animate-fade-in">
+          <div className="space-y-3">
             {keyPair.isLive && (
-              <p className="text-[11px] text-status-success font-semibold">
+              <p className="type-small text-status-success font-semibold">
                 Real key generated in SoftHSM3 WASM via C_GenerateKeyPair(CKM_ML_DSA_KEY_PAIR_GEN,
-                CKP_{selectedAlgorithm.replace('-', '_')})
+                CKP_{selectedAlgorithm.replace(/-/g, '_')})
               </p>
             )}
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -451,7 +515,7 @@ export const BinarySigning: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleCopy(keyPair.publicKey, 'pubkey')}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch max-md:min-w-touch"
                 >
                   {copiedField === 'pubkey' ? (
                     <CheckCircle size={12} className="text-success" />
@@ -460,10 +524,10 @@ export const BinarySigning: React.FC = () => {
                   )}
                 </Button>
               </div>
-              <p className="font-mono text-[10px] text-muted-foreground break-all leading-relaxed">
+              <p className="font-mono type-code text-muted-foreground break-all leading-relaxed">
                 {truncateHex(keyPair.publicKey)}
               </p>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 {keyPair.isLive
                   ? `${(keyPair.publicKey.length / 2).toLocaleString()} B — CKA_VALUE extracted via C_GetAttributeValue`
                   : `${(keyPair.publicKey.length / 2).toLocaleString()} B`}
@@ -478,7 +542,7 @@ export const BinarySigning: React.FC = () => {
                   <Button
                     variant="ghost"
                     onClick={() => handleCopy(keyPair.privateKey, 'privkey')}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch max-md:min-w-touch"
                   >
                     {copiedField === 'privkey' ? (
                       <CheckCircle size={12} className="text-success" />
@@ -488,10 +552,10 @@ export const BinarySigning: React.FC = () => {
                   </Button>
                 )}
               </div>
-              <p className="font-mono text-[10px] text-muted-foreground break-all leading-relaxed">
+              <p className="font-mono type-code text-muted-foreground break-all leading-relaxed">
                 {keyPair.isLive ? keyPair.privateKey : truncateHex(keyPair.privateKey)}
               </p>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 {keyPair.isLive
                   ? 'CKA_EXTRACTABLE=FALSE — private key stays inside HSM boundary'
                   : `${(keyPair.privateKey.length / 2).toLocaleString()} B`}
@@ -503,8 +567,8 @@ export const BinarySigning: React.FC = () => {
 
       {/* Sign Input */}
       {keyPair && (
-        <div className="glass-panel p-4 animate-fade-in">
-          <h4 className="text-sm font-bold text-foreground mb-3">3. Sign Data</h4>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <h4 className="type-block-title mb-3">3. Sign Data</h4>
           <div className="space-y-3">
             <div>
               <label
@@ -523,13 +587,13 @@ export const BinarySigning: React.FC = () => {
                   setInputText(e.target.value)
                   setSignatureResult(null)
                 }}
-                className="w-full rounded-lg bg-muted/50 border border-border p-3 text-sm text-foreground font-mono resize-none focus:outline-none focus:border-primary/50"
+                className="w-full rounded-lg bg-muted/50 border border-border p-3 text-sm text-foreground font-mono resize-none focus:outline-none focus:border-primary/50 max-md:min-h-touch"
                 rows={3}
                 placeholder="Enter text to sign..."
               />
             </div>
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={handleSign}
               disabled={isSigning || isGenerating || !inputText.trim()}
               className="text-sm"
@@ -546,17 +610,17 @@ export const BinarySigning: React.FC = () => {
                     : 'Show example signing output'}
                 </>
               )}
-            </Button>
+            </RoleButton>
           </div>
         </div>
       )}
 
       {/* Signature Result */}
       {signatureResult && (
-        <div className="glass-panel p-4 animate-fade-in">
-          <h4 className="text-sm font-bold text-foreground mb-3">4. Result</h4>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <h4 className="type-block-title mb-3">4. Result</h4>
           {signatureResult.isLive && (
-            <p className="text-[11px] text-status-success font-semibold mb-3">
+            <p className="type-small text-status-success font-semibold mb-3">
               Real output from SoftHSM3 WASM — PKCS#11 v3.2 · FIPS 204 ML-DSA
             </p>
           )}
@@ -567,12 +631,12 @@ export const BinarySigning: React.FC = () => {
                   ? 'SHA-256 of the sample message'
                   : 'Illustrative digest — placeholder'}
                 {signatureResult.isLive && (
-                  <span className="ml-2 text-[10px] text-status-success font-normal">
+                  <span className="ml-2 type-small text-status-success font-normal">
                     (C_DigestInit + C_Digest, CKM_SHA256)
                   </span>
                 )}
               </span>
-              <p className="font-mono text-[10px] text-muted-foreground break-all mt-1">
+              <p className="font-mono type-code text-muted-foreground break-all mt-1">
                 {signatureResult.hash}
               </p>
             </div>
@@ -582,7 +646,7 @@ export const BinarySigning: React.FC = () => {
                   {signatureResult.isLive ? 'Signature' : 'Example signature display'} (
                   {signatureResult.algorithm})
                   {signatureResult.isLive && (
-                    <span className="ml-2 text-[10px] text-status-success font-normal">
+                    <span className="ml-2 type-small text-status-success font-normal">
                       (C_MessageSignInit + C_SignMessage)
                     </span>
                   )}
@@ -590,7 +654,7 @@ export const BinarySigning: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => handleCopy(signatureResult.signature, 'sig')}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch max-md:min-w-touch"
                 >
                   {copiedField === 'sig' ? (
                     <CheckCircle size={12} className="text-success" />
@@ -599,10 +663,10 @@ export const BinarySigning: React.FC = () => {
                   )}
                 </Button>
               </div>
-              <p className="font-mono text-[10px] text-muted-foreground break-all leading-relaxed">
+              <p className="font-mono type-code text-muted-foreground break-all leading-relaxed">
                 {truncateHex(signatureResult.signature, 120)}
               </p>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 {signatureResult.sigBytes.toLocaleString()} B
               </p>
             </div>
@@ -647,8 +711,8 @@ export const BinarySigning: React.FC = () => {
       )}
 
       {signatureResult?.isLive && (
-        <div className="glass-panel p-4 space-y-3">
-          <h4 className="text-sm font-bold text-foreground">5. Verify the received data</h4>
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+          <h4 className="type-block-title">5. Verify the received data</h4>
           <p className="text-xs text-muted-foreground">
             Change one character in the received data and run verification again. Each check uses
             the original signature and the same public key.
@@ -667,7 +731,7 @@ export const BinarySigning: React.FC = () => {
               setReceivedVerified(null)
               setOperationError(null)
             }}
-            className="w-full rounded-lg bg-muted/50 border border-border p-3 text-sm font-mono text-foreground focus:outline-none focus:border-primary/50"
+            className="w-full rounded-lg bg-muted/50 border border-border p-3 text-sm font-mono text-foreground focus:outline-none focus:border-primary/50 max-md:min-h-touch"
             rows={3}
           />
           <div className="flex flex-wrap gap-2">
@@ -675,6 +739,7 @@ export const BinarySigning: React.FC = () => {
               Verify against original signature
             </Button>
             <Button
+              className="max-md:min-h-touch"
               variant="ghost"
               onClick={() => {
                 setReceivedData(signatureResult.message)
@@ -705,10 +770,8 @@ export const BinarySigning: React.FC = () => {
       )}
 
       {/* Side-by-side Size Comparison */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Signature Size Comparison Across Algorithms
-        </h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-3">Signature Size Comparison Across Algorithms</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -739,7 +802,7 @@ export const BinarySigning: React.FC = () => {
                     <td className="p-2 font-mono text-xs text-foreground">
                       {alg.name}
                       {alg.name === selectedAlgorithm && (
-                        <span className="ml-2 text-[10px] text-primary font-bold">(selected)</span>
+                        <span className="ml-2 type-code text-primary font-bold">(selected)</span>
                       )}
                     </td>
                     <td className="p-2 text-right font-mono text-xs text-foreground">
@@ -763,10 +826,8 @@ export const BinarySigning: React.FC = () => {
       </div>
 
       {/* Supply chain context */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Why Code Signing Matters for PQC Migration
-        </h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-3">Why Code Signing Matters for PQC Migration</h4>
         <div className="space-y-2 text-xs text-muted-foreground">
           <p>
             Code signing is a critical supply chain security control. A quantum adversary who breaks

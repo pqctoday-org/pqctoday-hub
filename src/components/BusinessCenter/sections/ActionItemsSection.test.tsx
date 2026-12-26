@@ -38,7 +38,7 @@ describe('ActionItemsSection cards', () => {
     const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(titles).toEqual(['Base urgent', 'Base important', 'Nudged to 0.7'])
     expect(screen.getAllByRole('button', { name: /^Open:/ })).toHaveLength(3)
-    expect(screen.getByText(/\+1 more next-step available/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show 1 more next step' })).toBeInTheDocument()
   })
 
   it('says the reader is on track when there is nothing to do', () => {

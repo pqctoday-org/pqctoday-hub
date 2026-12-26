@@ -136,7 +136,7 @@ export function countriesText(fw: ComplianceFramework): string {
 export const REGION_CONTEXT: Record<RegionBloc, { title: string; body: string }> = {
   'North America': {
     title: 'North America',
-    body: 'US federal policy has several distinct scopes: CNSA 2.0 sets dated requirements for National Security Systems; Executive Order 14412 (June 2026) and OMB M-26-15 direct federal non-NSS agencies to transition prioritized key establishment by 31 Dec 2030 and signatures by 31 Dec 2031; and NIST IR 8547 (final, October 2026) sets the transition horizon for systems that follow NIST standards (quantum-vulnerable public-key algorithms deprecated after 2030 and disallowed after 2035). FIPS 140-3 (NIST CMVP) and FedRAMP carry certification and authorization weight. Canada (CCCS) cross-recognises FIPS 140-3 and tracks NIST PQC for federal procurement.',
+    body: 'US federal policy has several distinct scopes: CNSA 2.0 sets dated requirements for National Security Systems; Executive Order 14412 (June 2026) and OMB M-26-15 direct federal non-NSS agencies to transition prioritized key establishment by 31 Dec 2030 and signatures by 31 Dec 2031; and NIST IR 8547 (final, October 2026) sets the transition horizon for systems that follow NIST standards (quantum-vulnerable public-key algorithms deprecated after 2030 and disallowed after 2035). FIPS 140-3 (NIST CMVP) and FedRAMP carry certification and authorization weight. Canada (CCCS) cross-recognizes FIPS 140-3 and tracks NIST PQC for federal procurement.',
   },
   'European Union': {
     title: 'European Union',
@@ -168,7 +168,7 @@ export const REGION_CONTEXT: Record<RegionBloc, { title: string; body: string }>
   },
   Global: {
     title: 'Global instruments',
-    body: 'Cross-border frameworks operate above the national layer: ISO/IEC JTC 1/SC 27 standardises PQC algorithms internationally, Common Criteria (CCRA) provides mutual-recognition of product evaluations, IETF integrates PQC into internet protocols (TLS, SSH, CMS, S/MIME), SWIFT CSP applies to wholesale banking, and PCI DSS to card payments.',
+    body: 'Cross-border frameworks operate above the national layer: ISO/IEC JTC 1/SC 27 standardizes PQC algorithms internationally, Common Criteria (CCRA) provides mutual-recognition of product evaluations, IETF integrates PQC into internet protocols (TLS, SSH, CMS, S/MIME), SWIFT CSP applies to wholesale banking, and PCI DSS to card payments.',
   },
   Other: {
     title: 'Other',
@@ -225,7 +225,9 @@ export function filterFrameworks(
     }
   }
   if (f.country !== 'All') {
-    result = result.filter((fw) => fw.countries.some((c) => c.trim() === f.country))
+    // The lens can name several jurisdictions ("European Union,United States"): match any of them.
+    const wanted = f.country.split(',').map((c) => c.trim())
+    result = result.filter((fw) => fw.countries.some((c) => wanted.includes(c.trim())))
   }
   if (f.deadline !== 'All') {
     // Match on ANY stated date, so a phased framework is reachable from every bucket it belongs to.

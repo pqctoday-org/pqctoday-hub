@@ -26,6 +26,7 @@ import { matchesTrustTierFilter } from '@/components/common/TrustTierFilter'
 import { matchesAlgorithmFamilyFilter } from '@/components/common/AlgorithmFamilyFilter'
 import type { TrustTier } from '@/data/trustScore'
 import type { SortOption } from '@/components/Library/SortControl'
+import { emphasisRankFor } from '@/data/emphasisPersonas'
 import type { PersonaId } from '@/data/learningPersonas'
 import { matchesAllWords, tokenizeQuery } from '@/utils/searchMatch'
 
@@ -610,6 +611,16 @@ export function useLibraryPipeline(input: LibraryPipelineInput): LibraryPipeline
   const sortedItems = useMemo(() => {
     const items = [...filteredItems]
     switch (sortBy) {
+      case 'roleRelevance':
+        items.sort((a, b) => {
+          const aRank =
+            emphasisRankFor(a.emphasisPersonas, selectedPersona) ?? Number.MAX_SAFE_INTEGER
+          const bRank =
+            emphasisRankFor(b.emphasisPersonas, selectedPersona) ?? Number.MAX_SAFE_INTEGER
+          if (aRank !== bRank) return aRank - bRank
+          return publishedMs(b) - publishedMs(a)
+        })
+        break
       case 'relevance':
         // Publication date is the tie-breaker; the match ranking is applied last.
         items.sort((a, b) => publishedMs(b) - publishedMs(a))
@@ -656,7 +667,7 @@ export function useLibraryPipeline(input: LibraryPipelineInput): LibraryPipeline
       // a search is about the words typed, not the reader's role).
       const rank = new Map(items.map((i) => [i, libraryMatchRank(i, filterText)]))
       items.sort((a, b) => (rank.get(a) ?? 0) - (rank.get(b) ?? 0))
-    } else if (preferredCategories.length > 0 && !sortExplicit) {
+    } else if (sortBy !== 'roleRelevance' && preferredCategories.length > 0 && !sortExplicit) {
       items.sort((a, b) => {
         const aMatch = a.categories?.some((c) => preferredCategories.includes(c)) ? 0 : 1
         const bMatch = b.categories?.some((c) => preferredCategories.includes(c)) ? 0 : 1
@@ -664,7 +675,7 @@ export function useLibraryPipeline(input: LibraryPipelineInput): LibraryPipeline
       })
     }
     return items
-  }, [filteredItems, sortBy, sortExplicit, preferredCategories, filterText])
+  }, [filteredItems, sortBy, sortExplicit, preferredCategories, filterText, selectedPersona])
 
   return {
     activityItems,

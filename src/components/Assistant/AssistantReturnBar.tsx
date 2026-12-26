@@ -37,6 +37,28 @@ function focusOrigin(origin: string | undefined): void {
 }
 
 /**
+ * On a phone the drawer stays closed, so focus goes to the page: to its heading, once the page the
+ * bar led back to has drawn it. Focus the page has already taken for itself is left alone.
+ */
+function focusPage(): void {
+  const leaving = document.querySelector('#main-content h1')
+  let tries = 0
+  const look = () => {
+    const current = document.activeElement
+    if (current && current !== document.body && current.isConnected) return
+    const heading = document.querySelector<HTMLElement>('#main-content h1')
+    if (heading && (heading !== leaving || tries >= 30)) {
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+      heading.focus({ preventScroll: true })
+    } else if (++tries < 240) {
+      requestAnimationFrame(look)
+    }
+  }
+  // The pressed button is still on the page for this frame.
+  requestAnimationFrame(() => requestAnimationFrame(look))
+}
+
+/**
  * The one return control of a page opened from an answer. Desktop: "Back to your answer", which
  * reopens the drawer where it was. Phone: "Back to <page>", naming where it goes.
  */
@@ -82,6 +104,8 @@ export function AssistantReturnBar() {
     if (!phone) {
       useRightPanelStore.getState().open('chat')
       focusOrigin(target.origin)
+    } else {
+      focusPage()
     }
   }
 
@@ -100,7 +124,7 @@ export function AssistantReturnBar() {
       <div
         role="navigation"
         aria-label="Return"
-        className="fixed left-4 z-return-bar flex items-center rounded-full border-2 border-ink bg-highlight px-1 text-sm text-heading shadow-lg print:hidden"
+        className="fixed left-4 z-return-bar flex items-center rounded-[6px] border border-highlight-border bg-highlight px-1 text-sm text-heading shadow-md print:hidden"
         style={{ top: 'max(0.75rem, env(safe-area-inset-top))' }}
       >
         {button}

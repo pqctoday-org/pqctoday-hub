@@ -71,10 +71,11 @@ describe('GanttDetailPopover with a grouped row', () => {
 
   it('names the issuing body and country of the shown record', () => {
     wrap(<GanttDetailPopover isOpen onClose={() => {}} phase={row} focusEvent={events[3]} />)
-    expect(screen.getByTestId('gantt-popover-org')).toHaveTextContent(
-      'Cybersecurity and Infrastructure Security Agency (CISA)'
-    )
-    expect(screen.getByText('Testland')).toBeInTheDocument()
+    // The record viewer names them under its identity line.
+    const viewer = screen.getByRole('complementary', { name: 'Record: Agency Rule' })
+    expect(
+      within(viewer).getByText(/Cybersecurity and Infrastructure Security Agency \(CISA\)/)
+    ).toHaveTextContent('Cybersecurity and Infrastructure Security Agency (CISA) · Testland')
   })
 
   it('forgets a pick made in the popover once it closes', () => {

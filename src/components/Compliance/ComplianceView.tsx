@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BlockFrame } from '@/components/grammar/BlockFrame'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -18,7 +17,6 @@ import { useComplianceRefresh } from './services'
 import { Info, Workflow, ArrowLeft, X } from 'lucide-react'
 import type { StableTab } from '@/data/complianceStableTabs'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
-import { cn } from '@/lib/utils'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { ALL_JURISDICTIONS } from '@/data/jurisdictionsData'
@@ -29,7 +27,16 @@ import { useTrustTierFilter, matchesTrustTierFilter } from '../common/TrustTierF
 import type { ComplianceFramework } from '@/data/complianceData'
 import { useApplicability } from '@/hooks/useApplicability'
 import { logComplianceFilter, logComplianceSearch } from '../../utils/analytics'
-import { LensBar, PageHeader, PageTabBar, type PageTab } from '@/components/grammar'
+import {
+  LearningFrame,
+  LensBar,
+  NextAction,
+  PageHeader,
+  PageTabBar,
+  RoleButton,
+  type PageTab,
+} from '@/components/grammar'
+import { PILOT_COMPLIANCE } from '@/data/pilotGrammarCopy'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { certificateTag } from './certRecordLinks'
@@ -53,7 +60,14 @@ import {
 } from './recordFilters'
 import { useComplianceSelectionStore } from '@/store/useComplianceSelectionStore'
 import { useHistoryStore } from '@/store/useHistoryStore'
-import { useComplianceUrlState, isLandscapeTab, type MobileSection } from './useComplianceUrlState'
+import {
+  useComplianceUrlState,
+  isLandscapeTab,
+  pillarParamFor,
+  CERTIFICATES_LIST,
+  type MobileSection,
+} from './useComplianceUrlState'
+import { useValidatedTab } from '@/hooks/useValidatedTab'
 // ── Redesign components ────────────────────────────────────────────────────
 import { FrameworkViewerHost } from './redesign/FrameworkViewerHost'
 import { CSWP39AgilityExplorer } from './redesign/CSWP39AgilityExplorer'
@@ -66,7 +80,6 @@ import { ComplianceTabFrame, type ComplianceChrome } from './ComplianceTabFrame'
 import { CertifiedProductsTab } from './products/ProductsTab'
 import { ForYouTab } from './views/ForYouTab'
 import { complianceFrameworks as catalogueFrameworks } from '@/data/complianceData'
-import { formatDataSourceLine } from '@/lib/format'
 
 // ── Stable tab model ───────────────────────────────────────────────────────
 // Eight tabs, same order for every persona. Persona is a LENS (it tunes content
@@ -288,6 +301,32 @@ export const ComplianceView = ({
     handleRecSortDirChange,
     handleRecScopeChange,
   } = useComplianceUrlState(simEmbed, initialTab, initialCert)
+
+  // Validate `?tab=` against ROUTE_REGISTRY: canonicalize legacy aliases (e.g.
+  // `?tab=obligations` → `?tab=rules-standards`) and expose a safe fallback
+  // notice for unrecognized `?tab=` values.
+  const validatedTab = useValidatedTab<PageTabSlug>({
+    routePath: '/compliance',
+    defaultTab: 'rules-standards',
+  })
+  useEffect(() => {
+    if (simEmbed || validatedTab.resolution !== 'alias') return
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('tab', validatedTab.activeTab)
+        if (activeTab === 'records' && !next.get('list')) {
+          next.set('list', CERTIFICATES_LIST)
+        }
+        const pillarParam = pillarParamFor(activeTab)
+        if (pillarParam && !next.get('pillar')) {
+          next.set('pillar', pillarParam)
+        }
+        return next
+      },
+      { replace: true }
+    )
+  }, [simEmbed, validatedTab.resolution, validatedTab.activeTab, activeTab, setSearchParams])
 
   // Active pillar — derived from the landscape tab, kept in local state so the
   // pipeline can drive it independently.
@@ -713,7 +752,7 @@ export const ComplianceView = ({
     setPageActions({
       title: 'Standardization, Certification & Compliance',
       dataSource: complianceMetadata
-        ? formatDataSourceLine(complianceMetadata.filename, complianceMetadata.lastUpdate)
+        ? { name: complianceMetadata.filename, updated: complianceMetadata.lastUpdate }
         : undefined,
       onExport: exportTab ? handleTabExport : undefined,
       endorseUrl: buildEndorsementUrl({
@@ -764,13 +803,23 @@ export const ComplianceView = ({
     return lsIndustry !== 'All' && !list.includes(lsIndustry) ? [lsIndustry, ...list] : list
   }, [lsIndustry])
   const countries = useMemo(
-    () => ['All', ...ALL_JURISDICTIONS.map((j) => j.name).sort((a, b) => a.localeCompare(b))],
+    () => ALL_JURISDICTIONS.map((j) => j.name).sort((a, b) => a.localeCompare(b)),
     []
+  )
+  const selectedCountries = useMemo(
+    () =>
+      lsCountry === 'All'
+        ? []
+        : lsCountry
+            .split(',')
+            .map((c) => c.trim())
+            .filter(Boolean),
+    [lsCountry]
   )
   const lensFor = (roleNarrows: boolean) => (
     <LensBar
       groupNotMapped
-      order={['Industry', 'Geography', 'Role']}
+      order={['Geography', 'Industry', 'Role']}
       dimensions={[
         { dimension: 'NICE area', available: false, options: [], value: null },
         {
@@ -823,6 +872,10 @@ export const ComplianceView = ({
               items={countries}
               selectedId={lsCountry}
               onSelect={handleLsCountryChange}
+              multiSelectedIds={selectedCountries}
+              onMultiSelect={(ids) =>
+                handleLsCountryChange(ids.length === 0 ? 'All' : ids.join(','))
+              }
               defaultLabel="All"
               ariaLabel="Geography"
               searchable
@@ -838,16 +891,16 @@ export const ComplianceView = ({
   const recordCount = catalogueFrameworks.length + data.length
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Compliance"
       title="Standardization, Certification & Compliance"
       titleClassName="page-title"
-      summary="Learn who defines algorithms, how products are validated or evaluated, and how to investigate which regulatory sources may matter in a real engagement."
+      decision={PILOT_COMPLIANCE.decision}
+      takeaway={PILOT_COMPLIANCE.takeaway}
       count={
         recordCount > 0
           ? {
               value: recordCount,
               unit: 'records',
-              title: `${catalogueFrameworks.length.toLocaleString('en-GB')} rules and standards · ${data.length.toLocaleString('en-GB')} certification records`,
+              title: `${catalogueFrameworks.length.toLocaleString('en-GB')} active rules & standards + ${data.length.toLocaleString('en-GB')} certificate register records`,
             }
           : undefined
       }
@@ -860,12 +913,28 @@ export const ComplianceView = ({
   const notice = simEmbed ? null : (
     <>
       <LearningFrameBanner />
+      <div data-notice>
+        <LearningFrame
+          variant="light"
+          establishes={PILOT_COMPLIANCE.learningFrame.establishes}
+          doesNot={PILOT_COMPLIANCE.learningFrame.doesNot}
+        />
+      </div>
       {frameworkNotFoundMessage && (
         <div data-notice>
           <DeepLinkNotice
             kind="not-found"
             message={frameworkNotFoundMessage}
             onDismiss={clearFrameworkParam}
+          />
+        </div>
+      )}
+      {!simEmbed && validatedTab.fallbackNotice && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={validatedTab.fallbackNotice}
+            onDismiss={validatedTab.dismissNotice}
           />
         </div>
       )}
@@ -890,16 +959,14 @@ export const ComplianceView = ({
             <p className="font-medium text-status-error">CSV export failed</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{exportError.message}</p>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
+          <RoleButton
+            emphasis="quiet"
+            dense
             onClick={() => setExportError(null)}
-            className="h-auto px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
             aria-label="Dismiss export error"
           >
             Dismiss
-          </Button>
+          </RoleButton>
         </div>
       )}
       {/* Jump-back note after a CSWP.39 cross-walk navigation. */}
@@ -919,25 +986,21 @@ export const ComplianceView = ({
               'Arrived from the CSWP.39 cross-walk.'
             )}
           </span>
-          <Button
-            variant="ghost"
-            onClick={handleReturnToCswp39}
-            className="flex h-auto shrink-0 items-center gap-1 px-2 py-1 text-xs text-primary hover:bg-primary/10 hover:text-primary"
-          >
-            <ArrowLeft size={14} />
+          <RoleButton emphasis="quiet" dense onClick={handleReturnToCswp39}>
+            <ArrowLeft size={14} aria-hidden="true" />
             Back to CSWP.39
-          </Button>
-          <Button
-            variant="ghost"
+          </RoleButton>
+          <RoleButton
+            emphasis="quiet"
+            dense
             onClick={() => {
               setCswp39JumpActive(false)
               setCswp39JumpQuery('')
             }}
-            className="h-auto shrink-0 px-1.5 py-1 text-muted-foreground hover:text-foreground"
             aria-label="Dismiss cross-walk banner"
           >
-            <X size={14} />
-          </Button>
+            <X size={14} aria-hidden="true" />
+          </RoleButton>
         </div>
       )}
     </>
@@ -974,14 +1037,26 @@ export const ComplianceView = ({
     />
   )
 
+  const nextAction = simEmbed ? undefined : (
+    <NextAction
+      hubStep={
+        activePageTab === 'rules-standards'
+          ? { label: 'Open the lesson: Compliance strategy', href: '/learn/compliance-strategy' }
+          : PILOT_COMPLIANCE.nextAction.hubStep
+      }
+      ownToolsStep={PILOT_COMPLIANCE.nextAction.ownToolsStep}
+    />
+  )
+
   const chrome: ComplianceChrome = {
     header,
     notice,
     tabs,
     lensFor,
     isPhone,
-    className: cn('animate-fade-in', phoneGutter),
+    className: phoneGutter,
     viewer: frameworkViewer,
+    nextAction,
     // On a phone the list shape shows the role the Role pill orders by among the filters in force.
     role:
       personaForLens && roleOrdered

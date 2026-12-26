@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, type FC } from 'react'
 import { CheckCircle2, XCircle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import type { DrillItem } from '../data'
 
 interface Props {
@@ -22,8 +22,8 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-5">
-        <h3 className="text-lg font-semibold text-foreground">{heading}</h3>
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <h3 className="type-block-title">{heading}</h3>
         <p className="text-sm text-muted-foreground mt-1">{intro}</p>
         {answered.length > 0 && (
           <p className="text-xs text-muted-foreground mt-3" aria-live="polite">
@@ -36,7 +36,7 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
         const choice = picked[item.id]
         const done = choice !== undefined
         return (
-          <div key={item.id} className="glass-panel p-5">
+          <div key={item.id} className="rounded-2xl border border-border bg-card p-5">
             <fieldset className="space-y-3">
               <legend className="text-sm font-semibold text-foreground mb-3">{item.prompt}</legend>
               {item.context && <p className="text-xs text-muted-foreground">{item.context}</p>}
@@ -51,10 +51,9 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
                         ? 'border-status-error bg-status-error/10'
                         : 'border-border'
                   return (
-                    <Button
+                    <RoleButton
                       key={i}
-                      type="button"
-                      variant="outline"
+                      emphasis={selected ? 'primary' : 'secondary'}
                       disabled={done}
                       aria-pressed={selected}
                       onClick={() => setPicked((prev) => ({ ...prev, [item.id]: i }))}
@@ -75,24 +74,20 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
                         />
                       )}
                       <span className="text-foreground">{option.text}</span>
-                    </Button>
+                    </RoleButton>
                   )
                 })}
               </div>
-              {done && (
-                <p className="text-sm text-foreground/90 bg-muted/50 rounded-lg p-3 border border-border">
-                  {item.why}
-                </p>
-              )}
+              {done && <p className="text-sm text-foreground/90 p-3">{item.why}</p>}
             </fieldset>
           </div>
         )
       })}
 
       {answered.length > 0 && (
-        <Button type="button" variant="link" size="sm" onClick={() => setPicked({})}>
+        <RoleButton emphasis="quiet" onClick={() => setPicked({})}>
           Start again
-        </Button>
+        </RoleButton>
       )}
     </div>
   )

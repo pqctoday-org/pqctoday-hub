@@ -5,10 +5,10 @@
  * columns, the "next move" decision card, and the End-Quarter report modal.
  * No store access — everything arrives via props.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { Workbench } from '@/components/grammar'
+import { Workbench, Expander } from '@/components/grammar'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { MATURITY_LEVEL_NAMES } from '@/data/phaseMaturity'
 import { mulberry32 } from '@/simulation/rng'
@@ -121,16 +121,17 @@ export function ResCol({ title, items }: { title: string; items: ResItem[] }) {
           const inner = (
             <>
               <span
+                aria-hidden="true"
                 className={`grid h-4 w-4 shrink-0 place-items-center rounded-full text-sim-micro font-bold ${
                   r.done
                     ? 'bg-success text-success-foreground'
                     : 'border border-border text-transparent'
                 }`}
               >
-                ✓
+                {r.done ? '✓' : ''}
               </span>
               <span className="min-w-0 flex-1 text-left">
-                <span className="block text-[11.5px] font-semibold text-foreground">{r.label}</span>
+                <span className="block type-small font-semibold text-foreground">{r.label}</span>
                 <span className="block font-mono text-sim-micro text-muted-foreground">
                   {r.onOpen
                     ? 'opens in simulation'
@@ -146,14 +147,17 @@ export function ResCol({ title, items }: { title: string; items: ResItem[] }) {
           }`
           if (!resolvable)
             return (
-              <div
-                key={r.id + r.to}
-                aria-disabled="true"
-                title="This resource has moved — it'll return when the link is updated."
-                className={`${cls} cursor-not-allowed border-warning/40 bg-warning/5 opacity-60`}
-              >
-                {inner}
-              </div>
+              <Fragment key={r.id + r.to}>
+                <div
+                  aria-disabled="true"
+                  className={`${cls} cursor-not-allowed border-warning/40 bg-warning/5 opacity-60`}
+                >
+                  {inner}
+                </div>
+                <Expander compact title="Why?">
+                  This resource has moved — it'll return when the link is updated.
+                </Expander>
+              </Fragment>
             )
           // embed in-sim (keeps the sim header) when onOpen is set; else navigate
           return r.onOpen ? (
@@ -194,6 +198,33 @@ interface DecisionCard {
   kind?: StepKind
 }
 
+/**
+ * What to do after a right call. The phone shows the control below this line and finishes most
+ * steps in place, so it names the action; the board shows it above and opens the resource.
+ */
+export function nextStepText(kind: StepKind, onPhone: boolean): string {
+  if (kind === 'measure')
+    return `Next: meet the target shown ${onPhone ? 'below' : 'above'}. The step completes when the run reaches it.`
+  if (!onPhone)
+    return 'Next: open the unlocked resource above to complete this step and earn credit before ending the quarter.'
+  switch (kind) {
+    case 'learn':
+      return 'Next: open the lesson below, then mark it complete.'
+    case 'activity':
+      return 'Next: read the brief below and file it.'
+    case 'workshop':
+      return 'Next: see the result below and log it.'
+    case 'architecture':
+      return 'Next: choose a pattern for the connections below.'
+    case 'catalog':
+      return 'Next: open the list below, then mark it complete.'
+    case 'recurrence':
+      return 'Next: repeat this check in another quarter, as shown below.'
+    default:
+      return 'Next: open the resource below. Opening it completes the step.'
+  }
+}
+
 export function DecisionSection({
   phaseId,
   ctx,
@@ -219,6 +250,8 @@ export function DecisionSection({
   onClearAttempt,
   onShowProgress,
   note,
+  activityAlreadyDecided,
+  revealOutcome = false,
 }: {
   phaseId: PhaseId
   ctx: MoveCtx
@@ -260,6 +293,8 @@ export function DecisionSection({
    *  carries in THIS phase, stated in the feedback box itself so the player
    *  sees what the misstep cost without hunting for the setback toast. */
   wrongPickCostQuarters?: number
+  /** True when the player already answered this activity's decision correctly in this run. */
+  activityAlreadyDecided?: boolean
   /** W3 — the run seed. Option order is shuffled deterministically from this
    *  plus the step's own identity, so the correct answer is neither always in
    *  slot A nor a function of the visible step counter, and the order is stable
@@ -279,6 +314,10 @@ export function DecisionSection({
   /** 09-28 (content plan P5): a context note for the next move (e.g. the
    *  architecture step needs more decisions than are unlocked yet). */
   note?: ReactNode
+  /** Phone only: after a pick, bring the result onto the screen and move focus to it, and put
+   *  the step's control under it. The options fill a phone, so the result landed below the
+   *  fold. An answer restored from a saved run does not scroll. */
+  revealOutcome?: boolean
 }) {
   // W3: the persisted attempt is the source of truth, but the component also
   // holds its own submitted-pick so single-attempt semantics survive even
@@ -296,6 +335,25 @@ export function DecisionSection({
     if (prevAttempt && !attempt) setLocalPick(null)
   }
 
+  const sectionRef = useRef<HTMLDivElement>(null)
+  const outcomeRef = useRef<HTMLDivElement>(null)
+  const [pickCount, setPickCount] = useState(0)
+  useEffect(() => {
+    const el = outcomeRef.current
+    if (!revealOutcome || pickCount === 0 || !el) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+    el.focus({ preventScroll: true })
+  }, [pickCount, revealOutcome])
+  // The next question replaces the one just finished: show it from its top.
+  const moveKey = nextMove ? `${phaseId}:${nextMove.act.id}:${nextMove.step.to}` : phaseId
+  const shownMoveRef = useRef(moveKey)
+  useEffect(() => {
+    if (shownMoveRef.current === moveKey) return
+    shownMoveRef.current = moveKey
+    if (revealOutcome) sectionRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [moveKey, revealOutcome])
+
   // wrong-move pool: context-aware traps (SIM_MOVES) + framework Common Failures.
   const ctxTraps = (SIM_MOVES[phaseId] ?? [])
     .map((m) => ({ m, res: m.evaluate(ctx) }))
@@ -308,7 +366,7 @@ export function DecisionSection({
     return (
       <div className="mb-4 rounded-lg border border-success bg-success/10 p-3">
         <div className="font-mono text-sim-micro font-extrabold text-success">✓ PHASE CLEARED</div>
-        <div className="mt-0.5 text-[12.5px] font-bold text-foreground">
+        <div className="mt-0.5 type-small font-bold text-foreground">
           Scenario progress complete{gate ? ` — sample Gate ${gate.id}` : ''}.
         </div>
       </div>
@@ -323,6 +381,7 @@ export function DecisionSection({
   const attemptKey = `${phaseId}:${nextMove.act.id}:${nextMove.step.to}`
   const stepRng = mulberry32(((runSeed ?? 0) ^ hashKey(attemptKey)) >>> 0)
   const wrong = pickWrong(pool, hashKey(attemptKey), 2)
+  const displayActId = nextMove.act.id.replace(/^(\d+\.\d+)-.+$/, '$1')
   const correctCard: DecisionCard = {
     correct: true,
     // WP2.6: a strategy-shaped decision phrasing when the activity has one,
@@ -330,7 +389,7 @@ export function DecisionSection({
     // next to strategy-shaped traps. Falls back to the step's own label for
     // any activity not yet authored one — never a broken or empty card.
     label: nextMove.act.decision ?? nextMove.step.label,
-    detail: `${nextMove.act.id} · ${nextMove.act.title}`,
+    detail: `${displayActId} · ${nextMove.act.title}`,
     kind: nextMove.step.kind,
   }
   const wrongCards: DecisionCard[] = wrong.map((w) => ({
@@ -345,70 +404,82 @@ export function DecisionSection({
     ...wrongCards.slice(insertAt),
   ]
 
-  const chosen = attempt ? attempt.index : localPick?.key === attemptKey ? localPick.index : null
+  const chosen = attempt
+    ? attempt.index
+    : localPick?.key === attemptKey
+      ? localPick.index
+      : activityAlreadyDecided
+        ? insertAt
+        : null
   const chosenCard = chosen != null ? (cards[chosen] ?? null) : null
   const step = nextMove.step
+  // Keep one focused next-resource action in Decide (while activityAlreadyDecided skips
+  // re-asking the identical A/B/C decision for subsequent resources in the same activity).
+  const stepsToRun = [step]
 
   // 09-28 nav remediation (WP1): the control that actually DOES the step —
   // open it in the sim, deep-link to it, or say it moved — plus the optional
   // in-place completion. Shared by the correct-pick outcome and the pick-stands
   // wrong outcome, so a wrong pick on Realistic/Hard still leaves a way forward
   // (it used to render only after a correct pick: a hard dead end on phones).
-  const stepAction = (
-    <>
-      {step.kind === 'measure' && renderMeasure ? (
-        renderMeasure(step)
-      ) : canEmbed(step) ? (
+  const renderStepControl = (s: TreeStep, idx: number) => (
+    <Fragment key={`${s.to}-${idx}`}>
+      {s.kind === 'measure' && renderMeasure ? (
+        renderMeasure(s)
+      ) : canEmbed(s) ? (
         <Button
           type="button"
           variant="ghost"
-          onClick={() => onOpenStep(step)}
+          onClick={() => onOpenStep(s)}
           className="flex h-auto w-full items-center gap-2.5 rounded-md border border-success/40 bg-card px-3 py-2 hover:bg-muted/60"
         >
           <span
-            className={`rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[step.kind]}`}
+            className={`rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[s.kind]}`}
           >
-            {step.kind}
+            {s.kind}
           </span>
           <span className="min-w-0 flex-1 truncate text-left text-sim-body font-semibold text-foreground">
-            {step.label}
+            {s.label}
           </span>
           <span className="shrink-0 font-mono text-sim-micro text-primary">open here →</span>
         </Button>
-      ) : canResolveDeepLink(step.to) ? (
+      ) : canResolveDeepLink(s.to) ? (
         <Link
-          to={step.to}
+          to={s.to}
           onClick={() => {
             markSimResume()
-            if (step.kind === 'reference' && step.refId) onVisitRef(step.refId)
+            if (s.kind === 'reference' && s.refId) onVisitRef(s.refId)
           }}
+          data-step-link
           className="flex items-center gap-2.5 rounded-md border border-success/40 bg-card px-3 py-2 hover:bg-muted/60"
         >
           <span
-            className={`rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[step.kind]}`}
+            className={`rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[s.kind]}`}
           >
-            {step.kind}
+            {s.kind}
           </span>
           <span className="min-w-0 flex-1 truncate text-sim-body font-semibold text-foreground">
-            {step.label}
+            {s.label}
           </span>
           <span className="shrink-0 font-mono text-sim-micro text-primary">open →</span>
         </Link>
       ) : (
-        // WS-06: target no longer resolves — show a notice, never a dead link.
-        <div
-          className="flex items-center gap-2.5 rounded-md border border-warning/40 bg-warning/5 px-3 py-2"
-          title="This resource has moved — it'll return when the link is updated."
-        >
-          <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-foreground">
-            {step.label}
-          </span>
-          <span className="shrink-0 font-mono text-sim-micro text-warning">resource moved</span>
-        </div>
+        <>
+          <div className="flex items-center gap-2.5 rounded-md border border-warning/40 bg-warning/5 px-3 py-2">
+            <span className="min-w-0 flex-1 truncate type-small font-semibold text-foreground">
+              {s.label}
+            </span>
+            <span className="shrink-0 font-mono text-sim-micro text-warning">resource moved</span>
+          </div>
+          <Expander compact title="Why?">
+            This resource has moved — it&apos;ll return when the link is updated.
+          </Expander>
+        </>
       )}
-      {step.kind === 'measure' && renderMeasure ? null : renderCompletion?.(step)}
-    </>
+      {s.kind === 'measure' && renderMeasure ? null : renderCompletion?.(s)}
+    </Fragment>
   )
+  const stepAction = <>{stepsToRun.map((s, idx) => renderStepControl(s, idx))}</>
 
   // What a right call opens: the control that does the step. It is the workbench's run slot, so it
   // sits under the options, where the player's eye already is. After a wrong pick that stands, the
@@ -435,6 +506,7 @@ export function DecisionSection({
               // and the guard here stops the consequence callbacks re-firing.
               if (chosen != null) return
               setLocalPick({ key: attemptKey, index: i })
+              setPickCount((n) => n + 1)
               onDecide?.(attemptKey, i, c.correct)
               if (!c.correct) {
                 // WS-16 / PR-5: record which Common Failure the player fell for —
@@ -442,11 +514,8 @@ export function DecisionSection({
                 // Telemetry always records the misstep; the CONSEQUENCE is
                 // difficulty-scoped below.
                 logSimTrapPick(phaseId, c.label)
-                recordTrapPick(phaseId, c.label)
-                // Easy advertises a FREE retry, so it charges neither the
-                // score penalty nor the clock setback — "free" has to mean
-                // free. Realistic/Hard charge exactly once.
                 if (!allowRetry) {
+                  recordTrapPick(phaseId, c.label)
                   onTrapPicked?.()
                   onWrongPick?.(c.label)
                 }
@@ -481,15 +550,19 @@ export function DecisionSection({
         <div className="font-mono text-sim-micro font-extrabold text-success">
           ✓ Right call — {chosenCard.detail}
         </div>
+        <div className="mt-1 type-small leading-snug text-foreground">
+          {nextStepText(step.kind, revealOutcome)}
+        </div>
+        {revealOutcome && <div className="mt-2 flex flex-col gap-2">{stepAction}</div>}
       </div>
     ) : chosenCard ? (
       <div className="rounded-lg border border-destructive bg-destructive/5 p-3">
         <div className="mb-0.5 font-mono text-sim-micro font-extrabold text-destructive">
           ✕ Common failure
         </div>
-        <div className="text-[11px] leading-snug text-muted-foreground">{chosenCard.detail}</div>
+        <div className="type-small leading-snug text-muted-foreground">{chosenCard.detail}</div>
         {wrongPickCostQuarters != null && (
-          <div className="mt-1 text-[10.5px] font-semibold leading-snug text-destructive">
+          <div className="mt-1 type-small font-semibold leading-snug text-destructive">
             {allowRetry ? (
               'Easy mode: retry without a score penalty or clock setback.'
             ) : (
@@ -503,7 +576,7 @@ export function DecisionSection({
         {/* W3 #13: ground the consequence in THIS run's live Mosca state when the
             player is already over the line — felt, not a flashcard. */}
         {ctx.over > 0 && (
-          <div className="mt-1 text-[10.5px] font-semibold leading-snug text-destructive">
+          <div className="mt-1 type-small font-semibold leading-snug text-destructive">
             In your scenario: you&apos;re already {ctx.over}y over the Mosca line — a misstep here
             keeps {ctx.sector.label.toLowerCase()} data exposed past Q-Day.
           </div>
@@ -512,7 +585,7 @@ export function DecisionSection({
             pick teaches WHY mine ≠ the right one — not just trial-and-error. */}
         <div className="mt-2 rounded-md border border-success/30 bg-success/5 px-2.5 py-1.5">
           <span className="font-mono text-sim-micro font-bold text-success">SOUND MOVE</span>
-          <div className="text-[11px] font-semibold leading-snug text-foreground">
+          <div className="type-small font-semibold leading-snug text-foreground">
             {correctCard.label}
           </div>
           <div className="text-sim-micro leading-snug text-muted-foreground">
@@ -556,7 +629,7 @@ export function DecisionSection({
     ) : null
 
   return (
-    <div className="mb-4">
+    <div ref={sectionRef} className="mb-4 scroll-mt-20">
       {/* Block 10, the workbench: the options are the controls, the step the pick opens is the run
           bar, and what the pick means is the instrument. */}
       <Workbench
@@ -571,8 +644,8 @@ export function DecisionSection({
               <span className="grid h-5 min-w-[26px] place-items-center rounded bg-primary px-1 font-mono text-sim-chip font-extrabold text-primary-foreground">
                 L{nextMove.band.level}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[10.5px] text-muted-foreground">
-                Toward {MATURITY_LEVEL_NAMES[nextMove.band.level]} · {nextMove.act.id}{' '}
+              <span className="min-w-0 flex-1 truncate type-small text-muted-foreground">
+                Toward {MATURITY_LEVEL_NAMES[nextMove.band.level]} · {displayActId}{' '}
                 {nextMove.act.title}
               </span>
               {assessRec && (
@@ -589,18 +662,35 @@ export function DecisionSection({
                 surfaced here so every player sees it, not just those who trigger the
                 scripted walkthrough. */}
             {nextMove.act.do && (
-              <p className="text-[11px] leading-snug text-muted-foreground">{nextMove.act.do}</p>
+              <p className="type-small leading-snug text-muted-foreground">{nextMove.act.do}</p>
             )}
             {note && (
-              <div className="rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 text-[11px] leading-snug text-foreground">
+              <div className="rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 type-small leading-snug text-foreground">
                 {note}
               </div>
             )}
             {options}
           </>
         }
-        run={showStepAction ? <div className="flex flex-col gap-2">{stepAction}</div> : null}
-        instrument={outcome}
+        run={
+          showStepAction && !revealOutcome ? (
+            <div className="flex flex-col gap-2">{stepAction}</div>
+          ) : null
+        }
+        instrument={
+          outcome && revealOutcome ? (
+            <div
+              ref={outcomeRef}
+              tabIndex={-1}
+              data-testid="decision-outcome"
+              className="scroll-mt-20 outline-none"
+            >
+              {outcome}
+            </div>
+          ) : (
+            outcome
+          )
+        }
       />
     </div>
   )
@@ -662,10 +752,10 @@ export function QuarterReport({
         className="relative z-10 max-h-[88vh] w-[560px] max-w-[92vw] overflow-auto rounded-2xl border border-border bg-card"
       >
         <div className="rounded-t-2xl bg-foreground px-5 py-4 text-background">
-          <div className="font-mono text-sim-micro font-bold uppercase tracking-[0.16em] text-background">
+          <div className="type-eyebrow font-mono text-sim-micro font-bold text-background">
             Quarter Report
           </div>
-          <div className="mt-0.5 text-[19px] font-extrabold">
+          <div className="mt-0.5 type-stat font-extrabold text-background">
             {report.from} → {report.to}
           </div>
         </div>
@@ -673,19 +763,17 @@ export function QuarterReport({
           <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-xl border border-border bg-card p-3">
               <Eyebrow>Q-Day horizon</Eyebrow>
-              <div className="mt-0.5 text-xl font-extrabold text-destructive">
-                {report.clockTo}y left
-              </div>
-              <div className="text-[10.5px] text-muted-foreground">
+              <div className="mt-0.5 type-stat text-destructive">{report.clockTo}y left</div>
+              <div className="type-small text-muted-foreground">
                 −{drift}y this quarter · over by {report.over}y
               </div>
             </div>
             <div className="rounded-xl border border-border bg-card p-3">
               <Eyebrow>Phases cleared</Eyebrow>
-              <div className="mt-0.5 text-xl font-extrabold text-success">
+              <div className="mt-0.5 type-stat text-success">
                 {report.clearedTo}/{report.totalPhases}
               </div>
-              <div className="text-[10.5px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 {report.clearedTo > report.clearedFrom
                   ? `+${report.clearedTo - report.clearedFrom} this quarter`
                   : 'no change'}
@@ -699,7 +787,7 @@ export function QuarterReport({
               {report.aiProgress.map((t, i) => (
                 <div
                   key={i}
-                  className="mb-1 flex items-center gap-2 text-[12px] text-muted-foreground"
+                  className="mb-1 flex items-center gap-2 type-small text-muted-foreground"
                 >
                   <span className="text-primary">▸</span>
                   {t}
@@ -721,7 +809,7 @@ export function QuarterReport({
                   >
                     {sev.icon}
                   </span>
-                  <span className="text-[12px] leading-snug text-muted-foreground">
+                  <span className="type-small leading-snug text-muted-foreground">
                     <span className="sr-only">{sev.label}: </span>
                     {e.txt}
                   </span>
@@ -735,7 +823,7 @@ export function QuarterReport({
               <Eyebrow className="mb-1 flex items-center gap-1.5 text-warning">
                 Consequences <PlanningBadge />
               </Eyebrow>
-              <div className="text-[12.5px] leading-snug text-foreground">
+              <div className="type-small leading-snug text-foreground">
                 {report.effects.setbackQuarters && (
                   <div>
                     ⏱ {report.effects.setbackQuarters} quarter
@@ -754,13 +842,13 @@ export function QuarterReport({
 
           <div className="mb-4 rounded-xl border border-primary bg-primary/10 p-3">
             <Eyebrow className="mb-1 block text-primary">Recommended next move</Eyebrow>
-            <div className="text-[12.5px] leading-snug text-foreground">{report.recommend}</div>
+            <div className="type-small leading-snug text-foreground">{report.recommend}</div>
           </div>
 
           <Button
             type="button"
             onClick={onClose}
-            className="h-auto w-full rounded-lg bg-primary py-2.5 text-[13px] font-extrabold text-background"
+            className="h-auto w-full rounded-lg bg-primary py-2.5 type-body font-extrabold text-background"
           >
             Continue →
           </Button>

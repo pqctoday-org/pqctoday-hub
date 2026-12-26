@@ -31,7 +31,7 @@ describe('CryptoMgmtModernization workshop step descriptions', () => {
     )
     const step = screen.getByTestId('part-clm-vendor-evaluator')
     expect(step).toHaveTextContent(
-      'Interactive scorecard for practising how to evaluate fictional CLM platform profiles on PQC readiness criteria.'
+      'Interactive scorecard for practicing how to evaluate fictional CLM platform profiles on PQC readiness criteria.'
     )
     expect(step).not.toHaveTextContent(/Venafi|AppViewX|Keyfactor/)
   })

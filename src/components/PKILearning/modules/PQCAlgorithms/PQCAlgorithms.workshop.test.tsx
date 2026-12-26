@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable testing-library/no-node-access -- finds a table row by its data attribute */
 /**
- * Behaviour of the three workshop steps with the OpenSSL service replaced by a stand-in that
+ * Behavior of the three workshop steps with the OpenSSL service replaced by a stand-in that
  * returns fixed bytes. The real tool is exercised by the local test of the same name.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -155,8 +155,11 @@ describe('step 2: ML-DSA sign and verify', () => {
 })
 
 describe('step 3: size comparator', () => {
-  it('lists every algorithm with the registry values', () => {
+  it('lists every algorithm (including SLH-DSA-SHA2-128s, SLH-DSA-SHA2-256f, and LMS) with the registry values and aria-pressed toggles', () => {
     renderStep(<SizeComparator />)
+    expect(COMPARATOR_NAMES).toContain('SLH-DSA-SHA2-128s')
+    expect(COMPARATOR_NAMES).toContain('SLH-DSA-SHA2-256f')
+    expect(COMPARATOR_NAMES).toContain('LMS-SHA256 (H20/W8)')
     for (const name of COMPARATOR_NAMES) {
       const row = document.querySelector(`[data-row="${name}"]`) as HTMLElement
       expect(row, name).not.toBeNull()
@@ -168,6 +171,13 @@ describe('step 3: size comparator', () => {
         ).toBeGreaterThan(0)
       }
     }
+    const sigColBtn = screen.getByRole('button', { name: 'Signature / ciphertext' })
+    const pkColBtn = screen.getByRole('button', { name: 'Public / encapsulation key' })
+    expect(sigColBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(pkColBtn).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(pkColBtn)
+    expect(sigColBtn).toHaveAttribute('aria-pressed', 'false')
+    expect(pkColBtn).toHaveAttribute('aria-pressed', 'true')
     expect(execute).not.toHaveBeenCalled()
   })
 })

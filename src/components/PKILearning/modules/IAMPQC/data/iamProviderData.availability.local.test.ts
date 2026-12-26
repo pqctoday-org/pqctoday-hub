@@ -9,7 +9,7 @@ const lookup = vi.mocked(getCatalogStatus)
 beforeEach(() => lookup.mockReset())
 
 describe('IAM availability does not manufacture vendor release evidence', () => {
-  it('keeps missing catalogue entries and unverified evidence unknown even with a target year', () => {
+  it('keeps missing catalog entries and unverified evidence unknown even with a target year', () => {
     const sample = {
       ...IAM_VENDORS[0],
       catalogName: 'Fictional unlisted provider',
@@ -31,22 +31,20 @@ describe('IAM availability does not manufacture vendor release evidence', () => 
     expect(PQC_STATUS_LABELS[getVendorPqcStatus(IAM_VENDORS[0])].label).toBe('Partial support')
   })
 
-  it('distinguishes catalogue availability from GA and an explicit roadmap from delivery', () => {
+  it('distinguishes catalog availability from GA and an explicit roadmap from delivery', () => {
     lookup.mockReturnValue({ canonical: 'Available', availability: 'available' })
-    expect(PQC_STATUS_LABELS[getVendorPqcStatus(IAM_VENDORS[0])].label).toBe(
-      'Available (catalogue)'
-    )
+    expect(PQC_STATUS_LABELS[getVendorPqcStatus(IAM_VENDORS[0])].label).toBe('Available (catalog)')
     lookup.mockReturnValue({ canonical: 'Roadmap', availability: 'roadmap' })
     expect(getVendorPqcStatus({ ...IAM_VENDORS[0], roadmapYear: 2020 })).toBe('roadmap')
-    expect(PQC_STATUS_LABELS[getVendorPqcStatus(IAM_VENDORS[0])].label).toBe('Roadmap (catalogue)')
+    expect(PQC_STATUS_LABELS[getVendorPqcStatus(IAM_VENDORS[0])].label).toBe('Roadmap (catalog)')
   })
 
   it.each([
     { availability: 'psk', label: 'PSK-only (not PQC)' },
     { availability: 'unverified', label: 'Unverified' },
-    { availability: 'available', label: 'Available (catalogue)' },
+    { availability: 'available', label: 'Available (catalog)' },
   ] as const)('retains $availability without promoting its evidence', ({ availability, label }) => {
-    lookup.mockReturnValue({ canonical: 'Sample catalogue record', availability })
+    lookup.mockReturnValue({ canonical: 'Sample catalog record', availability })
     const status = getVendorPqcStatus(IAM_VENDORS[0])
     expect(status).toBe(availability)
     expect(PQC_STATUS_LABELS[getVendorPqcStatus(IAM_VENDORS[0])].label).toBe(label)

@@ -4,8 +4,18 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { ScaleEncryptionPlanner } from './ScaleEncryptionPlanner'
 const set = (name: string, value: string) =>
   fireEvent.change(screen.getByRole('spinbutton', { name }), { target: { value } })
+// A StatTiles tile is a list item: its label is a span, its value another.
+const tile = (name: string) => {
+  const want = name.toLowerCase()
+  const span = screen.getAllByText(
+    (_text, el) =>
+      el?.matches('li[data-stat-tile] span') === true &&
+      el.textContent?.trim().toLowerCase() === want
+  )[0]
+  return span.closest('li') as HTMLElement
+}
 const metric = (name: string, value: string) =>
-  expect(within(screen.getByRole('group', { name })).getByText(value)).toBeInTheDocument()
+  expect(within(tile(name)).getByText(value)).toBeInTheDocument()
 describe('Scale planner units and explicit preset inputs', () => {
   it('keeps the existing100TB default consistent with decimalGB and exact modeled counts', () => {
     render(<ScaleEncryptionPlanner />)
@@ -13,7 +23,7 @@ describe('Scale planner units and explicit preset inputs', () => {
     metric('Estimated DEKs', '100,120')
     metric('Estimated KEKs', '39')
     metric('Modeled KMS operations per day', '10,001,502')
-    metric('Modeled storage delta', '0.077615 GiB')
+    metric('Modeled storage delta', '0.081345 GiB')
   })
   it('loads only explicit startup counts and matches a hand calculation after the missing agent input is supplied', () => {
     render(<ScaleEncryptionPlanner />)
@@ -35,7 +45,7 @@ describe('Scale planner units and explicit preset inputs', () => {
     metric('Illustrative retention window', 'Not assessed')
     set('Agent Count', '50')
     metric('Modeled KMS operations per day', '100,511')
-    metric('Modeled storage delta', '0.000786 GiB')
+    metric('Modeled storage delta', '0.000823 GiB')
   })
   it('never turns parameter billions into a model count or carries missing fields between larger presets', () => {
     render(<ScaleEncryptionPlanner />)

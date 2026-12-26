@@ -16,8 +16,8 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+        <h3 className="type-block-title flex items-center gap-2">
           <Trash2 size={16} className="text-primary" aria-hidden="true" />
           W17: Sequence Decommissioning &amp; Keep-vs-Destroy Decisions
         </h3>
@@ -30,7 +30,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{c.title}</span>
-              <span className="text-[10px] opacity-80 mt-0.5">{c.summary}</span>
+              <span className="type-small opacity-80 mt-0.5">{c.summary}</span>
             </Button>
           ))}
         </div>
@@ -38,14 +38,16 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
 
       <div className="space-y-3">
         {activeCase.steps.map((step) => {
-          const pickedOrder = orders[step.id] ?? step.correctOrder
-          const pickedKeep =
-            keepFlags[step.id] ?? (step.disposition === 'keep' ? 'keep' : 'destroy')
+          const pickedOrder = orders[step.id]
+          const pickedKeep = keepFlags[step.id]
           const expectedKeep = step.disposition === 'keep' ? 'keep' : 'destroy'
           const stepOk = pickedOrder === step.correctOrder && pickedKeep === expectedKeep
 
           return (
-            <div key={step.id} className="glass-panel p-4 space-y-2.5 text-xs">
+            <div
+              key={step.id}
+              className="rounded-2xl border border-border bg-card p-4 space-y-2.5 text-xs"
+            >
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <p className="font-semibold text-foreground flex-1">{step.label}</p>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -61,7 +63,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
                         size="sm"
                         variant={pickedOrder === n ? 'default' : 'outline'}
                         onClick={() => setOrders((prev) => ({ ...prev, [step.id]: n }))}
-                        className="h-7 px-2 text-xs"
+                        className="h-7 px-2 text-xs max-md:min-h-touch"
                       >
                         #{n}
                       </Button>
@@ -76,7 +78,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
                       size="sm"
                       variant={pickedKeep === 'destroy' ? 'default' : 'outline'}
                       onClick={() => setKeepFlags((prev) => ({ ...prev, [step.id]: 'destroy' }))}
-                      className="h-7 px-2 text-xs"
+                      className="h-7 px-2 text-xs max-md:min-h-touch"
                     >
                       Execute / Destroy
                     </Button>
@@ -84,7 +86,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
                       size="sm"
                       variant={pickedKeep === 'keep' ? 'default' : 'outline'}
                       onClick={() => setKeepFlags((prev) => ({ ...prev, [step.id]: 'keep' }))}
-                      className="h-7 px-2 text-xs"
+                      className="h-7 px-2 text-xs max-md:min-h-touch"
                     >
                       Retain
                     </Button>

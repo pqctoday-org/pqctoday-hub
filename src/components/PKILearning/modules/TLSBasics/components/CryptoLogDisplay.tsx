@@ -15,10 +15,9 @@ import {
   Activity,
 } from 'lucide-react'
 import { clsx } from 'clsx'
-import { motion, AnimatePresence } from 'framer-motion'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 export interface TraceEvent {
   side: string
@@ -89,10 +88,8 @@ const HexDumpViewer: React.FC<{
   }
 
   return (
-    <div className={clsx('font-mono text-[10px] whitespace-pre p-2 rounded border', s.container)}>
-      {label && (
-        <div className="text-[9px] text-warning font-bold mb-1 uppercase opacity-70">{label}</div>
-      )}
+    <div className={clsx('font-mono type-code whitespace-pre p-2 rounded border', s.container)}>
+      {label && <div className="type-eyebrow text-warning mb-1 opacity-70">{label}</div>}
       {rows}
     </div>
   )
@@ -101,7 +98,6 @@ const HexDumpViewer: React.FC<{
 export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' }) => {
   const [searchTerm, setSearchTerm] = useState('')
   const [copied, setCopied] = useState(false)
-  const reduced = usePrefersReducedMotion()
 
   // Filter events
   const filteredEvents = events.filter((evt) => {
@@ -162,9 +158,9 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
     Finished:
       'HMAC over the transcript using the finished_key — both sides verify before sending application data. §4.5.3',
     NewSessionTicket:
-      'Post-handshake session ticket for 0-RTT resumption in a future connection. Not used for initial quantum resistance assessment. §4.7.1',
+      'Post-handshake session ticket for resuming the session in a future connection. Not used for initial quantum resistance assessment. §4.7.1',
     CertificateRequest:
-      'Server requests a certificate from the client (mutual TLS). Client must respond with Certificate + CertificateVerify. §4.4.2',
+      'Server requests a certificate from the client (mutual TLS). Client replies with Certificate, and with CertificateVerify if it sent a certificate. §4.4.2',
     KeyUpdate:
       'Either side may request a new traffic key mid-connection without a full re-handshake. §4.7.3',
   }
@@ -231,23 +227,17 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
         <div>
           {msgType && (
             <div className="mb-1.5">
-              <span
-                className={`text-[9px] px-1.5 py-0.5 rounded border inline-block font-bold ${
-                  msgType.isEncrypted
-                    ? 'bg-success/20 border-success/50 text-success'
-                    : `bg-muted border-border ${msgType.color}`
-                }`}
+              <TagChip
+                className={`px-1.5 py-0.5 rounded border inline-block ${msgType.isEncrypted ? 'bg-success/20 border-success/50 text-success' : `bg-muted border-border ${msgType.color}`}`}
               >
                 {msgType.type}
-              </span>
+              </TagChip>
               {flightNote && (
-                <p className="mt-0.5 text-[10px] text-muted-foreground leading-snug">
-                  {flightNote}
-                </p>
+                <p className="mt-0.5 type-small text-muted-foreground leading-snug">{flightNote}</p>
               )}
             </div>
           )}
-          <pre className="font-mono text-[10px] whitespace-pre-wrap break-all text-muted-foreground bg-muted/50 p-2 rounded">
+          <pre className="font-mono type-code whitespace-pre-wrap break-all text-muted-foreground bg-muted/50 p-2 rounded">
             {details}
           </pre>
         </div>
@@ -256,7 +246,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
 
     // Default Fallback
     return (
-      <pre className="font-mono text-[10px] whitespace-pre-wrap break-all text-muted-foreground">
+      <pre className="font-mono type-code whitespace-pre-wrap break-all text-muted-foreground">
         {details}
       </pre>
     )
@@ -281,97 +271,53 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
   const getEventBadge = (type: string) => {
     if (type === 'wire_data')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-secondary/20 text-secondary font-bold">
-          WIRE
-        </span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-secondary/20 text-secondary">WIRE</TagChip>
       )
     if (type === 'handshake_start')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-primary/20 text-primary font-bold">
-          START
-        </span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-primary/20 text-primary">START</TagChip>
     if (type === 'handshake_done')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-success/20 text-success font-bold">
-          DONE
-        </span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-success/20 text-success">DONE</TagChip>
     if (type === 'handshake_state')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">STATE</span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-primary/10 text-primary">STATE</TagChip>
     if (type === 'message_sent')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-success/20 text-success font-bold">
-          TX
-        </span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-success/20 text-success">TX</TagChip>
     if (type === 'message_received')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary font-bold">
-          RX
-        </span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary">RX</TagChip>
     if (type === 'alert')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-destructive/20 text-destructive font-bold">
+        <TagChip className="px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
           ALERT
-        </span>
+        </TagChip>
       )
     if (type === 'keylog')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-warning/20 text-warning font-bold">
-          SECRET
-        </span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-warning/20 text-warning">SECRET</TagChip>
     if (type.includes('crypto_trace_provider'))
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent font-bold">
-          PROVIDER CONF
-        </span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-accent/20 text-accent">PROVIDER CONF</TagChip>
       )
     if (type.includes('crypto_trace_evp'))
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary font-bold">
-          EVP OP
-        </span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary">EVP OP</TagChip>
       )
     if (type.includes('crypto_trace_coder'))
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-warning/20 text-warning font-bold">
-          CODEC
-        </span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-warning/20 text-warning">CODEC</TagChip>
     if (type.includes('crypto_trace_init'))
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-bold">
-          INIT
-        </span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground">INIT</TagChip>
       )
     if (type.includes('crypto_trace'))
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-warning/10 text-warning/70 font-bold">
-          INTERNAL
-        </span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-warning/10 text-warning/70">INTERNAL</TagChip>
       )
     if (type === 'pkcs11_call')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-success/20 text-success font-bold">
-          PKCS#11
-        </span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-success/20 text-success">PKCS#11</TagChip>
     if (type === 'hsm_mode' || type === 'hsm_provider_loaded' || type === 'hsm_cert_minted')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent font-bold">
-          HSM
-        </span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-accent/20 text-accent">HSM</TagChip>
     if (type === 'hsm_error')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-destructive/20 text-destructive font-bold">
+        <TagChip className="px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
           HSM ERR
-        </span>
+        </TagChip>
       )
     return null
   }
@@ -390,9 +336,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
       {title && (
         <div className="shrink-0 p-2 border-b border-border bg-background/50 backdrop-blur sticky top-0 z-20">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-              {title}
-            </h3>
+            <h3 className="type-eyebrow text-muted-foreground whitespace-nowrap">{title}</h3>
 
             {/* Search Input - Integrated in Header */}
             <div className="relative group flex-grow max-w-[200px]">
@@ -405,7 +349,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
               <Input
                 type="text"
                 placeholder="Find (Hex)..."
-                className="block w-full pl-7 pr-2 py-1 text-[10px] font-mono h-6"
+                className="block w-full pl-7 pr-2 py-1 type-code font-mono h-6 max-md:min-h-touch"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -414,8 +358,8 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
             <Button
               variant="ghost"
               onClick={handleCopy}
-              className="p-1.5 hover:bg-muted rounded text-muted-foreground hover:text-foreground transition-colors ml-1"
-              title="Copy Log"
+              className="p-1.5 hover:bg-muted rounded text-muted-foreground hover:text-foreground transition-colors ml-1 max-md:min-h-touch max-md:min-w-touch"
+              aria-label="Copy log"
             >
               {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
             </Button>
@@ -432,23 +376,16 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
           <div className="text-center py-10 text-muted-foreground text-sm">No matches found.</div>
         )}
 
-        <AnimatePresence>
+        <>
           {filteredEvents.map((evt: TraceEvent, idx: number) => (
-            <motion.div
-              initial={{ opacity: reduced ? 1 : 0, x: reduced ? 0 : -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-              transition={{ delay: reduced ? 0 : idx * 0.02 }}
-              key={idx}
-              className="flex gap-3 text-sm group"
-            >
+            <div key={idx} className="flex gap-3 text-sm group">
               <div className="mt-1 flex-shrink-0 opacity-70 group-hover:opacity-100 transition-opacity">
                 {getIcon(evt.event)}
               </div>
               <div className="flex-grow min-w-0">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs uppercase text-muted-foreground">
+                    <span className="type-eyebrow text-muted-foreground">
                       {evt.event === 'wire_data'
                         ? 'RAW PACKET'
                         : evt.event.replace('crypto_trace_', '').replace(/_/g, ' ')}
@@ -459,17 +396,17 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                         if (info) {
                           return (
                             <>
-                              <span
+                              <TagChip
                                 className={clsx(
-                                  'text-[9px] px-1.5 py-0.5 rounded font-bold uppercase',
+                                  'px-1.5 py-0.5 rounded',
                                   info.isEncrypted
                                     ? 'bg-secondary/20 text-secondary'
                                     : 'bg-primary/20 text-primary'
                                 )}
                               >
                                 {info.badge}
-                              </span>
-                              <span className="text-[10px] text-muted-foreground">{info.type}</span>
+                              </TagChip>
+                              <span className="type-small text-muted-foreground">{info.type}</span>
                             </>
                           )
                         }
@@ -477,9 +414,9 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                       })()) ||
                       getEventBadge(evt.event)}
                   </div>
-                  <span
+                  <TagChip
                     className={clsx(
-                      'text-[10px] px-1.5 py-0.5 rounded border',
+                      'px-1.5 py-0.5 rounded border',
                       evt.side === 'client'
                         ? 'border-primary/30 text-primary'
                         : evt.side === 'server'
@@ -488,15 +425,15 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                     )}
                   >
                     {evt.side}
-                  </span>
+                  </TagChip>
                 </div>
                 <div className="bg-muted/30 rounded border border-border p-2 overflow-x-auto">
                   {formatDetails(evt.details, evt.event)}
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </AnimatePresence>
+        </>
       </div>
     </div>
   )

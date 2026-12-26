@@ -18,7 +18,7 @@ import type { AssessmentInput } from '../../hooks/assessmentTypes'
 import { REGION_JURISDICTION_NAMES, EU_MEMBER_NAMES } from '../../data/jurisdictionsData'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import type { ExperienceLevel, Region } from '../../store/usePersonaStore'
-import { coversEverySector } from '../../utils/applicabilityEngine'
+import { coversEverySector } from '../../utils/sectorCoverage'
 
 // ── Output type ──────────────────────────────────────────────────────────
 
@@ -52,6 +52,7 @@ const INDUSTRY_SENSITIVITY: Record<string, string[]> = {
   Technology: ['medium'],
   'Retail & E-Commerce': ['high'], // Fix 4: PCI-DSS + loyalty PII warrant 'high' not 'medium'
   Education: ['high', 'medium'], // Fix 3: FERPA, long-lived transcripts, research IP
+  Manufacturing: ['high', 'medium'], // OT/ICS safety configs, supply-chain IP, long-lived equipment
   Other: ['medium'], // Fix 3: explicit — previously fallback
 }
 
@@ -68,6 +69,7 @@ const INDUSTRY_CREDENTIAL_LIFETIME: Record<string, string[]> = {
   Technology: ['1-3y'],
   'Retail & E-Commerce': ['1-3y'],
   Education: ['3-10y'], // Fix 3: transcripts + research-data signing
+  Manufacturing: ['10-25y'], // Embedded controller firmware & industrial OT trust anchors
   Other: ['1-3y'], // Fix 3: explicit — previously fallback
 }
 
@@ -98,6 +100,7 @@ const INDUSTRY_INFRASTRUCTURE: Record<string, string[]> = {
   Technology: ['Cloud', 'Libraries', 'AppServers', 'Database', 'Network'],
   'Retail & E-Commerce': ['Cloud', 'AppServers', 'SecSoftware', 'Network'],
   Education: ['Cloud', 'AppServers', 'Database', 'Network'], // Fix 3
+  Manufacturing: ['Hardware', 'OS', 'Network', 'AppServers', 'Cloud'], // OT/ICS + embedded controllers + plant network
   Other: ['Cloud', 'AppServers', 'Network'], // Fix 3: explicit — previously fallback
 }
 
@@ -120,6 +123,7 @@ const INDUSTRY_SCALE: Record<
   Technology: { systemCount: '11-50', teamSize: '11-50' },
   'Retail & E-Commerce': { systemCount: '11-50', teamSize: '11-50' },
   Education: { systemCount: '51-200', teamSize: '11-50' }, // Fix 3: universities run many systems with modest central IT teams
+  Manufacturing: { systemCount: '51-200', teamSize: '11-50' }, // Multi-plant OT/IT estates with lean security engineering
   Other: { systemCount: '11-50', teamSize: '11-50' }, // Fix 3: explicit — previously fallback
 }
 
@@ -168,6 +172,7 @@ function getExecutiveVendorDefault(
     case 'Telecommunications':
     case 'Energy & Utilities':
     case 'Automotive':
+    case 'Manufacturing':
     case 'Retail & E-Commerce':
       return 'heavy-vendor'
     default:
@@ -281,6 +286,7 @@ const INDUSTRY_CRYPTO_CATEGORIES: Record<string, string[]> = {
   Aerospace: ['Signatures', 'Symmetric Encryption', 'Hash & MAC'],
   'Retail & E-Commerce': ['Key Exchange', 'Symmetric Encryption', 'Hash & MAC'],
   Education: ['Key Exchange', 'Signatures', 'Symmetric Encryption'],
+  Manufacturing: ['Key Exchange', 'Signatures', 'Symmetric Encryption', 'Hash & MAC'],
   Other: ['Key Exchange', 'Signatures', 'Symmetric Encryption', 'Hash & MAC'],
 }
 
@@ -303,7 +309,7 @@ const INDUSTRY_CRYPTO_ALGOS: Record<string, string[]> = {
     'ECDSA P-384',
     'ECDH P-384',
     'AES-256',
-    'SHA-384',
+    'SHA-256',
   ],
   Healthcare: [
     // EHR TLS + DB-at-rest
@@ -351,9 +357,9 @@ const INDUSTRY_CRYPTO_ALGOS: Record<string, string[]> = {
     // Long-lived signed firmware + avionics
     'RSA-4096',
     'ECDSA P-384',
-    'LMS-SHA256 (H20/W8)', // stateful hash-based signing for firmware
+    'LMS/HSS', // stateful hash-based signing for firmware
     'AES-256',
-    'SHA-384',
+    'SHA-256',
   ],
   'Retail & E-Commerce': [
     // Customer TLS + payment
@@ -369,6 +375,14 @@ const INDUSTRY_CRYPTO_ALGOS: Record<string, string[]> = {
     'RSA-2048',
     'ECDSA P-256',
     'Ed25519',
+    'AES-256',
+    'SHA-256',
+  ],
+  Manufacturing: [
+    // OT/ICS firmware signing + plant TLS
+    'RSA-2048',
+    'ECDSA P-256',
+    'ECDH P-256',
     'AES-256',
     'SHA-256',
   ],

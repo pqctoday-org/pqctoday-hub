@@ -35,8 +35,8 @@ export const X509Config: React.FC<X509ConfigProps> = ({
   const { files } = useOpenSSLStore()
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
+    <div className="space-y-4">
+      <span className="type-eyebrow text-sm font-bold text-muted-foreground block">
         2. Configuration
       </span>
 

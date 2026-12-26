@@ -21,7 +21,7 @@ const Step1SmimeCmsKem: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Mail size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">S/MIME &amp; CMS Overview</h2>
+          <h3 className="type-section-title">S/MIME &amp; CMS Overview</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -38,21 +38,22 @@ const Step1SmimeCmsKem: React.FC = () => (
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <blockquote className="text-sm italic text-foreground/90">
-              &ldquo;CMS is used to digitally sign, digest, authenticate, or encrypt arbitrary
-              message content.&rdquo;
+              &ldquo;This syntax is used to digitally sign, digest, authenticate, or encrypt
+              arbitrary message content.&rdquo;
             </blockquote>
             <p className="text-xs text-muted-foreground mt-2">&mdash; RFC 5652, Section 1</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">S/MIME Signing</div>
               <p className="text-xs text-muted-foreground">
                 Creates a CMS <code className="text-foreground/70">SignedData</code> structure: the
-                sender&apos;s private key signs a hash of the message, and recipients verify using
+                sender&apos;s private key signs a hash of the message (or, with extra signed
+                attributes, a set of fields that contains that hash), and recipients verify using
                 the sender&apos;s certificate.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="pt-3 sm:pt-0 sm:pl-3">
               <div className="text-xs font-bold text-primary mb-1">S/MIME Encryption</div>
               <p className="text-xs text-muted-foreground">
                 Creates a CMS <code className="text-foreground/70">AuthEnvelopedData</code>{' '}
@@ -63,7 +64,7 @@ const Step1SmimeCmsKem: React.FC = () => (
               </p>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3">
             <div className="text-xs font-bold text-foreground mb-1">Where CMS is used</div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-muted-foreground">
               <span>&bull; Email (S/MIME)</span>
@@ -87,7 +88,7 @@ const Step1SmimeCmsKem: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <ShieldCheck size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC in CMS</h2>
+          <h3 className="type-section-title">PQC in CMS</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -124,23 +125,24 @@ const Step1SmimeCmsKem: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <KeyRound size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">KEM vs Key Transport</h2>
+          <h3 className="type-section-title">KEM vs Key Transport</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Classical S/MIME encryption uses{' '}
+            Many classical S/MIME deployments use{' '}
             <strong>
               <InlineTooltip term="RSA">RSA</InlineTooltip> key transport
             </strong>
-            : the sender encrypts the CEK directly with the recipient&apos;s RSA public key. PQC
-            replaces this with a{' '}
+            : the sender encrypts the CEK directly with the recipient&apos;s RSA public key. S/MIME
+            4.0 also requires elliptic-curve key agreement (ECDH), which a large quantum computer
+            could break too. PQC uses a{' '}
             <strong>
               <InlineTooltip term="KEM">Key Encapsulation Mechanism (KEM)</InlineTooltip>
             </strong>{' '}
             &mdash; a fundamentally different approach.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div>
               <div className="text-xs font-bold text-destructive mb-2">
                 Classical: Key Transport
               </div>
@@ -157,12 +159,12 @@ const Step1SmimeCmsKem: React.FC = () => (
                   Store encryptedKey in KeyTransRecipientInfo
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 The CEK is directly encrypted &mdash; vulnerable to{' '}
                 <InlineTooltip term="Shor's Algorithm">Shor&apos;s algorithm</InlineTooltip>.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="pt-3 sm:pt-0 sm:pl-3">
               <div className="text-xs font-bold text-success mb-2">PQC: KEM + Key Wrap</div>
               <div className="space-y-2 text-center">
                 <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
@@ -183,12 +185,12 @@ const Step1SmimeCmsKem: React.FC = () => (
                   <InlineTooltip term="KEMRecipientInfo">KEMRecipientInfo</InlineTooltip>
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 No direct encryption of CEK &mdash; quantum-resistant shared secret derivation.
               </p>
             </div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3">
             <div className="text-xs font-bold text-foreground mb-1">
               Why PQC uses KEMs instead of key transport
             </div>
@@ -228,20 +230,24 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="p-2 rounded-lg bg-secondary/10">
             <FileKey size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Certificate Requirements</h2>
+          <h3 className="type-section-title">Certificate Requirements</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             S/MIME certificates carry specific extensions that bind an email address to a key pair
             and declare the permitted operations (signing vs encryption). PQC introduces new
-            considerations for key usage and algorithm negotiation.
+            considerations for key usage and algorithm negotiation. For publicly trusted
+            certificates, the CA/Browser Forum S/MIME Baseline Requirements have allowed
+            single-algorithm ML-DSA and ML-KEM subscriber certificates since August 2025 (ballot
+            SMC013, version 1.0.11). Permission to issue them does not mean that a given CA or mail
+            client offers them.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Signing Certificate</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
-                  &bull; <strong>keyUsage:</strong> digitalSignature, nonRepudiation
+                  &bull; <strong>keyUsage:</strong> digitalSignature (nonRepudiation optional)
                 </li>
                 <li>
                   &bull; <strong>extKeyUsage:</strong> id-kp-emailProtection
@@ -256,7 +262,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="pt-3 sm:pt-0 sm:pl-3">
               <div className="text-xs font-bold text-primary mb-1">Encryption Certificate</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
@@ -302,7 +308,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="p-2 rounded-lg bg-secondary/10">
             <FileKey size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">OpenPGP: the other email standard</h2>
+          <h3 className="type-section-title">OpenPGP: the other email standard</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -372,18 +378,18 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           </div>
           <p>
             A conformant implementation <strong>MUST</strong> implement ML-DSA-65+Ed25519 and
-            ML-KEM-768+X25519; the 1024/448 pair is SHOULD. Deployment detail that bites: the PQ
-            algorithms are for <strong>v6 keys only</strong>, with one exception — ML-KEM-768+X25519
-            (ID 35) is also allowed in <strong>v4 encryption-capable subkeys</strong>, so an
-            existing v4 key can gain a post-quantum encryption subkey without a full key rollover,
-            while PQ signing waits for a v6 primary key.
+            ML-KEM-768+X25519; the 1024/448 pair is SHOULD. One practical catch: the PQ algorithms
+            are for <strong>v6 keys only</strong>, with one exception — ML-KEM-768+X25519 (ID 35) is
+            also allowed in <strong>v4 encryption-capable subkeys</strong>, so an existing v4 key
+            can gain a post-quantum encryption subkey without a full key rollover, while PQ signing
+            waits for a v6 primary key.
           </p>
           <p>
-            Compare with S/MIME: same primitives (ML-KEM, ML-DSA, SLH-DSA), same key-exchange →
-            signature split, but OpenPGP mandates the hybrid pairing that LAMPS leaves to the
-            deployment, and it has no certificate-profile work to do because it never had
-            certificates. The Industry Landscape tracks this as the cross-industry use case
-            &ldquo;OpenPGP email &amp; file encryption&rdquo;.
+            Compare with S/MIME: same primitives (ML-KEM, ML-DSA, SLH-DSA), the same separation
+            between encryption and signing, but OpenPGP mandates the hybrid pairing that LAMPS
+            leaves to the deployment, and it has no X.509 certificate profile to update, because it
+            does not use X.509 certificates. The Industry Landscape tracks this as the
+            cross-industry use case &ldquo;OpenPGP email &amp; file encryption&rdquo;.
           </p>
         </div>
       </section>
@@ -395,7 +401,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <AlertTriangle size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Migration Challenges</h2>
+          <h3 className="type-section-title">Migration Challenges</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -426,7 +432,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
           <div className="space-y-2">
             {[
               {
-                t: 'Dual-Algorithm Certificates',
+                t: 'Two certificates during the transition',
                 d: 'While some correspondents can only use classical algorithms, a user may need both a classical and a PQC certificate, which adds certificate management work.',
               },
               {
@@ -466,7 +472,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
     {/* CTA */}
     <div className="text-center">
       <Button
-        variant="gradient"
+        variant="default"
         onClick={onNavigateToWorkshop}
         className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
       >
@@ -493,7 +499,7 @@ export const EmailSigningIntroduction: React.FC<EmailSigningIntroductionProps> =
     },
     {
       id: 'cms',
-      label: 'Cert Requirements',
+      label: 'Certificate Migration',
       content: <Step2CertsMigration onNavigateToWorkshop={onNavigateToWorkshop} />,
       steps: true,
     },

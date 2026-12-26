@@ -10,10 +10,8 @@ import {
   slh_dsa_sha2_256s,
 } from '@noble/post-quantum/slh-dsa.js'
 import { ed25519 } from '@noble/curves/ed25519.js'
-import { ed448 } from '@noble/curves/ed448.js'
 import { p256, p384 } from '@noble/curves/nist.js'
 import { sha256, sha512 } from '@noble/hashes/sha2.js'
-import { shake256 } from '@noble/hashes/sha3.js'
 import {
   hsm_generateMLDSAKeyPair,
   hsm_signBytesMLDSA,
@@ -131,12 +129,20 @@ export function calculateJWTSize(
   return { headerB64, payloadB64, signatureB64, total, dots }
 }
 
+/**
+ * Length of a compact ES256 JWT with header {"alg":"ES256","typ":"JWT"} and the
+ * given base64url payload length. The raw R || S signature is 64 B (RFC 7518 §3.4).
+ */
+export function es256CompactLength(payloadB64Length: number): number {
+  return createJWTHeader('ES256').length + 1 + payloadB64Length + 1 + Math.ceil((64 * 4) / 3)
+}
+
 // ── PQC JWS adapter ─────────────────────────────────────────────────────────
 //
 // Real sign/verify for the API Security & JWT workshop.
 //
 // Algorithms follow RFC 9964 (ML-DSA for JOSE and COSE, published May 2026)
-// and draft-ietf-jose-pq-composite-sigs-06 for the hybrid family.
+// and draft-ietf-jose-pq-composite-sigs-07 for the hybrid family.
 //
 // Two backends are supported:
 //   - 'noble'    — @noble/post-quantum + @noble/curves (pure JS)
@@ -154,14 +160,12 @@ export type JwsAlg =
   | 'SLH-DSA-SHAKE-128s'
   | 'SLH-DSA-SHA2-192s'
   | 'SLH-DSA-SHA2-256s'
-  // draft-ietf-jose-pq-composite-sigs-06 Table 4 (all 7 JOSE composite algs)
+  // draft-ietf-jose-pq-composite-sigs-07 Table 4 (the five JOSE composite algs)
   | 'ML-DSA-44-ES256'
   | 'ML-DSA-65-ES256'
   | 'ML-DSA-65-ES384'
   | 'ML-DSA-87-ES384'
   | 'ML-DSA-44-Ed25519'
-  | 'ML-DSA-65-Ed25519'
-  | 'ML-DSA-87-Ed448'
 
 export type CompositeAlg =
   | 'ML-DSA-44-ES256'
@@ -169,8 +173,6 @@ export type CompositeAlg =
   | 'ML-DSA-65-ES384'
   | 'ML-DSA-87-ES384'
   | 'ML-DSA-44-Ed25519'
-  | 'ML-DSA-65-Ed25519'
-  | 'ML-DSA-87-Ed448'
 
 export type JwsBackend = 'noble' | 'softhsmv3'
 
@@ -278,16 +280,19 @@ const slhDsaParamSet = (): Record<SlhDsaAlg, number> => ({
   'SLH-DSA-SHA2-256s': CKP_SLH_DSA_SHA2_256S,
 })
 
-// ── Composite-sig wire format (draft-ietf-jose-pq-composite-sigs-06) ────────
+// ── Composite-sig wire format (draft-ietf-jose-pq-composite-sigs-07) ────────
 //
 // Conformance is checked against the draft's own Appendix A.1 JOSE examples
-// (src/data/acvp/composite-sigs-06-jose-examples.json) — all seven algorithms.
+// (src/data/acvp/composite-sigs-07-jose-examples.json) — all five algorithms.
 //
 // -06 (October 2026) no longer restates the algorithm: §4 defers key
 // generation, signing, verification and serialization to
 // draft-ietf-lamps-pq-composite-sigs (now RFC 10073), and §4.1 fixes the JOSE/COSE context
 // string to empty, which gives the same M' as below. -06 adds ML-DSA-65-ES384.
-// Section numbers below are -04's (§4.1-§4.4 are now -06 §4/§4.1; §4.5.x is
+// -07 (November 2026) changes no byte of the construction: its five Appendix A.1
+// examples are identical to -06's. It drops ML-DSA-65-Ed25519 and ML-DSA-87-Ed448
+// from Table 4 (and the matching Table 6 labels), leaving five algorithms.
+// Section numbers below are -04's (§4.1-§4.4 are now -07 §4/§4.1; §4.5.x is
 // now §4.2.x).
 //
 // §4.4 (Encoding Rules): byte streams of the keys and signatures are directly
@@ -303,8 +308,8 @@ const slhDsaParamSet = (): Record<SlhDsaAlg, number> => ({
 //
 // §4.2 Composite Sign:
 //   Prefix = "CompositeAlgorithmSignatures2025"  (32 bytes ASCII)
-//   Label  = per-alg COMPSIG-* string from Table 7 (-06: Table 6)
-//   PH(M)  = pre-hash per Table 5 (-06: Table 4) (SHA256 / SHA512 / SHAKE256)
+//   Label  = per-alg COMPSIG-* string from Table 7 (-07: Table 6)
+//   PH(M)  = pre-hash per Table 5 (-07: Table 4) (SHA256 / SHA512)
 //   M'     = Prefix || Label || 0x00 || PH(M)
 //   "M' is signed as a raw octet string in both JOSE and COSE." (-01 and -02
 //   base64url-encoded M' for JOSE; -03 dropped that, and this code did not
@@ -315,7 +320,7 @@ const slhDsaParamSet = (): Record<SlhDsaAlg, number> => ({
 const COMPOSITE_PREFIX = new TextEncoder().encode('CompositeAlgorithmSignatures2025')
 
 type MlDsaVariant = 44 | 65 | 87
-type PreHash = 'SHA256' | 'SHA512' | 'SHAKE256'
+type PreHash = 'SHA256' | 'SHA512'
 
 interface CompositeSpec {
   /** ML-DSA component variant. */
@@ -331,7 +336,7 @@ interface CompositeSpec {
   /** Pre-hash per Table 5. */
   preHash: PreHash
   /** Traditional component family. Drives the sign/verify code path. */
-  traditional: 'ed25519' | 'ed448' | 'ecdsa-p256' | 'ecdsa-p384'
+  traditional: 'ed25519' | 'ecdsa-p256' | 'ecdsa-p384'
 }
 
 const COMPOSITE_SPECS: Record<CompositeAlg, CompositeSpec> = {
@@ -379,24 +384,6 @@ const COMPOSITE_SPECS: Record<CompositeAlg, CompositeSpec> = {
     label: new TextEncoder().encode('COMPSIG-MLDSA44-Ed25519-SHA512'),
     preHash: 'SHA512',
     traditional: 'ed25519',
-  },
-  'ML-DSA-65-Ed25519': {
-    mlDsaVariant: 65,
-    mlDsaPkLen: 1952,
-    mlDsaSigLen: 3309,
-    tradPkLen: 32,
-    label: new TextEncoder().encode('COMPSIG-MLDSA65-Ed25519-SHA512'),
-    preHash: 'SHA512',
-    traditional: 'ed25519',
-  },
-  'ML-DSA-87-Ed448': {
-    mlDsaVariant: 87,
-    mlDsaPkLen: 2592,
-    mlDsaSigLen: 4627,
-    tradPkLen: 57,
-    label: new TextEncoder().encode('COMPSIG-MLDSA87-Ed448-SHAKE256'),
-    preHash: 'SHAKE256',
-    traditional: 'ed448',
   },
 }
 
@@ -447,10 +434,7 @@ function mlDsaSuiteForVariant(v: MlDsaVariant): MlDsaSuite {
 
 function preHashBytes(preHash: PreHash, input: Uint8Array): Uint8Array {
   if (preHash === 'SHA256') return sha256(input)
-  if (preHash === 'SHA512') return sha512(input)
-  // SHAKE256 with a 64-byte output — confirmed by the ML-DSA-87-Ed448
-  // raw_message_representative in draft -04 Appendix A.1.
-  return shake256(input, { dkLen: 64 })
+  return sha512(input)
 }
 
 /** Compute the composite message representative M' per draft -04 §4.2 (raw octets). */
@@ -471,8 +455,6 @@ function generateTraditionalKeyPair(spec: CompositeSpec): {
   switch (spec.traditional) {
     case 'ed25519':
       return ed25519.keygen()
-    case 'ed448':
-      return ed448.keygen()
     case 'ecdsa-p256': {
       const d = p256.utils.randomSecretKey()
       return {
@@ -500,8 +482,6 @@ function traditionalSign(spec: CompositeSpec, mPrime: Uint8Array, sk: Uint8Array
   switch (spec.traditional) {
     case 'ed25519':
       return ed25519.sign(mPrime, sk)
-    case 'ed448':
-      return ed448.sign(mPrime, sk)
     case 'ecdsa-p256':
       return p256.sign(mPrime, decodeEcPrivateKey('ecdsa-p256', sk), { format: 'der' })
     case 'ecdsa-p384':
@@ -521,8 +501,6 @@ function traditionalVerify(
     switch (spec.traditional) {
       case 'ed25519':
         return ed25519.verify(sig, mPrime, pk)
-      case 'ed448':
-        return ed448.verify(sig, mPrime, pk)
       case 'ecdsa-p256':
         return p256.verify(sig, mPrime, pk, { format: 'der', lowS: false })
       case 'ecdsa-p384':
@@ -534,7 +512,7 @@ function traditionalVerify(
 }
 
 /**
- * Composite sign per draft-ietf-jose-pq-composite-sigs-06 §4 (sign per draft-ietf-lamps-pq-composite-sigs).
+ * Composite sign per draft-ietf-jose-pq-composite-sigs-07 §4 (sign per draft-ietf-lamps-pq-composite-sigs).
  *   M' = Prefix || Label || 0x00 || PH(signing_input)   (raw octets)
  *   ML-DSA signs M' with ctx=Label, using the key re-derived from its seed;
  *   the traditional component signs M'; output = ML-DSA sig || trad sig.
@@ -667,7 +645,7 @@ export async function generateJwsKeyPair(opts: {
   }
 
   if (isComposite(alg)) {
-    // Composite key per draft-ietf-jose-pq-composite-sigs-06 §4.1 (encoding per draft-ietf-lamps-pq-composite-sigs): ML-DSA
+    // Composite key per draft-ietf-jose-pq-composite-sigs-07 §4.1 (encoding per draft-ietf-lamps-pq-composite-sigs): ML-DSA
     // component first, then traditional. The private key holds the 32-byte
     // ML-DSA seed, not the expanded key, so it is also the AKP `priv` value.
     const spec = COMPOSITE_SPECS[alg]

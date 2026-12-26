@@ -191,8 +191,22 @@ describe('WS-E classical reference samples — both engines, real vectors', () =
       const cpp = results.filter((r) => r.id.startsWith(pre) && engineOf(r) === 'C++')
       const rust = results.filter((r) => r.id.startsWith(pre) && engineOf(r) === 'Rust')
       expect(cpp.length, pre).toBeGreaterThan(0)
-      expect(rust.map(caseKey), pre).toEqual(cpp.map(caseKey))
+      // The v3.3 draft KMAC rows (`kmac128-nist-draft-...`) exist only on an engine
+      // that advertises the committee's CKM_KMAC128 (0x1e). The Rust engine does since
+      // the engines-N build; the C++ engine does not carry it. They are checked
+      // separately below, so the shared case set stays the vendor-number rows.
+      const shared = (rs: TestResult[]) => rs.map(caseKey).filter((k) => !k.includes('-draft-'))
+      expect(shared(rust), pre).toEqual(shared(cpp))
     }
+  })
+
+  it('KMAC-128 v3.3 draft-number rows run only on the engine that advertises CKM_KMAC128', () => {
+    const draft = (e: 'C++' | 'Rust') =>
+      results.filter((r) => r.id.startsWith('kmac128-nist-draft-') && engineOf(r) === e)
+    expect(draft('C++').map((r) => r.id)).toEqual([])
+    const rustDraft = draft('Rust')
+    expect(rustDraft.length).toBeGreaterThan(0)
+    for (const r of rustDraft) expect(r.status, `${r.id}: ${r.details}`).toBe('pass')
   })
 
   it('AES-GCM: every NIST case byte-matches on both engines (E12 fixed: Rust now accepts every IV length)', () => {

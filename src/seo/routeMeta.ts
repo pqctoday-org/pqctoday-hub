@@ -340,9 +340,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   },
 
   '/leaders': {
-    title: 'PQC Industry Leaders — Organizations Migrating to Post-Quantum | PQC Today',
+    title: 'PQC Community — People Contributing to Post-Quantum Cryptography | PQC Today',
     description:
-      'Track which organizations are adopting post-quantum cryptography. Industry leaders, government agencies, and tech companies leading the PQC transition.',
+      'Browse researchers, standards authors, open-source maintainers, and policymakers cited in post-quantum cryptography standards, papers, patents, and implementations.',
     canonical: `${BASE_URL}/leaders`,
   },
 
@@ -359,6 +359,45 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     },
   },
 
+  '/ai': {
+    title: 'AI and Cybersecurity References — Threats, Detection & Defence | PQC Today',
+    description:
+      'Reports, research and government guidance on AI in cybersecurity: AI-assisted attacks on cryptography and software, detection, and how to respond.',
+    canonical: `${BASE_URL}/ai`,
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'AI References',
+      description: 'Documents on AI in cybersecurity.',
+    },
+  },
+
+  '/quantum': {
+    title: 'Quantum Computing and Quantum Technology References | PQC Today',
+    description:
+      'Documents on quantum computing as a threat to current cryptography, and on quantum technology that protects infrastructure: QKD, QRNG and quantum networks.',
+    canonical: `${BASE_URL}/quantum`,
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Quantum References',
+      description: 'Documents on quantum computing and quantum technology.',
+    },
+  },
+
+  '/world': {
+    title: 'World — The Infrastructure Cryptography Protects, on a Globe and in a City | PQC Today',
+    description:
+      'A globe of real-world sites and routes, from power grids to hospitals, and a city you switch between Protected, Quantum and AI to see what breaks and what to do next.',
+    canonical: `${BASE_URL}/world`,
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'World',
+      description: 'The infrastructure that cryptography protects, on a globe and in a city.',
+    },
+  },
+
   '/faq': {
     title: 'PQC FAQ — Post-Quantum Cryptography Questions & Answers | PQC Today',
     description:
@@ -371,7 +410,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   '/about': {
     title: 'About PQC Today — Open-Source Post-Quantum Cryptography Education',
     description:
-      'PQC Today is an open-source platform for post-quantum cryptography education, migration planning, and interactive algorithm demonstrations. GPL-3.0 licensed.',
+      'PQC Today is an open-source platform for post-quantum cryptography education, migration planning, and interactive algorithm demonstrations. AGPL-3.0 licensed.',
     canonical: `${BASE_URL}/about`,
   },
 
@@ -529,8 +568,13 @@ function levelLabel(level: string): string {
 }
 
 function lessonRouteMeta(lesson: LearnModuleRecord): RouteMeta {
+  const rawTitle = lesson.seoTitle ?? lesson.title
+  const title = rawTitle
+    .replace(/\s*\(Draft\)\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   return {
-    title: lesson.seoTitle ?? lesson.title,
+    title,
     description: lesson.seoDescription ?? lesson.description,
     canonical: `${BASE_URL}/learn/${lesson.id}`,
     ...(lesson.difficulty

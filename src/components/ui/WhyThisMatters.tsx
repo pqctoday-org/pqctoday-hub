@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState } from 'react'
-import { Info, ChevronDown, ChevronUp } from 'lucide-react'
+import { Info } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 
 interface WhyThisMattersProps {
   title?: string
@@ -25,30 +24,22 @@ export const WhyThisMatters = ({
   variant = 'info',
   className,
 }: WhyThisMattersProps) => {
-  const [open, setOpen] = useState(defaultOpen)
-
   return (
-    <div className={cn('rounded-lg border p-3', VARIANT_STYLES[variant], className)}>
-      <Button
-        type="button"
-        variant="ghost"
-        className="flex w-full items-center gap-2 text-left h-auto whitespace-normal p-0 hover:bg-transparent"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
+    <div className={cn('rounded-lg border px-3 py-1', VARIANT_STYLES[variant], className)}>
+      <Expander
+        defaultOpen={defaultOpen}
+        className="border-b-0"
+        title={
+          <span className="flex items-center gap-2 text-xs font-semibold">
+            <Info size={14} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0">{title}</span>
+          </span>
+        }
       >
-        <Info size={14} className="shrink-0" />
-        <span className="min-w-0 flex-1 text-xs font-semibold">{title}</span>
-        {open ? (
-          <ChevronUp size={14} className="shrink-0" />
-        ) : (
-          <ChevronDown size={14} className="shrink-0" />
-        )}
-      </Button>
-      {open && (
-        <div className="mt-2 text-xs text-muted-foreground leading-relaxed space-y-1.5 text-left">
+        <div className="text-xs text-muted-foreground leading-relaxed space-y-1.5 text-left">
           {children}
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

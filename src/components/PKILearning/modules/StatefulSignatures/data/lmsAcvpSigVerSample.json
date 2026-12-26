@@ -54,7 +54,7 @@
       }
     ],
     "transformation": "whole folders, nothing dropped; every retained field is byte-copied from the upstream files above (hex case preserved); no value is re-derived and no tcId or tgId is renumbered (both folders number their groups 1-2 and cases 1-8, so a case is identified by revision + tgId + tcId). testPassed comes from expectedResults.json; the prompt and the internal projection were compared field by field for publicKey, message, messageLength and signature before copying; reason is the label the internal projection gives that case.",
-    "selection": "All 16 cases of the two LMS sigVer sample folders at the pinned commit: revision SP800-208 (8 cases, messages 8 bits to 65,536 bits) and revision 1.0 (8 cases, 128-bit messages). Each folder has two groups: LMS_SHA256_M24_H5 / LMOTS_SHA256_N24_W1 and LMS_SHA256_M24_H10 / LMOTS_SHA256_N24_W2 (SHA-256/192). Each group holds one valid signature and three that must be rejected (modified message, modified signature, modified signature header).",
+    "selection": "All 16 cases of the two LMS sigVer sample folders at the pinned commit: revision SP800-208 (8 cases, messages 8 bits to 65,536 bits) and revision 1.0 (8 cases, 1,024-bit / 128-byte messages). Each folder has two groups: LMS_SHA256_M24_H5 / LMOTS_SHA256_N24_W1 and LMS_SHA256_M24_H10 / LMOTS_SHA256_N24_W2 (SHA-256/192). Each group holds one valid signature and three that must be rejected (modified message, modified signature, modified signature header).",
     "note": "Public reference samples from the NIST ACVP-Server repository. They are not vectors issued by an ACVTS session, and a pass establishes no validation."
   },
   "algorithm": "LMS",

@@ -18,6 +18,8 @@ import {
 export interface AlgorithmsShell {
   header: ReactNode
   notice: ReactNode
+  learningFrame?: ReactNode
+  nextAction?: ReactNode
   tabs: ReactNode
   className?: string
 }
@@ -51,7 +53,9 @@ export function AlgorithmsTabFrame({
           </>
         ) : undefined
       }
+      learningFrame={shell?.learningFrame}
       tabs={shell?.tabs}
+      nextAction={shell?.nextAction}
       className={shell?.className}
       main={
         mainTarget ? (

@@ -50,7 +50,7 @@ export const KMS_PROVIDERS: KMSProvider[] = [
         {
           name: 'ML-KEM (hybrid TLS)',
           status:
-            'Available on AWS KMS service endpoints, FIPS and non-FIPS; AWS pages differ on the China Regions and GovCloud (US) FIPS endpoints',
+            'Available on AWS KMS service endpoints, FIPS and non-FIPS; AWS pages differ on the China Regions',
         },
       ],
       sign: [
@@ -68,7 +68,7 @@ export const KMS_PROVIDERS: KMSProvider[] = [
       'Import uses an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096; an SM2 wrapping key is also offered in the China Regions), so the wrap is not quantum-safe. ML-KEM keys can establish a secret but cannot receive imported key material.',
     kmipSupport: false,
     fipsLevel:
-      'AWS KMS HSMs: FIPS 140-3 Level 3 (CMVP #4884). AWS-LC (CMVP #5314) is a separate software module validated at Level 1.',
+      'AWS KMS HSMs: FIPS 140-3 Level 3 (CMVP #4884, classical-only — no PQC mechanisms in the HSM certificate). AWS-LC 3 (CMVP #5314, ML-KEM) and AWS-LC 4 (CMVP #5595 / #5596, validated 2026-11-19, ML-KEM and ML-DSA) are separate software modules validated at Level 1.',
     hybridSupport: true,
     apiPattern: `// AWS KMS — ML-DSA signing
 aws kms create-key \\
@@ -94,7 +94,7 @@ aws kms decapsulate \\
   --encapsulation-algorithm ML_KEM \\
   --shared-secret-ciphertext-blob fileb://ct.bin`,
     notes:
-      'AWS KMS supports hybrid post-quantum TLS that combines ECDH with ML-KEM on its service endpoints. AWS lists hybrid post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS Payment Cryptography and the AWS CloudHSM control plane. AWS pages differ on the edges, so check the endpoint and Region you use: the AWS KMS hybrid post-quantum TLS page says all endpoints including FIPS 140-3 validated endpoints in the Regions where AWS KMS is available, the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched, and the Infrastructure security in AWS KMS page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions and does not support it on AWS GovCloud (US) FIPS endpoints. Built on AWS-LC, an open-source library whose FIPS module has its own validation (CMVP #5314, Level 1), separate from the KMS HSM certificate.',
+      'AWS KMS supports hybrid post-quantum TLS that combines ECDH with ML-KEM on its service endpoints. AWS lists hybrid post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS Payment Cryptography and the AWS CloudHSM control plane. AWS pages differ on the China Regions, so check the endpoint and Region you use: the AWS KMS hybrid post-quantum TLS page says all endpoints including FIPS 140-3 validated endpoints in the Regions where AWS KMS is available, the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched, and the Infrastructure security in AWS KMS page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions. Built on AWS-LC, an open-source library whose Level 1 software FIPS modules hold separate CMVP validations (AWS-LC 3 #5314 for ML-KEM; AWS-LC 4 #5595 / #5596, validated 19 Nov 2026, for ML-KEM and ML-DSA), distinct from the classical-only Level 3 AWS KMS HSM certificate (#4884).',
   },
   {
     id: 'gcp-kms',
@@ -121,7 +121,7 @@ aws kms decapsulate \\
         },
         {
           name: 'Quantum-safe key import (HPKE with X-Wing, ML-KEM-768 or ML-KEM-1024)',
-          status: 'Preview since 6 Aug 2026; SOFTWARE protection level only',
+          status: 'GA since 17 Dec 2026; SOFTWARE protection level only',
         },
       ],
       sign: [
@@ -135,9 +135,9 @@ aws kms decapsulate \\
     autoRotationNote:
       'Scheduled rotation creates new key versions in Cloud KMS. Imported keys have automatic rotation disabled by default, and a key created import-only must be rotated manually.',
     launchStageNote:
-      'Signing: GA since 16 Jul 2026. Key encapsulation: Preview in the Cloud KMS release notes (since 23 Sep 2025), GA in the 28 Jul 2026 blog post. Quantum-safe key import: Preview since 6 Aug 2026.',
+      'Signing: GA since 16 Jul 2026. Key encapsulation: Preview in the Cloud KMS release notes (since 23 Sep 2025), GA in the 28 Jul 2026 blog post. Quantum-safe key import: GA since 17 Dec 2026.',
     keyImportPath:
-      'Import jobs offer RSA-based methods (RSAES-OAEP with SHA-1 plus AES-KWP, or with SHA-256 with or without AES-KWP) and, in Preview, quantum-safe HPKE methods. Only the HPKE methods protect the key in transit against a quantum attacker, and they cover software-protected keys only.',
+      'Import jobs offer RSA-based methods (RSAES-OAEP with SHA-1 plus AES-KWP, or with SHA-256 with or without AES-KWP) and quantum-safe HPKE methods. Only the HPKE methods protect the key in transit against a quantum attacker, and they cover software-protected keys only.',
     kmipSupport: false,
     fipsLevel:
       'Cloud HSM keys: FIPS 140-2 Level 3 (classical keys). The post-quantum key types listed here are at the SOFTWARE protection level only; the Cloud KMS pages this module cites state no FIPS validation for them.',
@@ -162,7 +162,7 @@ gcloud kms decapsulate --version=1 --key=my-pqc-kem-key \\
   --keyring=my-ring --location=global \\
   --ciphertext-file=ct.bin --shared-secret-file=ss.bin
 
-# Quantum-safe key import job (Preview, SOFTWARE protection level).
+# Quantum-safe key import job (SOFTWARE protection level).
 # The client wraps the key with HPKE and uploads enc || ciphertext.
 gcloud kms import-jobs create my-import-job \\
   --location=global \\
@@ -261,7 +261,7 @@ az keyvault key import \\
         {
           name: 'ML-KEM TLS (Web interface)',
           status:
-            'Supported since v2.20.0; the v2.21.0 notes label the Web interface setting a technical preview',
+            'Technology preview since v2.20.0; the v2.21.0 notes still label the Web interface setting a technical preview',
         },
         { name: 'ML-KEM TLS (SSH interface)', status: 'Technical preview since v2.21.0' },
       ],
@@ -276,7 +276,7 @@ az keyvault key import \\
       'A BYOK upload to AWS KMS has to follow the AWS import path, which wraps the key under an RSA wrapping key. The wrap is classical; a quantum-safe transport only protects the API calls that carry it.',
     kmipSupport: true,
     fipsLevel:
-      'A Luna HSM 7 backend can provide a FIPS 140-3 Level 3 root of trust (CMVP #4962). The level belongs to the HSM, not to CipherTrust Manager, which is a separate product.',
+      'A Luna HSM 7 (K7 card) is validated at FIPS 140-3 Level 3 (CMVP #4684, firmware 7.8.4 and 7.8.5) for classical algorithms only. Neither it nor the Luna G7 USB certificate (#4962, firmware 7.7.3) covers ML-KEM, ML-DSA or firmware 7.9. The level belongs to the HSM, not to CipherTrust Manager, which is a separate product.',
     hybridSupport: true,
     apiPattern: `# Thales CipherTrust — BYOK to AWS KMS: the steps, not a REST call
 # The REST request shapes are not reproduced here: they are not in the
@@ -292,7 +292,7 @@ az keyvault key import \\
 # Hybrid post-quantum TLS protects the API calls to AWS KMS.
 # It does not make the RSA wrap in step 2 quantum-safe.`,
     notes:
-      'Enterprise multi-cloud key management that integrates with Luna HSMs (firmware 7.9+) for ML-KEM and ML-DSA. Post-quantum curves are configurable in TLS groups on the Web interface from v2.20.0, and the v2.21.0 notes label the Web interface setting a technical preview. ML-KEM on the SSH interface is a technical preview from v2.21.0, and v2.21.0 also lists post-quantum TLS channels between CCKM and Google Chrome as technical previews. CipherTrust Manager and CCKM v2.22.0 enable quantum-resilient ciphers for Google Workspace CSE connections between Chrome and CipherTrust. This module does not state a later ML-KEM status because no later release note is held in its sources. KMIP and NAE protocol support for legacy integration.',
+      'Enterprise multi-cloud key management that integrates with Luna HSMs (firmware 7.9+) for ML-KEM and ML-DSA. Post-quantum curves are configurable in TLS groups on the Web interface from v2.20.0 as a technology preview, and the v2.21.0 notes still label the Web interface setting a technical preview. ML-KEM on the SSH interface is a technical preview from v2.21.0, and v2.21.0 also lists post-quantum TLS channels between CCKM and Google Chrome as technical previews. CipherTrust Manager and CCKM v2.22.0 enable quantum-resilient ciphers for Google Workspace CSE connections between Chrome and CipherTrust. This module does not state a later ML-KEM status because no later release note is held in its sources. KMIP and NAE protocol support for legacy integration.',
   },
   {
     id: 'fortanix-dsm',

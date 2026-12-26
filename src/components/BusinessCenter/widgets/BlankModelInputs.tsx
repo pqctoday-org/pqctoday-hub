@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState, type ReactNode } from 'react'
-import { BlockFrame, FramePanel, PairedSlider, PickerField, RoleButton } from '@/components/grammar'
+import {
+  BlockFrame,
+  Expander,
+  FramePanel,
+  PairedSlider,
+  PickerField,
+  RoleButton,
+} from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import {
   MIN_PRODUCT_COUNT,
@@ -334,11 +341,11 @@ export function BlankModelInputs({
                   }}
                 />
               </label>
-              <details className="rounded-xl border border-border p-3">
-                <summary className="cursor-pointer font-semibold">
-                  Optional organization-verified consequence
-                </summary>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Expander
+                title="Optional organization-verified consequence"
+                className="rounded-xl border border-border px-3 py-1"
+              >
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   {[
                     {
                       key: 'verifiedEffectiveYear',
@@ -385,7 +392,7 @@ export function BlankModelInputs({
                     />
                   </label>
                 </div>
-              </details>
+              </Expander>
             </div>
           )}
           <RoleButton

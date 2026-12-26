@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -38,7 +39,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
       badge: 'Layers',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'Oracle supports 3 layers (TDE + Column + Application) while PostgreSQL only has TDE via pg_tde and application-layer encryption. Oracle’s Transparent Data Encryption can use an HSM or external key manager; pg_tde reaches an HSM only through an external key provider such as a KMIP server, and Percona says it does not yet support post-quantum encryption. Where a DEK wrap uses RSA-OAEP, that wrap needs a post-quantum replacement; pg_tde protects its internal keys with a principal key from the key provider.',
+        'Oracle supports 3 layers (TDE + Column + Application) while PostgreSQL also lists 3 (TDE via pg_tde, field-level via pgcrypto, and application-layer encryption). Oracle’s Transparent Data Encryption can use an HSM or external key manager; pg_tde reaches an HSM only through an external key provider such as a KMIP server, and Percona says it does not yet support post-quantum encryption. Where a DEK wrap uses RSA-OAEP, that wrap needs a post-quantum replacement; pg_tde protects its internal keys with a principal key from the key provider.',
       config: { step: 0 },
     },
     {
@@ -82,7 +83,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
       badge: 'Readiness',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'The three Critical inventory items (crypto audit, DEK hierarchy documentation, external KMS) are prerequisites for all technical work. Oracle 23ai and SQL Server are rated "High" complexity — they require firmware upgrades and external KMS setup. MySQL rates "Medium" due to lack of HSM integration.',
+        'The two Critical inventory items (crypto audit, DEK hierarchy documentation) are prerequisites for all technical work. Oracle 23ai and SQL Server are rated "High" complexity — the sample rating assumes firmware and KMS work. MySQL rates "Medium" due to lack of HSM integration.',
       config: { step: 4 },
     },
   ]
@@ -95,11 +96,11 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master database encryption layers, TDE migration
           procedures, BYOK/HYOK key ownership design, and fleet readiness assessment. Each exercise
-          pre-configures the Workshop &mdash; click &ldquo;Load &amp; Run&rdquo; to begin.
+          opens the relevant Workshop step &mdash; click &ldquo;Open step&rdquo; to begin.
         </p>
       </div>
 
@@ -109,25 +110,21 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -139,20 +136,20 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about database encryption and
                 quantum-safe key management.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=database-encryption-pqc')}
+            className="max-md:min-h-touch flex items-center gap-2 px-4 py-2"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

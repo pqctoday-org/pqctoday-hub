@@ -31,7 +31,7 @@ describe('CT unsigned sample batches', () => {
   it('keeps a batch unsigned after the engine becomes ready, without a false audit pass', async () => {
     const view = render(<CTLogSimulator />)
     fireEvent.click(screen.getByRole('button', { name: 'Load 5 samples' }))
-    expect(await screen.findByText(/Unsigned sample tree head/)).toBeInTheDocument()
+    expect(await screen.findByText(/Unsigned sample checkpoint/)).toBeInTheDocument()
     expect(screen.getByText('No CA signature created')).toBeInTheDocument()
     engine.ready = true
     view.rerender(<CTLogSimulator />)

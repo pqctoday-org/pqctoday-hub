@@ -19,9 +19,9 @@ const EXERCISES: {
     title: '1. Verify Classical Removal After Hybrid Cutover',
     badge: 'Decommission',
     prompt:
-      'An RSA-2048 TLS key has been replaced by an ML-KEM hybrid, and the change ticket is closed. Why is the migration still not "done", and what is the missing step?',
+      'A TLS endpoint that uses an RSA-2048 certificate now offers an ML-KEM hybrid key exchange, and the change ticket is closed. Why is the migration still not "done", and what is the missing step?',
     evidenceCheck:
-      'A closed change ticket proves workflow completion, not cryptographic retirement. In production, collect independent observation evidence — active/passive TLS handshake captures confirming classical-only cipher/group fallback is rejected and key-store/HSM destruction logs — before logging retirement.',
+      'A closed change ticket proves workflow completion, not cryptographic retirement. In production, collect independent observation evidence — active/passive TLS handshake captures confirming classical-only cipher/group fallback is rejected and key-store/HSM destruction logs — before logging retirement. The hybrid changes only the key exchange: the RSA certificate key is still in use and signatures need their own migration. Offering the hybrid also does not stop classical-only groups; the endpoint must refuse them.',
     step: 0,
     cta: 'Walk the decommission steps',
   },
@@ -29,7 +29,7 @@ const EXERCISES: {
     title: '2. Estate-Scale Verification & Module Evidence',
     badge: 'Coverage',
     prompt:
-      'You have 4,000 systems across three tiers. How much do you verify per tier, and what counts as proof for a Tier-1 system?',
+      'You have 4,040 systems across three tiers (40 / 600 / 3,400). How much do you verify per tier, and what counts as proof for a Tier-1 system?',
     evidenceCheck:
       'Verify Tier-1 business-critical services at 100% using observed handshake/signature telemetry plus active CMVP FIPS 140-3 certificate & Security Policy checks (distinguishing ACVP algorithm vectors from module-level validation, and never accepting marketing claims). Sample lower tiers per wave and widen scope on any failure.',
     step: 1,
@@ -56,13 +56,13 @@ export const VerificationClosureExercises: FC<Props> = ({ onNavigateToWorkshop }
     {EXERCISES.map((ex, i) => (
       <div key={i} className="glass-panel p-5 space-y-3">
         <div className="flex items-center gap-2">
-          <h3 className="text-base font-semibold text-foreground">{ex.title}</h3>
-          <span className="text-[10px] px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary font-semibold">
+          <h3 className="type-block-title">{ex.title}</h3>
+          <span className="type-small px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary font-semibold">
             {ex.badge}
           </span>
         </div>
         <p className="text-sm text-foreground/90">{ex.prompt}</p>
-        <div className="bg-muted/40 rounded-lg p-3 border border-border">
+        <div className="p-3">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">GRC decision &amp; evidence check:</strong>{' '}
             {ex.evidenceCheck}

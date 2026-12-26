@@ -4,7 +4,7 @@
  * (`src/data/learn_modules_*.csv`, read through `learnModules.generated.ts`).
  *
  * A manifest carries a lesson's content and wiring (components, sections,
- * steps, learn paths). Every organising field — title, description, minutes,
+ * steps, learn paths). Every organizing field — title, description, minutes,
  * level, track and order, framework phase, taxonomy, playground tool, content
  * version — is stored once, in the data file, and is added here.
  */

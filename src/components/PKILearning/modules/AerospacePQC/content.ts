@@ -11,13 +11,14 @@ import { CNSA_PHASE_OUT_LABEL } from '@/components/PKILearning/modules/PQCRiskMa
 export const content: ModuleContent = {
   moduleId: 'aerospace-pqc',
   version: '1.0.2',
-  lastReviewed: '2026-08-10',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
     getStandard('FIPS 205'),
+    getStandard('NIST SP 800-208'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('664P7-1-Aircraft-Data-Network-Part-7-Avionics-Full-Duplex-Sw'), // ARINC 664
     getStandard('740-17-Encryption-commodities-software-and-technology-ENC'), // 15 CFR 740.17
@@ -67,10 +68,10 @@ export const content: ModuleContent = {
     overview:
       'Advanced-level module (80 min, 6 workshop steps) covering post-quantum cryptography migration for the aerospace and space industries — environments with extreme bandwidth constraints, multi-decade asset lifetimes, re-certification requirements, and export-control implications for cryptographic algorithm changes.',
     keyConcepts:
-      'Avionics protocols and crypto constraints: ARINC 429 (12–14.5 kbit/s low speed or 100 kbit/s high speed, late-1970s legacy, 32-bit/4 B data word — PQC signatures not practical on a 32-bit word without fragmentation), ARINC 664/AFDX (100 Mbps Ethernet, ML-DSA overhead manageable with proper framing), MIL-STD-1553 (1 Mbps, strict deterministic latency, real-time command/response), EFB (Electronic Flight Bag) TLS connections, ACARS (very limited bandwidth, 2400 bps VHF — PQC handshake infeasible).',
+      'Avionics protocols and crypto constraints: ARINC 429 (12–14.5 kbit/s low speed or 100 kbit/s high speed, late-1970s legacy, 32-bit/4 B data word — PQC signatures not practical on a 32-bit word without fragmentation), ARINC 664/AFDX (100 Mbps Ethernet, ML-DSA overhead manageable with proper framing), MIL-STD-1553 (1 Mbps, strict deterministic latency, real-time command/response), EFB (Electronic Flight Bag) TLS connections, ACARS (very limited bandwidth, 2400 bps on classic VHF — PQC handshake infeasible).',
     workshopSummary:
-      'AvionicsProtocolAnalyzer — Compare ARINC 429, ARINC 664/AFDX, MIL-STD-1553, ACARS, and EFB by bandwidth, latency budget, message size limit, and PQC feasibility; visualize where each algorithm fits or fails. SatelliteLinkBudgetCalculator — Compute PQC handshake overhead as percentage of link budget across LEO/MEO/GEO/HEO orbits; model key refresh intervals vs pass duration for LEO.',
+      'AvionicsProtocolAnalyzer — Compare ACARS, CPDLC, ADS-B, ARINC 429, ARINC 664/AFDX, MIL-STD-1553, and Link 16 by bandwidth, latency budget, message size limit, and PQC feasibility; visualize where each algorithm fits or fails. SatelliteLinkBudgetCalculator — Compute illustrative PQC handshake overhead across LEO/MEO/GEO/HEO/SSO orbits and an SEU-adjusted key refresh upper bound. CertificationImpactAnalyzer — Estimate retrofit versus clean-sheet certification cost, timeline and test-case growth by DAL. FleetInteroperabilityMatrix — Explore pair-by-pair PQC interoperability across a mixed-generation fleet. ExportControlClassifier — Classify sample products under ITAR/EAR for different destinations. MissionCryptoLifecyclePlanner — Plan crypto lifecycle events across a mission.',
     relatedStandards:
-      'RTCA DO-178C — Software Considerations in Airborne Systems and Equipment Certification. RTCA DO-254 — Design Assurance Guidance for Airborne Electronic Hardware. RTCA DO-326A — Airworthiness Security Process Specification. EUROCAE ED-202A — Airworthiness Security Process Specification. EUROCAE ED-203A / RTCA DO-356 — Airworthiness Security Methods and Considerations. EUROCAE ED-204 / RTCA DO-355 — Information Security Guidance for Continuing Airworthiness. ARINC 835-2 — Guidance for Security of Loadable Software Parts Using Digital Signatures (information report, December 2025). ARINC 429 — Mark 33 Digital Information Transfer System. ARINC 664 / AFDX — Aircraft Data Network (Avionics Full-Duplex Switched Ethernet).',
+      'RTCA DO-178C — Software Considerations in Airborne Systems and Equipment Certification. RTCA DO-254 — Design Assurance Guidance for Airborne Electronic Hardware. RTCA DO-326A — Airworthiness Security Process Specification. EUROCAE ED-202A — Airworthiness Security Process Specification. EUROCAE ED-203A / RTCA DO-356A — Airworthiness Security Methods and Considerations. EUROCAE ED-204 / RTCA DO-355 — Information Security Guidance for Continuing Airworthiness. ARINC 835-2 — Guidance for Security of Loadable Software Parts Using Digital Signatures (information report, December 2025). ARINC 429 — Mark 33 Digital Information Transfer System. ARINC 664 / AFDX — Aircraft Data Network (Avionics Full-Duplex Switched Ethernet).',
   },
 }

@@ -10,6 +10,7 @@ export function MigrationWorkbenchSkeleton() {
     replace: ['Pick an area', 'Products'],
     plan: ['Your plan'],
     roadmaps: ['Vendor roadmaps'],
+    services: ['Migration services'],
     vendorrisk: ['Vendor headquarters'],
     vulns: ['Crypto Vulnerability Watch'],
   }

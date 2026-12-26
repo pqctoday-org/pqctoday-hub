@@ -134,7 +134,7 @@ export function SandboxScenarioEmbed({
 
     const configPayload: EmbedConfigPayload = {
       vendorId: session.vendorId ?? 'pqctoday-hub',
-      vendorName: session.vendorName ?? 'PQC Timeline App',
+      vendorName: session.vendorName ?? 'PQC Today Hub',
       userId: session.userId ?? 'anonymous',
       scenarioId: scenario.id,
       allowedRoutes: ['/*'],

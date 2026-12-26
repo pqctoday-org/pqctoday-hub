@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { HsmCapabilityEvidence } from './HsmCapabilityEvidence'
 const { facts } = vi.hoisted(() => ({ facts: vi.fn() }))
@@ -27,6 +27,7 @@ describe('HSM capability evidence', () => {
     const { rerender } = render(<HsmCapabilityEvidence softwareName="Example HSM" />)
     expect(facts).toHaveBeenCalledWith('Example HSM')
     expect(screen.getByText(/ML-DSA: yes.*Pending Verification/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /ML-DSA: yes/ }))
     expect(screen.getByText('no')).toBeInTheDocument()
     expect(screen.getAllByText('unknown')).toHaveLength(2)
     expect(screen.getByRole('link')).toHaveAttribute('href', 'https://example.org/scope')

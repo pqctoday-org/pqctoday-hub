@@ -54,7 +54,7 @@ export function SaveToOperationsPack({ build, disabled, disabledReason, testId }
         {saved ? 'Saved to operations pack' : 'Save to operations pack'}
       </Button>
       {saved && (
-        <Link to={OPERATIONS_PACK_PANEL_PATH} className="text-[11px] text-primary hover:underline">
+        <Link to={OPERATIONS_PACK_PANEL_PATH} className="type-small text-primary hover:underline">
           Open the pack
         </Link>
       )}

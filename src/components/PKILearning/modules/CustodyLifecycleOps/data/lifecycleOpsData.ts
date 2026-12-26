@@ -46,9 +46,9 @@ export const W9_ITEMS: RevokeOrRotateItem[] = [
     scenario: 'An attacker is suspected of exfiltrating an ordinary EOA hot-wallet private key.',
     expectedActions: ['sweep-funds', 'revoke-allowances'],
     explanation:
-      'An EOA key cannot be revoked. You must sweep all liquid funds to pre-generated destination keys and revoke any active ERC-20 allowances or EIP-7702 delegations; locked or staked assets cannot be swept until transferable, and future deposits to the old address remain at risk.',
+      'An EOA key cannot be revoked. You must sweep all liquid funds to pre-generated destination keys from a separate, independently generated seed, and revoke any active ERC-20 allowances or EIP-7702 delegations; locked or staked assets cannot be swept until transferable, and future deposits to the old address remain at risk.',
     mustExistBeforehand:
-      'Pre-generated cold/warm destination keys, templated sweep transactions, and quorum-protected emergency-sweep approval rules.',
+      'Pre-generated cold/warm destination keys from an independent seed, templated sweep transactions, and quorum-protected emergency-sweep approval rules.',
     claimId: 'DA-16.1b',
   },
   {
@@ -161,7 +161,7 @@ export const W9_ITEMS: RevokeOrRotateItem[] = [
       'A Bitcoin cold-storage address was reused after spending, exposing its classical public key on-chain (no private key theft suspected today).',
     expectedActions: ['sweep-funds'],
     explanation:
-      'Nothing can un-expose a public key already recorded on-chain. Moving funds to a fresh, unused address (sweep) restores hash-shielded address hygiene today; post-quantum migration details are covered in Module B (optional further reading).',
+      'Nothing can un-expose a public key already recorded on-chain. Moving funds to a fresh, unused address (sweep) of a hash-based type, such as P2WPKH and not Taproot, keeps the new public key hidden until you spend; post-quantum migration details are covered in Custody PQC Migration (optional further reading).',
     mustExistBeforehand:
       'Pre-verified fresh cold destination address generated and checked on an independent device.',
     claimId: 'DA-16.1a',
@@ -174,7 +174,7 @@ export const W9_ITEMS: RevokeOrRotateItem[] = [
       'A compromised DeFi router holds an active ERC-20 allowance granted earlier via approve() or an EIP-2612 permit().',
     expectedActions: ['revoke-allowances'],
     explanation:
-      'Pausing off-chain withdrawals does not cancel an on-chain token allowance. Submit an on-chain approve(spender, 0) transaction to revoke the allowance before the spender drains remaining tokens.',
+      'Pausing off-chain withdrawals does not cancel an on-chain token allowance. Submit an on-chain approve(spender, 0) transaction to revoke the allowance before the spender drains remaining tokens. A signed EIP-2612 permit that has not been submitted stays usable until its deadline or until your permit nonce on that token changes: submit a new permit yourself (for example, value 0) to use up the nonce, then confirm the allowance is zero.',
     mustExistBeforehand:
       'On-chain allowance inventory, gas reserve on the wallet, and pre-approved emergency revocation workflow.',
     claimId: 'DA-16.8a',
@@ -206,6 +206,29 @@ export type RecoveryMechanismId =
   | 'miniscript-timelock'
   | 'smart-account-guardians'
 
+export const W10_MECHANISM_LABELS: Record<RecoveryMechanismId, string> = {
+  'slip39-shares': 'SLIP-0039 Shamir Shares',
+  'hsm-quorum-backup': 'HSM M-of-N Backup Cards (Vendor Pattern)',
+  'vendor-recovery-kit': 'Client-Held MPC Recovery Kit (Vendor Pattern)',
+  'miniscript-timelock': 'Bitcoin Timelock + Miniscript (BIP-65/68/379)',
+  'smart-account-guardians': 'Smart-Account Guardians + Delay (Safe/ERC-4337)',
+}
+
+export const W10_DELAY_LABELS: Record<W10PlanConfig['delayWindow'], string> = {
+  none: 'No delay',
+  '7-days': '7-day delay',
+  '90-days-plus': '90+ day timelock',
+}
+
+/**
+ * Only an on-chain mechanism can make a recovery wait: a smart-account delay module
+ * or a Bitcoin timelock. Shares, backup cards and recovery kits work as soon as
+ * enough of them are gathered.
+ */
+export function w10SupportsDelay(mechanism: RecoveryMechanismId): boolean {
+  return mechanism === 'smart-account-guardians' || mechanism === 'miniscript-timelock'
+}
+
 export interface W10PlanConfig {
   holder: HolderProfileId
   mechanism: RecoveryMechanismId
@@ -235,7 +258,13 @@ export function evaluateW10Plan(cfg: W10PlanConfig): W10Evaluation {
     'Recovery-module replacement, veto, and contract upgrade authorities must be quorum-protected.',
   ]
 
-  if (cfg.delayWindow === 'none') {
+  const delay = w10SupportsDelay(cfg.mechanism) ? cfg.delayWindow : 'none'
+
+  if (!w10SupportsDelay(cfg.mechanism)) {
+    spofs.push(
+      'This mechanism has no built-in delay or veto: whoever gathers the quorum of shares, cards or kit material can recover at once.'
+    )
+  } else if (delay === 'none') {
     spofs.push(
       'No recovery delay or veto window: coerced or forged recovery requests execute immediately.'
     )
@@ -276,7 +305,7 @@ export function evaluateW10Plan(cfg: W10PlanConfig): W10Evaluation {
     eventLabel: '1. Lost or broken approver device',
     status: 'handled',
     detail:
-      'Handled via device re-enrollment and removal of the lost credential (§5e) without invoking full quorum recovery, provided threshold t < n.',
+      'Handled via device re-enrollment and removal of the lost credential without invoking full quorum recovery, provided threshold t < n.',
   }
 
   const lostQuorum: W10EventOutcome = {
@@ -284,8 +313,10 @@ export function evaluateW10Plan(cfg: W10PlanConfig): W10Evaluation {
     eventLabel: '2. Lost signing quorum',
     status: cfg.rehearsedSchedule ? 'handled' : 'partial',
     detail: cfg.rehearsedSchedule
-      ? `Rehearsed ${cfg.mechanism} path restores access once the ${cfg.delayWindow} delay clears.`
-      : `Configured ${cfg.mechanism} can recover funds in theory, but without rehearsals stale shares or missing tooling risk failure.`,
+      ? delay === 'none'
+        ? `Rehearsed recovery with ${W10_MECHANISM_LABELS[cfg.mechanism]} restores access with no waiting period.`
+        : `Rehearsed recovery with ${W10_MECHANISM_LABELS[cfg.mechanism]} restores access once the ${delay === '7-days' ? '7-day delay' : '90+ day timelock'} ends.`
+      : `${W10_MECHANISM_LABELS[cfg.mechanism]} can recover funds in theory, but without rehearsals stale shares or missing tooling risk failure.`,
   }
 
   const custodianFailure: W10EventOutcome = {
@@ -294,16 +325,15 @@ export function evaluateW10Plan(cfg: W10PlanConfig): W10Evaluation {
     status:
       cfg.mechanism === 'vendor-recovery-kit' ||
       cfg.mechanism === 'miniscript-timelock' ||
-      cfg.mechanism === 'slip39-shares'
+      cfg.mechanism === 'slip39-shares' ||
+      cfg.mechanism === 'smart-account-guardians'
         ? cfg.rehearsedSchedule
           ? 'handled'
           : 'partial'
-        : cfg.mechanism === 'smart-account-guardians'
-          ? 'handled'
-          : 'partial',
+        : 'partial',
     detail:
       cfg.mechanism === 'hsm-quorum-backup'
-        ? 'HSM backup cards restore within a compatible HSM security domain; confirm independent hardware availability if the custodian fails (regulatory asset return is covered in Module C, optional further reading).'
+        ? 'HSM backup cards restore within a compatible HSM security domain; confirm independent hardware availability if the custodian fails (regulatory asset return is covered in Custody Governance & Assurance, optional further reading).'
         : 'Client-held recovery material or on-chain timelock/guardian path lets the holder recover without the custodian’s live servers.',
   }
 
@@ -328,19 +358,25 @@ export function evaluateW10Plan(cfg: W10PlanConfig): W10Evaluation {
             : 'Partial: without a clear heir path and instructions, funds risk permanent loss.',
   }
 
+  const delayedDetail =
+    cfg.mechanism === 'miniscript-timelock'
+      ? 'The recovery branch cannot be spent before its timelock expires, and independent verification channels warn the owners, who can move the coins first with the normal signing keys.'
+      : 'The delay gives owners time to reject the request before it executes, but only if they are watching: monitor for recovery proposals and verify them on independent channels. Rejecting takes enough owners to meet the threshold.'
+
+  const exposedDetail = w10SupportsDelay(cfg.mechanism)
+    ? 'Exposed/Partial: without a delay + veto window and out-of-band guardian channels, an attacker can exploit the rarely checked recovery path.'
+    : 'Exposed/Partial: there is no delay or veto here, so anyone who coerces or deceives enough holders can recover at once. Keep holders apart and verify every request on independent channels.'
+
   const coercedRecovery: W10EventOutcome = {
     eventId: 'coerced-recovery',
     eventLabel: '5. Coerced or social-engineered recovery request',
     status:
-      cfg.delayWindow !== 'none' && cfg.independentGuardianChannels
+      delay !== 'none' && cfg.independentGuardianChannels
         ? 'handled'
-        : cfg.delayWindow !== 'none' || cfg.independentGuardianChannels
+        : delay !== 'none' || cfg.independentGuardianChannels
           ? 'partial'
           : 'exposed',
-    detail:
-      cfg.delayWindow !== 'none' && cfg.independentGuardianChannels
-        ? 'Delay plus owner veto window and independent guardian verification channels alert all owners and block rushed coercion or forged incapacity claims.'
-        : 'Exposed/Partial: without a delay + veto window and out-of-band guardian channels, an attacker can exploit the rarely checked recovery path.',
+    detail: delay !== 'none' && cfg.independentGuardianChannels ? delayedDetail : exposedDetail,
   }
 
   return {
@@ -362,7 +398,8 @@ export interface CeremonyScriptStep {
   isDefect: boolean
   controlName: string
   explanation: string
-  claimId: SourceClaimId
+  /** Absent when the control is the exercise's own and no cited document states it */
+  claimId?: SourceClaimId
 }
 
 export const W12_SCRIPT_STEPS: CeremonyScriptStep[] = [
@@ -375,7 +412,7 @@ export const W12_SCRIPT_STEPS: CeremonyScriptStep[] = [
     isDefect: true,
     controlName: 'Role Separation (Split Knowledge & Dual Control)',
     explanation:
-      'Defect: the Ceremony Administrator runs the script and must hold no key material. ICANN Root Zone KSK DPS §4.2.2 and NIST SP 800-57 Part 2 Rev. 1 separate administrators, crypto officers, share holders, and witnesses.',
+      'Defect: the Ceremony Administrator runs the script and must hold no key material. ICANN Root Zone KSK DPS §4.2.1 names separate roles for administrators, crypto officers, share holders and witnesses, and gives each trusted person only one role.',
     claimId: 'DA-21.1',
   },
   {
@@ -388,7 +425,7 @@ export const W12_SCRIPT_STEPS: CeremonyScriptStep[] = [
     controlName: 'Hardware Chain of Custody',
     explanation:
       'Defect: hardware must arrive in tamper-evident bags with pre-recorded serial numbers inspected on camera/before witnesses upon opening.',
-    claimId: 'DA-21.3',
+    claimId: 'DA-21.1b',
   },
   {
     id: 'cer-3',
@@ -405,13 +442,13 @@ export const W12_SCRIPT_STEPS: CeremonyScriptStep[] = [
   {
     id: 'cer-4',
     stepNumber: 4,
-    title: 'Witnessing under CA/B Forum BR §6.1.1.1',
+    title: 'Witnessing without video',
     scriptExcerpt:
       'An independent Qualified Auditor witnesses the entire key-generation ceremony in the room and signs the ceremony report; no continuous video recording is made.',
     isDefect: false,
-    controlName: 'Valid under CA/B Forum TLS BR §6.1.1.1',
+    controlName: 'Independent Witness',
     explanation:
-      'Not a defect: CA/B Forum TLS BR v2.2.9 §6.1.1.1 requires a Qualified Auditor witness OR a video recording of the whole generation (plus an auditor report). Witnessed-without-video is permitted by the cited text.',
+      'Not a defect: an independent auditor witnesses the generation and signs the report. For comparison, the rule for public TLS root CAs (CA/B Forum TLS BR v2.2.9 §6.1.1.1) accepts a Qualified Auditor witness OR a video of the whole generation, plus an auditor report. It does not bind a custody ceremony, which follows its own policy.',
     claimId: 'DA-21.2',
   },
   {
@@ -423,7 +460,7 @@ export const W12_SCRIPT_STEPS: CeremonyScriptStep[] = [
     isDefect: true,
     controlName: 'Approved / Documented Entropy Source',
     explanation:
-      'Defect: keys must be generated inside the HSM TRNG (or, for small self-custody setups, documented physical entropy such as dice); untested software PRNGs are a critical ceremony failure mode.',
+      'Defect: keys must come from a validated or documented random bit generator, normally inside the HSM (or, for small self-custody setups, documented physical entropy such as dice); untested software PRNGs are a critical ceremony failure mode.',
     claimId: 'DA-21.5',
   },
   {
@@ -435,8 +472,7 @@ export const W12_SCRIPT_STEPS: CeremonyScriptStep[] = [
     isDefect: true,
     controlName: 'Independent Public-Key / Address Verification',
     explanation:
-      'Defect: before any funds arrive, derive and compare the public keys and first addresses on a second, independent device and test a small transaction.',
-    claimId: 'DA-21.5',
+      'Defect: before any funds arrive, derive and compare the public keys and first addresses on a second, independent device and test a small transaction. This is a custody control this exercise sets; CCSS does not prescribe it.',
   },
   {
     id: 'cer-7',
@@ -448,7 +484,7 @@ export const W12_SCRIPT_STEPS: CeremonyScriptStep[] = [
     controlName: 'Tamper-Evident Sealing & Backup Inventory',
     explanation:
       'Defect: shares or backup cards must be sealed in tamper-evident bags in the room with recorded holder, storage location, and seal number under dual control.',
-    claimId: 'DA-21.3',
+    claimId: 'DA-21.1b',
   },
   {
     id: 'cer-8',
@@ -518,7 +554,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'pre-signing',
     expectedSeverity: 'critical',
     expectedResponse: 'auto-pause',
-    caseStudyMatch: 'Rule G1 governance pre-positioning (Bybit / Drift pattern)',
+    caseStudyMatch: 'Governance keys taken over in advance (Bybit / Drift pattern)',
     whatResponseCanChange:
       'Pre-signing stage: automatic pause blocks the allowlist update and any dependent withdrawals before a signature is produced.',
     claimId: 'DA-22.2',
@@ -531,7 +567,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'pre-signing',
     expectedSeverity: 'high',
     expectedResponse: 'auto-pause',
-    caseStudyMatch: 'Policy probing by a compromised service container (Binance pattern)',
+    caseStudyMatch: 'Compromised service container probing policy rules (fictional scenario)',
     whatResponseCanChange:
       'Pre-signing stage: auto-pausing the calling workload identity stops further probing before the attacker finds an unblocked rule.',
     claimId: 'DA-22.2',
@@ -571,7 +607,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'confirmed-chain',
     expectedSeverity: 'low',
     expectedResponse: 'log',
-    caseStudyMatch: 'Address poisoning reconnaissance (Module A1 §2)',
+    caseStudyMatch: 'Address poisoning reconnaissance (Custody Key Threats & Controls)',
     whatResponseCanChange:
       'Confirmed-chain stage: cannot undo incoming dust; log, suppress poisoned addresses from UI history, and remind operators to use allowlists only.',
     claimId: 'DA-22.4a',
@@ -597,7 +633,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'pre-signing',
     expectedSeverity: 'high',
     expectedResponse: 'auto-pause',
-    caseStudyMatch: 'Blind approval / unauthorized approver automation (Bybit / Drift pattern)',
+    caseStudyMatch: 'Blind approval (Bybit / Drift pattern)',
     whatResponseCanChange:
       'Pre-signing stage: auto-pausing before broadcast stops an unreviewed or automated approval from moving funds.',
     claimId: 'DA-22.2',
@@ -610,7 +646,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'confirmed-chain',
     expectedSeverity: 'critical',
     expectedResponse: 'auto-pause',
-    caseStudyMatch: 'Smart-account governance bypass (Rule G1 guard/module authority)',
+    caseStudyMatch: 'Smart-account governance bypass (guard or module authority)',
     whatResponseCanChange:
       'Confirmed-chain stage: cannot undo the guard replacement; auto-pause halts outgoing proposals and pages quorum/SEAL 911 to investigate and restore the guard.',
     claimId: 'DA-22.3b',
@@ -651,7 +687,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'confirmed-chain',
     expectedSeverity: 'high',
     expectedResponse: 'page',
-    caseStudyMatch: 'Retired-address deposit hazard (§5k)',
+    caseStudyMatch: 'Retired-address deposit hazard',
     whatResponseCanChange:
       'Confirmed-chain stage: paging custody ops halts key destruction so the deposit can be swept under quorum instead of burned.',
     claimId: 'DA-16.1a',
@@ -664,7 +700,7 @@ export const W14_EVENTS: W14AlertEvent[] = [
     stage: 'pre-signing',
     expectedSeverity: 'critical',
     expectedResponse: 'page',
-    caseStudyMatch: 'Privileged admin-path misuse (§5i)',
+    caseStudyMatch: 'Privileged admin-path misuse',
     whatResponseCanChange:
       'Pre-signing stage: immediate dual-channel page verifies whether a real emergency is underway or revokes the session before policy changes occur.',
     claimId: 'DA-22.5',
@@ -723,7 +759,7 @@ export const W15_ACCESS_ROWS: W15AccessRow[] = [
     effectivePermission: 'Single SO can reset CKU_USER PIN and log in on an unattended HSM console',
     isConflict: true,
     explanation:
-      'Conflict: PKCS#11 Usage Guide notes CKU_SO cannot use private objects directly, but resetting CKU_USER PIN without M-of-N administrative quorum violates Rule G1.',
+      'Conflict: PKCS#11 Usage Guide notes CKU_SO cannot use private objects directly, but resetting CKU_USER PIN without M-of-N administrative quorum breaks the separation of authority.',
     claimId: 'DA-23.1b',
   },
   {
@@ -754,7 +790,7 @@ export const W15_ACCESS_ROWS: W15AccessRow[] = [
     effectivePermission: 'Shared password stored in team wiki; login emits no out-of-band alert',
     isConflict: true,
     explanation:
-      'Conflict: break-glass accounts must be sealed under dual control (M-of-N), never shared informally, and every use must trigger high-severity alerting (§5h).',
+      'Conflict: break-glass accounts must be sealed under dual control (M-of-N), never shared informally, and every use must trigger high-severity alerting.',
     claimId: 'DA-23.5',
   },
   {
@@ -856,7 +892,7 @@ export function evaluateW16Drill(choice: W16Choice): W16Result {
 
   if (!choice.quorumPresent) {
     issues.push(
-      'Single-person restore violates Rule G1 backup authority: restore must enforce the same quorum as live signing.'
+      'Single-person restore violates the backup authority rule: restore must enforce the same quorum as live signing.'
     )
   }
   if (choice.restoreOrder === 'keys-first') {
@@ -871,7 +907,12 @@ export function evaluateW16Drill(choice: W16Choice): W16Result {
   }
 
   let attackerFootholdRisk = 'Low — clean baseline selected.'
-  if (
+  if (choice.scenarioId === 'poisoned-backup' && choice.backupSource === 'vendor-recovery-kit') {
+    issues.push(
+      'A vendor recovery kit does not provide the known-good pre-incident baseline; restore the clean pre-compromise backup and replay authenticated policy changes.'
+    )
+    attackerFootholdRisk = 'HIGH — no verified clean baseline was restored.'
+  } else if (
     choice.scenarioId === 'poisoned-backup' &&
     choice.backupSource !== 'known-good-pre-incident'
   ) {
@@ -879,7 +920,10 @@ export function evaluateW16Drill(choice: W16Choice): W16Result {
       'Restoring last night’s backup re-introduces the attacker’s rogue approver device and modified allowlist!'
     )
     attackerFootholdRisk = 'HIGH — attacker foothold restored from compromised snapshot.'
-  } else if (choice.scenarioId === 'mpc-vendor-outage' && choice.backupSource === 'latest-backup') {
+  } else if (
+    choice.scenarioId === 'mpc-vendor-outage' &&
+    choice.backupSource !== 'vendor-recovery-kit'
+  ) {
     issues.push(
       'Vendor-hosted backups are unreachable during a vendor outage; use the independent client-held recovery kit.'
     )
@@ -913,7 +957,7 @@ export function evaluateW16Drill(choice: W16Choice): W16Result {
     configRollbackRisk,
     undiscoveredCopiesNote:
       issues.length === 0
-        ? 'Verify authoritative inventory for any orphaned clones or cloud snapshots in the failed site/vendor and schedule destruction (§5k).'
+        ? 'Verify authoritative inventory for any orphaned clones or cloud snapshots in the failed site/vendor and schedule destruction.'
         : issues.join(' '),
   }
 }
@@ -944,7 +988,8 @@ export const W17_CASES: W17Case[] = [
   {
     id: 'hot-wallet-address',
     title: '1. Hot-wallet address still receiving occasional deposits',
-    summary: 'Retire an active Ethereum hot-wallet EOA without burning late customer deposits.',
+    summary:
+      'Retire an active Ethereum hot-wallet EOA while limiting the risk of losing late deposits.',
     steps: [
       {
         id: 'hw-1',
@@ -1001,11 +1046,11 @@ export const W17_CASES: W17Case[] = [
       {
         id: 'hsm-2',
         label:
-          'Destroy token objects (C_DestroyObject) AND locate/destroy all clones, backups, and cloud copies in the same security domain',
+          'Destroy the old HSM’s objects (C_DestroyObject) and every retired clone, backup and cloud copy. If keys were migrated, not swept, first check that the replacement HSM and its new backups can use them, and keep those',
         disposition: 'execute-first',
         correctOrder: 2,
         hazardIfWrong:
-          'PKCS#11 C_DestroyObject covers only one object — surviving clones/backups remain an attack path.',
+          'PKCS#11 C_DestroyObject covers only one object, so retired copies remain an attack path. Destroying the only working copies of a migrated key loses the funds.',
         claimId: 'DA-25.1',
       },
       {
@@ -1025,7 +1070,7 @@ export const W17_CASES: W17Case[] = [
         disposition: 'keep',
         correctOrder: 4,
         hazardIfWrong: 'Destroying evidence eliminates proof of procedural decommissioning.',
-        claimId: 'DA-25.2a',
+        claimId: 'DA-21.3b',
       },
     ],
   },
@@ -1038,21 +1083,22 @@ export const W17_CASES: W17Case[] = [
       {
         id: 'mpc-1',
         label:
-          'Run MPC membership-change reshare to the remaining/replacement members FIRST (confirm new quorum signs)',
+          'Revoke departed approver’s certificates, API credentials, and policy-engine enrollment FIRST',
         disposition: 'execute-first',
         correctOrder: 1,
-        hazardIfWrong: 'Destroying the share before resharing can drop the wallet below threshold.',
-        claimId: 'DA-16.3b',
+        hazardIfWrong:
+          'Active control-plane credentials still let the former approver submit or view requests.',
+        claimId: 'DA-16.5a',
       },
       {
         id: 'mpc-2',
         label:
-          'Revoke departed approver’s certificates, API credentials, and policy-engine enrollment',
+          'Run MPC membership-change reshare to the remaining/replacement members (confirm new quorum signs)',
         disposition: 'execute-first',
         correctOrder: 2,
         hazardIfWrong:
-          'Active control-plane credentials still let the former approver submit or view requests.',
-        claimId: 'DA-16.5a',
+          'Destroying the share before resharing leaves the wallet with fewer spare shares, or below the threshold if there were none.',
+        claimId: 'DA-16.3b',
       },
       {
         id: 'mpc-3',
@@ -1108,7 +1154,7 @@ export const TAKEAWAYS_MATRIX: LifecycleTakeawayRow[] = [
   {
     stage: '5f. Recovery & Inheritance',
     control:
-      'SLIP-0039 / HSM M-of-N / BIP-65+379 timelocks / Safe guardians with delay + owner veto + independent channels',
+      'SLIP-0039 or HSM M-of-N shares (no built-in delay) / BIP-65+379 timelocks / Safe recoverers with delay + owner cancel; independent channels',
     evidence: 'Rehearsal logs, guardian verification records, timelock/script audit hashes',
     residualRisk:
       'Social engineering of guardians, coercion, rebuild-in-one-place moment, stale untested shares',
@@ -1151,7 +1197,7 @@ export const TAKEAWAYS_MATRIX: LifecycleTakeawayRow[] = [
   {
     stage: '5k. Destruction & Decommission',
     control:
-      'Sweep -> unlink -> monitor retention window -> KMIP deactivate -> C_DestroyObject + clones -> FIPS 140-3 zeroisation & SP 800-88 Rev. 2 verification',
+      'Sweep -> remove allowances and roles -> monitor retention window -> KMIP deactivate/revoke (Active keys) -> C_DestroyObject + retired clones -> module zeroization & SP 800-88 Rev. 2 verification',
     evidence:
       'Witnessed destruction attestations, sanitization verification logs, retained audit logs & retired address inventory',
     residualRisk:

@@ -138,9 +138,7 @@ export const EntropyGauge: React.FC<EntropyGaugeProps> = ({
       }`}
     >
       {/* Label */}
-      <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider text-center mb-1">
-        {label}
-      </div>
+      <div className="type-eyebrow text-muted-foreground text-center mb-1">{label}</div>
 
       {/* Gauge */}
       <div className="flex justify-center">

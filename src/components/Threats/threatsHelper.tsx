@@ -22,6 +22,8 @@ import {
   Truck,
   Droplets,
   Layers,
+  IdCard,
+  Microchip,
 } from 'lucide-react'
 
 export const getIndustryIcon = (industry: string, size: number = 16, className?: string) => {
@@ -39,6 +41,10 @@ export const getIndustryIcon = (industry: string, size: number = 16, className?:
     return <Zap size={size} className={className} />
   if (lower.includes('finance') || lower.includes('banking') || lower.includes('financial'))
     return <Landmark size={size} className={className} />
+  if (lower.includes('identity') || lower.includes('travel document'))
+    return <IdCard size={size} className={className} />
+  if (lower.includes('semiconductor') || lower.includes('secure element'))
+    return <Microchip size={size} className={className} />
   if (lower.includes('government') || lower.includes('defense'))
     return <Shield size={size} className={className} />
   if (lower.includes('healthcare') || lower.includes('pharma'))

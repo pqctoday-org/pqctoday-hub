@@ -9,6 +9,7 @@ import {
   drawerOf,
   isPhone,
   openDrawer,
+  pressBarToggle,
   returnControl,
   reveal,
   seedHub,
@@ -37,15 +38,11 @@ for (const [name, viewport] of [
       await seedHub(page)
     })
 
-    const glossaryPanel = (p: Page) =>
-      isPhone(p)
-        ? p.getByRole('dialog', { name: 'Glossary', exact: true })
-        : p.getByRole('region', { name: 'Glossary', exact: true })
+    const glossaryPanel = (p: Page) => p.getByRole('dialog', { name: 'Glossary', exact: true })
 
     async function closeGlossary(p: Page, panel: Locator) {
       if (isPhone(p)) await panel.getByRole('button', { name: 'Close', exact: true }).click()
-      else
-        await p.getByRole('banner').getByRole('button', { name: 'Glossary', exact: true }).click()
+      else await pressBarToggle(p, 'Glossary')
     }
 
     async function readHere(page: Page) {
@@ -106,9 +103,9 @@ for (const [name, viewport] of [
       await panel.getByRole('button', { name: 'Back to your answer' }).click()
       const again = drawerOf(page)
       await expect(again).toBeVisible()
-      await expect(again.getByRole('region', { name: 'ML-KEM' })).toBeVisible()
       // The record is open as it was: "Back to your answer" on a wide screen, "Close" on the phone card.
-      const record = again.getByRole('region', { name: 'ML-KEM' })
+      // Exact: the answer's "At a glance: ML-KEM" profile is a region too.
+      const record = again.getByRole('region', { name: 'ML-KEM', exact: true })
       await expect(record).toBeVisible()
       await record
         .getByRole('button', { name: isPhone(page) ? 'Close' : 'Back to your answer', exact: true })

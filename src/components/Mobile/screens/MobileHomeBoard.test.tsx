@@ -48,11 +48,11 @@ describe('MobileHomeBoard — persona selected', () => {
     )
   })
 
-  it('renders the real headline/sub/CTAs for the active variant, never a literal', () => {
+  it('renders the real headline/decision/CTAs for the active variant, never a literal', () => {
     renderBoard({ persona: 'executive', variantId: 'mandate' })
     const board = resolveRoleBoardVariant('executive', 'mandate').board
     expect(screen.getByText(board.headline)).toBeInTheDocument()
-    expect(screen.getByText(board.sub)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     expect(screen.getByRole('button', { name: board.ctaPrimary })).toBeInTheDocument()
   })
 

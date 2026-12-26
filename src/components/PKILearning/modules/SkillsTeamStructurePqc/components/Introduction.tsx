@@ -13,7 +13,6 @@ import {
 } from 'lucide-react'
 import { NICE_WORK_ROLES, NICE_COMPONENTS_VERSION } from '@/data/niceFramework'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { AppliedQuantumCredit } from '@/components/PKILearning/common/FrameworkCredit'
@@ -26,7 +25,9 @@ import {
   BUILD_BORROW_BUY,
   TRAINING_LEVELS,
   CHAMPION_PLATFORMS,
+  SKILL_DOMAINS,
 } from '../data/teamModel'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -43,7 +44,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Users size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Skills Challenge</h2>
+          <h3 className="type-section-title">The Skills Challenge</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -54,7 +55,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
             technical expertise (network security, application security, OT engineering, cloud
             architecture). The market for professionals who combine even two of these is thin.
           </p>
-          <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+          <div className="p-4">
             <p className="text-sm text-foreground/90">
               The realistic approach is <strong>not</strong> to hire a complete team of PQC
               specialists. It is to build the program around a small core of cryptographic
@@ -64,25 +65,25 @@ const Step1ChallengeAndRoles: React.FC = () => (
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">Build a small core</div>
               <p className="text-xs text-muted-foreground">
                 A dedicated nucleus of cryptographic expertise: program management, architecture,
                 and PMO that exists regardless of estate size.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">Upskill existing staff</div>
               <p className="text-xs text-muted-foreground">
                 Most engineering capacity comes from security and IT staff you already have, trained
                 on PQC-relevant topics.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">Augment externally</div>
               <p className="text-xs text-muted-foreground">
-                Buy in scarce specialists (OT, strategic quantum CTI) you cannot develop in the
-                required timeframe.
+                Bring in scarce specialists (OT, or strategic quantum cyber threat intelligence) you
+                cannot develop in the required timeframe.
               </p>
             </div>
           </div>
@@ -97,15 +98,17 @@ const Step1ChallengeAndRoles: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <UserCog size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Core Roles &amp; FTE Allocation</h2>
+          <h3 className="type-section-title">Core Roles &amp; FTE Allocation</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Seven core roles carry a PQC program. The{' '}
             <strong>Quantum-Readiness Program Manager (QRPM)</strong>, the{' '}
             <strong>Cryptographic Architect</strong>, and the <strong>PMO Analyst</strong> are
-            dedicated overhead &mdash; you staff them regardless of how large the cryptographic
-            estate is. The remaining roles scale with the work the phases generate.
+            dedicated overhead &mdash; you need them whatever the size of the cryptographic estate.
+            Below {SIZING.partTimeBelow.toLocaleString()} instances the program manager can be
+            part-time, with consultants supporting the architect. The remaining roles scale with the
+            work the phases generate.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
@@ -143,9 +146,9 @@ const Step1ChallengeAndRoles: React.FC = () => (
                       <td className="p-2 border-b border-border text-foreground font-medium text-xs">
                         {role.label}
                         {detail.dedicatedOverhead && (
-                          <span className="ml-1 inline-block text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
+                          <TagChip className="ml-1 inline-block px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
                             core
-                          </span>
+                          </TagChip>
                         )}
                       </td>
                       <td className="p-2 border-b border-border text-xs text-muted-foreground">
@@ -155,14 +158,21 @@ const Step1ChallengeAndRoles: React.FC = () => (
                         {detail.source}
                       </td>
                       <td className="p-2 border-b border-border text-xs text-muted-foreground">
-                        {role.niceRoles.map((nr) => (
-                          <span key={nr} className="block">
-                            <span className="font-mono text-[10px] text-accent">
-                              {NICE_WORK_ROLES[nr].niceCode}
-                            </span>{' '}
-                            {NICE_WORK_ROLES[nr].officialName}
-                          </span>
-                        ))}
+                        {role.niceRoles
+                          .filter(
+                            (nr, i, all) =>
+                              all.findIndex(
+                                (x) => NICE_WORK_ROLES[x].niceCode === NICE_WORK_ROLES[nr].niceCode
+                              ) === i
+                          )
+                          .map((nr) => (
+                            <span key={nr} className="block">
+                              <span className="font-mono type-code text-accent">
+                                {NICE_WORK_ROLES[nr].niceCode}
+                              </span>{' '}
+                              {NICE_WORK_ROLES[nr].officialName}
+                            </span>
+                          ))}
                       </td>
                       <td className="p-2 border-b border-border text-center text-xs font-bold text-primary">
                         {role.typicalFte}
@@ -175,7 +185,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
           </div>
           <p className="text-xs text-muted-foreground">
             The <span className="text-accent font-semibold">core</span> badge marks the three
-            dedicated-overhead roles &mdash; they are staffed regardless of estate size.
+            dedicated-overhead roles &mdash; they are needed whatever the estate size.
           </p>
           {/* The Source column above is the STAFFING source (where the person comes
             from). Until 2026-08-09 nothing on this page said where the role model
@@ -184,7 +194,9 @@ const Step1ChallengeAndRoles: React.FC = () => (
             role list and FTE figures are not attributed to NIST, which does not
             publish them. */}
           <p className="text-xs text-muted-foreground">
-            Role &rarr; skill-set mappings are anchored to{' '}
+            The role list, skills, staffing sources and FTE figures are from the Applied Quantum
+            framework (pp.&nbsp;160&ndash;161), not from NIST. Matching each role to NICE work roles
+            is this site&rsquo;s own choice. Background:{' '}
             {ROLE_SOURCES.map((s, i) => (
               <span key={s.url}>
                 {i > 0 && ' and '}
@@ -198,8 +210,56 @@ const Step1ChallengeAndRoles: React.FC = () => (
                 </a>
               </span>
             ))}
-            . The role list itself and the FTE figures are this site&rsquo;s own Skills &amp; Team
-            model, not a NIST publication.
+            .
+          </p>
+
+          <h4 className="type-block-title">Skills matrix</h4>
+          <p>
+            Put a named person against every skill domain and use the gaps to plan upskilling. A
+            domain with no name against it is a program risk.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <thead>
+                <tr>
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[170px]">
+                    Skill domain
+                  </th>
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[170px]">
+                    Primary roles
+                  </th>
+                  <th className="text-left p-2 border-b border-border text-foreground font-semibold min-w-[220px]">
+                    Proficiency target
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {SKILL_DOMAINS.map((d) => (
+                  <tr key={d.domain} className="align-top">
+                    <td className="p-2 border-b border-border text-xs text-foreground font-medium">
+                      {d.domain}
+                      {d.addedInV3 && (
+                        <TagChip className="ml-1 inline-block px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
+                          v3.0
+                        </TagChip>
+                      )}
+                    </td>
+                    <td className="p-2 border-b border-border text-xs text-muted-foreground">
+                      {d.primaryRoles}
+                    </td>
+                    <td className="p-2 border-b border-border text-xs text-muted-foreground">
+                      {d.proficiencyTarget}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            This lesson follows version 2.1 of the framework. Version 3.0 (September 2026) keeps the
+            same roles, FTE figures, sizing ratios, sourcing guidance and training levels. It adds
+            the two domains marked v3.0 (pp.&nbsp;213&ndash;214), and after migration it makes the
+            crypto-agility workstream owner the permanent owner of that capability.
           </p>
         </div>
       </section>
@@ -217,7 +277,7 @@ const Step2SizingAndSourcing: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Layers size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Team Sizing</h2>
+        <h2 className="type-section-title">Team Sizing</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -226,7 +286,7 @@ const Step2SizingAndSourcing: React.FC = () => (
           relationships needs a larger team than a 200,000-employee manufacturer with 500 TLS
           endpoints concentrated in one ERP platform.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+        <div className="p-4">
           <p className="text-sm text-foreground/90">
             <strong>Sizing heuristic:</strong> one dedicated FTE per{' '}
             <span className="text-primary font-bold">{SIZING.firstTwoYearsRatio}</span>{' '}
@@ -235,9 +295,14 @@ const Step2SizingAndSourcing: React.FC = () => (
             <span className="text-primary font-bold">{SIZING.productionRolloutRatio}</span> during
             production rollout as tooling automates repetitive tasks.
           </p>
+          <p className="text-sm text-foreground/90 mt-2">
+            One instance is one record in your cryptographic inventory, for example one place where
+            a system uses an algorithm and key (framework activity 1.3). The framework gives no rule
+            for what counts as one record, so choose a rule and keep it.
+          </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="p-3">
             <div className="text-xs font-bold text-primary mb-1">
               &lt; {SIZING.partTimeBelow.toLocaleString()} instances
             </div>
@@ -246,19 +311,21 @@ const Step2SizingAndSourcing: React.FC = () => (
               viable.
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="p-3">
             <div className="text-xs font-bold text-primary mb-1">Dedicated overhead</div>
             <p className="text-xs text-muted-foreground">
-              QRPM, Cryptographic Architect, and PMO Analyst are staffed regardless of estate size.
+              QRPM, Cryptographic Architect, and PMO Analyst are needed whatever the estate size.
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="p-3">
             <div className="text-xs font-bold text-primary mb-1">
               &gt; {SIZING.programOfficeAbove.toLocaleString()} instances
             </div>
             <p className="text-xs text-muted-foreground">
               Plan a dedicated program office with {SIZING.programOfficeFteLow}&ndash;
-              {SIZING.programOfficeFteHigh} FTEs at peak.
+              {SIZING.programOfficeFteHigh} FTEs at peak. The framework does not say which staff
+              that counts. It is not the total from the ratio, which gives 20 FTE at 10,000
+              instances in the first two years.
             </p>
           </div>
         </div>
@@ -275,14 +342,14 @@ const Step2SizingAndSourcing: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Handshake size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Build, Borrow, or Buy</h2>
+        <h2 className="type-section-title">Build, Borrow, or Buy</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
           Not every capability should be built in-house. The framework recommends a default sourcing
           model per capability, balancing lasting institutional value against scarcity and risk.
         </p>
-        <div className="space-y-2">
+        <div className="space-y-2 divide-y divide-border">
           {BUILD_BORROW_BUY.map((row) => {
             const Icon =
               row.model === 'Build' ? Hammer : row.model === 'Buy' ? ShoppingCart : Handshake
@@ -293,10 +360,7 @@ const Step2SizingAndSourcing: React.FC = () => (
                   ? 'text-accent'
                   : 'text-status-warning'
             return (
-              <div
-                key={row.capability}
-                className="flex items-start gap-3 bg-muted/50 rounded-lg p-3"
-              >
+              <div key={row.capability} className="flex items-start gap-3 p-3">
                 <div
                   className={`p-1.5 rounded bg-background border border-border ${tone} shrink-0`}
                 >
@@ -305,9 +369,7 @@ const Step2SizingAndSourcing: React.FC = () => (
                 <div className="flex-1">
                   <div className="text-sm font-medium text-foreground">
                     {row.capability}
-                    <span className={`ml-2 text-[10px] font-bold uppercase ${tone}`}>
-                      {row.recommendation}
-                    </span>
+                    <span className={`type-eyebrow ml-2 ${tone}`}>{row.recommendation}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{row.rationale}</p>
                 </div>
@@ -330,7 +392,7 @@ const Step3TrainingAndChampions: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <GraduationCap size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Training Approach: Four Levels</h2>
+        <h2 className="type-section-title">Training Approach: Four Levels</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -338,16 +400,16 @@ const Step3TrainingAndChampions: React.FC = () => (
           Together they take an organization from informed sponsors to hands-on practitioners and a
           scaled champion network.
         </p>
-        <div className="space-y-2">
+        <div className="space-y-2 divide-y divide-border">
           {TRAINING_LEVELS.map((t) => (
-            <div key={t.level} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
+            <div key={t.level} className="flex items-start gap-3 p-3">
               <span className="text-sm font-bold text-primary shrink-0 w-6 text-center">
                 {t.level}
               </span>
               <div className="flex-1">
                 <div className="text-sm font-medium text-foreground">
                   {t.name}{' '}
-                  <span className="text-[10px] text-muted-foreground font-normal">
+                  <span className="type-small text-muted-foreground font-normal">
                     ({t.duration})
                   </span>
                 </div>
@@ -355,7 +417,7 @@ const Step3TrainingAndChampions: React.FC = () => (
                   <strong>Audience:</strong> {t.audience}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">{t.content}</p>
-                <p className="text-[11px] text-foreground/70 mt-1">
+                <p className="type-small text-foreground/70 mt-1">
                   <strong>Outcome:</strong> {t.outcome}
                 </p>
               </div>
@@ -371,7 +433,7 @@ const Step3TrainingAndChampions: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Award size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">The Crypto Champion Program</h2>
+        <h2 className="type-section-title">The Crypto Champion Program</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -384,16 +446,13 @@ const Step3TrainingAndChampions: React.FC = () => (
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {CHAMPION_PLATFORMS.map((platform) => (
-            <div
-              key={platform}
-              className="bg-muted/50 rounded-lg p-2 border border-border text-center"
-            >
+            <div key={platform} className="p-2 text-center">
               <Award size={14} className="text-secondary mx-auto mb-1" />
               <div className="text-xs font-medium text-foreground">{platform}</div>
             </div>
           ))}
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+        <div className="p-4">
           <p className="text-xs text-foreground/90">
             <strong>Sustaining capability:</strong> after migration, champions become a standing
             network analogous to security champion programs, and the QRPM role evolves into a
@@ -412,9 +471,9 @@ const Step4ResourcesAndCta: React.FC<{ onNavigateToWorkshop: () => void }> = ({
 }) => (
   <div className="space-y-8 w-full">
     <div className="text-center">
-      <Button variant="gradient" onClick={onNavigateToWorkshop} className="gap-2">
+      <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2">
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Size your team from your estate and assign crypto champions across your platforms.
       </p>

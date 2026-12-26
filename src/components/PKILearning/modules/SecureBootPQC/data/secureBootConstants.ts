@@ -131,7 +131,7 @@ export const UEFI_KEY_TYPES: UEFIKeyTypeInfo[] = [
       'Contains forbidden image digests and certificate revocation entries. Certificate digest records can carry a revocation time. Keep the list current under the platform’s update policy.',
     currentAlgorithm: 'Image digests and certificate revocation records',
     typicalSize: 'Variable (grows over time)',
-    pqcAlgorithm: 'Preserve applicable revocation records',
+    pqcAlgorithm: 'Keep the revocation records that still apply',
     cnsaAlgorithm: 'SHA-384 or SHA-512 (CNSA 2.0 hash algorithms)',
 
     pqcSize: 'Depends on the record type and the number of entries',
@@ -269,8 +269,8 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     name: 'UEFI Firmware',
     order: 0,
     description:
-      'The UEFI firmware itself (AMI APTIO, Insyde H2O, etc.) is the first code to run after power-on. It must be signed by the OEM private key and verified by Intel Boot Guard or AMD Platform Security Processor before UEFI Secure Boot validation begins.',
-    signingKey: 'OEM Code Signing Key (stored in Boot Guard ACM / PSP)',
+      'The UEFI firmware itself (AMI APTIO, Insyde H2O, etc.) is the first code to run after power-on. The OEM signs it, and on platforms that use Intel Boot Guard or the AMD Platform Security Processor, that hardware can verify the signature before UEFI Secure Boot validation begins.',
+    signingKey: 'OEM Code Signing Key (its public-key hash is provisioned in hardware)',
     currentAlgorithm: 'RSA-2048 with SHA-256',
     pqcStatus:
       'Vendor statements differ: see the Firmware Vendor Matrix (Intel Boot Guard, AMI, Insyde)',
@@ -281,11 +281,11 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     name: 'UEFI Secure Boot Validation',
     order: 1,
     description:
-      'UEFI checks the bootloader against the Authorized Signature Database (db): db must hold the image hash or a certificate that verifies the image signature, and dbx must not forbid it (UEFI Specification 2.10, Sec. 32.5). Who may change db is a separate question: updates to db and dbx must be signed by an enrolled KEK (or the PK), and updates to the KEK list by the PK. The image-signing trust in db and the update-authorizing PK and KEK are two different PQC migration surfaces.',
+      'UEFI checks the bootloader against the Authorized Signature Database (db): db must hold the image hash or a certificate that verifies the image signature, and dbx must not forbid it (UEFI Specification 2.11, Sec. 32.5). Who may change db is a separate question: updates to db and dbx must be signed by an enrolled KEK (or the PK), and updates to the KEK list by the PK. The image-signing trust in db and the update-authorizing PK and KEK are two different PQC migration surfaces.',
     signingKey: 'Bootloader Code Signing Certificate (in db)',
     currentAlgorithm: 'RSA-2048 or RSA-4096 EFI signature list',
     pqcStatus:
-      'Image checks need firmware that supports the algorithm and db entries that use it; PK and KEK (update authorization) are migrated as a separate step. The UEFI Specification 2.10 Secure Boot section read here names no post-quantum signature type, so check the current specification and your firmware vendor.',
+      'Image checks need firmware that supports the algorithm and db entries that use it; PK and KEK (update authorization) are migrated as a separate step. The UEFI Specification 2.11 Secure Boot section read here names no post-quantum signature type, so check the current specification and your firmware vendor.',
     forgeryUrgency: 'critical',
   },
   {
@@ -295,9 +295,9 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     description:
       'The bootloader is loaded and executed after UEFI signature verification. Shim (on RHEL/Ubuntu) is verified against db like any other image, so the certificate that signed it must be in db; a KEK does not sign images, it authorizes updates to db and dbx. GRUB2 or systemd-boot is then signature-checked by shim. Each layer must independently verify PQC signatures.',
     signingKey: 'Microsoft UEFI CA (for shim) / Distro signing key (for GRUB2)',
-    currentAlgorithm: 'RSA-2048 (shim) + ECDSA P-384 (GRUB2 signing)',
+    currentAlgorithm: 'RSA-2048 (shim)',
     pqcStatus:
-      'GRUB2 PQC support planned. Shim: no release note up to 16.1 (13 August 2025) mentions post-quantum signatures; check the shim project for current status',
+      'Shim: no release note up to 16.1 (13 August 2025) mentions post-quantum signatures; check the shim and GRUB2 projects for current status',
     forgeryUrgency: 'high',
   },
   {
@@ -317,8 +317,8 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     name: 'Kernel Modules & Drivers',
     order: 4,
     description:
-      'Kernel modules (device drivers, security modules) must be signed to load on systems with Secure Boot enabled. On Linux, module signing uses the same key as kernel signing. On Windows, WHQL certification is required for cross-signed drivers.',
-    signingKey: 'Module Signing Key (same as kernel signing key)',
+      'Kernel modules (device drivers, security modules) must be signed to load on systems with Secure Boot enabled. On Linux, modules have their own signing key; by default the kernel build generates it. On Windows 10 version 1607 and later, new kernel-mode drivers must be signed through Microsoft’s Dev Portal; older cross-signed drivers are still accepted in some cases.',
+    signingKey: 'Module signing key (generated during the kernel build by default)',
     currentAlgorithm: 'RSA-2048 or RSA-4096',
     pqcStatus: 'Dependent on kernel signing migration; follows OS kernel timeline',
     forgeryUrgency: 'medium',
@@ -354,13 +354,13 @@ export const ATTESTATION_TYPES: AttestationTypeInfo[] = [
   },
   {
     id: 'dice',
-    name: 'DICE (Device Identity Composition Engine)',
+    name: 'DICE (Device Identifier Composition Engine)',
     description:
       "Layered identity derived from immutable hardware secrets. Each software layer derives its identity from the previous layer's measurement. Used in IoT and constrained devices as a TPM alternative.",
     currentCrypto: 'ECDSA P-256 or Ed25519 (layer-derived keys)',
     forgeryUrgency: 'high',
     pqcMigrationPath:
-      'No DICE post-quantum migration path is cited in this module (not sourced in the Library).',
+      'TCG DICE Hardware Requirements describe deriving an identity value from a Unique Device Secret and the identity of the first mutable code, and name no signature algorithm. As one open-silicon DICE example in the Hub Library, the CHIPS Alliance Caliptra 2.1 specification implements TCG DICE attestation: its hardware specification describes PCR signing as following the ECC sign flow, while its Adams Bridge ML-DSA documentation lists a separate hardware control for ML-DSA-87 key generation and PCR signing (Caliptra 2.2, released 15 December 2026, is the version the Tessera Chip Requirements call for). Migration feasibility on any specific DICE device depends on whether its immutable boot layer and attestation keys are fixed in silicon or updatable under the vendor’s hardware specification.',
     tpmNative: false,
     standardsBody: 'TCG DICE Working Group / IETF RATS',
   },
@@ -369,10 +369,10 @@ export const ATTESTATION_TYPES: AttestationTypeInfo[] = [
     name: 'FIDO Device Onboard (FDO)',
     description:
       'Automated device onboarding protocol using device attestation certificates. Device proves identity to rendezvous server during first boot. OEM transfers ownership securely. Used in cloud and edge deployments.',
-    currentCrypto: 'RSA-2048 or ECDSA P-384 (device attestation cert)',
+    currentCrypto: 'ECDSA P-256 or P-384 (device attestation; FDO 1.1 also allows Intel EPID)',
     forgeryUrgency: 'high',
     pqcMigrationPath:
-      'FIDO Alliance FDO specification (planned PQC update) adds ML-DSA support for device attestation certificates. OEM supply chain must issue PQC device attestation certs at manufacture time.',
+      'No post-quantum path is specified yet. FDO 2.0 (Proposed Standard, 2 April 2026) says post-quantum support is “highly recommended, but not mandated” and is not present in that version; the FIDO Alliance anticipates adding it later. Device attestation certificates are issued at manufacture, so plan for the OEM supply chain to change first.',
     tpmNative: false,
     standardsBody: 'FIDO Alliance',
   },
@@ -380,7 +380,7 @@ export const ATTESTATION_TYPES: AttestationTypeInfo[] = [
     id: 'remote-tls',
     name: 'Remote Attestation via TLS',
     description:
-      'Device presents attestation evidence (TPM quote, DICE certificate chain) embedded in a TLS connection. Relying party validates via RA-TLS (RFC-track) or custom attestation extension. Common in confidential computing.',
+      'Device presents attestation evidence (TPM quote, DICE certificate chain) embedded in a TLS connection. Relying party validates via RA-TLS or a custom attestation extension. Common in confidential computing.',
     currentCrypto: 'TLS 1.3 (ECDH + ECDSA) + embedded attestation signature',
     forgeryUrgency: 'critical',
     pqcMigrationPath:

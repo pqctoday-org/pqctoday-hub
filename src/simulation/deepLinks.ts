@@ -19,6 +19,7 @@ const STATIC_ROUTES = new Set<string>([
   '/playground',
   '/playground/interactive',
   '/playground/hsm',
+  '/playground/cacp',
   '/playground/docker',
   '/openssl',
   '/threats',
@@ -40,6 +41,9 @@ const STATIC_ROUTES = new Set<string>([
   '/revisions',
   '/simulation',
   '/navigate',
+  '/ai',
+  '/quantum',
+  '/world',
 ])
 
 /** Valid `?tab=` values on /algorithms (AlgorithmsView). */
@@ -110,10 +114,13 @@ function checkParams(path: string, params: URLSearchParams): DeepLinkResolution 
     const TIMELINE_PARAMS = new Set([
       'country',
       'region',
+      'industry',
       'q',
       'tier',
       'cat',
       'event',
+      'ev',
+      'open',
       'phase',
       'deadlines',
       'etype',
@@ -123,6 +130,18 @@ function checkParams(path: string, params: URLSearchParams): DeepLinkResolution 
     ])
     const bad = keys.find((k) => !TIMELINE_PARAMS.has(k))
     if (bad) return { ok: false, reason: `/timeline: unknown param "${bad}"` }
+    return { ok: true }
+  }
+  if (path === '/migrate') {
+    const MIGRATE_PARAMS = new Set(['tab', 'domain', 'layer', 'product', 'vendor', 'q', 'open'])
+    const bad = keys.find((k) => !MIGRATE_PARAMS.has(k))
+    if (bad) return { ok: false, reason: `/migrate: unknown param "${bad}"` }
+    return { ok: true }
+  }
+  if (path === '/simulation') {
+    const SIM_PARAMS = new Set(['play', 'run', 'phase', 'tab', 'open'])
+    const bad = keys.find((k) => !SIM_PARAMS.has(k))
+    if (bad) return { ok: false, reason: `/simulation: unknown param "${bad}"` }
     return { ok: true }
   }
   if (path.startsWith('/learn/')) {

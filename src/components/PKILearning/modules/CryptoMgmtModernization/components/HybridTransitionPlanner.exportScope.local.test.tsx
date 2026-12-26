@@ -135,6 +135,14 @@ describe('Actual planner controls, preview and saved markdown', () => {
           )
           choose('X25519', 'RSA-2048')
         }
+        if (target === 'pure-PQC' || target === 'hybrid-PQC+PQC') {
+          // The planner defaults to "must interop with non-PQC peers", which forces the
+          // hybrid traditional+PQC target; these two targets need that constraint cleared.
+          const peers = screen.getByRole('checkbox', { name: 'Must interop with non-PQC peers' })
+          expect(peers).toBeChecked()
+          fireEvent.click(peers)
+          expect(peers).not.toBeChecked()
+        }
         if (target === 'pure-PQC')
           choose('In production - crypto-agile (modular APIs)', 'Greenfield (new build)')
         if (target === 'hybrid-PQC+PQC') choose('5 - 15 years', 'More than 15 years')

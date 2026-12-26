@@ -38,7 +38,7 @@ export function StepBar({ steps, currentId, onSelect, label = 'Steps', className
                 className={cn(
                   chipVariants({ interactive: true }),
                   'min-h-touch px-4 text-sm',
-                  current && 'bg-highlight text-heading border-[3px] border-ink'
+                  current && 'bg-highlight text-heading border border-highlight-border'
                 )}
               >
                 {step.completed ? (
@@ -47,11 +47,7 @@ export function StepBar({ steps, currentId, onSelect, label = 'Steps', className
                   <span aria-hidden="true">{index + 1}</span>
                 )}
                 <span>{step.label}</span>
-                {step.completed && (
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.14em]">
-                    Completed
-                  </span>
-                )}
+                {step.completed && <span className="type-eyebrow font-extrabold">Completed</span>}
               </button>
             </li>
           )

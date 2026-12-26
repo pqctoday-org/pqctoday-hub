@@ -803,37 +803,53 @@ export interface ThresholdConfig {
 }
 
 export interface CrvSizeRow {
-  levels: number
+  id: string
   label: string
-  twoOfThree: string
-  threeOfFive: string
-  fiveOfTen: string
+  basis: string
+  w4: string
+  w8: string
   practical: boolean
 }
 
+/**
+ * Common Reference Value (CRV) sizes for Haystack threshold stateful hash-based signatures
+ * (Kelsey, Lang & Lucks, Communications in Cryptology, 2025).
+ *
+ * Table 1 of the paper gives the size for 2^15 one-time keys with 3 signers per coalition.
+ * "The size of the CRV scales linearly with the number of one-time keys", so the 2^20 row is
+ * Table 1 multiplied by 32. The size does not grow with the number of coalitions.
+ */
 export const CRV_SIZE_TABLE: CrvSizeRow[] = [
   {
-    levels: 1,
-    label: 'LMS (single-level)',
-    twoOfThree: '~2 MB',
-    threeOfFive: '~50 MB',
-    fiveOfTen: '~500 MB',
+    id: 'lms-h15-n24',
+    label: 'LMS single tree, 32,768 keys, 192-bit hash',
+    basis: 'Measured by the authors (Table 1)',
+    w4: '0.6 GiB',
+    w8: '4.9 GiB',
     practical: true,
   },
   {
-    levels: 2,
-    label: 'HSS (2-level)',
-    twoOfThree: '~1 GB',
-    threeOfFive: '~20 GB',
-    fiveOfTen: 'Impractical',
-    practical: false,
+    id: 'lms-h15-n32',
+    label: 'LMS single tree, 32,768 keys, 256-bit hash',
+    basis: 'Measured by the authors (Table 1)',
+    w4: '1.1 GiB',
+    w8: '8.5 GiB',
+    practical: true,
   },
   {
-    levels: 3,
-    label: 'HSS (3+ levels)',
-    twoOfThree: 'Impractical',
-    threeOfFive: 'Impractical',
-    fiveOfTen: 'Impractical',
+    id: 'lms-h20-n32',
+    label: 'LMS single tree, 1,048,576 keys, 256-bit hash',
+    basis: 'Table 1 multiplied by 32',
+    w4: '~35 GiB',
+    w8: '~272 GiB',
+    practical: true,
+  },
+  {
+    id: 'hss',
+    label: 'HSS or XMSS^MT (several levels of trees)',
+    basis: 'The authors’ NIST slides: “not really practical”',
+    w4: 'Impractical',
+    w8: 'Impractical',
     practical: false,
   },
 ]

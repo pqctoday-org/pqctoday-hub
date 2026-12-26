@@ -6,9 +6,9 @@ import { MANIFEST_BY_ID } from '../manifest/registry'
 import { MODULE_VENDOR_NOTICE, VENDOR_NOTICE_NOT_A, moduleNoticeFor } from './moduleNotice'
 
 describe('the one notice line that replaces the product-coverage box', () => {
-  it('covers the 24 lessons that listed vendor products, and each is a real lesson', () => {
+  it('covers the 25 lessons that listed vendor products, and each is a real lesson', () => {
     const ids = Object.keys(MODULE_VENDOR_NOTICE)
-    expect(ids).toHaveLength(24)
+    expect(ids).toHaveLength(25)
     for (const id of ids) expect(MANIFEST_BY_ID[id], id).toBeDefined()
   })
 

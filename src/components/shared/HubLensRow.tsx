@@ -10,6 +10,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { FilterRow, LensBar } from '@/components/grammar'
 import { PERSONAS, type PersonaId } from '@/data/learningPersonas'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { logPersonaSelected } from '@/utils/analytics'
 
 interface HubLensRowProps {
   /** The role the page is shown for (a shared report shows the sender's, and cannot change it). */
@@ -25,6 +26,7 @@ interface HubLensRowProps {
 
 export function HubLensRow({ persona, locked, isPhone, extra = [], facetKey }: HubLensRowProps) {
   const setPersona = usePersonaStore((s) => s.setPersona)
+  const clearPersona = usePersonaStore((s) => s.clearPersona)
   const items = (Object.keys(PERSONAS) as PersonaId[]).map((id) => ({
     id,
     label: PERSONAS[id].label,
@@ -43,7 +45,12 @@ export function HubLensRow({ persona, locked, isPhone, extra = [], facetKey }: H
               disabled={locked}
               items={items}
               selectedId={persona ?? ''}
-              onSelect={(id) => setPersona(id as PersonaId)}
+              onSelect={(id) => {
+                // "All roles" is no role, never a role called All.
+                if (!(id in PERSONAS)) return clearPersona()
+                setPersona(id as PersonaId)
+                if (id !== persona) logPersonaSelected(id, 'switch')
+              }}
               defaultLabel="All roles"
               ariaLabel="Role"
             />

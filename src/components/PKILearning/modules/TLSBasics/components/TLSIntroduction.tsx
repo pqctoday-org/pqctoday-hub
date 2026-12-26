@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Link } from 'react-router'
 import {
   Shield,
   Key,
@@ -18,12 +19,12 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { TLSHandshakeDiagram } from './TLSHandshakeDiagram'
 import { TLSKeyShareBudget } from './TLSKeyShareBudget'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
-} from '../../VPNSSHModule/data/measuredHandshakeFacts'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
+import { RoleButton } from '@/components/grammar'
 
 interface TLSIntroductionProps {
   onNavigateToSimulate: () => void
@@ -39,9 +40,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         data-reader-kind="prerequisites"
         className="glass-panel p-6 border-l-4 border-l-primary/50 scroll-mt-20"
       >
-        <h2 className="text-sm font-bold text-primary uppercase tracking-wider mb-2">
-          Before You Start
-        </h2>
+        <h2 className="type-eyebrow mb-2">Before You Start</h2>
         <p className="text-xs text-muted-foreground mb-3">
           <strong>Prerequisites:</strong> Familiarity with public-key cryptography (asymmetric keys,
           digital signatures, certificates) and basic HTTPS concepts.
@@ -58,7 +57,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* What is TLS 1.3? */}
       <section data-section-id="what-is-tls-13" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> What is TLS 1.3?
         </h2>
         <p className="text-foreground/80 leading-relaxed">
@@ -72,12 +71,12 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <InlineTooltip term="TLS">TLS</InlineTooltip> 1.3 is the latest version of the Transport
           Layer Security protocol, securing virtually all HTTPS traffic on the internet. It is
           specified by RFC 9846 (July 2026), which obsoleted the original RFC 8446. It was a major
-          overhaul from TLS 1.2, removing insecure legacy features and introducing mandatory{' '}
-          <InlineTooltip term="Forward Secrecy">forward secrecy</InlineTooltip>, a faster 1-RTT
-          handshake, and a dramatically simplified cipher suite list.
+          overhaul from TLS 1.2, removing insecure legacy features and introducing{' '}
+          <InlineTooltip term="Forward Secrecy">forward secrecy</InlineTooltip> for public-key key
+          exchange, a faster 1-RTT handshake, and a dramatically simplified cipher suite list.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-success mb-1">Removed</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>RSA key exchange (no forward secrecy)</li>
@@ -85,10 +84,10 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               <li>Renegotiation & compression</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-primary mb-1">Added</div>
             <ul className="text-xs text-muted-foreground space-y-1">
-              <li>Mandatory ECDHE forward secrecy</li>
+              <li>Forward secrecy from (EC)DHE and KEM key exchange</li>
               <li>
                 0-RTT early data (optional){' '}
                 <span className="text-status-warning font-normal">
@@ -98,7 +97,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               <li>Encrypted handshake messages</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-warning mb-1">Simplified</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>5 cipher suites (vs hundreds in 1.2)</li>
@@ -111,7 +110,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* The Handshake */}
       <section className="glass-panel p-6" data-section-id="handshake">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Zap size={20} /> The TLS 1.3{' '}
           <InlineTooltip term="TLS Handshake">Handshake</InlineTooltip>
         </h2>
@@ -127,7 +126,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* Cipher Suites Explained */}
       <section className="glass-panel p-6" data-section-id="ciphers">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Lock size={20} /> <InlineTooltip term="Cipher Suite">Cipher Suites</InlineTooltip>{' '}
           Explained
         </h2>
@@ -174,12 +173,13 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* Key Exchange */}
       <section data-section-id="key-exchange" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Key size={20} /> Key Exchange: Classical, PQC, and Hybrid
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
-          TLS 1.3 uses ephemeral key exchange for every connection, ensuring forward secrecy. With
-          post-quantum cryptography (PQC), three approaches are available:
+          TLS 1.3 gets forward secrecy from its ephemeral (EC)DHE or KEM key exchange (PSK-only
+          resumption has none). With post-quantum cryptography (PQC), three approaches are
+          available:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
@@ -189,8 +189,8 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             <p className="text-xs text-muted-foreground">
               <InlineTooltip term="X25519">X25519</InlineTooltip>,{' '}
               <InlineTooltip term="P-256">P-256</InlineTooltip>,{' '}
-              <InlineTooltip term="P-384">P-384</InlineTooltip>. Fast and small (~32 byte keys).
-              Vulnerable to quantum computers.
+              <InlineTooltip term="P-384">P-384</InlineTooltip>. Fast and small (X25519 32 B; P-256
+              65 B; P-384 97 B). Vulnerable to quantum computers.
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
@@ -198,15 +198,18 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               PQC (<InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>)
             </div>
             <p className="text-xs text-muted-foreground">
-              ML-KEM-512/768/1024. Quantum-resistant. Larger keys (1,184 B for ML-KEM-768, FIPS 203)
-              increase handshake size.
+              ML-KEM-512/768/1024 (<code>draft-ietf-tls-mlkem-11</code>, in the RFC Editor queue).
+              Quantum-resistant. Larger keys (1,184 B for ML-KEM-768, FIPS 203) increase handshake
+              size.
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
             <div className="text-sm font-bold text-warning mb-1">Hybrid</div>
             <p className="text-xs text-muted-foreground">
-              <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip> combines both.
-              Already deployed in Chrome and Firefox. Secure even if one algorithm is broken.
+              <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip> (RFC 10024)
+              combines both. Broadly deployed across Chrome, Edge, Firefox, Safari (iOS 26 &amp;
+              macOS 26), OpenSSL 3.5+, Go 1.24+, Cloudflare, and AWS. Secure even if one algorithm
+              is broken.
             </p>
           </div>
         </div>
@@ -214,7 +217,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* Key Schedule */}
       <section data-section-id="key-schedule" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Lock size={20} /> Key Schedule (HKDF)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -222,7 +225,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           Key Derivation Function). The shared secret from key exchange feeds into a chain of
           Extract and Expand operations:
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">1.</span>
             <span className="text-foreground/80">
@@ -243,7 +246,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">3.</span>
             <span className="text-foreground/80">
-              <strong className="text-success">Master Secret</strong> — produces{' '}
+              <strong className="text-success">Main Secret</strong> — produces{' '}
               <code className="text-xs bg-muted px-1 rounded">CLIENT_TRAFFIC_SECRET_0</code> and{' '}
               <code className="text-xs bg-muted px-1 rounded">SERVER_TRAFFIC_SECRET_0</code> for
               application data
@@ -251,12 +254,12 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           </div>
         </div>
         <p className="text-xs text-muted-foreground mt-2">
-          These exact secrets are visible in the Simulate tab after running a handshake.
+          These exact secrets are visible in the Workshop tab after running a handshake.
         </p>
-        <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border">
-          <h3 className="text-xs font-bold text-foreground mb-1">Session Resumption &amp; PSK</h3>
+        <div className="mt-4">
+          <h3 className="type-block-title mb-1">Session Resumption &amp; PSK</h3>
           <p className="text-xs text-muted-foreground">
-            After a successful handshake, the server issues a{' '}
+            After a successful handshake, the server can issue a{' '}
             <InlineTooltip term="PSK">Pre-Shared Key (PSK)</InlineTooltip> ticket. On reconnection,
             the client presents this PSK, which feeds into the Early Secret stage — enabling a
             faster resumed handshake and optionally 0-RTT early data. In a full handshake with no
@@ -267,7 +270,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* HelloRetryRequest */}
       <section data-section-id="hello-retry-request" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <RefreshCw size={20} /> HelloRetryRequest (HRR)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -284,7 +287,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           alert.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-xs font-bold text-foreground mb-1">When Does HRR Happen?</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
@@ -301,11 +304,11 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               </li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-xs font-bold text-foreground mb-1">PQC Migration Impact</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
-                During PQC rollout, clients often send a classical key share first and an HRR
+                During PQC rollout, some clients send a classical key share first and an HRR
                 upgrades them to the hybrid group the server prefers
               </li>
               <li>
@@ -319,6 +322,10 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               <li>
                 HRR costs a round trip; a server with no group in common fails the handshake instead
               </li>
+              <li>
+                A hybrid key share can split the ClientHello across two network packets, and some
+                servers and middleboxes fail on that, so test before you enable it
+              </li>
             </ul>
           </div>
         </div>
@@ -331,7 +338,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
 
       {/* PQC in TLS */}
       <section className="glass-panel p-6" data-section-id="pqc-tls">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> Post-Quantum Cryptography in TLS
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -351,8 +358,8 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           approach (e.g., X25519MLKEM768) provides quantum resistance while maintaining classical
           security as a fallback.
         </p>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
-          <h3 className="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
+        <div className="mb-4">
+          <h3 className="type-block-title mb-1 flex items-center gap-1.5">
             <Hash size={12} /> SLH-DSA: Hash-Based Alternative (FIPS 205)
           </h3>
           <p className="text-xs text-muted-foreground">
@@ -367,18 +374,18 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             has expired).
           </p>
         </div>
-        <Button
-          variant="ghost"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToSimulate}
-          className="btn btn-primary flex items-center gap-2 px-4 py-2"
+          className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
         >
           Try It in the Simulator <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </section>
 
       {/* Certificate Overhead Mitigations */}
       <section className="glass-panel p-6" data-section-id="certificates">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <TreePine size={20} /> Scaling PQC for HTTPS
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -389,8 +396,8 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         </p>
 
         {/* Certificate Compression */}
-        <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
-          <h3 className="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
+        <div className="mb-4">
+          <h3 className="type-block-title mb-1 flex items-center gap-1.5">
             <Minimize2 size={12} /> TLS Certificate Compression (RFC 8879)
           </h3>
           <p className="text-xs text-muted-foreground">
@@ -403,16 +410,19 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         </div>
 
         {/* Certificate Transparency context */}
-        <div className="bg-muted/50 rounded-lg p-3 border border-border mb-4">
-          <h3 className="text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
-            <FileSearch size={12} /> Certificate Transparency (RFC 9162)
+        <div className="mb-4">
+          <h3 className="type-block-title mb-1 flex items-center gap-1.5">
+            <FileSearch size={12} /> Certificate Transparency (RFC 6962)
           </h3>
           <p className="text-xs text-muted-foreground">
             Certificate Transparency gives public TLS issuance an auditable record. Chrome and Apple
             require eligible Signed Certificate Timestamps (SCTs) for publicly trusted TLS server
             certificates under their respective policies. An SCT is a signed promise of inclusion.
             An auditor verifies actual inclusion separately. Private trust anchors sit outside those
-            public-trust policies.
+            public-trust policies. The web&apos;s logs use RFC 6962 (version 1) or the Static CT API
+            built on it; Chrome&apos;s log policy asks new logs for the Static CT API (or RFC 6962
+            for applications before 2027). RFC 9162 (version 2.0, Experimental) formally replaces
+            RFC 6962, but it is not what those logs run.
           </p>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <a
@@ -426,21 +436,22 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             </a>
             <a
               className="text-primary underline"
-              href="https://www.rfc-editor.org/rfc/rfc9162.html#section-5.4"
+              href="https://www.rfc-editor.org/rfc/rfc6962.html#section-2.1.1"
             >
-              RFC 9162 inclusion proof
+              RFC 6962 inclusion proof
             </a>
           </p>
         </div>
 
         {/* MTC */}
-        <h3 className="text-sm font-bold text-foreground mb-2">Merkle Tree Certificates (MTC)</h3>
+        <h3 className="type-block-title mb-2">Merkle Tree Certificates (MTC)</h3>
         <p className="text-foreground/80 text-sm leading-relaxed mb-3">
           Google&apos;s <strong>MTC</strong> program (announced February 2026) goes further than
-          compression — it replaces entire certificate chains with compact Merkle proofs.
+          compression — it can replace the signatures in a certificate chain with a compact Merkle
+          proof.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-status-warning mb-1">
               Problem: X.509 Certificate Chains
             </div>
@@ -455,61 +466,70 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               measured.
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-sm font-bold text-status-success mb-1">
               Solution: Merkle Tree Proofs
             </div>
             <p className="text-xs text-muted-foreground">
               MTCs replace the serialized signature chain with a compact Merkle inclusion proof. A
               single CA-signed &quot;Tree Head&quot; represents potentially millions of
-              certificates. Browsers receive a lightweight proof-of-inclusion rather than full
-              certificate chains.
+              certificates. A browser that already knows the tree can receive a lightweight proof of
+              inclusion instead of a full certificate chain. Other clients still need a certificate
+              that carries its own signatures.
             </p>
           </div>
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <h3 className="text-sm font-bold text-foreground mb-2">Deployment Roadmap</h3>
+        <div>
+          <h3 className="type-block-title mb-2">Deployment Roadmap</h3>
           <div className="space-y-2 text-xs text-muted-foreground">
             <div className="flex items-start gap-2">
-              <span className="text-status-success font-bold shrink-0">Phase 1 (Now)</span>
+              <span className="text-status-success font-bold shrink-0">
+                Phase 1 (from February 2026)
+              </span>
               <span>
-                Feasibility testing with Cloudflare on live traffic; all MTC connections backed by
-                traditional X.509 certificates as fallback
+                Live traffic feasibility experiment with Cloudflare, wound down from August 2026. It
+                tried MTC handshakes with traditional X.509 certificates as fallback
               </span>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-primary font-bold shrink-0">
-                Phase 2 (sample plan, Q1 2027)
+                Chrome Root Policy (Dec 2026) &amp; Let&apos;s Encrypt (Feb 2027)
               </span>
               <span>
-                Inviting Certificate Transparency log operators to bootstrap public MTC
-                infrastructure
+                Chrome Quantum-resistant Root Program (CQRP) Policy v1.0.0 published in December
+                2026; Let&apos;s Encrypt targets February 2027 General Availability for MTC issuance
               </span>
             </div>
             <div className="flex items-start gap-2">
-              <span className="text-warning font-bold shrink-0">
-                Phase 3 (sample plan, Q3 2027)
-              </span>
+              <span className="text-warning font-bold shrink-0">Phase 2 &amp; 3 (2027+)</span>
               <span>
-                Establishing Chrome Quantum-resistant Root Store (CQRS) with new requirements for
-                MTC Certificate Authorities
+                Onboarding Certificate Transparency log operators into public MTC log infrastructure
+                and CQRP root-store governance
               </span>
             </div>
           </div>
         </div>
-        <a
-          href="https://security.googleblog.com/2026/02/cultivating-robust-and-efficient.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-3"
-        >
-          Google Security Blog: Quantum-safe HTTPS <ExternalLink size={11} />
-        </a>
+        <div className="flex flex-wrap items-center gap-4 mt-3">
+          <Link
+            to="/learn/merkle-tree-certs"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            Explore the Merkle Tree Certificates module <ArrowRight size={11} />
+          </Link>
+          <a
+            href="https://security.googleblog.com/2026/02/cultivating-robust-and-efficient.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+          >
+            Google Security Blog: Quantum-safe HTTPS <ExternalLink size={11} />
+          </a>
+        </div>
       </section>
 
       {/* Encrypted Client Hello */}
       <section data-section-id="encrypted-client-hello" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <EyeOff size={20} /> Encrypted Client Hello (ECH)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -523,7 +543,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           is not in itself sufficient to protect the identity of the server: the target may still be
           visible through plaintext DNS queries or the server&apos;s IP address.
         </p>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div>
           <p className="text-xs text-muted-foreground">
             {
               "Encrypted Client Hello (ECH), published as RFC 9849, encrypts the inner ClientHello with HPKE under the server's ECH key."

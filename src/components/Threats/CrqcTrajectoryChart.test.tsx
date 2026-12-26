@@ -10,7 +10,7 @@ describe('CrqcTrajectoryChart', () => {
     expect(view).toHaveTextContent(/discrete demonstrations and disclosed roadmaps/i)
     expect(view).toHaveTextContent(/No percentage or arrival date is inferred/i)
     expect(view).toHaveTextContent(/recorded LQ/i)
-    expect(view).toHaveTextContent(/Highest gate fidelity IBM processor/i)
+    expect(view).toHaveTextContent(/First below-threshold surface code/i)
     expect(view).not.toHaveTextContent(/forecast band/i)
   })
 

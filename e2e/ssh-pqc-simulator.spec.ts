@@ -2,8 +2,8 @@
 //
 // ssh-pqc-simulator.spec.ts — E2E tests for the PQC SSH Simulator playground tool.
 //
-// Static UI tests are browser-agnostic.
-// Live handshake tests require Chromium (SharedArrayBuffer + COOP/COEP).
+// Every test here is browser-agnostic: the handshakes need neither SharedArrayBuffer nor WASM
+// threads, and run in Chromium, Firefox and WebKit.
 
 import { test, expect, type Page } from '@playwright/test'
 
@@ -35,7 +35,7 @@ test.describe('PQC SSH Simulator', () => {
     ).toBeVisible({ timeout: 15_000 })
   })
 
-  // ── Static UI tests (browser-agnostic) ────────────────────────────────────
+  // ── Static UI tests ────────────────────────────────────
 
   test('renders the tool title', async ({ page }) => {
     await expect(page.getByText('PQC SSH Simulator').first()).toBeVisible()
@@ -96,7 +96,7 @@ test.describe('PQC SSH Simulator', () => {
     await expect(learnLink).toBeVisible()
     // The SSH sim links to the SSH-specific learn module, not the broader
     // network-security one (SshSimulationPanel.tsx:230, workshopRegistry).
-    await expect(learnLink).toHaveAttribute('href', '/learn/vpn-ssh-pqc')
+    await expect(learnLink).toHaveAttribute('href', '/learn/ssh-pqc')
   })
 
   test('shows SSH Key Roles learn section', async ({ page }) => {
@@ -140,11 +140,9 @@ test.describe('PQC SSH Simulator', () => {
     await expect(page.getByText('PQC SSH Simulator').first()).toBeVisible()
   })
 
-  // ── Live handshake tests — real softhsmv3 crypto, Chromium only ───────────
+  // ── Live handshake tests — real softhsmv3 crypto ───────────
 
   test.describe('Live handshake', () => {
-    test.skip(({ browserName }) => browserName !== 'chromium', 'Requires Chromium')
-
     test('full run completes and produces wire packets', async ({ page }) => {
       await runComparison(page)
       await page.getByRole('tab', { name: /wire packets/i }).click()
@@ -225,6 +223,24 @@ test.describe('PQC SSH Simulator', () => {
       await expect(page.getByText('Runs the bundled, modified OpenSSH binary.')).toBeVisible()
       await expect(page.getByText(/4,627 B/i).first()).toBeVisible()
     })
+
+    // The signature OpenSSH 10.6 enabled: ML-DSA-44 (2,420 B) and Ed25519 (64 B) together, with
+    // each post-quantum key exchange that 10.6p2 implements.
+    for (const kex of [
+      'mlkem768x25519-sha256',
+      'mlkem768nistp256-sha256',
+      'sntrup761x25519-sha512',
+    ]) {
+      test(`ssh-mldsa44-ed25519 host key drives a real handshake with ${kex}`, async ({ page }) => {
+        await page.getByRole('button', { name: /PQC KEX algorithm/ }).click()
+        await page.getByRole('option', { name: new RegExp(`^${kex}`) }).click()
+        await page.getByRole('button', { name: /PQC host-key algorithm/ }).click()
+        await page.getByRole('option', { name: /^ssh-mldsa44-ed25519/ }).click()
+        await runComparison(page)
+        await expect(page.getByText('Runs the bundled, modified OpenSSH binary.')).toBeVisible()
+        await expect(page.getByText(/2,484 B/).first()).toBeVisible()
+      })
+    }
 
     // 2026-08-31: SLH-DSA UI wiring. openssh-pkcs11's ssh-slhdsa.c implements
     // 8 of the connector's 12 FIPS 205 parameter sets (patches/ssh-slhdsa.c),

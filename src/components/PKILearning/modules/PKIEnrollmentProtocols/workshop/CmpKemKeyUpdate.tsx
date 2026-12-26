@@ -4,7 +4,7 @@ import { Loader2, RefreshCw, CheckCircle2, Info, BookOpen, ExternalLink } from '
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { ToolOutput } from '@/components/grammar'
+import { Expander, ToolOutput } from '@/components/grammar'
 import {
   WorkshopOperationLog,
   type LogEntry,
@@ -215,14 +215,20 @@ export const CmpKemKeyUpdate: React.FC = () => {
             signature does not prove possession of the new ML-KEM private key.
           </p>
           <p className="mt-2 text-muted-foreground">
-            Scenario setup provisions the signing identity and its trusted pin before the requester
-            sends the key-update request. This local exercise runs both roles; in production,
-            configure renewal authorization at the CA.
+            Before the requester sends the key-update request, the setup creates its signing
+            identity and tells the CA to trust it. This local exercise runs both roles; in
+            production, configure renewal authorization at the CA.
           </p>
           <p className="mt-2 text-muted-foreground">
             The starting enrollment is pre-authorized for this fictional identity. Its issuer and
-            serial are checked separately from the new-key proof. This uses an opt-in modification
-            of the bundled OpenSSL CMP server, rather than support in unmodified OpenSSL 3.6.3.
+            serial are checked separately from the new-key proof. Standard OpenSSL cannot do these
+            checks, so the sample uses a modified OpenSSL CMP server.
+          </p>
+          <p className="mt-2 text-muted-foreground">
+            To create that starting ML-KEM certificate, the sample requester sends{' '}
+            <code>raVerified</code> and no proof of possession is checked. RFC 9810 forbids an end
+            entity to use <code>raVerified</code>. A real first request uses{' '}
+            <code>POPOPrivKey</code> with <code>encrCert</code> or <code>challengeResp</code>.
           </p>
         </div>
       </div>
@@ -266,8 +272,7 @@ export const CmpKemKeyUpdate: React.FC = () => {
             <CheckCircle2 size={16} />
             New-key possession and explicit confirmation verified for this sample.
           </p>
-          <details className="rounded-md border border-border p-3">
-            <summary>Actual transaction events</summary>
+          <Expander title="Actual transaction events" className="border-t border-border">
             <ol className="mt-2 space-y-2 text-xs">
               {result.events.map((e, i) => (
                 <li key={i}>
@@ -278,15 +283,13 @@ export const CmpKemKeyUpdate: React.FC = () => {
                 </li>
               ))}
             </ol>
-          </details>
-          <details className="rounded-md border border-border p-3">
-            <summary>Recovered certificate</summary>
+          </Expander>
+          <Expander title="Recovered certificate" className="border-t border-border">
             <pre className="mt-2 overflow-auto text-xs">{result.certificate}</pre>
-          </details>
-          <details className="rounded-md border border-border p-3">
-            <summary>Fresh public key</summary>
+          </Expander>
+          <Expander title="Fresh public key" className="border-t border-border">
             <pre className="mt-2 overflow-auto text-xs">{result.publicKey}</pre>
-          </details>
+          </Expander>
         </div>
       )}
       <p className="text-sm text-muted-foreground">
@@ -294,10 +297,14 @@ export const CmpKemKeyUpdate: React.FC = () => {
         recovery, certificate validation, transaction binding and explicit confirmation—including
         rejection cases. This fictional exchange does not validate a deployed CA or its policies.
       </p>
-      <details className="rounded-md border border-border bg-muted/30 p-3 text-sm">
-        <summary className="cursor-pointer font-medium text-foreground flex items-center gap-2">
-          <BookOpen size={14} /> Related standards and further reading
-        </summary>
+      <Expander
+        title={
+          <span className="inline-flex items-center gap-2">
+            <BookOpen size={14} /> Related standards and further reading
+          </span>
+        }
+        className="border-t border-border text-sm"
+      >
         <div className="mt-3 space-y-2 text-xs text-muted-foreground">
           <p>
             These references describe related formats and operations. A reference link does not
@@ -401,7 +408,7 @@ export const CmpKemKeyUpdate: React.FC = () => {
             </table>
           </div>
         </div>
-      </details>
+      </Expander>
     </div>
   )
 }

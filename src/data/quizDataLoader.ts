@@ -64,9 +64,15 @@ function transformQuizRow(row: RawQuizRow): QuizQuestion | null {
   const correctAnswer: string | string[] =
     type === 'multi-select' ? row.correct_answer.split('|') : row.correct_answer
 
+  // Normalize module-ID alias `ai-crypto-attacks` onto canonical quiz category `ai-crypto-threats`
+  // so either spelling in CSV or test fixtures groups cleanly into one category bucket.
+  const normalizedCategory = (
+    row.category === 'ai-crypto-attacks' ? 'ai-crypto-threats' : row.category
+  ) as QuizCategory
+
   const q: QuizQuestion = {
     id: row.id,
-    category: row.category as QuizCategory,
+    category: normalizedCategory,
     type,
     difficulty: row.difficulty as 'beginner' | 'intermediate' | 'advanced',
     quizMode,
@@ -208,10 +214,13 @@ const CATEGORY_CONFIG: Record<QuizCategory, { label?: string; description: strin
         'Abstraction layers, CBOM scanning, provider model, CycloneDX, and the 7-phase migration framework.',
       icon: 'Repeat',
     },
-    'vpn-ssh-pqc': {
-      description:
-        'IKEv2 with ML-KEM, SSH hybrid key exchange, WireGuard Rosenpass, and protocol size comparisons.',
+    'vpn-pqc': {
+      description: 'IKEv2 with ML-KEM, WireGuard Rosenpass, and protocol size comparisons.',
       icon: 'Shield',
+    },
+    'ssh-pqc': {
+      description: 'SSH hybrid key exchange, host and user keys, and OpenSSH support.',
+      icon: 'Terminal',
     },
     'dnssec-pqc': {
       description:
@@ -510,7 +519,7 @@ const CATEGORY_CONFIG: Record<QuizCategory, { label?: string; description: strin
     },
     'verification-closure': {
       description:
-        'Retiring classical cryptography on a defensible schedule, proving migration from observed behaviour, and closing the program to business-as-usual.',
+        'Retiring classical cryptography on a defensible schedule, proving migration from observed behavior, and closing the program to business-as-usual.',
       icon: 'CheckCircle2',
     },
     'pqc-grc': {
@@ -534,7 +543,40 @@ const CATEGORY_CONFIG: Record<QuizCategory, { label?: string; description: strin
         'Evidence-bounded assessment of AI attacks on software secrets, crypto libraries, side channels, KMS/HSM policies, and mathematical primitives.',
       icon: 'AlertTriangle',
     },
+    'trust-services-pqc': {
+      description:
+        'Qualified Trust Service Providers, qualified electronic signatures and seals, long-term archival preservation, and post-quantum migration under eIDAS and ETSI trust-service standards.',
+      icon: 'FileCheck',
+    },
   }
+
+/**
+ * Explicit mapping from domain-grouped quiz categories (whose IDs are not 1:1
+ * Learn lesson slugs) to their primary `/learn/<module>` lesson route.
+ */
+export const QUIZ_CATEGORY_LEARN_MODULE_MAP: Record<string, string> = {
+  'pqc-fundamentals': 'pqc-101',
+  'algorithm-families': 'pqc-algorithms',
+  'nist-standards': 'standards-bodies',
+  'migration-planning': 'migration-program',
+  compliance: 'compliance-strategy',
+  'protocol-integration': 'tls-basics',
+  'industry-threats': 'quantum-threats',
+  'crypto-operations': 'hsm-pqc',
+  'pki-infrastructure': 'pki-workshop',
+  'ai-crypto-threats': 'ai-crypto-attacks',
+  'ai-crypto-attacks': 'ai-crypto-attacks',
+  'trust-services-pqc': 'trust-services-pqc',
+}
+
+/** Resolve any QuizCategory ID (or lesson alias) to its `/learn/<module>` path. */
+export function resolveQuizCategoryLearnPath(categoryId: string): string | null {
+  const mappedModuleId = QUIZ_CATEGORY_LEARN_MODULE_MAP[categoryId] ?? categoryId
+  if (mappedModuleId in LEARN_MODULE_BY_ID && mappedModuleId !== 'quiz') {
+    return `/learn/${mappedModuleId}`
+  }
+  return null
+}
 
 function categoryLabel(id: QuizCategory): string {
   const own = CATEGORY_CONFIG[id].label
@@ -564,6 +606,23 @@ export const quizCategories: QuizCategoryMeta[] = (Object.keys(CATEGORY_CONFIG) 
     questionCount: categoryCounts.get(id) || 0,
   }))
   .filter((c) => c.questionCount > 0)
+
+/** First single-choice or true/false understanding-check question for a lesson category (prefers beginner/quick). */
+export function firstCheckQuestionForCategory(category: string): QuizQuestion | null {
+  const matching = questions.filter(
+    (q) =>
+      q.category === category &&
+      q.type !== 'multi-select' &&
+      typeof q.correctAnswer === 'string' &&
+      q.options.length >= 2
+  )
+  if (matching.length === 0) return null
+  return (
+    matching.find((q) => q.difficulty === 'beginner' && q.quizMode !== 'full') ??
+    matching.find((q) => q.difficulty === 'beginner') ??
+    matching[0]
+  )
+}
 
 // ─── Persona question counts (precomputed for awareness score) ───
 

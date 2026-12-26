@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
 import { personaBlocksFor } from '@/data/personaBlocks'
 import { nextStepFor } from '@/data/nextSteps'
@@ -17,6 +17,7 @@ import {
   Chip,
   CheckYourself,
   ForYouLine,
+  LearningFrame,
   NextCards,
   NoticeLine,
   OutputKindChip,
@@ -55,16 +56,11 @@ import { WorkedExampleText } from './lib/workedExampleText'
 import { businessToolRelations } from '@/data/toolRelations'
 import { getBusinessCapabilityChecklist } from '@/data/businessCapabilityChecklists'
 
-const PolicyScopeExercise = lazy(() =>
-  import('@/components/shared/PolicyScopeExercise').then((m) => ({
-    default: m.PolicyScopeExercise,
-  }))
-)
-
 const AUDIENCE_WORD = {
   business: 'Business',
   architect: 'Architect',
   developer: 'Developer',
+  ops: 'IT Ops / DevOps',
 } as const
 
 export const BusinessToolRoute = () => {
@@ -182,6 +178,8 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ]}
       title={tool.name}
       titleClassName="page-title"
+      decision={withFinalStop(tool.description)}
+      takeaway={withFinalStop(tool.goodAnswer)}
       titleAside={
         <>
           <OutputKindChip word={tool.outputKind} />
@@ -246,6 +244,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
   // B: the band; what the tool can and cannot establish is folded behind its More.
   const notice = evidence && (
     <NoticeLine
+      compact
       notA={evidence.notA}
       moreLabel="What it can and cannot establish ›"
       more={
@@ -273,7 +272,6 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
     (selectedPersona ? Boolean(personaBlocksFor(route)?.[selectedPersona]) : true)
   const brief = (
     <ToolBriefCard
-      whatYouWillDo={withFinalStop(tool.description)}
       forYou={
         hasRoleNote ? (
           <ForYouLine
@@ -310,6 +308,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
   const sections: ShapeSection[] = [
     {
       id: 'about-this-tool',
+      level: 'details',
       title: 'About this tool',
       summary: 'What a good answer looks like, a worked example, runtime and privacy',
       content: (
@@ -346,17 +345,8 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ),
     },
     {
-      id: 'practice-exercise',
-      title: 'Practice exercise',
-      summary: 'Policy scope, algorithm use and retention risk, on a fictional scenario',
-      content: (
-        <Suspense fallback={null}>
-          <PolicyScopeExercise moduleId={undefined} bare />
-        </Suspense>
-      ),
-    },
-    {
       id: 'recommended-resources',
+      level: 'related',
       title: 'Recommended resources',
       summary: 'Examples in this app, authoritative references, the Playground',
       content: <RecommendedResourcesPanel stepId={primaryStepForZone(tool.cswp39Zone)} bare />,
@@ -365,6 +355,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ? [
           {
             id: 'production-tool-capabilities',
+            level: 'limits' as const,
             title: 'Production tool capabilities',
             summary: `What to require when you evaluate ${capability.productionToolCategory}`,
             content: <BusinessCapabilityFooter toolId={tool.id} bare />,
@@ -375,8 +366,9 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
       ? [
           {
             id: 'related-content',
+            level: 'related' as const,
             title: 'Related content',
-            summary: 'Neighbouring tools and the lesson for this phase',
+            summary: 'Neighboring tools and the lesson for this phase',
             count: related.length,
             content: (
               <NextCards
@@ -395,7 +387,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
 
   return (
     // On a phone the pinned Save (T12) sits at the foot of the screen, so the page keeps room below the tool.
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 max-md:pb-24">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 max-md:pb-28">
       <PinSaveOnPhoneContext.Provider value>
         <ToolSeedContext.Provider value={seedStore.api}>
           <ToolPage
@@ -471,6 +463,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                     {Comp && (
                       <ScenarioComparisonProvider key={tool.id} toolId={tool.id}>
                         <Comp
+                          hideHeader
                           initialModelInput={initialModelInput}
                           initialAssumptions={initialAssumptions}
                           initialTier={initialTier}
@@ -482,8 +475,25 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
                 </ErrorBoundary>
               )
             }
+            panel={
+              evidence ? (
+                <aside aria-label="Tool guidance and limits" className="lg:sticky lg:top-20">
+                  <LearningFrame
+                    variant="full"
+                    layout="stack"
+                    shows={evidence.proves}
+                    limits={evidence.doesNotProve}
+                    withYourTools={
+                      capability
+                        ? `${capability.evaluationCriteria} (${capability.productionToolCategory}).`
+                        : ''
+                    }
+                  />
+                </aside>
+              ) : undefined
+            }
             checkYourself={
-              checks.length > 0 ? (
+              checks.length > 0 && selectedPersona !== 'executive' ? (
                 <CheckYourself questions={checks} caption="Predict before you run it." />
               ) : undefined
             }

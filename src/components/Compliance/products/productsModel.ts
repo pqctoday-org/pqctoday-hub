@@ -234,13 +234,133 @@ export function productLifecycle(
   return words.includes('Active') ? 'Active' : (words[0] ?? null)
 }
 
-/** The distinct certificate holders of a product, in the order they appear. */
+/**
+ * Legal entity suffixes stripped only when building a deduplication key so
+ * near-identical vendor strings ("Google LLC", "Google, LLC.", "Google, Inc.",
+ * "Amazon Web Services, Inc.", "Amazon Web Services, Inc") collapse to one label
+ * without merging genuinely distinct subsidiaries (e.g. "Thales" vs "Thales Alenia Space").
+ */
+const VENDOR_LEGAL_SUFFIX_RE =
+  /\b(?:inc(?:orporated)?|llc|ltd|limited|corp(?:oration)?|co|gmbh|plc|ag|bv|nv|pte|pty|sa|srl)\b/gi
+
+/** Canonical deduplication key for a certificate vendor display string. */
+export function canonicalVendorKey(vendor: string): string {
+  const cleaned = vendor
+    .trim()
+    .toLowerCase()
+    .replace(/\bs\.?\s*a\.?\b/gi, ' ')
+    .replace(VENDOR_LEGAL_SUFFIX_RE, ' ')
+    .replace(/[.,()'"-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return cleaned || vendor.trim().toLowerCase()
+}
+
+const isAllUpperLabel = (s: string): boolean => /[A-Z]/.test(s) && s === s.toUpperCase()
+
+/**
+ * Deduplicates near-identical vendor display strings in first-seen order.
+ * Prefers mixed-case over ALL-CAPS when two strings share a canonical key.
+ */
+export function dedupeVendorLabels(vendors: readonly string[]): string[] {
+  const byKey = new Map<string, string>()
+  const order: string[] = []
+  for (const raw of vendors) {
+    const label = raw.trim()
+    if (!label) continue
+    const key = canonicalVendorKey(label)
+    const existing = byKey.get(key)
+    if (!existing) {
+      byKey.set(key, label)
+      order.push(key)
+    } else if (isAllUpperLabel(existing) && !isAllUpperLabel(label)) {
+      byKey.set(key, label)
+    }
+  }
+  return order.map((k) => byKey.get(k)!)
+}
+
+/** The distinct certificate holders of a product, deduplicated across punctuation/legal-suffix variants. */
 export function productVendors(row: Pick<ProductCertification, 'certificates'>): string[] {
-  return [...new Set(row.certificates.map((c) => c.certVendor.trim()).filter(Boolean))]
+  return dedupeVendorLabels(row.certificates.map((c) => c.certVendor))
+}
+
+/**
+ * Reconciled FIPS status label for a certified product row.
+ * When a product holds NIST CAVP / ACVP algorithm validation without CMVP
+ * module validation (`FIPS 140-3`) and the catalogue records "None" (or empty),
+ * display "Algorithm only (CAVP)" rather than contradicting the NIST CAVP badge.
+ */
+export function effectiveFipsStatus(
+  row: Pick<ProductCertification, 'schemes'>,
+  catalogueFipsStatus?: string | null
+): string | null {
+  const hasCavp = row.schemes.some((s) => s.scheme === 'ACVP')
+  const hasCmvp = row.schemes.some((s) => s.scheme === 'FIPS 140-3')
+  const raw = catalogueFipsStatus?.trim() || ''
+  if (hasCavp && !hasCmvp && (!raw || /^none$/i.test(raw))) {
+    return 'Algorithm only (CAVP)'
+  }
+  return raw || null
+}
+
+/**
+ * Formats the At-a-glance aside for the Products view, noting multi-scheme
+ * overlap whenever products hold certificates under more than one scheme or
+ * coverage class sum exceeds the unique product count.
+ */
+export function formatProductsAside(
+  totals: { products: number; certificates: number },
+  hasMultiSchemeOverlap: boolean
+): string {
+  const base = `${totals.products.toLocaleString('en-GB')} products · ${totals.certificates.toLocaleString('en-GB')} certificates`
+  return hasMultiSchemeOverlap ? `${base} (some products hold multiple schemes)` : base
 }
 
 /** The newest certificate date of a product (YYYY-MM-DD strings sort as text), or null. */
 export function latestCertDate(row: Pick<ProductCertification, 'certificates'>): string | null {
   const dates = row.certificates.map((c) => c.certDate.trim()).filter(Boolean)
   return dates.length > 0 ? dates.reduce((a, b) => (a > b ? a : b)) : null
+}
+
+/**
+ * Scheme and authority aliases indexed for product search so queries like
+ * "FIPS 140-3", "CMVP", "ACVP", "CAVP", "Common Criteria", "BSI", "ANSSI",
+ * or "EUCC" match products holding certificates under those schemes.
+ */
+const SCHEME_SEARCH_ALIASES: Record<string, string> = {
+  'FIPS 140-3': 'FIPS 140-3 CMVP NIST',
+  ACVP: 'ACVP CAVP NIST CAVP',
+  'Common Criteria': 'Common Criteria CC',
+  EUCC: 'EUCC ENISA Common Criteria',
+  CSPN: 'CSPN ANSSI',
+  ESV: 'ESV Entropy SP 800-90B NIST',
+}
+
+/**
+ * Builds the lowercased searchable text for a product row: product name,
+ * certificate holders, certificate IDs/products, certification schemes + aliases,
+ * and recorded PQC algorithm names (excluding "No PQC mechanisms detected").
+ */
+export function productSearchText(row: ProductCertification): string {
+  const parts: string[] = [row.softwareName, ...productVendors(row)]
+  for (const cert of row.certificates) {
+    parts.push(cert.certType)
+    const aliases = SCHEME_SEARCH_ALIASES[cert.certType]
+    if (aliases) parts.push(aliases)
+    if (cert.certId) parts.push(cert.certId)
+    if (cert.certProduct) parts.push(cert.certProduct)
+    if (cert.certificationLevel) parts.push(cert.certificationLevel)
+    if (pqcEvidenceKind(cert) !== 'none' && cert.pqcAlgorithms) {
+      parts.push(cert.pqcAlgorithms)
+    }
+  }
+  return parts.join(' ').toLowerCase()
+}
+
+/** Case-insensitive substring match against product name, vendors, schemes, and PQC algorithms. */
+export function matchesProductSearch(row: ProductCertification, query: string): boolean {
+  const needle = query.trim().toLowerCase()
+  if (!needle) return true
+  return productSearchText(row).includes(needle)
 }

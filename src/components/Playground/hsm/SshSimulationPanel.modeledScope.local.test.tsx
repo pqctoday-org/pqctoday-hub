@@ -33,10 +33,6 @@ vi.mock('./HsmContext', () => ({
     clearHsmKeys: vi.fn(),
   }),
 }))
-vi.mock('@/components/shared/ChromiumGateBanner', () => ({
-  useChromiumGate: () => ({ supported: true }),
-  ChromiumGateBanner: () => null,
-}))
 vi.mock('./SshLearnSection', () => ({ SshLearnSection: () => null }))
 vi.mock('@/components/shared/Pkcs11LogPanel', () => ({ Pkcs11LogPanel: () => null }))
 vi.mock('@/components/shared/HsmKeyInspector', () => ({ HsmKeyInspector: () => null }))
@@ -151,7 +147,7 @@ describe('SSH modeled parent labels', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Run SSH comparison' }))
     expect(await screen.findByText('Sample checks passed')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /PQC KEX algorithm/ }))
-    fireEvent.click(screen.getByRole('option', { name: /^mlkem512-curve25519-sha256/ }))
+    fireEvent.click(screen.getByRole('option', { name: /^mlkem768nistp256-sha256/ }))
     expect(screen.queryByText('Sample checks passed')).not.toBeInTheDocument()
     expect(screen.getAllByText(/Not executed — click the matching run button above/)).toHaveLength(
       2

@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { ORGANIZATIONS } from '../data'
 import type { OrgEntry, OrgType, OrgScope, OrgAuthority } from '../data'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 export interface OrganizationExplorerProps {
   selectedOrgId: string | null
@@ -60,7 +61,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-xl font-bold text-foreground">{org.name}</h3>
+            <h3 className="type-section-title">{org.name}</h3>
             <div className="text-sm text-muted-foreground mt-0.5">
               {org.acronym} &bull; Founded {org.founded} &bull; {org.region}
             </div>
@@ -69,7 +70,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
             href={org.websiteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors shrink-0"
+            className="flex items-center gap-1.5 text-xs text-primary hover:text-primary-hover transition-colors shrink-0 max-md:min-h-touch"
           >
             <ExternalLink size={12} />
             Official Site
@@ -78,29 +79,29 @@ function OrgDetail({ org }: { org: OrgEntry }) {
 
         {/* Badges */}
         <div className="flex flex-wrap gap-2 mt-3">
-          <span
-            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${typeBadgeClass(org.type)}`}
+          <TagChip
+            className={`inline-flex items-center px-2.5 py-1 border ${typeBadgeClass(org.type)}`}
           >
             {typeLabel(org.type)}
-          </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border bg-muted/50 text-foreground border-border">
+          </TagChip>
+          <TagChip className="inline-flex items-center px-2.5 py-1 border bg-muted/50 text-foreground border-border">
             {scopeLabel(org.scope)}
-          </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border bg-muted/50 text-foreground border-border">
+          </TagChip>
+          <TagChip className="inline-flex items-center px-2.5 py-1 border bg-muted/50 text-foreground border-border">
             {authorityLabel(org.authority)}
-          </span>
+          </TagChip>
         </div>
       </div>
 
       {/* Mission */}
       <div className="space-y-1.5">
-        <h4 className="text-sm font-semibold text-foreground">Mission</h4>
+        <h4 className="type-block-title">Mission</h4>
         <p className="text-sm text-muted-foreground leading-relaxed">{org.mission}</p>
       </div>
 
       {/* Decision-making process */}
       <div className="space-y-1.5">
-        <h4 className="text-sm font-semibold text-foreground">Decision-Making Process</h4>
+        <h4 className="type-block-title">Decision-Making Process</h4>
         <div className="bg-muted/40 rounded-lg p-3 border border-border">
           <p className="text-sm text-muted-foreground leading-relaxed">{org.decisionMaking}</p>
         </div>
@@ -108,7 +109,7 @@ function OrgDetail({ org }: { org: OrgEntry }) {
 
       {/* Key PQC Outputs */}
       <div className="space-y-1.5">
-        <h4 className="text-sm font-semibold text-foreground">Key PQC Outputs</h4>
+        <h4 className="type-block-title">Key PQC Outputs</h4>
         <ul className="space-y-1.5">
           {org.keyPqcOutputs.map((output, idx) => (
             <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -122,13 +123,13 @@ function OrgDetail({ org }: { org: OrgEntry }) {
       {/* Library References */}
       {org.libraryRefs.length > 0 && (
         <div className="space-y-1.5">
-          <h4 className="text-sm font-semibold text-foreground">Library References</h4>
+          <h4 className="type-block-title">Library References</h4>
           <div className="flex flex-wrap gap-2">
             {org.libraryRefs.map((ref) => (
               <Link
                 key={ref}
                 to={`/library?ref=${encodeURIComponent(ref)}`}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+                className="max-md:min-h-touch inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full type-chip border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
               >
                 <BookOpen size={11} />
                 {ref}
@@ -168,7 +169,7 @@ export const OrganizationExplorer: React.FC<OrganizationExplorerProps> = ({
                   variant="ghost"
                   key={org.id}
                   onClick={() => onOrgSelect(org.id)}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap
+                  className={`max-md:min-h-touch shrink-0 px-3 py-1.5 rounded-full type-chip border transition-colors whitespace-nowrap
                     ${
                       isSelected
                         ? 'bg-primary/10 border-primary/40 text-primary'
@@ -191,7 +192,7 @@ export const OrganizationExplorer: React.FC<OrganizationExplorerProps> = ({
                   size="tile"
                   key={org.id}
                   onClick={() => onOrgSelect(org.id)}
-                  className={`text-left px-3 py-2.5 rounded-lg text-sm border transition-colors
+                  className={`max-md:min-h-touch text-left px-3 py-2.5 rounded-lg text-sm border transition-colors
                     ${
                       isSelected
                         ? 'bg-primary/10 border-primary/40 text-primary font-semibold'

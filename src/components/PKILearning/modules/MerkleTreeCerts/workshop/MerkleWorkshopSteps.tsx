@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback } from 'react'
+import { Link } from 'react-router'
 import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
 import {
   TreePine,
@@ -52,9 +53,9 @@ const PARTS = [
   },
   {
     id: 'ct-log',
-    title: 'Step 5: CT Log',
+    title: 'Step 5: Issuance Log Simulator',
     description:
-      'Simulate a Certificate Transparency log with ML-DSA-65 signing via SoftHSMv3 (NIST Level 3, configurable), consistency proofs, and misissuance detection.',
+      'Simulate an MTC issuance log where the CA and an external cosigner sign subtrees (ML-DSA-65 via SoftHSMv3, configurable), with consistency proofs and misissuance detection.',
     icon: FileCheck,
   },
 ]
@@ -110,7 +111,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
               variant="ghost"
               size="sm"
               onClick={() => setConfirmingReset(false)}
-              className="h-7 text-xs"
+              className="h-7 text-xs max-md:min-h-touch"
             >
               Cancel
             </Button>
@@ -127,7 +128,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
       </p>
 
       {/* Content Area */}
-      <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px] animate-fade-in">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]">
         <WorkshopStepHeader
           moduleId={MODULE_ID}
           stepId={PARTS[currentPart].id}
@@ -149,7 +150,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
               Complete{' '}
               <Button
                 variant="link"
-                className="h-auto p-0 text-sm underline text-primary hover:text-primary/80"
+                className="h-auto p-0 text-sm underline text-primary hover:text-primary-hover max-md:min-h-touch"
                 onClick={() => setCurrentPart(0)}
               >
                 Step 1: Build Tree
@@ -210,12 +211,12 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
               production tools to evaluate proof validation, signed log updates and tampered
               samples.
             </p>
-            <a
-              href="/learn?module=merkle-trees"
-              className="text-xs text-primary underline hover:text-primary/80 w-fit"
+            <Link
+              to="/learn/merkle-tree-certs"
+              className="text-xs text-primary underline hover:text-primary-hover w-fit"
             >
               Explore the theory in the Learn module →
-            </a>
+            </Link>
           </div>
         )}
       </div>

@@ -8,6 +8,7 @@ import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { productsForDomain, productsForVendor } from './workbenchCatalog'
 import { Button } from '../../ui/button'
 import { retiredProductSuccessors, softwareData } from '@/data/migrateData'
+import { REPLACE_ASSETS } from '@/data/migrationAssets'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 
@@ -113,12 +114,14 @@ describe('MigrationWorkbench (integration)', () => {
     renderWorkbench()
     // Opening an area shows its header with "Add to plan"
     openArea('TLS key exchange')
-    fireEvent.click(screen.getByRole('button', { name: /Add TLS key exchange to plan/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Add area only: TLS key exchange/i }))
     // The plan's summary is on the Plan tab
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
     expect(screen.getByText(/Planning coverage, not readiness/)).toBeInTheDocument()
-    expect(screen.getByText(/^0% have a catalog example selected/)).toBeInTheDocument()
-    expect(screen.getByText('1 / 10')).toBeInTheDocument()
+    expect(
+      screen.getByText(/0 of 1 planned assets have a catalog example selected \(0%/)
+    ).toBeInTheDocument()
+    expect(screen.getByText(`1 / ${REPLACE_ASSETS.length}`)).toBeInTheDocument()
     expect(useMigrateSelectionStore.getState().plan).toContain('tls')
   })
 
@@ -149,7 +152,7 @@ describe('MigrationWorkbench (integration)', () => {
     // choice keyed on the domain id.
     renderWorkbench()
     openFoundation('Crypto libraries & frameworks')
-    const chooseButtons = screen.getAllByRole('button', { name: /^Choose / })
+    const chooseButtons = screen.getAllByRole('button', { name: /^Add product / })
     expect(chooseButtons.length).toBeGreaterThan(0)
     fireEvent.click(chooseButtons[0])
     expect(useMigrateSelectionStore.getState().choice.foundations).toBeTruthy()
@@ -158,7 +161,7 @@ describe('MigrationWorkbench (integration)', () => {
   it('a chosen foundation product shows in the Plan tab under its own section', () => {
     renderWorkbench()
     openFoundation('Crypto libraries & frameworks')
-    fireEvent.click(screen.getAllByRole('button', { name: /^Choose / })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Add product / })[0])
     // switch to the Plan tab — the foundation choice must surface (it was
     // previously dropped because the plan only understood replace-assets)
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
@@ -210,10 +213,10 @@ describe('MigrationWorkbench (integration)', () => {
   it('keeps multiple chosen products in a category, each as its own plan row', () => {
     renderWorkbench()
     openFoundation('Crypto libraries & frameworks')
-    const chooseButtons = screen.getAllByRole('button', { name: /^Choose / })
+    const chooseButtons = screen.getAllByRole('button', { name: /^Add product / })
     fireEvent.click(chooseButtons[0])
     // the first pick must NOT revert when a second product is chosen
-    fireEvent.click(screen.getAllByRole('button', { name: /^Choose / })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Add product / })[0])
     const inPlan = useMigrateSelectionStore.getState().choice.foundations ?? []
     expect(inPlan.length).toBe(2)
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
@@ -261,7 +264,7 @@ describe('MigrationWorkbench (integration)', () => {
     openArea('TLS key exchange')
     // an open area → "Products that replace this" list + at least one Choose button
     expect(screen.getByRole('heading', { name: /Products that replace this/i })).toBeInTheDocument()
-    const chooseButtons = screen.getAllByRole('button', { name: /^Choose / })
+    const chooseButtons = screen.getAllByRole('button', { name: /^Add product / })
     expect(chooseButtons.length).toBeGreaterThan(0)
     // choosing records the choice + plans the asset
     fireEvent.click(chooseButtons[0])
@@ -315,6 +318,23 @@ describe('MigrationWorkbench (integration)', () => {
       expect(productRows()).toHaveLength(2)
       expect(viewerOf(a.softwareName)).toBeNull()
       expect(search()).toContain('productIds=')
+    })
+
+    it('a listed product shows its Merkle Tree Certificate support behind the row expand', () => {
+      const [a, b] = productsForDomain('tls')
+      const before = a.mtcSupport
+      a.mtcSupport = ['verify-experimental']
+      try {
+        renderStandaloneAt(`/migrate?productIds=${a.productId},${b.productId}`)
+        // One badge: the second product has not been assessed, so it says nothing.
+        const badge = screen.getByText(/MTC/)
+        expect(badge).toHaveTextContent('Accepts MTCs (experimental)')
+        expect(badge).not.toBeVisible()
+        fireEvent.click(screen.getByRole('button', { name: `Show details of ${a.softwareName}` }))
+        expect(badge).toBeVisible()
+      } finally {
+        a.mtcSupport = before
+      }
     })
 
     it('a second link while mounted re-hydrates, widening facets that hide it (with Undo)', () => {
@@ -505,6 +525,20 @@ describe('MigrationWorkbench (integration)', () => {
         unmount()
         renderStandaloneAt(reloaded)
         expect(tableRow(withoutTlsDefault.productId)).toBeNull()
+      })
+
+      it('a certificate scheme writes ?scheme=, survives a reload and clears again', () => {
+        const pill = () => screen.getByRole('button', { name: /^FIPS 140-3/ })
+        const { unmount } = renderStandaloneAt('/migrate')
+        fireEvent.click(pill())
+        expect(search()).toContain('scheme=fips140-3')
+        const reloaded = `/migrate${search()}`
+        unmount()
+        renderStandaloneAt(reloaded)
+        expect(pill()).toHaveAttribute('aria-pressed', 'true')
+        fireEvent.click(pill())
+        expect(search()).not.toContain('scheme=')
+        expect(pill()).toHaveAttribute('aria-pressed', 'false')
       })
 
       it('typing with a link active drops the link params and writes ?rq= in one go', () => {

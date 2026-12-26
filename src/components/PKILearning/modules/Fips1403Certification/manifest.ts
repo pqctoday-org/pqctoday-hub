@@ -21,7 +21,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'fips-140-3-certification',
   whyThisMatters:
-    'The lab-tested scheme a network or payment HSM meets first: a FIPS 140-3 certificate proves one module at one version and configuration. Adding ML-KEM or ML-DSA changes the module, and the CMVP accepts that change only through one of its own submission routes.',
+    'The lab-tested scheme a network or payment HSM meets first: a FIPS 140-3 certificate proves one module at one version and configuration. Adding ML-KEM or ML-DSA changes the module, and the change must go through one of the CMVP submission routes.',
   learnSections: [
     { id: 'fips-what-it-is', label: 'FIPS 140-3 and the CMVP' },
     { id: 'fips-requirement-areas', label: 'The eleven requirement areas' },
@@ -34,7 +34,7 @@ const manifest: ModuleManifest = {
     { id: 'fips-acvp-bridge', label: 'Algorithm validation is not the certificate' },
     { id: 'fips-automation', label: 'Automating validation: algorithms, entropy, then the module' },
     { id: 'fips-landscape', label: 'Today’s landscape and the 2026 horizon' },
-    { id: 'fips-route-table', label: 'CMVP submission routes (Manual v2.7)', optional: true },
+    { id: 'fips-route-table', label: 'CMVP submission routes (Manual v2.8)', optional: true },
   ],
   workshopSteps: [
     { id: 'fips-level-planner', label: 'Level and boundary planner' },

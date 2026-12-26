@@ -122,6 +122,12 @@ const OpenSSLStudioView = lazyWithRetry(() =>
     default: module.OpenSSLStudioView,
   }))
 )
+const AiView = lazyWithRetry(() =>
+  import('./components/AI/AiView').then((module) => ({ default: module.AiView }))
+)
+const QuantumView = lazyWithRetry(() =>
+  import('./components/Quantum/QuantumView').then((module) => ({ default: module.QuantumView }))
+)
 const LibraryViewRedesign = lazyWithRetry(() =>
   import('./components/Library/redesign/LibraryViewRedesign').then((module) => ({
     default: module.LibraryViewRedesign,
@@ -210,6 +216,11 @@ const PatentsViewRedesign = lazyWithRetry(() =>
 )
 const GoRedirect = lazyWithRetry(() =>
   import('./components/Go/GoRedirect').then((module) => ({ default: module.GoRedirect }))
+)
+const WorldView = lazyWithRetry(() =>
+  import('./components/World/WorldView').then((module) => ({
+    default: module.WorldView,
+  }))
 )
 const ForceClusterView = lazyWithRetry(() =>
   import('./components/Navigate/ForceClusterView').then((module) => ({
@@ -303,6 +314,26 @@ function App() {
           <ErrorBoundary>
             <Suspense fallback={<AlgorithmsRouteLoading />}>
               <AlgorithmsView />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
+      <Route
+        path="ai"
+        element={
+          <ErrorBoundary>
+            <Suspense fallback={<LibraryViewSkeleton />}>
+              <AiView />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
+      <Route
+        path="quantum"
+        element={
+          <ErrorBoundary>
+            <Suspense fallback={<LibraryViewSkeleton />}>
+              <QuantumView />
             </Suspense>
           </ErrorBoundary>
         }
@@ -431,6 +462,7 @@ function App() {
           no internal link ever pointing at /workbench — collapse the silent
           duplicate into a redirect rather than keep two routes for one page. */}
       <Route path="migrate/workbench" element={<Navigate to="/migrate" replace />} />
+      <Route path="my-work" element={<Navigate to="/learn?mode=journey&jview=my-work" replace />} />
       <Route
         path="about"
         element={
@@ -468,7 +500,7 @@ function App() {
                   sections={[
                     { title: 'Do this first' },
                     { title: 'CSWP.39 view of this report' },
-                    { title: 'Prioritised backlog' },
+                    { title: 'Prioritized backlog' },
                   ]}
                 />
               }
@@ -574,6 +606,16 @@ function App() {
           <ErrorBoundary>
             <Suspense fallback={<PatentsRouteLoading />}>
               <PatentsViewRedesign />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
+      <Route
+        path="world"
+        element={
+          <ErrorBoundary>
+            <Suspense fallback={null}>
+              <WorldView />
             </Suspense>
           </ErrorBoundary>
         }

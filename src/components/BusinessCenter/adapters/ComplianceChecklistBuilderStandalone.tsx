@@ -540,7 +540,20 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <ToolStartBar seedFromAssessment={() => setSeedCleared(false)} />
+      <ToolStartBar
+        loadSample={loadSample}
+        seedFromAssessment={() => {
+          setSeedCleared(false)
+          setDraft((prev) => ({
+            ...prev,
+            context: {
+              ...(prev.context ?? {}),
+              ...(industry && !prev.context?.industry ? { industry } : {}),
+              ...(country && !prev.context?.country ? { country } : {}),
+            },
+          }))
+        }}
+      />
       {sources.length > 0 && (
         <PreFilledBanner
           sources={sources}
@@ -553,9 +566,12 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
         />
       )}
 
-      <section className="glass-panel p-4 space-y-3" aria-labelledby="cc-add-frameworks">
+      <section
+        className="rounded-2xl border border-border bg-card p-4 space-y-3"
+        aria-labelledby="cc-add-frameworks"
+      >
         <div className="flex flex-wrap items-center gap-2">
-          <h2 id="cc-add-frameworks" className="text-sm font-semibold font-display text-heading">
+          <h2 id="cc-add-frameworks" className="type-section-title">
             Add frameworks to this checklist
           </h2>
           <span className="text-xs text-muted-foreground">
@@ -568,8 +584,8 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          Pick an industry and a primary jurisdiction to list the frameworks the compliance
-          catalogue records for them, then add the ones in scope. Frameworks added here stay in this
+          Pick an industry and a primary jurisdiction to list the frameworks the compliance catalog
+          records for them, then add the ones in scope. Frameworks added here stay in this
           checklist; frameworks starred on /compliance appear automatically.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -624,7 +640,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
                       <Button
                         variant={inList ? 'secondary' : 'outline'}
                         size="sm"
-                        className="h-7 px-2.5 text-xs"
+                        className="h-7 max-md:min-h-touch px-2.5 text-xs"
                         aria-pressed={inList}
                         disabled={starred}
                         title={
@@ -644,7 +660,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
                           <Plus size={12} className="mr-1" />
                         )}
                         {fw.label}
-                        <span className="ml-1.5 text-[10px] text-muted-foreground">
+                        <span className="ml-1.5 type-small text-muted-foreground">
                           {PQC_REQUIREMENT_LABEL[fw.pqcRequirement]}
                         </span>
                       </Button>
@@ -660,7 +676,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              The catalogue lists no framework for this combination. Try another industry, or Any
+              The catalog lists no framework for this combination. Try another industry, or Any
               industry.
             </p>
           )
@@ -668,7 +684,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
       </section>
 
       {!hasFrameworks && (
-        <div className="glass-panel p-4 text-center space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center space-y-2">
           <p className="text-sm text-muted-foreground">
             No framework checklist yet — add one above, load the sample, or star frameworks on the
             Compliance page. The Scope &amp; Context section below still works on its own.

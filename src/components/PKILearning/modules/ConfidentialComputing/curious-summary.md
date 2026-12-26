@@ -1,15 +1,15 @@
-### What This Is About
+### Confidential Computing & TEEs: the core shift
 
-Confidential Computing uses hardware-based Trusted Execution Environments (TEEs) to protect Data-in-Use. Unlike standard volume encryption (Data-at-Rest) or TLS (Data-in-Transit), TEE enclaves encrypt data transparently within the processor's DRAM. This hardware isolation provides guarantees that even if the host operating system, hypervisor, or cloud administrator is fully compromised, code and data remain inaccessible from the outside.
+Confidential Computing uses hardware-based Trusted Execution Environments (TEEs) to protect Data-in-Use. Unlike standard volume encryption (Data-at-Rest) or TLS (Data-in-Transit), TEEs isolate that data in hardware, and most server TEEs also encrypt it in memory (TrustZone and AWS Nitro Enclaves rely on isolation). They are designed to keep out a compromised host operating system, hypervisor or cloud administrator, within the chip vendor's threat model. Side channels, firmware flaws and physical attacks can still break them.
 
-### Why It Matters
+### Why Confidential Computing & TEEs matters now
 
-Quantum computers threaten the TEE trust model in two ways. Grover's algorithm roughly halves the effective strength of symmetric keys (a crude figure): memory encryption with 128-bit AES keys drops to about 64 bits. Shor's algorithm, run on a cryptographically relevant quantum computer, could break the public-key signatures that remote attestation relies on: an attestation report is signed by the TEE's attestation key, and Intel documents ECDSA-based attestation for its SGX processors. An attacker who could forge those signatures could impersonate an enclave and receive secrets provisioned from an HSM.
+Quantum computers threaten the TEE trust model in two ways. Grover's algorithm roughly halves the effective strength of symmetric keys (a crude figure): in an idealized model, key search on a 128-bit AES memory key drops to about 2^64 steps. That is a thinner margin, not a break: AES-128 stays in NIST security Category 1. Shor's algorithm, run on a cryptographically relevant quantum computer, could break the public-key signatures that remote attestation relies on: an attestation report is signed by the TEE's attestation key, and Intel documents ECDSA-based attestation for its SGX processors. An attacker who could forge those signatures could impersonate an enclave and receive secrets provisioned from an HSM.
 
-### The Key Takeaway
+### What to remember from Confidential Computing & TEEs
 
-All attestation chains are currently quantum-vulnerable. Hardware vendors must rapidly upgrade CPU architectures to support AES-256 for memory encryption, while the ecosystem transitions Remote Attestation protocols to Post-Quantum signatures (ML-DSA) to guarantee trusted TEE-HSM communication.
+The attestation signatures used today can be broken by a large quantum computer. Two things have to move: the key exchange that delivers secrets to an enclave, because recorded traffic could be opened later, and then the attestation signatures (to ML-DSA). For memory encryption, prefer 256-bit keys where the processor offers them and data must stay secret for a long time.
 
-### What's Happening
+### How Confidential Computing & TEEs is changing in practice
 
-Hardware vendors are beginning to evaluate AES-256 upgrades for TEE memory encryption engines and exploring ML-DSA integration into Remote Attestation protocols, as the quantum threat to classical ECDSA attestation signatures across Intel SGX/TDX, AMD SEV-SNP, and ARM CCA becomes increasingly urgent.
+Intel, AMD and AWS sign attestation evidence with ECDSA; Arm's token format leaves the algorithm open (its examples use ECDSA). Intel says TDX will get post-quantum attestation from its Diamond Rapids Xeon on, with no launch date, and that SGX will not. We found no published plan from AMD, Arm or AWS. Intel and AMD already document 256-bit memory encryption modes.

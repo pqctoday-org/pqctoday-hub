@@ -2,7 +2,7 @@
 import { type ReactNode } from 'react'
 import { Link, useInRouterContext } from 'react-router'
 import { ExternalLink, FileText } from 'lucide-react'
-import { RecordViewer, type ViewerFact, type ViewerRecord } from '@/components/grammar'
+import { Expander, RecordViewer, type ViewerFact, type ViewerRecord } from '@/components/grammar'
 import type { ComplianceRecord, EsvEntropyClaim } from './types'
 import { resolveCavpParameterSets } from './cavpParameterSets'
 import clsx from 'clsx'
@@ -11,6 +11,7 @@ import {
   EMPTY_ENTROPY_INDEX,
   euccEnisaListing,
   formatIsoDate,
+  isFipsSunsetPassed,
   isPqcApplicable,
   isSecurityTargetType,
   NOT_ON_ENISA_LIST_LABEL,
@@ -23,12 +24,15 @@ import {
   recordTypeLabel,
   safeHttpUrl,
   schemeCertificateId,
+  SUNSET_PASSED_LABEL,
   type EntropyIndex,
 } from './recordSemantics'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { buildRecordEndorsementUrl, buildRecordFlagUrl, recordLabel } from './complianceEndorsement'
 import { EnisaCertificateLink } from './EnisaCertificateLink'
 import { certificateTag } from './certRecordLinks'
+import { certificateAssistantQuestion } from './certificateAssistantQuestion'
+import { loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import { copyAddress, useViewerFeedback } from './useViewerFeedback'
 
 interface CertificateViewerHostProps {
@@ -104,12 +108,12 @@ const FipsEntropyCertificates = ({
                   <span className="font-mono">{id}</span>
                 </RecordLink>
               ) : (
-                <span
-                  className="font-mono text-foreground"
-                  title="Not in this snapshot's list of NIST entropy source validations"
-                >
-                  {id}
-                </span>
+                <>
+                  <span className="font-mono text-foreground">{id}</span>
+                  <Expander compact title="Why?">
+                    Not in this snapshot's list of NIST entropy source validations
+                  </Expander>
+                </>
               )}
               {esv ? (
                 <span className="text-muted-foreground">
@@ -171,6 +175,11 @@ const FipsDetails = ({ record, entropy }: { record: ComplianceRecord; entropy: E
         {record.cmvpStandard && <Field label="Standard">{record.cmvpStandard}</Field>}
         <Field label="Status">
           {record.cmvpStatus || record.status || 'Not stated'}
+          {isFipsSunsetPassed(record) && (
+            <span className="block text-xs text-muted-foreground" data-testid="fips-sunset-passed">
+              {SUNSET_PASSED_LABEL}
+            </span>
+          )}
           {observed && (
             <span className="block text-xs text-muted-foreground">status observed {observed}</span>
           )}
@@ -260,21 +269,18 @@ const CavpDetails = ({ record }: { record: ComplianceRecord }) => {
                       <td className="px-2 py-1">
                         <span>{parameterText || '—'}</span>
                         {(c.parameterSets ?? []).length === 0 && parameterText.length > 0 && (
-                          <p className="mt-1 text-[10px] text-muted-foreground">
+                          <p className="mt-1 type-small text-muted-foreground">
                             From captured capability details
                           </p>
                         )}
                         {capturedDetails.length > 0 && (
-                          <details className="mt-1">
-                            <summary className="cursor-pointer text-primary">
-                              Captured capability details
-                            </summary>
+                          <Expander compact title="Captured capability details" className="mt-1">
                             <ul className="mt-1 space-y-1">
                               {capturedDetails.map((detail, index) => (
                                 <li key={index}>{detail}</li>
                               ))}
                             </ul>
-                          </details>
+                          </Expander>
                         )}
                       </td>
                       <td className="px-2 py-1">{(c.functions ?? []).join(', ') || '—'}</td>
@@ -364,16 +370,16 @@ const EsvDetails = ({ record, entropy }: { record: ComplianceRecord; entropy: En
                   </p>
                 )}
                 {envs.length > 0 && (
-                  <details>
-                    <summary className="cursor-pointer text-muted-foreground">
-                      {envs.length} operating environment{envs.length === 1 ? '' : 's'}
-                    </summary>
+                  <Expander
+                    compact
+                    title={`${envs.length} operating environment${envs.length === 1 ? '' : 's'}`}
+                  >
                     <ul className="mt-1 list-disc pl-4">
                       {envs.map((e) => (
                         <li key={e}>{e}</li>
                       ))}
                     </ul>
-                  </details>
+                  </Expander>
                 )}
               </div>
             )
@@ -570,11 +576,6 @@ const officialLinkLabel = (record: ComplianceRecord): string =>
           : 'View Official Record Source'
 
 /** The question the Assistant is asked about a record. */
-const askQuestionFor = (record: ComplianceRecord): string =>
-  record.type === 'ESV'
-    ? `What does NIST entropy certificate ${record.id} (${record.productName}${record.vendor ? ` by ${record.vendor}` : ''}) validate, and how do FIPS 140-3 modules rely on an entropy source like it?`
-    : `What PQC compliance requirements does ${record.productName}${record.vendor ? ` by ${record.vendor}` : ''} enforce under ${recordTypeLabel(record.type)}${record.source ? ` (${record.source})` : ''}${record.certificationLevel ? `, level: ${record.certificationLevel}` : ''}?`
-
 /**
  * Opens one certification record (FIPS 140-3, CAVP, ESV, Common Criteria, EUCC, CSPN) in the one
  * record viewer. The type's own detail (what the certificate page states, the PQC evidence, the
@@ -687,7 +688,14 @@ function OpenCertificate({
     <RecordViewer
       record={viewerRecord}
       onClose={onClose}
-      onAskAssistant={() => askAssistant(askQuestionFor(record))}
+      onAskAssistant={() => {
+        const tag = certificateTag(record)
+        void loadKnowledgeReader()
+          .then((reader) => reader.get(tag)?.status === 'active')
+          .catch(() => false)
+          .then((held) => askAssistant(certificateAssistantQuestion(record, held)))
+      }}
+      openSource={record.link ? { href: record.link, label: 'Open document' } : undefined}
       onCopyLink={() => copyAddress(`/compliance?cert=${encodeURIComponent(record.id)}`)}
       onOpenRelated={() => undefined}
       onEndorse={feedback.onEndorse}

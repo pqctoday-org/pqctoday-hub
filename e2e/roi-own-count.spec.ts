@@ -135,7 +135,7 @@ test('zero breach probability removes breach savings and the export identifies t
 }) => {
   await page.goto(ROUTE)
   const slider = page.getByRole('slider', { name: 'Annual Breach Probability', exact: true })
-  const risk = page.locator('details').filter({ has: slider })
+  const risk = page.locator('[data-fixed-line="expander"]').filter({ has: slider })
   const baseline = await slider.inputValue()
   expect(Number(baseline)).toBeGreaterThan(0)
   const baselineOutput = await risk
@@ -143,7 +143,7 @@ test('zero breach probability removes breach savings and the export identifies t
     .last()
     .innerText()
   const comparison = page
-    .locator('details')
+    .locator('[data-fixed-line="expander"]')
     .filter({ has: page.getByText('Compare scenario outputs', { exact: true }) })
     .last()
   await comparison.getByText('Compare scenario outputs', { exact: true }).click()

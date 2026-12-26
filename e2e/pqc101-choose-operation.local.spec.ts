@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { openSection } from './fixtures/learnSection'
 
 for (const width of [1280, 390]) {
   test(`the PQC introduction distinguishes signatures and key establishment at ${width}px`, async ({
@@ -13,9 +14,8 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/learn/pqc-101?tab=learn')
-    // The heading now sits in its own section (the module's introduction), so the reading is the reader.
-    const reading = page.locator('[data-learn-reader]')
-    await reading.getByRole('button', { name: /What's Changing$/ }).click()
+    // The operation chooser is in the section on the algorithms.
+    await openSection(page, 'PQC Algorithms')
     const lesson = page.getByRole('region', { name: 'Choose the cryptographic operation' })
     await expect(lesson).toBeVisible()
     const mlkem = lesson.getByRole('radio', { name: /ML-KEM/ })
@@ -47,6 +47,7 @@ for (const width of [1280, 390]) {
   test(`the PQC reading only marks sections the learner confirms at ${width}px`, async ({
     page,
   }) => {
+    test.setTimeout(90_000)
     await page.setViewportSize({ width, height: 900 })
     await page.addInitScript(() => {
       localStorage.setItem(
@@ -55,19 +56,28 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/learn/pqc-101?tab=learn')
-    // The heading now sits in its own section (the module's introduction), so the reading is the reader.
+    // A section's own heading reads "(read)" once ticked; on a wide screen the contents list
+    // numbers the steps and says the same after the name. Below 860 px the contents are a
+    // "Section" picker that names only the current section.
     const reading = page.locator('[data-learn-reader]')
-    await reading.getByRole('button', { name: /Your Next Steps$/ }).click()
-    await expect(reading.getByRole('button', { name: 'Why PQC?', exact: true })).toBeVisible()
-    await page.getByRole('checkbox', { name: 'Mark section as read: Your Next Steps' }).check()
-    await expect(
-      reading.getByRole('button', { name: 'Your Next Steps (read)', exact: true })
-    ).toBeVisible()
-    await expect(reading.getByRole('button', { name: 'The Timeline', exact: true })).toBeVisible()
+    const wide = width >= 1280
+    const step = (n: number, title: string) =>
+      reading.getByRole('button', { name: new RegExp(`^${n}\\. ${title}$`) })
+    const heading = (n: number, title: string, read: boolean) =>
+      reading.getByRole('button', {
+        name: new RegExp(`^Section 0${n} ${title}${read ? '\\(read\\)' : ''}( |$)`),
+      })
+    await openSection(page, 'Where to Start')
+    await expect(heading(1, 'Quantum Threat', false)).toBeVisible()
+    if (wide) await expect(step(1, 'Quantum Threat')).toBeVisible()
+    await page.getByRole('checkbox', { name: 'Mark section as read: Where to Start' }).check()
+    await expect(heading(7, 'Where to Start', true)).toBeVisible()
+    if (wide) await expect(step(7, 'Where to Start\\s*\\(read\\)')).toBeVisible()
+    await expect(heading(5, 'Global Migration Timeline', false)).toBeVisible()
     await page.reload()
-    await expect(
-      reading.getByRole('button', { name: 'Your Next Steps (read)', exact: true })
-    ).toBeVisible()
-    await expect(reading.getByRole('button', { name: 'Why PQC?', exact: true })).toBeVisible()
+    await expect(heading(7, 'Where to Start', true)).toBeVisible()
+    if (wide) await expect(step(7, 'Where to Start\\s*\\(read\\)')).toBeVisible()
+    await expect(heading(1, 'Quantum Threat', false)).toBeVisible()
+    await expect(heading(5, 'Global Migration Timeline', false)).toBeVisible()
   })
 }

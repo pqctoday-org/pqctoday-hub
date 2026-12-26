@@ -25,18 +25,18 @@ for (const width of [1280, 390]) {
     const exercise = page.getByRole('region', {
       name: 'Separate card authentication from issuer authorization',
     })
-    const terminal = exercise.getByRole('combobox', { name: 'Local card authentication' })
-    const issuer = exercise.getByRole('combobox', { name: 'Issuer response' })
+    const terminal = exercise.getByRole('radiogroup', { name: 'Local card authentication' })
+    const issuer = exercise.getByRole('radiogroup', { name: 'Issuer response' })
     const recorded = exercise.getByRole('status', { name: 'Recorded payment observations' })
     await expect(recorded).toContainText('Terminal card check — Verified')
     await expect(recorded).toContainText('Online issuer decision — Declined')
-    await issuer.selectOption('Approved')
+    await issuer.getByRole('radio', { name: 'Approved', exact: true }).click()
     await expect(recorded).toContainText('Terminal card check — Verified')
     await expect(recorded).toContainText('Online issuer decision — Approved')
-    await terminal.selectOption('Failed')
+    await terminal.getByRole('radio', { name: 'Failed', exact: true }).click()
     await expect(recorded).toContainText('Terminal card check — Failed')
     await expect(recorded).toContainText('Online issuer decision — Approved')
-    await issuer.selectOption('No response')
+    await issuer.getByRole('radio', { name: 'No response', exact: true }).click()
     await expect(recorded).toContainText('Online issuer decision — No response')
     await expect(
       exercise.getByRole('link', { name: 'EMVCo Contact Chip security and testing' })

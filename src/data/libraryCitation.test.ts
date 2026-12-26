@@ -6,6 +6,7 @@ import {
   citableReferenceIds,
   citationIndexFromRows,
   resolveCitation,
+  withMovedDocuments,
   type CitationRow,
 } from './libraryCitation'
 
@@ -159,5 +160,27 @@ describe('citation rule on the newest library CSV', () => {
     for (const item of libraryData) expect(citable.has(item.referenceId)).toBe(true)
     expect(citable.has('draft-ietf-tls-ecdhe-mlkem-04')).toBe(true)
     expect(citable.has('Algorand-PQC-Technical-Brief')).toBe(false)
+  })
+})
+
+describe('citation rule: documents moved to the AI or Quantum references', () => {
+  const moved = new Set(['QKD-V2', 'LIST-ONLY'])
+  const idx = citationIndexFromRows(
+    withMovedDocuments(
+      [
+        row('QKD-V2', 'deprecated'),
+        row('QKD-V1', 'deprecated', 'QKD-V2'),
+        row('GONE', 'deprecated'),
+      ],
+      moved
+    )
+  )
+  it('a moved id, a chain ending at it, and an id only a list holds are citable', () => {
+    expect(resolveCitation('QKD-V2', idx).ok).toBe(true)
+    expect(resolveCitation('QKD-V1', idx)).toMatchObject({ ok: true, activeId: 'QKD-V2' })
+    expect(resolveCitation('LIST-ONLY', idx).ok).toBe(true)
+  })
+  it('a retired row that did not move is still refused', () => {
+    expect(resolveCitation('GONE', idx).ok).toBe(false)
   })
 })

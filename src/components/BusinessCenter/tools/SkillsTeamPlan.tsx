@@ -36,14 +36,14 @@ type Sourcing = (typeof SOURCING_OPTIONS)[number]
 const SOURCING_LABEL: Record<Sourcing, string> = {
   build: 'Build (hire / train internally)',
   borrow: 'Borrow (contractors / partners)',
-  buy: 'Buy (managed service / outsource)',
+  buy: 'Buy (buy the tool; run it internally)',
 }
 export const ROLE_ORDER = ALLOCATION_ROLE_ORDER
 const DEFAULT_SOURCING: Record<FrameworkRoleId, Sourcing> = {
   qrpm: 'build',
   'exec-sponsor': 'build',
   'crypto-architect': 'build',
-  'security-eng': 'borrow',
+  'security-eng': 'build',
   'appsec-lead': 'build',
   'ot-specialist': 'borrow',
   'vendor-lead': 'build',
@@ -86,13 +86,14 @@ export function buildMarkdown(state: PlanState): string {
     `## NICE work roles (NIST SP 800-181r1 / NICE Framework v${NICE_COMPONENTS_VERSION})`,
     ...ROLE_ORDER.map((id) => `- ${ROLE_CROSSWALK[id].label}: ${niceTitles(id)}`),
     '',
-    `Reference: ${FRAMEWORK_NAME} §5, ${FRAMEWORK_URL}. Ratios and role bands are references; fractional defaults and allocation weights are Hub teaching assumptions. Work-role titles aligned to NIST SP 800-181 Rev. 1 / NICE Framework Components v${NICE_COMPONENTS_VERSION}. Governance reading: https://doi.org/10.6028/NIST.CSWP.39-upd1`,
+    `Reference: ${FRAMEWORK_NAME}, Skills & Team Structure (pp. 160–164), ${FRAMEWORK_URL}. Ratios and role bands are references; fractional defaults and allocation weights are Hub teaching assumptions. Work-role titles aligned to NIST SP 800-181 Rev. 1 / NICE Framework Components v${NICE_COMPONENTS_VERSION}. Governance reading: https://doi.org/10.6028/NIST.CSWP.39-upd1`,
   ].join('\n')
 }
 export const SkillsTeamPlan: React.FC<{
+  hideHeader?: boolean
   initialModelInput?: string
   initialChoices?: Record<string, string>
-}> = ({ initialModelInput, initialChoices }) => {
+}> = ({ hideHeader = false, initialModelInput, initialChoices }) => {
   const addExecutiveDocument = useModuleStore((state) => state.addExecutiveDocument)
   const storedInputs = useSavedArtifactInputs<PlanState>('skills-team-plan')
   const saved = initialModelInput === undefined && !initialChoices ? storedInputs : undefined
@@ -180,14 +181,15 @@ export const SkillsTeamPlan: React.FC<{
           }}
         />
       )}
+
       <header>
-        <h2 className="text-lg font-semibold font-display text-heading">Skills &amp; Team Plan</h2>
-        <p className="text-sm text-muted-foreground">
+        <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>Skills &amp; Team Plan</h2>
+        <p className={hideHeader ? 'hidden' : 'text-sm text-muted-foreground'}>
           Size and source a fictional migration team. Delivery and coordination allocations add to
           the same headline shown in the export.
         </p>
       </header>
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <SetupSheet
           count={3}
           current={`${state.estateInstances ? `${state.estateInstances} instances` : 'Not recorded'} · ${state.sizingPhase === 'early' ? 'Year 1–2' : 'Production rollout'}`}
@@ -252,7 +254,7 @@ export const SkillsTeamPlan: React.FC<{
             },
             {
               id: 'total',
-              label: 'Programme total',
+              label: 'Program total',
               value: `${fteText(assessment.total)} FTE`,
               origin: { word: 'Model' },
             },
@@ -320,8 +322,8 @@ export const SkillsTeamPlan: React.FC<{
           </>
         )}
       />
-      <section className="glass-panel p-4 text-xs text-muted-foreground">
-        <h3 className="font-semibold">Where this sizing comes from</h3>
+      <section className="rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground">
+        <h3 className="type-block-title">Where this sizing comes from</h3>
         <p>
           Reference:{' '}
           <a
@@ -330,7 +332,7 @@ export const SkillsTeamPlan: React.FC<{
             rel="noreferrer"
             className="text-primary underline"
           >
-            {FRAMEWORK_NAME} §5
+            {FRAMEWORK_NAME}, Skills &amp; Team Structure (pp. 160–164)
           </a>
           . Reference ratio: one FTE per {FTE_PER_CRYPTO_INSTANCES} instances in the early phase,
           then one per {FTE_PER_CRYPTO_INSTANCES_PRODUCTION} during production rollout. The Hub uses

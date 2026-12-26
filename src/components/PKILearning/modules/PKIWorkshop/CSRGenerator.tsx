@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react'
 import { AlertTriangle, FileSignature, Loader2, Info, X, CheckCircle2 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import { Expander } from '@/components/grammar'
 import remarkGfm from 'remark-gfm'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -89,6 +90,13 @@ const ALGORITHMS: AlgorithmOption[] = [
     keySizeLabel: 'Category 3',
   },
   {
+    id: 'mldsa87',
+    name: 'ML-DSA-87 (FIPS 204)',
+    group: 'Quantum-Safe',
+    genCommand: 'openssl genpkey -algorithm ml-dsa-87',
+    keySizeLabel: 'Category 5',
+  },
+  {
     id: 'slhdsa128s',
     name: 'SLH-DSA-SHA2-128s (FIPS 205)',
     group: 'Quantum-Safe',
@@ -138,7 +146,7 @@ const INITIAL_ATTRIBUTES: X509Attribute[] = [
     value: 'Example Org',
     enabled: true,
     placeholder: 'e.g., Example Corp',
-    description: 'Legal name of the organisation requesting the certificate.',
+    description: 'Legal name of the organization requesting the certificate.',
     elementType: 'SubjectRDN',
   },
   {
@@ -149,7 +157,7 @@ const INITIAL_ATTRIBUTES: X509Attribute[] = [
     value: 'US',
     enabled: true,
     placeholder: 'ISO 3166-1 alpha-2, e.g., US',
-    description: 'Two-letter ISO 3166-1 country code of the organisation.',
+    description: 'Two-letter ISO 3166-1 country code of the organization.',
     elementType: 'SubjectRDN',
   },
 ]
@@ -365,15 +373,21 @@ export const CSRGenerator: React.FC<CSRGeneratorProps> = ({ onComplete }) => {
       // 2. Generate CSR using Config File
       // We need to construct an OpenSSL config file to properly handle extensions and RDNs
 
+      const activeSubjectRdns = attributes.filter(
+        (a) => a.enabled && a.elementType === 'SubjectRDN' && a.value.trim().length > 0
+      )
+      if (activeSubjectRdns.length === 0) {
+        throw new Error(
+          'Subject Distinguished Name requires at least one non-empty attribute (for example, Common Name / CN).'
+        )
+      }
+
       // Identify custom OIDs (numeric OIDs that are NOT in the known list)
-      const customOids = attributes
+      const customOids = activeSubjectRdns
         .filter(
           (a) =>
-            a.enabled &&
-            a.elementType === 'SubjectRDN' &&
             // eslint-disable-next-line security/detect-unsafe-regex
-            /^\d+(\.\d+)+$/.test(a.id) &&
-            !KNOWN_OIDS[a.id]
+            /^\d+(\.\d+)+$/.test(a.id) && !KNOWN_OIDS[a.id]
         )
         .map((a, index) => ({
           oid: a.id,
@@ -409,25 +423,23 @@ distinguished_name = dn
       configContent += `\n[ dn ]\n`
 
       // Add Subject RDNs
-      attributes
-        .filter((a) => a.enabled && a.elementType === 'SubjectRDN')
-        .forEach((a) => {
-          const safeValue = escapeConfigValue(a.value)
-          if (KNOWN_OIDS[a.id]) {
-            // Known OID: use the standard name (e.g. organizationIdentifier)
-            configContent += `${KNOWN_OIDS[a.id]} = ${safeValue}\n`
-            // eslint-disable-next-line security/detect-unsafe-regex
-          } else if (/^\d+(\.\d+)+$/.test(a.id)) {
-            // Custom numeric OID: use the alias defined in new_oids
-            const custom = customOids.find((o) => o.oid === a.id)
-            if (custom) {
-              configContent += `${custom.name} = ${safeValue}\n`
-            }
-          } else {
-            // Standard name (CN, O, etc.)
-            configContent += `${a.id} = ${safeValue}\n`
+      activeSubjectRdns.forEach((a) => {
+        const safeValue = escapeConfigValue(a.value.trim())
+        if (KNOWN_OIDS[a.id]) {
+          // Known OID: use the standard name (e.g. organizationIdentifier)
+          configContent += `${KNOWN_OIDS[a.id]} = ${safeValue}\n`
+          // eslint-disable-next-line security/detect-unsafe-regex
+        } else if (/^\d+(\.\d+)+$/.test(a.id)) {
+          // Custom numeric OID: use the alias defined in new_oids
+          const custom = customOids.find((o) => o.oid === a.id)
+          if (custom) {
+            configContent += `${custom.name} = ${safeValue}\n`
           }
-        })
+        } else {
+          // Standard name (CN, O, etc.)
+          configContent += `${a.id} = ${safeValue}\n`
+        }
+      })
 
       if (hasExtensions) {
         configContent += `\n[ req_ext ]\n`
@@ -560,16 +572,32 @@ distinguished_name = dn
       {/* Row 1: Step 1 & Step 2 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Step 1: Key Configuration */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5">
-          <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">01</span>
-              <span className="text-muted-foreground">|</span>
-              Key configuration
-            </h3>
-            <p className="text-xs text-muted-foreground mt-1 ml-11">
-              Generate new keypair • Select algorithm • Choose key size
-            </p>
+        <div className="border-b border-border pb-6 md:border-b-0 md:border-r md:pb-0 md:pr-6">
+          <div className="mb-4 border-b border-border pb-3 flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 className="type-block-title flex items-center gap-3">
+                <span className="text-primary font-mono type-stat">01</span>
+                <span className="text-muted-foreground">|</span>
+                Key configuration
+              </h3>
+              <p className="text-xs text-muted-foreground mt-1 ml-11">
+                Generate new keypair • Select algorithm • Choose key size
+              </p>
+            </div>
+            <Button
+              variant="default"
+              size="sm"
+              onClick={handleGenerate}
+              disabled={isGenerating || loadingProfile || Boolean(loadingError)}
+              className="shrink-0 flex items-center gap-1.5"
+            >
+              {isGenerating ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <FileSignature size={14} />
+              )}
+              Quick generate CSR
+            </Button>
           </div>
 
           <div className="space-y-2">
@@ -608,7 +636,7 @@ distinguished_name = dn
               if (!algo || algo.group !== 'Quantum-Safe') return null
               const levelMap: Record<string, string> = {
                 '1': 'NIST Level 1 (~AES-128 security)',
-                '2': 'NIST Level 2 (~AES-128 target, Category 2)',
+                '2': 'NIST Level 2 (~SHA-256 collision search, Category 2)',
                 '3': 'NIST Level 3 (~AES-192 security)',
                 '5': 'NIST Level 5 (~AES-256 security)',
               }
@@ -627,7 +655,8 @@ distinguished_name = dn
               const algoLower = existingKey.algorithm.toLowerCase()
               if (!algoLower.includes('ml-dsa') && !algoLower.includes('slh-dsa')) return null
               // Derive level from algorithm name
-              if (algoLower.includes('-44')) label = 'NIST Level 2 (~AES-128 target, Category 2)'
+              if (algoLower.includes('-44'))
+                label = 'NIST Level 2 (~SHA-256 collision search, Category 2)'
               else if (algoLower.includes('-65')) label = 'NIST Level 3 (~AES-192 security)'
               else if (algoLower.includes('-87')) label = 'NIST Level 5 (~AES-256 security)'
               else if (algoLower.includes('128')) label = 'NIST Level 1 (~AES-128 security)'
@@ -660,10 +689,10 @@ distinguished_name = dn
         </div>
 
         {/* Step 2: Profile Selection */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5">
+        <div>
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">02</span>
+            <h3 className="type-block-title flex items-center gap-3">
+              <span className="text-primary font-mono type-stat">02</span>
               <span className="text-muted-foreground">|</span>
               Select profile
             </h3>
@@ -681,14 +710,20 @@ distinguished_name = dn
                     variant="ghost"
                     type="button"
                     onClick={handleShowProfileInfo}
-                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
-                    title="View profile documentation"
+                    className="flex items-center gap-1 text-xs text-primary hover:text-primary-hover transition-colors max-md:min-h-touch"
                   >
                     <Info size={16} />
                     Info
                   </Button>
                 )}
               </div>
+              {showProfileInfo && (
+                <Expander title="Profile Documentation" open onOpenChange={setShowProfileInfo}>
+                  <div className="text-sm max-w-none">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{profileDocContent}</ReactMarkdown>
+                  </div>
+                </Expander>
+              )}
               <FilterDropdown
                 items={availableProfiles.map((profile) => ({
                   id: profile,
@@ -713,7 +748,7 @@ distinguished_name = dn
             </div>
 
             {profileMetadata && (
-              <div className="text-xs space-y-2 p-3 bg-muted/30 rounded border border-border/30">
+              <div className="text-xs space-y-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Industry:</span>
                   <span className="text-foreground">{profileMetadata.industry}</span>
@@ -729,9 +764,9 @@ distinguished_name = dn
       </div>
 
       {/* Row 2: Step 3 (Attributes) */}
-      <div className="bg-card/80 border border-border rounded-2xl p-5">
+      <div className="border-t border-border pt-6">
         <div className="mb-4 border-b border-border pb-3">
-          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
               3
             </span>
@@ -745,7 +780,7 @@ distinguished_name = dn
         <div className="overflow-x-auto">
           <table className="w-full min-w-[48rem] text-left border-collapse">
             <thead>
-              <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wider">
+              <tr className="type-eyebrow border-b border-border text-muted-foreground">
                 <th className="p-3 w-10 text-center">Use</th>
                 <th className="p-3">Type</th>
                 <th className="p-3">Name</th>
@@ -765,7 +800,7 @@ distinguished_name = dn
                       checked={attr.enabled}
                       disabled={attr.status === 'mandatory'}
                       onChange={(e) => handleAttributeChange(attr.id, 'enabled', e.target.checked)}
-                      className="rounded border-border bg-muted text-primary focus:ring-primary cursor-pointer w-4 h-4"
+                      className="rounded border-border bg-muted text-primary focus:ring-primary cursor-pointer w-4 h-4 max-md:min-h-touch max-md:min-w-touch"
                       aria-label={`Include ${attr.label}`}
                     />
                   </td>
@@ -809,18 +844,18 @@ distinguished_name = dn
             <code className="font-mono text-xs bg-muted px-1 rounded">subjectAltName</code> (SAN)
             extension per CAB Forum Baseline Requirements. The{' '}
             <code className="font-mono text-xs bg-muted px-1 rounded">CN</code> alone has been
-            deprecated for TLS hostname validation (not sourced in the Library). Select a profile
-            above to load SAN and other required extensions automatically.
+            deprecated for TLS hostname validation. Select a profile above to load SAN and other
+            required extensions automatically.
           </span>
         </div>
       )}
 
       {/* Row 3: Step 4 & Output */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-border pt-6">
         {/* Step 4: Generate */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5 h-fit">
+        <div>
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
                 4
               </span>
@@ -842,7 +877,7 @@ distinguished_name = dn
                 variant="ghost"
                 size="sm"
                 aria-label="Dismiss hint"
-                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground"
+                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                 onClick={() => setErrorHint(null)}
               >
                 <X size={12} />
@@ -850,7 +885,7 @@ distinguished_name = dn
             </div>
           )}
           <Button
-            variant="gradient"
+            variant="default"
             onClick={handleGenerate}
             disabled={isGenerating || loadingProfile || Boolean(loadingError)}
             className="w-full flex items-center justify-center gap-2 px-4 py-3 font-bold rounded transition-colors disabled:opacity-50"
@@ -862,7 +897,7 @@ distinguished_name = dn
 
         {/* Output Section */}
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">Console Output</h3>
+          <h3 className="type-block-title">Console Output</h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs h-[300px] overflow-y-auto custom-scrollbar border border-border">
             <pre className="text-foreground whitespace-pre-wrap break-all break-words max-w-full">
               {output}
@@ -878,46 +913,6 @@ distinguished_name = dn
           </div>
         </div>
       </div>
-
-      {/* Profile Info Modal */}
-      {showProfileInfo && (
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="profile-doc-title"
-          className="fixed inset-0 embed-backdrop bg-background/80 flex items-start justify-center z-50 pt-8"
-          onClick={() => setShowProfileInfo(false)}
-          onKeyDown={(e) => e.key === 'Escape' && setShowProfileInfo(false)}
-        >
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-          <div
-            role="document"
-            tabIndex={-1}
-            className="glass-panel p-4 max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.key === 'Escape' && setShowProfileInfo(false)}
-          >
-            <div className="flex items-center justify-between mb-3 flex-shrink-0">
-              <h3 id="profile-doc-title" className="text-lg font-bold flex items-center gap-2">
-                <Info className="text-primary" size={20} />
-                Profile Documentation
-              </h3>
-              <Button
-                variant="ghost"
-                onClick={() => setShowProfileInfo(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                title="Close"
-              >
-                <X size={20} />
-              </Button>
-            </div>
-            <div className="text-sm max-w-none flex-1 overflow-y-auto">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{profileDocContent}</ReactMarkdown>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

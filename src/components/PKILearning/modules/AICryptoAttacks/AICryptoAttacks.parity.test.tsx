@@ -67,7 +67,7 @@ describe('AICryptoAttacks module parity & workshop safety invariants', () => {
   it('loads curious-summary.md in the Visual tab', () => {
     render(<ModuleVisualTab moduleId="ai-crypto-attacks" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
-    expect(screen.getAllByText('What this is about').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/: the core shift$/).length).toBeGreaterThan(0)
   })
 
   it('W1 SecretHunt uses EXAMPLE_FAKE_ placeholders only and toggles pattern scan & remediation', () => {
@@ -128,27 +128,40 @@ describe('AICryptoAttacks module parity & workshop safety invariants', () => {
     expect(screen.getByText(/Masking Order \(ω\): 3/i)).toBeInTheDocument()
   })
 
-  it('W4 ClaimSorter classifies statements and reveals primary source rubric', () => {
+  it('W4 ClaimSorter classifies statements, updates aria-pressed selection state, and reveals primary source rubric', () => {
     render(
       <MemoryRouter>
         <ClaimSorter />
       </MemoryRouter>
     )
     const maturityGroup = screen.getByRole('group', { name: 'Maturity 1' })
-    fireEvent.click(within(maturityGroup).getByRole('button', { name: 'demonstrated' }))
+    const demBtn = within(maturityGroup).getByRole('button', { name: 'demonstrated' })
+    const repBtn = within(maturityGroup).getByRole('button', { name: 'reported' })
+    expect(demBtn).toHaveAttribute('aria-pressed', 'false')
+    expect(repBtn).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(demBtn)
+    expect(demBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(repBtn).toHaveAttribute('aria-pressed', 'false')
+
     const scopeGroup = screen.getByRole('group', { name: 'Target scope 1' })
-    fireEvent.click(within(scopeGroup).getByRole('button', { name: 'full' }))
+    const fullBtn = within(scopeGroup).getByRole('button', { name: 'full' })
+    expect(fullBtn).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(fullBtn)
+    expect(fullBtn).toHaveAttribute('aria-pressed', 'true')
+
     const checkButtons = screen.getAllByRole('button', { name: /Check & Reveal Source/i })
     fireEvent.click(checkButtons[0])
     expect(screen.getByText(/Expected: demonstrated/i)).toBeInTheDocument()
   })
 
-  it('W5 DefencePlanner updates priority coverage across system profiles', () => {
+  it('W5 DefencePlanner updates priority coverage across system profiles and links live custody module', () => {
     render(
       <MemoryRouter>
         <DefencePlanner />
       </MemoryRouter>
     )
+    const custodyLink = screen.getByRole('link', { name: /Custody Key Threats & Controls/i })
+    expect(custodyLink).toHaveAttribute('href', '/learn/custody-threats-controls')
     fireEvent.click(screen.getByRole('button', { name: /3\. Embedded PQC Firmware Signer/i }))
     expect(screen.getByText(/Unaddressed Priority Layers/i)).toBeInTheDocument()
   })

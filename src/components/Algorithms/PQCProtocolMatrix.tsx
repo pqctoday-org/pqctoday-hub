@@ -37,6 +37,7 @@ import {
   CardGrid,
   Chip,
   DataTable,
+  Expander,
   FacetColumn,
   FilterRow,
   LensBar,
@@ -192,7 +193,7 @@ function DeploymentBadge({ status }: { status: DimensionStatus }) {
   if (!status.deploymentPosture) return null
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0 text-[10px] font-medium ${deploymentPostureClass(
+      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0 type-small font-medium ${deploymentPostureClass(
         status.deploymentPosture
       )}`}
       title={
@@ -216,7 +217,7 @@ function DimensionRefChip({ cellRef }: { cellRef: DimensionRef }) {
         ? 'bg-accent/10 text-accent border-accent/30 hover:bg-accent/20'
         : 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/20'
   const display = shortRefLabel(cellRef.id)
-  const chipCls = `inline-flex max-w-full items-center gap-1 truncate rounded border px-1.5 py-0 text-[10px] font-medium transition-colors ${tone}`
+  const chipCls = `inline-flex max-w-full items-center gap-1 truncate rounded border px-1.5 py-0 type-small font-medium transition-colors ${tone}`
   // In-app Library entry when there is one; the cited external page otherwise.
   return (
     <SpecLink docId={cellRef.id} url={cellRef.url} className={chipCls}>
@@ -280,7 +281,7 @@ function DimensionBadge({
         </div>
       )}
       {!compact && status.stageNote && useStage && (
-        <span className="text-[10px] leading-tight text-muted-foreground line-clamp-2">
+        <span className="type-small leading-tight text-muted-foreground line-clamp-2">
           {status.stageNote}
         </span>
       )}
@@ -361,7 +362,7 @@ function PlaygroundCell({
         {toolLinkLabel(primary, primaryHref)}
       </Link>
       {!compact && (
-        <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] leading-tight">
+        <div className="flex flex-wrap gap-x-2 gap-y-0.5 type-small leading-tight">
           <TestabilityChip
             label="pKEM"
             value={primary.testability.pureKem}
@@ -392,7 +393,7 @@ function PlaygroundCell({
               <Link
                 key={s.toolId}
                 to={href}
-                className="inline-flex items-center gap-1 rounded-md border border-accent/30 bg-accent/5 px-1.5 py-0.5 text-[10px] text-accent-legible transition-colors hover:bg-accent/15"
+                className="inline-flex items-center gap-1 rounded-md border border-accent/30 bg-accent/5 px-1.5 py-0.5 type-small text-accent-legible transition-colors hover:bg-accent/15"
                 title={toolLinkTitle(s, href)}
               >
                 <FlaskConical size={10} />
@@ -758,12 +759,21 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
         // "SSL 3.0" must find the deprecated row and its migration target rather
         // than "no protocols match".
         if (row.historical && !showHistorical && !search) return false
-        if (
-          search &&
-          !row.name.toLowerCase().includes(search) &&
-          !row.description.toLowerCase().includes(search)
-        ) {
-          return false
+        if (search) {
+          const refTexts = [
+            ...row.latestRelease.map((d) => `${d.id} ${d.title}`),
+            ...row.latestDraft.map((d) => `${d.id} ${d.title}`),
+            ...(row.dimensions.pureKem.refs ?? []).map((r) => `${r.id} ${r.title ?? ''}`),
+            ...(row.dimensions.hybridKem.refs ?? []).map((r) => `${r.id} ${r.title ?? ''}`),
+            ...(row.dimensions.pureSig.refs ?? []).map((r) => `${r.id} ${r.title ?? ''}`),
+            ...(row.dimensions.hybridSig.refs ?? []).map((r) => `${r.id} ${r.title ?? ''}`),
+          ]
+          const matchesText =
+            row.id.toLowerCase().includes(search) ||
+            row.name.toLowerCase().includes(search) ||
+            row.description.toLowerCase().includes(search) ||
+            refTexts.some((t) => t.toLowerCase().includes(search))
+          if (!matchesText) return false
         }
         if (!passesStatusFilter(row, status)) return false
         if (!passesAvailabilityFilter(row, availability)) return false
@@ -850,13 +860,13 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
               )}
             </div>
             {parent && (
-              <span className="text-[10px] leading-tight text-muted-foreground">
+              <span className="type-small leading-tight text-muted-foreground">
                 inherits from <span className="font-medium text-foreground">{parent.name}</span>
               </span>
             )}
             {!parent && p.inheritedBy && p.inheritedBy.length > 0 && (
               <span
-                className="inline-flex w-fit items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-1.5 py-0 text-[10px] text-accent"
+                className="inline-flex w-fit items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-1.5 py-0 type-small text-accent"
                 title={`Same PQC posture also covers: ${p.inheritedBy.join(', ')}`}
               >
                 <GitBranch size={9} />
@@ -868,7 +878,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
             {successor && <SuccessorButton from={p} successor={successor} onOpen={openProtocol} />}
             {p.supersedes && p.supersedes.length > 0 && (
               <span
-                className="w-fit text-[10px] leading-tight text-muted-foreground"
+                className="w-fit type-small leading-tight text-muted-foreground"
                 title={`This protocol is the post-quantum migration target for: ${p.supersedes
                   .map((id) => PROTOCOL_MATRIX.find((r) => r.id === id)?.name ?? id)
                   .join(', ')}`}
@@ -1166,7 +1176,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
       title="PQC Protocol Support Matrix"
       aside={tools}
       info={intro}
-      caption="PQC protocol support heatmap: standardisation stage of each protocol for pure KEM, hybrid KEM, pure signature and hybrid signature, with reviewed deployment evidence and playground tools"
+      caption="PQC protocol support heatmap: standardization stage of each protocol for pure KEM, hybrid KEM, pure signature and hybrid signature, with reviewed deployment evidence and playground tools"
       columns={columns}
       rows={filteredRows}
       getTag={protocolTag}
@@ -1391,54 +1401,20 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
 function StageLegend() {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 type-small">
         <span className="text-muted-foreground">IETF stage</span>
-        <div className="inline-flex overflow-hidden rounded-md border border-border text-[10px] tabular-nums">
-          <span className="bg-muted px-1.5 py-0.5 text-muted-foreground" title="0 — no PQC track">
-            0
-          </span>
-          <span
-            className="bg-status-error/15 px-1.5 py-0.5 text-status-error"
-            title="1 — problem identified, no WG draft"
-          >
-            1
-          </span>
-          <span
-            className="bg-status-warning/10 px-1.5 py-0.5 text-status-warning"
-            title="2 — experimental / non-IETF"
-          >
-            2
-          </span>
-          <span
-            className="bg-status-warning/20 px-1.5 py-0.5 text-status-warning"
-            title="3 — Individual Internet-Draft"
-          >
-            3
-          </span>
-          <span
-            className="bg-primary/10 px-1.5 py-0.5 text-primary"
-            title="4 — WG document / WG Last Call"
-          >
-            4
-          </span>
-          <span
-            className="bg-primary/20 px-1.5 py-0.5 text-primary"
-            title="5 — IETF Last Call (whole-IETF community review)"
-          >
-            5
-          </span>
-          <span
-            className="bg-status-success/15 px-1.5 py-0.5 text-status-success"
-            title="6 — IESG review (telechat) / approved · RFC Editor queue"
-          >
-            6
-          </span>
-          <span
-            className="bg-status-success/30 px-1.5 py-0.5 text-status-success"
-            title="7 — RFC published / final spec"
-          >
-            7
-          </span>
+        <div
+          className="inline-flex overflow-hidden rounded-md border border-border type-small tabular-nums"
+          aria-label="IETF maturity stages 0 through 7"
+        >
+          <span className="bg-muted px-1.5 py-0.5 text-muted-foreground">0</span>
+          <span className="bg-status-error/15 px-1.5 py-0.5 text-status-error">1</span>
+          <span className="bg-status-warning/10 px-1.5 py-0.5 text-status-warning">2</span>
+          <span className="bg-status-warning/20 px-1.5 py-0.5 text-status-warning">3</span>
+          <span className="bg-primary/10 px-1.5 py-0.5 text-primary">4</span>
+          <span className="bg-primary/20 px-1.5 py-0.5 text-primary">5</span>
+          <span className="bg-status-success/15 px-1.5 py-0.5 text-status-success">6</span>
+          <span className="bg-status-success/30 px-1.5 py-0.5 text-status-success">7</span>
         </div>
         <span className="text-muted-foreground">0 None → 7 RFC</span>
         <span className="ml-2 text-muted-foreground">Coarse fallback</span>
@@ -1458,6 +1434,42 @@ function StageLegend() {
           — N/A
         </span>
       </div>
+      <Expander compact title="What stages 0–7 mean">
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 type-small text-muted-foreground">
+          <div>
+            <dt className="inline font-semibold text-foreground">0:</dt>{' '}
+            <dd className="inline">No PQC track</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">1:</dt>{' '}
+            <dd className="inline">Problem identified, no WG draft</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">2:</dt>{' '}
+            <dd className="inline">Experimental / non-IETF</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">3:</dt>{' '}
+            <dd className="inline">Individual Internet-Draft</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">4:</dt>{' '}
+            <dd className="inline">WG document / WG Last Call</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">5:</dt>{' '}
+            <dd className="inline">IETF Last Call (whole-IETF community review)</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">6:</dt>{' '}
+            <dd className="inline">IESG review (telechat) / approved · RFC Editor queue</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">7:</dt>{' '}
+            <dd className="inline">RFC published / final spec</dd>
+          </div>
+        </dl>
+      </Expander>
       <div className="flex flex-col gap-1.5 text-xs text-muted-foreground">
         <p className="font-semibold text-foreground">
           PQC Today&apos;s IETF maturity synthesis — earliest → latest
@@ -1494,9 +1506,9 @@ function StageLegend() {
           </li>
         </ol>
         <p>
-          The 0–7 colours track exactly this order (IESG review correctly outranks IETF Last Call).
+          The 0–7 colors track exactly this order (IESG review correctly outranks IETF Last Call).
           Non-IETF rows — OASIS PKCS#11 / KMIP, Signal, Sigstore — sit off this ladder and use the
-          coarse RFC / Draft / Exp colours instead.
+          coarse RFC / Draft / Exp colors instead.
         </p>
       </div>
     </div>

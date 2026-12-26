@@ -13,7 +13,7 @@ export function TimingBudgetExample() {
   const total = valid ? primitive.verificationTimeMs + other : null
   return (
     <section className="glass-panel p-4 space-y-3" aria-label="Worked verification budget">
-      <h3 className="font-bold">Worked verification budget</h3>
+      <h3 className="type-block-title">Worked verification budget</h3>
       <p>{AUTOMOTIVE_TIMING_BASIS}</p>
       <p>
         ML-DSA-44 verification input: {primitive.verificationTimeMs} ms. Existing braking example
@@ -29,7 +29,7 @@ export function TimingBudgetExample() {
           step="0.1"
           value={otherMs}
           onChange={(event) => setOtherMs(event.target.value)}
-          className="block rounded border border-border bg-background p-2"
+          className="block max-md:min-h-touch rounded border border-border bg-background p-2"
         />
       </label>
       <p role="status" aria-label="Pipeline budget comparison">

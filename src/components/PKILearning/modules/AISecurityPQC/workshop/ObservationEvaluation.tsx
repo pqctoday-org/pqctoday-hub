@@ -65,8 +65,11 @@ export function ObservationEvaluation() {
   }
 
   return (
-    <section className="glass-panel p-4 space-y-4" aria-labelledby={`${id}-heading`}>
-      <h4 id={`${id}-heading`} className="font-bold text-foreground">
+    <section
+      className="rounded-2xl border border-border bg-card p-4 space-y-4"
+      aria-labelledby={`${id}-heading`}
+    >
+      <h4 id={`${id}-heading`} className="type-block-title">
         Evaluate fictional tool observations
       </h4>
       <p className="text-sm text-muted-foreground">
@@ -173,7 +176,7 @@ export function ObservationEvaluation() {
         missing its only positive: high accuracy can hide zero recall.
       </p>
       <p className="text-sm text-muted-foreground">
-        When evaluating your own production tools, obtain representative labelled examples, record
+        When evaluating your own production tools, obtain representative labeled examples, record
         false positives and false negatives for each intended question, and retain the dataset,
         labels, tool version and settings behind the counts. Check label quality and coverage
         separately. Signature validity protects signed bytes and assertions; it does not establish

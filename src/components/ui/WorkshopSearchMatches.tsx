@@ -48,7 +48,7 @@ export function WorkshopSearchMatches({
   const shown = expanded ? results : results.slice(0, VISIBLE_LIMIT)
   return (
     <section aria-labelledby={headingId} className="space-y-2 rounded-2xl border border-border p-3">
-      <h2 id={headingId} className="font-semibold">
+      <h2 id={headingId} className="type-section-title">
         Matching workshop steps
       </h2>
       <ul className="grid gap-2 sm:grid-cols-2">

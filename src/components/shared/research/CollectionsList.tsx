@@ -9,6 +9,7 @@ import { useMemo, useState, type FC } from 'react'
 import { Link } from 'react-router'
 import { Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSaveArtifact } from '@/components/BusinessCenter/architecturePack/saveArtifact'
 import type { ExecutiveDocument } from '@/services/storage/types'
@@ -43,16 +44,20 @@ export const CollectionsList: FC = () => {
   return (
     <ul className="space-y-2" data-testid="collections-list">
       {collections.map(({ doc, collection }) => (
-        <li key={doc.id} className="rounded-lg border border-border bg-background/50">
-          <details>
-            <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-3 py-2 text-sm">
-              <span className="font-semibold text-foreground">{collection.name}</span>
-              <span className="text-[11px] text-muted-foreground">
-                {collection.entries.length} record{collection.entries.length === 1 ? '' : 's'} ·{' '}
-                {doc.approvalStatus ?? 'draft'}
+        <li key={doc.id} className="rounded-lg border border-border bg-background/50 px-3">
+          <Expander
+            className="border-b-0"
+            title={
+              <span className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-semibold text-foreground">{collection.name}</span>
+                <span className="type-small font-normal text-muted-foreground">
+                  {collection.entries.length} record{collection.entries.length === 1 ? '' : 's'} ·{' '}
+                  {doc.approvalStatus ?? 'draft'}
+                </span>
               </span>
-            </summary>
-            <div className="space-y-2 px-3 pb-3">
+            }
+          >
+            <div className="space-y-2 pb-1">
               {collection.entries.length === 0 ? (
                 <p className="text-xs text-muted-foreground">This collection is empty.</p>
               ) : (
@@ -67,7 +72,7 @@ export const CollectionsList: FC = () => {
                           {e.referenceId}
                         </Link>{' '}
                         <span className="text-foreground">{e.saved.title}</span>
-                        <div className="text-[11px] text-muted-foreground">
+                        <div className="type-small text-muted-foreground">
                           Saved: {e.saved.revision} · {e.saved.lifecycle || 'no lifecycle'} ·{' '}
                           {e.saved.lastVerified
                             ? `verified ${e.saved.lastVerified}`
@@ -130,14 +135,14 @@ export const CollectionsList: FC = () => {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-7 gap-1 px-2 text-[11px] text-muted-foreground"
+                  className="h-7 gap-1 px-2 type-small text-muted-foreground"
                   onClick={() => setConfirmId(doc.id)}
                 >
                   <Trash2 size={12} aria-hidden="true" /> Delete collection
                 </Button>
               )}
             </div>
-          </details>
+          </Expander>
         </li>
       ))}
     </ul>

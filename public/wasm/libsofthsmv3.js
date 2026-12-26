@@ -121,7 +121,7 @@ var createSoftHSMModule = (() => {
       SOCKFS.root = FS.mount(SOCKFS, {}, null)
       if (!Module['noFSInit'] && !FS.initialized) FS.init()
       TTY.init()
-      wasmExports['L']()
+      wasmExports['M']()
       FS.ignorePermissions = false
     }
     function postRun() {
@@ -270,11 +270,14 @@ var createSoftHSMModule = (() => {
       }
     }
     var uncaughtExceptionCount = 0
+    var __Unwind_RaiseException = (ex) => {
+      abort()
+    }
     var ___cxa_throw = (ptr, type, destructor) => {
       var info = new ExceptionInfo(ptr)
       info.init(type, destructor)
       uncaughtExceptionCount++
-      abort()
+      __Unwind_RaiseException(ptr)
     }
     var initRandomFill = () => {
       if (ENVIRONMENT_IS_NODE) {
@@ -555,12 +558,13 @@ var createSoftHSMModule = (() => {
             } catch (e) {
               throw new FS.ErrnoError(29)
             }
-            if (result === undefined && bytesRead === 0) {
+            if (result === undefined && !bytesRead) {
               throw new FS.ErrnoError(6)
             }
             if (result === null || result === undefined) break
             bytesRead++
             buffer[offset + i] = result
+            if (result === 10) break
           }
           if (bytesRead) {
             stream.node.atime = Date.now()
@@ -850,7 +854,7 @@ var createSoftHSMModule = (() => {
           if (canOwn) {
             node.contents = buffer.subarray(offset, offset + length)
             node.usedBytes = length
-          } else if (node.usedBytes === 0 && position === 0) {
+          } else if (!node.usedBytes && !position) {
             node.contents = buffer.slice(offset, offset + length)
             node.usedBytes = length
           } else {
@@ -2006,7 +2010,7 @@ var createSoftHSMModule = (() => {
         return bytesWritten
       },
       mmap(stream, length, position, prot, flags) {
-        if ((prot & 2) !== 0 && (flags & 2) === 0 && (stream.flags & 2097155) !== 2) {
+        if (prot & 2 && !(flags & 2) && (stream.flags & 2097155) !== 2) {
           throw new FS.ErrnoError(2)
         }
         if ((stream.flags & 2097155) === 1) {
@@ -2091,7 +2095,7 @@ var createSoftHSMModule = (() => {
         var randomBuffer = new Uint8Array(1024),
           randomLeft = 0
         var randomByte = () => {
-          if (randomLeft === 0) {
+          if (!randomLeft) {
             randomFill(randomBuffer)
             randomLeft = randomBuffer.byteLength
           }
@@ -2281,7 +2285,7 @@ var createSoftHSMModule = (() => {
               } catch (e) {
                 throw new FS.ErrnoError(29)
               }
-              if (result === undefined && bytesRead === 0) {
+              if (result === undefined && !bytesRead) {
                 throw new FS.ErrnoError(6)
               }
               if (result === null || result === undefined) break
@@ -2489,6 +2493,7 @@ var createSoftHSMModule = (() => {
         if (family != 2) {
           throw new FS.ErrnoError(5)
         }
+        var flags = 2
         type &= ~526336
         if (type != 1 && type != 2) {
           throw new FS.ErrnoError(28)
@@ -2514,7 +2519,7 @@ var createSoftHSMModule = (() => {
         var stream = FS.createStream({
           path: name,
           node,
-          flags: 2,
+          flags,
           seekable: false,
           stream_ops: SOCKFS.stream_ops,
         })
@@ -3017,7 +3022,7 @@ var createSoftHSMModule = (() => {
       var hasipv4 = true
       var v4part = ''
       for (i = 0; i < 5; i++) {
-        if (parts[i] !== 0) {
+        if (parts[i]) {
           hasipv4 = false
           break
         }
@@ -3029,7 +3034,7 @@ var createSoftHSMModule = (() => {
           str += v4part
           return str
         }
-        if (parts[5] === 0) {
+        if (!parts[5]) {
           str = '::'
           if (v4part === '0.0.0.0') v4part = ''
           if (v4part === '0.0.0.1') v4part = '1'
@@ -3038,7 +3043,7 @@ var createSoftHSMModule = (() => {
         }
       }
       for (word = 0; word < 8; word++) {
-        if (parts[word] === 0) {
+        if (!parts[word]) {
           if (word - lastzero > 1) {
             len = 0
           }
@@ -3052,10 +3057,10 @@ var createSoftHSMModule = (() => {
       }
       for (word = 0; word < 8; word++) {
         if (longest > 1) {
-          if (parts[word] === 0 && word >= zstart && word < zstart + longest) {
+          if (!parts[word] && word >= zstart && word < zstart + longest) {
             if (word === zstart) {
               str += ':'
-              if (zstart === 0) str += ':'
+              if (!zstart) str += ':'
             }
             continue
           }
@@ -3860,7 +3865,7 @@ var createSoftHSMModule = (() => {
         var stream = SYSCALLS.getStreamFromFD(fd)
         FS.llseek(stream, offset, whence)
         HEAP64[newOffset >> 3] = BigInt(stream.position)
-        if (stream.getdents && offset === 0 && whence === 0) stream.getdents = null
+        if (stream.getdents && !offset && whence === 0) stream.getdents = null
         return 0
       } catch (e) {
         if (typeof FS == 'undefined' || !(e.name === 'ErrnoError')) throw e
@@ -3896,6 +3901,7 @@ var createSoftHSMModule = (() => {
         return e.errno
       }
     }
+    var _random_get = (buffer, size) => randomFill(HEAPU8.subarray(buffer, buffer + size))
     var HEAPF32
     var HEAPF64
     function getValue(ptr, type = 'i8') {
@@ -4100,116 +4106,116 @@ var createSoftHSMModule = (() => {
       __indirect_function_table,
       wasmMemory
     function assignWasmExports(wasmExports) {
-      _C_Initialize = Module['_C_Initialize'] = wasmExports['M']
-      _C_Finalize = Module['_C_Finalize'] = wasmExports['N']
-      _C_GetInfo = Module['_C_GetInfo'] = wasmExports['O']
-      _C_GetFunctionList = Module['_C_GetFunctionList'] = wasmExports['P']
-      _C_GetSlotList = Module['_C_GetSlotList'] = wasmExports['Q']
-      _C_GetSlotInfo = Module['_C_GetSlotInfo'] = wasmExports['R']
-      _C_GetTokenInfo = Module['_C_GetTokenInfo'] = wasmExports['S']
-      _C_GetMechanismList = Module['_C_GetMechanismList'] = wasmExports['T']
-      _C_GetMechanismInfo = Module['_C_GetMechanismInfo'] = wasmExports['U']
-      _C_InitToken = Module['_C_InitToken'] = wasmExports['V']
-      _C_InitPIN = Module['_C_InitPIN'] = wasmExports['W']
-      _C_SetPIN = Module['_C_SetPIN'] = wasmExports['X']
-      _C_OpenSession = Module['_C_OpenSession'] = wasmExports['Y']
-      _C_CloseSession = Module['_C_CloseSession'] = wasmExports['Z']
-      _C_CloseAllSessions = Module['_C_CloseAllSessions'] = wasmExports['_']
-      _C_GetSessionInfo = Module['_C_GetSessionInfo'] = wasmExports['$']
-      _C_GetOperationState = Module['_C_GetOperationState'] = wasmExports['aa']
-      _C_SetOperationState = Module['_C_SetOperationState'] = wasmExports['ba']
-      _C_Login = Module['_C_Login'] = wasmExports['ca']
-      _C_Logout = Module['_C_Logout'] = wasmExports['da']
-      _C_CreateObject = Module['_C_CreateObject'] = wasmExports['ea']
-      _C_CopyObject = Module['_C_CopyObject'] = wasmExports['fa']
-      _C_DestroyObject = Module['_C_DestroyObject'] = wasmExports['ga']
-      _C_GetObjectSize = Module['_C_GetObjectSize'] = wasmExports['ha']
-      _C_GetAttributeValue = Module['_C_GetAttributeValue'] = wasmExports['ia']
-      _C_SetAttributeValue = Module['_C_SetAttributeValue'] = wasmExports['ja']
-      _C_FindObjectsInit = Module['_C_FindObjectsInit'] = wasmExports['ka']
-      _C_FindObjects = Module['_C_FindObjects'] = wasmExports['la']
-      _C_FindObjectsFinal = Module['_C_FindObjectsFinal'] = wasmExports['ma']
-      _C_EncryptInit = Module['_C_EncryptInit'] = wasmExports['na']
-      _C_Encrypt = Module['_C_Encrypt'] = wasmExports['oa']
-      _C_EncryptUpdate = Module['_C_EncryptUpdate'] = wasmExports['pa']
-      _C_EncryptFinal = Module['_C_EncryptFinal'] = wasmExports['qa']
-      _C_DecryptInit = Module['_C_DecryptInit'] = wasmExports['ra']
-      _C_Decrypt = Module['_C_Decrypt'] = wasmExports['sa']
-      _C_DecryptUpdate = Module['_C_DecryptUpdate'] = wasmExports['ta']
-      _C_DecryptFinal = Module['_C_DecryptFinal'] = wasmExports['ua']
-      _C_DigestInit = Module['_C_DigestInit'] = wasmExports['va']
-      _C_Digest = Module['_C_Digest'] = wasmExports['wa']
-      _C_DigestUpdate = Module['_C_DigestUpdate'] = wasmExports['xa']
-      _C_DigestKey = Module['_C_DigestKey'] = wasmExports['ya']
-      _C_DigestFinal = Module['_C_DigestFinal'] = wasmExports['za']
-      _C_SignInit = Module['_C_SignInit'] = wasmExports['Aa']
-      _C_Sign = Module['_C_Sign'] = wasmExports['Ba']
-      _C_SignUpdate = Module['_C_SignUpdate'] = wasmExports['Ca']
-      _C_SignFinal = Module['_C_SignFinal'] = wasmExports['Da']
-      _C_SignRecoverInit = Module['_C_SignRecoverInit'] = wasmExports['Ea']
-      _C_SignRecover = Module['_C_SignRecover'] = wasmExports['Fa']
-      _C_VerifyInit = Module['_C_VerifyInit'] = wasmExports['Ga']
-      _C_Verify = Module['_C_Verify'] = wasmExports['Ha']
-      _C_VerifyUpdate = Module['_C_VerifyUpdate'] = wasmExports['Ia']
-      _C_VerifyFinal = Module['_C_VerifyFinal'] = wasmExports['Ja']
-      _C_VerifyRecoverInit = Module['_C_VerifyRecoverInit'] = wasmExports['Ka']
-      _C_VerifyRecover = Module['_C_VerifyRecover'] = wasmExports['La']
-      _C_DigestEncryptUpdate = Module['_C_DigestEncryptUpdate'] = wasmExports['Ma']
-      _C_DecryptDigestUpdate = Module['_C_DecryptDigestUpdate'] = wasmExports['Na']
-      _C_SignEncryptUpdate = Module['_C_SignEncryptUpdate'] = wasmExports['Oa']
-      _C_DecryptVerifyUpdate = Module['_C_DecryptVerifyUpdate'] = wasmExports['Pa']
-      _C_GenerateKey = Module['_C_GenerateKey'] = wasmExports['Qa']
-      _C_GenerateKeyPair = Module['_C_GenerateKeyPair'] = wasmExports['Ra']
-      _C_WrapKey = Module['_C_WrapKey'] = wasmExports['Sa']
-      _C_UnwrapKey = Module['_C_UnwrapKey'] = wasmExports['Ta']
-      _C_DeriveKey = Module['_C_DeriveKey'] = wasmExports['Ua']
-      _C_SeedRandom = Module['_C_SeedRandom'] = wasmExports['Va']
-      _C_GenerateRandom = Module['_C_GenerateRandom'] = wasmExports['Wa']
-      _C_GetFunctionStatus = Module['_C_GetFunctionStatus'] = wasmExports['Xa']
-      _C_CancelFunction = Module['_C_CancelFunction'] = wasmExports['Ya']
-      _C_WaitForSlotEvent = Module['_C_WaitForSlotEvent'] = wasmExports['Za']
-      _C_LoginUser = Module['_C_LoginUser'] = wasmExports['_a']
-      _C_SessionCancel = Module['_C_SessionCancel'] = wasmExports['$a']
-      _C_MessageEncryptInit = Module['_C_MessageEncryptInit'] = wasmExports['ab']
-      _C_EncryptMessage = Module['_C_EncryptMessage'] = wasmExports['bb']
-      _C_EncryptMessageBegin = Module['_C_EncryptMessageBegin'] = wasmExports['cb']
-      _C_EncryptMessageNext = Module['_C_EncryptMessageNext'] = wasmExports['db']
-      _C_MessageEncryptFinal = Module['_C_MessageEncryptFinal'] = wasmExports['eb']
-      _C_MessageDecryptInit = Module['_C_MessageDecryptInit'] = wasmExports['fb']
-      _C_DecryptMessage = Module['_C_DecryptMessage'] = wasmExports['gb']
-      _C_DecryptMessageBegin = Module['_C_DecryptMessageBegin'] = wasmExports['hb']
-      _C_DecryptMessageNext = Module['_C_DecryptMessageNext'] = wasmExports['ib']
-      _C_MessageDecryptFinal = Module['_C_MessageDecryptFinal'] = wasmExports['jb']
-      _C_MessageSignInit = Module['_C_MessageSignInit'] = wasmExports['kb']
-      _C_SignMessage = Module['_C_SignMessage'] = wasmExports['lb']
-      _C_SignMessageBegin = Module['_C_SignMessageBegin'] = wasmExports['mb']
-      _C_SignMessageNext = Module['_C_SignMessageNext'] = wasmExports['nb']
-      _C_MessageSignFinal = Module['_C_MessageSignFinal'] = wasmExports['ob']
-      _C_MessageVerifyInit = Module['_C_MessageVerifyInit'] = wasmExports['pb']
-      _C_VerifyMessage = Module['_C_VerifyMessage'] = wasmExports['qb']
-      _C_VerifyMessageBegin = Module['_C_VerifyMessageBegin'] = wasmExports['rb']
-      _C_VerifyMessageNext = Module['_C_VerifyMessageNext'] = wasmExports['sb']
-      _C_MessageVerifyFinal = Module['_C_MessageVerifyFinal'] = wasmExports['tb']
-      _C_EncapsulateKey = Module['_C_EncapsulateKey'] = wasmExports['ub']
-      _C_DecapsulateKey = Module['_C_DecapsulateKey'] = wasmExports['vb']
-      _C_VerifySignatureInit = Module['_C_VerifySignatureInit'] = wasmExports['wb']
-      _C_VerifySignature = Module['_C_VerifySignature'] = wasmExports['xb']
-      _C_VerifySignatureUpdate = Module['_C_VerifySignatureUpdate'] = wasmExports['yb']
-      _C_VerifySignatureFinal = Module['_C_VerifySignatureFinal'] = wasmExports['zb']
-      _C_GetSessionValidationFlags = Module['_C_GetSessionValidationFlags'] = wasmExports['Ab']
-      _C_AsyncComplete = Module['_C_AsyncComplete'] = wasmExports['Bb']
-      _C_AsyncGetID = Module['_C_AsyncGetID'] = wasmExports['Cb']
-      _C_AsyncJoin = Module['_C_AsyncJoin'] = wasmExports['Db']
-      _C_WrapKeyAuthenticated = Module['_C_WrapKeyAuthenticated'] = wasmExports['Eb']
-      _C_UnwrapKeyAuthenticated = Module['_C_UnwrapKeyAuthenticated'] = wasmExports['Fb']
-      _C_GetInterfaceList = Module['_C_GetInterfaceList'] = wasmExports['Gb']
-      _C_GetInterface = Module['_C_GetInterface'] = wasmExports['Hb']
-      _malloc = Module['_malloc'] = wasmExports['Ib']
-      _free = Module['_free'] = wasmExports['Jb']
-      _htons = wasmExports['Kb']
-      _emscripten_builtin_memalign = wasmExports['Lb']
-      _ntohs = wasmExports['Mb']
-      memory = wasmMemory = wasmExports['K']
+      _C_Initialize = Module['_C_Initialize'] = wasmExports['N']
+      _C_Finalize = Module['_C_Finalize'] = wasmExports['O']
+      _C_GetInfo = Module['_C_GetInfo'] = wasmExports['P']
+      _C_GetFunctionList = Module['_C_GetFunctionList'] = wasmExports['Q']
+      _C_GetSlotList = Module['_C_GetSlotList'] = wasmExports['R']
+      _C_GetSlotInfo = Module['_C_GetSlotInfo'] = wasmExports['S']
+      _C_GetTokenInfo = Module['_C_GetTokenInfo'] = wasmExports['T']
+      _C_GetMechanismList = Module['_C_GetMechanismList'] = wasmExports['U']
+      _C_GetMechanismInfo = Module['_C_GetMechanismInfo'] = wasmExports['V']
+      _C_InitToken = Module['_C_InitToken'] = wasmExports['W']
+      _C_InitPIN = Module['_C_InitPIN'] = wasmExports['X']
+      _C_SetPIN = Module['_C_SetPIN'] = wasmExports['Y']
+      _C_OpenSession = Module['_C_OpenSession'] = wasmExports['Z']
+      _C_CloseSession = Module['_C_CloseSession'] = wasmExports['_']
+      _C_CloseAllSessions = Module['_C_CloseAllSessions'] = wasmExports['$']
+      _C_GetSessionInfo = Module['_C_GetSessionInfo'] = wasmExports['aa']
+      _C_GetOperationState = Module['_C_GetOperationState'] = wasmExports['ba']
+      _C_SetOperationState = Module['_C_SetOperationState'] = wasmExports['ca']
+      _C_Login = Module['_C_Login'] = wasmExports['da']
+      _C_Logout = Module['_C_Logout'] = wasmExports['ea']
+      _C_CreateObject = Module['_C_CreateObject'] = wasmExports['fa']
+      _C_CopyObject = Module['_C_CopyObject'] = wasmExports['ga']
+      _C_DestroyObject = Module['_C_DestroyObject'] = wasmExports['ha']
+      _C_GetObjectSize = Module['_C_GetObjectSize'] = wasmExports['ia']
+      _C_GetAttributeValue = Module['_C_GetAttributeValue'] = wasmExports['ja']
+      _C_SetAttributeValue = Module['_C_SetAttributeValue'] = wasmExports['ka']
+      _C_FindObjectsInit = Module['_C_FindObjectsInit'] = wasmExports['la']
+      _C_FindObjects = Module['_C_FindObjects'] = wasmExports['ma']
+      _C_FindObjectsFinal = Module['_C_FindObjectsFinal'] = wasmExports['na']
+      _C_EncryptInit = Module['_C_EncryptInit'] = wasmExports['oa']
+      _C_Encrypt = Module['_C_Encrypt'] = wasmExports['pa']
+      _C_EncryptUpdate = Module['_C_EncryptUpdate'] = wasmExports['qa']
+      _C_EncryptFinal = Module['_C_EncryptFinal'] = wasmExports['ra']
+      _C_DecryptInit = Module['_C_DecryptInit'] = wasmExports['sa']
+      _C_Decrypt = Module['_C_Decrypt'] = wasmExports['ta']
+      _C_DecryptUpdate = Module['_C_DecryptUpdate'] = wasmExports['ua']
+      _C_DecryptFinal = Module['_C_DecryptFinal'] = wasmExports['va']
+      _C_DigestInit = Module['_C_DigestInit'] = wasmExports['wa']
+      _C_Digest = Module['_C_Digest'] = wasmExports['xa']
+      _C_DigestUpdate = Module['_C_DigestUpdate'] = wasmExports['ya']
+      _C_DigestKey = Module['_C_DigestKey'] = wasmExports['za']
+      _C_DigestFinal = Module['_C_DigestFinal'] = wasmExports['Aa']
+      _C_SignInit = Module['_C_SignInit'] = wasmExports['Ba']
+      _C_Sign = Module['_C_Sign'] = wasmExports['Ca']
+      _C_SignUpdate = Module['_C_SignUpdate'] = wasmExports['Da']
+      _C_SignFinal = Module['_C_SignFinal'] = wasmExports['Ea']
+      _C_SignRecoverInit = Module['_C_SignRecoverInit'] = wasmExports['Fa']
+      _C_SignRecover = Module['_C_SignRecover'] = wasmExports['Ga']
+      _C_VerifyInit = Module['_C_VerifyInit'] = wasmExports['Ha']
+      _C_Verify = Module['_C_Verify'] = wasmExports['Ia']
+      _C_VerifyUpdate = Module['_C_VerifyUpdate'] = wasmExports['Ja']
+      _C_VerifyFinal = Module['_C_VerifyFinal'] = wasmExports['Ka']
+      _C_VerifyRecoverInit = Module['_C_VerifyRecoverInit'] = wasmExports['La']
+      _C_VerifyRecover = Module['_C_VerifyRecover'] = wasmExports['Ma']
+      _C_DigestEncryptUpdate = Module['_C_DigestEncryptUpdate'] = wasmExports['Na']
+      _C_DecryptDigestUpdate = Module['_C_DecryptDigestUpdate'] = wasmExports['Oa']
+      _C_SignEncryptUpdate = Module['_C_SignEncryptUpdate'] = wasmExports['Pa']
+      _C_DecryptVerifyUpdate = Module['_C_DecryptVerifyUpdate'] = wasmExports['Qa']
+      _C_GenerateKey = Module['_C_GenerateKey'] = wasmExports['Ra']
+      _C_GenerateKeyPair = Module['_C_GenerateKeyPair'] = wasmExports['Sa']
+      _C_WrapKey = Module['_C_WrapKey'] = wasmExports['Ta']
+      _C_UnwrapKey = Module['_C_UnwrapKey'] = wasmExports['Ua']
+      _C_DeriveKey = Module['_C_DeriveKey'] = wasmExports['Va']
+      _C_SeedRandom = Module['_C_SeedRandom'] = wasmExports['Wa']
+      _C_GenerateRandom = Module['_C_GenerateRandom'] = wasmExports['Xa']
+      _C_GetFunctionStatus = Module['_C_GetFunctionStatus'] = wasmExports['Ya']
+      _C_CancelFunction = Module['_C_CancelFunction'] = wasmExports['Za']
+      _C_WaitForSlotEvent = Module['_C_WaitForSlotEvent'] = wasmExports['_a']
+      _C_LoginUser = Module['_C_LoginUser'] = wasmExports['$a']
+      _C_SessionCancel = Module['_C_SessionCancel'] = wasmExports['ab']
+      _C_MessageEncryptInit = Module['_C_MessageEncryptInit'] = wasmExports['bb']
+      _C_EncryptMessage = Module['_C_EncryptMessage'] = wasmExports['cb']
+      _C_EncryptMessageBegin = Module['_C_EncryptMessageBegin'] = wasmExports['db']
+      _C_EncryptMessageNext = Module['_C_EncryptMessageNext'] = wasmExports['eb']
+      _C_MessageEncryptFinal = Module['_C_MessageEncryptFinal'] = wasmExports['fb']
+      _C_MessageDecryptInit = Module['_C_MessageDecryptInit'] = wasmExports['gb']
+      _C_DecryptMessage = Module['_C_DecryptMessage'] = wasmExports['hb']
+      _C_DecryptMessageBegin = Module['_C_DecryptMessageBegin'] = wasmExports['ib']
+      _C_DecryptMessageNext = Module['_C_DecryptMessageNext'] = wasmExports['jb']
+      _C_MessageDecryptFinal = Module['_C_MessageDecryptFinal'] = wasmExports['kb']
+      _C_MessageSignInit = Module['_C_MessageSignInit'] = wasmExports['lb']
+      _C_SignMessage = Module['_C_SignMessage'] = wasmExports['mb']
+      _C_SignMessageBegin = Module['_C_SignMessageBegin'] = wasmExports['nb']
+      _C_SignMessageNext = Module['_C_SignMessageNext'] = wasmExports['ob']
+      _C_MessageSignFinal = Module['_C_MessageSignFinal'] = wasmExports['pb']
+      _C_MessageVerifyInit = Module['_C_MessageVerifyInit'] = wasmExports['qb']
+      _C_VerifyMessage = Module['_C_VerifyMessage'] = wasmExports['rb']
+      _C_VerifyMessageBegin = Module['_C_VerifyMessageBegin'] = wasmExports['sb']
+      _C_VerifyMessageNext = Module['_C_VerifyMessageNext'] = wasmExports['tb']
+      _C_MessageVerifyFinal = Module['_C_MessageVerifyFinal'] = wasmExports['ub']
+      _C_EncapsulateKey = Module['_C_EncapsulateKey'] = wasmExports['vb']
+      _C_DecapsulateKey = Module['_C_DecapsulateKey'] = wasmExports['wb']
+      _C_VerifySignatureInit = Module['_C_VerifySignatureInit'] = wasmExports['xb']
+      _C_VerifySignature = Module['_C_VerifySignature'] = wasmExports['yb']
+      _C_VerifySignatureUpdate = Module['_C_VerifySignatureUpdate'] = wasmExports['zb']
+      _C_VerifySignatureFinal = Module['_C_VerifySignatureFinal'] = wasmExports['Ab']
+      _C_GetSessionValidationFlags = Module['_C_GetSessionValidationFlags'] = wasmExports['Bb']
+      _C_AsyncComplete = Module['_C_AsyncComplete'] = wasmExports['Cb']
+      _C_AsyncGetID = Module['_C_AsyncGetID'] = wasmExports['Db']
+      _C_AsyncJoin = Module['_C_AsyncJoin'] = wasmExports['Eb']
+      _C_WrapKeyAuthenticated = Module['_C_WrapKeyAuthenticated'] = wasmExports['Fb']
+      _C_UnwrapKeyAuthenticated = Module['_C_UnwrapKeyAuthenticated'] = wasmExports['Gb']
+      _C_GetInterfaceList = Module['_C_GetInterfaceList'] = wasmExports['Hb']
+      _C_GetInterface = Module['_C_GetInterface'] = wasmExports['Ib']
+      _malloc = Module['_malloc'] = wasmExports['Jb']
+      _free = Module['_free'] = wasmExports['Kb']
+      _htons = wasmExports['Lb']
+      _emscripten_builtin_memalign = wasmExports['Mb']
+      _ntohs = wasmExports['Nb']
+      memory = wasmMemory = wasmExports['L']
       __indirect_function_table = wasmExports['__indirect_function_table']
     }
     var wasmImports = {
@@ -4217,22 +4223,22 @@ var createSoftHSMModule = (() => {
       r: ___syscall_connect,
       o: ___syscall_faccessat,
       a: ___syscall_fcntl64,
-      J: ___syscall_fstat64,
-      F: ___syscall_ftruncate64,
+      K: ___syscall_fstat64,
+      G: ___syscall_ftruncate64,
       t: ___syscall_getdents64,
-      E: ___syscall_getegid32,
+      F: ___syscall_getegid32,
       B: ___syscall_geteuid32,
       A: ___syscall_getgid32,
       l: ___syscall_getuid32,
       d: ___syscall_ioctl,
-      G: ___syscall_lstat64,
+      H: ___syscall_lstat64,
       y: ___syscall_mkdirat,
-      H: ___syscall_newfstatat,
+      I: ___syscall_newfstatat,
       m: ___syscall_openat,
       i: ___syscall_rmdir,
       q: ___syscall_sendto,
       h: ___syscall_socket,
-      I: ___syscall_stat64,
+      J: ___syscall_stat64,
       j: ___syscall_unlinkat,
       p: __abort_js,
       w: __gmtime_js,
@@ -4249,6 +4255,7 @@ var createSoftHSMModule = (() => {
       g: _fd_read,
       z: _fd_seek,
       f: _fd_write,
+      E: _random_get,
     }
     async function run() {
       preRun()

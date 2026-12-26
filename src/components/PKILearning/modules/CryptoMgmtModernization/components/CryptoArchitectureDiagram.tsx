@@ -5,7 +5,7 @@ import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 /**
  * Crypto Architecture Diagram builder — CSWP.39 §5.4.
  *
- * Form-driven capture of the organisation's cryptographic architecture
+ * Form-driven capture of the organization's cryptographic architecture
  * (applications, libraries, HSMs, protocols, key stores, certificate
  * authorities) and the dependencies between them. Output is a structured
  * markdown document plus an embedded Mermaid graph block so the artifact
@@ -48,14 +48,16 @@ import { useEffectiveTheme } from '@/hooks/useTheme'
 type ComponentKind =
   'application' | 'library' | 'hsm' | 'protocol' | 'key-store' | 'certificate-authority'
 
-interface ArchComponent {
+export interface ArchComponent {
   id: string
   kind: ComponentKind
   name: string
   /** e.g. version, vendor, FIPS cert, PQC support notes */
   detail: string
-  /** Comma-separated list of other component ids this depends on. */
+  /** Comma-separated list of other component ids this depends on (optional `id: label` per edge). */
   dependsOn: string
+  /** Optional algorithm / protocol label shown on outgoing arrows in the diagram. */
+  edgeProtocol?: string
 }
 
 const KIND_LABELS: Record<ComponentKind, string> = {
@@ -89,33 +91,37 @@ const KIND_DIAGRAM_ORDER: ComponentKind[] = [
   'certificate-authority',
 ]
 
-// One colour per kind (light/dark variants) so components are distinguishable
-// at a glance without reading every label — same technique as
-// simArchitecture.ts's NODE_PALETTE.
+// One semantic token style per kind so components stay legible across light and
+// dark themes without hard-coded hex values.
 const KIND_STYLE: Record<ComponentKind, { light: string; dark: string }> = {
   application: {
-    light: 'fill:#e0f2fe,stroke:#0284c7,color:#075985',
-    dark: 'fill:#0c4a6e,stroke:#38bdf8,color:#e0f2fe',
+    light:
+      'fill:hsl(var(--status-info) / 0.14),stroke:hsl(var(--status-info)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--status-info) / 0.22),stroke:hsl(var(--status-info)),color:hsl(var(--foreground))',
   },
   protocol: {
-    light: 'fill:#fef3c7,stroke:#d97706,color:#92400e',
-    dark: 'fill:#78350f,stroke:#f59e0b,color:#fef3c7',
+    light:
+      'fill:hsl(var(--status-warning) / 0.16),stroke:hsl(var(--status-warning)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--status-warning) / 0.22),stroke:hsl(var(--status-warning)),color:hsl(var(--foreground))',
   },
   library: {
-    light: 'fill:#ede9fe,stroke:#7c3aed,color:#5b21b6',
-    dark: 'fill:#4c1d95,stroke:#a78bfa,color:#ede9fe',
+    light:
+      'fill:hsl(var(--tertiary) / 0.14),stroke:hsl(var(--tertiary)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--tertiary) / 0.22),stroke:hsl(var(--tertiary)),color:hsl(var(--foreground))',
   },
   'key-store': {
-    light: 'fill:#d1fae5,stroke:#059669,color:#065f46',
-    dark: 'fill:#064e3b,stroke:#10b981,color:#d1fae5',
+    light:
+      'fill:hsl(var(--status-success) / 0.14),stroke:hsl(var(--status-success)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--status-success) / 0.22),stroke:hsl(var(--status-success)),color:hsl(var(--foreground))',
   },
   hsm: {
-    light: 'fill:#fee2e2,stroke:#dc2626,color:#991b1b',
-    dark: 'fill:#7f1d1d,stroke:#f87171,color:#fee2e2',
+    light:
+      'fill:hsl(var(--status-error) / 0.14),stroke:hsl(var(--status-error)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--status-error) / 0.22),stroke:hsl(var(--status-error)),color:hsl(var(--foreground))',
   },
   'certificate-authority': {
-    light: 'fill:#f1f5f9,stroke:#64748b,color:#334155',
-    dark: 'fill:#334155,stroke:#94a3b8,color:#f1f5f9',
+    light: 'fill:hsl(var(--muted)),stroke:hsl(var(--border)),color:hsl(var(--foreground))',
+    dark: 'fill:hsl(var(--muted)),stroke:hsl(var(--border)),color:hsl(var(--foreground))',
   },
 }
 
@@ -132,7 +138,8 @@ const seedComponents = (): ArchComponent[] => [
     kind: 'application',
     name: 'Customer-facing web app',
     detail: 'Public TLS endpoint',
-    dependsOn: 'lib-1, ca-1',
+    dependsOn: 'lib-1: TLS 1.3 (X25519+ML-KEM-768), ca-1',
+    edgeProtocol: '',
   },
   {
     id: 'lib-1',
@@ -140,6 +147,7 @@ const seedComponents = (): ArchComponent[] => [
     name: 'OpenSSL',
     detail: '3.5 LTS (native ML-KEM-768, ML-DSA-65; verify FIPS 140-3 boundary)',
     dependsOn: 'hsm-1',
+    edgeProtocol: 'PKCS#11 (RSA-2048 / ECDSA P-256)',
   },
   {
     id: 'hsm-1',
@@ -147,6 +155,7 @@ const seedComponents = (): ArchComponent[] => [
     name: 'Network HSM',
     detail: 'FIPS 140-3 L3, no ML-DSA firmware yet',
     dependsOn: '',
+    edgeProtocol: '',
   },
   {
     id: 'ca-1',
@@ -154,6 +163,7 @@ const seedComponents = (): ArchComponent[] => [
     name: 'Internal Root CA',
     detail: 'RSA-3072, hybrid roadmap 2027',
     dependsOn: '',
+    edgeProtocol: '',
   },
 ]
 
@@ -162,7 +172,18 @@ function sanitiseId(id: string): string {
   return id.replace(/[^a-zA-Z0-9_]/g, '_') || 'node'
 }
 
-function buildMermaid(components: ArchComponent[], theme: 'light' | 'dark' = 'light'): string {
+function sanitiseEdgeLabel(label: string): string {
+  // Strip characters that would break Mermaid |"..."| edge labels.
+  return label
+    .replace(/[|"\n\r]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function buildMermaid(
+  components: ArchComponent[],
+  theme: 'light' | 'dark' = 'light'
+): string {
   const lines: string[] = ['flowchart LR']
   const kindsPresent = KIND_DIAGRAM_ORDER.filter((kind) => components.some((c) => c.kind === kind))
 
@@ -181,14 +202,23 @@ function buildMermaid(components: ArchComponent[], theme: 'light' | 'dark' = 'li
   }
 
   for (const c of components) {
-    const targets = c.dependsOn
+    const entries = c.dependsOn
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean)
-    for (const target of targets) {
+    const defaultEdgeLabel = sanitiseEdgeLabel(c.edgeProtocol ?? '')
+    for (const entry of entries) {
+      const colonIdx = entry.indexOf(':')
+      const target = (colonIdx >= 0 ? entry.slice(0, colonIdx) : entry).trim()
+      const inlineLabel = colonIdx >= 0 ? sanitiseEdgeLabel(entry.slice(colonIdx + 1)) : ''
+      const edgeLabel = inlineLabel || defaultEdgeLabel
       // Only draw an edge if the target id is real.
       if (components.some((other) => other.id === target)) {
-        lines.push(`  ${sanitiseId(c.id)} --> ${sanitiseId(target)}`)
+        if (edgeLabel) {
+          lines.push(`  ${sanitiseId(c.id)} -->|"${edgeLabel}"| ${sanitiseId(target)}`)
+        } else {
+          lines.push(`  ${sanitiseId(c.id)} --> ${sanitiseId(target)}`)
+        }
       }
     }
   }
@@ -200,18 +230,25 @@ function buildMermaid(components: ArchComponent[], theme: 'light' | 'dark' = 'li
   return lines.join('\n')
 }
 
-function buildMarkdown(components: ArchComponent[], theme: 'light' | 'dark' = 'light'): string {
+function escapeMdCell(value: string): string {
+  return value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+}
+
+export function buildMarkdown(
+  components: ArchComponent[],
+  theme: 'light' | 'dark' = 'light'
+): string {
   let md = '# Crypto Architecture\n\n'
   md +=
-    "*Documents the organisation's cryptographic architecture per NIST CSWP.39 §5.4 — " +
+    "*Documents the organization's cryptographic architecture per NIST CSWP.39 §5.4 — " +
     'libraries, HSMs, protocols, key stores, and certificate authorities, with their ' +
     'inter-dependencies.*\n\n'
 
   md += '## Components\n\n'
-  md += '| Kind | Name | Detail | Depends on |\n'
-  md += '|---|---|---|---|\n'
+  md += '| Kind | Name | Detail | Depends on | Algorithm / protocol on edge |\n'
+  md += '|---|---|---|---|---|\n'
   for (const c of components) {
-    md += `| ${KIND_LABELS[c.kind]} | ${c.name || '—'} | ${c.detail || '—'} | ${c.dependsOn || '—'} |\n`
+    md += `| ${KIND_LABELS[c.kind]} | ${escapeMdCell(c.name) || '—'} | ${escapeMdCell(c.detail) || '—'} | ${escapeMdCell(c.dependsOn) || '—'} | ${escapeMdCell(c.edgeProtocol?.trim() ?? '') || '—'} |\n`
   }
 
   md += '\n## Dependency diagram\n\n'
@@ -249,7 +286,7 @@ function buildAssessmentSeed(
       id,
       kind: 'library',
       name: `${t.classical}${t.keySize ? ` (${t.keySize})` : ''} implementation (to identify)`,
-      detail: `Reported algorithm; the library or API implementing it is not identified. Target: ${t.pqc} · ${t.status} · deprecation ${t.deprecationDate || 'TBD'}`,
+      detail: `Reported algorithm; the library or API implementing it is not identified. Target: ${t.pqc} · ${t.status} · deprecation ${t.deprecationDate || 'not set'}`,
       dependsOn: '',
     })
   })
@@ -283,7 +320,9 @@ function buildAssessmentSeed(
   return out
 }
 
-export const CryptoArchitectureDiagram: React.FC = () => {
+export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const { addExecutiveDocument } = useModuleStore()
   const { input } = useAssessmentSnapshot()
   const transitions = useAlgorithmTransitionsForAssessment()
@@ -316,7 +355,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
   const [copied, setCopied] = useState(false)
 
   // The theme in effect (the visitor's choice, else the device's scheme), so the
-  // diagram's node colours match the rest of the app.
+  // diagram's node colors match the rest of the app.
   const themeState = useEffectiveTheme()
 
   const markdown = useMemo(() => buildMarkdown(components, themeState), [components, themeState])
@@ -332,7 +371,10 @@ export const CryptoArchitectureDiagram: React.FC = () => {
 
   const addRow = useCallback((kind: ComponentKind) => {
     setShowingSample(false)
-    setComponents((rows) => [...rows, { id: newId(), kind, name: '', detail: '', dependsOn: '' }])
+    setComponents((rows) => [
+      ...rows,
+      { id: newId(), kind, name: '', detail: '', dependsOn: '', edgeProtocol: '' },
+    ])
   }, [])
 
   const removeRow = useCallback((id: string) => {
@@ -458,21 +500,23 @@ export const CryptoArchitectureDiagram: React.FC = () => {
   return (
     <div className="min-w-0 w-full max-w-full space-y-6">
       <ScenarioComparison reportId="architecture" report={markdown} />
-      <div className="flex items-start gap-3">
-        <Network size={24} className="text-primary mt-1 shrink-0" />
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">Crypto Architecture Diagram</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Capture every cryptographic component (apps, libraries, HSMs, protocols, key stores,
-            CAs) and the dependencies between them. The artifact stores both the structured table
-            and a Mermaid graph that renders inside the Command Center viewer — the diagram below
-            updates live as you edit.
-          </p>
-          <p className="text-xs text-muted-foreground mt-2">
-            Aligned with NIST CSWP.39 §5.4 — Cryptographic Architecture.
-          </p>
+      {!hideHeader && (
+        <div className="flex items-start gap-3">
+          <Network size={24} className="text-primary mt-1 shrink-0" />
+          <div>
+            <h2 className="type-section-title">Crypto Architecture Diagram</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Capture every cryptographic component (apps, libraries, HSMs, protocols, key stores,
+              CAs) and the dependencies between them. The artifact stores both the structured table
+              and a Mermaid graph that renders inside the Command Center viewer — the diagram below
+              updates live as you edit.
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              Aligned with NIST CSWP.39 §5.4 — Cryptographic Architecture.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <ToolStartBar
         loadSample={() => {
@@ -563,14 +607,14 @@ export const CryptoArchitectureDiagram: React.FC = () => {
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-foreground">Components</h3>
+          <h3 className="type-block-title">Components</h3>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(KIND_LABELS) as ComponentKind[]).map((kind) => (
               <Button
                 key={kind}
                 variant="outline"
                 size="sm"
-                className="text-xs h-7"
+                className="max-md:min-h-touch text-xs h-7"
                 onClick={() => addRow(kind)}
               >
                 <Plus size={12} className="mr-1" />
@@ -598,6 +642,9 @@ export const CryptoArchitectureDiagram: React.FC = () => {
                 <th className="px-3 py-2 text-left font-semibold text-foreground">
                   Depends on (ids, comma-separated)
                 </th>
+                <th className="px-3 py-2 text-left font-semibold text-foreground">
+                  Algorithm / protocol on edge
+                </th>
                 <th className="px-3 py-2 text-left font-semibold text-foreground w-10">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -617,9 +664,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
                       ariaLabel={`Kind of ${c.id}`}
                       size="sm"
                     />
-                    <div className="text-[10px] font-mono text-muted-foreground mt-1">
-                      id: {c.id}
-                    </div>
+                    <div className="type-code font-mono text-muted-foreground mt-1">id: {c.id}</div>
                   </td>
                   <td className="px-3 py-2 align-top">
                     <Input
@@ -662,10 +707,19 @@ export const CryptoArchitectureDiagram: React.FC = () => {
                     </datalist>
                   </td>
                   <td className="px-3 py-2 align-top">
+                    <Input
+                      value={c.edgeProtocol ?? ''}
+                      onChange={(e) => updateRow(c.id, { edgeProtocol: e.target.value })}
+                      placeholder="e.g. TLS 1.3 (X25519+ML-KEM-768)"
+                      aria-label={`Algorithm or protocol on edge from ${c.id}`}
+                      className="h-8 w-full min-w-0 text-xs font-mono"
+                    />
+                  </td>
+                  <td className="px-3 py-2 align-top">
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+                      className="max-md:min-h-touch max-md:min-w-touch h-7 w-7 p-0 text-destructive hover:text-destructive"
                       onClick={() => removeRow(c.id)}
                       aria-label="Remove component"
                     >
@@ -680,7 +734,7 @@ export const CryptoArchitectureDiagram: React.FC = () => {
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-foreground">Diagram preview</h3>
+        <h3 className="type-block-title">Diagram preview</h3>
         <div className="rounded-md border border-border bg-muted/20 p-4">
           <MermaidDiagram source={mermaidSource} id="crypto-architecture-live" />
         </div>

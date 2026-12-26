@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Shield, CheckCircle, AlertTriangle, Clock, ChevronDown, ChevronUp } from 'lucide-react'
+import { Shield, CheckCircle, AlertTriangle, Clock } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 
 interface FIPSPlatform {
   id: string
@@ -26,13 +26,14 @@ const FIPS_PLATFORMS: FIPSPlatform[] = [
     fipsStatus: 'fips-140-3',
     mlKemInFips: 'no',
     mlDsaInFips: 'no',
-    fipsCertDate: '',
+    fipsCertDate:
+      'CMVP certificate #5573 (FIPS 140-3, Level 1, Active, initial validation 9 November 2026). It replaces certificate #4857, which is now Historical.',
     pqcFipsCertTarget:
       'RHEL 10: a FIPS module that includes ML-KEM and ML-DSA is an expectation in this lesson; no validation date is cited',
     hybridStrategy:
       'Run two OpenSSL providers in parallel: fips (for FIPS workloads) + default (for PQC). Use environment variables or application config to route traffic.',
     notes:
-      'CMVP certificate #4857 (Red Hat Enterprise Linux 9 - OpenSSL FIPS Provider, FIPS 140-3, Level 1) lists no ML-KEM or ML-DSA among its Approved Algorithms. Whether PQC algorithms are available when FIPS mode is enabled (fips=1 kernel parameter) is not settled by that certificate, so test it on your build. A new RHEL 10 FIPS module that includes ML-KEM and ML-DSA is an expectation in this lesson, not a cited plan or date.',
+      'CMVP certificate #5573 (Red Hat Enterprise Linux 9 - OpenSSL FIPS Provider, FIPS 140-3, Level 1) lists no ML-KEM or ML-DSA among its Approved Algorithms. Whether PQC algorithms are available when FIPS mode is enabled (fips=1 kernel parameter) is not settled by that certificate, so test it on your build. Red Hat’s RHEL 9.7 release notes say hybrid ML-KEM works in FIPS mode under the FIPS:PQ crypto policy, with the ECDH part taken from the FIPS provider; that does not make the ML-KEM part validated. A new RHEL 10 FIPS module that includes ML-KEM and ML-DSA is an expectation in this lesson, not a cited plan or date.',
     commands: `# Check FIPS mode status:
 fips-mode-setup --check
 # Output: FIPS mode is enabled.
@@ -114,7 +115,7 @@ openssl list -kem-algorithms | grep -i ml-kem
     fipsCertDate:
       'SymCrypt: CMVP certificate #5313 (FIPS 140-3, Level 1, Active, initial validation 5 June 2026). The certificate applies when the module is operated in approved mode; its Security Policy lists the tested operational environments, which this lesson has not matched to a specific Windows Server 2025 build.',
     pqcFipsCertTarget:
-      'Certificate #5313 lists no ML-KEM or ML-DSA (the CMVP snapshot shows No PQC Mechanisms Detected); check the CMVP listing for a later certificate.',
+      'Certificate #5313 lists no ML-KEM or ML-DSA in the copy of the CMVP list we saved; check the CMVP listing for a later certificate.',
     hybridStrategy:
       'Treat hybrid ML-KEM TLS and FIPS-validated operation as two separate questions on Windows. ML-KEM and ML-DSA APIs ship in the SymCrypt / CNG stack since November 2025, but certificate #5313 lists no PQC mechanisms, and the Microsoft TLS Supported Groups page shows the hybrid groups (x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024) as supported but not enabled by default, with "Available in FIPS mode (legacy)" set to No. Microsoft\'s TLS and post-quantum FAQ says regulated environments should use a hybrid group and implementation permitted by the applicable policy and validated cryptographic module, which may mean SecP256r1_MLKEM768 or SecP384r1_MLKEM1024 rather than X25519_MLKEM768. Until the exact module, approved algorithm and operational environment are shown to include the group you negotiate, the position is unresolved, not compliant.',
     notes:
@@ -135,7 +136,7 @@ Enable-TlsEccCurve -Name "X25519_MLKEM768" -Position 0
 # 4. Capture a real connection and read the group the server selected:
 #    Wireshark filter tls.handshake.extensions_key_share_group
 #    The ServerHello key_share names the single group chosen for the
-#    exchange (RFC 8446, section 4.2.8). A ClientHello that merely
+#    exchange (RFC 9846, section 4.2.8). A ClientHello that merely
 #    offers a hybrid group does not show what was negotiated.
 
 # 5. If the capture shows a hybrid group, that still does not make it
@@ -153,10 +154,11 @@ Enable-TlsEccCurve -Name "X25519_MLKEM768" -Position 0
       'This lesson cites no FIPS 140-3 certificate for the FreeBSD base system; check the CMVP validated modules list',
     pqcFipsCertTarget: 'This lesson cites no FIPS certification roadmap for FreeBSD',
     hybridStrategy:
-      'This lesson cites no FreeBSD FIPS module, so the FIPS position here is unresolved, not unconstrained. If your policy requires a validated module, identify the exact module, its approved algorithms and its operational environment on the CMVP list before deploying ML-KEM or ML-DSA. The security/openssl-oqsprovider port provides PQC algorithms; this lesson does not claim that it, or any other ML-KEM implementation, sits inside a validated module boundary.',
+      'This lesson cites no FreeBSD FIPS module, so the FIPS position here is unresolved, not unconstrained. If your policy requires a validated module, identify the exact module, its approved algorithms and its operational environment on the CMVP list before deploying ML-KEM or ML-DSA. On FreeBSD 14.x the security/openssl-oqsprovider port provides PQC algorithms; FreeBSD 15.0 and later have OpenSSL 3.5, with ML-KEM and ML-DSA, in base. This lesson does not claim that either, or any other ML-KEM implementation, sits inside a validated module boundary.',
     notes:
       'This lesson cites no CMVP certificate for a FreeBSD crypto module, so whether ML-KEM or ML-DSA can be used here within a FIPS requirement is not verified. Check the CMVP validated modules list for the exact module, its approved algorithms and its tested operational environments.',
-    commands: `# Install PQC support on FreeBSD (package or port name: openssl-oqsprovider):
+    commands: `# FreeBSD 14.x only: 15.0 and later have OpenSSL 3.5 in base and need no provider.
+# Install PQC support on FreeBSD (package or port name: openssl-oqsprovider):
 pkg install openssl-oqsprovider
 
 # Or from ports:
@@ -229,7 +231,6 @@ const FIPS_STATUS_BADGE: Record<FIPSPlatform['fipsStatus'], { label: string; cla
 
 export const FIPSCompatibilityChecker: React.FC = () => {
   const [selectedPlatform, setSelectedPlatform] = useState('All')
-  const [expandedId, setExpandedId] = useState<string | null>('rhel-fips')
 
   const platforms =
     selectedPlatform === 'All'
@@ -239,7 +240,7 @@ export const FIPSCompatibilityChecker: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* FIPS + PQC matrix overview */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-1">
           FIPS 140-3 + PQC Compatibility Matrix
         </div>
@@ -275,14 +276,14 @@ export const FIPSCompatibilityChecker: React.FC = () => {
                     <td className="py-2 px-2 font-medium text-foreground">{p.os}</td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${fipsLabel.className}`}
+                        className={`type-small px-2 py-0.5 rounded border font-bold ${fipsLabel.className}`}
                       >
                         {fipsLabel.label}
                       </span>
                     </td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
+                        className={`inline-flex items-center gap-1 type-small px-2 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
                       >
                         {mlKemBadge.icon}
                         {mlKemBadge.label}
@@ -290,7 +291,7 @@ export const FIPSCompatibilityChecker: React.FC = () => {
                     </td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
+                        className={`inline-flex items-center gap-1 type-small px-2 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
                       >
                         {mlDsaBadge.icon}
                         {mlDsaBadge.label}
@@ -302,20 +303,12 @@ export const FIPSCompatibilityChecker: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <div className="mt-3 p-3 bg-status-info/5 rounded border border-status-info/20">
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">Key insight:</strong> Shipping ML-KEM in an
-            operating system library is not the same as having it inside a FIPS 140-3 validated
-            module. The Windows SymCrypt certificate (#5313) lists no PQC mechanisms in our CMVP
-            snapshot, whereas the Go Cryptographic Module (certificate #5247, a library for Go
-            applications rather than an operating system) lists ML-KEM key generation and
-            encapsulation/decapsulation. Check the validated-module list for your exact module,
-            approved algorithm and operational environment rather than assuming your platform is
-            covered: a platform shipping an ML-KEM implementation is not the same as that
-            implementation being inside a validated module boundary, and a module with no cited
-            certificate stays unresolved, not unconstrained.
-          </p>
-        </div>
+        <p className="type-small text-muted-foreground mt-3">
+          The Windows SymCrypt certificate (#5313) lists no PQC mechanisms in the copy of the CMVP
+          list we saved, whereas the Go Cryptographic Module (certificate #5247, a library for Go
+          applications rather than an operating system) lists ML-KEM key generation and
+          encapsulation/decapsulation.
+        </p>
       </div>
 
       {/* Platform filter */}
@@ -329,78 +322,74 @@ export const FIPSCompatibilityChecker: React.FC = () => {
       />
 
       {/* Platform detail cards */}
-      <div className="space-y-3">
-        {platforms.map((platform) => {
-          const isExpanded = expandedId === platform.id
+      <AccordionGroup
+        title="Platforms"
+        hideTitle
+        mountClosed={false}
+        defaultOpenId={platforms[0]?.id}
+        items={platforms.map((platform) => {
           const mlKemBadge = INCLUSION_BADGE[platform.mlKemInFips]
           const mlDsaBadge = INCLUSION_BADGE[platform.mlDsaInFips]
-          return (
-            <div key={platform.id} className="glass-panel overflow-hidden">
-              <Button
-                variant="ghost"
-                onClick={() => setExpandedId(isExpanded ? null : platform.id)}
-                className="h-auto whitespace-normal flex items-center gap-3 w-full p-4 text-left"
-              >
+          return {
+            id: platform.id,
+            title: (
+              <span className="flex items-center gap-3">
                 <Shield size={18} className="text-primary shrink-0" />
-                <div className="flex-1">
-                  <div className="text-sm font-bold text-foreground">{platform.os}</div>
-                  <div className="text-xs text-muted-foreground">{platform.fipsModule}</div>
-                </div>
-                <div className="flex items-center gap-2">
+                <span className="flex-1">
+                  <span className="block text-sm font-bold text-foreground">{platform.os}</span>
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {platform.fipsModule}
+                  </span>
+                </span>
+                <span className="flex items-center gap-2">
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
+                    className={`inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
                   >
                     {mlKemBadge.icon} ML-KEM
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
+                    className={`inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
                   >
                     {mlDsaBadge.icon} ML-DSA
                   </span>
-                  {isExpanded ? (
-                    <ChevronUp size={16} className="text-muted-foreground" />
-                  ) : (
-                    <ChevronDown size={16} className="text-muted-foreground" />
-                  )}
-                </div>
-              </Button>
-
-              {isExpanded && (
-                <div className="px-4 pb-4 space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-muted/30 rounded p-3 border border-border">
-                      <div className="text-[10px] font-bold text-muted-foreground mb-1">
-                        FIPS Certification
-                      </div>
-                      <p className="text-xs text-foreground">{platform.fipsCertDate}</p>
+                </span>
+              </span>
+            ),
+            content: (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <div className="type-small font-bold text-muted-foreground mb-1">
+                      FIPS Certification
                     </div>
-                    <div className="bg-primary/5 rounded p-3 border border-primary/20">
-                      <div className="text-[10px] font-bold text-primary mb-1">PQC FIPS Target</div>
-                      <p className="text-xs text-foreground">{platform.pqcFipsCertTarget}</p>
-                    </div>
+                    <p className="text-xs text-foreground">{platform.fipsCertDate}</p>
                   </div>
-
-                  <div className="bg-muted/30 rounded p-3 border border-border">
-                    <div className="text-[10px] font-bold text-muted-foreground mb-2">
-                      Hybrid FIPS + PQC Strategy
-                    </div>
-                    <p className="text-xs text-muted-foreground">{platform.hybridStrategy}</p>
+                  <div>
+                    <div className="type-small font-bold text-primary mb-1">PQC FIPS Target</div>
+                    <p className="text-xs text-foreground">{platform.pqcFipsCertTarget}</p>
                   </div>
-
-                  <p className="text-xs text-muted-foreground">{platform.notes}</p>
-
-                  <pre className="text-[11px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
-                    {platform.commands}
-                  </pre>
                 </div>
-              )}
-            </div>
-          )
+
+                <div>
+                  <div className="type-small font-bold text-muted-foreground mb-2">
+                    Hybrid FIPS + PQC Strategy
+                  </div>
+                  <p className="text-xs text-muted-foreground">{platform.hybridStrategy}</p>
+                </div>
+
+                <p className="text-xs text-muted-foreground">{platform.notes}</p>
+
+                <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
+                  {platform.commands}
+                </pre>
+              </div>
+            ),
+          }
         })}
-      </div>
+      />
 
       {/* Migration path recommendation */}
-      <div className="glass-panel p-4 border-primary/20">
+      <div className="rounded-2xl border border-border bg-card p-4 border-primary/20">
         <div className="text-sm font-bold text-foreground mb-3">
           Recommended Migration Path: FIPS + PQC
         </div>

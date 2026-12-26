@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react'
 import { CheckCircle2, Clock, XCircle, Copy, Check } from 'lucide-react'
 import { GATEWAY_VENDORS, type GatewayVendor } from '../data/gatewayData'
+import { RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 
 const STATUS_STYLES: Record<
@@ -139,19 +140,19 @@ export const VendorReadinessMatrix: React.FC = () => {
       {/* Vendor Selector */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground">Select Your Gateway Products</h3>
+          <h3 className="type-block-title">Select Your Gateway Products</h3>
           <div className="flex gap-2">
             <Button
               variant="ghost"
               onClick={selectAll}
-              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground"
+              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground max-md:min-h-touch"
             >
               Select All
             </Button>
             <Button
               variant="ghost"
               onClick={clearAll}
-              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground"
+              className="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors text-foreground max-md:min-h-touch"
             >
               Clear
             </Button>
@@ -160,7 +161,7 @@ export const VendorReadinessMatrix: React.FC = () => {
 
         {Object.entries(grouped).map(([category, vendors]) => (
           <div key={category}>
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+            <div className="type-eyebrow text-muted-foreground mb-2">
               {CATEGORY_LABELS[category] || category}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -174,7 +175,7 @@ export const VendorReadinessMatrix: React.FC = () => {
                     key={vendor.id}
                     onClick={() => toggleVendor(vendor.id)}
                     aria-pressed={isSelected}
-                    className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-colors ${
+                    className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-colors max-md:min-h-touch ${
                       isSelected
                         ? 'border-primary bg-primary/5'
                         : 'border-border bg-background hover:bg-muted'
@@ -221,9 +222,9 @@ export const VendorReadinessMatrix: React.FC = () => {
       {selected.length > 0 && (
         <>
           {/* Readiness Score */}
-          <div className="glass-panel p-6 text-center">
+          <div className="rounded-lg border border-border bg-card p-6 text-center">
             <div
-              className={`text-3xl md:text-5xl font-bold ${
+              className={`type-stat ${
                 readinessScore >= 80
                   ? 'text-status-success'
                   : readinessScore >= 50
@@ -242,7 +243,13 @@ export const VendorReadinessMatrix: React.FC = () => {
           {/* Detail Table */}
           <div className="bg-muted/30 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">Assessment Detail</div>
-            <div className="overflow-x-auto">
+            <div
+              className="overflow-x-auto"
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+              tabIndex={0}
+              role="region"
+              aria-label="Assessment detail table"
+            >
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-left text-muted-foreground">
@@ -289,8 +296,8 @@ export const VendorReadinessMatrix: React.FC = () => {
 
           {/* Gap Analysis */}
           {gapAnalysis.blockers.length > 0 && (
-            <div className="glass-panel p-4 space-y-2 border-l-4 border-l-status-warning">
-              <h3 className="text-sm font-bold text-foreground">Gap Analysis</h3>
+            <div className="rounded-lg border border-border bg-card p-4 space-y-2">
+              <h3 className="type-block-title">Gap Analysis</h3>
               <p className="text-xs text-muted-foreground">
                 These products are blocking full PQC deployment:
               </p>
@@ -310,17 +317,18 @@ export const VendorReadinessMatrix: React.FC = () => {
           )}
 
           {/* Recommended Migration Sequence */}
-          <div className="glass-panel p-4 space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Recommended Migration Sequence</h3>
+          <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+            <h3 className="type-block-title">Recommended Migration Sequence</h3>
             <p className="text-xs text-muted-foreground">
-              Priority: internet-facing first, then by traffic volume, then FIPS requirements.
+              Order: by category (CDN, load balancer, WAF, reverse proxy, API gateway, SASE), with
+              production-ready products first.
             </p>
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {migrationSequence.map((v, idx) => {
                 const statusInfo = STATUS_STYLES[v.pqcStatus]
                 const StatusIcon = statusInfo.icon
                 return (
-                  <div key={v.id} className="flex items-center gap-3 bg-muted/50 rounded-lg p-3">
+                  <div key={v.id} className="flex items-center gap-3 py-3">
                     <span className="text-sm font-bold text-primary w-6 text-center">
                       {idx + 1}
                     </span>
@@ -341,23 +349,19 @@ export const VendorReadinessMatrix: React.FC = () => {
           </div>
 
           {/* Export */}
-          <Button
-            variant="gradient"
-            onClick={handleCopy}
-            className="flex items-center gap-2 px-4 py-2 font-medium rounded-lg transition-colors"
-          >
+          <RoleButton emphasis="primary" onClick={handleCopy} className="gap-2">
             {copied ? (
               <>
-                <Check size={16} />
+                <Check size={16} aria-hidden="true" />
                 Copied to Clipboard
               </>
             ) : (
               <>
-                <Copy size={16} />
+                <Copy size={16} aria-hidden="true" />
                 Export as Markdown
               </>
             )}
-          </Button>
+          </RoleButton>
         </>
       )}
 

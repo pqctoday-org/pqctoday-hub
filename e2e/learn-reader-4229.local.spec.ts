@@ -2,10 +2,10 @@
 /**
  * The Learn reader (release 4.229.0, UX grammar handoff v2.1 section 6.1; owner decisions D2 and D4).
  *
- * - Exit gate: no heading sits outside a section on the 38 essential lessons, nor on the other lessons.
+ * - Exit gate: no heading sits outside a section on the 40 essential lessons, nor on the other lessons.
  * - D2: no section is taller than 1,800 px at 1440 x 900, or it shows its subsections as steps and every
- *   step fits. Every lesson is checked; the lessons that are not among the 38 and still hold a tall
- *   section are listed in `TALL_OUTSIDE_THE_38` so the list can only shrink.
+ *   step fits. Every lesson is checked; the lessons that are not among the 39 and still hold a tall
+ *   section are listed in `TALL_OUTSIDE_THE_39` so the list can only shrink.
  * - The module map is the contents rail (page mockup): it lists the sections, marks the one in view
  *   from the scroll position, and an entry jumps to its section. It sits beside the lesson from
  *   1,024 px (sticky) and above it on a phone.
@@ -58,15 +58,16 @@ const LESSON_IDS = readdirSync(MODULES_DIR)
   .filter((id): id is string => Boolean(id) && id !== 'quiz' && id !== 'assess')
 
 /**
- * Lessons outside the 38 that still hold a section over the budget. Empty since the seven found on
+ * Lessons outside the 39 that still hold a section over the budget. Empty since the seven found on
  * 26 Nov 2026 (email-signing, stateful-signatures, pqc-hw-acceleration, homomorphic-encryption,
  * custody-threats-controls, custody-governance, ai-crypto-attacks) were wrapped as the 38 were; a
  * lesson added here needs the same wrapping, and the list can only shrink.
  */
-const TALL_OUTSIDE_THE_38: Record<string, string[]> = {}
+const TALL_OUTSIDE_THE_39: Record<string, string[]> = {}
 
 async function openLesson(page: Page, slug: string, query = '') {
-  await page.goto(`/learn/${slug}${query}`)
+  // A lesson opens on its Visual tab; the reader is the Learn tab.
+  await page.goto(`/learn/${slug}${query || '?tab=learn'}`)
   await expect(page.locator('[data-learn-reader]').first()).toBeAttached({ timeout: 60_000 })
   await page.waitForTimeout(1200)
 }
@@ -119,9 +120,11 @@ async function stepHeights(page: Page, id: string): Promise<number[]> {
 test.use({ viewport: DESKTOP, serviceWorkers: 'block' })
 test.describe.configure({ mode: 'parallel' })
 
-test.describe('the 38 essential lessons: no heading outside a section', () => {
+test.describe('the 40 essential lessons: no heading outside a section', () => {
   test('the list of essential lessons is read from the knowledge file', () => {
-    expect(ESSENTIAL.length).toBe(38)
+    // caa371e11 (6 Dec) made ai-crypto-attacks essential: 38 became 39. The VPN and SSH lessons were
+    // one lesson until 20 Dec: 39 became 40.
+    expect(ESSENTIAL.length).toBe(40)
   })
   for (const slug of ESSENTIAL) {
     test(`${slug}`, async ({ page }) => {
@@ -155,7 +158,7 @@ test.describe('the 38 essential lessons: no heading outside a section', () => {
   }
 })
 
-test.describe('the lessons outside the 38: no heading outside a section', () => {
+test.describe('the lessons outside the 39: no heading outside a section', () => {
   for (const slug of LESSON_IDS.filter((id) => !ESSENTIAL.includes(id))) {
     test(`${slug}`, async ({ page }) => {
       test.setTimeout(90_000)
@@ -186,7 +189,7 @@ test.describe('section budget (D2): 1,800 px at 1440 x 900, or steps that each f
         }
       }
       // eslint-disable-next-line security/detect-object-injection -- slug is a lesson id
-      const allowed = TALL_OUTSIDE_THE_38[slug] ?? []
+      const allowed = TALL_OUTSIDE_THE_39[slug] ?? []
       if (ESSENTIAL.includes(slug)) expect(over, 'sections over the budget').toEqual([])
       else
         expect(
@@ -204,14 +207,12 @@ const TAKEAWAY_KEYS = [
   ),
 ].map((m) => ({ lm: m[1], section: m[2] }))
 
-/** Lessons that draw one section at a time, so only the section in view can show its takeaway. */
-const ONE_AT_A_TIME = ['pqc-101']
-
 test.describe('approved takeaways: each shows once, at the end of its own section', () => {
   const lessonByLm = new Map(lessonRecords.map((r) => [r.id, slugOf(r)]))
   const lms = [...new Set(TAKEAWAY_KEYS.map((k) => k.lm))]
   test('every takeaway names a lesson of the knowledge file', () => {
-    expect(TAKEAWAY_KEYS.length).toBe(181)
+    // 180 since PQC 101 ended at "Where to Start" and its next-steps section was removed
+    expect(TAKEAWAY_KEYS.length).toBe(180)
     for (const lm of lms) expect(lessonByLm.has(lm), lm).toBe(true)
   })
   for (const lm of lms) {
@@ -224,15 +225,6 @@ test.describe('approved takeaways: each shows once, at the end of its own sectio
         page.locator(
           `[data-section-id="${section}"] [data-slot="takeaway"], section[id="${section}"] [data-slot="takeaway"]`
         )
-      // pqc-101 draws one section at a time: a link to a section opens it.
-      if (ONE_AT_A_TIME.includes(slug)) {
-        for (const section of sections) {
-          await openLesson(page, slug, `?section=${section}`)
-          await expect(slotOf(section), `takeaway of ${section}`).toHaveCount(1)
-          await expect(page.locator('[data-slot="takeaway"]')).toHaveCount(1)
-        }
-        return
-      }
       await openLesson(page, slug)
       for (const section of sections) {
         await expect(slotOf(section), `takeaway of ${section}`).toHaveCount(1)
@@ -318,7 +310,7 @@ test.describe('the sticky module map', () => {
     })
   })
 
-  test('on a phone it sits above the lesson, scrolls within itself, and the page does not scroll sideways', async ({
+  test('on a phone it is a section picker above the lesson, and the page does not scroll sideways', async ({
     page,
   }) => {
     test.setTimeout(90_000)
@@ -327,10 +319,10 @@ test.describe('the sticky module map', () => {
     await openLesson(page, 'hybrid-crypto')
     const map = page.getByTestId('module-map')
     await expect(map).toBeVisible()
-    await expect(railOf(page).getByRole('listitem')).toHaveCount(11)
-    await expect(currentEntryOf(page)).toHaveCount(1)
+    // on a phone the contents are a section picker: one entry per section, named after the current one
+    const picker = map.getByRole('button', { name: /^Section/ })
+    await expect(picker).toContainText('01 · ')
     const box = await map.boundingBox()
-    // the rail is capped at 60 % of the screen; a longer list scrolls inside it
     expect(box?.height ?? 999).toBeLessThanOrEqual(PHONE.height * 0.6 + 2)
     const firstSectionTop = await page.evaluate(() =>
       Math.round(
@@ -343,6 +335,19 @@ test.describe('the sticky module map', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     )
     expect(overflow).toBeLessThanOrEqual(0)
+    await picker.click()
+    await expect(page.getByRole('option', { name: /^\d\d · / })).toHaveCount(11)
+    await page.getByRole('option', { name: /^03 · / }).click()
+    await expect(picker).toContainText('03 · ')
+    // the choice takes the learner there: the section's top is in view, and stays named in the picker
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-learn-reader] [data-section-id="who-recommends"]')
+          .evaluate((s) => Math.round(s.getBoundingClientRect().top))
+      )
+      .toBeLessThan(PHONE.height / 2)
+    await expect(picker).toContainText('03 · ')
   })
 
   test('the prerequisites and the end-of-module card keep their ids and are not counted as sections', async ({
@@ -403,7 +408,10 @@ test.describe('links land on the section, below the map', () => {
 
   for (const slug of ESSENTIAL.filter((s) => s !== 'pqc-101')) {
     const rec = lessonRecords.find((r) => slugOf(r) === slug)
-    const mine = core.records.filter((r) => r.type === 'section' && r.id.startsWith(`${rec?.id}/`))
+    // a lesson's Visual tab is a record too (`LM-002/v:visual`), with no section to land on
+    const mine = core.records.filter(
+      (r) => r.type === 'section' && r.id.startsWith(`${rec?.id}/s:`)
+    )
     test(`${slug}: the first, a middle and the last section land from /go/ and from ?section=`, async ({
       page,
     }) => {
@@ -435,6 +443,14 @@ test.describe('links land on the section, below the map', () => {
       )
     ) as Record<string, { id: string; optional?: boolean }[]>
     for (const [slug, sections] of Object.entries(changed)) {
+      if (slug === 'vpn-ssh-pqc') {
+        // Two lessons since 20 Dec: each old link opens the lesson that now holds its section.
+        for (const s of sections) {
+          await openLesson(page, slug, `?section=${s.id}`)
+          await lands(page, s.id)
+        }
+        continue
+      }
       await openLesson(page, slug)
       for (const s of sections) {
         await page.evaluate((id) => {
@@ -456,8 +472,9 @@ test.describe('one notice line replaces the product-coverage box', () => {
     (m) => m[1]
   )
 
-  test('24 lessons are listed', () => {
-    expect(NOTICE_LESSONS.length).toBe(24)
+  test('25 lessons are listed', () => {
+    // The VPN and SSH lessons were one lesson until 20 Dec: 24 became 25.
+    expect(NOTICE_LESSONS.length).toBe(25)
   })
   /** Decision 86: the lesson's notice line sits in the closed "About this lesson" section; open it. */
   async function openAbout(page: Page) {
@@ -609,14 +626,16 @@ test.describe('axe, both themes, desktop and phone', () => {
           await openLesson(page, slug)
           await injectAxe(page)
           await checkA11y(page, '[data-learn-reader]', AXE)
-          // the contents rail (starts collapsed on phone behind its Contents toggle)
+          // the contents rail, or on a phone the section picker, closed and then open
           const map = page.getByTestId('module-map')
           if (await map.count()) {
             if (name === 'phone') {
               await checkA11y(page, '[data-testid="module-map"]', AXE)
-              await map.getByRole('button', { name: /^Contents\s*\(/ }).click()
+              await map.getByRole('button', { name: /^Section/ }).click()
+              await expect(page.getByRole('option').first()).toBeVisible()
+            } else {
+              await expect(railOf(page).getByRole('listitem').first()).toBeVisible()
             }
-            await expect(railOf(page).getByRole('listitem').first()).toBeVisible()
             await checkA11y(page, '[data-testid="module-map"]', AXE)
           }
         })

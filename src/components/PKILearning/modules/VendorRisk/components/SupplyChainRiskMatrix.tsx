@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
+  ClosedSection,
   Chip,
   DOWNLOAD_FORMAT_LABELS,
   StatTiles,
+  TagChip,
   useToolUrlParamOrLocal,
+  type ChipTone,
 } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
@@ -21,6 +24,7 @@ import { migrateDomainHref } from '@/utils/migrateLinks'
 import { softwareItemToCbomInput } from '@/components/Migrate/cbomExport'
 import { buildCbomDocument, downloadCbomJson } from '@/services/cbom/cycloneDx'
 import { isPqcReady, isFips1403Certified } from '@/data/kpiCatalog'
+import { holdsOwnFips1403Certificate } from './VendorScorecardBuilder'
 import { hybridSupportLevel } from '@/data/hybridSupport'
 import { cpeByProduct } from '@/data/cpeXrefData'
 import { loadCveSnapshot } from '@/data/cveSnapshotData'
@@ -39,9 +43,8 @@ import {
   Info,
   CheckSquare,
   Package,
-  GitMerge,
+  Monitor,
   Link2,
-  ChevronDown,
   Lock,
   Network,
   Terminal,
@@ -69,7 +72,7 @@ import { formatDateStamp } from '@/lib/format'
 
 // This tool's own simplified asset-class taxonomy for grouping the catalog's
 // SoftwareItem categories into a CBOM view — NOT a taxonomy CSWP.39 itself
-// defines. CSWP.39 §5.3 discusses an asset-centric inventory approach and
+// defines. CSWP.39 §5 discusses an asset-centric inventory approach and
 // names example asset types (application codes, libraries, software,
 // hardware, firmware, user-generated content, communication protocols,
 // enterprise services, systems), but not this six-class grouping.
@@ -135,23 +138,15 @@ export function resolveProductNames(keys: string[]): SoftwareItem[] {
 
 function renderPqcBadge(support: string) {
   const lower = (support || '').toLowerCase()
-  let badgeClass: string
+  let tone: ChipTone = 'critical'
   if (lower.startsWith('yes')) {
-    badgeClass = 'bg-status-success text-status-success'
+    tone = 'ok'
   } else if (lower.startsWith('partial') || lower.startsWith('limited')) {
-    badgeClass = 'bg-status-warning text-status-warning'
+    tone = 'warn'
   } else if (lower.startsWith('planned') || lower.startsWith('in progress')) {
-    badgeClass = 'bg-primary/10 text-primary border-primary/20'
-  } else {
-    badgeClass = 'bg-destructive/10 text-status-error border-destructive/20'
+    tone = 'info'
   }
-  return (
-    <span
-      className={`inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full border ${badgeClass}`}
-    >
-      {support || 'Unknown'}
-    </span>
-  )
+  return <Chip family="category" word={support || 'Unknown'} tone={tone} />
 }
 
 /** The per-product badge: only a structured hybrid entry earns one. */
@@ -159,9 +154,11 @@ function hybridBadge(item: SoftwareItem): React.ReactNode {
   const level = hybridSupportLevel(item)
   if (level !== 'yes' && level !== 'partial') return undefined
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-      <GitMerge size={9} /> {level === 'yes' ? 'Hybrid' : 'Hybrid (experimental)'}
-    </span>
+    <Chip
+      family="category"
+      word={level === 'yes' ? 'Hybrid' : 'Hybrid (experimental)'}
+      tone="info"
+    />
   )
 }
 
@@ -202,11 +199,13 @@ interface StatBadgeProps {
 
 const StatBadge: React.FC<StatBadgeProps> = ({ label, count, total, isGap, valueText, note }) => {
   const pct = total > 0 ? Math.round((count / total) * 100) : 0
-  const colorClass = isGap
-    ? count === 0
-      ? 'text-status-success'
-      : 'text-status-error'
-    : getStatColor(count, total)
+  const colorClass = valueText
+    ? 'text-muted-foreground'
+    : isGap
+      ? count === 0
+        ? 'text-status-success'
+        : 'text-status-error'
+      : getStatColor(count, total)
   const barClass = isGap
     ? count === 0
       ? 'bg-status-success'
@@ -230,7 +229,7 @@ const StatBadge: React.FC<StatBadgeProps> = ({ label, count, total, isGap, value
           style={{ width: `${barWidth}%` }}
         />
       </div>
-      {note && <p className="text-[10px] text-muted-foreground">{note}</p>}
+      {note && <p className="type-small text-muted-foreground">{note}</p>}
     </div>
   )
 }
@@ -252,6 +251,7 @@ const DOMAIN_ORDER = Object.keys(DOMAINS) as DomainId[]
  *  deliberately presentation-free). */
 const DOMAIN_ICONS: Record<DomainId, typeof Package> = {
   tls: Lock,
+  endpoints: Monitor,
   vpn: Network,
   ssh: Terminal,
   email: Mail,
@@ -281,6 +281,7 @@ const DOMAIN_ICONS: Record<DomainId, typeof Package> = {
  */
 export const DOMAIN_THREAT_KEYWORDS: Record<DomainId, readonly string[]> = {
   tls: ['tls', 'ssl', 'https', 'web traffic', 'session encryption'],
+  endpoints: ['browser', 'chrome', 'firefox', 'safari', 'endpoint', 'workstation', 'mobile os'],
   vpn: ['vpn', 'ipsec', 'ikev2', 'tunnel'],
   ssh: ['ssh', 'remote access'],
   email: ['email', 's/mime', 'mail encryption'],
@@ -479,7 +480,7 @@ export const IMPACT_BANDS: readonly number[] = deriveImpactBands(threatsData)
  * multiplied them together. (Audit 2026-08-10, W1-4.)
  *
  * Impact still comes from real threat data and never from
- * `pqcMigrationPriority` — using a curator's priority judgement to justify a
+ * `pqcMigrationPriority` — using a curator's priority judgment to justify a
  * priority score is the circularity the `criticalHigh` field is kept out of.
  */
 export function threatImpactLevel(weightedThreatScore: number): number {
@@ -492,20 +493,25 @@ export function isCriticalOrHighPriority(priority: string): boolean {
   return p === 'critical' || p === 'high'
 }
 
-/** Sum of known NVD CVEs (MEDIUM+, per the static snapshot) across a domain's
- *  products, joined via the same softwareName-keyed CPE xref
- *  CryptoVulnerabilityWatch.tsx uses. `null` snapshot (still loading) or a
- *  product with no CPE match contributes 0, not an error — this is a known-
- *  exposure count, not a completeness claim. */
-function countDomainCves(products: SoftwareItem[], snapshot: CveSnapshot | null): number {
-  if (!snapshot) return 0
-  let total = 0
+/** Known NVD CVEs (MEDIUM+, per the static snapshot) across a domain's products,
+ *  joined via the same CPE xref CryptoVulnerabilityWatch.tsx uses. `matched` is
+ *  how many products could be looked up: a product with no CPE match, or a
+ *  snapshot that has not loaded, is not checked, which is not the same as none. */
+function countDomainCves(
+  products: SoftwareItem[],
+  snapshot: CveSnapshot | null
+): { count: number; matched: number } {
+  let count = 0
+  let matched = 0
   for (const product of products) {
     const xref = cpeByProduct.get(product.productId) ?? cpeByProduct.get(product.softwareName)
     if (!xref || !xref.cpeUri || xref.status === 'not_found') continue
-    total += snapshot.byCpe?.[xref.cpeUri]?.length ?? 0
+    const cves = snapshot?.byCpe?.[xref.cpeUri]
+    if (!cves) continue
+    matched += 1
+    count += cves.length
   }
-  return total
+  return { count, matched }
 }
 
 export interface DomainStat {
@@ -532,6 +538,8 @@ export interface DomainStat {
   /** Known NVD CVEs (MEDIUM+) across the domain's products, per the static
    *  snapshot — see countDomainCves. */
   cveCount: number
+  /** Products that could be looked up in the CVE snapshot. */
+  cveMatched: number
   /** null when hasIndustryContext is false ("not personalized" — Impact
    *  can't be computed from real threat data without an industry). */
   impact: number | null
@@ -576,7 +584,8 @@ export function computeDomainStats(
 
     const total = products.length
     const pqcReady = products.filter((p) => isPqcReady(p)).length
-    const fipsValid = products.filter((p) => isFips1403Certified(p)).length
+    const fipsValid = products.filter(holdsOwnFips1403Certificate).length
+    const cves = countDomainCves(products, cveSnapshot)
     const hybridLevels = products.map(hybridSupportLevel)
     const hybrid = hybridLevels.filter((l) => l === 'yes').length
     const hybridPartial = hybridLevels.filter((l) => l === 'partial').length
@@ -600,7 +609,8 @@ export function computeDomainStats(
       criticalHigh,
       likelihood,
       threatMatches: domainThreatMatchCounts.get(domainId) ?? 0,
-      cveCount: countDomainCves(products, cveSnapshot),
+      cveCount: cves.count,
+      cveMatched: cves.matched,
     })
   }
 
@@ -621,13 +631,6 @@ export function matrixRiskLevel(score: number): 'Critical' | 'High' | 'Medium' |
   if (score >= 12) return 'High'
   if (score >= 6) return 'Medium'
   return 'Low'
-}
-
-function matrixBadgeClasses(score: number): string {
-  if (score >= 20) return 'bg-status-error/10 text-status-error border-status-error/20'
-  if (score >= 12) return 'bg-status-warning/10 text-status-warning border-status-warning/20'
-  if (score >= 6) return 'bg-primary/10 text-primary border-primary/20'
-  return 'bg-status-success/10 text-status-success border-status-success/20'
 }
 
 export interface DomainMatrixEntry {
@@ -810,7 +813,7 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     md += `_Not personalized: select an industry/country in ${industryContextHint} to compute Impact from real threat data. Migration Gap alone is shown per domain above._\n\n`
   } else {
     md +=
-      '_Migration Gap derives from the share of each domain not yet PQC-ready. Impact is the severity-weighted count of this industry\'s supply-chain-relevant threats naming each domain (Critical 4, High 3, Medium 2, Low 1), banded 1-5 at the quartiles of the real threat corpus — an absolute measure that does not shift when other domains are added or removed, and an independent signal from the separately-authored threats catalog, not the catalog\'s own `pqcMigrationPriority` field (shown separately above as "Priority"). Both are heuristics, not validated risk measurements — see the methodology note above the grid._\n\n'
+      '_Migration Gap derives from the share of each domain not yet PQC-ready. Impact is the severity-weighted count of this industry\'s threats naming each domain (Critical 4, High 3, Medium-High 2.5, Medium 2, Low 1), banded 1-5 at the 25th/50th/75th/90th percentiles of the real threat corpus — an absolute measure that does not shift when other domains are added or removed, and an independent signal from the separately-authored threats catalog, not the catalog\'s own `pqcMigrationPriority` field (shown separately above as "Priority"). Both are heuristics, not validated risk measurements — see the methodology note above the grid._\n\n'
     md += '| Domain | Migration Gap (1-5) | Impact (1-5) | Score | Level |\n|---|---|---|---|---|\n'
     for (const entry of [...matrixEntries].sort((a, b) => b.score - a.score)) {
       md += `| ${entry.label} | ${entry.likelihood} | ${entry.impact} | ${entry.score} | ${matrixRiskLevel(entry.score)} |\n`
@@ -833,9 +836,9 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     md += '\n'
   }
 
-  // This tool's own 6-class CBOM grouping, informed by CSWP.39 §5.3's
+  // This tool's own 6-class CBOM grouping, informed by CSWP.39 §5's
   // asset-centric approach (not a taxonomy CSWP.39 itself defines).
-  md += '## CBOM (6 asset classes, informed by CSWP.39 §5.3)\n\n'
+  md += '## CBOM (6 asset classes, informed by CSWP.39 §5)\n\n'
   const classOrder: CSWP39AssetClass[] = [
     'Code',
     'Library',
@@ -860,8 +863,8 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     md += '\n'
   }
 
-  // CSWP.39 §5.3 — Pipeline + Refresh + CMDB metadata.
-  md += '## Pipeline Sources (CSWP.39 §5.3)\n\n'
+  // CSWP.39 §5 — Pipeline + Refresh + CMDB metadata.
+  md += '## Pipeline Sources (CSWP.39 §5)\n\n'
   md += pipelineSources.trim() || '_No upstream SBOM/CMDB sources documented yet._'
   md += '\n\n'
 
@@ -940,13 +943,13 @@ const DependencyRelationCard: React.FC<{ rel: DependencyRelation }> = ({ rel }) 
     setExpanded((cur) => (cur?.productId === item.productId ? null : item))
 
   return (
-    <div className="rounded-md border border-border bg-muted/30 p-2">
+    <div className="py-2 border-b border-border/50 last:border-b-0">
       <div className="flex items-center gap-2 flex-wrap">
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="h-auto p-0 text-sm font-medium text-foreground hover:text-primary hover:underline"
+          className="h-auto max-md:min-h-touch p-0 text-sm font-medium text-foreground hover:text-primary hover:underline"
           aria-expanded={expanded?.productId === rel.provider.productId}
           onClick={() => toggle(rel.provider)}
         >
@@ -966,7 +969,7 @@ const DependencyRelationCard: React.FC<{ rel: DependencyRelation }> = ({ rel }) 
             key={d.productId}
             size="sm"
             aria-expanded={expanded?.productId === d.productId}
-            className={`whitespace-normal text-left h-auto rounded-full px-2 py-0.5 max-md:py-1.5 text-xs font-normal ${
+            className={`whitespace-normal text-left h-auto max-md:min-h-touch rounded-full px-2 py-0.5 max-md:py-1.5 type-small ${
               expanded?.productId === d.productId
                 ? 'border-primary text-primary bg-background'
                 : 'border-border text-muted-foreground bg-background'
@@ -1057,14 +1060,10 @@ function SupplyChainWorksheet({
     [myProducts]
   )
 
-  // FIXED 2026-07-16 (migrate-process remediation Phase 5, U6): this
-  // component's "personalize with an industry/country" empty states said
-  // "Step 1" unconditionally — correct in its home (the Learn-module vendor-
-  // risk wizard, which has one), a dead-end reference on /migrate (variant
-  // 'flat'), where there is no "Step 1" at all.
-  const industryContextHint = variant === 'flat' ? 'the Assess page' : 'Step 1'
+  // Industry/country context is set on the Assess page; Step 1 only lists products.
+  const industryContextHint = 'the Assess page'
 
-  // CSWP.39 §5.3 educational extensions: CBOM by asset class + pipeline metadata.
+  // CSWP.39 §5 educational extensions: CBOM by asset class + pipeline metadata.
   const savedInputs = useSavedArtifactInputs<SavedSupplyChainInputs>(
     'supply-chain-matrix',
     sample ? 'sample' : undefined
@@ -1133,8 +1132,12 @@ function SupplyChainWorksheet({
   }, [vendorsByDomain, selectedItems])
 
   const overallPqcPct = totalProducts > 0 ? Math.round((pqcReadyCount / totalProducts) * 100) : 0
-  const overallFipsPct =
-    totalProducts > 0 ? Math.round((fipsValidatedCount / totalProducts) * 100) : 0
+  // The shared count includes certificates held only by a separate edition; take those out.
+  const separateEditionCount = Array.from(vendorsByDomain.values())
+    .flat()
+    .filter((p) => isFips1403Certified(p) && !holdsOwnFips1403Certificate(p)).length
+  const ownFipsCount = fipsValidatedCount - separateEditionCount
+  const overallFipsPct = totalProducts > 0 ? Math.round((ownFipsCount / totalProducts) * 100) : 0
 
   const exportMarkdown = useMemo(
     () =>
@@ -1146,7 +1149,7 @@ function SupplyChainWorksheet({
         overallPqcPct,
         pqcReadyCount,
         overallFipsPct,
-        fipsValidatedCount,
+        fipsValidatedCount: ownFipsCount,
         domainStats,
         matrixEntries,
         noRiskDomains,
@@ -1166,7 +1169,7 @@ function SupplyChainWorksheet({
       overallPqcPct,
       pqcReadyCount,
       overallFipsPct,
-      fipsValidatedCount,
+      ownFipsCount,
       domainStats,
       matrixEntries,
       noRiskDomains,
@@ -1317,12 +1320,7 @@ function SupplyChainWorksheet({
           </div>
           <div className="flex flex-wrap gap-1.5">
             {selectedItems.map((item) => (
-              <span
-                key={item.productId}
-                className="text-xs px-2 py-0.5 rounded-full bg-background border border-border text-muted-foreground"
-              >
-                {item.softwareName}
-              </span>
+              <TagChip key={item.productId}>{item.softwareName}</TagChip>
             ))}
           </div>
         </div>
@@ -1331,7 +1329,7 @@ function SupplyChainWorksheet({
           <Info size={14} className="mt-0.5 shrink-0" />
           <span>
             Showing all catalog products. Select your infrastructure in{' '}
-            {variant === 'flat' ? 'the Replace tab' : 'Step 1'} for personalized results.
+            {variant === 'flat' ? 'the Replace tab' : '/migrate'} for personalized results.
           </span>
         </div>
       )}
@@ -1378,19 +1376,13 @@ function SupplyChainWorksheet({
                         {score === null ? 'Not assessed' : `${score}/100`}
                       </td>
                       <td className="py-1.5 px-2 text-center">
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full border ${
-                            score === null
-                              ? 'bg-muted text-muted-foreground border-border'
-                              : isLow
-                                ? 'bg-destructive/10 text-status-error border-destructive/20'
-                                : isHigh
-                                  ? 'bg-status-success/10 text-status-success border-status-success/20'
-                                  : 'bg-status-warning/10 text-status-warning border-status-warning/20'
-                          }`}
-                        >
-                          {score === null ? '—' : isLow ? 'Low' : isHigh ? 'High' : 'Medium'}
-                        </span>
+                        <Chip
+                          family="category"
+                          word={score === null ? '—' : isLow ? 'Low' : isHigh ? 'High' : 'Medium'}
+                          tone={
+                            score === null ? 'mute' : isLow ? 'critical' : isHigh ? 'ok' : 'warn'
+                          }
+                        />
                       </td>
                     </tr>
                   )
@@ -1403,7 +1395,7 @@ function SupplyChainWorksheet({
 
       {/* Likelihood × Impact Risk Matrix */}
       <div className={cardClass('p-4')}>
-        <h2 className="text-base font-semibold text-foreground mb-1">
+        <h2 className="type-section-title mb-1">
           Supply Chain Risk Matrix (Migration Gap × Impact)
         </h2>
         <p className="text-xs text-muted-foreground mb-3">
@@ -1414,12 +1406,12 @@ function SupplyChainWorksheet({
         <p className="text-xs text-muted-foreground mb-3">
           Each migration domain plotted by <strong>migration gap</strong> (share of the domain not
           yet PQC-ready) × <strong>impact</strong> (the severity-weighted count of this
-          industry&apos;s supply-chain-relevant threats naming this domain — Critical threats weigh
-          4, High 3, Medium 2, Low 1). Impact is an <em>absolute</em> measure: it does not change
-          when other domains are added or removed, and its 1–5 bands are set at the quartiles of the
-          real threat corpus, so a level-5 domain sits in its top decile. Both axes are heuristics
-          derived from real catalog/threat data, not a validated risk-probability estimate — click a
-          cell to jump to the domain(s) it represents below.
+          industry&apos;s threats naming this domain — Critical threats weigh 4, High 3, Medium-High
+          2.5, Medium 2, Low 1). Impact is an <em>absolute</em> measure: it does not change when
+          other domains are added or removed, and its 1–5 bands are set at the 25th, 50th, 75th and
+          90th percentiles of the real threat corpus, so a level-5 domain sits in its top decile.
+          Both axes are heuristics derived from real catalog/threat data, not a validated
+          risk-probability estimate — click a cell to jump to the domain(s) it represents below.
         </p>
         {!hasIndustryContext ? (
           <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
@@ -1452,7 +1444,7 @@ function SupplyChainWorksheet({
             <div className="flex items-start gap-2">
               <div className="flex items-center justify-center w-5 shrink-0 self-center">
                 <span
-                  className="text-[10px] font-bold text-muted-foreground whitespace-nowrap tracking-widest"
+                  className="type-small font-bold text-muted-foreground whitespace-nowrap tracking-widest"
                   style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                 >
                   MIGRATION GAP
@@ -1465,7 +1457,7 @@ function SupplyChainWorksheet({
                   selectedCell={selectedCell}
                 />
                 <div className="text-center">
-                  <span className="text-[10px] font-bold text-muted-foreground tracking-widest">
+                  <span className="type-small font-bold text-muted-foreground tracking-widest">
                     IMPACT
                   </span>
                 </div>
@@ -1512,12 +1504,7 @@ function SupplyChainWorksheet({
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {noRiskDomains.map((s) => (
-                      <span
-                        key={s.domainId}
-                        className="rounded-full border border-border bg-background px-2 py-0.5 font-medium text-muted-foreground"
-                      >
-                        {DOMAINS[s.domainId]?.label ?? s.domainId}
-                      </span>
+                      <TagChip key={s.domainId}>{DOMAINS[s.domainId]?.label ?? s.domainId}</TagChip>
                     ))}
                   </div>
                 </div>
@@ -1532,7 +1519,7 @@ function SupplyChainWorksheet({
         <div className={cardClass('p-4')}>
           <div className="flex items-center gap-2 mb-1">
             <Link2 size={16} className="text-primary" />
-            <h3 className="text-base font-semibold text-foreground">Product Dependencies</h3>
+            <h3 className="type-block-title">Product Dependencies</h3>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
             Library/HSM products referenced by name in another product&apos;s own catalog
@@ -1550,33 +1537,37 @@ function SupplyChainWorksheet({
       )}
 
       {/* Domain cards */}
+      {domainStats.some((s) => s.criticalHigh > 0) && (
+        <p className="text-xs text-muted-foreground">
+          Priority = products flagged Critical/High pqcMigrationPriority by the catalog curator;
+          informational, no longer used as the Impact axis input.
+        </p>
+      )}
       <div className="space-y-4">
         {domainStats.map((stat) => {
           const Icon = DOMAIN_ICONS[stat.domainId] ?? Package
           const label = DOMAINS[stat.domainId]?.label ?? stat.domainId
 
+          const riskLevel = matrixRiskLevel(stat.riskScore ?? 0)
+          const riskTone: ChipTone =
+            riskLevel === 'Critical'
+              ? 'critical'
+              : riskLevel === 'High'
+                ? 'high'
+                : riskLevel === 'Medium'
+                  ? 'medium'
+                  : 'low'
           const riskBadge =
             stat.impact === null ? (
-              <span
-                className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-muted/50 text-muted-foreground border-border"
-                title={`Select an industry/country in ${industryContextHint} to compute Impact`}
-              >
-                Gap-only (no Impact yet)
-              </span>
+              <Chip family="category" word="Gap-only (no Impact yet)" tone="mute" />
             ) : stat.likelihood === 0 || stat.impact === 0 ? (
-              <span
-                className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-muted text-muted-foreground border-border"
-                title={`Migration Gap ${stat.likelihood}/5 × Impact ${stat.impact}/5 — not plotted on the grid above`}
-              >
-                No scored gap / matched threat
-              </span>
+              <Chip family="category" word="No scored gap / matched threat" tone="mute" />
             ) : (
-              <span
-                className={`text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 ${matrixBadgeClasses(stat.riskScore ?? 0)}`}
-                title={`Migration Gap ${stat.likelihood}/5 × Impact ${stat.impact}/5`}
-              >
-                {matrixRiskLevel(stat.riskScore ?? 0)} risk ({stat.riskScore})
-              </span>
+              <Chip
+                family="category"
+                word={`${riskLevel} risk (${stat.riskScore})`}
+                tone={riskTone}
+              />
             )
 
           return (
@@ -1596,18 +1587,22 @@ function SupplyChainWorksheet({
                   <Icon size={18} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-semibold text-foreground">{label}</h3>
+                  <h3 className="type-block-title">{label}</h3>
                   <span className="text-xs text-muted-foreground">
                     {stat.total} product{stat.total !== 1 ? 's' : ''}
                   </span>
+                  <p className="type-small text-muted-foreground">
+                    {stat.impact === null
+                      ? `Select an industry/country in ${industryContextHint} to compute Impact.`
+                      : `Migration Gap ${stat.likelihood}/5 × Impact ${stat.impact}/5${
+                          stat.likelihood === 0 || stat.impact === 0
+                            ? ' — not plotted on the grid above.'
+                            : '.'
+                        }`}
+                  </p>
                 </div>
                 {stat.criticalHigh > 0 && (
-                  <span
-                    className="text-xs px-2 py-0.5 rounded-full border font-medium shrink-0 bg-status-warning/10 text-status-warning border-status-warning/20"
-                    title="Products flagged Critical/High pqcMigrationPriority by the catalog curator — informational, no longer used as the Impact axis input"
-                  >
-                    {stat.criticalHigh} priority
-                  </span>
+                  <Chip family="category" word={`${stat.criticalHigh} priority`} tone="warn" />
                 )}
                 {riskBadge}
               </div>
@@ -1623,7 +1618,18 @@ function SupplyChainWorksheet({
                   valueText={stat.hybridNotAssessed === stat.total ? 'Not assessed' : undefined}
                   note={hybridNote(stat.hybridPartial, stat.hybridNotAssessed)}
                 />
-                <StatBadge label="Known CVEs" count={stat.cveCount} total={stat.total} isGap />
+                <StatBadge
+                  label="Known CVEs"
+                  count={stat.cveCount}
+                  total={stat.total}
+                  isGap
+                  valueText={stat.cveMatched === 0 ? 'Not checked' : undefined}
+                  note={
+                    stat.cveMatched < stat.total
+                      ? `${stat.cveMatched} of ${stat.total} products matched to the CVE snapshot`
+                      : undefined
+                  }
+                />
               </div>
 
               {/* Per-product detail — click a product to expand its full
@@ -1689,7 +1695,7 @@ function SupplyChainWorksheet({
             id: 'fips-validated',
             label: 'FIPS Validated',
             value: `${overallFipsPct}%`,
-            hint: `${fipsValidatedCount} of ${totalProducts} products`,
+            hint: `${ownFipsCount} of ${totalProducts} products`,
             origin: { word: 'Catalogue' },
           },
         ]}
@@ -1700,16 +1706,14 @@ function SupplyChainWorksheet({
           anywhere in this tab — a stale catalog silently shifted every
           number with no visible caveat. */}
       {softwareMetadata && (
-        <p className="text-center text-[11px] text-muted-foreground">
+        <p className="text-center type-small text-muted-foreground">
           Catalog data as of {formatDateStamp(softwareMetadata.lastUpdate)}
         </p>
       )}
 
-      {/* CBOM by this tool's 6 asset classes, informed by CSWP.39 §5.3 */}
+      {/* CBOM by this tool's 6 asset classes, informed by CSWP.39 §5 */}
       <div className={cardClass('p-4')}>
-        <h3 className="text-base font-semibold text-foreground mb-1">
-          CBOM — 6 asset classes (informed by CSWP.39 §5.3)
-        </h3>
+        <h3 className="type-block-title mb-1">CBOM — 6 asset classes (informed by CSWP.39 §5)</h3>
         <p className="text-xs text-muted-foreground mb-3">
           Auto-derived from{' '}
           {sample
@@ -1724,7 +1728,7 @@ function SupplyChainWorksheet({
           <Info size={13} className="mt-0.5 shrink-0" />
           <span>
             This is PQC Today&apos;s own simplified grouping, not a taxonomy CSWP.39 itself defines
-            — CSWP.39 §5.3 discusses an asset-centric inventory approach but doesn&apos;t prescribe
+            — CSWP.39 §5 discusses an asset-centric inventory approach but doesn&apos;t prescribe
             these six classes.
           </span>
         </div>
@@ -1742,80 +1746,63 @@ function SupplyChainWorksheet({
         />
       </div>
 
-      {/* CSWP.39 §5.3 — Pipeline + Refresh + CMDB metadata. Collapsed by default
+      {/* CSWP.39 §5 — Pipeline + Refresh + CMDB metadata. Collapsed by default
           (fix #12) — optional documentation, not required to use the matrix. */}
-      <div className={cardClass('p-4')}>
-        <Button
-          variant="ghost"
-          onClick={() => setDocsOpen((v) => !v)}
-          aria-expanded={docsOpen}
-          className="flex h-auto w-full items-start justify-between gap-3 whitespace-normal p-0 text-left font-normal"
-        >
+      <ClosedSection
+        id="cbom-pipeline-notes"
+        title="Document your pipeline (optional)"
+        summary="Note the upstream sources that keep the CBOM fresh and the cadence at which they refresh it. Educational only — these notes export with the artifact below."
+        open={docsOpen}
+        onOpenChange={setDocsOpen}
+      >
+        <div className="mt-3 space-y-3">
           <div>
-            <h3 className="text-base font-semibold text-foreground">
-              Document your pipeline (optional)
-            </h3>
-            <p className="text-xs text-muted-foreground mt-1">
-              Note the upstream sources that keep the CBOM fresh and the cadence at which they
-              refresh it. Educational only — these notes export with the artifact below.
-            </p>
+            <label
+              htmlFor="cswp39-pipeline-sources"
+              className="text-xs font-medium text-foreground block mb-1"
+            >
+              Pipeline sources (SBOM / CMDB / scanners feeding the CBOM)
+            </label>
+            <textarea
+              id="cswp39-pipeline-sources"
+              className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[60px]"
+              placeholder="e.g., CycloneDX SBOMs from CI; ServiceNow CMDB nightly export; Keyfactor AgileSec scan output"
+              value={pipelineSources}
+              onChange={(e) => setPipelineSources(e.target.value)}
+            />
           </div>
-          <ChevronDown
-            size={16}
-            className={`mt-1 shrink-0 text-muted-foreground transition-transform ${docsOpen ? 'rotate-180' : ''}`}
-            aria-hidden
-          />
-        </Button>
-        {docsOpen && (
-          <div className="mt-3 space-y-3">
-            <div>
-              <label
-                htmlFor="cswp39-pipeline-sources"
-                className="text-xs font-medium text-foreground block mb-1"
-              >
-                Pipeline sources (SBOM / CMDB / scanners feeding the CBOM)
-              </label>
-              <textarea
-                id="cswp39-pipeline-sources"
-                className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[60px]"
-                placeholder="e.g., CycloneDX SBOMs from CI; ServiceNow CMDB nightly export; Keyfactor AgileSec scan output"
-                value={pipelineSources}
-                onChange={(e) => setPipelineSources(e.target.value)}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="cswp39-refresh-cadence"
-                className="text-xs font-medium text-foreground block mb-1"
-              >
-                Refresh cadence
-              </label>
-              <Input
-                id="cswp39-refresh-cadence"
-                type="text"
-                placeholder="Daily / Weekly / Quarterly / Annually"
-                value={refreshCadence}
-                onChange={(e) => setRefreshCadence(e.target.value)}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="cswp39-cmdb-mapping"
-                className="text-xs font-medium text-foreground block mb-1"
-              >
-                CMDB → CBOM mapping notes
-              </label>
-              <textarea
-                id="cswp39-cmdb-mapping"
-                className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[60px]"
-                placeholder="Which CMDB asset fields map to CBOM fields (asset class, criticality, FIPS status, ESV status)…"
-                value={cmdbMapping}
-                onChange={(e) => setCmdbMapping(e.target.value)}
-              />
-            </div>
+          <div>
+            <label
+              htmlFor="cswp39-refresh-cadence"
+              className="text-xs font-medium text-foreground block mb-1"
+            >
+              Refresh cadence
+            </label>
+            <Input
+              id="cswp39-refresh-cadence"
+              type="text"
+              placeholder="Daily / Weekly / Quarterly / Annually"
+              value={refreshCadence}
+              onChange={(e) => setRefreshCadence(e.target.value)}
+            />
           </div>
-        )}
-      </div>
+          <div>
+            <label
+              htmlFor="cswp39-cmdb-mapping"
+              className="text-xs font-medium text-foreground block mb-1"
+            >
+              CMDB → CBOM mapping notes
+            </label>
+            <textarea
+              id="cswp39-cmdb-mapping"
+              className="w-full text-sm rounded-md border border-input bg-background p-2 min-h-[60px]"
+              placeholder="Which CMDB asset fields map to CBOM fields (asset class, criticality, FIPS status, ESV status)…"
+              value={cmdbMapping}
+              onChange={(e) => setCmdbMapping(e.target.value)}
+            />
+          </div>
+        </div>
+      </ClosedSection>
 
       {/* Export */}
       <ExportableArtifact
@@ -1833,7 +1820,7 @@ function SupplyChainWorksheet({
             overallPqcPct,
             pqcReadyCount,
             overallFipsPct,
-            fipsValidatedCount,
+            fipsValidatedCount: ownFipsCount,
             domainStats,
             matrixEntries,
             noRiskDomains,

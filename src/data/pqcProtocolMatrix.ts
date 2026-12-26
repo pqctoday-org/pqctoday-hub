@@ -53,7 +53,7 @@
 import type { Freshness } from './contentFreshness'
 
 /** ISO date of the last manual update to PROTOCOL_MATRIX below. */
-export const PROTOCOL_MATRIX_LAST_UPDATED = '2026-11-18'
+export const PROTOCOL_MATRIX_LAST_UPDATED = '2026-12-19'
 
 /**
  * Structured freshness for the content-freshness manifest — pairs the snapshot
@@ -456,7 +456,7 @@ export const TRANSPORT_ISSUES: TransportIssue[] = [
     name: 'Merkle Tree Certs',
     affectedProtocolIds: ['tls-1-3', 'x509'],
     description:
-      'PLANTS WG draft (draft-ietf-plants-merkle-tree-certs) defines a new X.509 cert form with integrated Certificate-Transparency-style logging, designed to reduce overhead for short-lived certs and large PQ signatures. Optional signatureless mode avoids signatures entirely when relying parties have current transparency state. Chrome Canary 152 and later offers flag-based MTC testing (verify-mtcs and test-root-store) against a test root store, and Let’s Encrypt has said it is targeting an MTC staging environment in late 2026 and a production-ready one in 2027.',
+      'PLANTS WG draft (draft-ietf-plants-merkle-tree-certs) defines a new X.509 cert form with integrated Certificate-Transparency-style logging, designed to reduce overhead for short-lived certs and large PQ signatures. Optional signatureless mode avoids signatures entirely when relying parties have current transparency state. Chrome Canary 152 and later offers flag-based MTC testing (verify-mtcs and test-root-store) against a test root store, and Let’s Encrypt said on 3 December 2026 that it aims to make Merkle Tree Certificates generally available in early February 2027.',
     referenceUrl: 'https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/',
   },
   {
@@ -506,50 +506,54 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     latestDraft: [
       {
         id: 'draft-harrison-sshm-mlkem',
-        title: 'draft-harrison-sshm-mlkem — Pure ML-KEM KEX for SSH',
+        title:
+          'draft-harrison-sshm-mlkem-04 — Pure ML-KEM KEX for SSH (mlkem512-sha256, mlkem768-sha256, mlkem1024-sha384)',
         url: 'https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/',
-        date: '2026-02',
+        date: '2026-12-18',
       },
       {
         id: 'draft-sfluhrer-ssh-mldsa',
-        title: 'draft-sfluhrer-ssh-mldsa — ML-DSA Authentication for SSH',
+        title:
+          'draft-sfluhrer-ssh-mldsa-08 — ML-DSA Authentication for SSH (ssh-mldsa-44, ssh-mldsa-65, ssh-mldsa-87)',
         url: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/',
-        date: '2026-01',
+        date: '2026-08-28',
       },
       {
         id: 'draft-josefsson-ssh-sphincs',
-        title: 'draft-josefsson-ssh-sphincs — SLH-DSA Authentication for SSH',
+        title:
+          'draft-josefsson-ssh-sphincs-02 — SLH-DSA Authentication for SSH (expired Internet-Draft; names not IANA-registered)',
         url: 'https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/',
-        date: '2025-11',
+        date: '2026-05-06',
       },
       {
         id: 'draft-ietf-sshm-composite-sigs',
         title:
-          'draft-ietf-sshm-composite-sigs — Post-Quantum Composite Signatures in SSH (WG-adopted; was draft-miller-sshm-composite-sigs)',
+          'draft-ietf-sshm-composite-sigs-04 — Post-Quantum Composite Signatures in SSH (WG document; ssh-mldsa44-ed25519, ssh-mldsa87-p384; was draft-miller-sshm-composite-sigs)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/',
-        date: '2026-08-21',
+        date: '2026-12-23',
       },
       {
-        id: 'draft-becker-cnsa2-ssh-profile-07',
+        id: 'draft-becker-cnsa2-ssh-profile-08',
         title:
-          'draft-becker-cnsa2-ssh-profile-07 — CNSA 2.0 Profile for SSH (Independent Submission, sent to the RFC Editor)',
+          'draft-becker-cnsa2-ssh-profile-08 — CNSA 2.0 Profile for SSH (Independent Submission, with the RFC Editor; would obsolete RFC 9212)',
         url: 'https://datatracker.ietf.org/doc/draft-becker-cnsa2-ssh-profile/',
-        date: '2026-10-30',
+        date: '2026-12-03',
       },
     ],
     dimensions: {
       pureKem: {
         value: 'draft',
         stage: 'individual-draft',
-        stageNote: 'Internet-Draft',
-        note: 'ML-KEM-1024 required by CNSA 2.0 SSH profile from 2027 (Independent Submission track).',
+        stageNote:
+          'Individual Internet-Draft (draft-harrison-sshm-mlkem-04, 2026-12-18), not adopted by the SSHM working group. Its three method names are in the IANA SSH key exchange registry as MAY.',
+        note: 'Method names: mlkem512-sha256, mlkem768-sha256, mlkem1024-sha384. The CNSA 2.0 SSH profile (draft-becker-cnsa2-ssh-profile-08, Independent Submission) requires mlkem1024-sha384 and allows no other key exchange. Stock OpenSSH 10.6 does not implement pure ML-KEM.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-harrison-sshm-mlkem',
             title: 'Pure ML-KEM KEX for SSH',
             url: 'https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/',
-            publishedOn: '2026-02',
+            publishedOn: '2026-12-18',
           },
         ],
       },
@@ -557,7 +561,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'rfc',
         stage: 'rfc-published',
         stageNote:
-          'RFC 9941 (sntrup761 hybrid) published 2026-04; the ML-KEM hybrid key exchange was published as RFC 10042 (Informational) in August 2026.',
+          'RFC 9941 (sntrup761x25519-sha512, Informational) published 2026-04. RFC 10042 (Informational, August 2026) defines three ML-KEM hybrids: mlkem768x25519-sha256, mlkem768nistp256-sha256 and mlkem1024nistp384-sha384. All four names are in the IANA registry as SHOULD.',
+        note: 'OpenSSH 10.6p2 implements three of the four: sntrup761x25519-sha512 and mlkem768x25519-sha256 by default, and mlkem768nistp256-sha256, which is off by default. It does not implement mlkem1024nistp384-sha384.',
         refs: [
           {
             kind: 'rfc',
@@ -580,21 +585,23 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       pureSig: {
         value: 'draft',
         stage: 'individual-draft',
-        stageNote: 'Internet-Drafts (individual)',
+        stageNote:
+          'ML-DSA: draft-sfluhrer-ssh-mldsa-08 (2026-08-28), an active individual Internet-Draft; ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87 are in the IANA SSH public key registry. SLH-DSA: draft-josefsson-ssh-sphincs-02 has expired and its names are not registered.',
+        note: 'Stock OpenSSH 10.6 has no standalone ML-DSA or SLH-DSA keys; its only post-quantum signature is the composite ssh-mldsa44-ed25519. The CNSA 2.0 SSH profile requires ML-DSA-87 for host and user authentication.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-sfluhrer-ssh-mldsa',
             title: 'ML-DSA Authentication for SSH',
             url: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/',
-            publishedOn: '2026-01',
+            publishedOn: '2026-08-28',
           },
           {
             kind: 'draft',
             id: 'draft-josefsson-ssh-sphincs',
-            title: 'SLH-DSA Authentication for SSH',
+            title: 'SLH-DSA Authentication for SSH (expired Internet-Draft)',
             url: 'https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/',
-            publishedOn: '2025-11',
+            publishedOn: '2026-05-06',
           },
         ],
       },
@@ -602,8 +609,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'Verified live 2026-09-01: the individual submission was adopted by the SSHM working group and replaced by draft-ietf-sshm-composite-sigs (WG document, IESG state "I-D Exists"). Was individual-draft.',
-        note: 'Composite ML-DSA+Ed25519 host-key authentication track; the CNSA 2.0 SSH profile (Independent Submission) also touches composite-sig host-key semantics. OpenSSH 10.4 (2026-07-06) shipped the first implementation — experimental, opt-in support for mldsa44-ed25519 host keys and user auth (ssh-keygen -t mldsa44-ed25519; not enabled by default).',
+          'Verified live 2026-12-24: draft-ietf-sshm-composite-sigs-04 is an SSHM working group document (IESG state "I-D Exists"); it replaced the earlier individual submission.',
+        note: 'draft-ietf-sshm-composite-sigs-04 (2026-12-23) defines ssh-mldsa44-ed25519 (ML-DSA-44 + Ed25519) and ssh-mldsa87-p384 (ML-DSA-87 + ECDSA P-384); both names are in the IANA SSH public key registry. OpenSSH 10.4 (2026-07-06) shipped experimental, opt-in support under a vendor-suffixed name; OpenSSH 10.6 (2026-10-06) enabled ssh-mldsa44-ed25519 under its final name (keys from the experimental version must be regenerated), and 10.6p2 (2026-11-05) allowed it as a CA signature algorithm. A second, individual proposal exists (draft-sun-ssh-composite-sigs).',
         refs: [
           {
             kind: 'draft',
@@ -611,7 +618,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             title:
               'Post-Quantum Composite Signatures in SSH (WG document; was draft-miller-sshm-composite-sigs)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/',
-            publishedOn: '2026-08-21',
+            publishedOn: '2026-11-17',
+          },
+          {
+            kind: 'draft',
+            id: 'draft-sun-ssh-composite-sigs',
+            title:
+              'Composite ML-DSA signatures for SSH (individual Internet-Draft, a second proposal)',
+            url: 'https://datatracker.ietf.org/doc/draft-sun-ssh-composite-sigs/',
           },
           {
             kind: 'rfc',
@@ -629,7 +643,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         productId: 'openssh',
         name: 'OpenSSH',
         versionNote:
-          '10.0+ (mlkem768x25519 default KEX); 10.4 (2026-07-06) adds experimental opt-in composite ML-DSA-44+Ed25519 signatures',
+          '10.0+ (mlkem768x25519 default KEX); 10.6 (2026-10-06) enables the composite ssh-mldsa44-ed25519 signature algorithm (experimental since 10.4); 10.6p2 allows it for CA signatures',
       },
     ],
     commercialLibraries: [
@@ -646,14 +660,16 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           pureKem: 'full',
           hybridKem: 'full',
           pureSig: 'full',
-          hybridSig: 'none',
+          hybridSig: 'full',
         },
+        pureKemNote:
+          'Modeled only: stock OpenSSH has no pure ML-KEM key exchange, so the tool shows token operations and message sizes, not an OpenSSH run.',
       },
     ],
     liveDeployments: [
       {
         provider: 'OpenSSH',
-        what: 'mlkem768x25519-sha256 default key exchange since OpenSSH 10.0 (added in 9.9); 10.1+ warns on non-PQ KEX',
+        what: 'mlkem768x25519-sha256 default key exchange since OpenSSH 10.0 (added in 9.9); the client warns on non-PQ KEX from 10.1 and the server logs it from 10.6 (WarnWeakCrypto)',
         since: '2025-04',
         referenceUrl: 'https://www.openssh.com/pq.html',
       },
@@ -674,12 +690,12 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     recommended: true,
     recommendedReason:
-      'RFC 9941 published (April 2026) standardizes sntrup761x25519 — the hybrid GitHub SSH runs; mlkem768x25519 ships by default in OpenSSH 10.0 and is offered by AWS Transfer Family.',
+      'RFC 9941 (April 2026) specifies sntrup761x25519, the hybrid GitHub SSH runs; RFC 10042 (August 2026) specifies mlkem768x25519, the OpenSSH default since 10.0 and offered by AWS Transfer Family.',
     sources: [
       {
         label: 'OpenSSH release notes',
         url: 'https://www.openssh.com/releasenotes.html',
-        note: 'mlkem768x25519 default since 10.0 (Apr 2025); 10.4 (2026-07-06) adds experimental composite ML-DSA-44+Ed25519 signatures (opt-in)',
+        note: 'mlkem768x25519 default since 10.0 (Apr 2025); composite ssh-mldsa44-ed25519 signatures experimental in 10.4 (2026-07-06), enabled in 10.6 (2026-10-06), CA signatures in 10.6p2 (2026-11-05)',
       },
       {
         label: 'IETF SSHM working group documents',
@@ -854,9 +870,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridSig: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          'The TLS WG adopted draft-ietf-tls-composite-mldsa on 2026-10-23. The X.509-layer composite-signature dependency is published as RFC 10073 (November 2026).',
+          'The TLS WG adopted draft-ietf-tls-composite-mldsa on 2026-10-23 and started its working group last call on 2026-12-04. The X.509-layer composite-signature dependency is published as RFC 10073 (November 2026).',
         note: 'Three approaches to composite/hybrid signatures for TLS 1.3 are documented: dual-certificate negotiation remains an individual Internet-Draft, the TLS WG has adopted composite ML-DSA for the handshake, and RFC 10073 supplies the X.509-layer construction that TLS profiles.',
         refs: [
           {
@@ -912,9 +928,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       { productId: 'rustls', name: 'rustls', versionNote: 'via rustls-post-quantum crate' },
       { productId: 'oqs-provider', name: 'oqs-provider', versionNote: 'OpenSSL 3.x plugin' },
       {
-        productId: 'JEP-527-Post-Quantum-Hybrid-Key-Exchange',
-        name: 'JEP 527: Post-Quantum Hybrid Key Exchange for TLS 1.3',
-        versionNote: 'X25519MLKEM768 default, SecP256r1MLKEM768, SecP384r1MLKEM1024 (JDK 27)',
+        productId: 'java-24-pqc-runtime',
+        name: 'Java SE (JDK) PQC Runtime',
+        versionNote:
+          'JEP 527, since JDK 27: X25519MLKEM768 default, SecP256r1MLKEM768, SecP384r1MLKEM1024',
       },
     ],
     commercialLibraries: [
@@ -926,6 +943,16 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       { productId: 'akamai-edge', name: 'Akamai Edge' },
       { productId: 'venafi-tls-protect', name: 'Venafi TLS Protect' },
+      {
+        productId: 'IPWorks',
+        name: 'IPWorks',
+        versionNote: 'ML-KEM + hybrid TLS 1.3 key exchange since Version 2026',
+      },
+      {
+        productId: 'SecureBlackbox',
+        name: 'SecureBlackbox',
+        versionNote: 'ML-KEM + ML-DSA in TLS 1.3 since Version 2026',
+      },
     ],
     playgrounds: [
       {
@@ -1092,11 +1119,18 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-lamps-pq-composite-kem-23',
+        id: 'draft-ietf-lamps-pq-composite-kem-24',
         title:
-          'draft-ietf-lamps-pq-composite-kem-23 — Composite ML-KEM in X.509 (RFC Editor queue)',
+          'draft-ietf-lamps-pq-composite-kem-24 — Composite ML-KEM in X.509 (RFC Editor queue)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-        date: '2026-10-14',
+        date: '2026-12-04',
+      },
+      {
+        id: 'draft-ietf-lamps-frodokem-certificates-01',
+        title:
+          'draft-ietf-lamps-frodokem-certificates-01 — Internet X.509 Public Key Infrastructure - Algorithm Identifiers for FrodoKEM',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-frodokem-certificates/',
+        date: '2026-12-14',
       },
       {
         // Active LAMPS WG draft. Its id-ad-certDiscovery access method and
@@ -1146,7 +1180,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'rfc-editor-queue',
         stageNote:
-          'RFC Editor queue: the IESG approved draft-ietf-lamps-pq-composite-kem; the datatracker shows IESG state "RFC Ed Queue" (changed 2026-10-12), current revision -23 (2026-10-14). Not yet published as an RFC. Datatracker history checked 2026-10-30.',
+          'RFC Editor queue: the IESG approved draft-ietf-lamps-pq-composite-kem; the datatracker shows IESG state "RFC Ed Queue" (changed 2026-10-12), current revision -24 (2026-12-04). Not yet published as an RFC. Datatracker history checked 2026-10-30.',
         note: 'Composite mode pairs ML-KEM with RSA-OAEP / ECDH / X25519 / X448 classical KEMs.',
         refs: [
           {
@@ -1154,7 +1188,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-lamps-pq-composite-kem',
             title: 'Composite ML-KEM in X.509',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-            publishedOn: '2026-10-14',
+            publishedOn: '2026-12-04',
           },
         ],
       },
@@ -1237,7 +1271,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         toolName: 'Hybrid Certificate Workshop',
         // Restored to 'full' 2026-09-30 after the refresh: every format is built
         // to its standard and checked by hybridCertConformance.test.ts (@noble +
-        // OpenSSL 3.6.3), and the browser smoke (e2e/hybrid-cert-formats.local
+        // OpenSSL 4.1.1), and the browser smoke (e2e/hybrid-cert-formats.local
         // .spec.ts) confirms Generate All, cancel and key cleanup in the page.
         testability: {
           pureKem: 'full',
@@ -1248,7 +1282,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         pureKemNote:
           'Issues an ML-KEM-768 end-entity certificate from an ML-DSA-65 workshop CA, with keyUsage keyEncipherment; the chain is verified independently.',
         hybridKemNote:
-          'Encodes a composite ML-KEM public key in a CA-issued certificate and verifies the chain. The card does not run encapsulation or decapsulation, and OpenSSL 3.6.3 cannot parse the composite key.',
+          'Encodes a composite ML-KEM public key in a CA-issued certificate and verifies the chain. The card does not run encapsulation or decapsulation, and OpenSSL 4.1.1 cannot parse the composite key.',
         pureSigNote:
           'Issues ML-DSA-65 and SLH-DSA end-entity certificates from workshop CAs; signatures and chains are verified independently.',
         hybridSigNote:
@@ -1262,8 +1296,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           'The certificate command only self-signs (req -x509), and an ML-KEM key cannot sign, so no ML-KEM certificate can be issued here.',
         pureSigNote:
           'Generates an ML-DSA or SLH-DSA key and self-signs a certificate from it (req -x509); no CA chain is built.',
-        hybridKemNote: 'Stock OpenSSL 3.6.3 registers no composite algorithms.',
-        hybridSigNote: 'Stock OpenSSL 3.6.3 registers no composite algorithms.',
+        hybridKemNote: 'Stock OpenSSL 4.1.1 registers no composite algorithms.',
+        hybridSigNote: 'Stock OpenSSL 4.1.1 registers no composite algorithms.',
       },
       {
         toolId: 'cert-capacity',
@@ -1371,6 +1405,13 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         url: 'https://datatracker.ietf.org/doc/draft-becker-cnsa2-smime-profile/',
         date: '2026-08-18',
       },
+      {
+        id: 'draft-ietf-lamps-cms-frodokem-01',
+        title:
+          'draft-ietf-lamps-cms-frodokem-01 — Use of FrodoKEM in the Cryptographic Message Syntax',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-cms-frodokem/',
+        date: '2026-11-02',
+      },
     ],
     dimensions: {
       pureKem: {
@@ -1473,7 +1514,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         toolName: 'S/MIME & CMS Workshop (Email Signing)',
         testability: { pureKem: 'full', hybridKem: 'none', pureSig: 'full', hybridSig: 'partial' },
         pureSigNote:
-          'ML-DSA-44/65/87 and SLH-DSA-SHA2-128s sign+verify via real OpenSSL 3.6 WASM CMS SignedData; toggle routes signing key through softhsmv3 PKCS#11 HSM — private key never enters the openssl process address space.',
+          'ML-DSA-44/65/87 and SLH-DSA-SHA2-128s sign+verify via real OpenSSL 4.1 WASM CMS SignedData; toggle routes signing key through softhsmv3 PKCS#11 HSM — private key never enters the openssl process address space.',
         pureKemNote:
           'ML-KEM-512/768/1024 encrypt+decrypt via CMS AuthEnvelopedData with KEMRecipientInfo; CA-issued cert flow for KEM-only keys. X25519 also exercised.',
         hybridSigNote:
@@ -1518,10 +1559,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-cose-falcon-05',
-        title: 'draft-ietf-cose-falcon-05 — FN-DSA for JOSE and COSE (WG draft)',
+        id: 'draft-ietf-cose-falcon-07',
+        title: 'draft-ietf-cose-falcon-07 — FN-DSA for JOSE and COSE (WG draft)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-cose-falcon/',
-        date: '2026-10',
+        date: '2026-12-11',
       },
       {
         id: 'draft-ietf-cose-hpke-27',
@@ -1613,7 +1654,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-jose-pq-composite-sigs',
             title: 'PQ/T Composite Sigs for JOSE/COSE (cross-WG)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
-            publishedOn: '2026-10-20',
+            publishedOn: '2026-11-23',
           },
           {
             kind: 'rfc',
@@ -1649,10 +1690,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-lake-pqsuites-01',
-        title: 'draft-ietf-lake-pqsuites-01 — Quantum-Resistant Cipher Suites for LAKE',
+        id: 'draft-ietf-lake-pqsuites-02',
+        title: 'draft-ietf-lake-pqsuites-02 — Quantum-Resistant Cipher Suites for LAKE',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/',
-        date: '2026-09-19',
+        date: '2026-11-02',
       },
       {
         id: 'draft-ietf-lake-authkem-edhoc-01',
@@ -1674,7 +1715,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-lake-pqsuites',
             title: 'Quantum-Resistant Cipher Suites for LAKE (LAKE WG document)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/',
-            publishedOn: '2026-09-19',
+            publishedOn: '2026-11-02',
           },
           {
             kind: 'draft',
@@ -1702,7 +1743,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-lake-pqsuites',
             title: 'Quantum-Resistant Cipher Suites for LAKE (LAKE WG document)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lake-pqsuites/',
-            publishedOn: '2026-09-19',
+            publishedOn: '2026-11-02',
           },
         ],
       },
@@ -1756,11 +1797,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       // "PQ KEMs for COSE" and no longer covers JOSE/JWE. JWE PQ encryption is
       // the HPKE pair below.
       {
-        id: 'draft-ietf-jose-pq-composite-sigs-06',
+        id: 'draft-ietf-jose-pq-composite-sigs-07',
         title:
-          'draft-ietf-jose-pq-composite-sigs-06 — PQ/T Hybrid Composite Signatures for JOSE and COSE',
+          'draft-ietf-jose-pq-composite-sigs-07 — PQ/T Hybrid Composite Signatures for JOSE and COSE',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
-        date: '2026-10-20',
+        date: '2026-11-23',
       },
       {
         id: 'draft-ietf-jose-hpke-encrypt-22',
@@ -1782,7 +1823,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         id: 'draft-ietf-cose-sphincs-plus-10',
         title:
-          'draft-ietf-cose-sphincs-plus-10 — SLH-DSA for JOSE and COSE (AD Evaluation; SLH-DSA-SHA2-128s and SLH-DSA-SHAKE-128s only)',
+          'draft-ietf-cose-sphincs-plus-10 — SLH-DSA for JOSE and COSE (IESG-approved, not yet an RFC; revision used by our workshop; SLH-DSA-SHA2-128s and SLH-DSA-SHAKE-128s only)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/',
         date: '2026-07-28',
       },
@@ -1790,9 +1831,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     dimensions: {
       pureKem: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          "Corrected 2026-10-01: pure ML-KEM for JWE is registered by draft-ietf-jose-hpke-pq-pqt-02 ('I-D Exists', pre-WG-Last-Call) on top of draft-ietf-jose-hpke-encrypt-22 (RFC Editor queue). The previously cited JOSE PQ-KEM draft (jose-pqc-kem) became COSE-only in its -06 revision (2026-07-06).",
+          'Pure ML-KEM for JWE is registered by draft-ietf-jose-hpke-pq-pqt-02, which entered working group last call on 2026-12-04, on top of draft-ietf-jose-hpke-encrypt-22 (RFC Editor queue). The previously cited JOSE PQ-KEM draft (jose-pqc-kem) became COSE-only in its -06 revision (2026-07-06).',
         note: 'Same HPKE construction covers both pure and hybrid KEM modes.',
         refs: [
           {
@@ -1822,9 +1863,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridKem: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          "draft-ietf-jose-hpke-encrypt is in the RFC Editor queue (state 'In Progress', no longer blocked, checked 2026-11-08), but it's algorithm-agnostic HPKE-JOSE plumbing — it doesn't register ML-KEM identifiers. draft-ietf-jose-hpke-pq-pqt is the document that actually does, and it remains at 'I-D Exists' — pre-WG-Last-Call. Real PQC support needs both documents, so this cell tracks the lagging, algorithm-defining one.",
+          "draft-ietf-jose-hpke-encrypt is in the RFC Editor queue (awaiting editor assignment, checked 2026-12-05), but it's algorithm-agnostic HPKE-JOSE plumbing — it doesn't register ML-KEM identifiers. draft-ietf-jose-hpke-pq-pqt is the document that actually does; it entered working group last call on 2026-12-04. Real PQC support needs both documents, so this cell tracks the lagging, algorithm-defining one.",
         note: 'Same HPKE construction covers both pure and hybrid KEM modes.',
         refs: [
           {
@@ -1857,7 +1898,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'rfc',
         stage: 'rfc-published',
         stageNote:
-          'RFC 9964 published May 2026 — ML-DSA-44/65/87 for JWS. SLH-DSA (SHA2-128s, SHAKE-128s) is still a draft: draft-ietf-cose-sphincs-plus-10, AD Evaluation.',
+          'RFC 9964 published May 2026 — ML-DSA-44/65/87 for JWS. SLH-DSA (SHA2-128s, SHAKE-128s) is still a draft: IESG-approved, not yet an RFC. Our workshop follows draft-ietf-cose-sphincs-plus-10.',
         refs: [
           {
             kind: 'rfc',
@@ -1871,14 +1912,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       hybridSig: {
         value: 'draft',
         stage: 'wg-document',
-        stageNote: "WG document, 'I-D Exists' — draft-06 (2026-10-20)",
+        stageNote: "WG document, 'I-D Exists' — draft-07 (2026-11-23)",
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-jose-pq-composite-sigs',
             title: 'PQ/T Composite Sigs for JOSE/COSE',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
-            publishedOn: '2026-10-20',
+            publishedOn: '2026-11-23',
           },
           {
             kind: 'rfc',
@@ -1933,7 +1974,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           // Names the revision explicitly: this says what the tool was verified against,
           // not which revision is current. Bump only together with the implementation
           // and the fixture.
-          "All seven composite algorithms per draft-ietf-jose-pq-composite-sigs-06, verified against that draft's published Appendix A.1 JOSE examples. Work-in-progress draft.",
+          "All five composite algorithms per draft-ietf-jose-pq-composite-sigs-07, verified against that draft's published Appendix A.1 JOSE examples. Work-in-progress draft.",
       },
     ],
     liveDeployments: [],
@@ -1968,11 +2009,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-lamps-pq-composite-kem-23',
+        id: 'draft-ietf-lamps-pq-composite-kem-24',
         title:
-          'draft-ietf-lamps-pq-composite-kem-23 — Composite ML-KEM (enrollment payload, RFC Editor queue)',
+          'draft-ietf-lamps-pq-composite-kem-24 — Composite ML-KEM (enrollment payload, RFC Editor queue)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-        date: '2026-10-14',
+        date: '2026-12-04',
       },
     ],
     dimensions: {
@@ -1980,7 +2021,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'rfc',
         stage: 'rfc-published',
         stageNote: 'RFC 9810 (CMP KEM support, Jul 2025) + RFC 9935 (X.509 ML-KEM OIDs, Mar 2026)',
-        note: 'ML-KEM X.509 OIDs apply from the X.509 row; CMP adds KEM key-transport semantics on top.',
+        note: 'ML-KEM X.509 OIDs apply from the X.509 row; CMP adds a way to manage certificates for KEM keys on top.',
         refs: [
           {
             kind: 'rfc',
@@ -2002,7 +2043,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'rfc-editor-queue',
         stageNote:
-          'Inherits draft-ietf-lamps-pq-composite-kem (see X.509 row): IESG state "RFC Ed Queue" since 2026-10-12, current revision -23 (2026-10-14); not yet published as an RFC. Datatracker history checked 2026-10-30.',
+          'Inherits draft-ietf-lamps-pq-composite-kem (see X.509 row): IESG state "RFC Ed Queue" since 2026-10-12, current revision -24 (2026-12-04); not yet published as an RFC. Datatracker history checked 2026-10-30.',
         note: 'Composite enrollment uses PKCS#10 / CMP wrappers — see X.509 row for the composite KEM construction.',
         refs: [
           {
@@ -2010,7 +2051,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-lamps-pq-composite-kem',
             title: 'Composite ML-KEM (enrollment payload)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-            publishedOn: '2026-10-14',
+            publishedOn: '2026-12-04',
           },
         ],
       },
@@ -2085,9 +2126,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         pureKemNote:
           'ML-KEM-768 key generation + encapsulation/decapsulation drives the RFC 9810 encrCert POP round-trip; full CMP KUR PKIMessage wrap is illustrative.',
         hybridKemNote:
-          'Composite KEM (draft-ietf-lamps-pq-composite-kem) deferred — awaiting composite provider support; stock OpenSSL 3.6.3 registers no composite algorithms (verified 2026-08-17).',
+          'Composite KEM (draft-ietf-lamps-pq-composite-kem) deferred — awaiting composite provider support; stock OpenSSL 4.1.1 registers no composite algorithms (verified 2026-12-18).',
         hybridSigNote:
-          'Composite sigs (RFC 10073) deferred — awaiting composite provider support; stock OpenSSL 3.6.3 registers no composite algorithms (verified 2026-08-17).',
+          'Composite sigs (RFC 10073) deferred — awaiting composite provider support; stock OpenSSL 4.1.1 registers no composite algorithms (verified 2026-12-18).',
       },
     ],
     liveDeployments: [
@@ -2104,7 +2145,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     id: 'kerberos',
     name: 'Kerberos',
     description:
-      'Network authentication protocol (AS/TGS exchanges) — the core protocol is symmetric-key by design and already quantum-safe by construction. PKINIT, the optional public-key preauthentication extension, is the only asymmetric-crypto surface and has no chartered PQC work — only individual (non-WG) drafts.',
+      'Network authentication protocol (AS/TGS exchanges) — the core protocol is symmetric-key by design and already quantum-safe by construction. PKINIT, the optional public-key preauthentication extension, is the only asymmetric-crypto surface; the KITTEN working group has adopted a draft adding ML-KEM to it.',
     latestRelease: [
       {
         id: 'RFC-4120',
@@ -2133,11 +2174,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-bokovoy-kitten-pkinit-pqc-02',
+        id: 'draft-ietf-kitten-pkinit-pqc-00',
         title:
-          'draft-bokovoy-kitten-pkinit-pqc-02 — Post-Quantum ML-KEM for PKINIT (adopted by the KITTEN working group)',
-        url: 'https://datatracker.ietf.org/doc/html/draft-bokovoy-kitten-pkinit-pqc-02',
-        date: '2026-10-16',
+          'draft-ietf-kitten-pkinit-pqc-00 — Post-quantum Key Encapsulation with ML-KEM in Public Key Cryptography for Initial Authentication in Kerberos (PKINIT)',
+        url: 'https://datatracker.ietf.org/doc/html/draft-ietf-kitten-pkinit-pqc-00',
+        date: '2026-11-30',
       },
     ],
     dimensions: {
@@ -2145,15 +2186,15 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'The KITTEN working group adopted draft-bokovoy-kitten-pkinit-pqc (datatracker, 2026-11-03); it has not yet reached working group last call.',
+          'The KITTEN working group adopted this work on 2026-11-03 and published it as draft-ietf-kitten-pkinit-pqc-00 on 2026-11-30; it has not yet reached working group last call.',
         note: "Core Kerberos (AS-REQ/AS-REP/TGS-REQ/TGS-REP without PKINIT) uses only symmetric long-term/session keys (RFC 3961 framework) — no KEM applies, and NIST/academic consensus treats symmetric crypto as already quantum-resistant (Grover gives only a quadratic speedup, already covered by AES-256/SHA-384+). PKINIT's key establishment is classical Diffie-Hellman with no PQC-safe path via existing agility mechanisms — this draft adds a new KDCKEMInfo structure carrying ML-KEM (RFC 9935 X.509 OIDs) alongside the existing DH fields. Red Hat is prototyping this under the EU-funded QARC consortium (2026–2028) against MIT krb5 + FreeIPA; no public code yet.",
         refs: [
           {
             kind: 'draft',
-            id: 'draft-bokovoy-kitten-pkinit-pqc',
+            id: 'draft-ietf-kitten-pkinit-pqc',
             title: 'Post-Quantum ML-KEM for PKINIT',
-            url: 'https://datatracker.ietf.org/doc/html/draft-bokovoy-kitten-pkinit-pqc-02',
-            publishedOn: '2026-10-16',
+            url: 'https://datatracker.ietf.org/doc/html/draft-ietf-kitten-pkinit-pqc-00',
+            publishedOn: '2026-11-30',
           },
           {
             kind: 'rfc',
@@ -2168,15 +2209,15 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          "The KITTEN working group adopted draft-bokovoy-kitten-pkinit-pqc (datatracker, 2026-11-03); the IESG state remains 'I-D Exists'.",
+          "The KITTEN working group adopted this work on 2026-11-03 and published it as draft-ietf-kitten-pkinit-pqc-00 on 2026-11-30; the IESG state remains 'I-D Exists'.",
         note: 'Same draft as Pure KEM; hybrid mode composes with draft-ietf-lamps-pq-composite-kem, approved at the X.509 layer and in the RFC Editor queue since 2026-10-12 (see X.509 row). The Kerberos-side mechanism itself is a working group draft, not yet through working group last call.',
         refs: [
           {
             kind: 'draft',
-            id: 'draft-bokovoy-kitten-pkinit-pqc',
+            id: 'draft-ietf-kitten-pkinit-pqc',
             title: 'Post-Quantum ML-KEM for PKINIT',
-            url: 'https://datatracker.ietf.org/doc/html/draft-bokovoy-kitten-pkinit-pqc-02',
-            publishedOn: '2026-10-16',
+            url: 'https://datatracker.ietf.org/doc/html/draft-ietf-kitten-pkinit-pqc-00',
+            publishedOn: '2026-11-30',
           },
           {
             kind: 'draft',
@@ -2184,7 +2225,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             title:
               'Composite ML-KEM in X.509 (optional composite mode; dependency: X.509-layer composite KEM used by the PKINIT draft)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-kem/',
-            publishedOn: '2026-10-14',
+            publishedOn: '2026-12-04',
           },
         ],
       },
@@ -2214,27 +2255,30 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'experimental',
         stage: 'identified',
         stageNote:
-          'No PKINIT composite-signature spec yet; draft-bokovoy-kitten-pkinit-pqc-02 (adopted by KITTEN WG 2026-11-03) scopes ML-KEM / composite KEM key establishment and notes composite ML-DSA (RFC 10073 / RFC 10082) via existing PKINIT agility (RFC 8636)',
-        note: 'Same agility-based path as Pure Signature; draft-bokovoy-kitten-pkinit-pqc optionally mentions composite ML-DSA per RFC 10073 / RFC 10082, but no PKINIT composite-signature implementation exists.',
+          'No PKINIT composite-signature spec yet; draft-ietf-kitten-pkinit-pqc-00 (adopted by the KITTEN WG on 2026-11-03, published 2026-11-30) scopes ML-KEM / composite KEM key establishment and notes composite ML-DSA (RFC 10073 / RFC 10082) via existing PKINIT agility (RFC 8636)',
+        note: 'Same agility-based path as Pure Signature; draft-ietf-kitten-pkinit-pqc optionally mentions composite ML-DSA per RFC 10073 / RFC 10082, but no PKINIT composite-signature implementation exists.',
         refs: [
           {
             kind: 'draft',
-            id: 'draft-bokovoy-kitten-pkinit-pqc',
-            title: 'Post-Quantum ML-KEM for PKINIT (mentions optional composite ML-DSA)',
-            url: 'https://datatracker.ietf.org/doc/html/draft-bokovoy-kitten-pkinit-pqc-02',
-            publishedOn: '2026-10-16',
+            id: 'draft-ietf-kitten-pkinit-pqc',
+            title:
+              'Post-Quantum ML-KEM for PKINIT (dependency: optional composite ML-DSA for KDC signing; defines no composite-signature mechanism)',
+            url: 'https://datatracker.ietf.org/doc/html/draft-ietf-kitten-pkinit-pqc-00',
+            publishedOn: '2026-11-30',
           },
           {
             kind: 'rfc',
             id: 'RFC 10073',
-            title: 'Composite ML-DSA for Use in X.509 Public Key Infrastructure',
+            title:
+              'Composite ML-DSA for Use in X.509 Public Key Infrastructure (dependency: X.509-layer composite signatures; not a PKINIT binding)',
             url: 'https://www.rfc-editor.org/rfc/rfc10073.html',
             publishedOn: '2026-11',
           },
           {
             kind: 'rfc',
             id: 'RFC 10082',
-            title: 'Composite ML-DSA for Use in the Cryptographic Message Syntax (CMS)',
+            title:
+              'Composite ML-DSA for Use in the Cryptographic Message Syntax (dependency: CMS-layer composite signatures; not a PKINIT binding)',
             url: 'https://www.rfc-editor.org/rfc/rfc10082.html',
             publishedOn: '2026-11',
           },
@@ -2534,13 +2578,19 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         id: 'RFC-9867',
         title: 'RFC 9867 — PSK Mixing in IKE_INTERMEDIATE / CREATE_CHILD_SA',
         url: 'https://datatracker.ietf.org/doc/html/rfc9867',
-        date: '2025',
+        date: '2025-11',
       },
       {
         id: 'RFC-9242',
         title: 'RFC 9242 — IKE_INTERMEDIATE Exchange',
         url: 'https://datatracker.ietf.org/doc/html/rfc9242',
         date: '2022-05',
+      },
+      {
+        id: 'RFC-9329',
+        title: 'RFC 9329 — TCP Encapsulation of IKE and IPsec Packets',
+        url: 'https://datatracker.ietf.org/doc/html/rfc9329',
+        date: '2022-11',
       },
     ],
     latestDraft: [
@@ -2556,13 +2606,63 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         title:
           'draft-ietf-ipsecme-ikev2-pqc-auth-12 — PQ Authentication in IKEv2 (RFC Editor Queue)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/',
-        date: '2026-08-20',
+        date: '2026-08-21',
+      },
+      {
+        id: 'draft-ietf-ipsecme-ikev2-downgrade-prevention-08',
+        title:
+          'draft-ietf-ipsecme-ikev2-downgrade-prevention-08 — Downgrade Prevention for IKEv2 (RFC Editor Queue)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-downgrade-prevention/',
+        date: '2026-07-01',
+      },
+      {
+        id: 'draft-ietf-ipsecme-pq-hybrid-auth-01',
+        title:
+          'draft-ietf-ipsecme-pq-hybrid-auth-01 — Use of Composite Signatures in IKEv2 (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/',
+        date: '2026-11-02',
+      },
+      {
+        id: 'draft-ietf-ipsecme-hybrid-kem-ikev2-frodo-03',
+        title:
+          'draft-ietf-ipsecme-hybrid-kem-ikev2-frodo-03 — Post-quantum Key Exchange in IKEv2 with FrodoKEM (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-hybrid-kem-ikev2-frodo/',
+        date: '2026-08-11',
+      },
+      {
+        id: 'draft-ietf-ipsecme-ikev2-reliable-transport-10',
+        title:
+          'draft-ietf-ipsecme-ikev2-reliable-transport-10 — Separate Transports for IKE and ESP (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-reliable-transport/',
+        date: '2026-12-23',
+      },
+      {
+        id: 'draft-ietf-ipsecme-big-payload-00',
+        title:
+          'draft-ietf-ipsecme-big-payload-00 — IKEv2 payloads larger than 64 KiB (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-big-payload/',
+        date: '2026-10-18',
+      },
+      {
+        id: 'draft-guthrie-cnsa2-ipsec-profile-06',
+        title:
+          'draft-guthrie-cnsa2-ipsec-profile-06 — CNSA 2.0 Profile for IPsec (Independent Submission, with the RFC Editor)',
+        url: 'https://datatracker.ietf.org/doc/draft-guthrie-cnsa2-ipsec-profile/',
+        date: '2026-12-08',
+      },
+      {
+        id: 'draft-reddy-ipsecme-ikev2-hqc-00',
+        title:
+          'draft-reddy-ipsecme-ikev2-hqc-00 — Post-Quantum Key Exchange with HQC in IKEv2 (individual draft)',
+        url: 'https://datatracker.ietf.org/doc/draft-reddy-ipsecme-ikev2-hqc/',
+        date: '2026-10-24',
       },
       {
         id: 'draft-hu-ipsecme-pqt-hybrid-auth',
-        title: 'draft-hu-ipsecme-pqt-hybrid-auth — PQ/T Hybrid Authentication for IKEv2',
+        title:
+          'draft-hu-ipsecme-pqt-hybrid-auth-05 — PQ/T Hybrid Authentication for IKEv2 (individual draft; the working-group document above carries this work)',
         url: 'https://datatracker.ietf.org/doc/draft-hu-ipsecme-pqt-hybrid-auth/',
-        date: '2026-04',
+        date: '2026-06-26',
       },
     ],
     dimensions: {
@@ -2590,7 +2690,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         note: 'Same draft as Pure KEM. No standalone RFC for hybrid KEM in IKEv2 (corrects an earlier mis-encoding to "rfc"). RFC 9370 multi-KE framework + draft-ietf-ipsecme-ikev2-mlkem together define the hybrid binding; the binding draft itself is still in the RFC Editor queue, matching Pure KEM. An IPSECME working-group draft defines FrodoKEM key exchange for IKEv2, and FrodoKEM is not a NIST-standardized algorithm.',
         deploymentPosture: 'production',
         deploymentNote:
-          'Cisco, Fortinet, Cloudflare, Palo Alto have shipped hybrid IKEv2 with multi-KE + ML-KEM in production while the binding draft is at IESG.',
+          'Cloudflare IPsec, Fortinet FortiOS 7.6.1 and later, Cisco 8000 Series branch connectors on IOS XE 26.1.1 and Check Point R82 (Jumbo Hotfix Take 41 and later) ship hybrid IKEv2 with multi-KE + ML-KEM while the binding draft is in the RFC Editor queue. Palo Alto PAN-OS 11.2 and later ships hybrid site-to-site IKEv2, but its documentation does not name the KEM for each release. ML-KEM on Cisco Secure Firewall is still on the roadmap (see the deployments below).',
         refs: [
           {
             kind: 'draft',
@@ -2612,14 +2712,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'rfc-editor-queue',
         stageNote:
-          'Verified live 2026-09-01: draft-ietf-ipsecme-ikev2-pqc-auth has cleared IESG evaluation and is now in the RFC Editor queue, "Awaiting Editor Assignment" (revision -12, last updated 2026-08-31; OPSDIR review of -10 on 2026-08-04, SECDIR review of -10 on 2026-07-26, both clean). Supersedes the 2026-08-22 reading of "Submitted to IESG for Publication".',
+          'Verified live 2026-12-18: draft-ietf-ipsecme-ikev2-pqc-auth has cleared IESG evaluation and is in the RFC Editor queue (revision -12, published 2026-08-21; OPSDIR review of -10 on 2026-08-04, SECDIR review of -10 on 2026-07-26, both clean). Supersedes the 2026-08-22 reading of "Submitted to IESG for Publication".',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-ipsecme-ikev2-pqc-auth',
             title: 'PQ Authentication in IKEv2',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/',
-            publishedOn: '2026-08-20',
+            publishedOn: '2026-08-21',
           },
         ],
       },
@@ -2627,15 +2727,23 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'draft-ietf-ipsecme-pq-hybrid-auth-00 is an IPSECME working-group document, published 2026-10-29',
-        note: 'The IPSECME working-group document specifies composite-signature authentication for IKEv2; an earlier individual submission by overlapping authors remains listed for context.',
+          'draft-ietf-ipsecme-pq-hybrid-auth-01 is an IPSECME working-group document (-00 published 2026-10-29, -01 on 2026-11-02)',
+        note: 'The IPSECME working-group document specifies composite-signature authentication for IKEv2; an earlier individual submission by overlapping authors remains listed for context. strongSwan 6.2.0 (2026-12-07) shipped the first open-source implementation of composite ML-DSA signatures for IKEv2 (compsigs plugin).',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-ipsecme-pq-hybrid-auth',
             title: 'Use of Composite Signatures in IKEv2 (IPSECME WG document)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/',
-            publishedOn: '2026-10-29',
+            publishedOn: '2026-11-02',
+          },
+          {
+            kind: 'rfc',
+            id: 'RFC 10073',
+            title:
+              'Composite ML-DSA for Use in X.509 Public Key Infrastructure (dependency: X.509-layer composite signatures that TLS profiles)',
+            url: 'https://www.rfc-editor.org/rfc/rfc10073.html',
+            publishedOn: '2026-11',
           },
           {
             kind: 'draft',
@@ -2643,7 +2751,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             title:
               'PQ/T Hybrid Authentication for IKEv2 (earlier individual draft by overlapping authors)',
             url: 'https://datatracker.ietf.org/doc/draft-hu-ipsecme-pqt-hybrid-auth/',
-            publishedOn: '2026-04',
+            publishedOn: '2026-06-26',
           },
           {
             kind: 'rfc',
@@ -2660,41 +2768,62 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         productId: 'strongswan',
         name: 'strongSwan',
-        versionNote: '6.0.1+ (ML-KEM + ML-DSA via plugin)',
+        versionNote:
+          '6.0.0+ (ML-KEM and RFC 9370 multiple key exchanges); 6.2.0 (2026-12-07) adds ML-DSA certificates and IKEv2 authentication, and composite signatures',
       },
-      { productId: 'libreswan', name: 'Libreswan' },
+      {
+        productId: 'libreswan',
+        name: 'Libreswan',
+        versionNote:
+          '5.4.2+ (ML-KEM-768 with RFC 9370 additional key exchanges; 5.4 and 5.4.1 could skip the ML-KEM round, CVE-2026-115846)',
+      },
     ],
     commercialLibraries: [
       { productId: 'cisco-ios-xe-pqc', name: 'Cisco IOS XE PQC' },
-      { productId: 'juniper-junos-os', name: 'Juniper Junos OS' },
+      {
+        productId: 'juniper-junos-os',
+        name: 'Juniper Junos OS',
+        versionNote: 'RFC 8784 post-quantum pre-shared key, not ML-KEM',
+      },
       { productId: 'palo-alto-pan-os', name: 'Palo Alto PAN-OS' },
       { productId: 'fortinet-fortios', name: 'Fortinet FortiOS' },
-      { productId: 'check-point-quantum', name: 'Check Point Quantum' },
+      {
+        productId: 'check-point-quantum',
+        name: 'Check Point Quantum',
+        versionNote: 'R82; ML-KEM from Jumbo Hotfix Take 41, Kyber before',
+      },
     ],
     playgrounds: [
       {
         toolId: 'vpn-sim',
         toolName: 'PQC IKEv2/IPsec Workshop',
-        testability: { pureKem: 'full', hybridKem: 'full', pureSig: 'full', hybridSig: 'none' },
+        testability: {
+          pureKem: 'full',
+          hybridKem: 'full',
+          pureSig: 'full',
+          hybridSig: 'partial',
+        },
+        hybridSigNote:
+          'Composite ML-DSA certificates (RFC 10073) authenticate real IKEv2 exchanges here. How IKEv2 uses them is still a working-group draft, and this workshop does not claim to follow that draft in full.',
       },
     ],
     liveDeployments: [
       {
         provider: 'Cloudflare IPsec',
-        what: 'Hybrid ML-KEM IKEv2 (draft-ietf-ipsecme-ikev2-mlkem) generally available in Cloudflare IPsec since 2026-04-30; interoperability confirmed with Cisco 8000 Series branch connectors after version 26.1.1 and Fortinet FortiOS 7.6.6 and later',
+        what: 'Hybrid ML-KEM IKEv2 (draft-ietf-ipsecme-ikev2-mlkem) generally available in Cloudflare IPsec since 2026-04-30; interoperability confirmed with Cisco 8000 Series branch connectors on IOS XE 26.1.1 and Fortinet FortiOS 7.6.6 and later',
         since: '2026-04',
         referenceUrl: 'https://blog.cloudflare.com/post-quantum-ipsec/',
       },
       {
         provider: 'Cisco Secure Firewall',
-        what: 'Hybrid IKEv2 (IKE_INTERMEDIATE + multi-KE RFCs) live on ASA 9.19+; ML-KEM support in FTD 10.5 / ASA 9.25 is ROADMAP, targeted for late 2026 — not yet shipped',
+        what: 'Multiple IKEv2 key exchanges (RFC 9370, classical groups only) on ASA 9.19+; ML-KEM support in FTD 10.5 / ASA 9.25 is ROADMAP — first targeted for late 2026; the 7 December 2026 roadmap says by June 2027 for IPsec',
         since: '2024',
         referenceUrl:
           'https://blogs.cisco.com/security/preparing-for-post-quantum-cryptography-the-secure-firewall-roadmap',
       },
       {
         provider: 'Palo Alto Networks PAN-OS',
-        what: 'PQC Site-to-Site VPN with hybrid IKEv2; PAN-OS 11.2 uses pre-standard KEMs (Kyber/BIKE/FrodoKEM/HQC) — ML-KEM itself arrived only in PAN-OS 12.1+',
+        what: 'Site-to-site VPN with hybrid IKEv2 (RFC 9370) from PAN-OS 11.2; the documentation does not name the KEM for each release. ML-KEM for GlobalProtect IKEv2 tunnels needs 12.1.8 or later',
         since: '2025',
         referenceUrl:
           'https://docs.paloaltonetworks.com/network-security/quantum-security/administration/quantum-security-concepts/support-for-quantum-features',
@@ -2732,7 +2861,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stage: 'experimental',
         stageNote:
           'Vendor/community technique (Rosenpass whitepaper, formally verified with ProVerif) — not an IETF or WireGuard-project standard',
-        note: "Rosenpass runs a separate handshake using Classic McEliece-460896 (static keys) and round-3 Kyber-512 (ephemeral keys), not FIPS 203 ML-KEM, and injects the combined shared secret into WireGuard's existing pre-shared-key (PSK) slot — an out-of-band combiner, not a change to the WireGuard wire protocol. Several VPN vendors ship equivalent WireGuard + ML-KEM hybrid combiners.",
+        note: "Rosenpass runs a separate handshake using Classic McEliece-460896 (static keys) and round-3 Kyber-512 (ephemeral keys), not FIPS 203 ML-KEM, and injects the combined shared secret into WireGuard's existing pre-shared-key (PSK) slot — an out-of-band combiner, not a change to the WireGuard wire protocol. Several VPN vendors ship equivalent WireGuard + ML-KEM hybrid combiners. Classic McEliece is under review: in a notice dated 29 Sep 2026 the BSI advised against it in new developments while reporting no practical attack, and liboqs 0.17.0 (2026-12-09), the library Rosenpass takes it from, turns it off by default ahead of removing it in 0.18.0.",
         deploymentPosture: 'production',
         deploymentNote:
           'Mullvad ships this by default on all desktop platforms since Jan 2025; NordVPN, Surfshark, Windscribe, and IVPN ship comparable WireGuard + ML-KEM hybrid combiners.',
@@ -2744,6 +2873,20 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
               'Rosenpass: Formally Verified Post-Quantum Protocol for WireGuard (whitepaper; not an IETF or WireGuard-project standard)',
             url: 'https://rosenpass.eu/whitepaper.pdf',
             publishedOn: '2024-06',
+          },
+          {
+            kind: 'spec',
+            id: 'BSI Classic McEliece note',
+            title: 'BSI: Notes on recent developments concerning Classic McEliece',
+            url: 'https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2',
+            publishedOn: '2026-09',
+          },
+          {
+            kind: 'spec',
+            id: 'liboqs 0.17.0',
+            title: 'liboqs 0.17.0 release notes (Classic McEliece disabled by default)',
+            url: 'https://github.com/open-quantum-safe/liboqs/releases/tag/0.17.0',
+            publishedOn: '2026-12',
           },
         ],
       },
@@ -2766,7 +2909,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         productId: 'rosenpass',
         name: 'Rosenpass',
-        versionNote: 'Rust daemon — ML-KEM + Classic McEliece PSK injection',
+        versionNote:
+          'Rust daemon — Classic McEliece-460896 + round-3 Kyber-512 PSK injection (not FIPS 203 ML-KEM)',
       },
       {
         productId: 'mullvad-vpn-app',
@@ -2801,7 +2945,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     id: 'mls',
     name: 'MLS',
     description:
-      'Messaging Layer Security — group messaging with forward-secure ratcheting; PQ cipher suites and combiners in WG Last Call.',
+      'Messaging Layer Security — group messaging with forward-secure ratcheting; PQ cipher suites are in IESG evaluation, and the combiner draft has expired.',
     latestRelease: [
       {
         id: 'RFC-9420',
@@ -2812,11 +2956,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-ietf-mls-pq-ciphersuites-07',
-        title:
-          'draft-ietf-mls-pq-ciphersuites-07 — PQ Cipher Suites for MLS (Publication Requested to the IESG)',
+        id: 'draft-ietf-mls-pq-ciphersuites-09',
+        title: 'draft-ietf-mls-pq-ciphersuites-09 — PQ Cipher Suites for MLS (IESG review)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-        date: '2026-11-01',
+        date: '2026-12-23',
       },
       {
         id: 'draft-ietf-mls-combiner-02',
@@ -2838,64 +2981,64 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     dimensions: {
       pureKem: {
         value: 'draft',
-        stage: 'wg-last-call',
+        stage: 'iesg-submitted',
         stageNote:
-          'Publication requested from the IESG on 2026-10-19 (on draft-06); the current revision is draft-07 (2026-11-01), posted while the draft is in that state. The working group has finished its review and the IESG has not yet started IETF Last Call. Single draft covers all 4 cases',
+          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat. The current revision is draft-09 (2026-12-23). It covers pure and hybrid ML-KEM suites and ML-DSA signatures',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-mls-pq-ciphersuites',
-            title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
+            title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-01',
+            publishedOn: '2026-12-23',
           },
         ],
       },
       hybridKem: {
         value: 'draft',
-        stage: 'wg-last-call',
+        stage: 'iesg-submitted',
         stageNote:
-          'Publication requested from the IESG on 2026-10-19 (on draft-06); the current revision is draft-07 (2026-11-01). The working group has finished its review; same draft as Pure KEM',
+          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat; same draft as Pure KEM',
         note: 'Combiner seeds PQ guarantees into the traditional ciphersuite via the exporter secret.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-mls-pq-ciphersuites',
-            title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
+            title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-01',
+            publishedOn: '2026-12-23',
           },
         ],
       },
       pureSig: {
         value: 'draft',
-        stage: 'wg-last-call',
+        stage: 'iesg-submitted',
         stageNote:
-          'Publication requested from the IESG on 2026-10-19 (on draft-06); the current revision is draft-07 (2026-11-01). The working group has finished its review; same draft as Pure KEM',
+          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat; same draft as Pure KEM',
         note: 'Cipher suites bundle ML-DSA with the PQ KEM as a paired choice.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-mls-pq-ciphersuites',
-            title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
+            title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-01',
+            publishedOn: '2026-12-23',
           },
         ],
       },
       hybridSig: {
         value: 'draft',
-        stage: 'wg-last-call',
+        stage: 'iesg-submitted',
         stageNote:
-          'Publication requested from the IESG on 2026-10-19 (on draft-06); the current revision is draft-07 (2026-11-01). The working group has finished its review; same draft as Pure KEM',
-        note: 'Hybrid sig path is via session combination; cert-layer composite-sigs lives in the X.509 row.',
+          'Publication requested from the IESG on 2026-10-19. IETF Last Call ran from 2026-11-19 to 2026-12-03 on draft-08 (2026-11-18). IESG evaluation began on 2026-12-07 and was deferred to the 2027-01-07 telechat; same draft as Pure KEM',
+        note: 'The draft has no hybrid-signature suite. A hybrid path needs two combined sessions (the combiner draft, expired); cert-layer composite-sigs lives in the X.509 row.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-mls-pq-ciphersuites',
-            title: 'PQ Cipher Suites for MLS (covers all 4 cases)',
+            title: 'PQ Cipher Suites for MLS',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-mls-pq-ciphersuites/',
-            publishedOn: '2026-11-01',
+            publishedOn: '2026-12-23',
           },
           {
             kind: 'rfc',
@@ -2912,7 +3055,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         productId: 'openmls',
         name: 'OpenMLS',
-        versionNote: 'Rust — PQ branch tracking ciphersuites draft',
+        versionNote: 'Rust. Version 0.10.0 has PQ suites behind a feature flag',
       },
       { productId: 'mls-rs', name: 'mls-rs', versionNote: 'AWS Rust SDK' },
       { productId: 'mlspp', name: 'mlspp', versionNote: 'C++ reference impl' },
@@ -2927,7 +3070,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     liveDeployments: [],
     noDeploymentReason:
-      'No product ships PQ-MLS (RFC 9420 + draft-ietf-mls-pq-ciphersuites) today — the draft has completed working-group review and publication was requested from the IESG on 2026-10-19; the current revision is draft-07 (2026-11-01), but it is not yet an RFC. Apple iMessage PQ3 and Signal’s PQXDH are genuine production PQ messaging deployments, but they are proprietary ratchet protocols, NOT MLS — see the Signal (PQXDH) row for that deployment; iMessage PQ3 has no dedicated row since it is Apple-internal and unpublished as a formal spec.',
+      'No product ships PQ-MLS (RFC 9420 + draft-ietf-mls-pq-ciphersuites) today — the draft has completed working-group review and publication was requested from the IESG on 2026-10-19; the current revision is draft-09 (2026-12-23), which is in IESG evaluation and not yet an RFC. Apple iMessage PQ3 and Signal’s PQXDH are genuine production PQ messaging deployments, but they are proprietary ratchet protocols, NOT MLS — see the Signal (PQXDH) row for that deployment; iMessage PQ3 has no dedicated row since it is Apple-internal and unpublished as a formal spec.',
     sources: [
       {
         label: 'IETF MLS working group documents',
@@ -3135,9 +3278,9 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         date: '2026-10-16',
       },
       {
-        id: 'draft-westerbaan-dnssec-mldsa-04',
+        id: 'draft-westerbaan-dnssec-mldsa-05',
         title:
-          'draft-westerbaan-dnssec-mldsa-04 — Module-Lattice Digital Signature Algorithm for DNSSEC (defines DNSSEC algorithm 18 for ML-DSA-44)',
+          'draft-westerbaan-dnssec-mldsa-05 — Module-Lattice Digital Signature Algorithm for DNSSEC (defines DNSSEC algorithm 18 for ML-DSA-44)',
         url: 'https://datatracker.ietf.org/doc/draft-westerbaan-dnssec-mldsa/',
         date: '2026-08-11',
       },
@@ -3160,10 +3303,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stage: 'individual-draft',
         stageNote:
           'Individual drafts active (draft-westerbaan-dnssec-mldsa, draft-fregly-dnsop-slh-dsa-mtl-dnssec, draft-sheth-pqc-dnssec-strategy) — still no WG-chartered work',
-        note: 'IANA has assigned DNSSEC algorithm number 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa). Constraint unchanged: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs 7.8–49.8 KB — both exceed the ~1232 B DNS UDP limit, forcing TCP fallback. No IETF WG currently addresses the IP fragmentation issue.',
+        note: 'IANA has assigned DNSSEC algorithm number 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa). Constraint unchanged: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs from 7,856 to 49,856 B — both exceed the ~1232 B DNS UDP limit, forcing TCP fallback. ',
         deploymentPosture: 'pilot',
         deploymentNote:
-          'Cloudflare enabled ML-DSA-44 (alg 18) DNSSEC validation by default on the 1.1.1.1 resolver on 2026-09-10, and signs a live public test zone (dnstest.dev) with it. This is resolver-side pilot support only — no registry, registrar, or the DNS root has signed a production zone with a PQ algorithm yet.',
+          'Cloudflare enabled ML-DSA-44 (alg 18) DNSSEC validation by default on the 1.1.1.1 resolver on 2026-09-10, and publishes a signed public test zone (valid.mldsa44.dnstest.dev). This is resolver-side pilot support; the announcement does not report any production zone, registry or the DNS root signed with a PQ algorithm.',
         refs: [
           {
             kind: 'draft',
@@ -3224,19 +3367,19 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     liveDeployments: [
       {
         provider: 'Cloudflare',
-        what: '1.1.1.1 resolver validates ML-DSA-44 (DNSSEC algorithm 18) DNSSEC signatures by default; dnstest.dev published as a live ML-DSA-44-signed test zone',
+        what: '1.1.1.1 resolver validates ML-DSA-44 (DNSSEC algorithm 18) DNSSEC signatures by default; valid.mldsa44.dnstest.dev published as a live ML-DSA-44-signed test zone',
         since: '2026-09-10',
         referenceUrl: 'https://blog.cloudflare.com/post-quantum-dnssec-1111/',
       },
     ],
     noDeploymentReason:
-      "IANA has now assigned DNSSEC algorithm 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa), and Cloudflare enabled ML-DSA-44 validation by default on 1.1.1.1 on 2026-09-10, alongside a live signed test zone (dnstest.dev) — but this is resolver-side pilot support, not production zone signing. Signature size remains the core barrier: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs 7.8–49.8 KB, both blowing past the ~1232 B DNS UDP limit and forcing TCP fallback. Resolver compatibility studies (SIDN Labs on .nl/.se/.nu zones) find roughly half of Internet resolvers fail when zones carry unknown algorithms. Verisign's Merkle Tree Ladder (MTL) mode draft and IETF 122/123 Hackathon work (BIND, NSD, CoreDNS extensions) remain lab/R&D for the SLH-DSA path. No registry, registrar, or the DNS root has signed a production zone with a PQ algorithm — and the downgrade-safety design Cloudflare relies on (requiring an authenticated PQ path via parent-zone DS records) only becomes post-quantum-secure once that adoption reaches every delegation up to the root. Verisign estimates the next root-zone algorithm rollover (mid-2030s) as the realistic window for that step.",
+      "IANA has now assigned DNSSEC algorithm 18 to ML-DSA-44 (draft-westerbaan-dnssec-mldsa), and Cloudflare enabled ML-DSA-44 validation by default on 1.1.1.1 on 2026-09-10, alongside a live signed test zone (valid.mldsa44.dnstest.dev) — but this is resolver-side pilot support, not production zone signing. Signature size remains the core barrier: an ML-DSA-44 signature alone is 2,420 B, and SLH-DSA runs from 7,856 to 49,856 B, both blowing past the ~1232 B DNS UDP limit and forcing TCP fallback. Resolver compatibility studies (SIDN Labs on .nl/.se/.nu zones) find roughly half of Internet resolvers fail when zones carry unknown algorithms. Verisign's Merkle Tree Ladder (MTL) mode draft and IETF 122/123 Hackathon work (BIND, NSD, CoreDNS extensions) remain lab/R&D for the SLH-DSA path. The announcement does not report any production zone, registry or the DNS root signed with a PQ algorithm, and the downgrade-safety design Cloudflare relies on (requiring an authenticated PQ path via parent-zone DS records) only becomes post-quantum-secure once that adoption reaches every delegation up to the root. Verisign’s December 2023 comments describe a possible later root rollover in the mid-2030s that may involve post-quantum cryptography, a conditional scenario rather than a forecast.",
   },
   {
     id: 'rpki-bgpsec',
     name: 'RPKI / BGPsec',
     description:
-      'Resource Public Key Infrastructure (RPKI certs + ROAs) and BGPsec (per-AS-hop path signatures) — signature-only PKI mechanisms for routing security. RPKI has one very early individual (non-WG) PQC draft; BGPsec has none at all, and itself remains almost entirely undeployed.',
+      'Resource Public Key Infrastructure (RPKI certs + ROAs) and BGPsec (per-AS-hop path signatures) — signature-only PKI mechanisms for routing security. RPKI has one working-group draft, which reports post-quantum experiments and selects no algorithm; it leaves the BGPsec path signature out of scope. BGPsec itself remains almost entirely undeployed.',
     latestRelease: [
       {
         id: 'RFC-6480',
@@ -3259,11 +3402,11 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     latestDraft: [
       {
-        id: 'draft-yoshikawa-sidrops-pqc-rpki-02',
+        id: 'draft-ietf-sidrops-pqc-rpki-00',
         title:
-          'draft-yoshikawa-sidrops-pqc-rpki-02 — Post-Quantum Signature Profile for RPKI (individual, not WG-adopted)',
-        url: 'https://datatracker.ietf.org/doc/draft-yoshikawa-sidrops-pqc-rpki/',
-        date: '2026-08',
+          'draft-ietf-sidrops-pqc-rpki-00 — Post-Quantum Signature Experiments and Migration Considerations for RPKI (working-group draft, informational)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-sidrops-pqc-rpki/',
+        date: '2026-12-16',
       },
     ],
     dimensions: {
@@ -3278,7 +3421,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       pureSig: {
         value: 'experimental',
         stage: 'identified',
-        note: 'RPKI certs/ROAs are ordinary X.509 (RFC 5280) + CMS (RFC 6488) objects, so they could technically reuse the generic ML-DSA/SLH-DSA X.509 OIDs (RFC 9881/9909) — but no RPKI-specific draft proposes a pure-PQ profile; the one real draft targets composite only (see Hybrid). The real blocker is repository-scale bulk validation, not the certificate format: every relying party fetches and re-validates the ENTIRE global repository, and a SIDN Labs thesis measured this growing from ~838 MB (RSA-2048) to 3+ GB at ML-DSA-44 and 6.7–14 GB (judged impractical) at SLH-DSA.',
+        note: 'RPKI certs/ROAs are ordinary X.509 (RFC 5280) + CMS (RFC 6488) objects, so they could technically reuse the generic ML-DSA/SLH-DSA X.509 OIDs (RFC 9881/9909) — but no RPKI-specific profile exists. The working-group draft (see Hybrid) tested repositories signed with pure ML-DSA-65 and does not propose them for production. The real blocker is repository-scale bulk validation, not the certificate format: every relying party fetches and re-validates the ENTIRE global repository, and a SIDN Labs thesis estimated this growing from ~838 MB (RSA-2048) to 3+ GB at ML-DSA-44 and 6.7–14 GB (judged impractical) at SLH-DSA.',
         refs: [
           {
             kind: 'rfc',
@@ -3316,17 +3459,18 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridSig: {
         value: 'draft',
-        stage: 'individual-draft',
+        stage: 'wg-document',
         stageNote:
-          'Individual submission (draft-yoshikawa-sidrops-pqc-rpki-02, posted 2026-08) — not adopted by the SIDROPS working group, no IESG standing',
-        note: 'Proposes Composite ML-DSA-65 + ECDSA-P256 for RPKI certificates. Explicitly flags open questions: HSM readiness, untested RRDP snapshot/delta size impact, no Krill/relying-party integration yet. BGPsec path signatures have NO PQC work of any kind, chartered or individual — and BGPsec itself remains almost entirely undeployed in production networks (unlike RPKI ROA validation, which covers ~50%+ of routes), which independent sources cite as the reason nobody is prioritizing BGPsec-specific PQC engineering.',
+          'Adopted by the SIDROPS working group on 2026-12-14 and republished as draft-ietf-sidrops-pqc-rpki-00 (2026-12-16). Intended status is Informational: it reports experiments and defines no algorithm profile',
+        note: 'Tests Composite ML-DSA-65 + ECDSA-P256 in RPKI certificates, CRLs, manifests and ROAs, and says this choice is not a recommendation for production. Experimental extensions to rpki-client and Routinator validated the test repositories, but both use the same OpenSSL and composite provider, so this is not independent interoperability evidence. An experimental Krill extension issued a composite child CA below an RSA parent. The draft projects one observed repository growing from 1.017 GiB (RSA-2048) to 4.825 GiB with the composite suite. HSM support is listed as not yet implemented or incomplete. The BGPsec UPDATE signature is out of scope; BGPsec itself remains almost entirely undeployed in production networks (unlike RPKI ROA validation, which covers ~50%+ of routes).',
         refs: [
           {
             kind: 'draft',
-            id: 'draft-yoshikawa-sidrops-pqc-rpki',
-            title: 'Post-Quantum Signature Profile for RPKI (individual)',
-            url: 'https://datatracker.ietf.org/doc/draft-yoshikawa-sidrops-pqc-rpki/',
-            publishedOn: '2026-08',
+            id: 'draft-ietf-sidrops-pqc-rpki',
+            title:
+              'Post-Quantum Signature Experiments and Migration Considerations for RPKI (working-group draft)',
+            url: 'https://datatracker.ietf.org/doc/draft-ietf-sidrops-pqc-rpki/',
+            publishedOn: '2026-12-16',
           },
           {
             kind: 'rfc',
@@ -3344,7 +3488,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     playgrounds: [],
     liveDeployments: [],
     noDeploymentReason:
-      "No RIR (RIPE NCC, ARIN, APNIC) or router vendor (Cisco, Juniper) has announced a PQC-RPKI or PQC-BGPsec pilot. The only PQC-RPKI work anywhere is a single researcher's (SIDN Labs) proof-of-concept patch to Routinator + Krill, published as an MSc thesis — not a production or RIR-run pilot — plus the one five-day-old individual IETF draft above. BGPsec-specific PQC work does not exist at all, consistent with BGPsec's own near-zero real-world deployment despite being standardized since 2017.",
+      'We have found no PQC-RPKI or PQC-BGPsec pilot announced by an RIR (RIPE NCC, ARIN, APNIC) or router vendor (Cisco, Juniper). The public work we have found is research: a SIDN Labs MSc thesis with a proof-of-concept patch to Routinator and Krill, and the test repositories in the working-group draft above, which used experimental extensions to rpki-client, Routinator and Krill. BGPsec has near-zero real-world deployment despite being standardized since 2017.',
     sources: [
       {
         label: 'SIDN Labs — Post-Quantum Cryptography for the RPKI',
@@ -3469,10 +3613,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridSig: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          'Capped at the TLS 1.3 row. The TLS 1.3 binding, draft-ietf-tls-composite-mldsa-00 (October 2026), is a WG document whose abstract covers TLS 1.3; no DTLS-specific composite binding is recorded here. The X.509-layer RFC 10073 is published, but reusing its OIDs is not DTLS support by itself.',
-        note: 'Inherits TLS 1.3 — composite ML-DSA is specified for TLS 1.3 only (WG document); reusing the X.509 composite OIDs in DTLS is not a specified DTLS profile.',
+          'Capped at the TLS 1.3 row. The TLS 1.3 binding, draft-ietf-tls-composite-mldsa-00 (October 2026), entered working group last call on 2026-12-04; its abstract covers TLS 1.3, and no DTLS-specific composite binding is recorded here. The X.509-layer RFC 10073 is published, but reusing its OIDs is not DTLS support by itself.',
+        note: 'Inherits TLS 1.3 — composite ML-DSA is specified for TLS 1.3 only (in WG last call); reusing the X.509 composite OIDs in DTLS is not a specified DTLS profile.',
         refs: [
           {
             kind: 'draft',
@@ -3613,7 +3757,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-ietf-jose-pq-composite-sigs',
             title: 'PQ/T Composite Sigs for JOSE/COSE (inherited)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
-            publishedOn: '2026-10-20',
+            publishedOn: '2026-11-23',
           },
           {
             kind: 'rfc',
@@ -3699,10 +3843,10 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       },
       hybridSig: {
         value: 'draft',
-        stage: 'wg-document',
+        stage: 'wg-last-call',
         stageNote:
-          'Capped at the TLS 1.3 row. The TLS 1.3 binding, draft-ietf-tls-composite-mldsa-00 (October 2026), is a WG document whose abstract covers TLS 1.3; no MACsec-specific composite binding is recorded here. The X.509-layer RFC 10073 is published, but reusing its OIDs is not MACsec support by itself.',
-        note: 'Inherits TLS 1.3 (EAP-TLS bootstrap) — composite ML-DSA is specified for TLS 1.3 only (WG document); MACsec/MKA has no composite-signature profile of its own.',
+          'Capped at the TLS 1.3 row. The TLS 1.3 binding, draft-ietf-tls-composite-mldsa-00 (October 2026), entered working group last call on 2026-12-04; its abstract covers TLS 1.3, and no MACsec-specific composite binding is recorded here. The X.509-layer RFC 10073 is published, but reusing its OIDs is not MACsec support by itself.',
+        note: 'Inherits TLS 1.3 (EAP-TLS bootstrap) — composite ML-DSA is specified for TLS 1.3 only (in WG last call); MACsec/MKA has no composite-signature profile of its own.',
         refs: [
           {
             kind: 'draft',
@@ -4029,6 +4173,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'PKCS#11 v3.2 reached full OASIS Standard 2026-06-03; ML-KEM mechanisms (CKM_ML_KEM)',
         note: 'The published PKCS#11 v3.2 API defines ML-KEM-512/768/1024 via CKM_ML_KEM + C_EncapsulateKey / C_DecapsulateKey. Vendor API availability is documented below; those release references do not establish production deployment.',
+        lastReviewed: '2026-12-13',
         refs: [
           {
             kind: 'spec',
@@ -4049,6 +4194,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'PKCS#11 v3.2 reached full OASIS Standard 2026-06-03; ML-DSA + SLH-DSA mechanisms (CKM_ML_DSA, CKM_SLH_DSA)',
         note: 'The published PKCS#11 v3.2 API defines ML-DSA-44/65/87 (incl. HashML-DSA) + SLH-DSA via CKM_ML_DSA / CKM_SLH_DSA. Vendor API availability is documented below with its mechanism/version scope; it is separate from production deployment.',
+        lastReviewed: '2026-12-13',
         refs: [
           {
             kind: 'spec',
@@ -4156,6 +4302,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'OASIS Committee Specification Draft CSD02 (2026-05-07) — ML-KEM algorithm enumerations + native Encapsulate/Decapsulate operations',
         note: 'ML-KEM-512/768/1024 managed-object algorithm enumerations and the Encapsulate/Decapsulate operations are both defined natively in CSD02 (§6.1.15/§6.1.22, §11.12) — pqctoday-kmip implements the published set directly, no extension needed.',
+        lastReviewed: '2026-12-13',
         deploymentPosture: 'pilot',
         refs: [
           {
@@ -4173,6 +4320,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'OASIS Committee Specification Draft CSD02 (2026-05-07) — first-class hybrid KEM algorithm values',
         note: 'X25519MLKEM768 (0x5C) and SecP256r1MLKEM768 (0x5D) are first-class CryptographicAlgorithm values in CSD02 §11.12 — one managed object per hybrid pair, ordinary Encapsulate/Decapsulate, combiner runs inside the engine. Profiles CSD02 §3.3.3 separately mandates a third group, SecP384r1MLKEM1024, as a required TLS key-exchange group for the KMIP transport itself — the Specification still assigns it no managed-object codepoint, so the two documents are currently out of step on that one algorithm.',
+        lastReviewed: '2026-12-13',
         deploymentPosture: 'pilot',
         refs: [
           {
@@ -4190,6 +4338,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'OASIS CSD02 (2026-05-07) — ML-DSA algorithm enumeration used by KMIP’s existing Sign / SignatureVerify operations',
         note: 'ML-DSA-44/65/87 managed objects use the pre-existing KMIP Sign / SignatureVerify operations once the ML-DSA algorithm enum value is present — CSD02 adds the enum (plus 15 pre-hash Hash-ML-DSA-*/Hash-SLH-DSA-* variants, §11.12 Table 552), not new operations.',
+        lastReviewed: '2026-12-13',
         deploymentPosture: 'pilot',
         refs: [
           {

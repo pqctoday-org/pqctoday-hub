@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { ChevronDown, ChevronUp, CheckSquare, Square, Link2 } from 'lucide-react'
+import { CheckSquare, Square, Link2 } from 'lucide-react'
+import { Expander, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   PQC_LIBRARIES,
@@ -99,7 +100,7 @@ const RADAR_KEYS: { key: keyof PQCLibrary['radar']; label: string }[] = [
 
 const AlgoCheck: React.FC<{ supported: boolean; label: string }> = ({ supported, label }) => (
   <div
-    className={`text-xs px-1.5 py-0.5 rounded border ${supported ? 'bg-status-success/10 text-status-success border-status-success/40' : 'bg-muted/30 text-muted-foreground border-border'}`}
+    className={`type-chip px-1.5 py-0.5 rounded border ${supported ? 'bg-status-success/10 text-status-success border-status-success/40' : 'bg-muted/30 text-muted-foreground border-border'}`}
   >
     {label}
   </div>
@@ -123,18 +124,16 @@ const LibCard: React.FC<LibCardProps> = ({
   compareMode,
 }) => (
   <div
-    className={`glass-panel overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
+    className={`rounded-2xl border border-border bg-card overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
   >
     <div className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-bold text-foreground">{lib.name}</h3>
-            <span
-              className={`text-xs px-2 py-0.5 rounded-full border ${FIPS_COLORS[lib.fipsStatus]}`}
-            >
+            <h3 className="type-block-title">{lib.name}</h3>
+            <TagChip className={`px-2 py-0.5 border ${FIPS_COLORS[lib.fipsStatus]}`}>
               {FIPS_LABELS[lib.fipsStatus]}
-            </span>
+            </TagChip>
             <span className={`text-xs ${PERF_COLORS[lib.performanceTier]}`}>
               {lib.performanceTier}
             </span>
@@ -149,7 +148,9 @@ const LibCard: React.FC<LibCardProps> = ({
             <Button
               variant="ghost"
               onClick={onToggleSelect}
-              className="text-muted-foreground hover:text-primary transition-colors"
+              aria-label={`Select ${lib.name} for comparison`}
+              aria-pressed={isSelected}
+              className="text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
             >
               {isSelected ? (
                 <CheckSquare size={20} className="text-primary" />
@@ -158,18 +159,6 @@ const LibCard: React.FC<LibCardProps> = ({
               )}
             </Button>
           )}
-          <Button
-            variant="ghost"
-            onClick={onToggleExpand}
-            aria-label={isExpanded ? `Collapse ${lib.name}` : `Expand ${lib.name}`}
-            className="text-muted-foreground hover:text-primary transition-colors"
-          >
-            {isExpanded ? (
-              <ChevronUp size={20} aria-hidden="true" />
-            ) : (
-              <ChevronDown size={20} aria-hidden="true" />
-            )}
-          </Button>
         </div>
       </div>
 
@@ -202,114 +191,123 @@ const LibCard: React.FC<LibCardProps> = ({
       </div>
     </div>
 
-    {isExpanded && (
-      <div className="border-t border-border p-4 space-y-4">
-        <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">Key Differentiator</h4>
-          <p className="text-sm text-muted-foreground">{lib.keyDifferentiator}</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">FIPS Details</h4>
-          <p className="text-sm text-muted-foreground">{lib.fipsDetails}</p>
-          {(lib.fipsEvidenceUrl || lib.fipsRoadmapUrl) && (
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-              {lib.fipsEvidenceUrl && (
-                <a
-                  className="text-primary underline underline-offset-2"
-                  href={lib.fipsEvidenceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Validation evidence
-                </a>
-              )}
-              {lib.fipsRoadmapUrl && (
-                <a
-                  className="text-primary underline underline-offset-2"
-                  href={lib.fipsRoadmapUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Vendor roadmap
-                </a>
-              )}
+    <div className="border-t border-border px-4">
+      <Expander
+        title={`${lib.name} details`}
+        open={isExpanded}
+        onOpenChange={() => onToggleExpand()}
+        className="border-b-0"
+      >
+        {isExpanded && (
+          <div className="space-y-4 pb-4">
+            <div>
+              <h4 className="type-eyebrow mb-1">Key Differentiator</h4>
+              <p className="text-sm text-muted-foreground">{lib.keyDifferentiator}</p>
             </div>
-          )}
-        </div>
-        <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">Performance</h4>
-          <p className="text-sm text-muted-foreground">{lib.performanceNotes}</p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Platforms</h4>
-            <div className="flex flex-wrap gap-1">
-              {lib.platforms.map((p) => (
-                <span
-                  key={p}
-                  className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground"
-                >
-                  {p}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Language Bindings</h4>
-            <div className="flex flex-wrap gap-1">
-              {lib.bindings.map((b) => (
-                <span
-                  key={b}
-                  className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
-                >
-                  {b}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <h4 className="font-semibold text-sm text-status-success mb-1">Strengths</h4>
-            <ul className="space-y-0.5">
-              {lib.strengths.map((s, i) => (
-                <li key={i} className="text-sm text-muted-foreground">
-                  • {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-sm text-status-error mb-1">Limitations</h4>
-            <ul className="space-y-0.5">
-              {lib.limitations.map((s, i) => (
-                <li key={i} className="text-sm text-muted-foreground">
-                  • {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        {lib.dependencies.length > 0 && (
-          <div>
-            <h4 className="font-semibold text-sm text-foreground mb-2 flex items-center gap-1">
-              <Link2 size={14} className="text-primary" /> Dependencies &amp; Relationships
-            </h4>
-            <div className="space-y-1">
-              {lib.dependencies.map((dep, i) => (
-                <div key={i} className="text-sm flex items-center gap-2">
-                  <span className="text-xs px-1.5 py-0.5 rounded border border-border text-muted-foreground">
-                    {dep.relationship}
-                  </span>
-                  <span className="font-mono text-primary">{dep.target}</span>
-                  <span className="text-muted-foreground">— {dep.description}</span>
+            <div>
+              <h4 className="type-eyebrow mb-1">FIPS Details</h4>
+              <p className="text-sm text-muted-foreground">{lib.fipsDetails}</p>
+              {(lib.fipsEvidenceUrl || lib.fipsRoadmapUrl) && (
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                  {lib.fipsEvidenceUrl && (
+                    <a
+                      className="text-primary underline underline-offset-2"
+                      href={lib.fipsEvidenceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Validation evidence
+                    </a>
+                  )}
+                  {lib.fipsRoadmapUrl && (
+                    <a
+                      className="text-primary underline underline-offset-2"
+                      href={lib.fipsRoadmapUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Vendor roadmap
+                    </a>
+                  )}
                 </div>
-              ))}
+              )}
             </div>
+            <div>
+              <h4 className="type-eyebrow mb-1">Performance</h4>
+              <p className="text-sm text-muted-foreground">{lib.performanceNotes}</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <h4 className="type-eyebrow mb-1">Platforms</h4>
+                <div className="flex flex-wrap gap-1">
+                  {lib.platforms.map((p) => (
+                    <TagChip
+                      key={p}
+                      className="px-2 py-0.5 rounded border border-border text-muted-foreground"
+                    >
+                      {p}
+                    </TagChip>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h4 className="type-eyebrow mb-1">Language Bindings</h4>
+                <div className="flex flex-wrap gap-1">
+                  {lib.bindings.map((b) => (
+                    <TagChip
+                      key={b}
+                      className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
+                    >
+                      {b}
+                    </TagChip>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <h4 className="type-eyebrow text-status-success mb-1">Strengths</h4>
+                <ul className="space-y-0.5">
+                  {lib.strengths.map((s, i) => (
+                    <li key={i} className="text-sm text-muted-foreground">
+                      • {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 className="type-eyebrow text-status-error mb-1">Limitations</h4>
+                <ul className="space-y-0.5">
+                  {lib.limitations.map((s, i) => (
+                    <li key={i} className="text-sm text-muted-foreground">
+                      • {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            {lib.dependencies.length > 0 && (
+              <div>
+                <h4 className="type-eyebrow mb-2 flex items-center gap-1">
+                  <Link2 size={14} className="text-primary" /> Dependencies &amp; Relationships
+                </h4>
+                <div className="space-y-1">
+                  {lib.dependencies.map((dep, i) => (
+                    <div key={i} className="text-sm flex items-center gap-2">
+                      <TagChip className="px-1.5 py-0.5 rounded border border-border text-muted-foreground">
+                        {dep.relationship}
+                      </TagChip>
+                      <span className="font-mono text-primary">{dep.target}</span>
+                      <span className="text-muted-foreground">— {dep.description}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
-      </div>
-    )}
+      </Expander>
+    </div>
   </div>
 )
 
@@ -422,20 +420,20 @@ export const PQCLibraryExplorer: React.FC = () => {
             setCompareMode((v) => !v)
             if (compareMode) setSelectedIds(new Set())
           }}
-          className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${compareMode ? 'border-primary text-primary bg-primary/10' : 'border-border text-muted-foreground hover:border-primary hover:text-primary'}`}
+          className={`max-md:min-h-touch px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${compareMode ? 'border-primary text-primary bg-primary/10' : 'border-border text-muted-foreground hover:border-primary hover:text-primary'}`}
         >
           {compareMode ? `Compare (${selectedIds.size}/3)` : 'Compare Mode'}
         </Button>
       </div>
 
       {compareMode && compareLibs.length >= 2 && (
-        <div className="glass-panel p-4">
-          <h3 className="font-bold text-foreground mb-4">Library Comparison</h3>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <h3 className="type-block-title mb-4">Library Comparison</h3>
           <CompareTable libs={compareLibs} />
         </div>
       )}
       {compareMode && compareLibs.length < 2 && (
-        <div className="glass-panel p-4 text-center text-muted-foreground text-sm">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center text-muted-foreground text-sm">
           Select 2–3 libraries to compare.
         </div>
       )}
@@ -457,7 +455,7 @@ export const PQCLibraryExplorer: React.FC = () => {
       <KatValidationPanel
         specs={DEVAPI_KAT_SPECS}
         label="Crypto Dev APIs Known Answer Tests"
-        authorityNote="FIPS 204 · FIPS 186-5 · RFC 8032"
+        authorityNote="FIPS 204 · FIPS 186-5 · RFC 8032 · FIPS 202 · FIPS 180-4"
       />
     </div>
   )

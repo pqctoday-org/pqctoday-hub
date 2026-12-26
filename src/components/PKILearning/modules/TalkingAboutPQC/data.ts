@@ -36,7 +36,7 @@ export const CLAIMS: DrillItem[] = [
       },
       { text: 'Our product can never be broken by a quantum computer.', correct: false },
     ],
-    why: 'No cryptography is proven unbreakable, and standards bodies do not use the word “quantum-proof”. Naming the standard and the version gives the customer something they can check.',
+    why: 'No public-key cryptography is proven unbreakable. Naming the standard and the version gives the customer something they can check.',
   },
   {
     id: 'fips-in-process',
@@ -65,23 +65,26 @@ export const CLAIMS: DrillItem[] = [
         correct: true,
       },
     ],
-    why: 'NIST standardizes algorithms; it does not approve or recommend products. A CAVP certificate covers one implementation of one algorithm, not the product around it.',
+    why: 'NIST standardizes algorithms; it does not approve or recommend products. A CAVP certificate covers one tested implementation and the algorithms it lists, not the product around it.',
   },
   {
     id: 'us-deadline',
     prompt: `“The US requires everyone to switch by ${KEY_EST_YEAR}.”`,
     options: [
-      { text: `The US requires everyone to switch by ${KEY_EST_YEAR}.`, correct: false },
       {
-        text: `Under Executive Order 14412, US federal civilian high-value and high-impact systems, and the contractors serving them must use post-quantum key establishment by the end of ${KEY_EST_YEAR}.`,
+        text: `Executive Order 14412 and OMB M-26-15 legally require every US private-sector company, bank, and federal contractor to complete full PQC key-establishment and signature migration by the end of ${KEY_EST_YEAR}.`,
+        correct: false,
+      },
+      {
+        text: `EO 14412 and OMB M-26-15 bind US federal civilian agency high-value and high-impact systems (${KEY_EST_YEAR} key establishment; ${EO_14412.digitalSignatures} signatures); EO 14412 Sec. 6(c) tells the FAR Council to propose a rule (${KEY_EST_YEAR} target) that binds contractors only once finalized in the FAR and incorporated into contracts.`,
         correct: true,
       },
       {
-        text: `Quantum computers arrive in ${KEY_EST_YEAR}, so everyone must switch.`,
+        text: `US intelligence agencies confirmed that cryptographically relevant quantum computers arrive in ${KEY_EST_YEAR}, so Congress mandated an economy-wide ban on RSA and ECC across all US businesses by December ${KEY_EST_YEAR}.`,
         correct: false,
       },
     ],
-    why: 'Every real deadline belongs to someone and applies to specific systems. US national security systems follow a different schedule (CNSA 2.0), which reaches government suppliers through procurement requirements.',
+    why: 'Every real deadline belongs to someone and applies to specific systems. EO 14412 and OMB M-26-15 bind federal civilian agencies (2030 for key establishment, 2031 for digital signatures), whereas contractor obligations under EO 14412 Sec. 6(c) require a finalized FAR clause in a contract (and the 2031 signature date applies only to agencies). US National Security Systems follow a separate schedule under CNSA 2.0.',
   },
   {
     id: 'q-day',
@@ -133,13 +136,13 @@ export const QUESTIONS: DrillItem[] = [
     prompt: 'A buyer asks: “Is your product FIPS-validated for PQC?”',
     options: [
       {
-        text: 'Our FIPS 140-3 certificate number covers a specific version. The certificate gives the validated module name and version number, plus its tested operational environment, so let us check it together.',
+        text: 'Our FIPS 140-3 certificate number covers a specific version. The certificate gives the validated module name and version number, plus its tested operational environment, so let us check it together, including whether it lists the post-quantum algorithm as approved.',
         correct: true,
       },
       { text: 'Yes, we are FIPS.', correct: false },
       { text: 'FIPS does not apply to post-quantum cryptography.', correct: false },
     ],
-    why: 'A certificate covers a specific version and configuration. Post-quantum algorithms added later are only covered once a validation that includes them is complete.',
+    why: 'A certificate covers a specific version and configuration. Check that it, or its security policy, lists the post-quantum algorithm as approved. Post-quantum algorithms added later are only covered once a validation that includes them is complete.',
   },
   {
     id: 'replace-now',
@@ -152,7 +155,7 @@ export const QUESTIONS: DrillItem[] = [
       },
       { text: 'No, wait until quantum computers exist.', correct: false },
     ],
-    why: 'Finding the cryptography is usually the longest step. Panic overstates the risk, and waiting ignores data being copied today.',
+    why: 'Finding the cryptography comes first and takes real work. Panic overstates the risk, and waiting ignores data being copied today.',
   },
   {
     id: 'what-is-hybrid',
@@ -161,10 +164,10 @@ export const QUESTIONS: DrillItem[] = [
       { text: 'A halfway step that is less secure than full PQC.', correct: false },
       { text: 'It is just a marketing term.', correct: false },
       {
-        text: 'It uses a traditional and a post-quantum algorithm together, so the connection stays protected as long as either one holds.',
+        text: 'It uses a traditional and a post-quantum algorithm together, so the shared key stays secret as long as either one holds.',
         correct: true,
       },
     ],
-    why: 'Hybrid is a deliberate design that many standards bodies recommend during the transition, not a compromise. It is a good word to use once you have explained it.',
+    why: 'Hybrid is a deliberate design that national agencies such as Germany’s BSI and France’s ANSSI recommend during the transition, not a compromise. It is a good word to use once you have explained it.',
   },
 ]

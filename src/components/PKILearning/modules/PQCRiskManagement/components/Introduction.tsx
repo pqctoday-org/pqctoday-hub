@@ -14,10 +14,10 @@ import {
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { describeIndustryBreachBaseline } from '@/data/roiBaselines'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { THREAT_ENVIRONMENT_SECTION } from '../data/threatEnvironmentSection'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -49,7 +49,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldAlert size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why PQC Risk Management?</h2>
+          <h2 className="type-section-title">Why PQC Risk Management?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -61,6 +61,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             and elliptic-curve cryptography. Risk management provides a framework for assessing{' '}
             <em>when</em> this threat may become real, <em>what</em> assets are exposed, and{' '}
             <em>how</em> to prioritize migration efforts.
+          </p>
+          <p>
+            NIST IR 8547 explains the urgency with Mosca&apos;s theorem. Let X be the number of
+            years data must be kept secure, Y the estimated time to complete the transition and Z
+            the expected time until a CRQC is built. Organizations must start the transition before
+            X + Y exceeds Z.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <blockquote className="text-sm italic text-foreground/90">
@@ -75,21 +81,21 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Identify</div>
               <p className="text-xs text-muted-foreground">
                 Discover every cryptographic asset in your organization and map quantum
                 vulnerability exposure.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Quantify</div>
               <p className="text-xs text-muted-foreground">
-                Assign likelihood and impact scores to each risk, calculate composite risk levels,
-                and estimate exposure windows.
+                Assign likelihood and impact scores to each risk, multiply them into a risk level,
+                and note which data must stay secret past your planning year.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Prioritize</div>
               <p className="text-xs text-muted-foreground">
                 Rank risks by severity, align with compliance deadlines, and allocate migration
@@ -106,7 +112,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <AlertTriangle size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Key Concepts</h2>
+          <h2 className="type-section-title">Key Concepts</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -114,7 +120,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Understanding these is essential for building an effective risk register.
           </p>
           <div className="space-y-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2">
                 <Clock size={16} className="text-primary" />
                 <div className="text-sm font-bold text-foreground">CRQC Timeline</div>
@@ -135,7 +141,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 about.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2">
                 <Target size={16} className="text-status-warning" />
                 <div className="text-sm font-bold text-foreground">
@@ -146,13 +152,16 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <InlineTooltip term="HNDL">HNDL</InlineTooltip> attacks involve adversaries
                 capturing encrypted sessions today with the intent to decrypt them later. The
                 exposure depends on the session using quantum-vulnerable public-key key
-                establishment, an adversary recording the ciphertext, and the session secrets being
-                recoverable from that exchange. Long-lived sensitive data warrants assessment; this
-                does not mean all stored records or encrypted traffic can be harvested and
-                decrypted.
+                establishment, an adversary recording the ciphertext, the session secrets being
+                recoverable from that exchange, and the data still needing secrecy when it can be
+                decrypted. Long-lived sensitive data warrants assessment; this does not mean all
+                stored records or encrypted traffic can be harvested and decrypted. Signatures are
+                not exposed to HNDL, but a CRQC could let an attacker forge signatures that
+                verifiers still trust. NIST IR 8547 calls the move to post-quantum signatures urgent
+                too, because it takes longer, is more complex and involves more parties.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2">
                 <BarChart3 size={16} className="text-status-error" />
                 <div className="text-sm font-bold text-foreground">Risk Quantification</div>
@@ -179,7 +188,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-status-error/10">
             <AlertTriangle size={24} className="text-status-error" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             Weight by Quantum Vulnerability, Not Classical Strength
           </h2>
         </div>
@@ -206,7 +215,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <tr className="border-b border-border text-left">
                   <th className="py-2 pr-3 font-semibold text-muted-foreground">Algorithm</th>
                   <th className="py-2 px-3 font-semibold text-muted-foreground">
-                    Looks-strong (classical)
+                    Classical strength
                   </th>
                   <th className="py-2 pl-3 font-semibold text-status-error">
                     Quantum-vulnerability weight
@@ -222,7 +231,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   },
                   {
                     algo: 'ECC-256 (P-256)',
-                    classical: 'Appears far stronger than RSA-2048',
+                    classical: 'Somewhat stronger: 128 bits of security against 112',
                     quantum:
                       'Shor-vulnerable; classical key-size comparisons do not set an arrival date',
                   },
@@ -268,7 +277,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <ClipboardList size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Risk Management Process</h2>
+          <h2 className="type-section-title">The Risk Management Process</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -326,18 +335,17 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <BarChart3 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Executive Perspective</h2>
+          <h2 className="type-section-title">Executive Perspective</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             For CISOs and security leaders, quantum risk management is not a future concern &mdash;
             it&apos;s a present-day requirement. Regulatory bodies worldwide are setting transition
             timelines within their respective scopes, and the HNDL threat means long-lived sensitive
-            data carried over quantum-vulnerable key establishment can already be exposed to capture
-            today.
+            data carried over quantum-vulnerable key establishment can already be captured today.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="text-xs font-bold text-foreground mb-2">Regulatory Pressure</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
@@ -359,13 +367,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   after 2035
                 </li>
                 <li>
-                  &bull; EU Coordinated Implementation Roadmap v1.1 (June 2025): advisory 2030
-                  milestone for Member States&apos; national programmes; DORA and NIS2 impose cyber
+                  &bull; EU Coordinated Implementation Roadmap v1.1 (June 2025): advisory; high-risk
+                  use cases should move by the end of 2030; DORA and NIS2 impose cyber
                   risk-management duties rather than fixed PQC cutoff dates
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="text-xs font-bold text-foreground mb-2">Business Impact</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
@@ -393,13 +401,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Model CRQC scenarios, build a risk register, and visualize your exposure on a heatmap.
         </p>

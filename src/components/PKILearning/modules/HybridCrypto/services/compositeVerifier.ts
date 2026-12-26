@@ -22,7 +22,7 @@
 // composite is an AND construction, never a fallback (this is exactly the
 // property that makes composite NOT backward compatible).
 import { AsnConvert } from '@peculiar/asn1-schema'
-import { Certificate } from '@peculiar/asn1-x509'
+import { BasicConstraints, Certificate, KeyUsage, KeyUsageFlags } from '@peculiar/asn1-x509'
 import { ml_dsa44, ml_dsa65, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js'
 import { p256, p384 } from '@noble/curves/nist.js'
 import { ed25519 } from '@noble/curves/ed25519.js'
@@ -428,17 +428,19 @@ async function verifyClassical(
 }
 
 /**
- * Verify a composite certificate's self-signature.
- *
- * Self-signed only: the composite public key inside the certificate is used to
- * check the signature on it. That is what the workshop mints; a CA-issued
- * composite cert would need the issuer's key instead.
+ * Verify a composite certificate's signature — either self-signed (when
+ * `issuerDer` is omitted) or CA-issued against `issuerDer`'s composite SPKI.
  */
-export async function verifyCompositeCert(der: Uint8Array): Promise<CompositeVerifyResult> {
+export async function verifyCompositeCert(
+  der: Uint8Array,
+  issuerDer?: Uint8Array
+): Promise<CompositeVerifyResult> {
   const errors: string[] = []
   let cert: Certificate
+  let issuerCert: Certificate
   try {
     cert = AsnConvert.parse(der, Certificate)
+    issuerCert = issuerDer ? AsnConvert.parse(issuerDer, Certificate) : cert
   } catch (e) {
     return {
       recognized: false,
@@ -459,22 +461,51 @@ export async function verifyCompositeCert(der: Uint8Array): Promise<CompositeVer
     }
   }
 
-  const { signature, subjectPublicKeyInfo } = cert.tbsCertificate
+  const { signature } = cert.tbsCertificate
+  const signerSpki = issuerCert.tbsCertificate.subjectPublicKeyInfo
   if (signature.algorithm !== oid) {
     errors.push('The inner and outer certificate signature algorithm identifiers must match.')
   }
-  if (subjectPublicKeyInfo.algorithm.algorithm !== oid) {
-    errors.push('The subject public key profile must match the self-signature profile.')
+  if (signerSpki.algorithm.algorithm !== oid) {
+    errors.push(
+      issuerDer
+        ? 'The issuer public key profile must match the certificate signature profile.'
+        : 'The subject public key profile must match the self-signature profile.'
+    )
   }
   if (
-    [cert.signatureAlgorithm, signature, subjectPublicKeyInfo.algorithm].some(
+    [cert.signatureAlgorithm, signature, signerSpki.algorithm].some(
       (identifier) => identifier.parameters !== undefined
     )
   ) {
     errors.push('RFC 10073 requires absent parameters in composite algorithm identifiers.')
   }
 
-  const spk = new Uint8Array(subjectPublicKeyInfo.subjectPublicKey)
+  if (issuerDer) {
+    const certIssuerBytes = new Uint8Array(AsnConvert.serialize(cert.tbsCertificate.issuer))
+    const caSubjectBytes = new Uint8Array(AsnConvert.serialize(issuerCert.tbsCertificate.subject))
+    const namesMatch =
+      certIssuerBytes.length === caSubjectBytes.length &&
+      certIssuerBytes.every((b, idx) => b === caSubjectBytes[idx])
+    if (!namesMatch) {
+      errors.push('Certificate issuer DN does not match the signing CA subject DN.')
+    }
+    const bcExt = issuerCert.tbsCertificate.extensions?.find((e) => e.extnID === '2.5.29.19')
+    const isCA = bcExt
+      ? AsnConvert.parse(bcExt.extnValue.buffer, BasicConstraints).cA === true
+      : false
+    const kuExt = issuerCert.tbsCertificate.extensions?.find((e) => e.extnID === '2.5.29.15')
+    const canSignCerts = kuExt
+      ? (AsnConvert.parse(kuExt.extnValue.buffer, KeyUsage).toNumber() &
+          KeyUsageFlags.keyCertSign) !==
+        0
+      : true
+    if (!isCA || !canSignCerts) {
+      errors.push('Signing certificate is not a valid CA with keyCertSign usage.')
+    }
+  }
+
+  const spk = new Uint8Array(signerSpki.subjectPublicKey)
   const sig = new Uint8Array(cert.signatureValue)
 
   // §4.1 / §4.3 — split at the ML-DSA component's fixed length.

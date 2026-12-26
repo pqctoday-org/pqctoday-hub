@@ -4,12 +4,13 @@
  */
 import type { ModuleContent } from '@/types/ModuleContentTypes'
 import { getStandard } from '@/data/standardsRegistry'
+import { getAlgorithm } from '@/data/algorithmProperties'
 
 export const content: ModuleContent = {
   moduleId: 'pqc-candidates',
   version: '1.0.2',
-  lastReviewed: '2026-08-23',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     // ORDERED FOR THE SAMPLER, and this module is the clearest case for why.
@@ -35,6 +36,7 @@ export const content: ModuleContent = {
     getStandard('NIST IR 8545'), // HQC selection, March 2025; the fourth-round field incl. SIKE
     getStandard('FIPS 204'),
     getStandard('KpqC-Competition-Results'), // Jan 2025, the four Korean winners
+    getStandard('KpqC-April-2026-Notice'), // 22 Apr 2026, KS proposals for the two KEMs
     getStandard('FIPS 205'),
     getStandard('NIST IR 8413'), // Round 3 history
     getStandard('NIST IR 8547'),
@@ -59,9 +61,24 @@ export const content: ModuleContent = {
     getStandard('ISO-IEC-18033-2-2006-Amd-2-2026-Information-technology-Secur'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('ISO/IEC 18033-2:2006'), // m-pqc-candidates: wave 4c
+    // Active Library sources cited in lifecycleOutcomes.ts and worldwideBodies.ts
+    getStandard('HAWK-n-Key-Recovery-Reduces-to-SVP-in-Dimension-n-2-1'),
+    getStandard('BSI-Hinweise-zu-aktuellen-Entwicklungen-um-Classic-McEliece'),
+    getStandard('BSI TR-02102-1'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('ANSSI-PQC-FAQ-2025'),
+    getStandard('Japan CRYPTREC Report 2024'),
+    getStandard('ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra'),
   ],
 
-  algorithms: [],
+  algorithms: [
+    getAlgorithm('ML-KEM-768'),
+    getAlgorithm('ML-DSA-65'),
+    getAlgorithm('SLH-DSA-SHA2-128s'),
+    getAlgorithm('FN-DSA-512'),
+    getAlgorithm('HQC-128'),
+    getAlgorithm('Classic-McEliece-348864'),
+  ],
 
   deadlines: [
     {
@@ -74,19 +91,24 @@ export const content: ModuleContent = {
       year: 2025,
       source: 'NIST IR 8545',
     },
+    {
+      label: 'NIST IR 8610 — Round 3 selection (additional signatures)',
+      year: 2026,
+      source: 'NIST IR 8610',
+    },
   ],
 
   narratives: {
     overview:
-      'PQC standardisation is a continuous, multi-track process — not a single 2024 event. NIST has finalised one KEM (ML-KEM / FIPS 203) and two signatures (ML-DSA / FIPS 204, SLH-DSA / FIPS 205), with a third signature (FN-DSA / FIPS 206) still in development — no public draft has been released yet, so this hub cites the Falcon v1.2 specification it standardises until NIST publishes the final text. HQC was selected as the alternate KEM in March 2025, and a signature on-ramp is mid-flight — NIST IR 8610 (May 2026) closed Round 2 and advanced nine third-round candidates across four mathematical families; HAWK was withdrawn in July 2026, leaving eight, and NIST has set no standardisation year. Parallel national processes in Korea (KpqC), China (CACR / OSCCA), and Japan (CRYPTREC) plus international tracks at ISO/IEC, IETF, and ETSI shape what actually ships in different jurisdictions.',
+      'PQC standardization is a continuous, multi-track process — not a single 2024 event. NIST has finalized one KEM (ML-KEM / FIPS 203) and two signatures (ML-DSA / FIPS 204, SLH-DSA / FIPS 205), with a third signature (FN-DSA / FIPS 206) still in development — no public draft has been released yet, so this hub cites the Falcon v1.2 specification it standardizes until NIST publishes the final text. HQC was selected as the alternate KEM in March 2025, and a signature on-ramp is mid-flight — NIST IR 8610 (May 2026) closed Round 2 and advanced nine third-round candidates across four mathematical families; HAWK was withdrawn in July 2026, leaving eight, and NIST has set no standardization year. Parallel national processes in Korea (KpqC), China (CACR / OSCCA), and Japan (CRYPTREC) plus international tracks at ISO/IEC, IETF, and ETSI shape what actually ships in different jurisdictions.',
     keyConcepts:
-      'Four mathematical families on the table: MPC-in-the-Head (FAEST on AES, MQOM on the MQ problem, SDitH on syndrome decoding, all with hash-based proof machinery) — kilobyte-sized signatures, small keys. Multivariate (UOV, MAYO, QR-UOV, SNOVA) — tiny signatures, big keys, recovering from the 2025 wedge attack. Isogeny (SQIsign) — smallest combined size of any PQC candidate but young assumptions and slow signing. Lattice (HAWK) — integer-only sampling alternative to FN-DSA; withdrawn from the process in July 2026 after a key-recovery attack.',
+      'Four mathematical families on the table: MPC-in-the-Head (FAEST on AES, MQOM on the MQ problem, SDitH on syndrome decoding, all with hash-based proof machinery) — kilobyte-sized signatures, small keys. Multivariate (UOV, MAYO, QR-UOV, SNOVA) — tiny signatures, big keys, revised after the 2025 wedge attack. Isogeny (SQIsign) — smallest combined size of any PQC candidate but young assumptions and slow signing. Lattice (HAWK) — integer-only sampling alternative to FN-DSA; withdrawn from the process in July 2026 after a key-recovery attack.',
     validationProcess:
-      'A candidate enters a round, gets benchmarked against NIST evaluation criteria (security, performance, implementation characteristics, IP), and is subjected to public cryptanalysis. Attacks like the 2022 SIKE break and the 2025 Ran wedge attack cull candidates or force reparameterisation. NIST publishes a status report (IR series) at the end of each round summarising what advanced and why. Two real outcomes show the range: HAWK was withdrawn by its own team on 29 July 2026 after a key-recovery attack, so it leaves the process; Classic McEliece stays in BSI TR-02102-1, but since 1 October 2026 the BSI advises against new use of it in new developments, pending the guideline’s next revision.',
+      'A candidate enters a round, gets benchmarked against NIST evaluation criteria (security, cost and performance, algorithm and implementation characteristics), and is subjected to public cryptanalysis. Attacks like the 2022 SIKE break and the 2025 Ran wedge attack cull candidates or force reparameterization. NIST publishes a status report (IR series) at the end of each round summarizing what advanced and why. Two real outcomes show the range: HAWK was withdrawn by its own team on 29 July 2026 after a key-recovery attack, so it leaves the process; Classic McEliece stays in BSI TR-02102-1, but since 1 October 2026 the BSI advises against new use of it in new developments, pending the guideline’s next revision.',
     worldwideProcess:
-      'KpqC (Korea) concluded its competition in January 2025, selecting SMAUG-T and NTRU+ (KEMs) plus HAETAE and AIMer (signatures); we found no later Korean standardisation date in the documents we hold. CACR (China) selected LAC, AIGIS, and others. ISO/IEC SC 27 is where adoption of PQC algorithms into ISO/IEC 14888 and ISO/IEC 18033 would happen (we found no document confirming which it has adopted) — the gating step for jurisdictions that pin procurement to ISO rather than FIPS. ETSI, IETF, BSI, ANSSI, and CRYPTREC overlay regional or protocol-specific guidance.',
+      'KpqC (Korea) concluded its competition in January 2025, selecting SMAUG-T and NTRU+ (KEMs) plus HAETAE and AIMer (signatures); in its 22 April 2026 notice, the KpqC Research Group reported that Korean Standard (KS) proposals had been submitted for the two KEMs while proposals for the two signatures remained under review, with no final KS publication date set. CACR (China) announced winners in January 2020, including LAC.PKE, Aigis-enc and Aigis-sig. ISO/IEC SC 27 is where adoption of PQC algorithms into ISO/IEC 14888 and ISO/IEC 18033 would happen (ISO/IEC 14888-4 was published in June 2024, and ISO/IEC 18033-2 Amendment 2 (June 2026) adds FrodoKEM and Classic McEliece; we have not confirmed the full list of adopted algorithms) — the gating step for jurisdictions that pin procurement to ISO rather than FIPS. ETSI, IETF, BSI, ANSSI, and CRYPTREC overlay regional or protocol-specific guidance.',
     workshopSummary:
-      'Six interactive steps: (1) Lifecycle simulator — advance a candidate through rounds and watch real cryptanalysis events fire. (2) Family math — animated visualisers for MPCitH, multivariate, isogeny, lattice. (3) Candidate comparator — sort/filter the nine third-round candidates by use case (HAWK shown as withdrawn). (4) Cryptanalysis timeline — SIKE break, Rainbow break, wedge attack, parameter pivots. (5) Future rounds forecaster — projected KEM diversification and post-2030 review cycles. (6) Worldwide standardisation map — NIST + KpqC + CACR + ISO/IEC + ETSI + IETF + CRYPTREC parallel tracks.',
+      'Six interactive steps: (1) Lifecycle simulator — advance a candidate through rounds and watch real cryptanalysis events fire. (2) Family math — illustrated explainers for MPCitH, multivariate, isogeny, lattice. (3) Candidate comparator — sort/filter the nine third-round candidates by use case (HAWK shown as withdrawn). (4) Cryptanalysis timeline — SIKE break, Rainbow break, wedge attack, parameter pivots. (5) Future rounds forecaster — projected KEM diversification and post-2030 review cycles. (6) Worldwide standardization map — NIST + KpqC + CACR + ISO/IEC + ETSI + IETF + CRYPTREC parallel tracks.',
     relatedStandards:
       'NIST IR 8528 (first-round status report on additional signature schemes). NIST IR 8545 (HQC fourth-round selection). NIST IR 8547 (transition standards). FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA). KpqC Korea competition. CACR China competition.',
   },

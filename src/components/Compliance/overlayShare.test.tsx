@@ -16,8 +16,17 @@ vi.mock('./FrameworkConceptGraph', () => ({ FrameworkConceptGraph: () => null })
 
 const FILTERED = '/compliance?tab=landscape&q=tls&industry=Finance'
 
-async function copyFromOverlay(shareName: RegExp, expectedPath: string, onClose: () => void) {
-  const dialog = screen.getAllByRole('dialog').at(-1)!
+async function copyFromOverlay(
+  shareName: RegExp,
+  expectedPath: string,
+  onClose: () => void,
+  inline = false
+) {
+  // The concept graph opens in the page as a closed section, not as a dialog.
+  const dialog = inline
+    ? // eslint-disable-next-line testing-library/no-node-access -- the section is a plain container with no role
+      (document.querySelector('[data-closed-section]') as HTMLElement)
+    : screen.getAllByRole('dialog').at(-1)!
   fireEvent.click(within(dialog).getByRole('button', { name: shareName }))
   const menu = screen.getByRole('menu')
   expect(dialog.contains(menu)).toBe(false)
@@ -56,7 +65,7 @@ describe('Compliance overlays — Share in the header', () => {
         />
       </MemoryRouter>
     )
-    await copyFromOverlay(/^Share CNSA 2\.0/, '/compliance?framework=CNSA%202', onClose)
+    await copyFromOverlay(/^Share CNSA 2\.0/, '/compliance?framework=CNSA%202', onClose, true)
   })
 
   it('CertificateViewerHost copies /compliance?cert=<id> from its Copy link action', async () => {

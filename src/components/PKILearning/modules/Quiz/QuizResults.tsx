@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ScoreBreakdown } from './components/ScoreBreakdown'
-import { CheckYourself } from '@/components/grammar'
+import { CheckYourself, RoleButton } from '@/components/grammar'
 import { toCheckQuestion } from '../../common/quizCheckQuestion'
 import type { QuizScoreSummary, QuizQuestion, CategoryScore } from './types'
 import { CHECKPOINT_PASS_THRESHOLD } from '@/components/PKILearning/redesign/learnRedesign.helpers'
@@ -98,9 +98,7 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
           <Trophy className="text-primary" size={32} />
         </div>
         <h1 className="page-title mb-2">Quiz Complete</h1>
-        <div className={clsx('text-3xl md:text-5xl lg:text-6xl font-bold my-4', scoreColor)}>
-          {summary.overall.percentage}%
-        </div>
+        <div className={clsx('type-hero-stat my-4', scoreColor)}>{summary.overall.percentage}%</div>
 
         {/* Pass / Fail badge — CHECKPOINT_PASS_THRESHOLD% passing grade */}
         {summary.overall.percentage >= CHECKPOINT_PASS_THRESHOLD ? (
@@ -114,7 +112,7 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
             <span className="text-sm font-bold text-status-error">NOT PASSED</span>
           </div>
         )}
-        <p className="text-[11px] text-muted-foreground mb-3">
+        <p className="type-small text-muted-foreground mb-3">
           Passing grade: {CHECKPOINT_PASS_THRESHOLD}%
         </p>
 
@@ -161,7 +159,7 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
         <Button
           variant="ghost"
           onClick={() => setShowReview((prev) => !prev)}
-          className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors w-full justify-center"
+          className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-hover transition-colors w-full justify-center"
         >
           {showReview ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           {showReview ? 'Hide Review' : 'Review All Answers'}
@@ -186,10 +184,10 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
 
       {/* Actions */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <Button variant="gradient" onClick={onRetake} className="gap-2">
+        <RoleButton emphasis="primary" onClick={onRetake} className="gap-2">
           <RotateCcw size={16} />
           Retake Quiz
-        </Button>
+        </RoleButton>
         <Button variant="outline" onClick={onChangeTopics} className="gap-2">
           <ArrowLeft size={16} />
           Try Different Topics

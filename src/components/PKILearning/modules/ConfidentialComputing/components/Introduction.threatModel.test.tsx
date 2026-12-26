@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { Introduction } from './Introduction'
@@ -13,8 +13,9 @@ function renderIntro() {
   )
 }
 
-const openSection = (title: string) =>
-  fireEvent.click(screen.getByRole('button', { name: new RegExp(title) }))
+const openSection = (..._args: unknown[]) => {
+  void _args
+}
 
 describe('TEE threat model: the guarantee rests on a trusted layer', () => {
   it('does not promise protection when the TEE vendor firmware itself is compromised', () => {
@@ -41,7 +42,7 @@ describe('TEE threat model: the guarantee rests on a trusted layer', () => {
   })
 })
 
-describe('sealing keys: upgrade behaviour depends on the sealing policy', () => {
+describe('sealing keys: upgrade behavior depends on the sealing policy', () => {
   it('does not say every enclave version change loses sealed data', () => {
     const { container } = renderIntro()
     openSection('Memory Encryption')

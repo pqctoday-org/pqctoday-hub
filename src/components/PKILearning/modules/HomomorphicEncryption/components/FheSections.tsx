@@ -339,7 +339,11 @@ export const FheFundamentalsSection: React.FC = () => (
               'Main attack surface',
               'Plaintext is absent, but timing, traffic, access patterns, circuit shape, dimensions and implementation leakage remain',
             ],
-            ['Speed', 'Near native', '10³–10⁶× slower; needs GPU/FPGA at scale'],
+            [
+              'Speed',
+              'Near native',
+              '10³–10⁶× slower; GPUs, FPGAs or purpose-built chips reduce it',
+            ],
             [
               'Integrity of the result',
               'Attested code',
@@ -362,7 +366,7 @@ export const FheFundamentalsSection: React.FC = () => (
     </div>
 
     <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 space-y-2">
-      <h3 className="text-sm font-bold text-foreground">Threat model before scheme choice</h3>
+      <h3 className="type-block-title">Threat model before scheme choice</h3>
       <p className="text-xs text-muted-foreground">
         FHE primarily hides plaintext from the evaluator. It does not automatically prove that the
         evaluator ran the right circuit, authenticate ciphertexts, hide request timing or size,
@@ -387,9 +391,7 @@ export const FheSchemesSection: React.FC = () => (
     <KeyTakeaways items={TAKEAWAYS.schemes} />
 
     <div className="space-y-2">
-      <h3 className="text-sm font-bold text-foreground">
-        The four schemes in ISO/IEC 28033 (under development)
-      </h3>
+      <h3 className="type-block-title">The four schemes in ISO/IEC 28033 (under development)</h3>
       <p className="text-xs text-muted-foreground">
         Every ciphertext carries a small random error (&ldquo;noise&rdquo;). Additions grow it a
         little and multiplications grow it a lot. Once it is too large, decryption fails.{' '}
@@ -429,7 +431,7 @@ export const FheSchemesSection: React.FC = () => (
     <FheFixedPointAndFit />
 
     <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2">
-      <h3 className="text-sm font-bold text-foreground">Parameter-selection checklist</h3>
+      <h3 className="type-block-title">Parameter-selection checklist</h3>
       <ol className="list-decimal pl-5 text-xs text-muted-foreground space-y-1">
         <li>Define plaintext type, range, packing and required output precision.</li>
         <li>
@@ -455,7 +457,7 @@ export const FheSchemesSection: React.FC = () => (
       id="fhe-noisy-results"
       className="bg-muted/50 rounded-lg p-4 border border-border space-y-3"
     >
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <Lock size={14} className="text-primary" />
         Decryption results are noisy: what that means and how to read them
       </h3>
@@ -502,8 +504,8 @@ export const FheSchemesSection: React.FC = () => (
           <span className="font-mono">Decode</span>, and that “the Lattigo API does not provide
           automatic IND-CPA-D security”.
         </p>
-        <div className="rounded-md border border-border bg-background/60 p-3 mt-2">
-          <div className="text-[11px] text-status-warning mb-1">
+        <div className="border-t border-border pt-3 mt-2">
+          <div className="type-small text-status-warning mb-1">
             Illustration with made-up numbers, not a measurement
           </div>
           <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
@@ -527,8 +529,8 @@ export const FheSchemesSection: React.FC = () => (
           Rounding removes the low-order noise bits; it cannot recover bits the noise has already
           destroyed.
         </p>
-        <div className="rounded-md border border-border bg-background/60 p-3 mt-2">
-          <div className="text-[11px] text-status-success mb-1">
+        <div className="border-t border-border pt-3 mt-2">
+          <div className="type-small text-status-success mb-1">
             Measured on our test setup (CKKS, Lattigo v6.2.0 default bootstrappable set, scale 2^40)
           </div>
           <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
@@ -579,7 +581,7 @@ export const FheSchemesSection: React.FC = () => (
           every copy computes the same width. Two-prime parameter sets may flood up to σ = 2^80,
           one-prime sets up to 2^62. The first version was {WIDTH_SHORTFALL_BITS} bits narrower than
           this at n = 2^16 (it left out the √24 and √n factors) and counted one copy of the key;
-          that is corrected (pqctoday-hsm #355).
+          that is corrected (pqctoday-hsm PR 355).
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           <strong>Measured cost at default parameters:</strong> with the policy used for the
@@ -608,8 +610,9 @@ export const FheSchemesSection: React.FC = () => (
           <strong>{FLOOD_ID3.depth3} bits</strong> after three (
           <EvidenceCite of="metaBtsLmssDepth3">depth 3</EvidenceCite>), against a bar of{' '}
           {GATE_F_BAR_BITS} bits. That is a margin of only about {FLOOD_ID3.margin} bits, and it is
-          set by the paper’s exact sizing, not by rounding in our implementation. An unflooded owner
-          release on this set keeps 31.0 bits (
+          set by the paper’s exact sizing, not by rounding in our implementation. OpenFHE’s authors
+          say the paper’s formula carries an incorrect √(2n) factor, so it may add more noise than
+          needed. An unflooded owner release on this set keeps 31.0 bits (
           <EvidenceCite of="metaBtsOwner">owner run</EvidenceCite>). The set costs about twice the
           bootstrap time per refresh, 3 multiplications between refreshes instead of 9, and a 12 %
           larger key set. The default set stays in use for owner releases.
@@ -652,7 +655,7 @@ export const FheKeysOperationsSection: React.FC = () => (
 
     {/* Keys */}
     <div className="space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <KeyRound size={16} className="text-primary" />
         FHE keys: one small secret, many large public keys
       </h3>
@@ -667,7 +670,7 @@ export const FheKeysOperationsSection: React.FC = () => (
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-xs font-bold text-foreground">{k.name}</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                   k.secret
                     ? 'text-status-success border-success/30'
                     : 'text-muted-foreground border-border'
@@ -677,7 +680,7 @@ export const FheKeysOperationsSection: React.FC = () => (
               </span>
             </div>
             <p className="text-xs text-muted-foreground">{k.what}</p>
-            <p className="text-[11px] text-foreground/70 mt-1">Size: {k.sizeOrder}</p>
+            <p className="type-small text-foreground/70 mt-1">Size: {k.sizeOrder}</p>
           </div>
         ))}
       </div>
@@ -705,7 +708,7 @@ export const FheKeysOperationsSection: React.FC = () => (
 
     {/* AES / transciphering */}
     <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <Lock size={16} className="text-primary" />
         Does FHE work with AES?
       </h3>
@@ -740,7 +743,7 @@ export const FheKeysOperationsSection: React.FC = () => (
       <p className="text-xs text-muted-foreground">
         This keeps uploads at plaintext size instead of FHE size. Use Kreyvium&apos;s 128-bit key:
         Trivium&apos;s 80-bit key falls below the federal minimum of 112 bits of security strength
-        for applying cryptographic protection, before Grover.
+        for applying cryptographic protection, even before counting Grover&apos;s algorithm.
       </p>
     </div>
   </div>
@@ -753,17 +756,17 @@ export const FheQuantumSection: React.FC = () => (
 
     {/* Quantum exposure */}
     <div className="space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <AlertTriangle size={16} className="text-primary" />
         FHE against the quantum threat
       </h3>
       <p className="text-xs text-muted-foreground">
         Lattice FHE has <strong>no known quantum break</strong>. It rests on the (Ring-)Learning
         With Errors family behind ML-KEM; for a stated post-quantum level, pick parameters from the
-        HE Standard&apos;s quantum tables (common defaults target classical 128-bit security) (not
-        sourced in the Library). FHE schemes themselves are not NIST-standardized. An FHE{' '}
-        <em>deployment</em> is a different matter, because the parts around the scheme are usually
-        still classical:
+        quantum-security tables in the community&apos;s 2024 Security Guidelines for Implementing
+        Homomorphic Encryption, because common defaults target classical 128-bit security. FHE
+        schemes themselves are not NIST-standardized. An FHE <em>deployment</em> is a different
+        matter, because the parts around the scheme are usually still classical:
       </p>
       <p className="text-xs text-muted-foreground">
         The UK ICO says the security of most HE schemes rests on hard mathematical problems
@@ -791,6 +794,8 @@ export const FheQuantumSection: React.FC = () => (
                 <td className="p-2 text-center">
                   {row.broken ? (
                     <span className="text-status-error font-bold">Yes</span>
+                  ) : row.note ? (
+                    <span className="text-status-warning font-bold">{row.note}</span>
                   ) : (
                     <span className="text-status-success font-bold">No</span>
                   )}
@@ -813,17 +818,17 @@ const LifecycleLinks: React.FC<{
 }> = ({ view, open, label }) =>
   open ? (
     <div className="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label={label}>
-      <span className="text-[11px] text-muted-foreground">Try it in the workshop:</span>
+      <span className="type-small text-muted-foreground">Try it in the workshop:</span>
       <Button size="sm" variant="outline" onClick={() => open(view, 'concepts')}>
-        Interactive view (step 2) <ArrowRight size={12} className="ml-1" />
+        Interactive view (step 1) <ArrowRight size={12} className="ml-1" />
       </Button>
       <Button size="sm" variant="outline" onClick={() => open(view, 'flows')}>
-        Flow diagram (step 1) <ArrowRight size={12} className="ml-1" />
+        Flow diagram (step 2) <ArrowRight size={12} className="ml-1" />
       </Button>
     </div>
   ) : null
 
-/** Learn section 8: the HSM as FHE key custodian, its decryption policy and the decryption-oracle limitation. */
+/** Learn section 9: the HSM as FHE key custodian, its decryption policy and the decryption-oracle limitation. */
 export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleView }> = ({
   onOpenLifecycleView,
 }) => (
@@ -833,11 +838,11 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
     {/* HSM role */}
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+        <h3 className="type-block-title mb-2 flex items-center gap-2">
           <ShieldCheck size={14} className="text-primary" />
           HSM as FHE key custodian
         </h3>
-        <p className="text-[11px] text-status-warning mb-2">
+        <p className="type-small text-status-warning mb-2">
           Deployment pattern: our composition of standard HSM functions around library calls. No FHE
           library or paper defines an HSM role.
         </p>
@@ -867,7 +872,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
         </p>
       </div>
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+        <h3 className="type-block-title mb-2 flex items-center gap-2">
           <Cpu size={14} className="text-primary" />
           Can the HSM run FHE itself?
         </h3>
@@ -885,8 +890,9 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
           </li>
           <li>
             <span className="text-status-error font-bold">No:</span> homomorphic evaluation and
-            bootstrapping. They need GBs of keys in memory plus GPU or FPGA acceleration. They need
-            no secret, so running them in the HSM would add nothing but load.
+            bootstrapping. They need GBs of keys in memory and heavy arithmetic. They run on
+            ordinary CPUs; GPUs or FPGAs make them faster. They need no secret, so running them in
+            the HSM would add nothing but load.
           </li>
         </ul>
         <p className="text-xs text-muted-foreground mt-2">
@@ -900,7 +906,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
       id="fhe-security-model"
       className="bg-muted/50 rounded-lg p-4 border border-border space-y-2"
     >
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <ShieldCheck size={14} className="text-primary" />
         The security model as implemented in this lab&apos;s HSM
       </h3>
@@ -933,7 +939,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
     </div>
 
     <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <Cpu size={14} className="text-primary" />
         Streaming evaluation keys and Montgomery arithmetic
       </h3>
@@ -1015,7 +1021,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Single runs, 8 limbs per call unless noted, software token (an educational engine, not
         hardware custody). Files: <EvidenceCite of="macToken">Mac (M4 Pro)</EvidenceCite>,{' '}
         <EvidenceCite of="mx95">MX95</EvidenceCite>,{' '}
@@ -1092,7 +1098,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
     </div>
 
     <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <Lock size={14} className="text-primary" />
         The HSM decryption policy: what the pqctoday HSM simulation makes configurable
       </h3>
@@ -1148,7 +1154,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
     </div>
 
     <div className="bg-warning/10 rounded-lg p-4 border border-warning/30 space-y-3">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <AlertTriangle size={14} className="text-status-warning" />
         The decryption-oracle limitation
       </h3>
@@ -1233,7 +1239,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
             </tbody>
           </table>
         </div>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           The educational software token used in the workshop has no tamper resistance, so on a
           board these controls have to cover the host it runs on as well.
         </p>
@@ -1277,7 +1283,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
       id="fhe-key-rotation"
       className="bg-muted/50 rounded-lg p-4 border border-border space-y-2"
     >
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <KeyRound size={14} className="text-primary" />
         Key rotation without decrypting stored data
       </h3>
@@ -1310,7 +1316,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
           who already holds the old secret.
         </li>
       </ul>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Measured with the software token in a container on a Mac, not on a board (
         <EvidenceCite of="rotation">rotation run</EvidenceCite>).
       </p>
@@ -1322,7 +1328,7 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
     </div>
 
     <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <KeyRound size={14} className="text-primary" />
         Threshold decryption: value and limits
       </h3>
@@ -1370,16 +1376,18 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
   </div>
 )
 
-/** Learn section 9: open-source implementations of the draft schemes. */
-export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLifecycleView }> = ({
-  onOpenLifecycleView,
-}) => (
+/** Learn section 8: open-source implementations of the draft schemes. */
+export const FheImplementationsSection: React.FC<{
+  onOpenLifecycleView?: OpenLifecycleView
+  /** The rotation and shared-decryption cards exist only on the advanced path. */
+  showAdvancedViews?: boolean
+}> = ({ onOpenLifecycleView, showAdvancedViews = true }) => (
   <div className="space-y-6 text-sm text-foreground/80">
     <KeyTakeaways items={TAKEAWAYS.implementations} />
 
     {/* Implementations */}
     <div className="space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <Server size={16} className="text-primary" />
         Open-source implementations of the ISO/IEC 28033 draft schemes
       </h3>
@@ -1406,21 +1414,19 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
                   >
                     {lib.name}
                   </a>
-                  <div className="text-[10px] text-muted-foreground">{lib.maintainer}</div>
+                  <div className="type-small text-muted-foreground">{lib.maintainer}</div>
                 </td>
                 <td className="p-2 text-muted-foreground whitespace-nowrap">
                   <div>Current: {lib.currentVersion}</div>
-                  <div className="text-[10px]">
-                    Tested: {lib.testedVersion ?? 'not tested here'}
-                  </div>
-                  <div className="text-[10px]">Checked {lib.checkedOn}</div>
+                  <div className="type-small">Tested: {lib.testedVersion ?? 'not tested here'}</div>
+                  <div className="type-small">Checked {lib.checkedOn}</div>
                 </td>
                 <td className="p-2 text-muted-foreground font-mono">{lib.license}</td>
                 <td className="p-2 text-muted-foreground">{lib.schemes}</td>
                 <td className="p-2 text-muted-foreground">
                   {lib.wasm}
                   {lib.caveat && (
-                    <div className="text-[10px] text-status-warning mt-0.5">{lib.caveat}</div>
+                    <div className="type-small text-status-warning mt-0.5">{lib.caveat}</div>
                   )}
                 </td>
               </tr>
@@ -1437,7 +1443,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
       id="fhe-reference-runs"
       className="bg-muted/50 rounded-lg p-4 border border-border space-y-2"
     >
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <ShieldCheck size={14} className="text-primary" />
         Checking our numbers against other libraries
       </h3>
@@ -1479,7 +1485,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
         Our own two Lattigo reference runs, key rotation without decryption and 2-of-2 shared
         decryption, are interactive in the workshop, with their measured numbers.
       </p>
-      {onOpenLifecycleView && (
+      {onOpenLifecycleView && showAdvancedViews && (
         <div
           className="flex flex-wrap gap-2"
           role="group"
@@ -1507,7 +1513,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
       id="fhe-openfhe-export"
       className="bg-muted/50 rounded-lg p-4 border border-border space-y-2"
     >
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <KeyRound size={14} className="text-primary" />
         The HSM&apos;s own key set, used by OpenFHE
       </h3>
@@ -1529,7 +1535,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
       </p>
       <FactsTable rows={OPENFHE_ITERATIVE_ROWS} />
       <p className="text-xs text-muted-foreground">{OPENFHE_EXPORT_LIMITS}</p>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Merged: {OPENFHE_EXPORT_REFS.map(citeMerged).join('; ')}.
       </p>
     </div>
@@ -1538,7 +1544,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
       id="fhe-compute-service"
       className="bg-muted/50 rounded-lg p-4 border border-border space-y-2"
     >
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <Server size={14} className="text-primary" />
         An encrypted risk-scoring service
       </h3>
@@ -1559,7 +1565,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
       <FactsTable rows={COMPUTE_SERVICE_MACHINE_ROWS} />
       <p className="text-xs text-muted-foreground">{COMPUTE_SERVICE_MACHINES_SAME_RESULT}</p>
       <p className="text-xs text-muted-foreground">{COMPUTE_SERVICE_LIMITS}</p>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Merged: {citeMerged(COMPUTE_SERVICE_REF)}; {citeMerged(COMPUTE_SERVICE_RUNS_REF)};{' '}
         {citeMerged(COMPUTE_SERVICE_KMIP_REF)}. The custodian of the first virtual machine run and
         the board run was built from pqctoday-hsm main at {COMPUTE_SERVICE_RUNS_CUSTODIAN_COMMIT}.
@@ -1567,7 +1573,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
     </div>
 
     <div id="fhe-tfhe-loan" className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-      <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <h3 className="type-block-title flex items-center gap-2">
         <Server size={14} className="text-primary" />
         TFHE: an encrypted loan pre-qualification
       </h3>
@@ -1579,7 +1585,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
       </p>
       <FactsTable rows={TFHE_LOAN_ROWS} />
       <p className="text-xs text-muted-foreground">{TFHE_LOAN_LIMITS}</p>
-      <p className="text-[11px] text-muted-foreground">Merged: {citeMerged(TFHE_LOAN_REF)}.</p>
+      <p className="type-small text-muted-foreground">Merged: {citeMerged(TFHE_LOAN_REF)}.</p>
     </div>
   </div>
 )

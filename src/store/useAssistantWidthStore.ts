@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * The width the learner chose for the docked Assistant. Kept on this device only: a number of
- * pixels, nothing else. `null` means "automatic": 520 px on a wide window, 400 px on a narrower one.
+ * pixels, nothing else. `null` means "automatic": 440 px on a wide window, 380 px on a narrower one.
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { guardedJSONStorage } from './guardedStorage'
 
-export const ASSISTANT_WIDTH_MIN = 400
-export const ASSISTANT_WIDTH_MAX = 640
+export const ASSISTANT_WIDTH_MIN = 340
+export const ASSISTANT_WIDTH_MAX = 560
 /** Step of the Wider and Narrower buttons. */
 export const ASSISTANT_WIDTH_STEP = 60
 /** Step of the arrow keys on the resize handle. */
@@ -16,21 +16,20 @@ export const ASSISTANT_WIDTH_KEY_STEP = 20
 /** The page always keeps at least this much room beside the drawer. */
 export const ASSISTANT_PAGE_MIN_PX = 640
 /** The window width from which the automatic width is the wide one. */
-const WIDE_WINDOW_PX = 1280
-const AUTOMATIC_WIDE = 520
+const WIDE_WINDOW_PX = 1440
+const AUTOMATIC_LAPTOP = 380
+const AUTOMATIC_WIDE = 440
 
 const viewportWidth = (): number => (typeof window === 'undefined' ? 1440 : window.innerWidth)
 
-/** The window width below which a Workbench route gets the narrower drawer (owner decision D1). */
-const WORKBENCH_NARROW_BELOW_PX = 1440
-
 /**
- * The width used when the learner has not chosen one: 520 px on a wide window, 400 px on a narrower one, and on a Workbench
- * route 400 px below 1,440 px (the tool keeps its controls and instrument in view).
+ * The width used when the learner has not chosen one: 380 px on laptops (< 1,440 px) so lessons
+ * and directories keep breathable reading width alongside the 68 px icon rail, and 440 px on
+ * wide windows (>= 1,440 px).
  */
-export function automaticWidth(viewport: number = viewportWidth(), workbench = false): number {
-  if (workbench && viewport < WORKBENCH_NARROW_BELOW_PX) return ASSISTANT_WIDTH_MIN
-  return viewport >= WIDE_WINDOW_PX ? AUTOMATIC_WIDE : ASSISTANT_WIDTH_MIN
+export function automaticWidth(viewport: number = viewportWidth(), _workbench = false): number {
+  void _workbench
+  return viewport >= WIDE_WINDOW_PX ? AUTOMATIC_WIDE : AUTOMATIC_LAPTOP
 }
 
 /** The widest the drawer may be in a window of this width. Never below the minimum. */

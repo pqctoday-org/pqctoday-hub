@@ -12,7 +12,7 @@ import {
   VPN_SIM_EXECUTION_NOTES,
   vpnSimRunMarkdown,
 } from './opsArtifacts'
-import { generateConfig as sshConfig } from '@/components/PKILearning/modules/VPNSSHModule/components/SSHConfigGenerator'
+import { generateConfig as sshConfig } from '@/components/PKILearning/modules/SshPqcModule/components/SSHConfigGenerator'
 import { computeCertificateCapacity, CERT_CAPACITY_ASSUMPTIONS } from '@/data/certCapacityDefaults'
 
 describe('operations scope', () => {

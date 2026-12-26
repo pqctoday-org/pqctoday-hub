@@ -10,6 +10,8 @@ const SECTION_MAP: Record<string, string> = {
   '/openssl': 'openssl',
   '/threats': 'threats',
   '/library': 'library',
+  '/ai': 'ai',
+  '/quantum': 'quantum',
   '/leaders': 'leaders',
   '/compliance': 'compliance',
   '/migrate': 'migrate',
@@ -20,6 +22,7 @@ const SECTION_MAP: Record<string, string> = {
   '/explore': 'explore',
   '/patents': 'patents',
   '/navigate': 'navigate',
+  '/world': 'world',
   '/revisions': 'revisions',
   '/about': 'about',
   // '/' is deliberately excluded — every session hits it, so counting it would

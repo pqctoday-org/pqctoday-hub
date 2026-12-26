@@ -70,7 +70,7 @@ export function PolicyTimeline({
         {years.map((y) => (
           <span
             key={y}
-            className="absolute -translate-x-1/2 text-[9px] font-mono text-muted-foreground"
+            className="absolute -translate-x-1/2 type-code font-mono text-muted-foreground"
             style={{ left: `${pct(Date.UTC(y, 0, 1))}%` }}
           >
             {y}
@@ -86,7 +86,7 @@ export function PolicyTimeline({
           aria-hidden
         >
           <span
-            className={`absolute -top-0.5 left-1 text-[8px] font-semibold whitespace-nowrap ${isToday ? 'text-primary' : 'text-status-warning'}`}
+            className={`absolute -top-0.5 left-1 type-small font-semibold whitespace-nowrap ${isToday ? 'text-primary' : 'text-status-warning'}`}
           >
             {isToday ? 'today' : 'as of'}
           </span>
@@ -110,7 +110,7 @@ export function PolicyTimeline({
                   ? 'bg-status-success/30 border-status-success/60'
                   : 'bg-status-warning/30 border-status-warning/60'
             return (
-              <div key={i} className="flex items-center gap-2 text-[10px]">
+              <div key={i} className="flex items-center gap-2 type-small">
                 <div className="w-[140px] shrink-0 truncate text-right">
                   <span className={`font-semibold ${toneText}`}>{b.rule.title}</span>{' '}
                   <span className="text-muted-foreground">
@@ -127,7 +127,7 @@ export function PolicyTimeline({
                   />
                   {b.oneSided && (
                     <span
-                      className="absolute top-1/2 -translate-y-1/2 text-destructive text-[9px]"
+                      className="absolute top-1/2 -translate-y-1/2 text-destructive type-small"
                       style={{ left: `calc(${right}% - 6px)` }}
                     >
                       ▸
@@ -140,7 +140,7 @@ export function PolicyTimeline({
         </div>
       </div>
 
-      <p className="mt-2 text-[9.5px] text-muted-foreground">
+      <p className="mt-2 type-small text-muted-foreground">
         Bars show when each time-bounded rule is in force; ▸ = one-sided (in force from that date
         onward). The vertical line is today.
       </p>

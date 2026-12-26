@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -32,13 +33,13 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
   const scenarios: Scenario[] = [
     {
       id: 'binary-sign-verify',
-      title: '1. Generate a ML-DSA-65 keypair and sign a binary hash',
+      title: '1. Generate a ML-DSA-65 keypair and sign a message',
       description:
         'Select ML-DSA-65 in the Workshop, generate a keypair, enter text to sign, and step through the signing and verification process. Compare the signature size against classical algorithms in the side-by-side panel.',
       badge: 'Signing',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The ML-DSA-65 signature is 3,309 B compared to 64 B for ECDSA P-256 — a 51x increase. However, signing and verification remain fast because lattice operations are computationally efficient.',
+        'The ML-DSA-65 signature is 3,309 B compared to 64 B for ECDSA P-256 — a 52x increase. However, signing and verification remain fast because lattice operations are computationally efficient.',
       config: { step: 0 },
     },
     {
@@ -54,13 +55,13 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
     },
     {
       id: 'rpm-size-compare',
-      title: '3. Compare signature sizes: ECDSA vs ML-DSA-87 for RPM packages',
+      title: '3. Compare signature sizes: RSA-4096 vs ML-DSA-87 for RPM packages',
       description:
-        'In the Package Signing workshop, toggle between Classical (RSA-4096), PQC (ML-DSA-87), and Hybrid (ML-DSA-87+Ed448) modes. Compare the RPM signature header sizes and observe the size of the hybrid signature that RPM 6 adds alongside the RSA signature.',
+        'In the Package Signing workshop, toggle between Classical (RSA-4096), PQC (ML-DSA-87), and Hybrid (ML-DSA-87+Ed448) modes. Compare the RPM signature header sizes and observe the size of the hybrid signature that RHEL 10.1 adds alongside the RSA signature.',
       badge: 'Packages',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'Hybrid mode produces a signature of ~4,741 B (4,627 B ML-DSA-87 + 114 B Ed448 = 4,741 B). Red Hat keeps the RSA signature in the package as well: systems that understand the RPM 6 header format verify both signatures, and older systems validate only the RSA signature.',
+        'Hybrid mode produces a signature of ~4,741 B (4,627 B ML-DSA-87 + 114 B Ed448 = 4,741 B). Red Hat keeps the RSA signature in the package as well: systems that understand the RPM 6 header format verify both signatures, and older systems validate only the RSA signature. Signing your own packages this way is a Technology Preview in RHEL.',
       config: { step: 2 },
     },
     {
@@ -71,7 +72,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
       badge: 'Sigstore',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'The key advantage of Sigstore is that developers have no long-term artifact-signing private keys to manage, rotate, or protect. The ephemeral keypair — ECDSA P-256 in Fulcio today, with ML-DSA-65 as the post-quantum upgrade — lives for ~20 minutes, and the transparency log (Rekor) serves as the permanent verification anchor.',
+        'The key advantage of Sigstore is that developers have no long-term artifact-signing private keys to manage, rotate, or protect. The ephemeral keypair is ECDSA P-256 today; ML-DSA is a possible post-quantum upgrade. Sigstore’s October 2026 proposal would drop the short-lived key, the certificate and the timestamp from the default post-quantum flow; this view shows today’s flow with ML-DSA swapped in. The private key is destroyed after signing, the certificate is valid for 10 minutes, and the transparency log (Rekor) serves as the permanent verification anchor.',
       config: { step: 3 },
     },
     {
@@ -82,7 +83,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
       badge: 'Firmware',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        "LMS signatures (2,512 B per RFC 8554) are smaller than ML-DSA-65 (3,309 B) and CNSA 2.0's ML-DSA-87 (4,627 B), but require a monotonic state counter that must never be reset or cloned. CNSA 2.0 lists LMS and XMSS for firmware signing in national security systems and its FAQ (version 2.2) mandates CNSA 2.0 algorithms for NSS by 31 December 2031 unless otherwise noted; the FAQ also says NSA wants LMS and XMSS used whenever possible, while ML-DSA is also approved for all signing use cases, so the state management burden is the price of that preference.",
+        "LMS signatures (1,776 B for LMS-SHA256 H20/W8 in the one-level HSS encoding) and XMSS signatures (2,820 B for XMSS-SHA2_20_256) are smaller than ML-DSA-65 (3,309 B) and CNSA 2.0's ML-DSA-87 (4,627 B), but require a monotonic state counter that must never be reset or cloned. CNSA 2.0 lists LMS and XMSS for firmware signing in national security systems and its FAQ (version 2.2) mandates CNSA 2.0 algorithms for NSS by 31 December 2031 unless otherwise noted; the FAQ also says NSA wants LMS and XMSS used whenever possible, while ML-DSA is also approved for all signing use cases, so the state management burden is the price of that preference.",
       config: { step: 4 },
     },
   ]
@@ -95,11 +96,12 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand binary signing, certificate chains, package
           signing, keyless Sigstore verification, and secure boot firmware verification. Each
-          exercise pre-configures the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          exercise opens the relevant Workshop step with a guided scenario &mdash; click the
+          &quot;Open step&quot; button on a card to begin.
         </p>
       </div>
 
@@ -109,25 +111,21 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -139,20 +137,20 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about code signing and supply
                 chain security.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=code-signing')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

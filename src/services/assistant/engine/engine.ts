@@ -6,12 +6,15 @@
  * reading into the answer text, note and source-line label.
  */
 
+/** The order of the answer groups in every answer: lessons, hands-on tools, references, catalogue pages. */
+export const ANSWER_GROUP_ORDER = ['Learn', 'Tools', 'References', 'Data pages'] as const
+
 export interface Data {
   intents: { groups: Record<string, string>; intents: Record<string, IntentSpec> }
   rules: Rules
   roles: { no_role: string[]; roles: Record<string, { order: string[] }> }
   notes: Notes
-  filters: { industries: FilterRow[]; places: FilterRow[] }
+  filters: { industries: FilterRow[]; places: FilterRow[]; global_place: string }
   words: { stop: string[]; filler: string[] }
 }
 export interface IntentSpec { number: number; label: string; order: string[] | 'role'; direct: boolean }
@@ -60,7 +63,12 @@ const TYPE_GROUP: Record<string, string[]> = {
 
 /** Alias key: case, accents, punctuation and spacing folded away (the same folding the knowledge files use for their alias keys). */
 export function normName(text: string): string {
-  return text.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return text
+    .normalize('NFKD')
+    .replace(/[^\x00-\x7f\u0370-\u052f\u4e00-\u9fff]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0370-\u052f\u4e00-\u9fff]+/g, ' ')
+    .trim()
 }
 
 function escapeRx(s: string): string {
@@ -167,6 +175,15 @@ export class Engine {
         const entries = this.names.aliases[span]
         if (!entries) continue
         if (entries.every((e) => e.kind === 'former-id') && ['source', 'document', 'product', 'term', 'module', 'section', 'tool'].includes(toks[i])) continue
+        // A single-word industry alias preceded by "in" ("data in transit") or followed by a
+        // cryptographic noun ("transit encryption", "transit engine", "transit key") is a
+        // technical phrase rather than a reference to that industry sector.
+        const CRYPTO_AFTER = new Set(['encryption', 'engine', 'secrets', 'secret', 'key', 'keys', 'tls', 'data'])
+        if (
+          j - i === 1 &&
+          entries.every((e) => this.names.types[e.id] === 'industry') &&
+          ((i > 0 && toks[i - 1] === 'in') || (j < toks.length && CRYPTO_AFTER.has(toks[j])))
+        ) continue
         const part = toks.slice(i, j)
         const common = part.every((t) => this.stop.has(t) || this.filler.has(t) || (t.length <= 2 && !/[0-9]/.test(t)))
         if (common && (j - i === 1 || part.every((t) => this.stop.has(t)))) continue
@@ -179,7 +196,7 @@ export class Engine {
     return { ids: [...new Set(hits.map((h) => h.id))].sort(), span: best, toks }
   }
 
-  allNames(question: string, limit = 4): { text: string; ids: string[] }[] {
+  allNames(question: string, limit = 6): { text: string; ids: string[] }[] {
     let text = question
     const found: { text: string; ids: string[] }[] = []
     for (let n = 0; n < limit; n++) {
@@ -202,6 +219,32 @@ export class Engine {
             found.push({ text: cand, ids: [...new Set(entries.map((e) => e.id))].sort() })
           }
         }
+      }
+    }
+    // If a multi-word library document title swallowed a parenthetical acronym "(ACRONYM)" that is
+    // itself a glossary term or algorithm alias, recover that term so it is not shadowed.
+    const seenIds = new Set(found.flatMap((item) => item.ids))
+    for (const m of question.matchAll(/\(([A-Za-z0-9][A-Za-z0-9-]{1,15})\)/g)) {
+      const tok = m[1].toLowerCase()
+      const entries = this.names.aliases[tok] ?? []
+      const conceptIds = [
+        ...new Set(
+          entries
+            .map((e) => e.id)
+            .filter((id) => (id.startsWith('GL:') || id.startsWith('ALG:')) && !seenIds.has(id))
+        ),
+      ].sort()
+      if (
+        conceptIds.length &&
+        found.some(
+          (item) =>
+            item.ids.length > 0 &&
+            item.ids.every((id) => id.startsWith('LIB:')) &&
+            item.text.split(' ').includes(tok)
+        )
+      ) {
+        found.push({ text: tok, ids: conceptIds })
+        for (const id of conceptIds) seenIds.add(id)
       }
     }
     return found
@@ -266,6 +309,19 @@ export class Engine {
     if (!Object.keys(scores).length) return names.length ? { ...reading, intent: 'concept', intents: ['concept'], confidence: 0.3 } : { ...reading, intent: 'broad', intents: ['broad'], confidence: 0.1 }
     const order = new Map(this.data.rules.priority.map((k, i) => [k, i]))
     const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1] || (order.get(a[0]) ?? 99) - (order.get(b[0]) ?? 99))
+    // Do not refuse grounded technical how-to questions or algorithm/product technical checks as "personal advice"
+    // unless the question actually asks for predictions, opinions, or financial/investment decisions.
+    const PREDICTION_OR_OPINION = /\b(?:predict|prediction|forecast|speculat\w*|odds|chances?|likelihood|probability|when will|will\b.{0,40}\b(?:break|crack|arrive|happen|exist|replace|win)|buy|invest|stock|worry|panic|your opinion|in your view|do you think|do you believe)\b/i
+    if (ranked[0][0] === 'not_fact' && ranked.length > 1 && !PREDICTION_OR_OPINION.test(low)) {
+      const technicalHowTo = /\bhow (?:do|can) (?:i|we) (?:check|test|verify|detect|tell|see|configure|enable|generate|migrate)\b/i.test(low)
+      const groundedTech = names.length > 0 && (types.has('algorithm') || types.has('product') || types.has('protocol') || types.has('assessment'))
+      const runnerUp = ranked.find(([k]) => k !== 'not_fact' && !['broad', 'name'].includes(k))
+      if (runnerUp && (technicalHowTo || groundedTech)) {
+        const idx = ranked.indexOf(runnerUp)
+        ranked.splice(idx, 1)
+        ranked.unshift(runnerUp)
+      }
+    }
     const [top, topScore] = ranked[0]
     const chosen = [top, ...ranked.slice(1, 3).filter(([, v]) => v >= this.data.rules.second_ratio * topScore).map(([k]) => k)]
     return { ...reading, intent: top, intents: chosen, confidence: Math.round(Math.min(1, topScore / 6) * 100) / 100 }
@@ -284,12 +340,23 @@ export class Engine {
       if (kinds.has('business')) add('business_tool', 4)
     }
     if (['term', 'algorithm', 'protocol'].some((t) => types.has(t)) && !types.has('tool')) add('concept', define ? 2 : 1)
+    if (types.has('vendor') && /\b(?:enable|enables|support|supports|offer|offers|provide|provides|default)\b/i.test(low)) add('products', 2)
     if (define && types.has('person')) add('people', 3)
     if (define && types.size && [...types].every((t) => t === 'vendor' || t === 'source')) add('people', 2)
   }
 
   // ------------------------------------------------------------------ answer shell
-  groupOrder(intent: string, role: string | null): string[] {
+  /**
+   * One order for every answer: lessons first, then the hands-on tools, then references,
+   * then the catalogue pages. Neither the question's intent nor the reader's role reorders it.
+   */
+  groupOrder(_intent: string, _role: string | null): string[] {
+    return [...ANSWER_GROUP_ORDER]
+  }
+
+  /** Which group holds the closest source for this kind of question (the intent's or the role's own ranking); it picks the
+   * row the source line names and never the order the groups are shown in. */
+  sourceOrder(intent: string, role: string | null): string[] {
     let order = this.data.intents.intents[intent].order
     if (order === 'role') order = this.data.roles.roles[role ?? '']?.order ?? this.data.roles.no_role
     return order.map((x) => this.data.intents.groups[x])

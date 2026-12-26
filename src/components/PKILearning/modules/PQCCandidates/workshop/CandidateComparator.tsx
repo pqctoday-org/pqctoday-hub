@@ -2,8 +2,10 @@
 import React, { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, ExternalLink, Trophy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { formatBytes } from '@/lib/format'
 import { CANDIDATES } from '../data/candidates'
 import { FAMILIES, type FamilyId } from '../data/families'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface CandidateComparatorProps {
   initialCandidateId?: string
@@ -14,30 +16,41 @@ type SortDir = 'asc' | 'desc'
 
 const USE_CASES = [
   {
-    id: 'iot',
-    label: 'IoT / firmware update',
-    pickerHint: 'Minimise combined pk+sig — total wire bytes per signed update',
+    id: 'iot-pinned',
+    label: 'IoT OTA (flash-pinned key)',
+    pickerHint:
+      'Bootloader pins pk in flash once; minimize per-update OTA wire signature (sig), checking flash pk budget separately',
+    score: (_pk: number, sig: number) => sig,
+    lowerIsBetter: true,
+  },
+  {
+    id: 'iot-bundled',
+    label: 'IoT update (bundled key + sig)',
+    pickerHint:
+      'Certificate or key travels on the wire with each update; minimize combined pk + sig',
     score: (pk: number, sig: number) => pk + sig,
     lowerIsBetter: true,
   },
   {
     id: 'tls',
     label: 'TLS / web certificates',
-    pickerHint: 'Minimise signature — handshake bandwidth budget',
-    score: (_pk: number, sig: number) => sig,
+    pickerHint:
+      'A certificate carries a public key as well as a signature; minimize combined pk + sig',
+    score: (pk: number, sig: number) => pk + sig,
     lowerIsBetter: true,
   },
   {
     id: 'long-lived',
     label: 'Long-lived offline keys',
-    pickerHint: 'Minimise public key — small certs that travel everywhere',
+    pickerHint: 'Minimize public key — the key you store and distribute',
     score: (pk: number) => pk,
     lowerIsBetter: true,
   },
   {
     id: 'archival',
     label: 'Archival / batch verification',
-    pickerHint: 'Combined size matters less than verification cost — not yet modeled here',
+    pickerHint:
+      'Verification cost matters most here but is not modeled; the pick is by combined key + signature size only',
     score: (pk: number, sig: number) => pk + sig,
     lowerIsBetter: true,
   },
@@ -56,8 +69,8 @@ const STATUS_LABEL: Record<string, { label: string; tone: string }> = {
     label: 'Shrunk',
     tone: 'bg-status-warning/15 text-status-warning border-status-warning/40',
   },
-  reparameterised: {
-    label: 'Reparameterised',
+  reparameterized: {
+    label: 'Reparameterized',
     tone: 'bg-status-info/15 text-status-info border-status-info/40',
   },
   advancing: { label: 'Advancing', tone: 'bg-primary/15 text-primary border-primary/40' },
@@ -67,7 +80,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
   const [sortKey, setSortKey] = useState<SortKey>('combined')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
   const [familyFilter, setFamilyFilter] = useState<FamilyId | 'all'>('all')
-  const [useCaseId, setUseCaseId] = useState<string>('iot')
+  const [useCaseId, setUseCaseId] = useState<string>('iot-pinned')
 
   const useCase = USE_CASES.find((u) => u.id === useCaseId) ?? USE_CASES[0]
 
@@ -101,6 +114,8 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
     }, pool[0])
   }, [useCase])
 
+  const focus = CANDIDATES.find((c) => c.id === initialCandidateId)
+
   const toggleSort = (key: SortKey) => {
     if (key === sortKey) setSortDir(sortDir === 'asc' ? 'desc' : 'asc')
     else {
@@ -112,61 +127,69 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
   return (
     <div className="space-y-6">
       {/* Filters */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
-              Family filter
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-2">Family filter</div>
             <div className="flex flex-wrap gap-2">
-              <Button
-                variant={familyFilter === 'all' ? 'gradient' : 'outline'}
+              <RoleButton
+                emphasis={familyFilter === 'all' ? 'primary' : 'secondary'}
+                aria-pressed={familyFilter === 'all'}
                 onClick={() => setFamilyFilter('all')}
                 className="text-xs"
               >
                 All
-              </Button>
-              {Object.values(FAMILIES).map((f) => (
-                <Button
-                  key={f.id}
-                  variant={familyFilter === f.id ? 'gradient' : 'outline'}
-                  onClick={() => setFamilyFilter(f.id)}
-                  className="text-xs"
-                >
-                  {f.label}
-                </Button>
-              ))}
+              </RoleButton>
+              {Object.values(FAMILIES).map((f) => {
+                const isActive = familyFilter === f.id
+                return (
+                  <RoleButton
+                    emphasis={isActive ? 'primary' : 'secondary'}
+                    aria-pressed={isActive}
+                    key={f.id}
+                    onClick={() => setFamilyFilter(f.id)}
+                    className="text-xs"
+                  >
+                    {f.label}
+                  </RoleButton>
+                )
+              })}
             </div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+            <div className="type-eyebrow text-muted-foreground mb-2">
               Use case (highlights the winner)
             </div>
             <div className="flex flex-wrap gap-2">
-              {USE_CASES.map((u) => (
-                <Button
-                  key={u.id}
-                  variant={useCaseId === u.id ? 'gradient' : 'outline'}
-                  onClick={() => setUseCaseId(u.id)}
-                  className="text-xs"
-                >
-                  {u.label}
-                </Button>
-              ))}
+              {USE_CASES.map((u) => {
+                const isActive = useCase.id === u.id
+                return (
+                  <RoleButton
+                    emphasis={isActive ? 'primary' : 'secondary'}
+                    aria-pressed={isActive}
+                    key={u.id}
+                    onClick={() => setUseCaseId(u.id)}
+                    className="text-xs"
+                  >
+                    {u.label}
+                  </RoleButton>
+                )
+              })}
             </div>
           </div>
         </div>
-        <div className="rounded-md border border-border bg-card/40 p-3 flex items-center gap-2">
-          <Trophy size={16} className="text-status-success shrink-0" />
+        <div className="flex items-start gap-2">
+          <Trophy size={16} className="text-status-success shrink-0 mt-0.5" />
           <span className="text-xs text-foreground">
-            <strong>Winner for "{useCase.label}":</strong> {winner.name} —{' '}
-            <span className="text-muted-foreground">{useCase.pickerHint}</span>
+            <strong>Winner for &ldquo;{useCase.label}&rdquo;:</strong> {winner.name} (wire sig{' '}
+            {formatBytes(winner.signatureBytes)}, flash/cert pk {formatBytes(winner.publicKeyBytes)}
+            ) — <span className="text-muted-foreground">{useCase.pickerHint}</span>
           </span>
         </div>
       </div>
 
       {/* Comparison table */}
-      <div className="glass-panel p-0 overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card p-0 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-card/60 border-b border-border">
@@ -197,6 +220,9 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
                   onClick={() => toggleSort('signature')}
                   align="right"
                 />
+                <th className="type-eyebrow px-3 py-2 text-right text-muted-foreground">
+                  Private key (B)
+                </th>
                 <SortHeader
                   label="Combined (B)"
                   active={sortKey === 'combined'}
@@ -204,12 +230,8 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
                   onClick={() => toggleSort('combined')}
                   align="right"
                 />
-                <th className="px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                  Status
-                </th>
-                <th className="px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                  Ref
-                </th>
+                <th className="type-eyebrow px-3 py-2 text-left text-muted-foreground">Status</th>
+                <th className="type-eyebrow px-3 py-2 text-left text-muted-foreground">Ref</th>
               </tr>
             </thead>
             <tbody>
@@ -240,15 +262,16 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
                     <td className="px-3 py-2 text-right font-mono text-xs text-foreground/80">
                       {c.signatureBytes.toLocaleString()}
                     </td>
+                    <td className="px-3 py-2 text-right font-mono text-xs text-foreground/80">
+                      {c.privateKeyBytes.toLocaleString()}
+                    </td>
                     <td className="px-3 py-2 text-right font-mono text-xs font-bold text-foreground">
                       {(c.publicKeyBytes + c.signatureBytes).toLocaleString()}
                     </td>
                     <td className="px-3 py-2">
-                      <span
-                        className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${status?.tone ?? ''}`}
-                      >
+                      <TagChip className={`px-2 py-0.5 rounded border ${status?.tone ?? ''}`}>
                         {status?.label ?? c.status}
-                      </span>
+                      </TagChip>
                     </td>
                     <td className="px-3 py-2">
                       <a
@@ -269,15 +292,21 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
       </div>
 
       {/* Per-candidate caveats — expanded for the winner */}
-      <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-base font-bold text-foreground">Why this winner?</h3>
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Why this winner?</h3>
         <p className="text-sm text-muted-foreground italic">{winner.whyAdvanced}</p>
         <div className="rounded-md border border-status-warning/30 bg-status-warning/5 p-3">
-          <div className="text-[10px] uppercase tracking-wider text-status-warning font-bold mb-1">
-            Caveats
-          </div>
+          <div className="type-eyebrow text-status-warning mb-1">Caveats</div>
           <p className="text-xs text-foreground/85 leading-relaxed">{winner.caveats}</p>
         </div>
+        {focus && focus.id !== winner.id && (
+          <div className="rounded-md border border-border bg-card/40 p-3">
+            <div className="type-eyebrow text-muted-foreground mb-1">
+              Selected candidate: {focus.name}
+            </div>
+            <p className="text-xs text-foreground/85 leading-relaxed">{focus.caveats}</p>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -290,13 +319,11 @@ const SortHeader: React.FC<{
   onClick: () => void
   align?: 'left' | 'right'
 }> = ({ label, active, dir, onClick, align = 'left' }) => (
-  <th
-    className={`px-3 py-2 ${align === 'right' ? 'text-right' : 'text-left'} text-[10px] uppercase tracking-wider font-bold`}
-  >
+  <th className={`px-3 py-2 ${align === 'right' ? 'text-right' : 'text-left'} type-eyebrow`}>
     <Button
       variant="ghost"
       onClick={onClick}
-      className={`inline-flex items-center gap-1 px-0 py-0 h-auto text-[10px] uppercase tracking-wider font-bold ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+      className={`max-md:min-h-touch type-eyebrow inline-flex items-center gap-1 px-0 py-0 h-auto ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
     >
       {label}
       {active && (dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />)}

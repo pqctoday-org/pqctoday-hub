@@ -22,13 +22,15 @@ import { useSimulationStore } from '@/store/useSimulationStore'
 import { readOverviewBookmark, overviewResumeIndex } from './autorun/overviewResume'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { Gamepad2, Play } from 'lucide-react'
+import { Check, Gamepad2, Link2, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { PHASE_ORDER, type PhaseId } from '@/data/frameworkPhases'
 import { phaseName } from './simTrapTally'
 import { SIM_TREES } from '@/simulation'
+import { usePlayMenuLink } from './usePlayMenuLink'
 import type { RunMode } from './autorun/useSimAutoRunPlayer'
 import {
   autoRunIntroQueue,
@@ -62,10 +64,15 @@ export interface SimPlayChoiceModalProps {
    * something a first-timer has to discover by dismissing the modal).
    */
   onInteractive?: () => void
+  /** Render inline inside the start page instead of a scrolling overlay dialog. */
+  inline?: boolean
 }
 
 function fmtMin(min: number): string {
-  return `~${Math.round(min)} min`
+  const total = Math.round(min)
+  if (total < 90) return `About ${total} min`
+  const hours = Math.round(total / 30) / 2
+  return `About ${hours} hours`
 }
 
 interface CardProps {
@@ -112,22 +119,21 @@ function PlayCard({
         recommended ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'
       }`}
     >
-      {recommended && (
-        <span className="w-fit rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-primary">
-          Recommended for you
-        </span>
-      )}
-      <h3 className="text-sm font-bold text-foreground">{title}</h3>
-      <p className="text-[12.5px] leading-snug text-muted-foreground">
+      {recommended && <TagChip>Recommended for you</TagChip>}
+      <h3 className="type-block-title">{title}</h3>
+      <p className="-mt-2 type-small font-semibold text-foreground">
+        {fmtMin(effectiveDeep && deepMin !== undefined ? deepMin : standardMin)}
+      </p>
+      <p className="type-small leading-snug text-muted-foreground">
         {effectiveDeep ? deepScope : scope}
       </p>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         <span className="font-semibold text-foreground/80">Audience: </span>
         {audience}
       </p>
       {extra}
       {hasDeepContent ? (
-        <label className="flex items-center gap-2 text-[12px] text-foreground">
+        <label className="flex items-center gap-2 type-small text-foreground">
           <input
             type="checkbox"
             checked={deep}
@@ -137,26 +143,22 @@ function PlayCard({
           Include deep-dive content (+{deepDeltaMin} min)
         </label>
       ) : (
-        <p className="text-[12px] italic text-muted-foreground">
+        <p className="type-small italic text-muted-foreground">
           No deep-dive content available for this yet
         </p>
       )}
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] text-muted-foreground">
-          {fmtMin(effectiveDeep && deepMin !== undefined ? deepMin : standardMin)}{' '}
-          <span className="italic">(approximate)</span>
-        </span>
-        <Button
+      <div className="mt-auto flex items-center justify-end pt-1">
+        <RoleButton
           ref={firstFocusRef}
           type="button"
-          variant="gradient"
-          size="sm"
+          emphasis="primary"
+          dense
           className="gap-1.5"
           onClick={() => onPlay(effectiveDeep)}
         >
           <Play size={13} aria-hidden="true" />
-          {playLabel?.(effectiveDeep) ?? '▶ Play'}
-        </Button>
+          {playLabel?.(effectiveDeep) ?? 'Play'}
+        </RoleButton>
       </div>
     </div>
   )
@@ -170,12 +172,14 @@ export function SimPlayChoiceModal({
   sectorLabel,
   inputSource = 'current',
   onInteractive,
+  inline = false,
 }: SimPlayChoiceModalProps) {
   const bookmark = useSimulationStore((s) => readOverviewBookmark(s.overviewBookmark))
   const reduce = useReducedMotion()
   const primaryRef = useRef<HTMLButtonElement>(null)
-  const trapRef = useFocusTrap(true)
+  const trapRef = useFocusTrap(!inline)
   const [phase, setPhase] = useState<PhaseId>(defaultPhase)
+  const { copied: copiedMenuLink, copy: copyPlayMenuLink } = usePlayMenuLink()
   // WP2.4: every phase with a real tree is playable here, including the spanning
   // Foundations band — previously excluded (LIFECYCLE_PHASES omits it on purpose
   // for the maturity climb, but "Play This Phase" has no such reason to). The
@@ -210,10 +214,187 @@ export function SimPlayChoiceModal({
   const phaseStandardMin = useMemo(() => estimatedMinutes(stepsForPhase(phase, false)), [phase])
   const phaseDeepMin = useMemo(() => estimatedMinutes(stepsForPhase(phase, true)), [phase])
 
+  const content = (
+    <>
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="type-eyebrow font-mono font-bold text-primary">Choose how to play</div>
+        <div className="flex items-center gap-2">
+          <RoleButton
+            type="button"
+            emphasis="secondary"
+            dense
+            className="gap-1.5"
+            aria-label="Copy link to play menu"
+            onClick={copyPlayMenuLink}
+          >
+            {copiedMenuLink ? (
+              <Check size={13} aria-hidden="true" />
+            ) : (
+              <Link2 size={13} aria-hidden="true" />
+            )}
+            {copiedMenuLink ? 'Copied' : 'Copy link'}
+          </RoleButton>
+          {/* At the top, so leaving never needs a scroll on a short screen. */}
+          <RoleButton type="button" emphasis="secondary" dense onClick={onClose}>
+            Cancel
+          </RoleButton>
+        </div>
+      </div>
+      <h2 className="type-section-title mb-1">Choose how to explore the transformation journey</h2>
+      {sectorLabel && (
+        <p className="mb-3 type-small text-muted-foreground">
+          {inputSource === 'assessment'
+            ? 'Using your assessment inputs'
+            : inputSource === 'sample'
+              ? 'Using a fictional sample organization'
+              : 'Current Simulation configuration'}{' '}
+          · <span className="font-semibold">{sectorLabel}</span>
+        </p>
+      )}
+
+      {/* W7.1 — the shortest way in. The previous minimum was the ~45-minute
+              overview, which is a lot to ask before a learner knows whether any
+              of this concerns them. It is a short tour of selected learning and
+              reference resources from the Executive Mandate and Discovery
+              phases (the queue holds only learn and reference steps). It has no
+              asset decision or consequence of its own, so the card sends
+              learners who want to decide to the interactive board. */}
+      <div className="mb-3">
+        <PlayCard
+          title="Start here — short introduction"
+          scope="Explore the quantum threat and early planning through selected learning resources from Executive Mandate and Discovery. For making decisions yourself, choose the interactive board below."
+          audience="New learners; no prior background needed."
+          standardMin={durations.intro}
+          recommended={defaultCard === 'intro'}
+          firstFocusRef={defaultCard === 'intro' ? primaryRef : undefined}
+          onPlay={() => onStart('intro')}
+        />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <PlayCard
+          title="Executive Overview"
+          initialDeep={bookmark?.mode === 'walkthrough-deep'}
+          playLabel={(deep) =>
+            overviewResumeIndex(
+              bookmark,
+              autoRunWalkthroughQueue(deep),
+              deep ? 'walkthrough-deep' : 'walkthrough'
+            ) !== undefined
+              ? '▶ Resume chapter'
+              : 'Play'
+          }
+          extra={
+            bookmark && (
+              <div className="text-xs text-muted-foreground">
+                <p>
+                  {overviewResumeIndex(
+                    bookmark,
+                    autoRunWalkthroughQueue(bookmark.mode === 'walkthrough-deep'),
+                    bookmark.mode
+                  ) !== undefined
+                    ? 'Saved overview: Resume restarts the current chapter.'
+                    : 'The overview route has changed. Start again to follow the updated chapters.'}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    useSimulationStore.getState().setOverviewBookmark(null)
+                    onStart(bookmark.mode)
+                  }}
+                >
+                  Restart overview from beginning
+                </Button>
+              </div>
+            )
+          }
+          scope={`${durations.walkthroughVisits} guided resource visits across the lifecycle, including Foundations — business decisions, governance, risk and sample documents. Calendar frozen.`}
+          deepScope="The executive overview plus additional reading and optional practice. Some extras contain technical detail."
+          audience="Board / exec / non-technical stakeholders"
+          standardMin={durations.walkthroughStandard}
+          deepMin={durations.walkthroughDeep}
+          recommended={defaultCard === 'walkthrough'}
+          firstFocusRef={defaultCard === 'walkthrough' ? primaryRef : undefined}
+          onPlay={(deep) => onStart(deep ? 'walkthrough-deep' : 'walkthrough')}
+        />
+        <PlayCard
+          title="Full Migration Journey"
+          scope="Every required step across the sample program — repeated maturity passes, worked-example documents and scenario gates."
+          deepScope="Full Migration Journey, plus every optional practice/reading extra along the way."
+          audience="Practitioners, technical evaluators, trainers"
+          standardMin={durations.climbStandard}
+          deepMin={durations.climbDeep}
+          recommended={defaultCard === 'climb'}
+          firstFocusRef={defaultCard === 'climb' ? primaryRef : undefined}
+          onPlay={(deep) => onStart(deep ? 'climb-deep' : 'climb')}
+        />
+        <PlayCard
+          title="Play This Phase"
+          scope="One phase's required steps, narrated and auto-advanced — pick it below."
+          deepScope="That same phase's required steps, plus its optional extras, narrated and auto-advanced."
+          audience="Someone practicing a specific Learn lesson, or previewing one phase"
+          standardMin={phaseStandardMin}
+          deepMin={phaseDeepMin}
+          recommended={defaultCard === 'phase'}
+          firstFocusRef={defaultCard === 'phase' ? primaryRef : undefined}
+          onPlay={(deep) => onStart(deep ? 'phase-deep' : 'phase', phase)}
+          extra={
+            <FilterDropdown
+              items={playablePhases.map((p) => ({ id: p, label: phaseName(p) }))}
+              selectedId={phase}
+              onSelect={(id) => setPhase(id as PhaseId)}
+              size="sm"
+              noContainer
+              opaque
+            />
+          }
+        />
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+        <div className="min-w-0">
+          <h3 className="type-block-title flex items-center gap-1.5">
+            <Gamepad2 size={14} aria-hidden="true" className="text-primary" />
+            Play it yourself — interactive
+          </h3>
+          <p className="type-small leading-snug text-muted-foreground">
+            No narration: you make every call on the board — pick moves, spend quarters, clear
+            gates, and live with the traps you hit. The narrated options above show the journey;
+            this one is the game.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="shrink-0"
+          onClick={() => (onInteractive ? onInteractive() : onClose())}
+        >
+          Use the board
+        </Button>
+      </div>
+    </>
+  )
+
+  if (inline) {
+    return (
+      <section
+        aria-label="Choose how to play the simulation"
+        className="m-auto w-full max-w-[60rem] rounded-xl border border-border bg-card p-5"
+      >
+        {content}
+      </section>
+    )
+  }
+
   return (
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 z-[70] flex items-center justify-center bg-foreground/40 p-4 backdrop-blur-sm"
+        // The layer scrolls and the card centres with auto margins, so a window shorter
+        // than the card starts at its top instead of cutting it off.
+        className="fixed inset-0 z-[70] flex overflow-y-auto bg-foreground/40 p-4 backdrop-blur-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -231,158 +412,9 @@ export function SimPlayChoiceModal({
           transition={{ duration: reduce ? 0 : 0.2, ease: 'easeOut' }}
           // 2026-08-02: widened from max-w-2xl (672px) — the 3 path cards were
           // cramping their body copy to 3-4 words a line at that width.
-          className="glass-panel relative max-h-[88vh] w-full max-w-[46rem] overflow-y-auto rounded-2xl border-2 border-primary/30 p-6 shadow-xl"
+          className="glass-panel relative m-auto max-h-[92vh] w-full max-w-[46rem] overflow-y-auto rounded-2xl border-2 border-primary/30 p-5 shadow-xl"
         >
-          <div className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
-            Choose how to play
-          </div>
-          <h2 className="mb-1 text-lg font-bold text-foreground">
-            Choose how to explore the transformation journey
-          </h2>
-          {sectorLabel && (
-            <p className="mb-4 text-[12px] text-muted-foreground">
-              {inputSource === 'assessment'
-                ? 'Using your assessment inputs'
-                : inputSource === 'sample'
-                  ? 'Using a fictional sample organization'
-                  : 'Current Simulation configuration'}{' '}
-              · <span className="font-semibold">{sectorLabel}</span>
-            </p>
-          )}
-
-          {/* W7.1 — the shortest way in. The previous minimum was the ~45-minute
-              overview, which is a lot to ask before a learner knows whether any
-              of this concerns them. It is a short tour of selected learning and
-              reference resources from the Executive Mandate and Discovery
-              phases (the queue holds only learn and reference steps). It has no
-              asset decision or consequence of its own, so the card sends
-              learners who want to decide to the interactive board. */}
-          <div className="mb-3">
-            <PlayCard
-              title="Start here — short introduction"
-              scope="Explore the quantum threat and early planning through selected learning resources from Executive Mandate and Discovery. For making decisions yourself, choose the interactive board below."
-              audience="New learners; no prior background needed."
-              standardMin={durations.intro}
-              recommended={defaultCard === 'intro'}
-              firstFocusRef={defaultCard === 'intro' ? primaryRef : undefined}
-              onPlay={() => onStart('intro')}
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <PlayCard
-              title="Executive Overview"
-              initialDeep={bookmark?.mode === 'walkthrough-deep'}
-              playLabel={(deep) =>
-                overviewResumeIndex(
-                  bookmark,
-                  autoRunWalkthroughQueue(deep),
-                  deep ? 'walkthrough-deep' : 'walkthrough'
-                ) !== undefined
-                  ? '▶ Resume chapter'
-                  : '▶ Play'
-              }
-              extra={
-                bookmark && (
-                  <div className="text-xs text-muted-foreground">
-                    <p>
-                      {overviewResumeIndex(
-                        bookmark,
-                        autoRunWalkthroughQueue(bookmark.mode === 'walkthrough-deep'),
-                        bookmark.mode
-                      ) !== undefined
-                        ? 'Saved overview: Resume restarts the current chapter.'
-                        : 'The overview route has changed. Start again to follow the updated chapters.'}
-                    </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        useSimulationStore.getState().setOverviewBookmark(null)
-                        onStart(bookmark.mode)
-                      }}
-                    >
-                      Restart overview from beginning
-                    </Button>
-                  </div>
-                )
-              }
-              scope={`${durations.walkthroughVisits} guided resource visits across the lifecycle, including Foundations — business decisions, governance, risk and sample documents. Calendar frozen.`}
-              deepScope="The executive overview plus additional reading and optional practice. Some extras contain technical detail."
-              audience="Board / exec / non-technical stakeholders"
-              standardMin={durations.walkthroughStandard}
-              deepMin={durations.walkthroughDeep}
-              recommended={defaultCard === 'walkthrough'}
-              firstFocusRef={defaultCard === 'walkthrough' ? primaryRef : undefined}
-              onPlay={(deep) => onStart(deep ? 'walkthrough-deep' : 'walkthrough')}
-            />
-            <PlayCard
-              title="Full Migration Journey"
-              scope="Every required step across the sample programme — repeated maturity passes, worked-example documents and scenario gates."
-              deepScope="Full Migration Journey, plus every optional practice/reading extra along the way."
-              audience="Practitioners, technical evaluators, trainers"
-              standardMin={durations.climbStandard}
-              deepMin={durations.climbDeep}
-              recommended={defaultCard === 'climb'}
-              firstFocusRef={defaultCard === 'climb' ? primaryRef : undefined}
-              onPlay={(deep) => onStart(deep ? 'climb-deep' : 'climb')}
-            />
-            <PlayCard
-              title="Play This Phase"
-              scope="One phase's required steps, narrated and auto-advanced — pick it below."
-              deepScope="That same phase's required steps, plus its optional extras, narrated and auto-advanced."
-              audience="Someone practicing a specific Learn lesson, or previewing one phase"
-              standardMin={phaseStandardMin}
-              deepMin={phaseDeepMin}
-              recommended={defaultCard === 'phase'}
-              firstFocusRef={defaultCard === 'phase' ? primaryRef : undefined}
-              onPlay={(deep) => onStart(deep ? 'phase-deep' : 'phase', phase)}
-              extra={
-                <FilterDropdown
-                  items={playablePhases.map((p) => ({ id: p, label: phaseName(p) }))}
-                  selectedId={phase}
-                  onSelect={(id) => setPhase(id as PhaseId)}
-                  size="sm"
-                  noContainer
-                  opaque
-                />
-              }
-            />
-          </div>
-
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-            <div className="min-w-0">
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
-                <Gamepad2 size={14} aria-hidden="true" className="text-primary" />
-                Play it yourself — interactive
-              </h3>
-              <p className="text-[12.5px] leading-snug text-muted-foreground">
-                No narration: you make every call on the board — pick moves, spend quarters, clear
-                gates, and live with the traps you hit. The narrated options above show the journey;
-                this one is the game.
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="shrink-0"
-              onClick={() => (onInteractive ? onInteractive() : onClose())}
-            >
-              Use the board
-            </Button>
-          </div>
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="mt-4 w-full text-muted-foreground"
-          >
-            Cancel
-          </Button>
+          {content}
         </motion.div>
       </motion.div>
     </AnimatePresence>

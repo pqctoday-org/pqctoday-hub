@@ -80,7 +80,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
     ],
     pqcBindings: [
       'OpenSSL 3.5+ (native ML-KEM, ML-DSA, SLH-DSA)',
-      'oqsprovider (OpenSSL before 3.5, or non-standardised algorithms)',
+      'oqsprovider (OpenSSL before 3.5, or non-standardized algorithms)',
       'Botan 3.x (native)',
       'liboqs (C, direct)',
       'wolfSSL',
@@ -136,7 +136,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       },
       {
         name: 'ring',
-        description: 'BoringSSL-backed, high-performance, limited algorithm set',
+        description: 'Reuses BoringSSL code, high-performance, limited algorithm set',
         pqcSupport: false,
       },
       {
@@ -160,7 +160,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       'RustCrypto ml-dsa 0.1.2 (standardized ML-DSA; unaudited)',
       'pqcrypto (archived PQClean wrappers; legacy profiles)',
       'oqs-rs (liboqs bindings)',
-      'aws-lc-rs (ML-KEM)',
+      'aws-lc-rs (ML-KEM, ML-DSA)',
       'openssl crate (OpenSSL 3.5+ native PQC)',
     ],
     notableDeployments: [
@@ -171,7 +171,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
     pros: [
       'Safe Rust enforces memory-safety guarantees at compile time; unsafe blocks and FFI calls to C libraries are not covered',
       'The type system can encode invariants (newtype patterns) that turn some key misuse into compile errors',
-      'The subtle crate offers constant-time-oriented primitives, which its authors call a best-effort attempt: timing behaviour still depends on the compiler and hardware, so review and test it',
+      'The subtle crate offers constant-time-oriented primitives, which its authors call a best-effort attempt: timing behavior still depends on the compiler and hardware, so review and test it',
       'Cargo package manager — reproducible builds, security audits (cargo audit)',
       'No garbage collector or runtime to ship — measure performance on your own workload',
       'WASM compilation for browser crypto',
@@ -240,7 +240,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       'Limited IDE/tooling compared to Rust/C++',
     ],
     cryptoDevContext:
-      "Zig's comptime (compile-time code execution) and C translation make it interesting for new crypto code, but comptime does not verify constant-time behaviour, so review and timing tests are still required. The ecosystem is nascent — you will write C interop wrappers. Best suited for teams with existing C crypto expertise who want better tooling.",
+      "Zig's comptime (compile-time code execution) and C translation make it interesting for new crypto code, but comptime does not verify constant-time behavior, so review and timing tests are still required. The ecosystem is nascent — you will write C interop wrappers. Best suited for teams with existing C crypto expertise who want better tooling.",
     radar: {
       memorySafety: 6,
       cryptoEcosystem: 2,
@@ -276,20 +276,20 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       },
       {
         name: 'BC-FIPS',
-        description: 'FIPS 140-2 certified Bouncy Castle variant',
-        pqcSupport: true,
+        description:
+          'FIPS 140-3 validated Bouncy Castle variant; its released certificates do not approve ML-KEM, ML-DSA or SLH-DSA',
+        pqcSupport: false,
       },
       { name: 'Conscrypt', description: "Google's OpenSSL-backed JCA provider", pqcSupport: false },
       {
         name: 'Amazon Corretto Crypto Provider',
-        description: "AWS's OpenSSL-backed JCA provider",
+        description: "AWS's AWS-LC-backed JCA provider",
         pqcSupport: true,
       },
     ],
     pqcBindings: [
       'JDK 24+ built-in (ML-KEM via javax.crypto.KEM, ML-DSA via Signature)',
       'Bouncy Castle (native Java; adds SLH-DSA and more)',
-      'BC-FIPS (certified)',
       'Amazon Corretto Crypto Provider (via AWS-LC)',
     ],
     notableDeployments: [
@@ -357,13 +357,14 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       },
       {
         name: 'pqcrypto (pip)',
-        description: 'Python wrappers for PQClean implementations',
+        description:
+          'Python wrappers for PQClean implementations (PQClean is archived; prefer maintained libraries)',
         pqcSupport: true,
       },
     ],
     pqcBindings: [
       'cryptography 48.0.0+ (ML-KEM, ML-DSA with OpenSSL 3.5+; 47.0.0+ with AWS-LC/BoringSSL)',
-      'liboqs-python (SLH-DSA and non-standardised algorithms)',
+      'liboqs-python (SLH-DSA and non-standardized algorithms)',
     ],
     notableDeployments: [
       "Certbot (Let's Encrypt client)",
@@ -443,7 +444,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       'Docker content trust (Notary)',
     ],
     pros: [
-      'Broad standard library crypto; Trail of Bits published an independent security assessment of the core packages in 2025 (TLS and X.509 were out of scope), and constant-time behaviour is per primitive and platform — it reported one timing finding on Power ISA targets for operations expected to be constant time',
+      'Broad standard library crypto; Trail of Bits published an independent security assessment of the core packages in 2025 (TLS and X.509 were out of scope), and constant-time behavior is per primitive and platform — it reported one timing finding on Power ISA targets for operations expected to be constant time',
       'Simple concurrency (goroutines) for parallel crypto operations',
       'Fast compilation — rapid development cycle',
       'Strong cross-compilation without cgo dependency',
@@ -503,7 +504,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       },
     ],
     pqcBindings: [
-      '.NET 10 System.Security.Cryptography (MLKem; MLDsa and SlhDsa [Experimental])',
+      '.NET 10 System.Security.Cryptography (MLKem and MLDsa; SlhDsa [Experimental])',
       'Bouncy Castle C# (pure managed alternative; works on older .NET and any OS)',
       'CNG via P/Invoke (ML-KEM, ML-DSA on Windows 11 24H2+ / Server 2025)',
     ],
@@ -515,21 +516,21 @@ export const DEV_LANGUAGES: DevLanguage[] = [
     ],
     pros: [
       'On Windows, CNG key storage providers decide where keys live: the default Microsoft software provider isolates keys in a separate process, hardware storage needs a hardware-backed provider, and export is set per key',
-      'CryptographicOperations.ZeroMemory clears the buffer you pass it and is designed not to be optimised away; copies elsewhere are not cleared',
+      'CryptographicOperations.ZeroMemory clears the buffer you pass it and is designed not to be optimized away; copies elsewhere are not cleared',
       'Cross-platform via .NET 6+ (Windows, Linux, macOS)',
       '.NET 10 adds MLKem, MLDsa and SlhDsa; Bouncy Castle C# remains an alternative',
       'Strong typing with nullable reference types',
       'NativeAOT for high-performance crypto services',
     ],
     cons: [
-      'Built-in PQC needs .NET 10 plus OpenSSL 3.5+ (Linux) or a PQC-capable Windows build; SlhDsa is still [Experimental] (SYSLIB5006)',
+      'Built-in PQC needs .NET 10 plus OpenSSL 3.5+ (Linux) or a PQC-capable Windows build; SlhDsa, and some MLKem and MLDsa methods, are still [Experimental] (SYSLIB5006)',
       'Cross-platform crypto behavior differs (CNG on Windows vs OpenSSL on Linux)',
       'Smaller open-source crypto ecosystem than Java',
       'GC pause during key operations (mitigated by Span<T>)',
       "FIPS status depends on the operating system cryptographic libraries being validated (Microsoft's cross-platform cryptography page explains the dependency)",
     ],
     cryptoDevContext:
-      'System.Security.Cryptography uses the platform backend (CNG on Windows, OpenSSL on Linux), and in .NET 10 it gains MLKem plus MLDsa and SlhDsa types marked [Experimental] — available only where that backend has PQC (OpenSSL 3.5+ or a PQC-capable Windows CNG), so check IsSupported. Bouncy Castle C# is the alternative when you need older .NET or an OS backend without PQC. Span<T> and CryptographicOperations.ZeroMemory help with short-lived key buffers, but key lifetime still needs deliberate handling.',
+      'System.Security.Cryptography uses the platform backend (CNG on Windows, OpenSSL on Linux), and in .NET 10 it gains MLKem and MLDsa (some methods marked [Experimental]) plus an [Experimental] SlhDsa type — available only where that backend has PQC (OpenSSL 3.5+ or a PQC-capable Windows CNG), so check IsSupported. Bouncy Castle C# is the alternative when you need older .NET or an OS backend without PQC. Span<T> and CryptographicOperations.ZeroMemory help with short-lived key buffers, but key lifetime still needs deliberate handling.',
     radar: {
       memorySafety: 7,
       cryptoEcosystem: 7,

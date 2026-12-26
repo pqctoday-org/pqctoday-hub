@@ -44,7 +44,7 @@ export const SAMPLE_CBOM: CBOMEntry[] = [
     keySize: 256,
     usage: 'Symmetric encryption of TLS records',
     quantumStatus: 'safe',
-    recommendation: 'No action required — AES-256 provides 128-bit post-quantum security',
+    recommendation: 'No action required — AES-256 is NIST category 5 for key search',
     infrastructureLayer: 'AppServers',
   },
   {
@@ -170,7 +170,7 @@ export const SAMPLE_CBOM: CBOMEntry[] = [
     usage: 'Legacy payment card data encryption in transit',
     quantumStatus: 'weakened',
     recommendation:
-      'Migrate to AES-256 — 3DES effective security is 112 bits classical, ~56 bits post-quantum (Grover)',
+      'Migrate to AES-256 now: NIST has disallowed three-key TDEA (3DES) for encryption since 1 January 2024; decryption of existing data is legacy use only',
     infrastructureLayer: 'AppServers',
   },
   {
@@ -206,7 +206,8 @@ export const SAMPLE_CBOM: CBOMEntry[] = [
     keySize: 256,
     usage: 'Symmetric session encryption for edge-terminated HTTPS traffic',
     quantumStatus: 'safe',
-    recommendation: 'No action required — AES-256-GCM provides 128-bit post-quantum security',
+    recommendation:
+      'No action required — AES-256-GCM uses AES-256, which is NIST category 5 for key search',
     infrastructureLayer: 'Cloud',
   },
   // OS layer
@@ -215,11 +216,11 @@ export const SAMPLE_CBOM: CBOMEntry[] = [
     component: 'Full-Disk Encryption (BitLocker / FileVault / LUKS)',
     location: 'Volume master key protection',
     algorithm: 'AES-256-XTS',
-    keySize: 256,
+    keySize: 512,
     usage: 'Symmetric encryption of storage volumes at rest',
     quantumStatus: 'safe',
     recommendation:
-      'No action required — AES-256-XTS provides 128-bit post-quantum security for symmetric encryption',
+      'No action required — AES-256-XTS uses AES-256, which is NIST category 5 for key search',
     infrastructureLayer: 'OS',
   },
   {
@@ -256,7 +257,7 @@ export const SAMPLE_CBOM: CBOMEntry[] = [
     usage: 'Remote attestation and secure boot chain-of-trust verification',
     quantumStatus: 'vulnerable',
     recommendation:
-      'Future TPM specifications with PQC support are in development by TCG; plan firmware upgrades or hardware replacement for long-lived devices',
+      'TPM 2.0 Library version 1.85 (March 2026) adds ML-KEM and ML-DSA. Check whether your TPM and its firmware implement it; plan upgrades or replacement for long-lived devices',
     infrastructureLayer: 'Hardware',
   },
 ]
@@ -384,7 +385,7 @@ export const CBOM_CYCLONEDX_SAMPLE = {
         algorithmProperties: {
           primitive: 'signature',
           parameterSetIdentifier: '4096',
-          classicalSecurityLevel: 140,
+          classicalSecurityLevel: 152,
           nistQuantumSecurityLevel: 0,
         },
         oid: '1.2.840.113549.1.1.1',
@@ -461,7 +462,7 @@ export const CBOM_CYCLONEDX_SAMPLE = {
         algorithmProperties: {
           primitive: 'pke',
           parameterSetIdentifier: '4096',
-          classicalSecurityLevel: 140,
+          classicalSecurityLevel: 152,
           nistQuantumSecurityLevel: 0,
         },
         oid: '1.2.840.113549.1.1.1',
@@ -504,11 +505,18 @@ export const CBOM_CYCLONEDX_SAMPLE = {
         algorithmProperties: {
           primitive: 'hash',
           parameterSetIdentifier: '160',
-          classicalSecurityLevel: 80,
           nistQuantumSecurityLevel: 0,
         },
         oid: '1.3.14.3.2.26',
       },
+      // classicalSecurityLevel is an integer in CycloneDX, so no value is given for SHA-1:
+      // its collision resistance is below 80 bits (NIST IR 8547 Table 8), not 80.
+      properties: [
+        {
+          name: 'classicalSecurityLevelNote',
+          value: '<80 bits (collision resistance; NIST IR 8547 Table 8)',
+        },
+      ],
     },
     {
       type: 'cryptographic-asset',
@@ -590,7 +598,7 @@ export const CBOM_CYCLONEDX_SAMPLE = {
         algorithmProperties: {
           primitive: 'signature',
           parameterSetIdentifier: '4096',
-          classicalSecurityLevel: 140,
+          classicalSecurityLevel: 152,
           nistQuantumSecurityLevel: 0,
         },
         oid: '1.2.840.113549.1.1.1',

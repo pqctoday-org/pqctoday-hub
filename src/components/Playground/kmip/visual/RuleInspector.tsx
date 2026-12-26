@@ -145,7 +145,7 @@ function Field({
     case 'attr':
       control = (
         <div className="flex items-center gap-1">
-          <span className="font-mono text-[11px] text-muted-foreground">x-</span>
+          <span className="font-mono type-code text-muted-foreground">x-</span>
           <TextField mono value={scalar} onChange={(v) => onPatchScalar(spec.key, v)} />
         </div>
       )
@@ -196,12 +196,12 @@ export function RuleInspector({
 }: Props) {
   if (!rule) {
     return (
-      <div className="p-5 text-[12px] leading-relaxed text-muted-foreground">
+      <div className="p-5 type-small leading-relaxed text-muted-foreground">
         <p>
           Select a node to edit its rule — the operations it scopes to, its algorithms, and the
           reason shown when it denies a request.
         </p>
-        <p className="mt-2 text-[11px] text-muted-foreground">
+        <p className="mt-2 type-small text-muted-foreground">
           Or add a rule from the palette on the left.
         </p>
       </div>
@@ -222,16 +222,16 @@ export function RuleInspector({
             </span>
           )}
           <div className="min-w-0">
-            <div className="text-[13px] font-bold text-foreground">
+            <div className="type-body font-bold text-foreground">
               {spec?.title ?? rule.type}
-              <span className={cn('ml-1.5 text-[10px] font-bold', fam?.text)}>#{index + 1}</span>
+              <span className={cn('ml-1.5 type-small font-bold', fam?.text)}>#{index + 1}</span>
             </div>
-            <div className="font-mono text-[10px] text-muted-foreground">{rule.type}</div>
+            <div className="font-mono type-code text-muted-foreground">{rule.type}</div>
           </div>
           {fam && (
             <span
               className={cn(
-                'ml-auto rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide',
+                'type-eyebrow ml-auto rounded px-1.5 py-0.5 font-bold',
                 fam.bg,
                 fam.text
               )}
@@ -240,9 +240,7 @@ export function RuleInspector({
             </span>
           )}
         </div>
-        {spec && (
-          <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{spec.blurb}</p>
-        )}
+        {spec && <p className="mt-2 type-small leading-snug text-muted-foreground">{spec.blurb}</p>}
       </div>
 
       <div className="flex-1 min-h-0 space-y-3.5 overflow-y-auto p-3.5">
@@ -258,7 +256,7 @@ export function RuleInspector({
             />
           ))
         ) : (
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Unknown rule type — not in the catalog. Edit the YAML directly.
           </p>
         )}
@@ -271,7 +269,7 @@ export function RuleInspector({
             <Button
               variant="outline"
               size="sm"
-              className="h-7 gap-1 text-[11px]"
+              className="h-7 gap-1 type-small"
               disabled={index === 0}
               onClick={() => onMove(-1)}
             >
@@ -280,25 +278,25 @@ export function RuleInspector({
             <Button
               variant="outline"
               size="sm"
-              className="h-7 gap-1 text-[11px]"
+              className="h-7 gap-1 type-small"
               disabled={index === count - 1}
               onClick={() => onMove(1)}
             >
               <ArrowDown size={12} /> later
             </Button>
-            <span className="ml-1 text-[10.5px] text-muted-foreground">
+            <span className="ml-1 type-small text-muted-foreground">
               {index + 1} of {count}
             </span>
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-7 gap-1 text-[11px]" onClick={onToggle}>
+          <Button variant="outline" size="sm" className="h-7 gap-1 type-small" onClick={onToggle}>
             <Power size={12} /> {rule.enabled ? 'Disable' : 'Enable'}
           </Button>
           <Button
             variant="outline"
             size="sm"
-            className="ml-auto h-7 gap-1 border-destructive/40 text-[11px] text-destructive hover:bg-destructive/10"
+            className="ml-auto h-7 gap-1 border-destructive/40 type-small text-destructive hover:bg-destructive/10"
             onClick={onDelete}
           >
             <Trash2 size={12} /> Delete

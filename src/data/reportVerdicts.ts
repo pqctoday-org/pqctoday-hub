@@ -50,35 +50,42 @@ export const NO_PERSONA_VERDICT: ReportVerdict = {
  * reads as if it had both. It is written separately from `result.narrative` (the Risk Score
  * section shows that one), so the two never repeat each other.
  */
-function neutralSummary(result: AssessmentResult | null): string {
+function neutralSummary(result: AssessmentResult | null, sample = false): string {
   if (!result) return NO_PERSONA_VERDICT.narrative
   const parts: string[] = []
   const hndl = result.hndlRiskWindow
   if (hndl) {
     parts.push(
       hndl.isAtRisk
-        ? 'Your answers describe data that must stay confidential beyond the planning anchor this site uses for a first quantum computer, so Harvest-Now-Decrypt-Later is an exposure to investigate.'
-        : 'Your answers do not describe data that outlives the planning anchor this site uses for a first quantum computer, so Harvest-Now-Decrypt-Later is not flagged for the data you described.'
+        ? sample
+          ? 'The sample profile’s answers describe data that must stay confidential beyond the planning anchor this site uses for a first quantum computer, so Harvest-Now-Decrypt-Later is an exposure to investigate.'
+          : 'Your answers describe data that must stay confidential beyond the planning anchor this site uses for a first quantum computer, so Harvest-Now-Decrypt-Later is an exposure to investigate.'
+        : sample
+          ? 'The sample profile’s answers do not describe data that outlives the planning anchor this site uses for a first quantum computer, so Harvest-Now-Decrypt-Later is not flagged for the data in the sample profile.'
+          : 'Your answers do not describe data that outlives the planning anchor this site uses for a first quantum computer, so Harvest-Now-Decrypt-Later is not flagged for the data you described.'
     )
   }
   const expecting = (result.complianceImpacts ?? []).filter((c) => c.requiresPQC === true).length
   if (expecting > 0) {
     parts.push(
-      `${expecting} of your selected framework${expecting > 1 ? 's' : ''} state${expecting === 1 ? 's' : ''} a PQC expectation; read each source for its own dates and scope.`
+      sample
+        ? `${expecting} of the sample profile’s selected framework${expecting > 1 ? 's' : ''} state${expecting === 1 ? 's' : ''} a PQC expectation; read each source for its own dates and scope.`
+        : `${expecting} of your selected framework${expecting > 1 ? 's' : ''} state${expecting === 1 ? 's' : ''} a PQC expectation; read each source for its own dates and scope.`
     )
   }
   parts.push(
-    'The NIST post-quantum standards (FIPS 203/204/205) are published; the prioritised actions below are where to start.'
+    'The NIST post-quantum standards (FIPS 203/204/205) are published; the prioritized actions below are where to start.'
   )
   return parts.join(' ')
 }
 
 export function reportVerdict(
   persona: PersonaId | null,
-  result: AssessmentResult | null
+  result: AssessmentResult | null,
+  sample = false
 ): ReportVerdict {
   if (!persona) {
-    return { tag: NO_PERSONA_VERDICT.tag, narrative: neutralSummary(result) }
+    return { tag: NO_PERSONA_VERDICT.tag, narrative: neutralSummary(result, sample) }
   }
   return {
     // eslint-disable-next-line security/detect-object-injection -- persona is a typed enum key

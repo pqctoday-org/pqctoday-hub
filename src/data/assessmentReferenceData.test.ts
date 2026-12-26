@@ -50,19 +50,12 @@ describe('site sector to threat industries (pqcassessment industry rows)', () =>
     expect(INDUSTRY_TO_THREATS_MAP['Government & Defense'][0]).toBe('Government & Defense')
   })
 
-  it('names Threats industries that exist, apart from labels still awaiting a published threat', () => {
+  it('names only Threats industries that have a published threat', () => {
     const published = new Set(threatsData.map((t) => t.industry))
     const awaiting = new Set(
       sectors.flatMap((s) => INDUSTRY_TO_THREATS_MAP[s]).filter((label) => !published.has(label))
     )
-    // The Threats page already tolerates these (it filters a sector's labels to the published ones).
-    expect([...awaiting].sort()).toEqual([
-      'Aerospace / Aviation / Space',
-      'Rail / Transit',
-      'Retail & E-Commerce',
-      'Supply Chain / Logistics',
-      'Water / Wastewater',
-    ])
+    expect([...awaiting].sort()).toEqual([])
   })
 })
 

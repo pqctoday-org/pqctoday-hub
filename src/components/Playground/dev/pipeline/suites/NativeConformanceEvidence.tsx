@@ -9,6 +9,7 @@
 // statement that none of it ran in this browser.
 import { useEffect, useState } from 'react'
 import { ListChecks } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import {
   formatCounts,
   shortCommit,
@@ -52,10 +53,9 @@ const SuiteBlock = ({ s }: { s: NativeSuiteRecord }) => {
       <p className="font-medium text-foreground">{s.name}</p>
       <p>{executionWording(s)}</p>
       {s.engine === 'cpp' && r && (
-        <details>
-          <summary className="cursor-pointer">Library path the report states</summary>
+        <Expander compact title="Library path the report states">
           <p className="font-mono break-all">{r.engineAsStated}</p>
-        </details>
+        </Expander>
       )}
       {r ? (
         <>
@@ -82,14 +82,13 @@ const SuiteBlock = ({ s }: { s: NativeSuiteRecord }) => {
         </>
       ) : null}
       {s.openGaps.length > 0 && (
-        <details>
-          <summary className="cursor-pointer">Open gaps ({s.openGaps.length})</summary>
+        <Expander compact title={`Open gaps (${s.openGaps.length})`}>
           <ul className="list-disc pl-4 space-y-0.5">
             {s.openGaps.map((g) => (
               <li key={g}>{g}</li>
             ))}
           </ul>
-        </details>
+        </Expander>
       )}
     </div>
   )

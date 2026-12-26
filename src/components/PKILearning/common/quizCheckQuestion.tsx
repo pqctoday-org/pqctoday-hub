@@ -23,12 +23,37 @@ export const toCheckQuestion = (q: QuizQuestion): CheckQuestion => build(q, true
  */
 export const toCompletionCheckQuestion = (q: QuizQuestion): CheckQuestion => build(q, false)
 
+/**
+ * Deterministic Fisher–Yates shuffle seeded by `questionId` so every multiple-choice and
+ * multi-select question distributes its correct option evenly across display positions while
+ * remaining stable across re-renders, Review All Answers, and tests. True/False stays fixed.
+ */
+function deterministicShuffle<T>(items: readonly T[], seedKey: string): T[] {
+  const out = [...items]
+  let h = 2166136261
+  for (let i = 0; i < seedKey.length; i++) {
+    h ^= seedKey.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  let state = h >>> 0 || 1
+  for (let i = out.length - 1; i > 0; i--) {
+    state ^= state << 13
+    state ^= state >>> 17
+    state ^= state << 5
+    const j = (state >>> 0) % (i + 1)
+    // eslint-disable-next-line security/detect-object-injection
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
 function build(q: QuizQuestion, followUp: boolean): CheckQuestion {
   const several = q.type === 'multi-select'
+  const orderedOptions = q.type === 'true-false' ? q.options : deterministicShuffle(q.options, q.id)
   return {
     id: q.id,
     prompt: q.question,
-    options: q.options.map((o) => ({ id: o.id, label: o.text })),
+    options: orderedOptions.map((o) => ({ id: o.id, label: o.text })),
     correctId: several ? '' : (q.correctAnswer as string),
     ...(several ? { correctIds: q.correctAnswer as string[] } : {}),
     explanation: q.explanation,

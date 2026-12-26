@@ -11,10 +11,11 @@
  * for the real markers:
  *
  *   sab      — a `SharedArrayBuffer` reference
- *   threads  — an import of a pthread-built engine under wasm/{strongswan,openssh}
+ *   threads  — an import of a pthread-built engine under wasm/strongswan (the
+ *              OpenSSH build is single-threaded)
  *   chromium — ChromiumGateBanner / useChromiumGate / detectBrowser
  *
- * A first version of this scan matched /strongswan|openssh/ anywhere and lit up
+ * A first version of this scan matched the engine names anywhere and lit up
  * 11 tools through data/pqcProtocolMatrix.ts, which merely lists those protocols
  * as data. Hence the import-shaped patterns: the marker has to be the tool
  * *using* the engine, not mentioning its name.
@@ -42,6 +43,9 @@ import { WORKSHOP_TOOLS, type ToolRuntimeRequirement } from './workshopRegistry'
 
 const SRC = path.join(process.cwd(), 'src')
 const REGISTRY = path.join(SRC, 'components/Playground/workshopRegistry.tsx')
+/** Decides which routes reload for cross-origin isolation (the lesson video tab imports it). Its
+ *  comments explain SharedArrayBuffer; it does not use it. */
+const ISOLATION_ROUTES = path.join(SRC, 'utils/crossOriginIsolation.ts')
 
 /** Requirements this scan can actually see in source. */
 const DERIVABLE: ToolRuntimeRequirement[] = ['sab', 'threads', 'chromium']
@@ -62,7 +66,7 @@ const MARKERS: { req: ToolRuntimeRequirement; re: RegExp }[] = [
   { req: 'chromium', re: /ChromiumGateBanner|useChromiumGate|detectBrowser/ },
   {
     req: 'threads',
-    re: /(?:from\s+'|import\(')(?:@\/)?(?:[^']*\/)?wasm\/(?:strongswan|openssh)[^']*'/,
+    re: /(?:from\s+'|import\(')(?:@\/)?(?:[^']*\/)?wasm\/strongswan[^']*'/,
   },
 ]
 
@@ -104,7 +108,8 @@ function derive(entry: string): Set<ToolRuntimeRequirement> {
       // Following that cycle would make one tool inherit the requirements of
       // every other lazily registered tool, even though those modules are not
       // part of its runtime component tree.
-      if (resolved && resolved !== REGISTRY && !seen.has(resolved)) queue.push(resolved)
+      if (resolved === REGISTRY || resolved === ISOLATION_ROUTES) continue
+      if (resolved && !seen.has(resolved)) queue.push(resolved)
     }
   }
   // A pthread engine cannot work without SharedArrayBuffer.

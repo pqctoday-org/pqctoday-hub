@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import {
   WorkshopOperationLog,
@@ -166,31 +167,34 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
         <div>
           <div className="font-medium text-foreground">Parallel certificate issuance</div>
           <p className="mt-1 text-muted-foreground">
-            This sample issues separate ECDSA and ML-DSA leaf certificates under the sample ML-DSA
-            CA. It does not create a composite certificate, bind the two certificates together, or
-            demonstrate a policy requiring both paths to validate. A classical subject key does not
-            make a chain signed by a PQC CA compatible with a classical-only validator. Run Step 2
-            first to make its ML-DSA certificate available alongside the ECDSA output here.
+            This sample issues separate ECDSA and post-quantum leaf certificates under the sample
+            ML-DSA CA. It does not create a composite certificate, bind the two certificates
+            together, or demonstrate a policy requiring both paths to validate. A classical subject
+            key does not make a chain signed by a PQC CA compatible with a classical-only validator.
+            Run Step 2 first to make its post-quantum certificate available alongside the ECDSA
+            output here.
           </p>
         </div>
       </div>
 
       <Button
-        variant="gradient"
+        variant="default"
         onClick={handleRun}
         disabled={busy}
         className="flex items-center gap-2"
       >
         {busy ? <Loader2 className="animate-spin" size={16} /> : <Layers size={16} />}
-        {busy ? 'Issuing ECDSA leg via CMP…' : 'Issue parallel ECDSA-P256 cert (CMP IR)'}
+        {busy
+          ? 'Issuing the ECDSA certificate via CMP…'
+          : 'Issue parallel ECDSA-P256 cert (CMP IR)'}
       </Button>
 
       {!eeMlDsaCertPem && (
         <div className="rounded border border-status-warning/30 bg-status-warning/10 p-3 text-sm text-status-warning flex items-start gap-2">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>
-            Run <strong>Step 2 (CMP Initial Request)</strong> first to also see the ML-DSA-65 leg
-            side-by-side. The ECDSA leg works standalone.
+            Run <strong>Step 2 (CMP Initial Request)</strong> first to also see the post-quantum
+            certificate side-by-side. You can also issue the ECDSA certificate on its own.
           </span>
         </div>
       )}
@@ -204,21 +208,21 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
           <div className="flex items-center gap-2 text-status-success text-sm">
             <CheckCircle2 size={16} />
             <span>
-              <strong>Separate certificate output.</strong> The sample issuer is{' '}
-              <code>/CN=PQC_Workshop_Mock_CA</code> trust anchor.
+              <strong>Separate certificate output.</strong> Both certificates are issued by the
+              sample root CA, <code>/CN=PQC_Workshop_Mock_CA</code>.
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {/* PQC leg */}
             <div className="rounded border border-primary/30 bg-primary/5 p-3">
-              <h4 className="text-sm font-bold text-foreground flex items-center gap-2 mb-2">
-                <FileText size={14} className="text-primary" /> ML-DSA-65 subject — sample ML-DSA
+              <h4 className="type-block-title flex items-center gap-2 mb-2">
+                <FileText size={14} className="text-primary" /> Post-quantum subject — sample ML-DSA
                 issuer
               </h4>
               {result.mlDsaCertText ? (
                 <>
-                  <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+                  <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                     {result.mlDsaCertText}
                   </pre>
                   <div className="mt-2 pt-2 border-t border-border text-xs">
@@ -237,11 +241,11 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
 
             {/* Classical leg */}
             <div className="rounded border border-secondary/30 bg-secondary/5 p-3">
-              <h4 className="text-sm font-bold text-foreground flex items-center gap-2 mb-2">
+              <h4 className="type-block-title flex items-center gap-2 mb-2">
                 <FileText size={14} className="text-secondary" /> ECDSA-P256 subject — sample ML-DSA
                 issuer
               </h4>
-              <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                 {result.ecdsaCertText}
               </pre>
               <div className="mt-2 pt-2 border-t border-border text-xs">
@@ -253,25 +257,25 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
             </div>
           </div>
 
-          <details className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">
-              ECDSA leg: PEM artifacts (key + cert)
-            </summary>
+          <Expander
+            title="ECDSA certificate: PEM files (key + cert)"
+            className="border-t border-border"
+          >
             <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <div className="text-xs font-medium text-muted-foreground mb-1">Private key</div>
-                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                   {result.ecdsaKeyPem}
                 </pre>
               </div>
               <div>
                 <div className="text-xs font-medium text-muted-foreground mb-1">Certificate</div>
-                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                   {result.ecdsaCertPem}
                 </pre>
               </div>
             </div>
-          </details>
+          </Expander>
         </div>
       )}
 
@@ -295,7 +299,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
             rel="noopener noreferrer"
           >
             <Button variant="outline" size="sm" className="gap-1">
-              Composite ML-KEM draft -23 (RFC Editor queue) <ExternalLink size={12} />
+              Composite ML-KEM draft -24 (RFC Editor queue) <ExternalLink size={12} />
             </Button>
           </a>
           <a

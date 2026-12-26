@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Shield, Eye, Bell, Map, Network, ChevronRight, ArrowRight, Wrench } from 'lucide-react'
+import { Shield, Eye, Bell, Map, Network, ArrowRight, Wrench } from 'lucide-react'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { NGFW_VENDORS, INSPECTION_CHALLENGES, IDS_RULE_CATEGORIES } from '../data/networkConstants'
 import {
@@ -11,53 +11,29 @@ import {
   getVendorPqcStatus,
   type PQCStatusKey,
 } from '../data/networkProviderData'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
-} from '../../VPNSSHModule/data/measuredHandshakeFacts'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { NETWORK_OPERATIONS_SECTION } from '../data/networkOperationsSection'
 import { CONTINGENCY_RECOVERY_SECTION } from '../data/contingencyRecoverySection'
 
 interface CollapsibleSectionProps {
-  icon: React.ReactNode
+  /** Kept for the call sites; the closed-section row has no icon slot. */
+  icon?: React.ReactNode
   title: string
   defaultOpen?: boolean
   children: React.ReactNode
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
-  title,
-  defaultOpen = false,
-  children,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section className="glass-panel p-6">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        // `Button` sets `whitespace-nowrap`; without `whitespace-normal` + `min-w-0`
-        // the flex-1 heading takes its full intrinsic width (up to ~500px) and pushes
-        // the whole section past a 390px viewport.
-        className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
-      >
-        <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="min-w-0 flex-1 break-words text-lg font-bold text-gradient sm:text-xl">
-          {title}
-        </h2>
-        <ChevronRight
-          size={18}
-          className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
-        />
-      </Button>
-      {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
-    </section>
-  )
-}
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children }) => (
+  <div className="border-b border-border pb-6">
+    <h2 className="type-section-title mb-3 text-heading">{title}</h2>
+    <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+  </div>
+)
 
 interface NetworkSecurityIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -90,7 +66,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-destructive/5 rounded-lg p-4 border border-destructive/20">
               <div className="text-xs font-bold text-status-error mb-2">Certificate Size</div>
-              <div className="text-2xl font-bold text-status-error mb-1">5.3 KB+</div>
+              <div className="type-stat text-status-error mb-1">5.3 KB+</div>
               <p className="text-xs text-muted-foreground">
                 One ML-DSA-65 certificate holds a 1,952 B public key and a 3,309 B signature (FIPS
                 204 Table 2), before any other certificate field.
@@ -100,7 +76,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
               <div className="text-xs font-bold text-status-warning mb-2">
                 Measured TLS Handshake
               </div>
-              <div className="text-2xl font-bold text-status-warning mb-1">
+              <div className="type-stat text-status-warning mb-1">
                 {formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} B
               </div>
               <p className="text-xs text-muted-foreground">
@@ -113,15 +89,15 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </div>
             <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
               <div className="text-xs font-bold text-primary mb-2">Chain size vs RSA</div>
-              <div className="text-2xl font-bold text-primary mb-1">4.5x</div>
+              <div className="type-stat text-primary mb-1">4.5x</div>
               <p className="text-xs text-muted-foreground">
-                In an IETF C509 draft example, a two-certificate ML-DSA-65 TLS chain is 11,869 B
-                against 2,656 B for an RSA chain.
+                An IETF draft on C509 gives 11,869 B for a two-certificate ML-DSA-65 X.509 chain in
+                TLS against 2,656 B for an RSA chain.
               </p>
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-3">Key Operational Impacts</div>
             <div className="space-y-2 text-xs text-muted-foreground">
               {[
@@ -133,7 +109,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 {
                   impact: 'CPU Saturation on Software DPI',
                   detail:
-                    'Software-only DPI that performs ML-KEM key derivation does different work per connection than with ECDHE. No CPU figure is given here, so measure it on your own inspection devices.',
+                    'Software-only DPI that performs ML-KEM key derivation has a different processing cost per connection than with ECDHE. No CPU figure is given here, so measure it on your own inspection devices.',
                 },
                 {
                   impact: 'IDS/IPS Signature Updates',
@@ -156,7 +132,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-3">
               NGFW Vendor Readiness (2026)
             </div>
@@ -193,14 +169,14 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                         <td className="py-2 px-2 font-bold text-foreground">{v.vendor}</td>
                         <td className="py-2 px-2 text-center">
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${status.className}`}
+                            className={`type-small px-1.5 py-0.5 rounded border font-bold ${status.className}`}
                           >
                             {status.label}
                           </span>
                         </td>
                         <td className="py-2 px-2 text-center">
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${kemStatus.className}`}
+                            className={`type-small px-1.5 py-0.5 rounded border font-bold ${kemStatus.className}`}
                           >
                             {kemStatus.label}
                           </span>
@@ -230,6 +206,12 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             logic, hardware offload capacity, and session reassembly.
           </p>
 
+          <p>
+            An inspecting proxy holds two separate TLS sessions. If it does not support
+            X25519MLKEM768, a session can settle on classical key exchange without the user
+            noticing, or the connection is dropped. Check the negotiated group on both sides.
+          </p>
+
           <div className="space-y-3">
             {INSPECTION_CHALLENGES.map((challenge) => (
               <div
@@ -245,7 +227,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{challenge.title}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                       challenge.severity === 'critical'
                         ? 'bg-destructive/10 text-status-error border-destructive/30'
                         : challenge.severity === 'high'
@@ -258,8 +240,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 </div>
                 <p className="text-xs text-muted-foreground mb-2">{challenge.description}</p>
                 <div className="bg-background/80 rounded px-3 py-2 border border-border">
-                  <div className="text-[10px] font-bold text-primary mb-1">Mitigation</div>
-                  <p className="text-[10px] text-muted-foreground">{challenge.mitigation}</p>
+                  <div className="type-small font-bold text-primary mb-1">Mitigation</div>
+                  <p className="type-small text-muted-foreground">{challenge.mitigation}</p>
                 </div>
               </div>
             ))}
@@ -276,17 +258,20 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
           <p>
             Intrusion detection and prevention systems must evolve to recognize{' '}
             <InlineTooltip term="hybrid cryptography">hybrid</InlineTooltip> PQC traffic patterns,
-            detect certificate size anomalies, and identify downgrade attacks targeting the
-            classical component of hybrid key exchanges.
+            detect certificate size anomalies, and notice when connections stop using the
+            post-quantum part of hybrid key exchange. TLS 1.3 encrypts every handshake message after
+            the ServerHello, so a passive tap sees the offered and chosen groups but not the
+            certificates. Certificate rules need decrypted traffic (behind a TLS-inspecting proxy)
+            or server and endpoint logs.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {IDS_RULE_CATEGORIES.slice(0, 4).map((rule) => (
-              <div key={rule.id} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div key={rule.id} className="border-t border-border pt-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-xs font-bold text-foreground">{rule.name}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                    className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                       rule.falsePositiveRisk === 'high'
                         ? 'bg-destructive/10 text-status-error border-destructive/30'
                         : rule.falsePositiveRisk === 'medium'
@@ -296,7 +281,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                   >
                     FP: {rule.falsePositiveRisk}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     {rule.detectionCoverage}% coverage
                   </span>
                 </div>
@@ -305,12 +290,12 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             ))}
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-2">IDS Deployment Strategy</div>
             <div className="space-y-2 text-xs text-muted-foreground">
               {[
                 'Phase 1 (Now): Enable inventory and hybrid KEM detection rules in log-only mode',
-                'Phase 2 (2026): Enable certificate size threshold alerts with tuned thresholds',
+                'Phase 2 (2026): Enable certificate size threshold alerts with tuned thresholds, where traffic is decrypted',
                 'Phase 3 (2027): Add downgrade attack detection with 30-day baselining period',
               ].map((step) => (
                 <div key={step} className="flex items-start gap-2">
@@ -338,15 +323,15 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
 
           <div className="space-y-3">
             {NGFW_VENDORS.slice(0, 4).map((vendor) => (
-              <div key={vendor.id} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div key={vendor.id} className="border-t border-border pt-4">
                 <div className="flex items-start justify-between gap-2 mb-2 flex-wrap">
                   <div>
                     <div className="text-sm font-bold text-foreground">{vendor.name}</div>
-                    <div className="text-[10px] text-muted-foreground">{vendor.product}</div>
+                    <div className="type-small text-muted-foreground">{vendor.product}</div>
                   </div>
                   <div className="flex gap-1 flex-wrap">
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                         vendor.pqcReadiness === 'ga'
                           ? 'bg-success/10 text-status-success border-success/30'
                           : vendor.pqcReadiness === 'beta'
@@ -357,12 +342,12 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                       {vendor.pqcReadiness === 'ga'
                         ? 'GA'
                         : vendor.pqcReadiness === 'beta'
-                          ? 'Beta'
+                          ? 'Partial'
                           : vendor.pqcReadiness === 'not-planned'
                             ? 'None today'
                             : 'Roadmap'}
                     </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border">
+                    <span className="type-small px-1.5 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border">
                       {vendor.roadmapYear ?? 'Not stated'}
                     </span>
                   </div>
@@ -405,10 +390,14 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </li>
           </ul>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-3">
               ZTNA PQC Migration Priority
             </div>
+            <p className="text-xs text-muted-foreground mb-3">
+              Key exchange comes first wherever data must stay secret. The order below is for
+              signature migrations, which start with the Identity Provider.
+            </p>
             <div className="space-y-2">
               {[
                 {
@@ -431,15 +420,23 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                   component: 'Application Access Gateway',
                   priority: 'High',
                   reason:
-                    'External-facing TLS endpoint. First component to benefit from hybrid TLS deployment. Most vendors have PQC-capable gateways in 2025-2026.',
+                    'External-facing TLS endpoint. First component to benefit from hybrid TLS deployment.',
                   colorClass: 'text-status-warning',
                   bg: 'bg-warning/5 border-warning/20',
+                },
+                {
+                  component: 'Device Posture Assessment',
+                  priority: 'Medium',
+                  reason:
+                    'Device certificates and attestation reports show whether a device may connect. They depend on what the device’s own hardware and software can sign.',
+                  colorClass: 'text-primary',
+                  bg: 'bg-primary/5 border-primary/20',
                 },
                 {
                   component: 'Micro-Segmentation',
                   priority: 'Medium',
                   reason:
-                    'East-west IPsec/WireGuard tunnels. High volume means handshake overhead matters most. Plan hardware refresh for ML-KEM acceleration.',
+                    'East-west IPsec/WireGuard tunnels. High volume means handshake overhead matters most. Measure it on your own hardware, and ask the vendor whether ML-KEM is accelerated.',
                   colorClass: 'text-primary',
                   bg: 'bg-primary/5 border-primary/20',
                 },
@@ -447,7 +444,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 <div key={item.component} className={`rounded-lg p-3 border ${item.bg}`}>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-foreground">{item.component}</span>
-                    <span className={`text-[10px] font-bold ${item.colorClass}`}>
+                    <span className={`type-small font-bold ${item.colorClass}`}>
                       Priority: {item.priority}
                     </span>
                   </div>
@@ -457,7 +454,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </div>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="text-sm font-bold text-foreground mb-2">
               NIST SP 800-207: Zero Trust Architecture
             </div>
@@ -496,13 +493,13 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Analyze NGFW cipher policies, simulate TLS inspection, and design a PQC-ready zero trust
           architecture.

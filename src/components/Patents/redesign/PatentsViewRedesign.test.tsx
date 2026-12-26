@@ -51,9 +51,12 @@ describe('PatentsViewRedesign', () => {
   /** The Corpus pill of the lens row: its choice follows the name. */
   const corpusPill = () => screen.getByRole('button', { name: 'Corpus scope' })
 
-  it('has one H1, the Corpus lens pill and four stat tiles', () => {
+  it('has one H1, USPTO PQC & hybrid patent filings framing, the Corpus lens pill and four stat tiles', () => {
     renderView()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(
+      /USPTO PQC & hybrid patent filings/
+    )
     expect(corpusPill()).toHaveTextContent('Corpus: PQC & hybrid')
     const tiles = within(screen.getByRole('region', { name: 'At a glance' })).getAllByRole(
       'listitem'
@@ -66,7 +69,7 @@ describe('PatentsViewRedesign', () => {
     expect(screen.getByText(`${pqcCount.toLocaleString('en-GB')} PQC patents`)).toBeInTheDocument()
     expect(
       screen.getByRole('tab', {
-        name: new RegExp(`^Explore\\s*${pqcCount.toLocaleString('en-GB')}$`),
+        name: `Explore (${pqcCount.toLocaleString('en-GB')})`,
       })
     ).toBeInTheDocument()
     fireEvent.click(corpusPill())
@@ -76,13 +79,13 @@ describe('PatentsViewRedesign', () => {
     ).toBeInTheDocument()
   })
 
-  it('the Explore tab label carries the count of the patents in scope', () => {
+  it('the Explore tab label carries the spaced parenthesised count of the patents in scope', () => {
     renderView()
-    expect(
-      screen.getByRole('tab', {
-        name: new RegExp(`^Explore\\s*${pqcCount.toLocaleString('en-GB')}$`),
-      })
-    ).toBeInTheDocument()
+    const exploreTab = screen.getByRole('tab', {
+      name: `Explore (${pqcCount.toLocaleString('en-GB')})`,
+    })
+    expect(exploreTab).toBeInTheDocument()
+    expect(exploreTab.textContent).toBe(`Explore (${pqcCount.toLocaleString('en-GB')})`)
   })
 
   it.each(['/patents', '/patents?tab=explore', '/patents?tab=search'])(
@@ -180,5 +183,25 @@ describe('PatentsViewRedesign', () => {
     renderView('/patents?tab=explore')
     fireEvent.click(screen.getByRole('button', { name: 'Title' }))
     expect(q().get('sort')).toBe('title')
+  })
+
+  it('shows dynamic filing-year coverage beside the chart title and filters undated records on ?year=undated', () => {
+    renderView('/patents')
+    const datedCount = patentsData.filter(
+      (p) => isPqcPatent(p) && Number.isInteger(p.filingYear) && p.filingYear > 0
+    ).length
+    expect(
+      screen.getByText(
+        new RegExp(
+          `${datedCount.toLocaleString('en-GB')} of ${pqcCount.toLocaleString('en-GB')} dated`
+        )
+      )
+    ).toBeInTheDocument()
+  })
+
+  it('supports ?year=undated on Explore with a clear active filter pill', () => {
+    renderView('/patents?year=undated')
+    expect(screen.getByRole('tab', { name: /^Explore/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('button', { name: /Without filing year/ })).toBeInTheDocument()
   })
 })

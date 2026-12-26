@@ -70,13 +70,13 @@ describe('SoftwareSupplyChainPQC', () => {
   it('loads the plain-language summary for the Visual tab', () => {
     render(<ModuleVisualTab moduleId="software-supply-chain-pqc" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
-    expect(screen.getAllByText('What this is about').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/: the core shift$/).length).toBeGreaterThan(0)
   })
 
   it('ships its infographic for the Visual tab', () => {
     expect(
       existsSync(
-        resolve(process.cwd(), 'public/images/infographics/pqcstd_software-supply-chain-pqc.png')
+        resolve(process.cwd(), 'public/images/infographics/pqcstd_software-supply-chain-pqc.webp')
       )
     ).toBe(true)
   })

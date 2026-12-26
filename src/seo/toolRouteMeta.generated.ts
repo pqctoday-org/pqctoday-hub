@@ -119,7 +119,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/business/tools/cost-model-explorer',
     title: 'Cost Model Explorer — PQC Business Tool | PQC Today',
     description:
-      'Compare the six PQC costing-model families on one scenario, with a live Monte Carlo run',
+      'Compare five PQC migration costing methods against a Cost-of-Inaction reference line on one scenario, with a live Monte Carlo run',
     kind: 'business-tool',
     index: true,
     sourceGlobs: [
@@ -585,7 +585,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/email-signing',
     title: 'S/MIME & CMS Workshop — PQC Crypto Lab | PQC Today',
     description:
-      'Real OpenSSL 3.6 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt.',
+      'Real OpenSSL 4.1 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt.',
     kind: 'browser-tool',
     index: true,
     sourceGlobs: [
@@ -770,7 +770,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/openssl-studio',
     title: 'OpenSSL Studio — PQC Crypto Lab | PQC Today',
     description:
-      'Full OpenSSL v3.6.3 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM',
+      'Full OpenSSL v4.1.1 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM',
     kind: 'browser-tool',
     index: true,
     sourceGlobs: [
@@ -1099,7 +1099,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-ssh',
     title: 'SSH PQC Authentication + KEX — PQC Crypto Lab | PQC Today',
     description:
-      'Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined with draft-ietf-sshm-mlkem-hybrid-kex…',
+      'Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined with RFC 10042 hybrid ML-KEM key exchange…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
@@ -1270,7 +1270,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/vpn-sim',
     title: 'PQC VPN Simulator — PQC Crypto Lab | PQC Today',
     description:
-      'Full IKEv2 handshake in WASM with PKCS#11 crypto routed through softhsmv3. Inspect live C_* calls, ECDH key exchange, and PSK authentication between…',
+      'Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3.',
     kind: 'browser-tool',
     index: true,
     sourceGlobs: [

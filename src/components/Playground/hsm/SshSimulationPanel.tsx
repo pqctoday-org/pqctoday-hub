@@ -28,12 +28,15 @@ import { useToolSession } from '../toolFrame/toolSession'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 
-import { ChromiumGateBanner, useChromiumGate } from '@/components/shared/ChromiumGateBanner'
 import { SshComparisonPanel } from './SshComparisonPanel'
 import { SshLearnSection } from './SshLearnSection'
+import type { SshPreset } from './ssh/cnsaProfile'
+import { SshCnsaChecklist } from './ssh/SshCnsaChecklist'
 import {
   sshEngine,
   SSH_KEX_OPTIONS,
+  SSH_KEX_LEGACY_IDS,
+  SSH_CNSA2_PRESET,
   SSH_HOST_KEY_OPTIONS,
   type SshHandshakeResult,
   type SshKexAlg,
@@ -44,12 +47,15 @@ import {
   mapRealEventsToResult,
   mapPkcs11Event,
   buildSshConfigArtifacts,
+  buildStockSshConfig,
   canBuildNativeSshRecipe,
   isRealCombo,
-  REAL_KEX_ID,
+  REAL_KEX_IDS,
   REAL_HOSTKEY_IDS,
+  REAL_ONLY_KEX_OPTIONS,
+  REAL_ONLY_HOSTKEY_OPTIONS,
   REAL_CLASSICAL,
-  REAL_PQC,
+  PINNED_SANDBOX_SSH,
 } from '@/wasm/openssh-real'
 import type { Pkcs11LogEntry } from '@/wasm/softhsm'
 import { useHsmContext } from './HsmContext'
@@ -64,21 +70,48 @@ function ts() {
   return new Date().toISOString().slice(11, 23)
 }
 
+// The panel's choices: the modeled engine's own, plus the ones only the real OpenSSH binary runs.
+type SshPanelKex = SshKexAlg | (typeof REAL_ONLY_KEX_OPTIONS)[number]['id']
+type SshPanelHostKey = SshHostKeyAlg | (typeof REAL_ONLY_HOSTKEY_OPTIONS)[number]['id']
+const PANEL_KEX_OPTIONS: ReadonlyArray<{
+  id: SshPanelKex
+  family: 'classical' | 'hybrid' | 'pure'
+  spec: string
+}> = [
+  ...SSH_KEX_OPTIONS.filter((o) => o.id === 'mlkem768x25519-sha256'),
+  ...REAL_ONLY_KEX_OPTIONS,
+  ...SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical' && o.id !== 'mlkem768x25519-sha256'),
+]
+const isModeledKex = (id: string): id is SshKexAlg => SSH_KEX_OPTIONS.some((o) => o.id === id)
+const isModeledHostKey = (id: string): id is SshHostKeyAlg =>
+  SSH_HOST_KEY_OPTIONS.some((o) => o.id === id)
+
 const SSH_OUTPUT_TABS = ['run-log', 'wire-packets', 'config'] as const
 type SshOutputTab = (typeof SSH_OUTPUT_TABS)[number]
 
-export function SshSimulationPanel() {
+interface SshSimulationPanelProps {
+  /** Opens with a lesson exercise's option set. */
+  initialPreset?: SshPreset
+}
+
+export function SshSimulationPanel({ initialPreset }: SshSimulationPanelProps = {}) {
   const { moduleRef, hSessionRef, isReady, autoInit } = useHsmContext()
 
   const runGeneration = useRef(0)
   const [phase, setPhase] = useState<
     'idle' | 'initializing' | 'running-classical' | 'running-pqc' | 'done' | 'error'
   >('idle')
-  const [pqcKex, setPqcKex] = useSyncedToolParam<SshKexAlg>(
+  const [pqcKex, setPqcKex] = useSyncedToolParam<SshPanelKex>(
     'alg',
-    SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical').map((o) => o.id),
-    'mlkem768-curve25519-sha256',
-    { start: readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg | undefined }
+    PANEL_KEX_OPTIONS.map((o) => o.id),
+    'mlkem768x25519-sha256',
+    {
+      start:
+        initialPreset === 'cnsa2'
+          ? (SSH_CNSA2_PRESET.kex as SshPanelKex)
+          : (readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshPanelKex | undefined),
+      aliases: SSH_KEX_LEGACY_IDS,
+    }
   )
   // The output tabs are in the address too (?tab=, the slug of the visible label; Run Log, the first, leaves it).
   const [outputTab, setOutputTab] = useSyncedToolParam<SshOutputTab>(
@@ -86,7 +119,9 @@ export function SshSimulationPanel() {
     SSH_OUTPUT_TABS,
     'run-log'
   )
-  const [pqcHostKey, setPqcHostKey] = useState<SshHostKeyAlg>('ssh-mldsa-65')
+  const [pqcHostKey, setPqcHostKey] = useState<SshPanelHostKey>(
+    initialPreset === 'cnsa2' ? SSH_CNSA2_PRESET.hostKey : 'ssh-mldsa-65'
+  )
   const [classicalResult, setClassicalResult] = useState<SshHandshakeResult | undefined>()
   const [pqcResult, setPqcResult] = useState<SshHandshakeResult | undefined>()
   const [logs, setLogs] = useState<LogEntry[]>([])
@@ -110,11 +145,17 @@ export function SshSimulationPanel() {
 
   // PQC-family KEX options excluding the classical baseline (which is the
   // implicit comparison run).
-  const pqcKexOptions = useMemo(() => SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical'), [])
-  // ML-DSA/SLH-DSA host-key options. Ed25519 stays on the classical baseline
-  // run and is never paired with a PQC KEX in this simulator.
+  const pqcKexOptions = PANEL_KEX_OPTIONS
+  const pqcKexFamily = PANEL_KEX_OPTIONS.find((o) => o.id === pqcKex)?.family
+  // ML-DSA and SLH-DSA host keys, OpenSSH 10.6's hybrid ML-DSA-44 + Ed25519 key, then the two
+  // classical ones: stock OpenSSH pairs its post-quantum key exchange with a classical host key
+  // by default, so that pairing is offered too (ECDSA in the real binary, Ed25519 modeled).
   const pqcHostKeyOptions = useMemo(
-    () => SSH_HOST_KEY_OPTIONS.filter((o) => o.id !== 'ssh-ed25519'),
+    () => [
+      ...SSH_HOST_KEY_OPTIONS.filter((o) => o.id !== 'ssh-ed25519'),
+      ...REAL_ONLY_HOSTKEY_OPTIONS,
+      ...SSH_HOST_KEY_OPTIONS.filter((o) => o.id === 'ssh-ed25519'),
+    ],
     []
   )
 
@@ -178,12 +219,10 @@ export function SshSimulationPanel() {
       // binary; every signature is a real token C_Sign. Other combos are modeled.
       setPhase('running-pqc')
       if (isRealCombo(pqcKex, pqcHostKey)) {
-        // REAL_PQC.kex is the real binary's only wire-driven KEX; the host-key
-        // wire name is identical to the modeled id for every real-capable
-        // combo (see REAL_HOSTKEY_IDS), so the user's own selection passes
-        // straight through instead of the old single hardcoded value.
-        appendLog(`Starting REAL OpenSSH handshake (${REAL_PQC.kex} + ${pqcHostKey})…`)
-        const pqc = await runRealLeg(REAL_PQC.kex, pqcHostKey)
+        // Both names are OpenSSH's own wire names (see REAL_KEX_IDS and
+        // REAL_HOSTKEY_IDS), so the selection passes straight to the binary.
+        appendLog(`Starting REAL OpenSSH handshake (${pqcKex} + ${pqcHostKey})…`)
+        const pqc = await runRealLeg(pqcKex, pqcHostKey)
         if (!current()) return
         setPqcResult(pqc)
         appendLog(
@@ -191,6 +230,9 @@ export function SshSimulationPanel() {
         )
       } else {
         // Modeled combo — needs the shared softhsm.
+        if (!isModeledKex(pqcKex) || !isModeledHostKey(pqcHostKey)) {
+          throw new Error(`${pqcKex} with ${pqcHostKey} is not available in this simulator`)
+        }
         appendLog(`Starting MODELED PQC handshake (${pqcKex} + ${pqcHostKey})…`)
         if (!isReady || !moduleRef.current || !hSessionRef.current) {
           appendLog('Initializing softhsmv3…')
@@ -235,11 +277,26 @@ export function SshSimulationPanel() {
     setErrorMsg(undefined)
   }, [])
 
-  const browserSupport = useChromiumGate()
   const isRunning =
     phase === 'initializing' || phase === 'running-classical' || phase === 'running-pqc'
   // True when the chosen PQC combo is the one the genuine OpenSSH binary runs.
   const realSelected = isRealCombo(pqcKex, pqcHostKey)
+  // A choice only the real binary runs, paired with one only the model runs: nothing can run it.
+  const pairingUnavailable =
+    !realSelected && (!isModeledKex(pqcKex) || !isModeledHostKey(pqcHostKey))
+
+  // The post-quantum half of the chosen hybrid, and the RFC that defines the method.
+  const hybridPqPart = pqcKex.startsWith('sntrup761')
+    ? {
+        name: 'Streamlined NTRU Prime',
+        rfc: 'RFC 9941',
+        href: 'https://www.rfc-editor.org/rfc/rfc9941.html',
+      }
+    : {
+        name: 'ML-KEM',
+        rfc: 'RFC 10042',
+        href: 'https://www.rfc-editor.org/rfc/rfc10042.html',
+      }
 
   const runLabel =
     phase === 'initializing'
@@ -249,6 +306,9 @@ export function SshSimulationPanel() {
         : phase === 'running-pqc'
           ? 'Running PQC sample…'
           : 'Run comparison'
+
+  const retainedResult = pqcResult ?? classicalResult
+  const stockConfig = retainedResult ? buildStockSshConfig(retainedResult) : null
 
   const allWirePackets = [
     ...(classicalResult?.wire_packets ?? []),
@@ -263,14 +323,14 @@ export function SshSimulationPanel() {
           <Terminal className="w-5 h-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <h2 className="text-lg font-bold text-gradient">PQC SSH Simulator</h2>
+          <h2 className="type-section-title">PQC SSH Simulator</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
             Compare a genuine OpenSSH classical baseline with the selected PQC sample. Supported
             combinations run real OpenSSH; other combinations show modeled token operations and
             message sizes. The result panels identify the retained run type.
           </p>
         </div>
-        <Link to="/learn/vpn-ssh-pqc">
+        <Link to="/learn/ssh-pqc">
           <Button variant="ghost" size="sm" className="shrink-0">
             <BookOpen className="w-4 h-4 mr-1" />
             Learn
@@ -281,9 +341,6 @@ export function SshSimulationPanel() {
       {/* Learn section */}
       <SshLearnSection />
 
-      {/* Browser gate */}
-      <ChromiumGateBanner feature="PQC SSH handshake" />
-
       {/* PQC algorithm selectors: more than five options each, so each is a select; every option keeps its own real/model marker. */}
       <div className="glass-panel p-3 space-y-3">
         <div className="space-y-1.5">
@@ -292,19 +349,35 @@ export function SshSimulationPanel() {
             label="PQC KEX algorithm"
             options={pqcKexOptions.map((opt) => ({
               value: opt.id,
-              label: opt.id,
-              marker: <RealityBadge real={opt.id === REAL_KEX_ID} />,
+              label: `${opt.id} · ${opt.spec}`,
+              marker: <RealityBadge real={REAL_KEX_IDS.has(opt.id)} />,
             }))}
             value={pqcKex}
             disabled={isRunning}
             onChange={(id) => {
               handleReset()
-              setPqcKex(id as SshKexAlg)
+              setPqcKex(id as SshPanelKex)
             }}
           />
-          <p className="text-[10px] text-muted-foreground">
-            hybrid = classical ECDH ⊕ ML-KEM; pure = ML-KEM only (CNSA 2.0)
+          <p className="type-small text-muted-foreground">
+            Every name is the one in the IANA SSH registry. Hybrid (RFC 10042) = classical ECDH with
+            ML-KEM; pure (draft-harrison-sshm-mlkem, an Internet-Draft) = ML-KEM only. OpenSSH
+            10.6p2 implements three of these, and they run in the real OpenSSH program:
+            mlkem768x25519-sha256 and sntrup761x25519-sha512 (RFC 9941, Streamlined NTRU Prime with
+            X25519), both on by default, and mlkem768nistp256-sha256, which an administrator has to
+            switch on. The others are modeled.
           </p>
+          <RoleButton
+            disabled={isRunning}
+            onClick={() => {
+              handleReset()
+              setPqcKex(SSH_CNSA2_PRESET.kex)
+              setPqcHostKey(SSH_CNSA2_PRESET.hostKey)
+            }}
+          >
+            Use the CNSA 2.0 profile choices
+          </RoleButton>
+          <SshCnsaChecklist kex={pqcKex} hostKey={pqcHostKey} />
         </div>
 
         <div className="space-y-1.5">
@@ -320,11 +393,20 @@ export function SshSimulationPanel() {
             disabled={isRunning}
             onChange={(id) => {
               handleReset()
-              setPqcHostKey(id as SshHostKeyAlg)
+              setPqcHostKey(id as SshPanelHostKey)
             }}
           />
-          <p className="text-[10px] text-muted-foreground">
-            softhsmv3 generates and signs with the chosen ML-DSA or SLH-DSA parameter set
+          <p className="type-small text-muted-foreground">
+            softhsmv3 generates and signs with the chosen ML-DSA or SLH-DSA parameter set.{' '}
+            <span className="font-mono">ssh-mldsa44-ed25519</span> is the hybrid ML-DSA-44 and
+            Ed25519 key that OpenSSH 10.6 enabled; here the token holds both keys and makes one
+            signature with each. Choose <span className="font-mono">ecdsa-sha2-nistp256</span> (real
+            run) or <span className="font-mono">ssh-ed25519</span> (modeled) to see a post-quantum
+            key exchange with a classical host key. OpenSSH has used a hybrid post-quantum key
+            exchange by default since 9.0 (sntrup761 with X25519, then mlkem768x25519-sha256 from
+            10.0) while classical host keys stayed supported; its hybrid signature key was
+            experimental in 10.4 and enabled only in 10.6. Key exchange and signatures migrate
+            separately.
           </p>
         </div>
       </div>
@@ -349,7 +431,7 @@ export function SshSimulationPanel() {
                 Runs the bundled, modified OpenSSH binary.
               </strong>{' '}
               This Hub build adds experimental post-quantum signature names and softhsmv3
-              integration to OpenSSH 10.x; it is not an unmodified stock build. This combo drives
+              integration to OpenSSH 10.6p2; it is not an unmodified stock build. This combo drives
               its handshake compiled to WASM — both the host-key and user-key signatures are
               produced by <span className="font-mono">C_Sign</span> inside the embedded softhsmv3
               token. The private keys never leave the HSM. (Client and server run in one WASM
@@ -358,56 +440,63 @@ export function SshSimulationPanel() {
           ) : (
             <>
               <strong className="text-foreground">Modeled in TypeScript.</strong> The real OpenSSH
-              binary currently runs <span className="font-mono">mlkem768x25519-sha256</span> paired
-              with any ML-DSA host key (<span className="font-mono">ssh-mldsa-44</span>,{' '}
-              <span className="font-mono">ssh-mldsa-65</span>, or{' '}
-              <span className="font-mono">ssh-mldsa-87</span>) or any of the 8 real SLH-DSA host
-              keys (SHA2/SHAKE × 128-/256-bit × small/fast, e.g.{' '}
-              <span className="font-mono">ssh-slh-dsa-sha2-128s</span>) — select one of those to
-              drive the genuine handshake. Other KEX combos are simulated for comparison.{' '}
-              {/* The host-key names are pre-standard: they come from Internet-Drafts
-                  (one with a competing proposal), and neither has an IANA assignment.
-                  The VPN simulator already discloses the equivalent status for its own
-                  ML-DSA draft; this tool presented the ML-DSA name as settled. */}
-              The <span className="font-mono">ssh-mldsa-*</span> host-key names come from{' '}
-              <a
-                href="https://datatracker.ietf.org/doc/draft-rpe-ssh-mldsa/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline"
-              >
-                draft-rpe-ssh-mldsa
-              </a>
-              , an Internet-Draft — not a ratified standard. A competing proposal
-              (draft-sfluhrer-ssh-mldsa) covers the same ground, and the name has no IANA assignment
-              yet, so it may still change. The <span className="font-mono">ssh-slh-dsa-*</span>{' '}
-              names come from a separate, also pre-standard draft,{' '}
-              <a
-                href="https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline"
-              >
-                draft-josefsson-ssh-sphincs
-              </a>
-              . That draft only names the 128-/256-bit SLH-DSA parameter sets — it defines no
-              standalone wire name for 192-bit SLH-DSA, so this simulator can&apos;t offer it
-              either.
+              binary runs <span className="font-mono">mlkem768x25519-sha256</span>,{' '}
+              <span className="font-mono">mlkem768nistp256-sha256</span> or{' '}
+              <span className="font-mono">sntrup761x25519-sha512</span> paired with any ML-DSA host
+              key, any of the 8 SLH-DSA host keys offered here, the hybrid{' '}
+              <span className="font-mono">ssh-mldsa44-ed25519</span> key or the classical{' '}
+              <span className="font-mono">ecdsa-sha2-nistp256</span> key. Select one of those
+              pairings to drive the genuine handshake. Other combinations are simulated for
+              comparison.
             </>
           )}
         </p>
       </div>
 
+      {/* Status of the host-key names: shown for real and modeled runs alike. The ML-DSA names
+          are registered but come from an individual Internet-Draft; the SLH-DSA names come from
+          an expired one and are unofficial. */}
+      <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+        <p>
+          The <span className="font-mono">ssh-mldsa-*</span> host-key names come from{' '}
+          <a
+            href="https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline"
+          >
+            draft-sfluhrer-ssh-mldsa
+          </a>
+          , an individual Internet-Draft — not a ratified standard, though its three names are in
+          the IANA SSH public key registry. An earlier proposal (draft-rpe-ssh-mldsa) has expired,
+          and stock OpenSSH does not implement standalone ML-DSA keys. The{' '}
+          <span className="font-mono">ssh-slh-dsa-*</span> names come from an expired Internet-Draft
+          with no IANA registration, so they are unofficial:{' '}
+          <a
+            href="https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline"
+          >
+            draft-josefsson-ssh-sphincs
+          </a>
+          . That draft names the 128-/256-bit FIPS 205 parameter sets offered here; it has no name
+          for the FIPS 205 192-bit sets (192s, 192f), so this simulator can&apos;t offer them.
+        </p>
+      </div>
+
       {/* Controls */}
-      <GateReason when={!browserSupport.supported} className="mt-0">
-        The handshakes need a Chromium-based browser (Chrome, Edge or Brave) for the live softhsmv3
-        session.
+      <GateReason when={pairingUnavailable} className="mt-0">
+        {pqcKex} with {pqcHostKey} cannot run here. sntrup761x25519-sha512, ssh-mldsa44-ed25519 and
+        ecdsa-sha2-nistp256 run only in the real OpenSSH program. Choose mlkem768x25519-sha256,
+        mlkem768nistp256-sha256 or sntrup761x25519-sha512 as the key exchange, with
+        ssh-mldsa44-ed25519, ecdsa-sha2-nistp256 or an ML-DSA or SLH-DSA host key.
       </GateReason>
       <div className="flex items-center gap-2 flex-wrap">
         <RoleButton
           emphasis="primary"
           onClick={runHandshakes}
-          disabled={isRunning || !browserSupport.supported}
+          disabled={isRunning || pairingUnavailable}
           aria-label="Run SSH comparison"
           aria-busy={isRunning}
         >
@@ -433,51 +522,46 @@ export function SshSimulationPanel() {
       )}
 
       {/* Hybrid KEX rationale (shown for hybrid PQC runs only) */}
-      {(phase === 'running-pqc' || phase === 'done') &&
-        pqcKex.includes('-curve25519-') === false &&
-        pqcKex.includes('-nistp256-') === false && (
-          <div className="my-4 flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
-            <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" />
-            <div className="space-y-1">
-              <p className="font-medium text-foreground">
-                Pure ML-KEM mode: no classical fallback.
-              </p>
-              <p className="text-muted-foreground text-xs">
-                <strong className="text-foreground">{pqcKex}</strong> runs ML-KEM alone, with no
-                classical Diffie-Hellman component. This matches the CNSA 2.0 SSH profile target
-                end-state but offers no algorithmic defense in depth: if ML-KEM is broken, the
-                session key is exposed.
-              </p>
-            </div>
+      {(phase === 'running-pqc' || phase === 'done') && pqcKexFamily === 'pure' && (
+        <div className="my-4 flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+          <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" />
+          <div className="space-y-1">
+            <p className="font-medium text-foreground">Pure ML-KEM mode: no classical fallback.</p>
+            <p className="text-muted-foreground text-xs">
+              <strong className="text-foreground">{pqcKex}</strong> runs ML-KEM alone, with no
+              classical Diffie-Hellman component. The CNSA 2.0 SSH profile requires this form
+              (mlkem1024-sha384), but it offers no algorithmic defense in depth: if ML-KEM is
+              broken, the session key is exposed.
+            </p>
           </div>
-        )}
-      {(phase === 'running-pqc' || phase === 'done') &&
-        (pqcKex.includes('-curve25519-') || pqcKex.includes('-nistp256-')) && (
-          <div className="my-4 flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
-            <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" />
-            <div className="space-y-1">
-              <p className="font-medium text-foreground">Why hybrid? Defense in depth.</p>
-              <p className="text-muted-foreground text-xs">
-                <strong className="text-foreground">{pqcKex}</strong> combines a classical ECDH
-                exchange with ML-KEM in a single key exchange. Both algorithms must be broken for
-                the session key to be compromised.
-              </p>
-              <p className="text-muted-foreground text-xs">
-                The classical leg protects against classical adversaries today. The ML-KEM leg
-                protects against &quot;harvest now, decrypt later&quot; (HNDL) attacks by quantum
-                computers.
-              </p>
-              <a
-                href="https://www.rfc-editor.org/rfc/rfc10042.html"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-primary underline hover:text-primary/80 flex items-center gap-0.5 w-fit"
-              >
-                RFC 10042 (Informational) <ExternalLink size={9} />
-              </a>
-            </div>
+        </div>
+      )}
+      {(phase === 'running-pqc' || phase === 'done') && pqcKexFamily === 'hybrid' && (
+        <div className="my-4 flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+          <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" />
+          <div className="space-y-1">
+            <p className="font-medium text-foreground">Why hybrid? Defense in depth.</p>
+            <p className="text-muted-foreground text-xs">
+              <strong className="text-foreground">{pqcKex}</strong> combines a classical ECDH
+              exchange with {hybridPqPart.name} in a single key exchange. Both algorithms must be
+              broken for the session key to be compromised.
+            </p>
+            <p className="text-muted-foreground text-xs">
+              The classical leg protects against classical adversaries today. The{' '}
+              {hybridPqPart.name} leg protects against &quot;harvest now, decrypt later&quot; (HNDL)
+              attacks by quantum computers.
+            </p>
+            <a
+              href={hybridPqPart.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-primary underline hover:text-primary-hover flex items-center gap-0.5 w-fit"
+            >
+              {hybridPqPart.rfc} (Informational) <ExternalLink size={9} />
+            </a>
           </div>
-        )}
+        </div>
+      )}
 
       {/* Comparison */}
       <SshComparisonPanel classical={classicalResult} pqc={pqcResult} />
@@ -515,7 +599,7 @@ export function SshSimulationPanel() {
         </TabsContent>
 
         <TabsContent value="wire-packets" className="flex flex-col gap-2">
-          <p className="text-[10px] text-muted-foreground px-2 pt-1">
+          <p className="type-small text-muted-foreground px-2 pt-1">
             Real runs: the message sequence is the genuine RFC 4253/4252 flow and the KEX-share /
             signature sizes are the handshake&apos;s actual values; framing bytes are nominal (the
             in-WASM loopback emits milestones, not captured byte streams).
@@ -564,16 +648,32 @@ export function SshSimulationPanel() {
 
         <TabsContent value="config">
           <div className="glass-panel p-3 space-y-3">
-            <p className="text-[10px] text-muted-foreground">
-              Pinned native Linux Sandbox OpenSSH10.5p1 recipe for the retained REAL profile. The
-              WASM driver does not parse these files. The native example uses fresh sample token
-              identities and verifies the pinned host public key; it does not export the WASM
-              private keys.
-            </p>
+            {stockConfig ? (
+              <p className="type-small text-muted-foreground">
+                Configuration for an unmodified OpenSSH 10.6p2, which implements this pairing. The
+                browser run does not read these files. Keys here are ordinary files, not token keys,
+                and the keys of the browser run are not exported.
+              </p>
+            ) : (
+              <p className="type-small text-muted-foreground">
+                Pinned native Linux Sandbox OpenSSH {PINNED_SANDBOX_SSH.version} recipe for the
+                retained REAL profile. The WASM driver does not parse these files. The native
+                example uses fresh sample token identities and verifies the pinned host public key;
+                it does not export the WASM private keys.
+              </p>
+            )}
             {!pqcResult && !classicalResult ? (
               <p className="text-xs text-muted-foreground italic">
                 Run the comparison to generate the configuration.
               </p>
+            ) : stockConfig ? (
+              <ConfigBlocks
+                blocks={[
+                  ['Commands', stockConfig.commands],
+                  ['/etc/ssh/sshd_config', stockConfig.sshdConfig],
+                  ['~/.ssh/config', stockConfig.sshConfig],
+                ]}
+              />
             ) : !canBuildNativeSshRecipe((pqcResult ?? classicalResult)!) ? (
               <p className="text-xs text-muted-foreground">
                 This retained model or incomplete run has no pinned native recipe. Select an
@@ -589,20 +689,7 @@ export function SshSimulationPanel() {
                   ['ssh_config', a.sshConfig],
                   ['Public identity files', a.authorizedKeys],
                 ]
-                return (
-                  <div className="space-y-3">
-                    {blocks.map(([title, text]) => (
-                      <div key={title}>
-                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
-                          {title}
-                        </div>
-                        <pre className="bg-muted/40 rounded p-2 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap">
-                          {text}
-                        </pre>
-                      </div>
-                    ))}
-                  </div>
-                )
+                return <ConfigBlocks blocks={blocks} />
               })()
             )}
           </div>
@@ -613,6 +700,21 @@ export function SshSimulationPanel() {
         Keys are generated for sample use. Start over clears run results; reset the sample token
         separately to remove keys generated by modeled runs.
       </p>
+    </div>
+  )
+}
+
+function ConfigBlocks({ blocks }: { blocks: ReadonlyArray<readonly [string, string]> }) {
+  return (
+    <div className="space-y-3">
+      {blocks.map(([title, text]) => (
+        <div key={title}>
+          <div className="type-eyebrow text-muted-foreground mb-1">{title}</div>
+          <pre className="bg-muted/40 rounded p-2 type-code font-mono overflow-x-auto whitespace-pre-wrap">
+            {text}
+          </pre>
+        </div>
+      ))}
     </div>
   )
 }

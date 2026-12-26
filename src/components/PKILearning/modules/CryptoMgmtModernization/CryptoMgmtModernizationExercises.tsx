@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface CryptoMgmtModernizationExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -34,7 +34,7 @@ const EXERCISES = [
     badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
     scenario:
       'The certificate covering your production Bouncy Castle FIPS module reaches its sunset date, and CMVP moves it to the Historical list. Your regulated workloads are required by policy to run inside a FIPS 140-3 validated boundary.',
-    hint: "Use the Library & Hardware CBOM Builder to inventory affected deployments, then map remediation paths. The Assurance pillar's monthly FIPS monitor should have flagged this a day after CMVP posted the notice.",
+    hint: "Use the Library & Hardware CBOM Builder to inventory affected deployments, then map remediation paths. The Assurance pillar's monthly FIPS monitor should have flagged this at its next run after CMVP posted the notice.",
     step: 2,
   },
   {
@@ -94,7 +94,7 @@ const EXERCISES = [
     badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
     scenario:
       'A 15-year-old PKI system issues SHA-1 certificates. The original development team is gone, the source code is partially unavailable, and the system cannot be taken offline. CSWP.39 §4.6 describes a "crypto gateway" option (a bump-in-the-wire). Walk through the decision: gateway now + sunset plan, or emergency migration?',
-    hint: 'Use Step 8 (Implement — Mitigate or Migrate) to weigh agility criteria, then model the sunset date in Step 4 (No-Regret ROI Builder). A bump-in-the-wire gateway buys time when direct modification is infeasible, but it is not a permanent solution — confirm that the gateway itself is crypto-agile and pair it with a retirement date.',
+    hint: 'Use Step 8 (Implement — Mitigate or Migrate) to weigh agility criteria, then record the sunset date in your plan (Step 8 shows an illustrative sunset year). A bump-in-the-wire gateway buys time when direct modification is infeasible, but it is not a permanent solution — confirm that the gateway itself is crypto-agile and pair it with a retirement date.',
     step: 7,
   },
   {
@@ -104,7 +104,7 @@ const EXERCISES = [
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     scenario:
       'Your organization is issuing an RFP for a Certificate Lifecycle Management platform that must handle both 47-day public TLS renewals and future ML-DSA/hybrid certificate issuance. Define the non-negotiable technical capabilities and proof-of-concept tests.',
-    hint: 'Use Step 9 (CLM Vendor Evaluator) to practice weighting fictional platform profiles on ACME/EST/CMP automation, HSM orchestration, hybrid certificate profiles, and CBOM/observability export. In production procurement, verify each vendor claim in a staging lab rather than accepting roadmap slides.',
+    hint: 'Use Step 9 (CLM Vendor Evaluator) to practice reading fictional platform profiles against ACME/EST automation, HSM-based ML-DSA key generation, and hybrid certificate support. In production procurement, also test CMP and CBOM/observability export, and verify each vendor claim in a staging lab rather than accepting roadmap slides.',
     step: 8,
   },
 ]
@@ -115,7 +115,7 @@ export const CryptoMgmtModernizationExercises: React.FC<CryptoMgmtModernizationE
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">CMM Exercises</h2>
+        <h2 className="type-section-title mb-2">CMM Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Ten scenarios that stress-test Cryptographic Posture Management thinking. Each links
           directly to the workshop step where you can model the decision.
@@ -128,9 +128,9 @@ export const CryptoMgmtModernizationExercises: React.FC<CryptoMgmtModernizationE
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{exercise.title}</h3>
+                  <h3 className="type-block-title">{exercise.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
                   >
                     {exercise.badge}
                   </span>
@@ -140,13 +140,10 @@ export const CryptoMgmtModernizationExercises: React.FC<CryptoMgmtModernizationE
                   <strong className="text-foreground">Hint:</strong> {exercise.hint}
                 </p>
               </div>
-              <Button
-                variant="gradient"
+              <ExerciseStepButton
+                stepIndex={exercise.step}
                 onClick={() => onNavigateToWorkshop(exercise.step)}
-                className="whitespace-nowrap text-xs"
-              >
-                Open Step {exercise.step + 1}
-              </Button>
+              />
             </div>
           </div>
         ))}

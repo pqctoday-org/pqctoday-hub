@@ -8,16 +8,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import {
-  ChevronDown,
-  ChevronRight,
-  FileArchive,
-  FileDown,
-  FileText,
-  Loader2,
-  PackageCheck,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { FileArchive, FileDown, FileText, Loader2, PackageCheck } from 'lucide-react'
+import { AccordionGroup, Heading, RoleButton, TagChip, roleButtonClass } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { useModuleStore } from '@/store/useModuleStore'
 import { buildZipBundle, bundleFilename, downloadBlob } from '@/services/exportBundle'
@@ -50,12 +42,9 @@ const EDITOR_FOR_TYPE: Partial<Record<ExecutiveDocument['type'], Editor>> = {
   'ops-test-plan': 'tests',
 }
 
-const chipCls =
-  'inline-flex rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground hover:border-primary/60 hover:text-foreground'
-
 type Busy = 'md' | 'pdf' | 'zip' | null
 
-export function OperationsPackPanel() {
+export function OperationsPackPanel({ hideHeading = false }: { hideHeading?: boolean } = {}) {
   const documents = useModuleStore((s) => s.artifacts.executiveDocuments ?? EMPTY)
   const [open, setOpen] = useState<Editor | null>(null)
   const [author, setAuthor] = useState('')
@@ -115,13 +104,16 @@ export function OperationsPackPanel() {
     <section
       ref={ref}
       id="operations-pack"
-      className="mb-6 scroll-mt-20 rounded-xl border border-primary/30 bg-card p-4"
+      className="scroll-mt-20"
       data-testid="operations-pack"
       aria-labelledby="operations-pack-title"
     >
-      <h2 id="operations-pack-title" className="flex items-center gap-2 font-semibold text-primary">
-        <PackageCheck size={16} /> {OPERATIONS_PACK_TITLE}
-      </h2>
+      <Heading
+        id="operations-pack-title"
+        className={`type-block-title flex items-center gap-2${hideHeading ? ' sr-only' : ''}`}
+      >
+        <PackageCheck size={16} aria-hidden="true" /> {OPERATIONS_PACK_TITLE}
+      </Heading>
       <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
         One document for a change board or an on-call team: your scope, renewal and refresh windows,
         capacity plans, configuration fragments, rollout playbook, rehearsal, test plan, thresholds
@@ -142,64 +134,56 @@ export function OperationsPackPanel() {
           {preview.missing.map((m) => (
             <li key={m.type}>
               {m.toolPath === OPERATIONS_PACK_PANEL_PATH && EDITOR_FOR_TYPE[m.type] ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`${chipCls} h-auto`}
+                <RoleButton
+                  emphasis="quiet"
+                  dense
                   onClick={() => setOpen(EDITOR_FOR_TYPE[m.type] ?? null)}
                 >
                   {m.label}
-                </Button>
+                </RoleButton>
               ) : m.toolPath ? (
-                <Link to={m.toolPath} className={chipCls}>
+                <Link to={m.toolPath} className={roleButtonClass('quiet', true)}>
                   {m.label}
                 </Link>
               ) : (
-                <span className="inline-flex rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground">
-                  {m.label}
-                </span>
+                <TagChip>{m.label}</TagChip>
               )}
             </li>
           ))}
         </ul>
       )}
 
-      <div className="mt-4 space-y-2">
-        {EDITORS.map((ed) => {
-          const isOpen = open === ed.id
-          return (
-            <div key={ed.id} className="rounded-lg border border-border">
-              <Button
-                variant="ghost"
-                className="flex h-9 w-full items-center justify-start gap-2 px-3 text-sm font-medium"
-                aria-expanded={isOpen}
-                onClick={() => setOpen(isOpen ? null : ed.id)}
-                data-testid={`operations-pack-open-${ed.id}`}
-              >
-                {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                {ed.label}
-              </Button>
-              {isOpen && (
-                <div className="border-t border-border p-3">
-                  {ed.id === 'scope' && <OpsScopeEditor />}
-                  {ed.id === 'tests' && (
-                    <TestPlanEditor
-                      checklistRole="ops"
-                      type="ops-test-plan"
-                      moduleId={OPERATIONS_PACK_MODULE_ID}
-                      title="Operations test plan"
-                      testId="ops-test-plan"
-                    />
-                  )}
-                </div>
-              )}
-            </div>
-          )
-        })}
+      <div className="mt-4">
+        <AccordionGroup
+          title="Pack sections"
+          hideTitle
+          openId={open}
+          onOpenChange={(id) => setOpen(id as Editor | null)}
+          mountClosed={false}
+          items={EDITORS.map((ed) => ({
+            id: ed.id,
+            title: ed.label,
+            dataAttrs: { 'data-testid': `operations-pack-open-${ed.id}` },
+            content: (
+              <>
+                {ed.id === 'scope' && <OpsScopeEditor />}
+                {ed.id === 'tests' && (
+                  <TestPlanEditor
+                    checklistRole="ops"
+                    type="ops-test-plan"
+                    moduleId={OPERATIONS_PACK_MODULE_ID}
+                    title="Operations test plan"
+                    testId="ops-test-plan"
+                  />
+                )}
+              </>
+            ),
+          }))}
+        />
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-2 md:max-w-sm">
-        <div className="space-y-1 text-[11px] text-muted-foreground">
+        <div className="space-y-1 type-small text-muted-foreground">
           <label htmlFor="operations-pack-author">Author (optional)</label>
           <Input
             id="operations-pack-author"
@@ -213,45 +197,50 @@ export function OperationsPackPanel() {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        <RoleButton
+          emphasis="secondary"
+          dense
           onClick={run('zip')}
           disabled={busy !== null}
           data-testid="operations-pack-zip"
         >
           {busy === 'zip' ? (
-            <Loader2 size={14} className="animate-spin" />
+            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
           ) : (
-            <FileArchive size={14} />
+            <FileArchive size={14} aria-hidden="true" />
           )}
           Download zip (Markdown + CSV tables)
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        </RoleButton>
+        <RoleButton
+          emphasis="secondary"
+          dense
           onClick={run('md')}
           disabled={busy !== null}
           data-testid="operations-pack-md"
         >
-          {busy === 'md' ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />}
+          {busy === 'md' ? (
+            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <FileText size={14} aria-hidden="true" />
+          )}
           Download Markdown
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        </RoleButton>
+        <RoleButton
+          emphasis="secondary"
+          dense
           onClick={run('pdf')}
           disabled={busy !== null}
           data-testid="operations-pack-pdf"
         >
-          {busy === 'pdf' ? <Loader2 size={14} className="animate-spin" /> : <FileDown size={14} />}
+          {busy === 'pdf' ? (
+            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <FileDown size={14} aria-hidden="true" />
+          )}
           Download PDF
-        </Button>
+        </RoleButton>
       </div>
-      {error && <p className="mt-2 text-[11px] text-status-error">{error}</p>}
+      {error && <p className="mt-2 type-small text-status-error">{error}</p>}
     </section>
   )
 }

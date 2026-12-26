@@ -3,18 +3,11 @@ import {
   LEADER_COMMUNITY_PROVENANCE,
   LEADER_REMOVAL_REQUEST_URL,
 } from '@/components/Leaders/leadersConstants'
-import { motion } from 'framer-motion'
 import { MessageSquare, ExternalLink, Construction } from 'lucide-react'
 
 export function TransparencySection() {
   return (
-    <motion.div
-      id="transparency"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.05 }}
-      className="glass-panel p-4 md:p-6"
-    >
+    <div id="transparency" className="glass-panel p-4 md:p-6">
       <div className="flex items-center gap-3 mb-4">
         <Construction className="text-primary shrink-0" size={24} />
         <h2 className="type-section-title flex-1 text-heading">Transparency &amp; Disclaimer</h2>
@@ -106,6 +99,6 @@ export function TransparencySection() {
           </a>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

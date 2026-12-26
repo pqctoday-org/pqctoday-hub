@@ -8,8 +8,6 @@ import {
   Clock,
   Import,
   Sparkles,
-  ChevronDown,
-  ChevronUp,
   Plus,
 } from 'lucide-react'
 import { Link } from 'react-router'
@@ -28,12 +26,30 @@ import {
 } from '../../../utils/applicabilityEngine'
 import { TIER_STYLES } from '../../applicability/parts/tierStyles'
 import { Button } from '../../ui/button'
+import { Expander } from '@/components/grammar'
+import { NotSureToggle } from './NotSureToggle'
 import { PersonaHint } from './PersonaHint'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import type { EmbeddedStepProps } from '../redesign/assessFlowModel'
 
 // Tiers shown in the assess step — informational omitted (too noisy for selection).
 const TIER_ORDER: ApplicabilityTier[] = ['mandatory', 'recognized', 'cross-border', 'advisory']
+
+/** One row per framework: with several jurisdictions, the strongest applicability wins. */
+function strongestByFramework(
+  results: ApplicabilityResult<ComplianceFramework>[]
+): ApplicabilityResult<ComplianceFramework>[] {
+  const rank = (t: ApplicabilityTier) => {
+    const i = TIER_ORDER.indexOf(t)
+    return i < 0 ? TIER_ORDER.length : i
+  }
+  const byId = new Map<string, ApplicabilityResult<ComplianceFramework>>()
+  for (const row of results) {
+    const seen = byId.get(row.item.id)
+    if (!seen || rank(row.tier) < rank(seen.tier)) byId.set(row.item.id, row)
+  }
+  return [...byId.values()]
+}
 
 const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedStepProps = {}) => {
   const {
@@ -47,6 +63,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
     setImportComplianceSelection,
   } = useAssessmentStore()
   const country = useAssessmentStore((s) => s.country)
+  const additionalCountries = useAssessmentStore((s) => s.additionalCountries)
   const { selectedRegion } = usePersonaStore()
 
   const myFrameworks = useComplianceSelectionStore((s) => s.myFrameworks)
@@ -62,7 +79,11 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
 
     const results: ApplicabilityResult<ComplianceFramework>[] = isProfileEmpty(profile)
       ? complianceFrameworks.map((fw) => ({ item: fw, tier: 'advisory' as const, reason: '' }))
-      : applicableFrameworks(profile).filter((r) => r.tier !== 'informational')
+      : strongestByFramework(
+          [country, ...(country ? additionalCountries : [])].flatMap((c) =>
+            applicableFrameworks({ ...profile, country: c })
+          )
+        ).filter((r) => r.tier !== 'informational')
 
     const ids = new Set(results.map((r) => r.item.id))
 
@@ -88,7 +109,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
     }
 
     return { groupedByTier: groups, filteredFrameworkIds: ids }
-  }, [industry, country, selectedRegion])
+  }, [industry, country, additionalCountries, selectedRegion])
 
   // Bidirectional sync: when import ON, sync complianceRequirements from myFrameworks
   useEffect(() => {
@@ -153,25 +174,23 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         {!hideHeading && (
-          <h3 className="text-xl font-bold font-display text-heading">
-            Which compliance frameworks apply to you?
-          </h3>
+          <h3 className="type-block-title">Which compliance frameworks apply to you?</h3>
         )}
         <Button
           variant="ghost"
           type="button"
           onClick={() => setImportComplianceSelection(!importComplianceSelection)}
           className={clsx(
-            'inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors font-medium whitespace-nowrap shrink-0',
+            'inline-flex items-center gap-1.5 type-small min-h-touch px-3 py-1.5 rounded-lg border transition-colors font-medium whitespace-nowrap shrink-0',
             importComplianceSelection
               ? 'border-primary bg-primary/10 text-primary'
               : 'border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-primary/30'
           )}
           aria-pressed={importComplianceSelection}
-          title={
+          aria-label={
             importComplianceSelection
-              ? 'Syncing with your compliance page selections'
-              : 'Using manual selections for this assessment only'
+              ? 'Synced with your compliance page selections'
+              : 'Import off — using manual selections for this assessment only'
           }
         >
           <Import size={12} />
@@ -186,7 +205,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
       )}
 
       {importComplianceSelection && myFrameworks.length > 0 && (
-        <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-secondary">
+        <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-secondary">
           <div className="flex items-center gap-2">
             <Import size={14} className="text-secondary shrink-0" />
             <p className="text-xs text-muted-foreground">
@@ -203,38 +222,22 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
       {!hideHints && <PersonaHint stepKey="compliance" />}
 
       {/* None apply / I don't know */}
-      <Button
-        variant="ghost"
-        aria-pressed={complianceUnknown}
-        onClick={() => setComplianceUnknown(!complianceUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          complianceUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
+      <NotSureToggle
+        pressed={complianceUnknown}
+        onToggle={setComplianceUnknown}
+        hint={`Recommended for ${industry || 'your industry'}${country && country !== 'Global' ? ` in ${country}` : ''}. You can adjust any selection.`}
+      />
       {complianceUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {industry || 'your industry'}
-          {country && country !== 'Global' ? ` in ${country}` : ''}. You can adjust any selection.
-        </p>
-      )}
-      {complianceUnknown && (
-        <p className="text-xs text-muted-foreground italic">
+        <p className="type-small text-muted-foreground italic">
           The framework selections above use assumptions from your current profile. These
-          assumptions can affect the modelled score and recommendations; they do not establish which
+          assumptions can affect the modeled score and recommendations; they do not establish which
           obligations apply to an organization. Review the selections and their sources.
         </p>
       )}
 
       <div className="space-y-5">
         {industry && (
-          <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-primary">
+          <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-primary">
             <div className="flex items-center gap-2">
               <Info size={14} className="text-primary shrink-0" />
               <p className="text-xs text-muted-foreground">
@@ -261,9 +264,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
             <div key={tier}>
               <div className="flex items-center gap-2 mb-2">
                 <span className={clsx('w-2 h-2 rounded-full shrink-0', styles.dot)} />
-                <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
-                  {styles.label}
-                </span>
+                <span className="type-eyebrow font-semibold text-foreground">{styles.label}</span>
                 <span className="text-xs text-muted-foreground">({results.length})</span>
               </div>
 
@@ -299,14 +300,14 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                         <span className="text-sm font-medium">{fw.label}</span>
                       </div>
                       {reason && (
-                        <p className="text-[10px] mt-0.5 text-muted-foreground font-normal leading-snug">
+                        <p className="type-small mt-0.5 text-muted-foreground font-normal leading-snug">
                           {reason}
                         </p>
                       )}
                       {showDeadline && (
                         <div
                           className={clsx(
-                            'flex items-center gap-1 text-[10px] mt-1',
+                            'flex items-center gap-1 type-small mt-1',
                             urgencyTextColor(urgency)
                           )}
                         >
@@ -330,23 +331,19 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
         })}
 
         {/* Free-text business-context disclosure (Phase 3) */}
-        <div className="glass-panel rounded-2xl p-3">
-          <Button
-            variant="ghost"
-            onClick={() => setContextOpen((v) => !v)}
-            className="w-full flex items-center gap-2 justify-start text-sm font-medium text-foreground hover:bg-transparent px-0"
-            aria-expanded={contextOpen}
+        <div className="rounded-xl border border-border bg-muted/10 px-3 py-1">
+          <Expander
+            open={contextOpen}
+            onOpenChange={setContextOpen}
+            className="border-b-0"
+            title={
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+                <Sparkles size={14} className="text-primary shrink-0" aria-hidden="true" />
+                Don&apos;t see your framework? Describe your context
+              </span>
+            }
           >
-            <Sparkles size={14} className="text-primary shrink-0" />
-            Don&apos;t see your framework? Describe your context
-            {contextOpen ? (
-              <ChevronUp size={14} className="ml-auto text-muted-foreground" />
-            ) : (
-              <ChevronDown size={14} className="ml-auto text-muted-foreground" />
-            )}
-          </Button>
-          {contextOpen && (
-            <div className="mt-3 space-y-3">
+            <div className="mt-2 space-y-3">
               <p className="text-xs text-muted-foreground">
                 In plain language, describe your business, products, or jurisdictional context.
                 We&apos;ll surface frameworks beyond what the structured filters above show.
@@ -360,14 +357,18 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
               />
               {semanticContext.loading && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Sparkles size={10} className="animate-pulse text-primary/60" />
+                  <Sparkles size={10} className="text-primary/60" />
                   Loading semantic search…
                 </p>
               )}
               {semanticContext.mode === 'lexical' && contextText.trim() && (
-                <p className="text-xs text-muted-foreground">
-                  Semantic search unavailable in this session — type a framework name in the page
-                  above instead.
+                <p className="type-small text-muted-foreground">
+                  Semantic search unavailable in this session — select from the frameworks listed
+                  above or open the{' '}
+                  <Link to="/compliance" className="text-primary hover:underline">
+                    Compliance page
+                  </Link>{' '}
+                  to search the full catalog.
                 </p>
               )}
               {contextSuggestions.length > 0 && (
@@ -393,7 +394,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                         >
                           {!selected && <Plus size={10} />}
                           <span>{fw.label}</span>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="type-small text-muted-foreground">
                             {Math.round(score * 100)}%
                           </span>
                         </Button>
@@ -412,7 +413,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                   </p>
                 )}
             </div>
-          )}
+          </Expander>
         </div>
 
         <div className="flex items-center justify-between">

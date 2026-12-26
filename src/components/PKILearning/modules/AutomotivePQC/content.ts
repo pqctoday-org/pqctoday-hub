@@ -14,8 +14,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'automotive-pqc',
   version: '1.1.0',
-  lastReviewed: '2026-08-10',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -71,7 +71,14 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-208'),
     getStandard('AUTOSAR-CP-SWS-CryptoDriver-R23-11'),
     getStandard('RFC-10024'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST SP 800-37'),
+    getStandard('US-CISA-PQC-OT-2024'),
+    getStandard('RFC 9019'),
+    getStandard('ETSI-TS-103-097-V2-2-1-ITS-Security-Header-and-Certificate-Formats'),
     getStandard('PKI-Consortium-Post-Quantum-Cryptography-Conference-2025-Kua'),
+    getStandard('AUTOSAR-CP-SWS-SecureOnboardCommunication-R25-11'),
+    getStandard('GSMA-PQ-08-Post-Quantum-Cryptography-for-Automotive-Impact-A'),
   ],
 
   algorithms: [
@@ -103,11 +110,11 @@ export const content: ModuleContent = {
 
   narratives: {
     overview:
-      'Advanced-level module (80 min, 6 workshop steps) covering post-quantum cryptography migration for the automotive industry — an ecosystem with stringent functional safety requirements (ISO 26262), 15-year vehicle lifetimes that exceed the projected quantum threat window, complex in-vehicle network topologies, and a global OTA update infrastructure that is itself a primary attack surface.',
+      'Advanced-level module (85 min, 6 workshop steps) covering post-quantum cryptography migration for the automotive industry — an ecosystem with stringent functional safety requirements (ISO 26262), 15-year vehicle lifetimes that may run past the arrival of a large quantum computer (nobody knows the date), complex in-vehicle network topologies, and a global OTA update infrastructure that is itself a primary attack surface.',
     keyConcepts:
       'Vehicle electrical architecture evolution: Domain-based architecture (separate ECUs per domain: powertrain, chassis, ADAS, body, infotainment, connectivity, each with domain controller) vs. zonal architecture (physical zones with high-performance central compute nodes — HPCs — aggregating control from multiple domains). ADAS zone is the most security-critical domain in both architectures; zonal HPCs introduce new PQC upgrade points at zone boundaries.',
     workshopSummary:
-      'VehicleArchitectureMapper — Compare domain-based vs. zonal architectures; identify crypto upgrade points at domain controllers, zone HPCs, and gateway ECUs; map PQC feasibility to each internal bus type. SensorDataIntegritySimulator — Configure signing strategies per sensor type (LiDAR, camera, radar, fusion); calculate bandwidth overhead at operating frequency; evaluate HMAC vs. ML-DSA tradeoffs for real-time data streams; V2X Channel Load panel (model estimate) sums BSM signature bytes across vehicles in range at 10 Hz (SAE J2945/1) against the 6 Mbps IEEE 802.11p default rate — ML-DSA-44 signatures alone fill it at ~30 vehicles, FN-DSA-512 at ~112, ECDSA P-256 at ~1,171; ignores payload, IEEE 1609.2 headers, certificate attachment and MAC/PHY/CSMA overhead, so congestion starts lower. US V2X has moved from DSRC to C-V2X (a 2020 FCC order, then the FCC Second Report and Order, ET Docket 19-138, adopted November 2024). See /learn/iot-pqc for constrained-device context.',
+      'VehicleArchitectureMapper — Compare domain-based vs. zonal architectures; identify crypto upgrade points at domain controllers, zone HPCs, and gateway ECUs; map PQC feasibility to each internal bus type. SensorDataIntegritySimulator — Turn example sensor profiles on and off, and compare each algorithm’s signing time, verification time and signature size with the sensor’s assumed message rate and time budget; V2X Channel Load panel (model estimate) sums BSM signature bytes across vehicles in range at 10 Hz (SAE J2945/1) against the 6 Mbps IEEE 802.11p default rate — ML-DSA-44 signatures alone fill it at ~30 vehicles, FN-DSA-512 at ~112, ECDSA P-256 at ~1,171; ignores payload, IEEE 1609.2 headers, certificate attachment and MAC/PHY/CSMA overhead, so congestion starts lower. US V2X has moved from DSRC to C-V2X (a 2020 FCC order, then the FCC Second Report and Order, ET Docket 19-138, adopted November 2024). See /learn/iot-pqc for constrained-device context.',
     relatedStandards:
       'ISO 26262 — Functional Safety for Road Vehicles (ASIL A–D classification). ISO/SAE 21434:2021 — Road Vehicles Cybersecurity Engineering. ISO 21448 (SOTIF) — Safety of the Intended Functionality. UNECE WP.29 Regulation 155 — Cybersecurity Management System (CSMS). UNECE WP.29 Regulation 156 — Software Update Management System (SUMS). AUTOSAR SecOC — Secure Onboard Communication specification. CCC Digital Key 3.0 — Car Connectivity Consortium specification.',
   },

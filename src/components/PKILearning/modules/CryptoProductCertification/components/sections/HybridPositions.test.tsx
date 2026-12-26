@@ -20,7 +20,7 @@ describe('Hybrid or standalone comparison', () => {
     expect(within(table).getAllByRole('row')).toHaveLength(HYBRID_POSITIONS.length + 1)
     for (const row of HYBRID_POSITIONS) expect(row.sources.length).toBeGreaterThan(0)
     expect(table).toHaveTextContent('The Implementation Guidance has no hybrid-signature scenario')
-    expect(table).toHaveTextContent('may however also be used in a standalone way')
+    expect(table).toHaveTextContent('can be used in a standalone way')
     expect(screen.getByText(/IETF Composite ML-DSA/)).toHaveTextContent(
       'Re-check before relying on this table'
     )

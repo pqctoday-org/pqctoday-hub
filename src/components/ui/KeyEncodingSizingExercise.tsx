@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 
 interface PublicKeySizes {
@@ -45,8 +46,10 @@ export function KeyEncodingSizingExercise() {
   }
 
   return (
-    <details className="glass-panel p-3 text-sm">
-      <summary className="cursor-pointer font-semibold">Measure a public key buffer</summary>
+    <Expander
+      title="Measure a public key buffer"
+      className="glass-panel border-b-0 px-3 py-1 text-sm"
+    >
       <p className="my-2 text-muted-foreground">
         The sample API expects the complete RSA public key as DER SubjectPublicKeyInfo (SPKI).
         Predict whether a 256 B buffer fits it, then generate a key and measure both encodings.
@@ -87,6 +90,6 @@ export function KeyEncodingSizingExercise() {
           </>
         )}
       </div>
-    </details>
+    </Expander>
   )
 }

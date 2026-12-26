@@ -114,7 +114,7 @@ export function TestPlanEditor({
           aria-label="New check"
           className="h-8 max-w-md text-xs"
         />
-        <Button size="sm" variant="outline" className="h-8 gap-1 text-[11px]" onClick={addLine}>
+        <Button size="sm" variant="outline" className="h-8 gap-1 type-small" onClick={addLine}>
           <Plus size={12} /> Add
         </Button>
       </div>
@@ -122,7 +122,7 @@ export function TestPlanEditor({
         <Button size="sm" variant="outline" onClick={onSave} data-testid={`${testId}-save`}>
           Save test plan
         </Button>
-        {note && <span className="text-[11px] text-status-success">{note}</span>}
+        {note && <span className="type-small text-status-success">{note}</span>}
       </div>
     </div>
   )

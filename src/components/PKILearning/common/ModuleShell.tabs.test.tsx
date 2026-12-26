@@ -4,7 +4,7 @@
  * each (`?tab=<slug of the label>`), a tab with nothing to show left out, Back and Forward between
  * tabs, and the workshop's step controls (Back, Skip step, Next, Finish said once).
  */
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
@@ -66,8 +66,8 @@ describe('module tab order and address', () => {
       )
     ).toEqual(['learn', 'workshop', 'tools'])
     expect(MODULE_TAB_ORDER).toEqual([
-      'learn',
       'visual',
+      'learn',
       'workshop',
       'exercises',
       'references',
@@ -111,6 +111,18 @@ describe('module tab order and address', () => {
     expect(tabNames()).toEqual(['Learn'])
   })
 
+  it('keeps Tools & Products visible when a module has a Playground tool even with zero Migrate products', () => {
+    window.history.replaceState(null, '', '/?tab=tools-products')
+    renderShell(
+      <ModuleShell manifest={{ ...bare, playgroundTool: 'openssl-studio' }} learn={<div>L</div>} />
+    )
+    expect(
+      screen.getByRole('tab', { name: 'Tools & Products', selected: true })
+    ).toBeInTheDocument()
+    expect(screen.getByText('Practice in Playground')).toBeInTheDocument()
+    expect(screen.queryByText('No tools or products yet')).not.toBeInTheDocument()
+  })
+
   it('has at most 6 tabs and one tabpanel, named by the selected tab', () => {
     renderShell(
       <ModuleShell
@@ -147,15 +159,15 @@ describe('module tab order and address', () => {
     expect(window.location.search).toBe('')
     fireEvent.click(screen.getByRole('tab', { name: 'Tools & Products' }))
     expect(new URLSearchParams(window.location.search).get('tab')).toBe('tools-products')
-    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Visual' }))
     expect(new URLSearchParams(window.location.search).has('tab')).toBe(false)
   })
 
-  it('lands on Learn when the address names a tab this lesson does not show', () => {
+  it('lands on the first available tab when the address names a tab this lesson does not show', () => {
     window.history.replaceState(null, '', '/?tab=exercises')
     renderShell(<ModuleShell manifest={bare} learn={<div>LEARN BODY</div>} />)
     expect(screen.getByText('LEARN BODY')).toBeInTheDocument()
-    expect(window.location.search).toBe('')
+    expect(screen.getByRole('tab', { name: 'Learn', selected: true })).toBeInTheDocument()
   })
 
   it('opening a tab adds a history entry, and Back returns to the tab before', async () => {
@@ -171,8 +183,7 @@ describe('module tab order and address', () => {
     expect(window.history.length).toBe(before + 1)
     expect(screen.getByText('EXERCISE BODY')).toBeInTheDocument()
     act(() => window.history.back())
-    expect(await screen.findByText('LEARN BODY')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Learn', selected: true })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Visual', selected: true })).toBeInTheDocument()
   })
 
   it('moves between tabs with the arrow keys, Home and End', () => {
@@ -205,6 +216,60 @@ describe('Exercises tab', () => {
     const check = await screen.findByLabelText('Check yourself')
     expect(check).toHaveTextContent(/Question 1 of \d+/)
     expect(screen.getAllByLabelText('Check yourself')).toHaveLength(1)
+  })
+
+  it('selects Exercises and highlights the matching exercise element for ?tab=exercises&exercise=scenario-2', () => {
+    vi.useFakeTimers()
+    try {
+      window.history.replaceState(null, '', '/?tab=exercises&exercise=scenario-2')
+      renderShell(
+        <ModuleShell
+          manifest={full}
+          learn={<div>L</div>}
+          exercises={
+            <div>
+              <div data-exercise-id="scenario-1">Scenario 1</div>
+              <div data-exercise-id="scenario-2">Scenario 2</div>
+            </div>
+          }
+        />
+      )
+      expect(screen.getByRole('tab', { name: 'Exercises', selected: true })).toBeInTheDocument()
+      const first = screen.getByText('Scenario 1')
+      const target = screen.getByText('Scenario 2')
+      expect(first).not.toHaveClass('ring-2')
+      expect(target).toHaveClass('ring-2', 'ring-primary', 'rounded-xl')
+
+      act(() => {
+        vi.advanceTimersByTime(2500)
+      })
+      expect(target).not.toHaveClass('ring-2')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('falls back to matching a scenario heading card by normalized slug when no data-exercise-id is set', () => {
+    window.history.replaceState(null, '', '/?tab=exercises&exercise=hybrid-handshake')
+    renderShell(
+      <ModuleShell
+        manifest={full}
+        learn={<div>L</div>}
+        exercises={
+          <div>
+            <div className="glass-panel" data-testid="card-1">
+              <h3>1. Basic RSA Handshake</h3>
+            </div>
+            <div className="glass-panel" data-testid="card-2">
+              <h3>2. Hybrid Handshake (X25519 + ML-KEM-768)</h3>
+            </div>
+          </div>
+        }
+      />
+    )
+    expect(screen.getByRole('tab', { name: 'Exercises', selected: true })).toBeInTheDocument()
+    expect(screen.getByTestId('card-1')).not.toHaveClass('ring-2')
+    expect(screen.getByTestId('card-2')).toHaveClass('ring-2', 'ring-primary', 'rounded-xl')
   })
 })
 

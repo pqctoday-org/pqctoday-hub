@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Every table in the Common Criteria lesson must read on a phone, including the worked-example tables
- * of "PQC under EUCC today (ACM v2)": below 640 px each row is a stacked block with its column
+ * of "PQC under EUCC today (ACM v3)": below 640 px each row is a stacked block with its column
  * headings as labels, from 640 px up it is a table, and nothing keeps a fixed minimum width. jsdom
  * does not apply Tailwind, so these assertions pin the markup and classes that produce that layout.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import {
@@ -42,7 +42,7 @@ describe('Common Criteria lesson tables on a phone', () => {
     renderSection(<EuccScheme />)
     expect(
       screen.getByRole('link', { name: 'CSP-based evaluation guidance for secure elements' })
-    ).toHaveAttribute('href', expect.stringContaining('EUCC-Guidelines-on-Cryptography'))
+    ).toHaveAttribute('href', expect.stringContaining('eucc-guidelines-csp-based-evaluation'))
     expect(
       screen.getByText(/does not add a new legal certification requirement/)
     ).toBeInTheDocument()
@@ -82,6 +82,7 @@ describe('Common Criteria lesson tables on a phone', () => {
     'worked example: "%s" stacks one block per row',
     (caption, head) => {
       renderSection(<EuccPqcToday />)
+      for (const btn of screen.getAllByRole('button', { expanded: false })) fireEvent.click(btn)
       const table = screen.getByRole('table', { name: caption })
       const bodyRows = within(table).getAllByRole('row').length - 1
       expect(bodyRows).toBeGreaterThanOrEqual(3)
@@ -92,7 +93,7 @@ describe('Common Criteria lesson tables on a phone', () => {
       ).toEqual(head)
       const stacked = within(screen.getByRole('list', { name: caption }))
       expect(stacked.getAllByRole('listitem')).toHaveLength(bodyRows)
-      // Every value but the first is labelled with its column heading, in order.
+      // Every value but the first is labeled with its column heading, in order.
       const labels = stacked.getAllByRole('term').map((t) => t.textContent)
       expect(labels).toEqual(Array.from({ length: bodyRows }, () => head.slice(1)).flat())
     }
@@ -100,6 +101,7 @@ describe('Common Criteria lesson tables on a phone', () => {
 
   it('the stacked block of the third column keeps the whole cell text', () => {
     renderSection(<EuccPqcToday />)
+    for (const btn of screen.getAllByRole('button', { expanded: false })) fireEvent.click(btn)
     const caption =
       'Dependencies of the three iterations after errata version 1.2, and how the example meets them'
     const lastCells = within(screen.getByRole('table', { name: caption }))

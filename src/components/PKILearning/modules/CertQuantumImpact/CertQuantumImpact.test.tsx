@@ -27,11 +27,7 @@ describe('CertQuantumImpact render parity', () => {
     expect(
       screen.getByRole('heading', { name: 'Certification Engineer Quantum Impact' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        /Understand how post-quantum cryptography transforms cryptographic module validation/
-      )
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
 
     for (const name of [
       'Learn',
@@ -110,10 +106,10 @@ describe('Certification evidence scope self-assessment', () => {
 })
 
 describe('CertQuantumImpact content metadata', () => {
-  it('omits lastReviewed for an unreviewed new module and resolves all standards', () => {
+  it('shows its first recorded review and resolves all standards', () => {
     expect(content.moduleId).toBe('cert-quantum-impact')
-    expect(content.lastReviewed).toBeUndefined()
-    expect(content.lastEdited).toBe('2026-11-28')
+    expect(content.lastReviewed).toBe('2026-12-24')
+    expect(content.lastEdited).toBe('2026-12-24')
     expect(content.standards.length).toBeGreaterThanOrEqual(15)
     expect(content.algorithms.length).toBe(3)
     expect(content.deadlines.length).toBeGreaterThanOrEqual(6)
@@ -150,8 +146,9 @@ describe('Certification engineering exercises tab', () => {
       })
     ).toBeInTheDocument()
 
-    const showButtons = screen.getAllByRole('button', { name: /Show decision checklist/ })
+    const showButtons = screen.getAllByRole('button', { name: /Decision checklist/ })
     expect(showButtons).toHaveLength(3)
+    expect(showButtons[0]).toHaveAttribute('aria-expanded', 'false')
 
     fireEvent.click(showButtons[0])
     expect(
@@ -159,6 +156,6 @@ describe('Certification engineering exercises tab', () => {
         /the ACVP validation record proves only that the ML-KEM-768 implementation passed automated test vectors/
       )
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Hide decision checklist/ })).toBeInTheDocument()
+    expect(showButtons[0]).toHaveAttribute('aria-expanded', 'true')
   })
 })

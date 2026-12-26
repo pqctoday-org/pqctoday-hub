@@ -2,36 +2,52 @@
 import { useMemo, useState } from 'react'
 import { Fingerprint, Link2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { SAMPLE_INVENTORY, type ToolId } from '@/data/cryptoEstate'
+import { SAMPLE_INVENTORY, type InventoryAsset, type ToolId } from '@/data/cryptoEstate'
 
 /**
- * Key Correlator — each asymmetric key in the estate is found by several tools,
- * and each tool labels it with a different ASSIGNED identifier (HSM handle,
- * cert thumbprint, code call, TLS scheme, KMS id). Those ids don't line up; the
- * content-derived SPKI fingerprint does — so it collapses the raw findings into
- * logical keys. Built over the shared @/data/cryptoEstate.
+ * Key Correlator — asymmetric public keys observed across tools that actually
+ * export public-key material (HSM query, certificate lifecycle manager, active
+ * TLS certificate scan, Cloud KMS GetPublicKey). Each system assigns its own
+ * local handle (or certificate identifier), so raw rows do not line up; a
+ * canonical SHA-256 over DER SubjectPublicKeyInfo collapses observations of the
+ * same public key — including certificate renewals reusing an HSM key — into
+ * one logical key while retaining local handles for remediation.
  */
 
-// The identifier each tool assigns to the same key — deliberately all different.
-function assignedId(tool: ToolId, algo: string): { system: string; id: string } {
+const KEY_OBSERVING_TOOLS = new Set<ToolId>(['hsm-query', 'clm', 'vuln-scanner', 'cspm'])
+
+function localObservation(
+  asset: InventoryAsset,
+  tool: ToolId
+): { system: string; id: string } | null {
+  if (!KEY_OBSERVING_TOOLS.has(tool)) return null
+  const suffix = asset.spki ? asset.spki.slice(7, 11) : '0000'
   switch (tool) {
     case 'hsm-query':
-      return { system: 'HSM (PKCS#11)', id: 'CKA_ID 0x9f…2a' }
+      return {
+        system: 'HSM (PKCS#11)',
+        id: `CKA_ID 0x${suffix} (${asset.name.includes('YubiHSM') ? 'YubiHSM slot 0' : 'HSM partition'})`,
+      }
     case 'clm':
-      return { system: 'Certificate (X.509)', id: 'SKI / thumbprint c4…' }
+      return {
+        system: 'Certificate manager (X.509)',
+        id: `cert serial 04:${suffix.slice(0, 2)}:${suffix.slice(2, 4)}… (cert ID, not key ID)`,
+      }
     case 'vuln-scanner':
       return {
-        system: 'Network scan',
-        id: algo.includes('ECDSA') ? 'ecdsa_secp256r1_sha256 (0x0403)' : 'rsa_pkcs1_sha256',
+        system: 'Active TLS scan',
+        id:
+          asset.id === 'cert-intermediate-ca'
+            ? `chain intermediate SPKI on :443`
+            : `leaf server certificate SPKI on :443`,
       }
-    case 'cbomkit-source':
-      return { system: 'Source scan', id: 'Signature.getInstance("…")' }
     case 'cspm':
-      return { system: 'Cloud KMS', id: 'arn:aws:kms:…:key/8f3c…' }
-    case 'cbomkit-theia':
-      return { system: 'Binary scan', id: 'offset 0x4120' }
-    case 'sbom':
-      return { system: 'SBOM', id: 'pkg:maven/…' }
+      return {
+        system: 'Cloud KMS API',
+        id: `keyId kms-wrap-${suffix} (RSA-3072 wrapping public key)`,
+      }
+    default:
+      return null
   }
 }
 
@@ -52,9 +68,10 @@ export function KeyCorrelator() {
   const findings = useMemo<Finding[]>(() => {
     const out: Finding[] = []
     for (const a of SAMPLE_INVENTORY) {
-      if (!a.spki) continue // symmetric / unparsed — no public-key fingerprint
+      if (!a.spki) continue // symmetric / source-only / unparsed — no exported public key
       for (const tool of a.discoverableBy) {
-        const ai = assignedId(tool, a.currentAlgorithm)
+        const obs = localObservation(a, tool)
+        if (!obs) continue
         out.push({
           assetId: a.id,
           name: a.name,
@@ -62,9 +79,35 @@ export function KeyCorrelator() {
           spki: a.spki,
           management: a.management,
           owner: a.owner,
-          system: ai.system,
-          id: ai.id,
+          system: obs.system,
+          id: obs.id,
         })
+      }
+      // Realistic key-reuse across two distinct certificate records: prod-api TLS
+      // also has a staging/renewed certificate and an HSM backing key handle.
+      if (a.id === 'cert-prod-api') {
+        out.push(
+          {
+            assetId: `${a.id}-hsm`,
+            name: `${a.name} backing HSM object`,
+            algo: a.currentAlgorithm,
+            spki: a.spki,
+            management: a.management,
+            owner: a.owner,
+            system: 'HSM (PKCS#11)',
+            id: 'CKA_ID 0x7d41 (TLS signing slot)',
+          },
+          {
+            assetId: `${a.id}-renewed`,
+            name: `${a.name} (prior renewed cert reusing key)`,
+            algo: a.currentAlgorithm,
+            spki: a.spki,
+            management: a.management,
+            owner: a.owner,
+            system: 'Certificate manager (X.509)',
+            id: 'cert serial 03:91:cc… (renewed cert, same key)',
+          }
+        )
       }
     }
     return out
@@ -82,11 +125,14 @@ export function KeyCorrelator() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
-        <h3 className="mb-1 font-semibold text-foreground">Collapse findings into logical keys</h3>
+      <div className="rounded-[6px] border border-border bg-card p-4">
+        <h3 className="type-block-title mb-1">
+          Collapse public-key observations into logical keys
+        </h3>
         <p className="text-sm text-muted-foreground">
-          {findings.length} raw findings across your tools — each labels the key differently. The
-          assigned ids don&apos;t line up; the SPKI fingerprint does.
+          {findings.length} public-key observations from tools that export key material — each
+          system uses its own local handle or certificate serial. Recomputing a canonical SPKI
+          SHA-256 joins observations of the same public key.
         </p>
         <Button
           variant="outline"
@@ -94,14 +140,18 @@ export function KeyCorrelator() {
           onClick={() => setCorrelated((v) => !v)}
           className="mt-3 gap-1.5 border-primary bg-primary/15 text-primary hover:bg-primary/25"
         >
-          <Link2 size={14} /> {correlated ? 'Show raw findings' : 'Correlate by SPKI fingerprint'}
+          <Link2 size={14} />{' '}
+          {correlated ? 'Show raw observations' : 'Correlate by SPKI fingerprint'}
         </Button>
       </div>
 
       {!correlated ? (
         <div className="space-y-1.5">
           {findings.map((f, i) => (
-            <div key={i} className="glass-panel flex items-center justify-between gap-3 p-3">
+            <div
+              key={i}
+              className="flex items-center justify-between gap-3 border-b border-border py-2.5"
+            >
               <div className="min-w-0">
                 <span className="text-sm text-foreground">{f.system}</span>
                 <span className="ml-2 font-mono text-xs text-muted-foreground">{f.id}</span>
@@ -110,19 +160,21 @@ export function KeyCorrelator() {
             </div>
           ))}
           <p className="text-xs text-muted-foreground">
-            {findings.length} rows, {findings.length} different identifiers — looks like{' '}
-            {findings.length} keys.
+            {findings.length} rows across HSMs, certificates, active TLS scans and Cloud KMS —
+            without a shared public-key digest, these look like {findings.length} separate items.
+            Source-code and SBOM scans do not appear here because code calls rarely contain live
+            production public keys.
           </p>
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="glass-panel border border-primary/30 p-3 text-sm text-foreground">
+          <div className="rounded-[6px] border border-primary/30 bg-card p-3 text-sm text-foreground">
             <Fingerprint size={15} className="mr-1 inline text-primary" />
-            {findings.length} findings → <strong>{keys.length} logical keys</strong> (deduped by
-            fingerprint).
+            {findings.length} observations → <strong>{keys.length} logical public keys</strong>{' '}
+            (grouped by canonical SPKI SHA-256).
           </div>
           {keys.map(([fp, group]) => (
-            <div key={fp} className="glass-panel p-3">
+            <div key={fp} className="rounded-[6px] border border-border bg-card p-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs text-primary">{fp}</span>
                 <span className="text-xs text-muted-foreground">
@@ -133,20 +185,21 @@ export function KeyCorrelator() {
                 {group.map((g, i) => (
                   <span
                     key={i}
-                    className="rounded bg-muted/50 px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                    className="rounded bg-muted/50 px-1.5 py-0.5 type-small text-muted-foreground"
                   >
-                    {g.system}
+                    {g.system}: {g.id.split(' (')[0]}
                   </span>
                 ))}
               </div>
             </div>
           ))}
           <p className="text-xs text-muted-foreground">
-            Record both — the home-system id (to act on the key) and a normalized content-derived
-            SPKI fingerprint (same scheme, hash and DER encoding) to correlate, treating a match as
-            strong evidence until key material or a signature check confirms it. Symmetric keys (no
-            public half) are excluded — a 3 B KCV has 24-bit collision risk and is only a weak check
-            value, not a unique identifier.
+            Record both — each system&apos;s local handle (to rotate or revoke it) and a canonical
+            SPKI SHA-256 fingerprint (normalized DER encoding). Matching canonical SPKI hashes show
+            the same public key, while private-key copy count, hardware residency and control at a
+            location still require attestation or a signature check. Symmetric keys (such as the
+            AES-256 key that an RSA key wraps) have no public half; a 3 B KCV has 24-bit collision
+            risk and is only a sanity check.
           </p>
         </div>
       )}

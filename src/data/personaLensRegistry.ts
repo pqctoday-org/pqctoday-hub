@@ -123,18 +123,42 @@ export const PERSONA_LENS_REGISTRY: Record<string, PersonaLensEntry> = {
     lens: 'per-persona-view',
     configKeys: ['PERSONA_MARKED_NAV_PATHS'],
     onScreenNotice: 'src/components/common/SimplifiedViewNotice.tsx',
-    note: 'Curious gets a labelled simplified build; executive’s row is dashed with a legend.',
+    note: 'Curious gets a labeled simplified build; executive’s row is dashed with a legend.',
   },
   '/go': {
     lens: 'deliberately-none',
     onScreenNotice: 'src/components/Go/GoRedirect.tsx',
     note: 'Redirect only: /go/<tag> opens the tagged resource on its own page, whose lens applies; an unknown tag says so on screen.',
   },
+  '/my-work': {
+    lens: 'deliberately-none',
+    onScreenNotice: 'src/components/MyWork/MyWorkPanel.tsx',
+    canonicalDoor: '/learn',
+    note: 'Redirect only: /my-work opens the My work tab of Learn, which lists the reader’s own progress, notes and outputs from this device, the same for every role.',
+  },
   '/cacp-kmip': {
     lens: 'per-persona-view',
     configKeys: ['PERSONA_MARKED_NAV_PATHS'],
     onScreenNotice: 'src/components/common/SimplifiedViewNotice.tsx',
     note: 'Redirect only: /playground/cacp-kmip sends readers to /playground/cacp, which renders inside the Playground, so the Playground lens applies.',
+  },
+  '/ai': {
+    lens: 'deliberately-none',
+    onScreenNotice: 'src/components/Layout/railNav.ts',
+    canonicalDoor: '/library',
+    note: 'Rail-hidden. The same list for every role; its one door is the Library menu (Crypto, AI, Quantum).',
+  },
+  '/quantum': {
+    lens: 'deliberately-none',
+    onScreenNotice: 'src/components/Layout/railNav.ts',
+    canonicalDoor: '/library',
+    note: 'Rail-hidden. The same list for every role; its one door is the Library menu (Crypto, AI, Quantum).',
+  },
+  '/world': {
+    lens: 'deliberately-none',
+    onScreenNotice: 'src/components/Layout/railNav.ts',
+    canonicalDoor: '/world',
+    note: "On every role's rail (Reference group). The same Globe and City for every role; when a role is active, service cards add a 'For your role' next-step link.",
   },
   '/openssl': {
     lens: 'deliberately-none',

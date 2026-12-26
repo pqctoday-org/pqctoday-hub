@@ -62,8 +62,8 @@ export function EvidenceBadge({
 
   if (!tier && !freshness && confidenceScore === undefined && !docHref) return null
 
-  const chipSize = compact ? 'text-[10px] px-1.5 py-0.5' : 'text-xs px-2 py-0.5'
-  const scoreSize = compact ? 'text-[10px]' : 'text-xs'
+  const chipSize = compact ? 'type-small px-1.5 py-0.5' : 'text-xs px-2 py-0.5'
+  const scoreSize = compact ? 'type-small' : 'text-xs'
 
   return (
     <span className={`inline-flex items-center gap-1.5 flex-wrap ${className}`}>

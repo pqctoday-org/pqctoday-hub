@@ -102,6 +102,25 @@ describe('Attestation: a software co-signature does not make TPM attestation qua
     )
     expect(quote?.pqcMigrationPath).toMatch(/a software key has no hardware root of trust/)
   })
+
+  it('selecting DICE in AttestationFlowDesigner distinguishes TCG DICE requirements from the Caliptra 2.1 ECC and Adams Bridge ML-DSA controls', () => {
+    render(
+      <MemoryRouter>
+        <AttestationFlowDesigner />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Attestation Type/i }))
+    fireEvent.click(
+      screen.getByRole('option', { name: /DICE \(Device Identifier Composition Engine\)/i })
+    )
+    const text = flat(document.body.textContent)
+    expect(text).not.toContain('not sourced in the Library')
+    expect(text).not.toContain('HKDF-SHA-256/384')
+    expect(text).toMatch(/TCG DICE Hardware Requirements/)
+    expect(text).toMatch(/Caliptra 2\.1/)
+    expect(text).toMatch(/ECC sign flow/)
+    expect(text).toMatch(/Adams Bridge ML-DSA.*separate hardware control for ML-DSA-87/)
+  })
 })
 
 describe('Secure Boot introduction: interim hybrid attestation sketch', () => {
@@ -113,9 +132,7 @@ describe('Secure Boot introduction: interim hybrid attestation sketch', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
-    fireEvent.click(
-      screen.getByRole('heading', { name: /TPM 2\.0 and the Path to Post-Quantum Attestation/ })
-    )
+
     const text = flat(document.body.textContent)
     expect(text).toMatch(/Interim Hybrid Sketch for TPMs Built to Earlier Versions/)
     expect(text).toMatch(

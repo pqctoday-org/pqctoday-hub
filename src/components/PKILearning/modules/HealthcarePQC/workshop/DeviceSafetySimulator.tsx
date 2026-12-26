@@ -1,16 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import {
-  Activity,
-  AlertTriangle,
-  Shield,
-  Cpu,
-  ChevronDown,
-  ChevronUp,
-  Check,
-  X,
-  Zap,
-} from 'lucide-react'
+import { Activity, AlertTriangle, Shield, Cpu, Check, X, Zap } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   MEDICAL_DEVICE_CATALOG,
@@ -20,6 +10,7 @@ import {
   type PatientImpact,
 } from '../data/healthcareConstants'
 import { Button } from '@/components/ui/button'
+import { Expander, TagChip } from '@/components/grammar'
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
@@ -119,44 +110,36 @@ const DeviceProfileCard: React.FC<{ device: MedicalDeviceProfile }> = ({ device 
   const lifetimeWarning = device.deviceLifetimeYears > 10
 
   return (
-    <div className="glass-panel p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Activity size={18} className="text-primary" />
             {device.name}
           </h3>
           <p className="text-sm text-muted-foreground mt-1">{device.category}</p>
         </div>
-        <span
-          className={`px-3 py-1 rounded-full text-xs font-bold border ${FDA_CLASS_STYLES[device.fdaClass]}`}
-        >
+        <TagChip className={`px-3 py-1 border ${FDA_CLASS_STYLES[device.fdaClass]}`}>
           FDA Class {device.fdaClass}
-        </span>
+        </TagChip>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
         {/* Communication */}
         <div className="space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Communication
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Communication</span>
           <p className="text-sm text-foreground">{device.protocolLabel}</p>
         </div>
 
         {/* Current Crypto */}
         <div className="space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Current Crypto
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Current Crypto</span>
           <p className="text-sm text-foreground">{device.currentCrypto}</p>
         </div>
 
         {/* Firmware Update */}
         <div className="space-y-1">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Firmware Updates
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Firmware Updates</span>
           <span
             className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${FIRMWARE_UPDATE_STYLES[device.firmwareUpdateMethod]}`}
           >
@@ -169,9 +152,7 @@ const DeviceProfileCard: React.FC<{ device: MedicalDeviceProfile }> = ({ device 
       <div className="mt-4 pt-4 border-t border-border">
         <div className="flex items-center gap-2 mb-3">
           <Cpu size={14} className="text-primary" />
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Hardware Specifications
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Hardware Specifications</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-muted/30 rounded-lg p-3 text-center">
@@ -218,48 +199,37 @@ const AttackScenarioCard: React.FC<{
   const impactLabel = IMPACT_LABELS[scenario.patientImpact]
 
   return (
-    <div className={`glass-panel overflow-hidden transition-all duration-200`}>
-      <Button
-        variant="ghost"
-        onClick={onToggle}
-        className="w-full h-auto whitespace-normal p-4 flex items-center justify-between text-left hover:bg-muted/20 transition-colors"
+    <div className="rounded-2xl border border-border bg-card overflow-hidden">
+      <Expander
+        open={isExpanded}
+        onOpenChange={onToggle}
+        title={
+          <span className="flex items-center gap-3 min-w-0">
+            <Zap size={16} className="text-status-warning shrink-0" />
+            <span className="block min-w-0">
+              <span className="text-sm font-bold text-foreground">{scenario.vectorLabel}</span>
+              <span className="flex items-center gap-2 mt-1 flex-wrap">
+                <span
+                  className={`inline-flex px-2 py-0.5 rounded text-xs font-medium border ${impactColors}`}
+                >
+                  {impactLabel}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  via {scenario.quantumMechanism}&apos;s algorithm
+                </span>
+              </span>
+            </span>
+          </span>
+        }
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <Zap size={16} className="text-status-warning shrink-0" />
-          <div className="min-w-0">
-            <span className="text-sm font-bold text-foreground">{scenario.vectorLabel}</span>
-            <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span
-                className={`inline-flex px-2 py-0.5 rounded text-xs font-medium border ${impactColors}`}
-              >
-                {impactLabel}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                via {scenario.quantumMechanism}&apos;s algorithm
-              </span>
-            </div>
-          </div>
-        </div>
-        {isExpanded ? (
-          <ChevronUp size={16} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown size={16} className="text-muted-foreground shrink-0" />
-        )}
-      </Button>
-
-      {isExpanded && (
         <div className="px-4 pb-4 space-y-3 border-t border-border pt-3">
           <div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Attack Description
-            </span>
+            <span className="type-eyebrow text-muted-foreground">Attack Description</span>
             <p className="text-sm text-foreground mt-1">{scenario.attackDescription}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Quantum Mechanism
-              </span>
+              <span className="type-eyebrow text-muted-foreground">Quantum Mechanism</span>
               <p className="text-sm text-foreground mt-1">
                 {scenario.quantumMechanism === 'Shor'
                   ? "Shor's algorithm — breaks public-key cryptography (RSA, ECDH, ECDSA) in polynomial time"
@@ -267,18 +237,14 @@ const AttackScenarioCard: React.FC<{
               </p>
             </div>
             <div>
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                Current Defense
-              </span>
+              <span className="type-eyebrow text-muted-foreground">Current Defense</span>
               <p className="text-sm text-foreground mt-1">{scenario.currentDefense}</p>
             </div>
           </div>
 
           {/* Visual severity bar */}
           <div>
-            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Severity
-            </span>
+            <span className="type-eyebrow text-muted-foreground">Severity</span>
             <div className="mt-2 h-2 rounded-full bg-muted overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
@@ -294,7 +260,7 @@ const AttackScenarioCard: React.FC<{
             </div>
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }
@@ -304,22 +270,23 @@ const FeasibilityTable: React.FC<{ device: MedicalDeviceProfile }> = ({ device }
   const totalCount = device.pqcFeasibility.length
 
   return (
-    <div className="glass-panel p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center gap-2 mb-1">
         <Shield size={18} className="text-primary" />
-        <h3 className="text-base font-bold text-foreground">
-          Sample Algorithm Feasibility Assumptions
-        </h3>
+        <h3 className="type-block-title">Sample Algorithm Feasibility Assumptions</h3>
       </div>
       <p className="text-sm text-muted-foreground mb-4">
-        {feasibleCount} of {totalCount} algorithms are labelled feasible under the sample&apos;s
+        {feasibleCount} of {totalCount} algorithms are labeled feasible under the sample&apos;s
         declared assumptions. No device benchmark or safety evaluation is executed here. Use your
         production tools to evaluate the exact hardware, firmware, timing and memory constraints.
       </p>
 
       <div className="space-y-3">
         {device.pqcFeasibility.map((entry) => (
-          <div key={entry.algorithm} className="border border-border rounded-lg p-4">
+          <div
+            key={entry.algorithm}
+            className="border-t border-border pt-3 first:border-t-0 first:pt-0"
+          >
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-bold text-foreground">{entry.algorithm}</span>
               {entry.feasible ? (
@@ -369,7 +336,7 @@ const FeasibilityTable: React.FC<{ device: MedicalDeviceProfile }> = ({ device }
         <p className="text-sm text-foreground">
           <span className="font-bold">Planning questions:</span>{' '}
           {feasibleCount === 0
-            ? 'No listed algorithm is labelled feasible in this sample. Evaluate product-specific tests and alternatives; a gateway does not establish on-device capability or protect every segment.'
+            ? 'No listed algorithm is labeled feasible in this sample. Evaluate product-specific tests and alternatives; a gateway does not establish on-device capability or protect every segment.'
             : feasibleCount === totalCount
               ? 'The sample labels every listed algorithm feasible. Evaluate the required key-establishment and signing capabilities with representative workloads; these declarations do not establish device suitability.'
               : 'The sample has mixed feasibility labels. Evaluate each operation and endpoint boundary; offloading must not leave the protected function or communication segment uncovered.'}
@@ -389,11 +356,11 @@ const FDAChecklistSection: React.FC<{
   const progressPct = Math.round((completedCount / totalCount) * 100)
 
   return (
-    <div className="glass-panel p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <AlertTriangle size={18} className="text-status-warning" />
-          <h3 className="text-base font-bold text-foreground">Sample Premarket Checklist Review</h3>
+          <h3 className="type-block-title">Sample Premarket Checklist Review</h3>
         </div>
         <span className="text-xs text-muted-foreground">
           {completedCount}/{totalCount} reviewed
@@ -432,7 +399,7 @@ const FDAChecklistSection: React.FC<{
                 isChecked
                   ? 'border-status-success/40 bg-status-success/5'
                   : 'border-border bg-muted/20 hover:bg-muted/40'
-              }`}
+              } max-md:min-h-touch`}
             >
               <div className="flex items-start gap-3">
                 <div
@@ -532,7 +499,7 @@ export const DeviceSafetySimulator: React.FC = () => {
       </p>
 
       {/* Device Selector */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-3 flex-wrap">
           <span className="text-sm font-bold text-foreground">Select Medical Device:</span>
           <FilterDropdown
@@ -560,7 +527,7 @@ export const DeviceSafetySimulator: React.FC = () => {
             )}
             <span className="text-xs text-muted-foreground">
               {selectedDevice.pqcFeasibility.filter((f) => f.feasible).length}/
-              {selectedDevice.pqcFeasibility.length} algorithms labelled feasible in sample
+              {selectedDevice.pqcFeasibility.length} algorithms labeled feasible in sample
             </span>
           </div>
         )}
@@ -573,7 +540,7 @@ export const DeviceSafetySimulator: React.FC = () => {
       <div>
         <div className="flex items-center gap-2 mb-3">
           <Zap size={18} className="text-status-warning" />
-          <h3 className="text-base font-bold text-foreground">Quantum Attack Scenarios</h3>
+          <h3 className="type-block-title">Quantum Attack Scenarios</h3>
         </div>
         <p className="text-sm text-muted-foreground mb-3">
           Each scenario describes how a quantum computer could compromise this device. Expand a

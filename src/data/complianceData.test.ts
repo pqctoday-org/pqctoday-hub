@@ -91,9 +91,10 @@ describe('complianceData', () => {
   it('classifies anticipated/advisory frameworks correctly', () => {
     // FedRAMP signals forthcoming (not current) PQC requirements.
     expect(byId('FEDRAMP')?.pqcRequirement).toBe('expected')
-    // OSFI B-13 has no PQC text of its own; the "PQC alignment expected by 2030"
-    // note in its deadline column is not a requirement, so it is guidance.
-    expect(byId('OSFI-B13-PQC')?.pqcRequirement).toBe('guidance')
+    // OSFI's 11 December 2026 supervisory letter under Guideline B-13 states that
+    // OSFI expects federally regulated financial institutions to immediately
+    // accelerate PQC migration and align roadmaps with CCCS milestones.
+    expect(byId('OSFI-B13-PQC')?.pqcRequirement).toBe('expected')
     // CISA's PQC Initiative is advisory guidance, not a partial mandate.
     expect(byId('cisa-pqc-initiative')?.pqcRequirement).toBe('guidance')
   })

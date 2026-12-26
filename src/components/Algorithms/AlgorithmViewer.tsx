@@ -17,6 +17,7 @@ import {
 } from '@/components/grammar'
 import { resolveAlgoXrefs } from '../../data/algoProductXrefData'
 import { getAlgorithmAdvisory } from '../../data/algorithmAdvisories'
+import { getTrustedSource } from '@/data/trustedSourcesData'
 import {
   formatAesEquivalent,
   formatAlgorithmSize,
@@ -34,11 +35,14 @@ import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { classifyCnsa20 } from './cnsa20'
 import { tierChip } from './algorithmChips'
 import { StandardSizeBudget } from './StandardSizeBudget'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { worldMechanismForAlgorithm } from '@/components/World/worldCoverage'
+import { worldMechanismHref } from '@/components/World/worldHref'
 
 /** The knowledge-file tag of an algorithm. */
 export const algorithmTag = (algo: Pick<AlgorithmDetail, 'id'>) => `ALG:${algo.id}`
 
-const NOT_RECORDED = 'Not recorded in the source catalogue'
+const NOT_RECORDED = 'Not recorded in the source catalog'
 
 /** The size rows with the words the standards use: a KEM has keys, a ciphertext and a shared secret. */
 function sizeFacts(algo: AlgorithmDetail) {
@@ -79,10 +83,10 @@ function provenanceRows(algo: AlgorithmDetail): FieldRow[] {
     row(
       'Confidence',
       algo.confidenceScore !== undefined ? String(algo.confidenceScore) : NOT_RECORDED,
-      'The catalogue’s own confidence score for the row'
+      'The catalog’s own confidence score for the row'
     ),
     row(
-      'Catalogue snapshot',
+      'Catalog snapshot',
       snapshot
         ? `${snapshot.filename}${formatSnapshotDate(snapshot.date) ? `, ${formatSnapshotDate(snapshot.date)}` : ''}`
         : NOT_RECORDED,
@@ -103,12 +107,16 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
     cnsa.status === 'required' || cnsa.status === 'approved-limited' || cnsa.status === 'excluded'
   const xrefs = resolveAlgoXrefs(algo.name)
   const hasImplementations = xrefs.length > 0
+  const worldMechanism = worldMechanismForAlgorithm(algo.name, algo.cryptoFamily)
   return {
     status: tierChip(algo.statusTier),
     sourceHref: algo.statusUrl || undefined,
     chips: [
       ...(showCnsa
         ? [{ family: 'category' as const, word: cnsa.label, title: cnsa.rationale }]
+        : []),
+      ...(algo.cryptoFamily === 'Symmetric'
+        ? [{ family: 'category' as const, word: 'Symmetric (non-PQC)' }]
         : []),
       ...(algo.hasResearchGap
         ? [
@@ -147,17 +155,19 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
     detail: (
       <div className="flex flex-col gap-3">
         {advisory && (
-          <p className="type-small">
-            <a
-              href={advisory.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 text-primary-legible"
-              title={advisory.note}
-            >
-              {advisory.label}
-            </a>
-          </p>
+          <div className="flex flex-col gap-1">
+            <p className="type-small">
+              <a
+                href={advisory.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 text-primary-legible font-semibold"
+              >
+                {advisory.label}
+              </a>
+            </p>
+            {advisory.note && <p className="type-small text-muted-foreground">{advisory.note}</p>}
+          </div>
         )}
         <StandardSizeBudget algorithm={algo} />
         <FieldTable
@@ -167,7 +177,7 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
               field: 'Stack RAM',
               value: formatStackRam(algo),
               meaning:
-                'A coarse family-level estimate from the catalogue, not measured per parameter set',
+                'A coarse family-level estimate from the catalog, not measured per parameter set',
             },
             {
               field: 'Optimized for',
@@ -178,7 +188,7 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
               field: 'Speed estimates',
               value: 'Withheld',
               meaning:
-                'Legacy catalogue speed estimates are omitted because their platforms and measurement methods are not comparable.',
+                'Legacy catalog speed estimates are omitted because their platforms and measurement methods are not comparable.',
             },
           ]}
         />
@@ -209,13 +219,26 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
             </ul>
           </Expander>
         ) : (
-          <p
-            className="type-small inline-flex items-center gap-1 text-muted-foreground"
-            title="No implementation is recorded for this algorithm in the libraries PQC Today has reviewed. That is not evidence that none exists."
-          >
-            <SearchX size={12} aria-hidden="true" />
-            <Chip family="category" word="No reviewed implementation evidence" />
-          </p>
+          <>
+            <p className="type-small inline-flex items-center gap-1 text-muted-foreground">
+              <SearchX size={12} aria-hidden="true" />
+              <Chip family="category" word="No reviewed implementation evidence" />
+            </p>
+            <Expander compact title="What this means">
+              No implementation is recorded for this algorithm in the libraries PQC Today has
+              reviewed. That is not evidence that none exists.
+            </Expander>
+          </>
+        )}
+        {worldMechanism && (
+          <div>
+            <WorldLinkPill
+              to={worldMechanismHref(worldMechanism)}
+              label={`See ${worldMechanism} in the World`}
+              title={`Open the City building that uses ${worldMechanism}`}
+              testId="algorithm-world-link"
+            />
+          </div>
         )}
         <AlgoCtaStrip algoName={algo.name} trailing={<AlgorithmCheckButton algorithm={algo} />} />
       </div>
@@ -223,11 +246,17 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
     sourceAndTrust: (
       <div className="flex flex-col gap-2">
         <p className="type-small text-muted-foreground">
-          This describes the catalogue record, not a validation of the algorithm.
+          This describes the catalog record, not a validation of the algorithm.
         </p>
         <FieldTable title="Evidence provenance" rows={provenanceRows(algo)} />
       </div>
     ),
+    openSource: (() => {
+      const href =
+        algo.statusUrl?.trim() ||
+        (algo.trustedSourceId ? getTrustedSource(algo.trustedSourceId)?.primaryUrl : undefined)
+      return href ? { href, label: 'Open document' } : undefined
+    })(),
   }
 }
 

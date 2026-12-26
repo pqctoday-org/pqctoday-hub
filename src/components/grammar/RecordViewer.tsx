@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Part H: the one record viewer (UX grammar v2.1, section 3.1, V1 to V9). One right-hand drawer
- * for every record type; on a phone a bottom sheet of min(40dvh, 340px) with the title row and
+ * for every record type; on a phone a bottom sheet of min(78dvh, 680px) with the title row and
  * the actions pinned. It replaces the nine viewer patterns; the page lanes switch to it one by one.
  *
  * Enter on a focused row opens it (RecordRow, DataTable). Esc closes it and returns focus to the
@@ -13,19 +13,21 @@
  * adapter (`relatedAdapter.tsx`) when the record brings no `related` list of its own.
  */
 import * as React from 'react'
-import { ChevronLeft, ChevronRight, MoreHorizontal, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ExternalLink, MoreHorizontal, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { StoryRow } from '@/components/storybook'
 import { labelFor } from '@/data/recordTypes'
 import { Chip, type ChipProps } from './Chip'
+import { ClosedSection } from './ClosedSection'
 import { ProvenanceLine, type ProvenanceLineProps } from './FixedLines'
+import { NextAction, type NextActionProps } from './LearningFrame'
 import type { RelationTable } from './relationPhrase'
 import { HeadingLevelProvider, Heading } from './headingLevel'
 import { RelatedPanel, type RelatedItem } from './RelatedPanel'
 import { useRelatedRecords } from './relatedAdapter'
 import { useRecordReturnStore, useViewerReplaced } from './recordReturn'
-import { RoleButton } from './RoleButton'
+import { RoleButton, roleButtonClass } from './RoleButton'
 import { verbIcon, verbLabel } from './verbs'
 
 export interface ViewerFact {
@@ -60,6 +62,8 @@ export interface ViewerRecord {
   /** V4: summary + the provenance line. A record that is not a reviewed record (a revision log entry) leaves the line out. */
   summary?: string
   provenance?: ProvenanceLineProps
+  /** Ladder level 3: one Hub step + one "with your own tools" step, shown directly after the summary. */
+  nextAction?: NextActionProps
   /** V5: key facts. Long free text shows one sentence and "…". */
   facts?: ViewerFact[]
   /** V6: the type's own detail panel. */
@@ -96,10 +100,21 @@ export interface RecordViewerProps {
   onEndorse?: (tag: string) => void
   onFlag?: (tag: string) => void
   navigation?: ViewerNavigation
+  /**
+   * The document itself, when the page has a public link to it (the Library). Given, it is the
+   * first and primary action, opening in a new tab, and Copy link steps down to secondary.
+   */
+  openSource?: { href: string; label: string }
   className?: string
 }
 
-const CAP = 'min(40dvh,340px)'
+const CAP = 'min(78dvh,680px)'
+
+function isPhoneViewport(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 767px)').matches
+    : false
+}
 
 /** One sentence and "…" for long free text. */
 export function firstSentence(text: string): string {
@@ -120,6 +135,7 @@ export function RecordViewer({
   onEndorse,
   onFlag,
   navigation,
+  openSource,
   className,
 }: RecordViewerProps) {
   const opener = React.useRef<HTMLElement | null>(null)
@@ -160,13 +176,26 @@ export function RecordViewer({
 
   const actions = (
     <div
-      className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-3"
+      className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-3 max-md:gap-1.5 max-md:py-2 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       data-slot="V9"
     >
+      {openSource && (
+        <a
+          href={openSource.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={roleButtonClass('primary', true, 'max-md:min-h-touch')}
+          data-slot="open-source"
+        >
+          <ExternalLink size={14} aria-hidden="true" />
+          {openSource.label}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
       <RoleButton
         dense
         className="max-md:min-h-touch"
-        emphasis="primary"
+        emphasis={openSource ? 'secondary' : 'primary'}
         onClick={() => onCopyLink(R.tag)}
       >
         {icon('copyLink')}
@@ -214,7 +243,7 @@ export function RecordViewer({
           {menu && (
             <div
               role="menu"
-              className="absolute bottom-full left-0 z-10 mb-1 flex flex-col rounded-2xl border border-border bg-popover p-1"
+              className="absolute bottom-full left-0 z-10 mb-1 flex flex-col rounded-[6px] border border-border bg-popover p-1"
             >
               {onEndorse && (
                 <RoleButton emphasis="quiet" dense role="menuitem" onClick={() => onEndorse(R.tag)}>
@@ -242,26 +271,33 @@ export function RecordViewer({
       data-expanded={expanded || undefined}
       style={{ ['--viewer-cap' as string]: CAP }}
       className={cn(
-        // The board's sticker card: 2 px ink outline, 24 px corners, the flat 6 px edge underneath.
-        'flex flex-col overflow-hidden bg-card text-card-foreground border-2 border-ink shadow-[0_6px_0_hsl(var(--edge))] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-        // Desktop: a card at the right edge, 480 px wide, 12 px in from the screen.
-        'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(480px,calc(100vw-1.5rem))] md:rounded-3xl',
+        // Swiss-ruled record panel: 1 px border, 6 px corners, no offset cartoon shadow.
+        // Clip, not hidden: the panel itself must never scroll, or the title row and Close leave the screen.
+        'flex flex-col overflow-clip bg-card text-card-foreground border border-border shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        // Desktop Layout A: clean 1 px border-left slide-in panel at the right edge (460 px wide).
+        'md:fixed md:top-14 md:bottom-0 md:right-0 md:z-panel md:w-[min(460px,calc(100vw-1rem))] md:rounded-l-[6px] md:rounded-r-none md:border-y-0 md:border-r-0',
         // Phone: a bottom sheet, capped, or the whole screen once expanded.
-        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:rounded-t-3xl max-md:border-b-0 max-md:shadow-none',
+        'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:rounded-t-[6px] max-md:border-b-0 max-md:shadow-none',
         expanded ? 'max-md:top-0 max-md:rounded-none' : 'max-md:max-h-[var(--viewer-cap)]',
         className
       )}
     >
-      {/* Title row never scrolls away; the actions are pinned at the bottom. */}
-      <div className="shrink-0 px-4 pb-1 pt-3.5" data-slot="title-row">
+      {/* Title row never scrolls away; the actions are pinned at the bottom.
+          R-Order / V6-4 ladder: ① Title + status chip first; metadata (type, ID, issuer, dates) moves last. */}
+      <div className="shrink-0 px-4 pb-1 pt-3.5 max-md:pt-2" data-slot="title-row">
+        <div
+          className="mx-auto mb-2 h-1 w-10 rounded-full bg-border md:hidden"
+          aria-hidden="true"
+        />
         <div className="flex items-start gap-2">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-slot="V1">
-            <Chip family="category" word={R.typeLabel} />
+            <Heading level={2} className="type-section-title" data-slot="V2">
+              {R.title ?? R.tag}
+            </Heading>
             {R.status && <Chip {...R.status} />}
             {R.chips?.map((c) => (
               <Chip key={`${c.family}-${c.word}`} {...c} />
             ))}
-            <code className="type-code text-muted-foreground">{R.tag}</code>
           </div>
           <RoleButton
             emphasis="quiet"
@@ -283,7 +319,7 @@ export function RecordViewer({
           </RoleButton>
         </div>
         {navigation && (
-          <nav className="flex items-center gap-1" aria-label="Result navigation">
+          <nav className="mt-1 flex items-center gap-1" aria-label="Result navigation">
             <RoleButton
               emphasis="quiet"
               dense
@@ -309,60 +345,57 @@ export function RecordViewer({
             </RoleButton>
           </nav>
         )}
-        <Heading level={2} className="type-section-title mt-1" data-slot="V2">
-          {R.title ?? R.tag}
-        </Heading>
         {R.titleFromSummary && (
           <p className="type-small text-muted-foreground">Title taken from the summary.</p>
-        )}
-        {(R.issuedBy || R.date) && (
-          <p className="type-small text-muted-foreground" data-slot="V3">
-            {R.issuedBy && (
-              <>
-                {labelFor('OrgName')} {R.issuedBy}
-              </>
-            )}
-            {R.issuedBy && R.date && ' · '}
-            {R.date && (
-              <>
-                {labelFor('issue_date')} {R.date}
-              </>
-            )}
-          </p>
-        )}
-        {R.identityNote && (
-          <p className="type-small text-muted-foreground" data-slot="V3-note">
-            {R.identityNote}
-          </p>
         )}
       </div>
 
       <HeadingLevelProvider level={3}>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-2">
+        <div className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-2">
+          {/* ② Summary + provenance */}
           <div data-slot="V4" className="flex flex-col gap-1.5">
             {R.summary ? <p className="type-body">{R.summary}</p> : null}
             {R.provenance && <ProvenanceLine {...R.provenance} />}
           </div>
+          {/* ③ Next action (Hub step + own-tools step) */}
+          {R.nextAction && (
+            <div data-slot="V-next">
+              <NextAction {...R.nextAction} />
+            </div>
+          )}
+          {/* ④ Evidence: key facts & detail */}
           {R.facts && R.facts.length > 0 && (
-            <dl
-              data-slot="V5"
-              className="grid grid-cols-[minmax(0,120px)_1fr] gap-x-3 gap-y-1 text-[12.5px]"
+            <ClosedSection
+              id="viewer-facts"
+              title="Key facts"
+              level="evidence"
+              count={R.facts.length}
+              defaultOpen={!(isPhoneViewport() && Boolean(R.detail))}
             >
-              {R.facts.map((f) => (
-                <React.Fragment key={f.key}>
-                  <dt className="font-bold text-muted-foreground">{f.label ?? labelFor(f.key)}</dt>
-                  <dd>{f.full ? f.value : firstSentence(f.value)}</dd>
-                </React.Fragment>
-              ))}
-            </dl>
+              <dl
+                data-slot="V5"
+                className="grid grid-cols-[minmax(0,120px)_1fr] gap-x-3 gap-y-1 text-[12.5px]"
+              >
+                {R.facts.map((f) => (
+                  <React.Fragment key={f.key}>
+                    <dt className="font-bold text-muted-foreground">
+                      {f.label ?? labelFor(f.key)}
+                    </dt>
+                    <dd>{f.full ? f.value : firstSentence(f.value)}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            </ClosedSection>
           )}
           {R.detail && <div data-slot="V6">{R.detail}</div>}
+          {/* ⑤ Limits: Source & trust */}
           {R.sourceAndTrust && (
             <StoryRow as="div" padding="none" className="p-3" data-slot="V7">
               <Heading className="type-block-title">Source &amp; trust</Heading>
               {R.sourceAndTrust}
             </StoryRow>
           )}
+          {/* ⑥ Related records */}
           <div data-slot="V8">
             <RelatedPanel
               paged
@@ -371,6 +404,32 @@ export function RecordViewer({
               relations={relations ?? adapted.relations}
               onOpen={onOpenRelated}
             />
+          </div>
+          {/* ⑦ Metadata block (type, ID, issuer, dates) LAST per R-Order */}
+          <div
+            data-slot="V3"
+            className="border-t border-border pt-3 flex flex-col gap-1 type-small text-muted-foreground"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <Chip family="category" word={R.typeLabel} />
+              <code className="type-code text-muted-foreground">{R.tag}</code>
+            </div>
+            {(R.issuedBy || R.date) && (
+              <p>
+                {R.issuedBy && (
+                  <>
+                    {labelFor('OrgName')} {R.issuedBy}
+                  </>
+                )}
+                {R.issuedBy && R.date && ' · '}
+                {R.date && (
+                  <>
+                    {labelFor('issue_date')} {R.date}
+                  </>
+                )}
+              </p>
+            )}
+            {R.identityNote && <p data-slot="V3-note">{R.identityNote}</p>}
           </div>
         </div>
       </HeadingLevelProvider>

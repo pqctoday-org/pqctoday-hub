@@ -181,7 +181,7 @@ export const StatefulSignPanel = ({ family }: { family: StatefulFamily }) => {
 
   return (
     <div className="space-y-4" data-tour={`pkcs-op-stateful-${family}`}>
-      <div className="text-[11px] text-muted-foreground font-mono">{meta.spec}</div>
+      <div className="type-code text-muted-foreground font-mono">{meta.spec}</div>
 
       {/* Reuse warning — always visible: the whole point of this family. */}
       <div

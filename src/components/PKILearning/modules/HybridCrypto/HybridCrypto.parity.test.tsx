@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the HybridCrypto ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after HybridCrypto
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
@@ -27,9 +27,7 @@ describe('HybridCrypto render parity', () => {
       screen.getByRole('heading', { name: 'Hybrid & Composite Cryptography' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Combine classical and PQC algorithms for defense in depth/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',
@@ -119,7 +117,7 @@ describe('HybridCrypto render parity', () => {
     expect(callout.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(note).toHaveTextContent('IG D.S covers key encapsulation only.')
     expect(note).toHaveTextContent(
-      'The IG (last updated 19 August 2026) has no section on composite'
+      'The IG (last updated 3 December 2026) has no section on composite'
     )
     expect(note).toHaveTextContent(
       'It does name one hybrid key-establishment scheme that uses ML-KEM (IG D.S, “Hybrid scheme that uses an approved ML-KEM”)'

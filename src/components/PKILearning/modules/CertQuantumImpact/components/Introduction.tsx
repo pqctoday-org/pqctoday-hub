@@ -3,9 +3,9 @@ import React from 'react'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ShieldCheck, Clock, Scale, AlertTriangle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RoleButton } from '@/components/grammar'
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -27,7 +27,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>, and{' '}
           <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip>, entropy source validation (ESV),
           and regional schemes such as <InlineTooltip term="EUCC">EUCC</InlineTooltip> and NIAP
-          Policy #33 each enforce distinct boundaries and multi-quarter queues.
+          Policy #33 each have their own boundaries and queues.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           <strong>Educational scope:</strong> This module teaches certification scoping, evidence
@@ -42,9 +42,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldCheck size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            The Certification Engineer&rsquo;s PQC Challenge
-          </h2>
+          <h2 className="type-section-title">The Certification Engineer&rsquo;s PQC Challenge</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -72,8 +70,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               </div>
               <p className="text-xs text-muted-foreground">
                 ML-KEM, ML-DSA, and SLH-DSA require deterministic seed-driven AFT{' '}
-                <code>keyGen</code> harnesses, IG 10.3.A CAST/PCT self-tests, and active SP
-                800-90B/90C ESV entropy certificates.
+                <code>keyGen</code> harnesses, IG 10.3.A CAST/PCT self-tests, and, where the entropy
+                source is inside the TOEPP, an active SP 800-90B ESV certificate.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -95,23 +93,20 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div className="p-2 rounded-lg bg-status-warning/10">
             <Clock size={24} className="text-status-warning" />
           </div>
-          <h2 className="text-xl font-bold text-foreground">
-            Why Now? Validation &amp; Policy Clocks
-          </h2>
+          <h2 className="type-section-title">Why Now? Validation &amp; Policy Clocks</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Certification queues often span 12&ndash;24 months from lab engagement to active
-            listing. Because multiple scheme and regulatory clocks are now active simultaneously,
-            engineering teams that wait until a customer mandate arrives will miss the submission
-            window:
+            Certification takes a long time, from hiring a test lab to an active listing. Because
+            multiple scheme and regulatory clocks are now active simultaneously, engineering teams
+            that wait until a customer mandate arrives will miss the submission window:
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <p className="text-sm text-foreground/90">
               PQC Today summary: FIPS 140-2 certificates moved to the CMVP Historical List in
               September 2026, NIST finalized SP 800-90C in September 2025 and NIST IR 8547 in
-              October 2026, and scoped NSS and federal civilian mandates now set concrete
-              2027&ndash;2031 gates.
+              October 2026, and rules for National Security Systems and federal civilian agencies
+              set deadlines from 2027 to 2031.
             </p>
             <p className="text-xs text-muted-foreground mt-2">
               Sources: NIST CMVP FIPS 140-2 to 140-3 Transition Timeline; NIST IR 8547 (final,
@@ -124,9 +119,10 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
                 <strong>21 September 2026 (CMVP):</strong> Active FIPS 140-2 certificates
-                transitioned to the CMVP Historical List. New federal procurements and PQC module
-                additions require FIPS 140-3 validation with an active SP 800-90B ESV entropy
-                certificate.
+                transitioned to the CMVP Historical List. CMVP says federal agencies should not
+                include Historical modules in new systems. Adding PQC needs a FIPS 140-3 validation,
+                with an SP 800-90B ESV certificate where the entropy source is inside the
+                module&rsquo;s TOEPP (tested operational environment&rsquo;s physical perimeter).
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -134,8 +130,10 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               <span>
                 <strong>1 January 2027 (NSS / NIAP):</strong>{' '}
                 <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> FAQ v2.2 requires CNSA 2.0
-                algorithm support in new US National Security System acquisitions; NIAP CCEVS Policy
-                Letter #33 enforces aligned Protection Profile cut-offs.
+                algorithm support in new US National Security System acquisitions; under NIAP CCEVS
+                Policy Letter #33, products below CNSA 1.0 will not be accepted into evaluation (nor
+                posted to the Product Compliant List from 1 July 2027). The CNSA 2.0 cut-offs follow
+                on 1 January 2028 (evaluation) and 2029 (list).
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -175,7 +173,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div className="p-2 rounded-lg bg-primary/10">
             <Scale size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-foreground">What This Module Covers</h2>
+          <h2 className="type-section-title">What This Module Covers</h2>
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <p>
@@ -223,16 +221,14 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
       <ReaderSection sectionId="end-of-module" kind="end">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg font-semibold text-foreground">
-              Ready to scope your certification evidence?
-            </h3>
+            <h3 className="type-block-title">Ready to scope your certification evidence?</h3>
             <p className="text-sm text-muted-foreground">
               The interactive workshop takes about 25 minutes to complete.
             </p>
           </div>
-          <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
             Go to Workshop &rarr;
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

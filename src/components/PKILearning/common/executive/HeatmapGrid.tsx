@@ -59,7 +59,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
 }) => {
   return (
     <div className="space-y-4">
-      {title && <h2 className="text-lg font-semibold text-foreground">{title}</h2>}
+      {title && <h2 className="type-section-title">{title}</h2>}
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
@@ -90,7 +90,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
                         {cell.labels.map((l) => (
                           <div
                             key={l}
-                            className="bg-background/80 rounded px-1 py-0.5 text-[11px] font-medium text-foreground truncate leading-tight"
+                            className="bg-background/80 rounded px-1 py-0.5 type-small font-medium text-foreground truncate leading-tight"
                           >
                             {l}
                           </div>
@@ -102,7 +102,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
                   return (
                     <td
                       key={col}
-                      className={`p-1 text-center text-sm font-medium border-b border-border transition-colors align-top ${getCellColor(cell.value, colorScale)} ${picked ? 'outline-3 -outline-offset-3 outline-solid outline-ring' : ''}`}
+                      className={`p-1 text-center text-sm font-medium border-b border-border transition-colors align-top ${getCellColor(cell.value, colorScale)} ${picked ? 'outline-2 -outline-offset-2 outline-solid outline-ring' : ''}`}
                       title={cell.tooltip ?? `${row} / ${col}: ${cell.value}`}
                     >
                       {onCellClick ? (
@@ -116,7 +116,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
                               : (cell.label ?? cell.value)
                           }`}
                           onClick={() => onCellClick(rowIdx, colIdx)}
-                          className="min-h-touch w-full cursor-pointer rounded p-1 hover:opacity-80 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                          className="min-h-touch w-full cursor-pointer rounded p-1 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                         >
                           {content}
                         </button>

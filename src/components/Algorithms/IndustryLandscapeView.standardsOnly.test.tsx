@@ -7,7 +7,7 @@
 // shows that apart from the constructions its use cases name. Real data, with
 // every expectation recounted from the parsed rows.
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
@@ -21,6 +21,38 @@ import {
   constructionsInIndustry,
   linkedUseCasesFromStandards,
 } from '@/data/constructionUsage'
+
+// A construction that no use case names and no standard cites is a state the
+// live data may or may not hold (on 2026-12-08 it held none). The test for it
+// strips one construction out of the live rows instead, so it never depends
+// on what the data happens to contain. Off unless a test sets `fixture.bare`.
+const fixture = vi.hoisted(() => ({ bare: null as string | null }))
+vi.mock('@/data/industryLandscapeData', async (importOriginal) => {
+  const m = await importOriginal<typeof import('@/data/industryLandscapeData')>()
+  const stripped = new Map<string, ReturnType<typeof m.loadIndustryLandscape>>()
+  return {
+    ...m,
+    loadIndustryLandscape: () => {
+      const live = m.loadIndustryLandscape()
+      const id = fixture.bare
+      if (!id) return live
+      if (!stripped.has(id))
+        stripped.set(id, {
+          ...live,
+          useCases: live.useCases.map((u) => ({
+            ...u,
+            classicalConstructions: u.classicalConstructions.filter((x) => x !== id),
+            pqcConstructions: u.pqcConstructions.filter((x) => x !== id),
+          })),
+          standards: live.standards.map((s) => ({
+            ...s,
+            constructionsReferenced: s.constructionsReferenced.filter((x) => x !== id),
+          })),
+        })
+      return stripped.get(id)!
+    },
+  }
+})
 
 const { useCases, standards } = loadIndustryLandscape()
 const usage = constructionUsage(useCases, standards)
@@ -100,16 +132,29 @@ describe('a construction only standards cite', () => {
   })
 
   it('is not shown for a construction with no direct use case and no citing standard', () => {
-    const bare = CRYPTO_CONSTRUCTIONS.filter((c) => {
-      const u = usage.get(c.id)!
-      return u.direct.length === 0 && u.standards.length === 0
-    })
-    expect(bare.length).toBeGreaterThan(0)
-    for (const c of bare) {
-      const { unmount } = renderAt(`&construction=${c.id}`)
-      expect(screen.getByTestId(`construction-card-${c.id}`)).toBeInTheDocument()
-      expect(screen.queryByTestId('construction-standard-links')).not.toBeInTheDocument()
-      unmount()
+    // The construction the most use cases name, stripped from every row and
+    // standard, so the bare state is real for the view and never vacuous.
+    const target = [...CRYPTO_CONSTRUCTIONS].sort(
+      (a, b) => usage.get(b.id)!.direct.length - usage.get(a.id)!.direct.length
+    )[0]
+    expect(usage.get(target.id)!.direct.length).toBeGreaterThan(0)
+    fixture.bare = target.id
+    try {
+      const d = loadIndustryLandscape()
+      const bareUsage = constructionUsage(d.useCases, d.standards)
+      const bare = CRYPTO_CONSTRUCTIONS.filter((c) => {
+        const u = bareUsage.get(c.id)!
+        return u.direct.length === 0 && u.standards.length === 0
+      })
+      expect(bare.map((c) => c.id)).toContain(target.id)
+      for (const c of bare) {
+        const { unmount } = renderAt(`&construction=${c.id}`)
+        expect(screen.getByTestId(`construction-card-${c.id}`)).toBeInTheDocument()
+        expect(screen.queryByTestId('construction-standard-links')).not.toBeInTheDocument()
+        unmount()
+      }
+    } finally {
+      fixture.bare = null
     }
   })
 

@@ -7,6 +7,7 @@ import {
 import React, { useState, useEffect, useRef } from 'react'
 import { AlertTriangle, Shield, Loader2, Info, X, CheckCircle2 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import { Expander } from '@/components/grammar'
 import remarkGfm from 'remark-gfm'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -14,6 +15,7 @@ import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import { KNOWN_OIDS } from '@/services/crypto/oidMapping'
 
 import { useCertProfile } from '@/hooks/useCertProfile'
+import { signingDigest } from './signingDigest'
 import { ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { AttributeTable } from '../../common/AttributeTable'
 import type { X509Attribute } from '../../common/types'
@@ -36,6 +38,7 @@ import {
   hsm_slhdsaSign,
   CKP_SLH_DSA_SHA2_256S,
   CKP_SLH_DSA_SHA2_256F,
+  CKM_ECDSA_SHA512,
 } from '@/wasm/softhsm'
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { Button } from '@/components/ui/button'
@@ -80,7 +83,7 @@ const parseKeySize = (label: string): number => {
 const getNistLevelLabel = (algoId: string, keySizeLabel: string): string | null => {
   const levelMap: Record<string, string> = {
     '1': 'NIST Level 1 (~AES-128 security)',
-    '2': 'NIST Level 2 (~AES-128 target, Category 2)',
+    '2': 'NIST Level 2 (~SHA-256 collision search, Category 2)',
     '3': 'NIST Level 3 (~AES-192 security)',
     '5': 'NIST Level 5 (~AES-256 security)',
   }
@@ -143,7 +146,7 @@ const INITIAL_ATTRIBUTES: X509Attribute[] = [
     label: 'Common Name',
     oid: 'CN',
     status: 'mandatory',
-    value: '',
+    value: 'PQC Demo Root CA',
     enabled: true,
     placeholder: 'e.g., Root CA',
     description: 'The name of the Root CA.',
@@ -179,6 +182,8 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
   // Live HSM mode — parallel PKCS#11 demonstration
   const hsm = useHSM()
   const liveKeyRef = useRef<{ pubHandle: number; privHandle: number } | null>(null)
+  // Algorithm id of a key generated from the dropdown (selectedKeyId becomes 'root-key-…' afterwards)
+  const keyAlgoIdRef = useRef('')
 
   const filterProfileName = React.useCallback((name: string) => name.startsWith('Cert-RootCA'), [])
 
@@ -243,6 +248,7 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
     setSelectedKeyId(id)
     setGeneratedKeyInfo(null)
     liveKeyRef.current = null
+    keyAlgoIdRef.current = ''
     if (!id.startsWith('new-')) return
 
     const algoId = id.replace('new-', '')
@@ -286,6 +292,7 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
 
       setOutput((prev) => prev + 'Root CA private key generated and saved.\n')
       setSelectedKeyId(keyId)
+      keyAlgoIdRef.current = algoId
       setGeneratedKeyInfo({
         id: keyId,
         name: keyName,
@@ -478,15 +485,21 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
 
       if (!keyFile) throw new Error('Key file preparation failed')
 
+      const activeSubjectRdns = attributes.filter(
+        (a) => a.enabled && a.elementType === 'SubjectRDN' && a.value.trim().length > 0
+      )
+      if (activeSubjectRdns.length === 0) {
+        throw new Error(
+          'Subject Distinguished Name requires at least one non-empty attribute (for example, Common Name / CN).'
+        )
+      }
+
       // Identify custom OIDs (numeric OIDs that are NOT in the known list)
-      const customOids = attributes
+      const customOids = activeSubjectRdns
         .filter(
           (a) =>
-            a.enabled &&
-            a.elementType === 'SubjectRDN' &&
             // eslint-disable-next-line security/detect-unsafe-regex
-            /^\d+(\.\d+)+$/.test(a.id) &&
-            !KNOWN_OIDS[a.id]
+            /^\d+(\.\d+)+$/.test(a.id) && !KNOWN_OIDS[a.id]
         )
         .map((a, index) => ({
           oid: a.id,
@@ -499,7 +512,7 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
 [ req ]
 default_bits = 4096
 prompt = no
-default_md = sha256
+default_md = ${signingDigest(algoName)}
 distinguished_name = dn
 x509_extensions = v3_ca
 `
@@ -526,22 +539,20 @@ x509_extensions = v3_ca
       }
 
       configContent += `\n[ dn ]\n`
-      attributes
-        .filter((a) => a.enabled && a.elementType === 'SubjectRDN')
-        .forEach((a) => {
-          const safeValue = escapeConfigValue(a.value)
-          if (KNOWN_OIDS[a.id]) {
-            configContent += `${KNOWN_OIDS[a.id]} = ${safeValue}\n`
-            // eslint-disable-next-line security/detect-unsafe-regex
-          } else if (/^\d+(\.\d+)+$/.test(a.id)) {
-            const custom = customOids.find((o) => o.oid === a.id)
-            if (custom) {
-              configContent += `${custom.name} = ${safeValue}\n`
-            }
-          } else {
-            configContent += `${a.id} = ${safeValue}\n`
+      activeSubjectRdns.forEach((a) => {
+        const safeValue = escapeConfigValue(a.value.trim())
+        if (KNOWN_OIDS[a.id]) {
+          configContent += `${KNOWN_OIDS[a.id]} = ${safeValue}\n`
+          // eslint-disable-next-line security/detect-unsafe-regex
+        } else if (/^\d+(\.\d+)+$/.test(a.id)) {
+          const custom = customOids.find((o) => o.oid === a.id)
+          if (custom) {
+            configContent += `${custom.name} = ${safeValue}\n`
           }
-        })
+        } else {
+          configContent += `${a.id} = ${safeValue}\n`
+        }
+      })
 
       configContent += `\n[ v3_ca ]\n`
       if (!selectedProfile) {
@@ -585,7 +596,7 @@ x509_extensions = v3_ca
       // Detect PQC algorithm and add educational note about default_md
       const currentAlgoId = selectedKeyId.startsWith('new-')
         ? selectedKeyId.replace('new-', '')
-        : ''
+        : keyAlgoIdRef.current
       const isPqcAlgo = currentAlgoId.startsWith('mldsa') || currentAlgoId.startsWith('slhdsa')
       if (isPqcAlgo) {
         const algoObj = ALGORITHMS.find((a) => a.id === currentAlgoId)
@@ -608,7 +619,7 @@ x509_extensions = v3_ca
       const timestamp = new Date().toISOString().replace(/[-:.]/g, '').slice(0, 14)
       const certName = `pkiworkshop_ca_${timestamp}.crt`
 
-      const certCmd = `openssl req -x509 -new -nodes -key ${keyFilename} -sha256 -days 3650 -out ${certName} -config rootca.conf`
+      const certCmd = `openssl req -x509 -new -nodes -key ${keyFilename} -${signingDigest(algoName)} -days 3650 -out ${certName} -config rootca.conf`
 
       setOutput((prev) => prev + `$ ${certCmd}\n`)
 
@@ -626,7 +637,7 @@ x509_extensions = v3_ca
         setOutput(
           (prev) =>
             prev +
-            `  Note: -sha256 in the command above is ignored for PQC algorithms. The hash function is\n` +
+            `  Note: -${signingDigest(algoName)} in the command above is ignored for PQC algorithms. The hash function is\n` +
             `  defined within the algorithm spec itself and cannot be overridden by OpenSSL flags.\n\n`
         )
       }
@@ -729,7 +740,7 @@ x509_extensions = v3_ca
             // Dispatch to the correct signing function based on algorithm
             const currentAlgoId = selectedKeyId.startsWith('new-')
               ? selectedKeyId.replace('new-', '')
-              : ''
+              : keyAlgoIdRef.current
             let sigBytes: Uint8Array
             let mechLabel: string
 
@@ -737,8 +748,14 @@ x509_extensions = v3_ca
               sigBytes = hsm_rsaSign(M, hSession, liveKeyRef.current.privHandle, tbsPayload)
               mechLabel = 'CKM_SHA256_RSA_PKCS'
             } else if (currentAlgoId === 'ecdsa') {
-              sigBytes = hsm_ecdsaSign(M, hSession, liveKeyRef.current.privHandle, tbsPayload)
-              mechLabel = 'CKM_ECDSA_SHA256'
+              sigBytes = hsm_ecdsaSign(
+                M,
+                hSession,
+                liveKeyRef.current.privHandle,
+                tbsPayload,
+                CKM_ECDSA_SHA512
+              )
+              mechLabel = 'CKM_ECDSA_SHA512'
             } else if (currentAlgoId === 'eddsa') {
               sigBytes = hsm_eddsaSign(M, hSession, liveKeyRef.current.privHandle, tbsPayload)
               mechLabel = 'CKM_EDDSA'
@@ -798,10 +815,10 @@ x509_extensions = v3_ca
       {/* Row 1: Step 1 & Step 2 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Step 1: Key Configuration */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5">
+        <div className="border-b border-border pb-6 md:border-b-0 md:border-r md:pb-0 md:pr-6">
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">01</span>
+            <h3 className="type-block-title flex items-center gap-3">
+              <span className="text-primary font-mono type-stat">01</span>
               <span className="text-muted-foreground">|</span>
               Root CA key
             </h3>
@@ -873,10 +890,10 @@ x509_extensions = v3_ca
         </div>
 
         {/* Step 2: Profile Selection */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5">
+        <div>
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">02</span>
+            <h3 className="type-block-title flex items-center gap-3">
+              <span className="text-primary font-mono type-stat">02</span>
               <span className="text-muted-foreground">|</span>
               Select profile
             </h3>
@@ -894,14 +911,20 @@ x509_extensions = v3_ca
                     variant="ghost"
                     type="button"
                     onClick={handleShowProfileInfo}
-                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
-                    title="View profile documentation"
+                    className="flex items-center gap-1 text-xs text-primary hover:text-primary-hover transition-colors max-md:min-h-touch"
                   >
                     <Info size={16} />
                     Info
                   </Button>
                 )}
               </div>
+              {showProfileInfo && (
+                <Expander title="Profile Documentation" open onOpenChange={setShowProfileInfo}>
+                  <div className="text-sm max-w-none">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{profileDocContent}</ReactMarkdown>
+                  </div>
+                </Expander>
+              )}
               <FilterDropdown
                 items={availableProfiles.map((profile) => ({
                   id: profile,
@@ -925,7 +948,7 @@ x509_extensions = v3_ca
             </div>
 
             {profileMetadata && (
-              <div className="text-xs space-y-2 p-3 bg-muted/30 rounded border border-border/30">
+              <div className="text-xs space-y-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Industry:</span>
                   <span className="text-foreground">{profileMetadata.industry}</span>
@@ -941,9 +964,9 @@ x509_extensions = v3_ca
       </div>
 
       {/* Row 2: Step 3 (Attributes) */}
-      <div className="bg-card/80 border border-border rounded-2xl p-5">
+      <div className="border-t border-border pt-6">
         <div className="mb-4 border-b border-border pb-3">
-          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
               3
             </span>
@@ -962,11 +985,11 @@ x509_extensions = v3_ca
       </div>
 
       {/* Row 3: Step 4 & Output */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-border pt-6">
         {/* Step 4: Generate */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5 h-fit">
+        <div>
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
                 4
               </span>
@@ -988,7 +1011,7 @@ x509_extensions = v3_ca
                 variant="ghost"
                 size="sm"
                 aria-label="Dismiss hint"
-                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground"
+                className="ml-auto h-auto p-1 text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                 onClick={() => setErrorHint(null)}
               >
                 <X size={12} />
@@ -996,7 +1019,7 @@ x509_extensions = v3_ca
             </div>
           )}
           <Button
-            variant="gradient"
+            variant="default"
             onClick={handleGenerate}
             disabled={isGenerating || loadingProfile || Boolean(loadingError)}
             className="w-full flex items-center justify-center gap-2 px-4 py-3 font-bold rounded transition-colors disabled:opacity-50"
@@ -1008,7 +1031,7 @@ x509_extensions = v3_ca
 
         {/* Output Section */}
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">Console Output</h3>
+          <h3 className="type-block-title">Console Output</h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs h-[300px] overflow-y-auto custom-scrollbar border border-border">
             <pre className="text-foreground whitespace-pre-wrap break-all break-words max-w-full">
               {output}
@@ -1024,46 +1047,6 @@ x509_extensions = v3_ca
           </div>
         </div>
       </div>
-
-      {/* Profile Info Modal */}
-      {showProfileInfo && (
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="profile-doc-title"
-          className="fixed inset-0 embed-backdrop bg-background/80 flex items-start justify-center z-50 pt-8"
-          onClick={() => setShowProfileInfo(false)}
-          onKeyDown={(e) => e.key === 'Escape' && setShowProfileInfo(false)}
-        >
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-          <div
-            role="document"
-            tabIndex={-1}
-            className="glass-panel p-4 max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.key === 'Escape' && setShowProfileInfo(false)}
-          >
-            <div className="flex items-center justify-between mb-3 flex-shrink-0">
-              <h3 id="profile-doc-title" className="text-lg font-bold flex items-center gap-2">
-                <Info className="text-primary" size={20} />
-                Profile Documentation
-              </h3>
-              <Button
-                variant="ghost"
-                onClick={() => setShowProfileInfo(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                title="Close"
-              >
-                <X size={20} />
-              </Button>
-            </div>
-            <div className="text-sm max-w-none flex-1 overflow-y-auto">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{profileDocContent}</ReactMarkdown>
-            </div>
-          </div>
-        </div>
-      )}
 
       {hsm.isReady && (
         <div className="space-y-4">

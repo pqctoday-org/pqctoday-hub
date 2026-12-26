@@ -8,7 +8,9 @@ import {
   AlertTriangle,
   ArrowRightLeft,
   Atom,
+  Earth,
   BookOpen,
+  Bot,
   ClipboardCheck,
   Compass,
   FileBarChart,
@@ -157,17 +159,18 @@ export function getRailSections(persona: PersonaId | null): RailSections {
 export type RailRowTreatment = 'featured' | 'marked' | 'active' | 'plain'
 
 /**
- * Which visual treatment a FOR YOU rail row gets. `isActive` only matters for
- * the default case — a "marked" row stays dashed even while active, and
- * executive's '/simulation' row stays "featured" (green) regardless, per the
- * persona-journeys A-grade spec (§3.1 special cases).
+ * Which visual treatment a FOR YOU rail row gets. A "marked" row stays dashed
+ * even while active, while executive's '/simulation' row is 'featured' when
+ * inactive (carrying its Executive Overview tooltip without a competing left
+ * bar) and switches to 'active' when it is the current route so only the
+ * active route displays an active rail bar.
  */
 export function getRowTreatment(
   persona: PersonaId | null,
   path: string,
   isActive: boolean
 ): RailRowTreatment {
-  if (persona === 'executive' && path === '/simulation') return 'featured'
+  if (persona === 'executive' && path === '/simulation') return isActive ? 'active' : 'featured'
   // eslint-disable-next-line security/detect-object-injection
   if (persona && PERSONA_MARKED_NAV_PATHS[persona]?.includes(path)) return 'marked'
   return isActive ? 'active' : 'plain'
@@ -192,9 +195,12 @@ export const RAIL_ICON_MAP: Record<string, LucideIcon> = {
   '/playground': FlaskConical,
   '/threats': AlertTriangle,
   '/library': BookOpen,
+  '/ai': Bot,
+  '/quantum': Atom,
   '/leaders': Users,
   '/patents': ScrollText,
   '/navigate': Atom,
+  '/world': Earth,
   '/revisions': History,
   '/about': Info,
 }
@@ -286,6 +292,7 @@ const FOR_YOU_PATH_GROUP: Partial<Record<string, ForYouGroupId>> = {
   '/leaders': 'reference',
   '/patents': 'reference',
   '/navigate': 'reference',
+  '/world': 'reference',
   '/revisions': 'reference',
 }
 
@@ -365,6 +372,7 @@ const REFERENCE_DISPLAY_ORDER = [
   '/leaders',
   '/patents',
   '/navigate',
+  '/world',
 ]
 
 /**
@@ -382,23 +390,16 @@ const REFERENCE_DISPLAY_ORDER = [
  * confirmed via a real usage report that mobile's Practice panel was missing
  * Business Tools entirely because of that gap.
  */
-export function computeGroupDisplayPaths(
-  group: Pick<ForYouGroup, 'id' | 'paths'>,
-  forYou: string[]
-): string[] {
+export function computeGroupDisplayPaths(group: Pick<ForYouGroup, 'id' | 'paths'>): string[] {
   if (group.id === 'workflow') {
     return [
-      ...WORKFLOW_DISPLAY_ORDER.filter(
-        (p) => group.paths.includes(p) || (p === '/explore' && forYou.includes(p))
-      ),
+      ...WORKFLOW_DISPLAY_ORDER.filter((p) => group.paths.includes(p) || p === '/explore'),
       ...group.paths.filter((p) => !WORKFLOW_DISPLAY_ORDER.includes(p)),
     ]
   }
   if (group.id === 'practice') {
-    const candidates = [
-      ...group.paths.filter((p) => p !== '/explore'),
-      ...RAIL_GROUP_DISPLAY_ADDITIONS,
-    ]
+    const practiceAdditions = RAIL_GROUP_DISPLAY_ADDITIONS.filter((p) => p !== '/explore')
+    const candidates = [...group.paths.filter((p) => p !== '/explore'), ...practiceAdditions]
     return [
       ...PRACTICE_DISPLAY_ORDER.filter((p) => candidates.includes(p)),
       ...candidates.filter((p) => !PRACTICE_DISPLAY_ORDER.includes(p)),

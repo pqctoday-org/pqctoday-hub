@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Shared computed World City facts (use cases, threat records, exposure ratios, dependency links,
+// and the Critical Threats tour). Used by both the 3D CityView and the phone MobileWorldView so
+// both surfaces always display identical numbers, statuses, and tour stops.
+import { useCallback, useMemo } from 'react'
+import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
+import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
+import { certificateBuildings, cityLinks, type CityLink } from './cityLinks'
+import { buildingThreats, type BuildingThreats } from './cityThreats'
+import { criticalTour, notToured, type TourStop } from './cityTour'
+import { isQuantumExposed } from './worldCrypto'
+
+const NAME_MAP = new Map(ALL_BUILDINGS.map((b) => [b.id, b.name]))
+
+export function buildingNameOf(id: string): string {
+  return NAME_MAP.get(id) ?? id
+}
+
+export interface CitySummaryCounts {
+  totalServices: number
+  exposedServices: number
+  productionPqcServices: number
+  hndlBuildings: number
+  hnflBuildings: number
+  pqcBuildings: number
+}
+
+export interface CityFacts {
+  threats: Map<string, BuildingThreats>
+  exposure: Map<string, number>
+  links: CityLink[]
+  certificates: number
+  tourStops: TourStop[]
+  tourLeftOut: number
+  summary: CitySummaryCounts
+}
+
+export function useCityFacts() {
+  const useCases = useMemo(() => {
+    const map = new Map<string, IndustryUseCase>()
+    for (const u of loadIndustryLandscape().useCases) map.set(u.useCaseId, u)
+    return map
+  }, [])
+
+  const casesOf = useCallback(
+    (b: CityBuilding) =>
+      b.useCaseIds.map((id) => useCases.get(id)).filter((u): u is IndustryUseCase => !!u),
+    [useCases]
+  )
+
+  const facts = useMemo<CityFacts>(() => {
+    const threats = new Map<string, BuildingThreats>()
+    const exposure = new Map<string, number>()
+    let totalServices = 0
+    let exposedServices = 0
+    let productionPqcServices = 0
+    let hndlBuildings = 0
+    let hnflBuildings = 0
+    let pqcBuildings = 0
+    for (const b of ALL_BUILDINGS) {
+      const cases = casesOf(b)
+      const bt = buildingThreats(b, cases)
+      threats.set(b.id, bt)
+      const brokenCount = cases.filter(isQuantumExposed).length
+      const prodCount = cases.filter((u) => u.migrationStatus === 'production').length
+      exposure.set(b.id, cases.length ? brokenCount / cases.length : 0)
+      totalServices += cases.length
+      exposedServices += brokenCount
+      productionPqcServices += prodCount
+      if (bt.decryptLater) hndlBuildings += 1
+      if (bt.forgeLater) hnflBuildings += 1
+      if (prodCount > 0) pqcBuildings += 1
+    }
+    const links = cityLinks(CITY_BUILDINGS, casesOf)
+    const certificates = certificateBuildings(CITY_BUILDINGS, casesOf).length
+    const records = new Map(
+      [...threats].map(([id, bt]) => [id, bt.industries.flatMap((i) => [...i.attacks, ...i.other])])
+    )
+    const tourStops = criticalTour(ALL_BUILDINGS, records)
+    const tourLeftOut = notToured(tourStops, records).length
+    const summary: CitySummaryCounts = {
+      totalServices,
+      exposedServices,
+      productionPqcServices,
+      hndlBuildings,
+      hnflBuildings,
+      pqcBuildings,
+    }
+    return { threats, exposure, links, certificates, tourStops, tourLeftOut, summary }
+  }, [casesOf])
+
+  return { useCases, casesOf, facts, nameOf: buildingNameOf }
+}

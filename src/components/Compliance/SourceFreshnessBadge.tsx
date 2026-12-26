@@ -37,10 +37,10 @@ export function SourceFreshnessBadge({ lastVerified }: { lastVerified?: string }
   const meta = META[sourceFreshness(lastVerified)]
   return (
     <span
-      className={`inline-flex rounded border px-1.5 py-0.5 text-[10px] font-medium ${meta.className}`}
+      className={`inline-flex rounded border px-1.5 py-0.5 type-small font-medium ${meta.className}`}
       title={
         lastVerified
-          ? `${meta.label}: ${lastVerified}. This records a catalogue source check, not continuing legal validity.`
+          ? `${meta.label}: ${lastVerified}. This records a catalog source check, not continuing legal validity.`
           : `${meta.label}. Absence means freshness has not been recorded, not that the source is obsolete.`
       }
     >

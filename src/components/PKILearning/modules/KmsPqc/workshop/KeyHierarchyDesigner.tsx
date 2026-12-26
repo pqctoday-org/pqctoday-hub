@@ -121,7 +121,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Key Hierarchy Designer</h3>
+        <h3 className="type-section-title mb-2">Key Hierarchy Designer</h3>
         <p className="text-sm text-muted-foreground">
           Compare raw key-material inputs for three sample levels. AES DEKs are symmetric secrets,
           counted once. These subtotals are not complete encoded storage or rotation traffic.
@@ -129,8 +129,8 @@ export const KeyHierarchyDesigner: React.FC = () => {
       </div>
 
       {/* Visual Tree Diagram */}
-      <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-4">Hierarchy Tree</h4>
+      <div className="rounded-xl border border-border bg-card p-6">
+        <h4 className="type-block-title mb-4">Hierarchy Tree</h4>
         <div className="space-y-3">
           {KEY_HIERARCHY_LEVELS.map((level, idx) => {
             const config = levels[level.id]
@@ -157,7 +157,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                         <KeyRound size={14} className={modeInfo.color} />
                         <span className="text-sm font-bold text-foreground">{level.name}</span>
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${
                             config.mode === 'classical'
                               ? 'bg-destructive/10 text-status-error border-destructive/20'
                               : config.mode === 'hybrid'
@@ -167,8 +167,8 @@ export const KeyHierarchyDesigner: React.FC = () => {
                         >
                           {modeInfo.label}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
-                          &times;{count} logical profiles
+                        <span className="type-small text-muted-foreground">
+                          &times;{count} keys
                         </span>
                       </div>
                       <p className="text-xs text-muted-foreground mb-2">{level.description}</p>
@@ -182,15 +182,15 @@ export const KeyHierarchyDesigner: React.FC = () => {
                             ? config.mode === 'classical'
                               ? 'RSA-4096'
                               : config.mode === 'hybrid'
-                                ? 'RSA-4096 + ML-KEM-1024 constituent material'
-                                : 'ML-KEM-1024 constituent material'
+                                ? 'RSA-4096 + ML-KEM-1024 key material'
+                                : 'ML-KEM-1024 key material'
                             : config.mode === 'classical'
                               ? 'RSA-3072'
                               : config.mode === 'hybrid'
-                                ? 'P-256 + ML-KEM-768 constituent material'
-                                : 'ML-KEM-768 constituent material'}
+                                ? 'P-256 + ML-KEM-768 key material'
+                                : 'ML-KEM-768 key material'}
                       </div>
-                      <div className="flex gap-4 text-[10px] text-muted-foreground mt-1">
+                      <div className="flex gap-4 type-small text-muted-foreground mt-1">
                         <span>
                           {level.id === 'dek' ? 'Symmetric secret' : 'Public material'}:{' '}
                           {sizes[config.mode].pubKey.toLocaleString()} B &times; {count} ={' '}
@@ -215,7 +215,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                                   ? 'bg-warning/20 text-warning border border-warning/50'
                                   : 'bg-success/20 text-foreground border border-success/50'
                               : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                          }`}
+                          } max-md:min-h-touch`}
                         >
                           {MODE_LABELS[mode].label}
                         </Button>
@@ -230,37 +230,31 @@ export const KeyHierarchyDesigner: React.FC = () => {
       </div>
 
       {/* Storage & Bandwidth Analysis */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-2 mb-4">
           <HardDrive size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Sample material subtotals</h4>
+          <h4 className="type-block-title">Sample material subtotals</h4>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-lg font-bold text-foreground">
-              {formatBytes(analysis.publicBytes)}
-            </div>
-            <div className="text-[10px] text-muted-foreground">Asymmetric public material</div>
+            <div className="type-stat">{formatBytes(analysis.publicBytes)}</div>
+            <div className="type-small text-muted-foreground">Asymmetric public material</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-lg font-bold text-foreground">
-              {formatBytes(analysis.privateBytes)}
-            </div>
-            <div className="text-[10px] text-muted-foreground">Asymmetric private material</div>
+            <div className="type-stat">{formatBytes(analysis.privateBytes)}</div>
+            <div className="type-small text-muted-foreground">Asymmetric private material</div>
           </div>
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
-            <div className="text-lg font-bold text-primary">
-              {formatBytes(analysis.totalMaterialBytes)}
-            </div>
-            <div className="text-[10px] text-muted-foreground">All sample material (AES once)</div>
+            <div className="type-stat">{formatBytes(analysis.totalMaterialBytes)}</div>
+            <div className="type-small text-muted-foreground">All sample material (AES once)</div>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-center">
-            <div className="text-lg font-bold text-warning">
+            <div className="type-stat text-warning">
               {analysis.publicMultiplier === null
                 ? 'Not assessed'
                 : `${analysis.publicMultiplier.toFixed(1)}x`}
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="type-small text-muted-foreground">
               Public-material ratio vs chosen traditional profiles
             </div>
           </div>
@@ -286,18 +280,16 @@ export const KeyHierarchyDesigner: React.FC = () => {
             return (
               <div
                 key={level.id}
-                className="flex items-center gap-3 bg-muted/50 rounded-lg p-3 border border-border"
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-center gap-3"
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className="text-xs font-bold text-foreground">
                       {level.name.split('(')[0].trim()}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      ({count} logical profiles)
-                    </span>
+                    <span className="type-small text-muted-foreground">({count} keys)</span>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px]">
+                  <div className="flex items-center gap-2 type-small">
                     <span className="text-destructive">
                       {level.id === 'dek'
                         ? 'AES secret (unchanged)'
@@ -327,10 +319,10 @@ export const KeyHierarchyDesigner: React.FC = () => {
         </div>
       </div>
 
-      <div className="glass-panel p-6 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-6 space-y-3">
         <div className="flex items-center gap-2">
           <Network size={16} className="text-primary" />
-          <h4 className="text-sm font-bold">Object and transfer scope</h4>
+          <h4 className="type-block-title">Object and transfer scope</h4>
         </div>
         <p className="text-xs">
           {analysis.logicalRecords} logical sample records: 12 asymmetric-pair profiles and 500 AES
@@ -352,10 +344,10 @@ export const KeyHierarchyDesigner: React.FC = () => {
       </div>
 
       {/* Key size reference */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-2 mb-3">
           <Info size={14} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Constituent key-material reference</h4>
+          <h4 className="type-block-title">Constituent key-material reference</h4>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { useEmbeddedLearn } from '../../../embeddedLearnContext'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -63,7 +64,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
       id: 'root-ca-methodology',
       title: '3. Root CA Migration — Signing Trust',
       description:
-        'In Step 4, find the sample Root CA Signing Key and expand its scoring breakdown. The key signs certificates and the signing trust lasts for years. Inspect its retention and HNDL contributions, then open the Priority Map and record the replacement signature profile for the sample national security system.',
+        'In Step 4, find the sample Root CA Signing Key and expand its scoring breakdown. The key signs certificates and the signing trust lasts for years. Inspect its retention contribution and see why the HNDL part is left out, then open the Priority Map and record the replacement signature profile for the sample national security system.',
       badge: 'Methodology',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -80,7 +81,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
       badge: 'Workshop',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'Compare the assets’ displayed scores, urgency bands and contributing factors under your selected weights and framework flags. Changing those assumptions can change the order; an illustrative Low result does not establish that migration can safely wait. Check the applicable system scope and dated source guidance before using a framework or date to prioritise work. An industry label or an illustrative score does not establish which requirements apply or that they have been met. Export your Priority Map as Markdown to discuss its assumptions with your security team.',
+        'Compare the assets’ displayed scores, urgency bands and contributing factors under your selected weights and framework flags. Changing those assumptions can change the order; an illustrative Low result does not establish that migration can safely wait. Check the applicable system scope and dated source guidance before using a framework or date to prioritize work. An industry label or an illustrative score does not establish which requirements apply or that they have been met. Export your Priority Map as Markdown to discuss its assumptions with your security team.',
       evidenceCheck:
         'Use the exported Markdown only as an educational planning template. In production, back each priority rank with a verified cryptographic inventory (CBOM), legal applicability sign-off, and documented CRQC/confidentiality-period assumptions.',
       config: { step: 0 },
@@ -95,11 +96,11 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these real-world scenarios to apply data classification, compliance mapping,
           risk methodology comparison, and sensitivity scoring. Each exercise pre-configures the
-          Workshop to the relevant step — click &quot;Load &amp; Run&quot; to begin.
+          Workshop to the relevant step — click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -109,15 +110,13 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
             <div className="flex flex-col sm:flex-row items-start sm:items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-3">{scenario.description}</p>
-                <div className="bg-muted/40 rounded-lg p-3 border border-border space-y-1.5">
+                <div className="space-y-1.5">
                   <p className="text-xs text-muted-foreground">
                     <strong className="text-foreground">What to observe:</strong> {scenario.observe}
                   </p>
@@ -127,13 +126,11 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
                   </p>
                 </div>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 self-start"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -145,20 +142,20 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
             <div className="flex items-center gap-3">
               <BookOpen size={24} className="text-primary shrink-0" />
               <div>
-                <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+                <h3 className="type-block-title">Test Your Knowledge</h3>
                 <p className="text-sm text-muted-foreground">
                   Take the PQC quiz to check your understanding of data classification, compliance
                   frameworks, and risk management methodologies.
                 </p>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/learn/quiz')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
+            <RoleButton
+              emphasis="secondary"
+              onClick={() => navigate('/learn/quiz?category=data-asset-sensitivity')}
+              className="max-md:min-h-touch flex items-center gap-2 px-4 py-2 shrink-0"
             >
               Take Quiz <ArrowRight size={14} />
-            </Button>
+            </RoleButton>
           </div>
         </div>
       )}

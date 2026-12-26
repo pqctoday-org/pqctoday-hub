@@ -6,7 +6,7 @@ import { Link } from 'react-router'
 import { Shield, Radio, Zap, AlertTriangle, Key, Server, Globe, Satellite } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface QKDIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -19,7 +19,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
     <div className="space-y-6 w-full">
       {/* Section 1: What is QKD? */}
       <ReaderSection sectionId="what-is-qkd">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> What is Quantum Key Distribution?
         </h2>
         <p className="text-foreground/80 leading-relaxed">
@@ -30,7 +30,9 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           computationally hard problems, QKD derives its security from the{' '}
           <InlineTooltip term="No-Cloning Theorem">no-cloning theorem</InlineTooltip> and the
           principle that measuring a quantum state inevitably disturbs it — providing{' '}
-          <strong>information-theoretic security</strong>.
+          <strong>information-theoretic security</strong>. That guarantee is for the key exchange,
+          in theory. It carries over to the data only with one-time-pad encryption; if the QKD key
+          is used with AES, the data has only the computational security of AES.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -54,7 +56,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>Security from physics (information-theoretic)</li>
               <li>Requires dedicated quantum channel</li>
-              <li>Provably secure if implemented correctly</li>
+              <li>Provably secure in a theoretical model</li>
             </ul>
           </div>
         </div>
@@ -62,14 +64,14 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 2: BB84 Protocol */}
       <section data-section-id="bb84" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Radio size={20} /> The BB84 Protocol
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           <InlineTooltip term="BB84">BB84</InlineTooltip>, proposed by Bennett and Brassard in 1984,
           was the first QKD protocol. It uses single photons encoded in two conjugate bases to
-          establish a shared secret key between two parties (Alice and Bob) while detecting any
-          eavesdropper (Eve).
+          establish a shared secret key between two parties (Alice and Bob). An eavesdropper (Eve)
+          who measures the photons causes errors that Alice and Bob can detect.
         </p>
         <div className="space-y-3">
           <div className="flex items-start gap-3">
@@ -121,16 +123,25 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <p className="text-xs text-muted-foreground">
                 They sacrifice a random sample of the sifted key to check for errors. If the{' '}
                 <InlineTooltip term="QBER">QBER (Quantum Bit Error Rate)</InlineTooltip> exceeds
-                ~11%, eavesdropping is detected and the key is discarded.
+                ~11% (the limit in the idealized analysis; a real system can need a lower one), they
+                discard the key: the errors could come from an eavesdropper or from noise, and no
+                secret key can be guaranteed.
               </p>
             </div>
           </div>
         </div>
+        <p className="text-sm text-foreground/80 leading-relaxed mt-4">
+          The public channel that Alice and Bob talk over must be authenticated, for example with a
+          pre-shared key or post-quantum signatures. Otherwise an attacker in the middle can pose as
+          each of them. If the key is kept, error correction then removes the remaining differences,
+          and privacy amplification shortens the key to cut what an eavesdropper might know about
+          it.
+        </p>
       </section>
 
       {/* Section 3: State of the Art */}
       <ReaderSection sectionId="state-of-the-art">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Zap size={20} /> State of the Art
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -160,8 +171,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             <tbody className="text-foreground/80">
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Fiber (single link)</td>
-                <td className="p-2">~100 km</td>
-                <td className="p-2">~1-10 Mbps (short), ~1 kbps (long)</td>
+                <td className="p-2">~100 km typical, up to ~150 km</td>
+                <td className="p-2">Up to ~1 Mbps (short), ~300 kbps at 50 km</td>
                 <td className="p-2">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">
                     Commercial
@@ -180,8 +191,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               </tr>
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Satellite</td>
-                <td className="p-2">7,600 km</td>
-                <td className="p-2">~1-10 kbps (LEO passes)</td>
+                <td className="p-2">7,600 km (2017)</td>
+                <td className="p-2">~1 to 48 kbps (LEO passes)</td>
                 <td className="p-2">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">
                     Demonstrated
@@ -209,17 +220,18 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 4: Satellite QKD */}
       <ReaderSection sectionId="satellite-qkd">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Satellite size={20} /> Satellite QKD
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          Fiber-based QKD is limited to roughly 100 km per link due to exponential photon loss in
-          optical fiber. <InlineTooltip term="Trusted Node">Trusted node</InlineTooltip> chains can
-          extend range, but each relay is a potential point of compromise. Satellite QKD bypasses
-          this fundamental constraint: free-space optical links through vacuum suffer no fiber
-          absorption, and the atmosphere is thin (~10–20 km), meaning a low-Earth-orbit satellite
-          pass traverses a relatively short atmospheric path. This makes satellites the leading
-          approach for intercontinental and trans-oceanic quantum key distribution — including
+          Commercial fiber QKD links typically reach about 100 km (some 150 km), because photon loss
+          in optical fiber grows exponentially; research has gone further at very low key rates.{' '}
+          <InlineTooltip term="Trusted Node">Trusted node</InlineTooltip> chains can extend range,
+          but each relay is a potential point of compromise. Satellite QKD bypasses this fundamental
+          constraint: free-space optical links through vacuum suffer no fiber absorption, and the
+          atmosphere is thin (~10–20 km), meaning a low-Earth-orbit satellite pass traverses a
+          relatively short atmospheric path. This makes satellites the leading approach for
+          intercontinental and trans-oceanic quantum key distribution — including
           Earth-to-satellite, satellite-to-ground, and inter-satellite links.
         </p>
 
@@ -254,7 +266,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           </div>
         </div>
 
-        <h3 className="text-sm font-bold text-foreground mb-2">Key Satellite QKD Initiatives</h3>
+        <h3 className="type-block-title mb-2">Key Satellite QKD Initiatives</h3>
         {/* WS7: horizontally-scrollable table with no focusable content — axe
             `scrollable-region-focusable`. tabIndex makes it keyboard-scrollable. */}
         <div
@@ -280,11 +292,13 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Micius (QUESS)</td>
                 <td className="p-2">China</td>
-                <td className="p-2 text-xs">CAS / USTC</td>
+                <td className="p-2 text-xs">CAS / USTC</td>{' '}
                 <td className="p-2">
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">
-                    Operational
-                  </span>
+                  {' '}
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                    {' '}
+                    Ended, January 2026{' '}
+                  </span>{' '}
                 </td>
                 <td className="p-2 text-xs hidden sm:table-cell">
                   First satellite QKD; intercontinental key exchange (2017)
@@ -345,7 +359,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <tr>
                 <td className="p-2 font-medium">QKDSat</td>
                 <td className="p-2">UK</td>
-                <td className="p-2 text-xs">ESA / Craft Prospect</td>
+                <td className="p-2 text-xs">ESA / Honeywell UK</td>
                 <td className="p-2">
                   <span className="text-xs px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">
                     Planned
@@ -365,15 +379,15 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         </p>
       </ReaderSection>
 
-      {/* Section 5: Limitations & NIST Position */}
+      {/* Section 5: Limitations & Agency Positions */}
       <ReaderSection sectionId="limitations-nist-position" className="border-l-4 border-l-warning">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
-          <AlertTriangle size={20} /> Limitations &amp; NIST Position
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
+          <AlertTriangle size={20} /> Limitations &amp; Agency Positions
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           While QKD offers unique theoretical security guarantees, it faces significant practical
-          limitations. NIST has expressed skepticism about QKD as a general-purpose solution,
-          recommending PQC for most use cases.
+          limitations. National security agencies (NSA, BSI, ANSSI, NCSC) have expressed skepticism
+          about QKD as a general-purpose solution, recommending PQC for most use cases.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
@@ -389,13 +403,15 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
             <div className="text-sm font-bold text-destructive mb-2">Limitations</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
-                <strong>Distance:</strong> ~100 km fiber without trusted nodes
+                <strong>Distance:</strong> ~100 to 150 km of fiber without trusted nodes
               </li>
               <li>
-                <strong>Trusted nodes:</strong> compromise any relay → all keys exposed
+                <strong>Trusted nodes:</strong> a compromised relay exposes every key that passes
+                through it
               </li>
               <li>
-                <strong>Cost:</strong> dedicated fiber, cryogenic detectors, specialized hardware
+                <strong>Cost:</strong> dedicated fiber, single-photon sources and detectors,
+                specialized hardware
               </li>
               <li>
                 <strong>Side channels:</strong> real devices have implementation vulnerabilities
@@ -415,16 +431,16 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               NSA Position on QKD (CNSA 2.0 FAQ v2.2, October 2026)
             </div>
             <p className="text-xs text-muted-foreground italic">
-              &quot;NSA does not recommend the usage of quantum key distribution and quantum
-              cryptography for securing the transmission of data in National Security Systems
-              &hellip;&quot; QKD addresses only the key distribution problem, requires
-              special-purpose equipment, and is only proven secure under theoretical models that may
-              not match real-world implementations.
+              &quot;NSA does not generally consider QKD a practical security solution for protecting
+              NSS. NSS owners should not use or research QKD at this time without consulting NSA
+              directly.&quot;
             </p>
             <p className="text-xs text-muted-foreground mt-1.5">
-              NSA does not generally consider QKD a practical security solution for protecting NSS,
-              instructs NSS owners not to use or research QKD without consulting NSA, and instead
-              considers mathematically based post-quantum cryptography a better alternative.
+              NSS means National Security Systems. The FAQ adds that QKD only distributes keys, so
+              it is just one part of a cryptographic system, that it addresses only some security
+              threats, and that it needs significant engineering changes to NSS communications
+              systems. In earlier QKD guidance (2020), NSA called cryptography based on mathematical
+              algorithms a better alternative.
             </p>
           </div>
           <div className="border-t border-border/60 pt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -433,18 +449,22 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
                 BSI (Germany) &amp; ANSSI (France)
               </div>
               <p className="text-xs text-muted-foreground">
-                In their joint European technical position, BSI and ANSSI state that QKD can in
-                practice only be considered for niche use cases (such as dedicated point-to-point
-                links) and only in hybrid combination with PQC or symmetric keying, which remain the
-                primary migration solutions.
+                A 2024 paper by ANSSI, BSI and the Dutch and Swedish agencies says QKD can in
+                practice only be considered for some niche uses, and that PQC and symmetric keying
+                must be the primary solutions. BSI (TR-02102-1, 2026) does not recommend QKD
+                protocols at this time. ANSSI (2022) accepts QKD in niche uses only as extra
+                protection on top of algorithmic cryptography, not as a replacement.
               </p>
             </div>
             <div>
               <div className="text-xs font-bold text-foreground mb-1">NCSC (United Kingdom)</div>
               <p className="text-xs text-muted-foreground">
-                NCSC does not endorse QKD for any government or military applications, citing lack
-                of built-in authentication, trusted-node exposure, hardware cost, denial-of-service
-                risks, and absence of certified assurance, and directs organizations toward PQC.
+                In its August 2025 paper on quantum networking, NCSC says it will not support the
+                use of QKD for government or military applications, and that PQC is the best
+                mitigation. For other sectors, QKD should not be solely relied upon, and robust
+                quantum-resistant authentication should be used with it. NCSC points to the missing
+                authentication, added complexity and the difficulty of building secure
+                implementations.
               </p>
             </div>
           </div>
@@ -453,7 +473,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 6: QKD + Classical KEM */}
       <section data-section-id="integration" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Key size={20} /> QKD + PQC KEM Integration
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -463,7 +483,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> shared secret, combining them via HKDF
           so that security holds even if one source is compromised.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="space-y-1.5">
           <div className="text-sm font-bold text-foreground mb-3">
             Hybrid Key Derivation Pipeline
           </div>
@@ -472,12 +492,12 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <div className="font-bold text-primary">Quantum Channel</div>
               <div>QKD Secret (BB84)</div>
             </div>
-            <div className="text-lg text-muted-foreground">+</div>
+            <div className="type-block-title text-muted-foreground">+</div>
             <div className="bg-primary/10 border border-primary/30 rounded px-3 py-2 text-center">
               <div className="font-bold text-primary">Classical Channel</div>
               <div>ML-KEM-768 Secret</div>
             </div>
-            <div className="text-lg text-muted-foreground">&rarr;</div>
+            <div className="type-block-title text-muted-foreground">&rarr;</div>
             <div className="bg-success/10 border border-success/30 rounded px-3 py-2 text-center">
               <div className="font-bold text-success">HKDF-Extract</div>
               <div>Hybrid Secret Key</div>
@@ -492,7 +512,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 7: QKD + HSM */}
       <section data-section-id="hsm-derivation" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Server size={20} /> QKD + HSM Integration
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -549,7 +569,7 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
 
       {/* Section 8: Telecom & Government Adoption */}
       <section data-section-id="deployment" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Globe size={20} /> Telecom &amp; Government Adoption
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -559,17 +579,19 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
           <InlineTooltip term="EuroQCI">EuroQCI</InlineTooltip> initiative.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-primary">15+</div>
-            <div className="text-xs text-muted-foreground">Major Deployments Worldwide</div>
+          <div className="text-center space-y-1.5">
+            <div className="type-stat">18</div>{' '}
+            <div className="text-xs text-muted-foreground">Networks and Projects Listed Here</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-primary">27</div>
+          <div className="text-center space-y-1.5">
+            <div className="type-stat">27</div>
             <div className="text-xs text-muted-foreground">EU States in EuroQCI</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-primary">2,000 km</div>
-            <div className="text-xs text-muted-foreground">Longest QKD Backbone (China)</div>
+          <div className="text-center space-y-1.5">
+            <div className="type-stat">2,000 km</div>
+            <div className="text-xs text-muted-foreground">
+              Beijing–Shanghai QKD Backbone (China)
+            </div>
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -579,13 +601,13 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
 
       {/* CTA */}
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="px-6 py-3 font-bold rounded-lg transition-colors flex items-center gap-2 justify-center"
         >
           <Radio size={18} /> Try the BB84 Simulator
-        </Button>
+        </RoleButton>
       </div>
       <ReadingCompleteButton />
     </div>

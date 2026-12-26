@@ -5,10 +5,10 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Atom, Calculator, Search, Clock, Shield, PenLine, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { CRQC_ESTIMATES, getCrqcForecast } from '../data/quantumConstants'
 import { EstimateClaims } from '@/components/common/EstimateClaims'
 import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimatesNotice'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface QuantumThreatsIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -26,7 +26,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
     <div className="space-y-6 w-full">
       {/* Qubits & Superposition */}
       <section data-section-id="qubits-superposition" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Atom size={20} /> Qubits &amp; Superposition
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -38,17 +38,17 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           , which exploit two quantum phenomena to process information fundamentally differently.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="rounded-lg border border-border p-4">
             <div className="text-sm font-bold text-foreground mb-2">Classical Bit</div>
-            <div className="font-mono text-center text-2xl mb-2 text-muted-foreground">0 or 1</div>
+            <div className="type-stat text-center mb-2 text-muted-foreground">0 or 1</div>
             <p className="text-xs text-muted-foreground">
               Always in a definite state. N bits represent exactly one of 2<sup>N</sup> values at a
               time.
             </p>
           </div>
-          <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
+          <div className="rounded-lg border border-border p-4">
             <div className="text-sm font-bold text-primary mb-2">Quantum Bit (Qubit)</div>
-            <div className="font-mono text-center text-2xl mb-2 text-primary">
+            <div className="font-mono text-center type-stat mb-2 text-primary">
               &alpha;|0&rang; + &beta;|1&rang;
             </div>
             <p className="text-xs text-muted-foreground">
@@ -79,7 +79,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
 
       {/* Shor's Algorithm */}
       <section data-section-id="shors-algorithm" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Calculator size={20} /> Shor&apos;s Algorithm — Threat to{' '}
           <InlineTooltip term="RSA">RSA</InlineTooltip> &amp;{' '}
           <InlineTooltip term="ECC">ECC</InlineTooltip>
@@ -87,9 +87,8 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
         <p className="text-foreground/80 leading-relaxed mb-4">
           Peter Shor showed in 1994 (Polynomial-Time Algorithms for Prime Factorization and Discrete
           Logarithms on a Quantum Computer) that a sufficiently capable quantum computer can solve
-          integer factoring and discrete-log problems in polynomial time on a sufficiently capable
-          fault-tolerant quantum computer. No polynomial-time classical algorithm for these problems
-          is known:
+          integer factoring and discrete-log problems in polynomial time. No polynomial-time
+          classical algorithm for these problems is known:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div className="bg-destructive/5 rounded-lg p-4 border border-destructive/20">
@@ -111,8 +110,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 </div>
               </div>
               <p>
-                RSA-2048 requires ~1,537 logical qubits (Gidney 2025, down from the 2016-era ~4,098
-                estimate). A CRQC could factor it in under a week, not billions of years.
+                Gidney’s 2025 circuit factors RSA-2048 with ~1,537 logical qubits (down from the
+                2016-era ~4,098 estimate). A CRQC could factor it in under a week, not billions of
+                years.
               </p>
             </div>
           </div>
@@ -139,7 +139,11 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 Google Quantum AI (30 March 2026) gives, for the 256-bit elliptic-curve discrete
                 logarithm on secp256k1, at most 1,200 logical qubits with at most 90 million Toffoli
                 gates, or at most 1,450 logical qubits with at most 70 million Toffoli gates; its
-                paper gives no estimate for P-256. All ECC variants (P-256, P-384,{' '}
+                paper gives no estimate for P-256. For P-256, Chevignard et al. (EUROCRYPT 2026)
+                need 1,193 logical qubits, at a far higher gate count (2<sup>38.98</sup> Toffoli
+                gates per run, 22 runs). Fewer qubits usually cost more gates: a July 2026 preprint
+                (Luo et al.) reports 835 logical qubits for secp256k1 with about 2<sup>30.88</sup>{' '}
+                (2 billion) Toffoli gates. All ECC variants (P-256, P-384,{' '}
                 <InlineTooltip term="X25519">X25519</InlineTooltip>,{' '}
                 <InlineTooltip term="Ed25519">Ed25519</InlineTooltip>) are vulnerable to Shor&apos;s
                 algorithm.
@@ -159,7 +163,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
 
       {/* Grover's Algorithm */}
       <section data-section-id="grovers-algorithm" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Search size={20} /> Grover&apos;s Algorithm — Search and Symmetric-Key Effects
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -175,7 +179,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <th className="text-left p-2 text-muted-foreground">Algorithm</th>
                 <th className="text-center p-2 text-muted-foreground">Classical Security</th>
                 <th className="text-center p-2 text-muted-foreground">
-                  Idealised quantum query bound
+                  Idealized quantum query bound
                 </th>
                 <th className="text-center p-2 text-muted-foreground">Reading</th>
               </tr>
@@ -186,9 +190,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">128-bit</td>
                 <td className="p-2 text-center text-warning font-bold">64-bit</td>
                 <td className="p-2 text-center">
-                  <span className="text-xs px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
+                  <TagChip className="px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
                     Policy-dependent
-                  </span>
+                  </TagChip>
                 </td>
               </tr>
               <tr className="border-b border-border/50">
@@ -196,9 +200,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">192-bit</td>
                 <td className="p-2 text-center text-warning font-bold">96-bit</td>
                 <td className="p-2 text-center">
-                  <span className="text-xs px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
+                  <TagChip className="px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
                     Policy-dependent
-                  </span>
+                  </TagChip>
                 </td>
               </tr>
               <tr className="border-b border-border/50">
@@ -206,9 +210,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">256-bit</td>
                 <td className="p-2 text-center text-success font-bold">128-bit</td>
                 <td className="p-2 text-center">
-                  <span className="text-xs px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
+                  <TagChip className="px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
                     Largest margin
-                  </span>
+                  </TagChip>
                 </td>
               </tr>
               <tr className="border-b border-border/50">
@@ -216,32 +220,32 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">128-bit</td>
                 <td className="p-2 text-center text-success font-bold">~85-bit</td>
                 <td className="p-2 text-center">
-                  <span className="text-xs px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
+                  <TagChip className="px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
                     Secure
-                  </span>
+                  </TagChip>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border space-y-2">
+        <div className="mt-4 p-3 space-y-2">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Three separate questions.</strong> The table gives
-            the idealised query count: about 2<sup>64</sup> sequential evaluations of the AES
+            the idealized query count: about 2<sup>64</sup> sequential evaluations of the AES
             circuit for a 128-bit key. That is not a cost estimate, and it does not by itself make
             AES-128 unacceptable.
           </p>
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Gates, depth and hardware.</strong> Each query is a
             whole AES evaluation, and the full quadratic speedup needs those steps to run in series
-            (Zalka). NIST&apos;s 2016 call for proposals estimates 2<sup>170</sup>/MAXDEPTH quantum
-            gates for AES-128 key recovery when circuit depth is limited to MAXDEPTH, and Grassl et
-            al. estimate about 2<sup>81</sup> overall circuit depth and 2,953 qubits. NIST&apos;s
-            PQC FAQ concludes that Grover&apos;s algorithm is quite likely to give little or no
-            advantage against AES, that AES-128 will remain secure for decades to come, and that
-            applications can keep using 128-, 192- or 256-bit AES keys; NIST IR 8547 states that
-            NIST-approved symmetric primitives with at least 128 bits of classical security are
-            believed to meet at least Category 1.
+            (Zalka). NIST&apos;s 2022 call for signature proposals estimates 2<sup>157</sup>
+            /MAXDEPTH quantum gates for AES-128 key recovery when circuit depth is limited to
+            MAXDEPTH, and Grassl et al. estimate about 2<sup>81</sup> overall circuit depth and
+            2,953 qubits. NIST&apos;s PQC FAQ concludes that Grover&apos;s algorithm is quite likely
+            to give little or no advantage against AES, that AES-128 will remain secure for decades
+            to come, and that applications can keep using 128-, 192- or 256-bit AES keys; NIST IR
+            8547 states that NIST-approved symmetric primitives with at least 128 bits of classical
+            security are believed to meet at least Category 1.
           </p>
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Policy.</strong> Authorities differ. NIST uses
@@ -256,7 +260,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
       {/* CRQC Timeline */}
       <ReaderSection sectionId="crqc" steps="auto">
         <ReaderSubsection subsectionId="crqc-timeline-projections">
-          <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+          <h2 className="type-section-title flex items-center gap-2 mb-3">
             <Clock size={20} /> CRQC Timeline Projections
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4">
@@ -285,7 +289,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               {
                 org: 'Global Risk Institute',
                 timeline:
-                  '~49% within a decade on averaged expert estimates; half of 26 experts put it at 50% or more (2025 Quantum Threat Timeline Report)',
+                  '28–49% within a decade on averaged expert estimates; half of 26 experts put it at 50% or more (2025 Quantum Threat Timeline Report)',
                 color: 'warning',
               },
               {
@@ -296,12 +300,24 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               {
                 org: 'ANSSI France',
                 timeline:
-                  'Recommends hybrid now; its recommendations are not a regulatory obligation today, but hybridisation is mandatory in the regulated perimeter; obligations for product qualification targeted from 2027',
+                  'Recommends hybrid now; its recommendations are not a regulatory obligation today, but hybrid is mandatory in the regulated perimeter; ANSSI aims to require post-quantum cryptography for product qualification from 2027',
                 color: 'secondary',
               },
             ].map((entry) => (
               <div key={entry.org} className="flex items-center gap-3">
-                <div className={`w-2 h-2 rounded-full bg-${entry.color} shrink-0`} />
+                <div
+                  className={`w-2 h-2 rounded-full ${
+                    (
+                      {
+                        primary: 'bg-primary',
+                        destructive: 'bg-destructive',
+                        warning: 'bg-warning',
+                        success: 'bg-success',
+                        secondary: 'bg-secondary',
+                      } as Record<string, string>
+                    )[entry.color]
+                  } shrink-0`}
+                />
                 <div className="flex-1">
                   <span className="text-sm font-medium text-foreground">{entry.org}</span>
                   <span className="text-sm text-muted-foreground"> — {entry.timeline}</span>
@@ -330,7 +346,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
 
       {/* HNDL Attack Model */}
       <section data-section-id="hndl" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} />{' '}
           <InlineTooltip term="HNDL">Harvest Now, Decrypt Later (HNDL)</InlineTooltip>
         </h2>
@@ -368,15 +384,27 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             </p>
           </div>
         </div>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="p-3">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Mosca&apos;s Theorem (Migration Deadline):</strong>{' '}
             If your data must remain secure for <em>X</em> years, your migration will take{' '}
-            <em>Y</em> years, and a CRQC is expected in <em>Z</em> years, you must start migrating{' '}
-            within <strong>Z &minus; X &minus; Y</strong> years. For data with 25-year sensitivity,
-            a 5-year migration time, and a CRQC in {crqc.planningYear} (the midpoint of the{' '}
-            {crqc.low}&ndash;{crqc.high} planning range this site uses), migration should have
-            started by {crqc.planningYear - 25 - 5}.
+            <em>Y</em> years, and a CRQC arrives in <em>Z</em> years from today (at calendar year{' '}
+            <em>
+              T<sub>CRQC</sub>
+            </em>{' '}
+            = today + <em>Z</em>), you must start migrating within{' '}
+            <strong>Z &minus; X &minus; Y</strong> years — that is, by calendar year{' '}
+            <strong>
+              T<sub>CRQC</sub> &minus; X &minus; Y
+            </strong>
+            . For data with 25-year sensitivity (<em>X</em> = 25), a 5-year migration time (
+            <em>Y</em> = 5), and a CRQC planning year{' '}
+            <em>
+              T<sub>CRQC</sub>
+            </em>{' '}
+            = {crqc.planningYear} (the midpoint of the {crqc.low}&ndash;{crqc.high} planning range
+            this site uses), migration should have started by calendar year{' '}
+            {crqc.planningYear - 25 - 5} ({crqc.planningYear} &minus; 25 &minus; 5).
           </p>
         </div>
         <UnresolvedEstimatesNotice detail="oneFigure" className="mt-3" />
@@ -384,7 +412,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
 
       {/* HNFL Attack Model */}
       <section data-section-id="security-levels" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <PenLine size={20} />{' '}
           <InlineTooltip term="HNFL">Harvest Now, Forge Later (HNFL)</InlineTooltip>
         </h2>
@@ -426,7 +454,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="rounded-lg border border-border p-3">
             <div className="text-xs font-bold text-foreground mb-1">High-risk targets</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
@@ -438,11 +466,12 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               <li>• Government ePassports &amp; digital ID credentials</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="rounded-lg border border-border p-3">
             <div className="text-xs font-bold text-foreground mb-1">Why it&apos;s urgent now</div>
             <p className="text-xs text-muted-foreground">
-              A Root CA issued today with a 20-year validity period is modeled as trusted through
-              2046. If a CRQC arrives within the planning range this site uses ({crqc.low}&ndash;
+              A Root CA issued today with a 20-year validity period would still be trusted in{' '}
+              {new Date().getFullYear() + 20}. If a CRQC arrives within the planning range this site
+              uses ({crqc.low}&ndash;
               {crqc.high}), an attacker could recover its RSA or ECDSA key and issue new
               certificates that appear to chain to that root. Existing certificates are not changed,
               but their history may be harder to establish without durable issuance-time and archive
@@ -480,19 +509,19 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground text-lg">Explore Interactively</h3>
+            <h3 className="type-block-title">Explore Interactively</h3>
             <p className="text-sm text-muted-foreground">
               Use the Workshop to visualize security degradation, compare algorithms, and calculate
               your HNDL migration deadline.
             </p>
           </div>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="primary"
             onClick={onNavigateToWorkshop}
-            className="btn btn-primary flex items-center gap-2 px-6 py-3 shrink-0"
+            className="flex items-center gap-2 px-6 py-3 shrink-0 max-md:min-h-touch"
           >
             Open Workshop <ArrowRight size={16} />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
       <ReadingCompleteButton />

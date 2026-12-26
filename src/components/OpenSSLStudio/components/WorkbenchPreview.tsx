@@ -53,7 +53,7 @@ export const WorkbenchPreview: React.FC<WorkbenchPreviewProps> = ({
       {/* Command Preview */}
       <div className="glass-panel overflow-hidden shrink-0 flex flex-col">
         <div className="p-2 pl-3 border-b border-border bg-muted/20 flex items-center flex-wrap justify-between gap-x-4 gap-y-2">
-          <h4 className="font-bold text-foreground flex items-center gap-2 text-sm whitespace-nowrap">
+          <h4 className="type-block-title flex items-center gap-2 whitespace-nowrap">
             <Terminal size={14} />
             Command Preview
           </h4>

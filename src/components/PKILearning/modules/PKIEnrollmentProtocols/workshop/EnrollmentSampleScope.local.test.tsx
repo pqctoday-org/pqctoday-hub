@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { CmpInitialReq } from './CmpInitialReq'
 import { CmpKemKeyUpdate } from './CmpKemKeyUpdate'
 import { CompositeEnroll } from './CompositeEnroll'
 import { WORKSHOP_STEPS } from '../constants'
@@ -128,6 +129,29 @@ describe('enrollment sample scope labels', () => {
     }
   )
 
+  it('says that the ML-KEM initial request checks no proof of possession', async () => {
+    const { container, rerender } = render(
+      <CmpInitialReq eeKeyPem={bytes('kem key')} eeKeyAlgorithm="ML-KEM-768" />
+    )
+    await screen.findByText('✓ Mock CA ready')
+    expect(container).toHaveTextContent(/sends raVerified .* checks no proof of possession/)
+    expect(container).toHaveTextContent('RFC 9810 forbids an end entity to use raVerified')
+    rerender(<CmpInitialReq eeKeyPem={bytes('dsa key')} eeKeyAlgorithm="ML-DSA-65" />)
+    expect(container).not.toHaveTextContent('raVerified')
+  })
+
+  it('says how the starting enrollment of the key update was made', () => {
+    const { container } = render(<CmpKemKeyUpdate />)
+    expect(container).toHaveTextContent(
+      'the sample requester sends raVerified and no proof of possession is checked'
+    )
+  })
+
+  it('names the held Composite ML-KEM draft revision', () => {
+    render(<CompositeEnroll eeMlDsaCertPem={null} />)
+    expect(screen.getByRole('button', { name: /Composite ML-KEM draft -24/ })).toBeInTheDocument()
+  })
+
   it('retains the error and retry path', async () => {
     mocks.execute.mockRejectedValueOnce(new Error('sample engine unavailable'))
     render(<CmpKemKeyUpdate />)
@@ -148,7 +172,7 @@ describe('enrollment sample scope labels', () => {
       )
       expect(await screen.findByText('Separate certificate output.')).toBeInTheDocument()
       expect(screen.getByText(/ECDSA-P256 subject/)).toBeInTheDocument()
-      expect(screen.getByText(/ML-DSA-65 subject/)).toBeInTheDocument()
+      expect(screen.getByText(/Post-quantum subject/)).toBeInTheDocument()
       if (!prior)
         expect(
           screen.getByText('Not run yet — complete Step 2 to populate this side.')

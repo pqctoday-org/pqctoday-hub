@@ -11,7 +11,7 @@
  */
 import { useState, useCallback } from 'react'
 import { Check, Clock, Edit3, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import type { ExecutiveDocumentApprovalStatus } from '@/services/storage/types'
 import { EXAMPLE_REVIEWER_ROLES, exampleReviewerRole } from '@/data/exampleReviewerRoles'
@@ -90,24 +90,23 @@ export function ApprovalStatusControl({
 
   return (
     <div className="inline-flex items-center gap-1.5 flex-wrap" title={PRACTICE_STATE_TIP}>
-      <span className="text-[10px] text-muted-foreground">Practice state</span>
+      <span className="type-small text-muted-foreground">Practice state</span>
       <span
-        className={`inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border ${STATUS_STYLE[status]}`}
+        className={`type-eyebrow inline-flex items-center gap-1 font-semibold px-1.5 py-0.5 rounded border ${STATUS_STYLE[status]}`}
         title={title}
       >
         <Icon size={11} />
         {STATUS_LABEL[status]}
       </span>
       {shownRole && (
-        <span className="text-[10px] text-muted-foreground" title={title}>
+        <span className="type-small text-muted-foreground" title={title}>
           · {shownRole}
         </span>
       )}
       {onAdvance && next && !editing && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-6 px-1.5 text-[10px]"
+        <RoleButton
+          emphasis="quiet"
+          dense
           onClick={() => {
             if (next === 'in-review' || next === 'approved') {
               setEditing(true)
@@ -116,8 +115,8 @@ export function ApprovalStatusControl({
             }
           }}
         >
-          → {STATUS_LABEL[next]} <ChevronRight size={10} />
-        </Button>
+          → {STATUS_LABEL[next]} <ChevronRight size={10} aria-hidden="true" />
+        </RoleButton>
       )}
       {editing && (
         <span className="inline-flex items-center gap-1">
@@ -131,29 +130,18 @@ export function ApprovalStatusControl({
             noContainer
             className="w-44"
           />
-          <Button variant="outline" size="sm" className="h-6 px-2 text-[10px]" onClick={advance}>
+          <RoleButton emphasis="secondary" dense onClick={advance}>
             Confirm
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-6 px-2 text-[10px]"
-            onClick={() => setEditing(false)}
-          >
+          </RoleButton>
+          <RoleButton emphasis="quiet" dense onClick={() => setEditing(false)}>
             Cancel
-          </Button>
+          </RoleButton>
         </span>
       )}
       {onReset && status !== 'draft' && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-6 px-1.5 text-[10px] text-muted-foreground"
-          onClick={onReset}
-          title="Reset to draft"
-        >
+        <RoleButton emphasis="quiet" dense onClick={onReset} aria-label="Reset to draft">
           reset
-        </Button>
+        </RoleButton>
       )}
     </div>
   )

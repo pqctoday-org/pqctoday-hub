@@ -5,7 +5,7 @@
 // operating environments and conditioning components, validation history) and nothing
 // about PQC.
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
 import { CertificateViewerHost } from './CertificateViewerHost'
@@ -123,11 +123,14 @@ describe('CertificateViewerHost — entropy source validation', () => {
     expect(screen.queryByText('Classical Algorithms')).not.toBeInTheDocument()
   })
 
-  it('asks the assistant about the entropy certificate, not about PQC requirements', () => {
+  it('asks the assistant in its own question formats, not about PQC requirements', async () => {
+    ask.mockClear()
     open()
     fireEvent.click(screen.getByRole('button', { name: 'Ask Assistant' }))
+    // The knowledge files do not load here, so the certificate is not held by the model: ask about its vendor.
+    await waitFor(() => expect(ask).toHaveBeenCalled())
     const q = String(ask.mock.calls.at(-1)?.[0] ?? '')
-    expect(q).toMatch(/NIST entropy certificate E321/)
+    expect(q).toBe('Who is Google, LLC?')
     expect(q).not.toMatch(/PQC compliance requirements/)
   })
 

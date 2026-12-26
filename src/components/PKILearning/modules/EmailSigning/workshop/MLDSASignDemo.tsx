@@ -13,7 +13,7 @@ import {
   RefreshCw,
   Lock,
 } from 'lucide-react'
-import { ToolOutput, Verdict } from '@/components/grammar'
+import { Expander, ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -40,7 +40,7 @@ interface StageResult {
 
 const DEFAULT_PAYLOAD =
   'Hello from the PQC Email & Document Signing Workshop.\n' +
-  'This message was signed in-browser with ML-DSA-65 via OpenSSL 3.6 WASM.\n'
+  'This message was signed in-browser via OpenSSL 4.1.1 WASM.\n'
 
 const ALG_CHOICES: CmsAlg[] = [
   'ML-DSA-65',
@@ -291,7 +291,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h2 className="type-section-title flex items-center gap-2">
           <PenLine size={18} className="text-primary" />
           ML-DSA CMS sign + verify (end-to-end)
         </h2>
@@ -306,7 +306,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
         </p>
       </header>
 
-      <div className="glass-panel space-y-3 p-4">
+      <div className="rounded-xl border border-border bg-card space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">Algorithm</span>
@@ -320,22 +320,13 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             </div>
           </div>
           <label
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors max-md:min-h-touch ${
               providerReady
                 ? useHsm
                   ? 'border-status-success/40 bg-status-success/10 text-status-success cursor-pointer'
                   : 'border-border bg-card cursor-pointer hover:bg-muted/40'
                 : 'border-border bg-muted/30 text-muted-foreground cursor-not-allowed opacity-60'
             } ${composite ? 'cursor-not-allowed opacity-90' : ''}`}
-            title={
-              composite
-                ? 'This exercise uses pkcs11-provider for Composite ML-DSA.'
-                : providerReady
-                  ? useHsm
-                    ? 'Private key stays inside softhsmv3; sign routed via pkcs11-provider'
-                    : 'Click to route the signing key through softhsmv3 (HSM)'
-                  : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands, then re-init in Step 4 above'
-            }
           >
             <input
               type="checkbox"
@@ -347,15 +338,21 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             <Lock size={12} />
             Use HSM key
           </label>
+          <span className="type-small text-muted-foreground">
+            {composite
+              ? 'This exercise uses pkcs11-provider for Composite ML-DSA.'
+              : providerReady
+                ? useHsm
+                  ? 'Private key stays inside softhsmv3; sign routed via pkcs11-provider'
+                  : 'Click to route the signing key through softhsmv3 (HSM)'
+                : 'HSM provider not initialized; initialize it in the Live HSM Provider step first'}
+          </span>
           {composite && (
-            <span
-              className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 text-[10px] font-medium text-accent"
-              title="The sample CMS SignerInfo uses a Composite ML-DSA identifier (RFC 10073 / RFC 10082). Both signature components must verify."
-            >
+            <span className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 type-small font-medium text-accent">
               Composite ML-DSA · live
             </span>
           )}
-          <Button onClick={run} disabled={busy} variant="gradient" size="sm" className="gap-1.5">
+          <Button onClick={run} disabled={busy} variant="default" size="sm" className="gap-1.5">
             {busy ? (
               <>
                 <RefreshCw size={14} className="animate-spin" />
@@ -369,11 +366,23 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
             )}
           </Button>
           {(stage === 'done' || stage === 'error') && (
-            <Button onClick={reset} disabled={busy} variant="ghost" size="sm">
+            <Button
+              className="max-md:min-h-touch"
+              onClick={reset}
+              disabled={busy}
+              variant="ghost"
+              size="sm"
+            >
               Clear
             </Button>
           )}
         </div>
+        {composite && (
+          <Expander compact title="What Composite ML-DSA means here">
+            The sample CMS SignerInfo uses a Composite ML-DSA identifier (RFC 10073 / RFC 10082).
+            Both signature components must verify.
+          </Expander>
+        )}
 
         <label htmlFor="mldsa-sign-payload" className="flex flex-col gap-1">
           <span className="text-xs font-medium text-muted-foreground">Payload</span>
@@ -430,14 +439,11 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               <KVRow label="Public key" value={`${result.pubPem.length} chars (PEM)`} />
             ) : null}
             {result.keyPem && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  Show private key PEM
-                </summary>
-                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+              <Expander compact title="Show private key PEM" className="mt-2">
+                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {result.keyPem}
                 </pre>
-              </details>
+              </Expander>
             )}
           </StageCard>
 
@@ -455,12 +461,11 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               <KVRow label="Size" value={`${sizes.certBytes} chars (PEM)`} />
             ) : null}
             {result.certPem && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">Show cert PEM</summary>
-                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+              <Expander compact title="Show cert PEM" className="mt-2">
+                <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {result.certPem}
                 </pre>
-              </details>
+              </Expander>
             )}
           </StageCard>
 
@@ -486,14 +491,11 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               </>
             )}
             {result.signedP7m && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  First 96 B (hex)
-                </summary>
-                <pre className="mt-1 max-w-full overflow-auto whitespace-pre rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+              <Expander compact title="First 96 B (hex)" className="mt-2">
+                <pre className="mt-1 max-w-full overflow-auto whitespace-pre rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {hexDump(result.signedP7m.slice(0, 96))}
                 </pre>
-              </details>
+              </Expander>
             )}
             {result.signedP7m && (
               <div className="mt-2 flex gap-2">
@@ -515,7 +517,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                     a.click()
                     URL.revokeObjectURL(url)
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-touch rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
+                  className="max-md:min-h-touch inline-flex items-center gap-1.5 px-3 py-2 min-h-touch rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
                   aria-label="Download signed.p7m"
                 >
                   <Lock size={13} className="text-muted-foreground" />
@@ -524,10 +526,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               </div>
             )}
             {result.signedP7m && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  Show S/MIME envelope (.eml)
-                </summary>
+              <Expander compact title="Show S/MIME envelope (.eml)" className="mt-2">
                 <CopyableOutput
                   value={smimeEnvelopeSigned(result.signedP7m, {
                     subject: 'PQC workshop signed message',
@@ -536,7 +535,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                   downloadFilename="signed-message.eml"
                   className="mt-1"
                 />
-              </details>
+              </Expander>
             )}
           </StageCard>
 
@@ -559,14 +558,11 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                 <p>{trustScope}</p>
                 <KVRow label="Payload" value={`${result.verifyPayload?.length ?? 0} B recovered`} />
                 {verifyPayloadText && (
-                  <details className="mt-2">
-                    <summary className="cursor-pointer text-[11px] text-primary">
-                      Show recovered payload
-                    </summary>
-                    <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                  <Expander compact title="Show recovered payload" className="mt-2">
+                    <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                       {verifyPayloadText}
                     </pre>
-                  </details>
+                  </Expander>
                 )}
               </>
             )}
@@ -574,7 +570,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               <>
                 <Verdict word="Invalid" detail="Signature did NOT verify" />
                 {result.verifyStderr && (
-                  <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                  <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                     {result.verifyStderr}
                   </pre>
                 )}
@@ -590,9 +586,9 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
       {stage === 'done' && result.verifyOk === true && (
         <section
           aria-labelledby="received-cms-heading"
-          className="space-y-3 rounded-md border border-border p-4"
+          className="space-y-3 border-t border-border pt-4"
         >
-          <h3 id="received-cms-heading" className="text-sm font-semibold">
+          <h3 id="received-cms-heading" className="type-block-title">
             Verify a received CMS message
           </h3>
           <p className="text-xs text-muted-foreground">
@@ -678,7 +674,7 @@ function StageCard({
         </span>
         {statusIcon}
       </div>
-      <div className="space-y-1 text-[11px] text-muted-foreground">{children}</div>
+      <div className="space-y-1 type-small text-muted-foreground">{children}</div>
     </div>
   )
 }

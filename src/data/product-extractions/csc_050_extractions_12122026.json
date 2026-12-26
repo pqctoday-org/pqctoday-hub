@@ -1,0 +1,50 @@
+[
+  {
+    "platform_name": "Smart Connect Consumer",
+    "category": "5G & Telecom Security",
+    "product_name": "Smart Connect Consumer",
+    "product_brief": "IDEMIA's eSIM management platform (SM-DP+ and DPS) letting mobile operators generate, prepare, store and remotely transfer eSIM profiles to consumer devices.",
+    "pqc_support": "Unknown",
+    "pqc_capability_description": "Unknown",
+    "pqc_migration_priority": "Medium",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Cloud-native eSIM management platform (SM-DP+ and DPS) hosted on Microsoft Azure Public Cloud with geo-redundant architecture",
+    "infrastructure_layer": "Network, Cloud",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Microsoft Azure Public Cloud; consumer devices (smartphones, tablets, laptops, wearables)",
+    "target_industries": "Mobile operators / telecom (consumer eSIM)",
+    "regulatory_status": "GSMA SAS-SM certified; compliant with GSMA RSP Consumer specifications; GSMA-certified for public cloud hosting",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {},
+    "withheld_no_excerpt": [
+      "FIPS Validated"
+    ],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-12"
+    }
+  }
+]

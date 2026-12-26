@@ -25,11 +25,11 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'cc-eucc-certification',
-  lastReviewed: '2026-11-01',
-  // lastReviewed is the owner's sign-off of 1 November 2026 (moduleReviewHonesty.test.ts); the
+  lastReviewed: '2026-12-19',
+  // lastReviewed is the owner's sign-off of 19 December 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
-  version: '0.1.0',
-  lastEdited: '2026-11-18',
+  version: '1.0.1',
+  lastEdited: '2026-12-24',
 
   standards: [
     // ── FIPS 140-3 / CMVP (Path A) ──
@@ -50,8 +50,10 @@ export const content: ModuleContent = {
     getStandard('CIR-EU-2024-3144-EUCC-Amendment'),
     getStandard('CIR-EU-2025-2462-EUCC-Amendment'),
     getStandard('EUCC v2.0 ACM'), // not the duplicate row ECCG-ACM-v2 (same PDF)
+    getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
     getStandard('ENISA-Hybridization-Standardisation-Status'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('EIDAS-REG-910-2014'),
     getStandard('eIDAS-2-Regulation'),
     getStandard('CIR-EU-2025-1567-Remote-QSCD-Management'),
     getStandard('CIR-EU-2025-1570-QSCD-Certification-Notification'),
@@ -91,11 +93,31 @@ export const content: ModuleContent = {
     getStandard('NIAP-TD1011-DSC-v2-1-Endorsement'),
     getStandard('NIAP-Announcements-Policy-33-Technical-Decisions-Notice'),
     getStandard('EUCC-Guidelines-on-Cryptography'), // second source for claim:48f91fd0621d1352
+    getStandard('SOGIS-Certificate-Issuance-Ceased-2026'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('BSI TR-02102-1'),
+    getStandard('NSA CNSA 2.0'),
+    getStandard('AU-ASD-ISM-Crypto-2024'),
+    getStandard('FIPS 203'),
+    getStandard('FIPS 204'),
+    getStandard('FIPS 205'),
+    getStandard('NIST SP 800-208'),
+    getStandard('NIST SP 800-227'),
+    getStandard('NIST-SP-800-56B'),
+    getStandard('RFC 5869'),
+    getStandard('RFC 7748'),
   ],
 
   // The anchor product's change (build spec §5): adding ML-KEM and ML-DSA. The
-  // parameter sets are the ones EUCC ACM v2 recommends (plan r2 §5, Path C).
-  algorithms: [getAlgorithm('ML-KEM-768'), getAlgorithm('ML-DSA-65')],
+  // parameter sets are the ones EUCC ACM v3 recommends (plan r2 §5, Path C).
+  algorithms: [
+    getAlgorithm('ML-KEM-768'),
+    getAlgorithm('ML-DSA-65'),
+    getAlgorithm('ML-KEM-1024'),
+    getAlgorithm('ML-DSA-87'),
+    getAlgorithm('LMS-SHA256 (H20/W8)'),
+    getAlgorithm('XMSS-SHA2_20'),
+  ],
 
   deadlines: [
     // Deliberately empty. Market/policy deadlines are read at runtime from the
@@ -103,5 +125,14 @@ export const content: ModuleContent = {
     // clocks (plan r2 §5.8) are cited to their library rows in the prose.
   ],
 
-  narratives: {},
+  narratives: {
+    overview:
+      'Common Criteria, EUCC & eIDAS Certification examines product evaluation criteria and European/international certification schemes across three focused paths: Common Criteria (ISO/IEC 15408 / CC:2022) evaluation criteria and regional CCRA schemes (including NIAP cPPs and Policy #33), the EUCC cybersecurity certification scheme under Commission Implementing Regulation (EU) 2024/482, and eIDAS conformity chains for Qualified Signature/Seal Creation Devices (QSCDs) and trust services.',
+    keyConcepts:
+      'Common Criteria defines evaluation criteria (Security Targets, Protection Profiles, SFRs such as FCS_CKM and FCS_COP, and EAL plus named augmentations like AVA_VAN.5 — "EAL4+" alone is meaningless without its augmentations). EUCC applies CC:2022 under EU law with substantial and high assurance levels, five-year maximum validity, CIR 2025/2462 minor/major change rules, and ECCG Agreed Cryptographic Mechanisms (ACM v3, published 3 December 2026; v2 is archived), which says lattice-based ML-KEM shall and ML-DSA should be combined with a classical mechanism, while hash-based signatures may be standalone. Under US NIAP, cPPs such as Dedicated Security Component v2.1 and Technical Decisions TD1010/TD1011 offer PQC algorithms alongside CNSA 1.0 choices. Under Policy #33, products that do not meet CNSA 2.0 for every cryptographic function are not accepted into NIAP evaluation from 1 January 2028 and not posted to the Product Compliant List from 1 January 2029. eIDAS remains a separate legal framework distinguishing HSM component certificates from complete QSCD certification and qualified trust-service status.',
+    workshopSummary:
+      'The workshop provides two evidence-reading exercises: Decode the certificate claim walks through real Common Criteria and EUCC certificate records and Security Target excerpts (including global vs. sub-TSF EAL claims and exact evaluated PQC/LMS parameter sets) to separate supported claims from overclaims; Regulation-to-certificate trace maps remote and card-held qualified signing scenarios from eIDAS articles down to designated assessment bodies, Protection Profiles (such as EN 419 221-5 and BSI-CC-PP-0084), and certificate scope.',
+    relatedStandards:
+      'Common Criteria CC:2022 Parts 1–5 and CEM, CCMC CC:2022 Transition Policy, CCDB-015 Assurance Continuity, and CCMC-011 CCRA/EUCC Coexistence; EUCC Implementing Regulation (EU) 2024/482 (with amendments 2024/3144 and 2025/2462), ECCG ACM v3 (published 3 December 2026; v2 archived), and SOG-IS cessation notice; eIDAS Regulation (EU) 910/2014 and eIDAS 2.0 (EU) 2024/1183, Implementing Regulations 2025/1567 and 2025/1570, ANSSI EN 419 221-5 / 419 241-2 PPs, and BSI-CC-PP-0084; NIAP CCEVS Policy #33, DSC cPP v2.1, Network Devices cPP v4.0, Application Software PP v2.0, TD1010, and TD1011.',
+  },
 }

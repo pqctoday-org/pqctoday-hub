@@ -354,6 +354,21 @@ const PATCHED_4229 = [
   'pqc-ssh-sim',
   'api-security-jwt',
 ]
+// 18 Dec 2026 (release 4.250.0): five Playground tools changed with the new engines and the
+// VPN and SSH workshops; each took a patch revision, recorded in the revision log.
+const PATCHED_4250 = [
+  'vpn-sim',
+  'pqc-ssh-sim',
+  'openssl-studio',
+  'pki-enrollment',
+  'email-signing',
+  'hsm-capacity',
+  'api-security-jwt',
+]
+
+// Simulators changed in release 4.251.0 (AES-256-GCM tunnel, OpenSSH 10.6p2), one patch revision each.
+const PATCHED_4251 = ['vpn-sim', 'pqc-ssh-sim']
+const PATCHED_4252 = ['vpn-sim', 'pqc-ssh-sim']
 
 // Sandbox scenarios whose text was reworded on purpose in release 4.229.0 (owner-approved): the JWT
 // scenario states its sizes in KiB and says it compares the token size against the header limits.
@@ -398,6 +413,7 @@ describe('the move changed nothing a page shows', () => {
         id: string
         description: string
         sandbox?: boolean
+        category: string
         moduleLink: string
         version: string
       }[]) {
@@ -428,6 +444,53 @@ describe('the move changed nothing a page shows', () => {
         if (PATCHED_4229.includes(tool.id)) {
           const [major, minor, patch] = tool.version.split('.').map(Number)
           tool.version = `${major}.${minor}.${patch + 1}`
+        }
+        // 18 Dec 2026: the JWT tool and its sandbox twin move to the Tokens & APIs group.
+        if (tool.id === 'api-security-jwt' || tool.id === 'sbx-api-security-jwt')
+          tool.category = 'Tokens & APIs'
+        // 20 Dec 2026: the VPN/IPsec & SSH lesson became two lessons, so each simulator opens its own.
+        if (tool.id === 'vpn-sim') {
+          tool.moduleLink = '/learn/vpn-pqc'
+        }
+        if (tool.id === 'pqc-ssh-sim') {
+          tool.moduleLink = '/learn/ssh-pqc'
+        }
+        // 18 Dec 2026: the HSM capacity tool's home lesson is the HSM lesson.
+        if (tool.id === 'hsm-capacity') tool.moduleLink = '/learn/hsm-pqc'
+        if (PATCHED_4250.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
+        if (PATCHED_4251.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
+        if (PATCHED_4252.includes(tool.id)) {
+          const [major, minor, patch] = tool.version.split('.').map(Number)
+          tool.version = `${major}.${minor}.${patch + 1}`
+        }
+        // 12 Dec 2026 (Playground audit W1): sandbox scenarios now populate moduleLink from
+        // their tools_*.csv module column instead of an empty string.
+        if (tool.id.startsWith(SANDBOX_TOOL_PREFIX)) {
+          const rec = TOOL_RECORD_BY_ID[tool.id]
+          if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
+        }
+      }
+    }
+    if (key === 'workshopTools') {
+      for (const tool of snapshot as { id: string; category: string; moduleLink: string }[]) {
+        // 4.242.0: sandbox scenarios wire moduleLink from tools_*.csv (`record.module`), and
+        // sbx-hsm-perf-bench moves from Protocol Simulations to HSM / PKCS#11.
+        if (tool.id.startsWith(SANDBOX_TOOL_PREFIX)) {
+          const rec = TOOL_RECORD_BY_ID[tool.id]
+          if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
+        }
+        if (tool.id === 'sbx-hsm-perf-bench') tool.category = 'HSM / PKCS#11'
+        // 4.251.0: the Sandbox runs OpenSSH 10.6p2, so its SSH scenario names 10.6 instead of 10.5.
+        if (tool.id === 'sbx-ssh') {
+          const lists = tool as unknown as { algorithms: string[]; keywords: string[] }
+          lists.algorithms = lists.algorithms.map((a) => a.replace('OpenSSH 10.5', 'OpenSSH 10.6'))
+          lists.keywords = lists.keywords.map((k) => k.replace('openssh 10.5', 'openssh 10.6'))
         }
       }
     }
@@ -463,6 +526,7 @@ describe('the move changed nothing a page shows', () => {
       for (const [id, lessonId] of [
         ['cacp-kmip', 'crypto-agility'],
         ['openssl-studio', 'crypto-dev-apis'],
+        ['hsm-capacity', 'hsm-pqc'],
       ]) {
         const lesson = LEARN_MODULE_BY_ID[lessonId]
         ;(snapshot as unknown[])[ids.indexOf(id)] = {
@@ -486,12 +550,49 @@ describe('the move changed nothing a page shows', () => {
           'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports. Choose this over KPI Dashboard Builder when you want roadmap start-year context and your assessment planning index alongside your scores.',
         seo: 'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports.',
       },
+      // 4.245.0: Cost Model Explorer clarifies five costing methods against a Cost-of-Inaction reference line.
+      'cost-model-explorer': {
+        brief:
+          'Compare five PQC migration costing methods against a Cost-of-Inaction reference line on one scenario, with a live Monte Carlo run',
+        seo: 'Compare five PQC migration costing methods against a Cost-of-Inaction reference line on one scenario, with a live Monte Carlo run',
+      },
+    }
+    if (key === 'workshopTools') {
+      for (const tool of snapshot as { id: string; category: string; moduleLink: string }[]) {
+        // 4.242.0: sandbox scenarios wire moduleLink from tools_*.csv (`record.module`), and
+        // sbx-hsm-perf-bench moves from Protocol Simulations to HSM / PKCS#11.
+        if (tool.id.startsWith(SANDBOX_TOOL_PREFIX)) {
+          const rec = TOOL_RECORD_BY_ID[tool.id]
+          if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
+        }
+        if (tool.id === 'sbx-hsm-perf-bench') tool.category = 'HSM / PKCS#11'
+        // Dec 2026: the SSH simulator lists the NTRU Prime and hybrid-key choices it offers, and
+        // no longer asks for shared memory, which its OpenSSH build never used.
+        if (tool.id === 'pqc-ssh-sim') {
+          const ssh = tool as unknown as {
+            algorithms: string[]
+            requires: string[]
+            intro: { whatYouWillDo: string }
+          }
+          ssh.algorithms.splice(
+            ssh.algorithms.indexOf('PKCS#11'),
+            0,
+            'SLH-DSA-SHA2-128s',
+            'ssh-mldsa44-ed25519',
+            'sntrup761x25519-sha512'
+          )
+          // 19 Dec 2026: the SSH tool runs in Firefox and Safari as well, so it declares nothing.
+          ssh.requires = []
+          ssh.intro.whatYouWillDo =
+            'Pick a PQC KEX (an ML-KEM or NTRU Prime hybrid, or ML-KEM alone) and a host key (ML-DSA, SLH-DSA, the hybrid ssh-mldsa44-ed25519 of OpenSSH 10.6, or a classical key), or use the CNSA 2.0 profile button. Press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.'
+        }
+      }
     }
     if (key === 'businessTools') {
       for (const tool of snapshot as { id: string; description: string; category: string }[]) {
         // Owner decision 33 files both KPI tools under Governance & Policy.
         if (tool.id === 'kpi-tracker') tool.category = 'Governance & Policy'
-        if (kpiBriefs[tool.id]) tool.description = kpiBriefs[tool.id].brief // eslint-disable-line security/detect-object-injection
+        if (kpiBriefs[tool.id]) tool.description = kpiBriefs[tool.id].brief
       }
     }
     if (key === 'toolRouteMeta') {
@@ -516,15 +617,45 @@ describe('the move changed nothing a page shows', () => {
         }
       }
     }
+    if (key === 'categories') {
+      const list = snapshot as string[]
+      list.splice(list.indexOf('OpenSSL Studio') + 1, 0, 'Tokens & APIs')
+    }
+    if (key === 'toolsByModuleId' || key === 'toolByModuleId') {
+      // 20 Dec 2026: the two simulators of the former VPN/IPsec & SSH lesson, one for each new lesson.
+      const entries = snapshot as [string, unknown][]
+      const at = entries.findIndex(([id]) => id === 'vpn-ssh-pqc')
+      const one = (id: string) => (key === 'toolsByModuleId' ? [id] : id)
+      entries.splice(at, 1, ['vpn-pqc', one('vpn-sim')], ['ssh-pqc', one('pqc-ssh-sim')])
+    }
+    // The planner's CSWP 39 reference pointed at a section about something else; corrected 24 December 2026.
+    if (key === 'businessTools')
+      for (const tool of snapshot as {
+        id: string
+        cswp39SectionRef: string
+        cswp39SubSection: string
+      }[])
+        if (tool.id === 'crqc-scenario') {
+          tool.cswp39SectionRef = '§2.3'
+          tool.cswp39SubSection = 'Constant Needs of Transition'
+        }
+    if (key === 'toolsByModuleId')
+      for (const entry of snapshot as [string, string[]][])
+        if (entry[0] === 'pki-workshop') entry[1] = entry[1].filter((id) => id !== 'hsm-capacity')
+    if (key === 'toolByModuleId')
+      for (const entry of snapshot as [string, string][])
+        if (entry[0] === 'pki-workshop' && entry[1] === 'hsm-capacity') entry[1] = 'pki-workshop'
     if (key === 'toolsByModuleId')
       (snapshot as [string, string[]][]).push(
         ['crypto-agility', ['cacp-kmip']],
-        ['crypto-dev-apis', ['openssl-studio']]
+        ['crypto-dev-apis', ['openssl-studio']],
+        ['hsm-pqc', ['hsm-capacity']]
       )
     if (key === 'toolByModuleId')
       (snapshot as [string, string][]).push(
         ['crypto-agility', 'cacp-kmip'],
-        ['crypto-dev-apis', 'openssl-studio']
+        ['crypto-dev-apis', 'openssl-studio'],
+        ['hsm-pqc', 'hsm-capacity']
       )
     return snapshot
   }

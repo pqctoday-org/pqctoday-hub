@@ -10,6 +10,7 @@
 import { useMemo, useState, type FC } from 'react'
 import { CheckCircle2, FlaskConical, RotateCcw, Send, Wrench, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { EVIDENCE_CLASSES } from '@/data/validation/evidenceClasses'
 import type { CertWorkshopStepProps } from '../data/types'
 import { ANCHOR_RELEASES, ANCHOR_SCENARIO } from '../data/anchorScenario'
 import {
@@ -18,12 +19,12 @@ import {
   EVIDENCE_ROLES,
   EXCHANGE_DISCLAIMER,
   EXCHANGE_MANIFEST_VERSION,
-  LOCAL_EVIDENCE_CLASSES,
   validatePackages,
   type EvidenceRole,
   type PackageIssue,
 } from '../data/sharedData'
 import { Callout, FictionalBadge } from '../components/sections/CoreSections'
+import { RoleButton } from '@/components/grammar'
 
 export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
   const [roles, setRoles] = useState<Record<string, EvidenceRole>>({})
@@ -37,32 +38,34 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel space-y-2 p-5">
-        <h3 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+      <div className="rounded-2xl border border-border bg-card space-y-2 p-5">
+        <h3 className="type-section-title flex items-center gap-2">
           <FlaskConical size={18} className="text-primary" aria-hidden="true" /> Evidence exchange
           demo
         </h3>
         <p className="text-sm text-muted-foreground">
-          The {ANCHOR_SCENARIO.name}
-          <FictionalBadge /> moves from firmware {ANCHOR_RELEASES[0]?.firmware} to{' '}
-          {ANCHOR_RELEASES[1]?.firmware}. Sort the evidence by who stands behind it, then send a
-          mock package and fix what bounces.
+          The {ANCHOR_SCENARIO.name} <FictionalBadge /> moves from firmware{' '}
+          {ANCHOR_RELEASES[0]?.firmware} to {ANCHOR_RELEASES[1]?.firmware}. Sort the evidence by who
+          stands behind it, then send a mock package and fix what bounces.
         </p>
         <Callout tone="warning" title="Teaching model">
           <p data-testid="exchange-disclaimer">{EXCHANGE_DISCLAIMER}</p>
         </Callout>
       </div>
 
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="exchange-part-1">
-        <h4 id="exchange-part-1" className="font-semibold text-foreground">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="exchange-part-1"
+      >
+        <h4 id="exchange-part-1" className="type-block-title">
           1 — Who stands behind each item?
         </h4>
-        <ol className="space-y-3">
+        <ol className="divide-y divide-border">
           {EVIDENCE_ITEMS.map((item, i) => {
             const chosen = roles[item.id]
-            const cls = item.evidenceClass ? LOCAL_EVIDENCE_CLASSES[item.evidenceClass] : undefined
+            const cls = item.evidenceClass ? EVIDENCE_CLASSES[item.evidenceClass] : undefined
             return (
-              <li key={item.id} className="rounded-lg border border-border p-3">
+              <li key={item.id} className="py-3 first:pt-0 last:pb-0">
                 <p className="text-sm text-foreground">
                   {i + 1}. {item.text}
                 </p>
@@ -72,15 +75,15 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
                   aria-label={`Role of item ${i + 1}`}
                 >
                   {EVIDENCE_ROLES.map((r) => (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={r.id}
-                      size="sm"
-                      variant={chosen === r.id ? 'gradient' : 'outline'}
+                      dense
                       aria-pressed={chosen === r.id}
                       onClick={() => setRoles((prev) => ({ ...prev, [item.id]: r.id }))}
                     >
                       {r.label}
-                    </Button>
+                    </RoleButton>
                   ))}
                 </div>
                 {chosen ? (
@@ -115,8 +118,11 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
         </p>
       </section>
 
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="exchange-part-2">
-        <h4 id="exchange-part-2" className="font-semibold text-foreground">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="exchange-part-2"
+      >
+        <h4 id="exchange-part-2" className="type-block-title">
           2 — Send the package, fix the round trips
         </h4>
         <p className="text-xs text-muted-foreground">
@@ -124,17 +130,17 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
           (version {EXCHANGE_MANIFEST_VERSION}). It has no opinion on whether the evidence is
           enough.
         </p>
-        <ul className="space-y-2">
+        <ul className="divide-y divide-border">
           {EVIDENCE_PACKAGES.map((p) => {
             const own = issues.filter((x) => x.packageId === p.id)
             return (
               <li
                 key={p.id}
-                className="flex flex-col gap-2 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between py-3 first:pt-0 last:pb-0"
               >
                 <div className="min-w-0">
                   <p className="text-sm text-foreground">{p.label}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     declares {fixed.has(p.id) ? EXCHANGE_MANIFEST_VERSION : p.declaredVersion}
                     {own.length ? '' : ' · complete'}
                   </p>
@@ -153,14 +159,15 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
           })}
         </ul>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="gradient"
-            size="sm"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={() => setSubmissions((prev) => [...prev, issues])}
           >
             <Send size={14} className="mr-1.5" aria-hidden="true" /> Submit package
-          </Button>
+          </RoleButton>
           <Button
+            className="max-md:min-h-touch"
             variant="ghost"
             size="sm"
             onClick={() => {

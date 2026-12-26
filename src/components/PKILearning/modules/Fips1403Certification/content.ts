@@ -29,8 +29,8 @@ export const content: ModuleContent = {
   lastReviewed: '2026-11-01',
   // lastReviewed is the owner's sign-off of 1 November 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
-  version: '0.1.0',
-  lastEdited: '2026-11-18',
+  version: '1.0.1',
+  lastEdited: '2026-12-24',
 
   standards: [
     // ── FIPS 140-3 / CMVP (Path A) ──
@@ -67,6 +67,7 @@ export const content: ModuleContent = {
     getStandard('PCI-PTS-Listing-Field-Definitions'),
     getStandard('NIST-CMVP-FIPS-140-3-Standards-page'), // second source for claim:5be7a52c8654adee
     getStandard('ISO-IEC-19790-2025'), // second source for claim:e462fd5c6b804f37
+    getStandard('ISO-IEC-24759-2025-Test-requirements-for-cryptographic-modul'),
     // Side-channel and fault attacks section (fips-attack-evidence)
     getStandard('CC-2022-PART3'),
     getStandard('NIST-PQC-Seminar-FaultInjection-Lattice'),
@@ -86,5 +87,14 @@ export const content: ModuleContent = {
     // clocks (plan r2 §5.8) are cited to their library rows in the prose.
   ],
 
-  narratives: {},
+  narratives: {
+    overview:
+      'FIPS 140-3 Certification is a practitioner deep dive into NIST/CCCS Cryptographic Module Validation Program (CMVP) module validation: what a FIPS 140-3 certificate proves, how to cross-read CAVP/ACVP algorithm records against a module Security Policy, and what adding ML-KEM, ML-DSA, SLH-DSA, or stateful hash-based signatures changes for an evaluated hardware, firmware, or software boundary.',
+    keyConcepts:
+      'CAVP/ACVP algorithm certificates, voluntary Implementation Under Test / Modules In Process queue listings, Entropy Source Validation (ESV under SP 800-90B), and an issued FIPS 140-3 module certificate are distinct stages — only an active CMVP module certificate establishes module validation, and NIST’s CMVP transition timeline scheduled all remaining active FIPS 140-2 certificates to move to the Historical List on 21/22 September 2026. Verifying PQC coverage requires checking exact operations (such as KeyGen, SigGen, SigVer, Encap, Decap) and parameter sets on the linked CAVP algorithm certificate and confirming they appear in the module Security Policy’s approved services and tested operational environment. The module also covers CAST vs. PCT self-test rules (IG §10.3.A, including the August 2026 seed-reconstitution PCT update), key entry/output rules (IG §9.5.A), non-invasive side-channel status (SP 800-140F currently N/A by default alongside IG 12.A), and CMVP automation workstreams (ACVP, ESV, MIS/ACMVP, and EO 14412 §6(b)).',
+    workshopSummary:
+      'The workshop features two hands-on exercises: Level and boundary planner guides security-level and module-boundary decisions for appliance versus multi-tenant cloud HSM partitions; Read the algorithm records walks learners through real public CMVP/CAVP records and Security Policy tables (certificates #5497 and #5450) to verify operation-level PQC coverage, deterministic/hedged options, and where algorithm certificates and Security Policy tables can diverge.',
+    relatedStandards:
+      'FIPS 140-3, ISO/IEC 19790:2025, ISO/IEC 24759:2025, and NIST SP 800-140A through SP 800-140F; CMVP Management Manual and NIST FIPS 140-3 Implementation Guidance (including PQC IG D.S, C.O, §9.5.A, §10.3.A, and 12.A); NIST CAVP/ACVP, ESV, CMVP Validated Modules and MIP lists, FIPS 140-2 to 140-3 transition timeline, NIST SP 1800-40A/40B, CSWP 37A/37B, and Executive Order 14412 §6(b).',
+  },
 }

@@ -40,7 +40,7 @@ export function resolveLibrarySourceAction(
       kind: 'official-document',
       href: item.downloadUrl,
       label: 'Open official document',
-      compactLabel: 'Open source',
+      compactLabel: 'Official doc',
       description: 'This opens the official publisher source in a new tab.',
     }
   }

@@ -41,15 +41,18 @@ export function SigningRolloutExercise() {
   }
 
   return (
-    <section className="glass-panel space-y-3 p-4" aria-label="Test a signing rollout">
-      <h4 className="font-semibold">Test a signing rollout</h4>
+    <section
+      className="rounded-2xl border border-border bg-card space-y-3 p-4"
+      aria-label="Test a signing rollout"
+    >
+      <h4 className="type-block-title">Test a signing rollout</h4>
       <p className="text-sm text-muted-foreground">
         The signer prefers ML-DSA-65. An older verifier accepts ECDSA P-256, and the updated
         verifier accepts ML-DSA-65. Predict which deployment can use the new signature before
         changing the fallback policy. The sample signs and verifies fresh data using these declared
         capabilities.
       </p>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
         <input
           type="checkbox"
           checked={fallback}

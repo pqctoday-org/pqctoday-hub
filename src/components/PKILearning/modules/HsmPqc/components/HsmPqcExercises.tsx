@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { useEmbeddedLearn } from '../../../embeddedLearnContext'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -40,14 +41,14 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       badge: 'KEM',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The raw ML-KEM-768 public key is about 4.6 times the width of the RSA-2048 modulus. Measure the serialized key before sizing the application buffer. The HSM keeps this private key sensitive and non-extractable.',
+        'The raw ML-KEM-768 public key is about 4.6 times the size of the RSA-2048 modulus. Measure the serialized key before sizing the application buffer. The HSM keeps this private key sensitive and non-extractable.',
       config: { step: 0 },
     },
     {
       id: 'ml-dsa-signing',
       title: '2. ML-DSA Signing in HSM — Sign and verify with ML-DSA-65',
       description:
-        'Continue through the PKCS#11 Simulator to the signing operations (Steps 5-6). Observe the message-based signing calls (C_MessageSignInit / C_SignMessage and C_MessageVerifyInit / C_VerifyMessage) using CKM_ML_DSA. Note the hedged signing output and the 3,309 B signature size. Expand the on-prem vs cloud notes to see vendor support status.',
+        'Continue through the PKCS#11 Simulator to the signing operations (Steps 5-6). Observe the message-based signing calls (C_MessageSignInit / C_SignMessage and C_MessageVerifyInit / C_VerifyMessage) using CKM_ML_DSA. Note the hedge variant line and the 3,309 B signature size. Expand the on-prem vs cloud notes to see vendor support status.',
       badge: 'Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -58,7 +59,7 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       id: 'vendor-selection',
       title: '3. Vendor Selection — Given requirements, identify matching vendors',
       description:
-        'Open the Vendor Comparison workshop. Filter vendors by "production" status. For a regulated financial institution requiring FIPS 140-3 Level 3 and ML-KEM + ML-DSA support, identify which vendors meet those criteria. Expand each vendor row to check hybrid support and side-channel countermeasures.',
+        'Open the Vendor Comparison workshop. Filter vendors by "Available" status. For a regulated financial institution requiring FIPS 140-3 Level 3 and ML-KEM + ML-DSA support, identify which vendors meet those criteria. Expand each vendor row to check hybrid support and side-channel countermeasures.',
       badge: 'Vendor',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
@@ -73,7 +74,7 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       badge: 'Deployment',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'Cloud HSM PQC support is uneven rather than absent, and the interface differs from the standard one. AWS CloudHSM documents ML-DSA only, through vendor-defined mechanisms (CKM_CLOUDHSM_ML_DSA_KEY_PAIR_GEN, CKM_CLOUDHSM_ML_DSA) rather than the standard CKM_ML_DSA, and no ML-KEM mechanism; Google Cloud KMS lists its PQC algorithms at the software protection level only, with none for HSM keys. Keep three statements apart for AWS: ML-DSA works in the HSM; AWS says it is available in FIPS mode on hsm2m.medium from 1 September 2026; and the NIST Security Policy for the same module (CMVP #4703) lists ML-DSA and ML-KEM as non-approved services, with no PQC algorithm on the certificate. We have not found a document that reconciles the last two, so ask the vendor which applies to your cluster. For ML-KEM key exchange, also check which interface exposes it in the exact firmware or release you run: nShield, for example, added ML-KEM to PKCS#11 only in Security World v13.9.3.',
+        'Cloud HSM PQC support is uneven rather than absent, and the interface differs from the standard one. AWS CloudHSM documents ML-DSA only, through vendor-defined mechanisms (CKM_CLOUDHSM_ML_DSA_KEY_PAIR_GEN, CKM_CLOUDHSM_ML_DSA) rather than the standard CKM_ML_DSA, and no ML-KEM mechanism; Google Cloud KMS lists its PQC algorithms at the software protection level only, with none for HSM keys. Keep the AWS and CMVP claims distinct: ML-DSA works in the HSM; AWS says it is available in FIPS mode on hsm2m.medium from 1 September 2026; CMVP #4703 (Marvell LS2 HSM Family, updated 12 November 2026) still lists ML-DSA and ML-KEM as non-approved algorithms with no PQC algorithm on the certificate; and while Marvell’s separate CMVP #5588 (LS2 HSM Family module, validated 16 November 2026) now approves ML-KEM and ML-DSA, you must verify with AWS whether your cluster’s deployed firmware build matches the exact validated firmware version on #5588 rather than assuming module-family equivalence. For ML-KEM key exchange, also check which interface exposes it in the exact firmware or release you run: nShield, for example, added ML-KEM to PKCS#11 only in Security World v13.9.3.',
       config: { step: 1 },
     },
     {
@@ -85,7 +86,7 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       badge: 'Migration',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'With Thales Luna 7 selected, this sample assumes 30-60 min/HSM and one-at-a-time upgrades: 10 HSMs therefore give an illustrative 5-10 hour maintenance range, not a verified vendor timing or service-disruption result. Logical partitions alone do not establish uninterrupted service. Evaluate supported partition/failover capacity, compatibility and rollback with your own tools before relying on continuity. For this case’s explicit validation-records request, inspect the target firmware, exact module configuration, selected-algorithm records and the catalogue FIPS certificate note. Whether CMVP work is needed depends on the actual change and certificate scope; it is not an automatic requirement for every functional planning case. Under the CMVP Management Manual (version 2.7, 9 April 2026) the route is an Update (UPDT) only if each category of security change (approved algorithms, SSPs, approved services, self-tests, FSM states) stays under 30%; otherwise the module goes through a Full Submission (FS). The Learn tab panel "What the lab tests" quotes the sources.',
+        'With Thales Luna 7 selected, this sample assumes 30-60 min/HSM and one-at-a-time upgrades: 10 HSMs therefore give an illustrative 5-10 hour maintenance range, not a verified vendor timing or service-disruption result. Logical partitions alone do not establish uninterrupted service. Evaluate supported partition/failover capacity, compatibility and rollback with your own tools before relying on continuity. For this case’s explicit validation-records request, inspect the target firmware, exact module configuration, selected-algorithm records and the catalogue FIPS certificate note. Whether CMVP work is needed depends on the actual change and certificate scope; it is not an automatic requirement for every functional planning case. Under the CMVP Management Manual (version 2.8, 20 November 2026) the route is an Update (UPDT) only if each category of security change (approved algorithms, SSPs, approved services, self-tests, FSM states) stays under 30%; otherwise the module goes through a Full Submission (FS). The Learn tab panel "What the lab tests" quotes the sources.',
       config: { step: 2 },
     },
     {
@@ -96,7 +97,7 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       badge: 'FIPS',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'ML-KEM and ML-DSA carry the most validations in the tracker, across both algorithm (CAVP) and module (CMVP) certificates. Several Level 3 HSM module certificates list ML-KEM and ML-DSA as approved (Thales Luna T7 #5450, Kryptus #5282, Crypto4A #5497, Sansec #5503), while others from the same vendors list none (Luna K7 #4684, nShield 5s #5329 and #4745; Luna M7 #5300 lists only LMS). Read the approved-algorithm list of the exact certificate rather than a vendor name — that is the point of the exercise. An algorithm certificate is a prerequisite for listing an approved algorithm on a module certificate, but it is not a module certificate.',
+        'ML-KEM and ML-DSA carry the most validations in the tracker, across both algorithm (CAVP) and module (CMVP) certificates. Six Level 3 HSM module certificates list ML-KEM and ML-DSA as approved (Thales Luna T7 #5450, Kryptus #5282, Crypto4A #5497, Sansec #5503, Beijing JN TASS Crypto Engine #5567, Marvell LS2 HSM Family module #5588), while others list none (Luna K7 #4684, nShield 5s #5329 and #4745, Marvell LS2 #4703 and #5502; Luna M7 #5300 and Fortanix DSM Appliance #5555 list only LMS). Read the approved-algorithm list and exact validated firmware version of the specific certificate rather than a vendor or hardware-family name — that is the point of the exercise. An algorithm certificate (such as Securosys Primus CAVP A6129–A6131) is a prerequisite for listing an approved algorithm on a module certificate, but it is not a module certificate.',
       config: { step: 3 },
     },
     {
@@ -121,11 +122,11 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand PKCS#11 PQC operations, HSM vendor selection,
-          firmware migration planning, and FIPS validation. Each exercise pre-configures the
-          Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          firmware migration planning, and FIPS validation. Each exercise opens the relevant
+          Workshop step &mdash; click &quot;Open step&quot;, then follow the scenario described.
         </p>
       </div>
 
@@ -135,9 +136,9 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -147,13 +148,11 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -165,20 +164,20 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
             <div className="flex items-center gap-3">
               <BookOpen size={24} className="text-primary" />
               <div>
-                <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+                <h3 className="type-block-title">Test Your Knowledge</h3>
                 <p className="text-sm text-muted-foreground">
                   Take the PQC quiz to test what you&apos;ve learned about HSM operations and PQC
                   integration.
                 </p>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/learn/quiz')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            <RoleButton
+              emphasis="secondary"
+              onClick={() => navigate('/learn/quiz?category=hsm-pqc')}
+              className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
             >
               Take Quiz <ArrowRight size={14} />
-            </Button>
+            </RoleButton>
           </div>
         </div>
       )}

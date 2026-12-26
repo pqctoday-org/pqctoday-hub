@@ -10,14 +10,15 @@ import { TILES } from '@/data/exploreTiles'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 
 export function ExploreHeader({ forYou }: Pick<PageHeaderProps, 'forYou'>) {
   return (
     <PageHeader
-      eyebrow="Explore"
       title="Explore PQC Today"
       titleClassName="page-title"
-      summary="Post-quantum cryptography is changing how the world secures data. Pick a topic to start exploring — no background required."
+      decision={PILOT_SITE_PAGES.explore.decision}
+      takeaway={PILOT_SITE_PAGES.explore.takeaway}
       count={{ value: TILES.length, unit: 'topics' }}
       forYou={forYou}
     />

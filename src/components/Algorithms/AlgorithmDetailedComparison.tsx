@@ -36,7 +36,8 @@ import { AlgorithmViewer, algorithmTag } from './AlgorithmViewer'
 import { algoMatchesHighlight } from './highlightMatch'
 import { tierChip } from './algorithmChips'
 import { compareMissingLast } from '@/components/ui/missingData'
-import { MissingAwareText } from '@/components/ui/NeedsDataCue'
+import type { AlgorithmStatusTier } from '../../data/algorithmStatusTier'
+import { SpacedMissingAwareText } from './MissingValueCue'
 
 /**
  * What the RAM column can and cannot tell a reader.
@@ -53,13 +54,57 @@ import { MissingAwareText } from '@/components/ui/NeedsDataCue'
  * a reader comparing two rows with the same value deserves to know why.
  */
 const RAM_CAVEAT =
-  'Coarse family-level estimates from the algorithm catalogue, not measured per parameter set — ' +
+  'Coarse family-level estimates from the algorithm catalog, not measured per parameter set — ' +
   'some parameter sets within a family share a single figure. They carry no sign/verify ' +
   'qualifier, and for lattice signatures those differ by roughly an order of magnitude. ' +
   'Measure on your own target before sizing hardware.'
 
 type SortField = 'name' | 'type' | 'pubkey' | 'sig' | 'ram'
 type SortDir = 'asc' | 'desc'
+
+const PRIMARY_NIST_FINAL_PREFIXES: readonly { prefix: string; rank: number }[] = [
+  { prefix: 'ml-kem', rank: 0 },
+  { prefix: 'ml-dsa', rank: 1 },
+  { prefix: 'slh-dsa', rank: 2 },
+]
+
+const STATUS_TIER_SORT_ORDER: Record<AlgorithmStatusTier, number> = {
+  final: 10,
+  'fips-draft': 20,
+  'sp-draft': 25,
+  regional: 30,
+  'ietf-draft': 40,
+  'round2-candidate': 50,
+  'round4-not-selected': 60,
+  'non-standardized': 70,
+  placeholder: 80,
+  eliminated: 90,
+  unverified: 100,
+}
+
+function standardizedFirstRank(algo: Pick<AlgorithmDetail, 'name' | 'statusTier'>): number {
+  const lower = algo.name.toLowerCase()
+  if (algo.statusTier === 'final') {
+    for (const entry of PRIMARY_NIST_FINAL_PREFIXES) {
+      if (lower.startsWith(entry.prefix)) return entry.rank
+    }
+  }
+  return STATUS_TIER_SORT_ORDER[algo.statusTier] ?? 99
+}
+
+/**
+ * Default comparator for Detailed Comparison: puts Standardized / NIST Final PQC
+ * algorithms (ML-KEM, ML-DSA, SLH-DSA, then other final standards) ahead of drafts,
+ * regional winners, candidates, and unverified entries (e.g. Aigis-*).
+ */
+export function compareAlgorithmsStandardizedFirst(
+  a: Pick<AlgorithmDetail, 'name' | 'statusTier'>,
+  b: Pick<AlgorithmDetail, 'name' | 'statusTier'>
+): number {
+  const rankDiff = standardizedFirstRank(a) - standardizedFirstRank(b)
+  if (rankDiff !== 0) return rankDiff
+  return a.name.localeCompare(b.name, undefined, { numeric: true })
+}
 
 interface AlgorithmDetailedComparisonProps {
   highlightAlgorithms?: Set<string>
@@ -297,18 +342,18 @@ function ByteSize({
   field,
 }: {
   algo: AlgorithmDetail
-  field: 'publicKey' | 'signatureOrCiphertext'
+  field: 'publicKey' | 'privateKey' | 'signatureOrCiphertext'
 }) {
   const text = formatAlgorithmSize(algo, field)
   if (algorithmSizeState(algo, field) === 'stated') return <>{text}</>
-  return <MissingAwareText text={text} />
+  return <SpacedMissingAwareText text={text} />
 }
 
 /** Stack RAM's shared text ("~6,000 B" for an estimate), or its missing-data words. */
 function RamSize({ algo }: { algo: AlgorithmDetail }) {
   const text = formatStackRam(algo)
   if (stackRamState(algo) === 'stated') return <>{text}</>
-  return <MissingAwareText text={text} />
+  return <SpacedMissingAwareText text={text} />
 }
 
 /** The table: one row per algorithm carrying every metric, sortable, with a pick box. */
@@ -325,13 +370,15 @@ function BrowseTable({
   onOpenAlgorithm,
   onClearFilters,
 }: BrowseTableProps) {
-  const [sort, setSort] = useState<{ key: SortField; dir: SortDir }>({ key: 'name', dir: 'asc' })
+  const [sort, setSort] = useState<{ key: SortField; dir: SortDir } | null>(null)
 
   const handleSort = (field: string) =>
     setSort((s) =>
-      s.key === field
-        ? { key: s.key, dir: s.dir === 'asc' ? 'desc' : 'asc' }
-        : { key: field as SortField, dir: 'asc' }
+      s?.key !== field
+        ? { key: field as SortField, dir: 'asc' }
+        : s.dir === 'asc'
+          ? { key: s.key, dir: 'desc' }
+          : null
     )
 
   // A field's own value, or null when it is missing; each field is judged on its own evidence state.
@@ -343,6 +390,9 @@ function BrowseTable({
       : algorithmSizeBytes(algo, key === 'pubkey' ? 'publicKey' : 'signatureOrCiphertext')
 
   const sorted = useMemo(() => {
+    if (!sort) {
+      return [...algorithms].sort(compareAlgorithmsStandardizedFirst)
+    }
     const dir = sort.dir === 'asc' ? 1 : -1
     return [...algorithms].sort((a, b) => {
       switch (sort.key) {
@@ -380,7 +430,7 @@ function BrowseTable({
               {a.securityLevel ? (
                 formatSecurityLevel(a)
               ) : (
-                <MissingAwareText text={formatSecurityLevel(a)} />
+                <SpacedMissingAwareText text={formatSecurityLevel(a)} />
               )}
             </span>
             <span className="flex flex-wrap gap-1">
@@ -389,6 +439,9 @@ function BrowseTable({
                 cnsa.status === 'approved-limited' ||
                 cnsa.status === 'excluded') && (
                 <Chip family="category" word={cnsa.label} title={cnsa.rationale} />
+              )}
+              {a.cryptoFamily === 'Symmetric' && (
+                <Chip family="category" word="Symmetric (non-PQC)" />
               )}
               {a.hasResearchGap && (
                 <Chip
@@ -404,7 +457,7 @@ function BrowseTable({
     },
     {
       key: 'type',
-      header: 'Family',
+      header: 'Type',
       sortable: true,
       phone: 'meta',
       phoneText: (a) => a.family,
@@ -417,6 +470,11 @@ function BrowseTable({
       phone: 'meta',
       phoneText: (a) => formatAlgorithmSize(a, 'publicKey'),
       render: (a) => <ByteSize algo={a} field="publicKey" />,
+    },
+    {
+      key: 'privkey',
+      header: 'Priv key',
+      render: (a) => <ByteSize algo={a} field="privateKey" />,
     },
     {
       key: 'sig',
@@ -488,14 +546,14 @@ function BrowseTable({
       info={
         <>
           <strong>How to compare responsibly.</strong> Start with function and security level, then
-          compare serialized sizes and protocol fit. Catalogue performance text is historical and
+          compare serialized sizes and protocol fit. Catalog performance text is historical and
           heterogeneous; it is not a fair ranking. Use a shared-harness dataset or measure the exact
           operation and implementation on your target. <strong>RAM figures are approximate.</strong>{' '}
           {RAM_CAVEAT} All filters apply to both views.
         </>
       }
       dataAttrs={{ 'data-workshop-target': 'section-algorithm-detailed' }}
-      caption="Algorithm catalogue: sizes, security level and maturity for the rows matching the current filters"
+      caption="Algorithm catalog: sizes, security level and maturity for the rows matching the current filters"
       columns={columns}
       rows={sorted}
       getTag={algorithmTag}
@@ -506,7 +564,7 @@ function BrowseTable({
       openTag={selectedAlgoId ? `ALG:${selectedAlgoId}` : null}
       rowMarked={(a) => isHighlighted(a, highlightAlgorithms)}
       rowAttrs={(a) => ({ 'data-deeplink-id': a.name })}
-      sort={sort}
+      sort={sort ?? undefined}
       onSort={handleSort}
       select={select}
       emptyThing="algorithms"

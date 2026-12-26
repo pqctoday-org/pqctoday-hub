@@ -400,14 +400,18 @@
       "pt_id": "PT-009",
       "version": "1.0.7",
       "name": "PQC VPN Simulator",
-      "description": "Full IKEv2 handshake in WASM with PKCS#11 crypto routed through softhsmv3. Inspect live C_* calls, ECDH key exchange, and PSK authentication between initiator and responder.",
+      "description": "Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3. Compare classical, hybrid and pure ML-KEM key exchange, authenticate with a pre-shared key or with ML-DSA, SLH-DSA, composite or RSA certificates, and add a post-quantum pre-shared key or a rekey.",
       "category": "Protocol Simulations",
       "algorithms": [
         "IKEv2",
         "ML-KEM-768",
         "ML-DSA-65",
+        "SLH-DSA",
+        "Composite ML-DSA",
+        "RSA",
         "ECDH",
         "AES-256-CBC",
+        "AES-256-GCM",
         "HMAC-SHA2-256",
         "PKCS#11"
       ],
@@ -422,6 +426,12 @@
         "ecdh",
         "wasm",
         "charon",
+        "ppk",
+        "rfc 8784",
+        "rekey",
+        "composite",
+        "slh-dsa",
+        "cnsa",
         "strongswan",
         "pqc",
         "hybrid",
@@ -431,7 +441,7 @@
       "requires": ["sab", "threads", "chromium"],
       "recommendedPersonas": ["developer", "architect", "ops", "researcher"],
       "intro": {
-        "whatYouWillDo": "Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2.",
+        "whatYouWillDo": "Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2. Optionally add an RFC 8784 post-quantum pre-shared key, rekey the running tunnel, or switch to the CNSA 2.0 algorithms.",
         "workedExample": "Select Hybrid with ML-KEM-768 and press Run IKEv2 exchange: the charon log tags IKE_SA_INIT, IKE_INTERMEDIATE and IKE_AUTH lines, the status turns to Tunnel Established, and Tunnel Statistics report Total Bytes, Round Trips and Quantum-Safe: KEX ✓."
       },
       "hasOutput": true,
@@ -466,7 +476,7 @@
       "recommendedPersonas": ["developer", "architect", "researcher"],
       "intro": {
         "whatYouWillDo": "Pick a PQC KEX (hybrid or pure ML-KEM) and an ML-DSA or SLH-DSA host key, press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.",
-        "workedExample": "With the default mlkem768-curve25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes."
+        "workedExample": "With the default mlkem768x25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes."
       },
       "hasOutput": true,
       "outputSpec": "Algorithm identifiers, key/signature/share byte counts, operation timing and logs. Bundled OpenSSH handshake results and modeled protocol-sequence illustrations are identified separately."
@@ -898,7 +908,7 @@
       "pt_id": "PT-023",
       "version": "1.0.7",
       "name": "OpenSSL Studio",
-      "description": "Full OpenSSL v3.6.3 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM",
+      "description": "Full OpenSSL v4.1.1 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM",
       "category": "OpenSSL Studio",
       "algorithms": ["RSA", "EC", "Ed25519", "ML-KEM", "ML-DSA", "SLH-DSA", "AES", "HKDF", "X.509"],
       "moduleLink": "/playground/openssl-studio",
@@ -1021,8 +1031,8 @@
       "hasOutput": true,
       "outputSpec": "Issued X.509 cert (PEM) chained to the workshop mock CA root, signed with ML-DSA-65. Chain verification must succeed (openssl verify -CAfile root.crt ee.crt → OK).",
       "opensourceTool": {
-        "name": "OpenSSL 3.6 cmp",
-        "url": "https://www.openssl.org/docs/man3.6/man1/openssl-cmp.html"
+        "name": "OpenSSL 4.1 cmp",
+        "url": "https://www.openssl.org/docs/man4.1/man1/openssl-cmp.html"
       }
     },
     {
@@ -1030,7 +1040,7 @@
       "pt_id": "PT-031",
       "version": "1.0.4",
       "name": "S/MIME & CMS Workshop",
-      "description": "Real OpenSSL 3.6 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt. Toggle routes signing key through softhsmv3 PKCS#11.",
+      "description": "Real OpenSSL 4.1 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt. Toggle routes signing key through softhsmv3 PKCS#11.",
       "category": "OpenSSL Studio",
       "algorithms": [
         "ML-DSA-44",
@@ -1065,14 +1075,14 @@
       "requires": [],
       "recommendedPersonas": ["developer", "architect", "researcher"],
       "intro": {
-        "whatYouWillDo": "Sign, verify, encrypt and decrypt CMS messages with real OpenSSL 3.6 running in the browser, using ML-DSA, SLH-DSA and ML-KEM-768.",
+        "whatYouWillDo": "Sign, verify, encrypt and decrypt CMS messages with real OpenSSL 4.1 running in the browser, using ML-DSA, SLH-DSA and ML-KEM-768.",
         "workedExample": "An ML-DSA-65 CMS SignedData signed and verified end to end, then an ML-KEM-768 AuthEnvelopedData encrypted and decrypted; toggle the signing key through the PKCS#11 provider."
       },
       "hasOutput": true,
       "outputSpec": "CMS SignedData DER blob: outer ASN.1 SEQUENCE header (30 82 …), recovered plaintext matches input byte-for-byte. KEM path: decrypted plaintext matches DEFAULT_PAYLOAD.",
       "opensourceTool": {
-        "name": "OpenSSL 3.6 cms",
-        "url": "https://www.openssl.org/docs/man3.6/man1/openssl-cms.html"
+        "name": "OpenSSL 4.1 cms",
+        "url": "https://www.openssl.org/docs/man4.1/man1/openssl-cms.html"
       }
     },
     {
@@ -3566,7 +3576,7 @@
     {
       "path": "/playground/email-signing",
       "title": "S/MIME & CMS Workshop — PQC Crypto Lab | PQC Today",
-      "description": "Real OpenSSL 3.6 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt.",
+      "description": "Real OpenSSL 4.1 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt.",
       "kind": "browser-tool",
       "index": true,
       "sourceGlobs": [
@@ -3743,7 +3753,7 @@
     {
       "path": "/playground/openssl-studio",
       "title": "OpenSSL Studio — PQC Crypto Lab | PQC Today",
-      "description": "Full OpenSSL v3.6.3 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM",
+      "description": "Full OpenSSL v4.1.1 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM",
       "kind": "browser-tool",
       "index": true,
       "sourceGlobs": [
@@ -4210,7 +4220,7 @@
     {
       "path": "/playground/vpn-sim",
       "title": "PQC VPN Simulator — PQC Crypto Lab | PQC Today",
-      "description": "Full IKEv2 handshake in WASM with PKCS#11 crypto routed through softhsmv3. Inspect live C_* calls, ECDH key exchange, and PSK authentication between…",
+      "description": "Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3.",
       "kind": "browser-tool",
       "index": true,
       "sourceGlobs": [

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { X, ChevronDown, ChevronRight, ExternalLink } from 'lucide-react'
+import { X, ExternalLink } from 'lucide-react'
 import gsmaVectors from '@/data/kat/gsma_suci_ts33501_annex_c.json'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface GsmaTestDataModalProps {
   open: boolean
@@ -53,8 +55,7 @@ function HexField({ label, value, mono = true }: { label: string; value: string;
           variant="ghost"
           onClick={copy}
           aria-label={`${copied ? 'Copied' : 'Copy'} ${label}`}
-          className="text-xs text-muted-foreground hover:text-primary shrink-0 pt-1"
-          title={`${copied ? 'Copied' : 'Copy'} ${label}`}
+          className="text-xs text-muted-foreground hover:text-primary shrink-0 pt-1 max-md:min-h-touch max-md:min-w-touch"
         >
           {copied ? '✓' : '⎘'}
         </Button>
@@ -64,34 +65,25 @@ function HexField({ label, value, mono = true }: { label: string; value: string;
 }
 
 function VectorCard({ vector }: { vector: VectorEntry }) {
-  const [expanded, setExpanded] = useState(false)
   const profileColor =
     vector.profile === 'A' ? 'border-primary/40 bg-primary/5' : 'border-secondary/40 bg-secondary/5'
   const schemeParts = vector.scheme_output_parts
 
   return (
     <div className={`rounded-lg border ${profileColor} overflow-hidden`}>
-      <Button
-        variant="ghost"
-        onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center justify-between p-3 text-left hover:bg-muted/30 transition-colors"
-      >
-        <div>
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider mr-2">
-            Profile {vector.profile}
+      <Expander
+        title={
+          <span>
+            <span className="type-eyebrow text-muted-foreground mr-2">
+              Profile {vector.profile}
+            </span>
+            <span className="text-xs text-muted-foreground">Scheme {vector.scheme_id}</span>
+            <span className="text-xs text-muted-foreground ml-2">· {vector.supi_type}</span>
           </span>
-          <span className="text-xs text-muted-foreground">Scheme {vector.scheme_id}</span>
-          <span className="text-xs text-muted-foreground ml-2">· {vector.supi_type}</span>
-        </div>
-        {expanded ? (
-          <ChevronDown size={14} className="text-muted-foreground" />
-        ) : (
-          <ChevronRight size={14} className="text-muted-foreground" />
-        )}
-      </Button>
-
-      {expanded && (
-        <div className="px-3 pb-3 border-t border-border/40 pt-3 space-y-3">
+        }
+        className="px-3"
+      >
+        <div className="pb-3 pt-1 space-y-3">
           {vector.supi_example && (
             <div className="text-xs text-muted-foreground italic">
               SUPI: <span className="font-mono text-foreground">{vector.supi_example}</span>
@@ -99,7 +91,7 @@ function VectorCard({ vector }: { vector: VectorEntry }) {
           )}
 
           <div>
-            <div className="text-xs font-semibold text-foreground mb-1">Home Network Key Pair</div>
+            <div className="type-block-title mb-1">Home Network Key Pair</div>
             {vector.hn_priv_hex && <HexField label="HN Private Key" value={vector.hn_priv_hex} />}
             {vector.hn_pub_compressed_hex && (
               <HexField label="HN Public Key (compressed)" value={vector.hn_pub_compressed_hex} />
@@ -113,9 +105,7 @@ function VectorCard({ vector }: { vector: VectorEntry }) {
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-foreground mb-1">
-              Ephemeral Key Pair (USIM)
-            </div>
+            <div className="type-block-title mb-1">Ephemeral Key Pair (USIM)</div>
             {vector.eph_priv_hex && (
               <HexField label="Ephemeral Private Key" value={vector.eph_priv_hex} />
             )}
@@ -135,11 +125,9 @@ function VectorCard({ vector }: { vector: VectorEntry }) {
 
           {schemeParts && (
             <div>
-              <div className="text-xs font-semibold text-foreground mb-1">
+              <div className="type-block-title mb-1">
                 Scheme Output Breakdown
-                <span className="text-muted-foreground font-normal ml-1">
-                  (EphPub ‖ Ciphertext ‖ MAC)
-                </span>
+                <span className="text-muted-foreground ml-1">(EphPub ‖ Ciphertext ‖ MAC)</span>
               </div>
               {(schemeParts.eph_pub ?? schemeParts.eph_pub_compressed) && (
                 <HexField
@@ -176,20 +164,27 @@ function VectorCard({ vector }: { vector: VectorEntry }) {
             </div>
           )}
         </div>
-      )}
+      </Expander>
     </div>
   )
 }
 
 export const GsmaTestDataModal: React.FC<GsmaTestDataModalProps> = ({ open, onClose }) => {
+  const dialogRef = useFocusTrap(open, onClose)
   if (!open) return null
 
   const vectors =
     (gsmaVectors as { official_3gpp_vectors?: VectorEntry[] }).official_3gpp_vectors ?? []
 
   return (
-    <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center bg-black/60">
-      <div className="relative bg-background border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col mx-4">
+    <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center bg-scrim/60">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="3GPP TS 33.501 Annex C.4 — Reference Vectors"
+        className="relative bg-background border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col mx-4"
+      >
         {/* Header */}
         <div className="flex items-start justify-between p-4 border-b border-border shrink-0">
           <div>
@@ -204,7 +199,7 @@ export const GsmaTestDataModal: React.FC<GsmaTestDataModalProps> = ({ open, onCl
             variant="ghost"
             onClick={onClose}
             aria-label="Close reference vectors"
-            className="text-muted-foreground hover:text-foreground p-1"
+            className="text-muted-foreground hover:text-foreground p-1 max-md:min-h-touch max-md:min-w-touch"
           >
             <X size={16} />
           </Button>
@@ -242,7 +237,7 @@ export const GsmaTestDataModal: React.FC<GsmaTestDataModalProps> = ({ open, onCl
           <Button
             variant="ghost"
             onClick={onClose}
-            className="text-sm px-3 py-1.5 rounded border border-border hover:bg-muted transition-colors text-foreground"
+            className="text-sm px-3 py-1.5 rounded border border-border hover:bg-muted transition-colors text-foreground max-md:min-h-touch"
           >
             Close
           </Button>

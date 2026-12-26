@@ -4,8 +4,8 @@ import type { SourcedSectionData } from '@/components/PKILearning/common/Sourced
 /** Every sentence reports what the named Library document says, at the place given. */
 export const COMSEC_POLICY_SECTION: SourcedSectionData = {
   id: 'comsec-policy',
-  title: 'Communications Security Policies and Procedures',
-  lead: 'This section introduces communications security (COMSEC) policies and procedures for government and defence security staff. Understanding this topic matters for daily key management and product acquisition during the transition to post-quantum cryptography.',
+  title: '6. Communications Security Policies and Procedures',
+  lead: 'This section introduces communications security (COMSEC) policies and procedures for government and defense security staff. Understanding this topic matters for daily key management and product acquisition during the transition to post-quantum cryptography.',
   nice: [
     {
       id: 'K0671',
@@ -18,7 +18,7 @@ export const COMSEC_POLICY_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'K0671-01',
-          text: 'CNSSP 15 describes requirements, roles, and responsibilities for using public cryptologic protocols and algorithms to protect NSS, and states that the Director of NSA will review and approve all key management plans and key specifications.',
+          text: 'The 2016 edition of CNSSP 15, since reissued in March 2025, describes requirements, roles, and responsibilities for using public cryptologic protocols and algorithms to protect NSS, and states that the Director of NSA will review and approve all key management plans and key specifications.',
           sourceId: 'CNSSP 15',
           edition:
             'CNSS Policy 15 — Use of Public Standards for Secure Information Sharing, 2016-10',
@@ -27,11 +27,10 @@ export const COMSEC_POLICY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0671-03',
-          text: 'NSM-8 requires agencies that own or operate NSS to use NSA-approved public standards-based cryptographic protocols, or NSA-approved mission-unique protocols if mission-unique requirements preclude them, and bars authorising new systems without approved encryption algorithms and implementations unless the agency head authorises an exception.',
-          sourceId: 'NSM-8',
-          edition:
-            'National Security Memorandum 8 — Improving the Cybersecurity of National Security, DoD, and IC Systems, 2022-01',
-          locator: 'Section 1(b)(iv)',
+          text: 'The NSA CNSA 2.0 advisory says that using a cryptographic algorithm the National Manager did not approve is generally not allowed on NSS, and requires a waiver specific to the algorithm, implementation, and use case.',
+          sourceId: 'NSA CNSA 2.0',
+          edition: 'Announcing the Commercial National Security Algorithm Suite 2.0, 2022-09',
+          locator: 'PDF p. 1',
         },
         {
           id: 'K0671-04',
@@ -55,7 +54,7 @@ export const COMSEC_POLICY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0671-06',
-          text: 'NIST SP 800-57 Part 2 Rev. 1 recommends that a Key Management Specification describe device or application support for accounting for keying material and appropriate authorisation mechanisms to control its use.',
+          text: 'NIST SP 800-57 Part 2 Rev. 1 recommends that a Key Management Specification describe device or application support for accounting for keying material and appropriate authorization mechanisms to control its use.',
           sourceId: 'NIST-SP-800-57-Pt2-R1',
           edition:
             'Recommendation for Key Management, Part 2: Best Practices for Key Management Organizations, 2019-05',

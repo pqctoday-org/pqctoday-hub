@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the OSPQC ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after OSPQC
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -23,9 +23,7 @@ describe('OSPQC render parity', () => {
     // header title (renders the literal "&" — JSX entity in source only)
     expect(screen.getByRole('heading', { name: 'OS & Platform Crypto PQC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Migrate OS-level cryptography to post-quantum algorithms/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

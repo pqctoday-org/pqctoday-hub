@@ -39,11 +39,11 @@ const CRYPTO_COMPONENTS: CryptoComponent[] = [
     component: 'SSH Daemon (sshd)',
     category: 'Remote Access',
     currentAlgorithm: 'RSA-4096 / Ed25519 host keys + ECDH key exchange',
-    osDependency: 'OpenSSH (libcrypto / liboqs)',
+    osDependency: 'OpenSSH (libcrypto)',
     quantumRisk: 'critical',
     migrationEffort: 'medium',
     notes:
-      'Host keys authenticate servers and are a future impersonation risk; classical session key exchange creates the harvest-now-decrypt-later risk. ML-DSA-65 host keys are named ssh-mldsa-65 in the Internet-Draft draft-sfluhrer-ssh-mldsa-06 (this lesson writes ssh-mldsa65 for short); an Internet-Draft is not a standard. Key exchange uses the mlkem768x25519-sha256 hybrid — supported since OpenSSH 9.9 and the default since OpenSSH 10.0.',
+      'Host keys authenticate servers and are a future impersonation risk; classical session key exchange creates the harvest-now-decrypt-later risk. ML-DSA-65 host keys are named ssh-mldsa-65 in the Internet-Draft draft-sfluhrer-ssh-mldsa-08 (this lesson writes ssh-mldsa65 for short); an Internet-Draft is not a standard. Key exchange uses the mlkem768x25519-sha256 hybrid — supported since OpenSSH 9.9 and the default since OpenSSH 10.0.',
   },
   {
     id: 'package-manager',
@@ -75,8 +75,7 @@ const CRYPTO_COMPONENTS: CryptoComponent[] = [
     osDependency: '/etc/ssl/certs (Linux) / Keychain (macOS) / CertMgr (Windows)',
     quantumRisk: 'high',
     migrationEffort: 'low',
-    notes:
-      "Root CA bundle requires adding PQC trust anchors. Browsers and OS vendors are tracking parallel PQC root programs. ISRG (Let's Encrypt) planning PQC intermediate CA.",
+    notes: 'Root CA bundle requires adding PQC trust anchors.',
   },
   {
     id: 'curl-wget',
@@ -222,20 +221,20 @@ export const OSCryptoInventory: React.FC = () => {
       <OsTlsPolicyEvidence />
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{CRYPTO_COMPONENTS.length}</div>
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
+          <div className="type-stat text-foreground">{CRYPTO_COMPONENTS.length}</div>
           <div className="text-xs text-muted-foreground">Components</div>
         </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-error">{criticalCount}</div>
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
+          <div className="type-stat text-status-error">{criticalCount}</div>
           <div className="text-xs text-muted-foreground">Critical Risk</div>
         </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{highCount}</div>
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
+          <div className="type-stat text-status-warning">{highCount}</div>
           <div className="text-xs text-muted-foreground">High Risk</div>
         </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-success">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
+          <div className="type-stat text-status-success">
             {CRYPTO_COMPONENTS.filter((c) => c.migrationEffort === 'low').length}
           </div>
           <div className="text-xs text-muted-foreground">Easy Wins</div>
@@ -311,7 +310,7 @@ export const OSCryptoInventory: React.FC = () => {
                   <td className="py-3 px-3">
                     <div className="font-medium text-foreground">{comp.component}</div>
                     <div className="text-muted-foreground mt-0.5">{comp.category}</div>
-                    <p className="text-[10px] text-foreground/60 mt-1 hidden sm:block">
+                    <p className="type-small text-foreground/60 mt-1 hidden sm:block">
                       {comp.notes}
                     </p>
                   </td>
@@ -323,7 +322,7 @@ export const OSCryptoInventory: React.FC = () => {
                   </td>
                   <td className="py-3 px-3 text-center">
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${risk.className}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${risk.className}`}
                     >
                       {risk.label}
                     </span>
@@ -357,8 +356,9 @@ export const OSCryptoInventory: React.FC = () => {
             fix via openssl.cnf / crypto-policies
           </li>
           <li>
-            <strong className="text-foreground">SSH Daemon</strong> — HNDL target; migrate host keys
-            when ssh-mldsa65 reaches production
+            <strong className="text-foreground">SSH Daemon</strong> — key exchange is the HNDL
+            control (hybrid ML-KEM is already available); migrate host keys once a client-supported
+            ML-DSA host key type is available
           </li>
           <li>
             <strong className="text-foreground">Certificate Store</strong> — add PQC trust anchors

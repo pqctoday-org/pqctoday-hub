@@ -19,7 +19,10 @@ import {
   ARCHETYPE_SLOTS,
   CheckYourself,
   EmptyState,
+  Expander,
   ForYouLine,
+  LearningFrame,
+  NextAction,
   NextCards,
   NoticeLine,
   HowItRunsChip,
@@ -53,6 +56,8 @@ import { ToolEvidenceNotice } from '@/components/ui/ToolEvidenceNotice'
 import { byRecord, useRevisions } from '@/hooks/useRevisions'
 import { playgroundToolRelations } from '@/data/toolRelations'
 import { EVIDENCE_BUNDLE_LINK } from '@/data/runTools'
+import { PILOT_HYBRID_ENCRYPT } from '@/data/pilotGrammarCopy'
+import { getPlaygroundCapabilityChecklist } from '@/data/playgroundCapabilityChecklists'
 import { runManifestSaveRequest } from '@/services/runEvidence'
 import { runManifestSummaryMarkdown } from '@/services/runEvidence'
 import { withEducationNoticeMarkdown } from '@/data/educationNotice'
@@ -60,11 +65,15 @@ import { downloadRunManifestJson } from '@/services/runRecordExport'
 import type { RunManifest } from '@/services/runManifest'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { useSandboxStore, isSandboxAvailable } from '@/store/useSandboxStore'
+import { useShellChromeStore } from '@/store/useShellChromeStore'
 import { useOptionalHsmContext } from '../hsm/HsmContext'
 import { additionalEvidenceLabels, evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
 import { FEATURE_PLAYGROUNDS } from '../cryptoLabMeta'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { hasWorldTool } from '@/components/World/worldCoverage'
+import { worldToolHref } from '@/components/World/worldHref'
 import { ToolRunContext, ToolRunsLine } from './ToolRunContext'
 import { toolCheckQuestions } from './toolChecks'
 import { groupPkcs11Calls, pkcs11CallOrigin } from './pkcs11Calls'
@@ -99,17 +108,13 @@ function ToolForYou({ route }: { route: string }) {
   if (!blocks) return null
   if (!persona) {
     return (
-      <details className="type-small" data-for-you>
-        <summary className="min-h-[24px] cursor-pointer list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
-          For you:{' '}
-          <b className="text-primary">
-            what this means <span aria-hidden="true">▸</span>
-          </b>
-        </summary>
-        <div className="pt-2">
-          <PersonaBlock route={route} bare />
-        </div>
-      </details>
+      <div className="type-small" data-for-you>
+        <Expander compact title="For you: what this means">
+          <div className="pt-2">
+            <PersonaBlock route={route} bare />
+          </div>
+        </Expander>
+      </div>
     )
   }
   // eslint-disable-next-line security/detect-object-injection -- PersonaId from the typed union
@@ -128,11 +133,14 @@ function ToolBrief({
   routeKey,
   toolId,
   module,
+  headerSaysFirst,
 }: {
   brief: ToolBriefText
   routeKey: string
   toolId: string
   module?: { to: string; title: string }
+  /** The page header's decision line already shows the first sentence: do not repeat it here. */
+  headerSaysFirst?: boolean
 }) {
   const { first, rest } = splitFirstSentence(brief.whatYouWillDo)
   const evidence = evidenceForTool(toolId)
@@ -140,7 +148,7 @@ function ToolBrief({
   const more = rest || evidence
   return (
     <ToolBriefCard
-      whatYouWillDo={first}
+      whatYouWillDo={headerSaysFirst ? undefined : first}
       more={
         more ? (
           <>
@@ -180,6 +188,8 @@ export interface ToolHeaderProps {
   /** The place Back goes: the catalogue, or the results a visitor came from. */
   back?: { label: string; onBack: () => void }
   endorse?: { toolId: string }
+  decision?: string
+  takeaway?: string
 }
 
 function ToolHeader({
@@ -191,26 +201,55 @@ function ToolHeader({
   module,
   back,
   endorse,
+  decision,
+  takeaway,
 }: ToolHeaderProps) {
   const { revisions, isLoading, error, retry } = useRevisions()
   const latest = ptId ? byRecord(revisions, 'tool', ptId)[0] : undefined
+  const worldToolId = endorse?.toolId ?? routeKey
+  const showWorldLink = hasWorldTool(worldToolId)
+  const focusMode = useShellChromeStore((s) => s.focusMode)
+  const setFocusMode = useShellChromeStore((s) => s.setFocusMode)
   const details = `**Tool:** ${name}\n**Category:** ${category}`
+  const backAction =
+    routeKey === 'hsm-capacity' ? (
+      <Link
+        to="/playground"
+        className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
+      >
+        Back to Playground
+      </Link>
+    ) : module ? (
+      <Link
+        to={module.to}
+        className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
+      >
+        <GraduationCap className="h-4 w-4" aria-hidden="true" />
+        Back to {module.title}
+      </Link>
+    ) : null
   return (
     <PageHeader
       titleClassName="page-title"
       breadcrumb={[{ label: 'Playground', href: '/playground' }, { label: category }]}
       title={name}
+      decision={decision}
+      takeaway={takeaway}
       titleAside={<HowItRunsChip word={meta.howItRuns} />}
       actions={
-        module ? (
-          <Link
-            to={module.to}
-            className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
-          >
-            <GraduationCap className="h-4 w-4" aria-hidden="true" />
-            Back to {module.title}
-          </Link>
-        ) : undefined
+        <div className="flex flex-wrap items-center gap-3">
+          {backAction}
+          {!focusMode && (
+            <RoleButton
+              emphasis="quiet"
+              dense
+              onClick={() => setFocusMode(true)}
+              className="hidden lg:inline-flex"
+            >
+              Focus
+            </RoleButton>
+          )}
+        </div>
       }
       meta={
         <div className="flex flex-wrap items-center gap-2" data-tool-header>
@@ -225,6 +264,13 @@ function ToolHeader({
               draftedByAi={latest?.authored_by_llm}
               verified={latest?.merge_timestamp}
               sourceHref={latest ? '/revisions' : undefined}
+            />
+          )}
+          {showWorldLink && (
+            <WorldLinkPill
+              to={worldToolHref(worldToolId)}
+              title="Open the City building and service that uses this tool"
+              testId="tool-world-link"
             />
           )}
           {back && (
@@ -379,6 +425,9 @@ export function PlaygroundToolFrame({
   if (!meta) throw new Error(`No Playground frame facts for "${routeKey}"`)
   const used = ARCHETYPE_SLOTS[meta.archetype]
   const has = (slot: ToolSlot) => used.includes(slot)
+  // The learning notes go in the side column beside a tool's controls, except on a full playground:
+  // a workbench needs its whole width, so its notes stay below it.
+  const notesBeside = has('T9') && meta.archetype !== 'fullPlayground'
 
   const panelParam = params.get('panel')
   const panelTab: 'calls' | 'keys' | null =
@@ -462,6 +511,13 @@ export function PlaygroundToolFrame({
     }
   }
 
+  const pilotHybrid = routeKey === 'hybrid-encrypt' ? PILOT_HYBRID_ENCRYPT : undefined
+  const capSpec = getPlaygroundCapabilityChecklist(toolId)
+  const toolDecision =
+    pilotHybrid?.decision ??
+    `How ${name} behaves on sample inputs and what capabilities to verify in your own tools.`
+  const toolTakeaway = pilotHybrid?.takeaway ?? capSpec.productionToolRequirements[0] ?? ''
+
   const questions = toolCheckQuestions(toolId)
   const slots: ToolFrameSlots = {}
   slots.T1 = (
@@ -474,6 +530,8 @@ export function PlaygroundToolFrame({
       module={module}
       back={back}
       endorse={{ toolId }}
+      decision={toolDecision}
+      takeaway={toolTakeaway}
     />
   )
   if (has('B') && !isSandboxAvailable(sandboxStatus))
@@ -481,9 +539,15 @@ export function PlaygroundToolFrame({
       <NoticeLine text="Runs in an access-gated Docker container. Connect the sandbox runtime to launch it. No scenario inputs are sent until you connect." />
     )
   slots.T2 = (
-    <div className="flex flex-col gap-3">
-      <ToolBrief brief={brief} routeKey={routeKey} toolId={toolId} module={module} />
-      <ToolRunContext toolId={toolId} />
+    <div className="flex flex-col gap-1.5">
+      <ToolBrief
+        brief={brief}
+        routeKey={routeKey}
+        toolId={toolId}
+        module={module}
+        headerSaysFirst={true}
+      />
+      {!notesBeside && has('T7') && <ToolRunContext toolId={toolId} />}
       {meta.archetype === 'sandboxScenario' && children}
     </div>
   )
@@ -606,7 +670,7 @@ export function PlaygroundToolFrame({
               ? [
                   {
                     id: 'learn',
-                    eyebrow: 'Practise in Learn',
+                    eyebrow: 'Practice in Learn',
                     title: module.title,
                     to: module.to,
                   },
@@ -686,6 +750,7 @@ export function PlaygroundToolFrame({
   if (!exitInLayout && has('T11')) {
     sections.push({
       id: 'next-and-related',
+      level: 'related',
       title: 'Next step and related content',
       summary: 'Where this tool leads and what else covers it',
       content: (
@@ -699,11 +764,73 @@ export function PlaygroundToolFrame({
   if (has('T11')) {
     sections.push({
       id: 'production-capabilities',
+      level: 'limits',
       title: 'Production tool capabilities and verification',
       summary: 'What this sample check establishes and what to require in production',
       content: <PlaygroundCapabilityBanner toolId={toolId} bare />,
     })
   }
+
+  const learningFrameNode = (
+    <LearningFrame
+      layout={notesBeside ? 'stack' : 'grid'}
+      shows={pilotHybrid ? pilotHybrid.learningFrame.shows : capSpec.whatCheckEstablishes}
+      limits={pilotHybrid ? pilotHybrid.learningFrame.limits : capSpec.sandboxLimitation}
+      withYourTools={
+        pilotHybrid
+          ? pilotHybrid.learningFrame.withYourTools
+          : (capSpec.productionToolRequirements[1] ?? capSpec.productionToolRequirements[0] ?? '')
+      }
+    />
+  )
+  const nextActionNode = (
+    <NextAction
+      hubStep={
+        pilotHybrid
+          ? pilotHybrid.nextAction.hubStep
+          : module
+            ? { label: `Continue ${module.title}`, href: module.to }
+            : { label: 'Compare PQC products in Migrate', href: '/migrate' }
+      }
+      ownToolsStep={
+        pilotHybrid
+          ? pilotHybrid.nextAction.ownToolsStep
+          : (capSpec.productionToolRequirements[2] ?? capSpec.productionToolRequirements[0] ?? '')
+      }
+    />
+  )
+
+  // Place LearningFrame + RunContext contiguously in the right-hand side column (T9) on
+  // archetypes that have T9, so limits & own-tools guidance stay right beside the workbench.
+  const sidePanelSlot = notesBeside ? (
+    <div className="flex flex-col gap-4">
+      {slots.T9}
+      <ToolRunContext toolId={toolId} />
+      {learningFrameNode}
+    </div>
+  ) : (
+    slots.T9
+  )
+
+  const outputSlot = has('T7') ? (
+    <div className="flex flex-col gap-4">
+      {slots.T7}
+      {!notesBeside && learningFrameNode}
+      {nextActionNode}
+    </div>
+  ) : (
+    slots.T7
+  )
+  const briefSlot = !has('T7') ? (
+    <div className="flex flex-col gap-4">
+      {slots.T2}
+      {!notesBeside && <ToolRunContext toolId={toolId} />}
+      {!notesBeside && learningFrameNode}
+      {nextActionNode}
+    </div>
+  ) : (
+    slots.T2
+  )
 
   return (
     <ToolSessionProvider value={session}>
@@ -713,14 +840,14 @@ export function PlaygroundToolFrame({
         header={slots.T1}
         notice={slots.B}
         seeded={slots.S}
-        brief={slots.T2}
+        brief={briefSlot}
         engine={slots.T3}
         tabs={slots.T4}
         setup={slots.T5}
         run={slots.T6}
-        output={slots.T7}
+        output={outputSlot}
         checks={slots.T8}
-        panel={slots.T9}
+        panel={sidePanelSlot}
         checkYourself={slots.T10}
         next={slots.T11}
         record={slots.T12}

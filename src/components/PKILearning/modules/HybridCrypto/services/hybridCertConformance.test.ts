@@ -87,6 +87,7 @@ const GENERATORS: Record<string, Generator> = {
 const EXPECTED_KU: Record<string, string> = {
   'pure-pqc': 'Digital Signature',
   'pure-pqc-slh': 'Digital Signature',
+  'alt-sig': 'Digital Signature',
   'related-certs': 'Digital Signature',
   'pure-pqc-kem': 'Key Encipherment',
   'composite-kem': 'Key Encipherment',
@@ -103,7 +104,7 @@ async function openssl(files: Record<string, string>, args: string[]) {
   return runOpenssl(ossl, args)
 }
 
-/** OpenSSL 3.6.3 registers no composite algorithms, so it cannot build a
+/** OpenSSL 4.1.1 registers no composite algorithms, so it cannot build a
  *  chain whose leaf carries a composite KEM key. @noble is the only oracle. */
 const NO_OPENSSL_ORACLE = new Set(['composite-kem'])
 

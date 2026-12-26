@@ -22,7 +22,7 @@ const A11Y = {
   includedImpacts: ['critical', 'serious'] as ('critical' | 'serious')[],
 }
 const WIDE = { width: 1440, height: 900 }
-const sheetCap = Math.min(0.4 * PHONE.height, 340)
+const sheetCap = Math.min(0.78 * PHONE.height, 680)
 
 async function noSpill(page: Page) {
   const spill = await page.evaluate(() => {
@@ -52,11 +52,9 @@ async function expectBottomSheet(page: Page) {
   // (seen on slower CI runners), so the size check is retried until the layout settles.
   await expect(async () => {
     const box = await sheet.boundingBox()
-    const bar = await page.locator('[data-mobile-bottom-bar]').boundingBox()
     expect(box).not.toBeNull()
-    expect(bar).not.toBeNull()
     expect(box!.height).toBeLessThanOrEqual(sheetCap + 1)
-    expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y + 1)
+    expect(box!.y + box!.height).toBeLessThanOrEqual(PHONE.height + 1)
   }).toPass({ timeout: 15_000 })
   return sheet
 }
@@ -154,7 +152,7 @@ for (const theme of ['light', 'dark'] as const) {
     test('A Library record opened from a Learn lesson is the same bottom sheet', async ({
       page,
     }) => {
-      await page.goto('/learn/stateful-signatures')
+      await page.goto('/learn/stateful-signatures?tab=learn')
       const box = page.getByRole('region', { name: 'Related resources' })
       await box.scrollIntoViewIfNeeded({ timeout: 30_000 })
       await box.getByRole('button', { name: /^Elsewhere on the Hub/ }).click()
@@ -177,6 +175,11 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(limits).toContainText(
         'do not establish institutional review or endorsement of this profile'
       )
+      // On a phone RecordViewer collapses Key facts when a detail body is present.
+      const keyFactsBtn = sheet.getByRole('button', { name: /^Key facts/ })
+      if ((await keyFactsBtn.getAttribute('aria-expanded')) === 'false') {
+        await keyFactsBtn.click()
+      }
       await expect(
         sheet.getByText(
           'Review flag recorded in the source data; this does not establish endorsement.'

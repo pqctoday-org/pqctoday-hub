@@ -27,7 +27,7 @@ vi.mock('@/components/Playground/acvpio/AcvpFormatPrototypePanel', async () => {
 })
 
 describe('public fixture loaders', () => {
-  it('load the exact pinned bytes (the prototype recognises them as NIST samples)', async () => {
+  it('load the exact pinned bytes (the prototype recognizes them as NIST samples)', async () => {
     for (const f of Object.values(PUBLIC_FIXTURES)) {
       const prepared = await preparePrompt(await f.loadPrompt())
       expect(prepared.ok, f.id).toBe(true)
@@ -48,7 +48,7 @@ describe('groupOutcomes (vector-set anatomy answers)', () => {
     }
   })
 
-  it('ML-DSA: external pure and internal external-mu groups execute, preHash groups are partly executable, internal raw-M′ groups unsupported', async () => {
+  it('ML-DSA: external pure groups execute, preHash groups are partly executable, internal groups (raw M′ and external μ) are unsupported through standard PKCS#11', async () => {
     const p = await preparePrompt(await PUBLIC_FIXTURES['ML-DSA-sigVer-FIPS204'].loadPrompt())
     if (!p.ok) throw new Error('fixture rejected')
     const o = groupOutcomes(p.plan.items)
@@ -56,13 +56,13 @@ describe('groupOutcomes (vector-set anatomy answers)', () => {
       const props = g.properties
       const expected =
         props.signatureInterface !== 'external'
-          ? props.externalMu === true
-            ? 'executes'
-            : 'unsupported'
+          ? 'unsupported'
           : props.preHash === 'preHash'
             ? 'partly'
             : 'executes'
       expect(o.get(g.tgId)?.actual, `tgId ${g.tgId}`).toBe(expected)
+      if (props.externalMu === true)
+        expect(o.get(g.tgId)?.reasons.join(' ')).toContain('vendor-defined mechanism')
     }
   })
 })
@@ -88,7 +88,7 @@ describe('VectorSetAnatomy', () => {
     expect(tg1).toHaveTextContent('C_EncapsulateKey')
     expect(tg1).toHaveTextContent('the standard PKCS#11 path cannot answer this test')
     expect(screen.getByTestId('tg-1-step3')).toHaveTextContent(
-      'This is the standard PKCS#11 v3.2 path only. Step 3 answers these tests through the engines’ labelled test-only inputs'
+      'This is the standard PKCS#11 v3.2 path only. Step 3 answers these tests through the engines’ labeled test-only inputs'
     )
     expect(
       within(tg1).getByRole('button', { name: 'Unsupported through standard PKCS#11' })

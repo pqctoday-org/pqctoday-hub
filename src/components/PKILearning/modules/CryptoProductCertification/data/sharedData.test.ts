@@ -22,7 +22,7 @@ describe('eIDAS / QSCD row of the scheme table', () => {
     expect(row?.current).toMatch(/listed assessment standard/)
     expect(row?.current).toMatch(/comparable security levels/)
     expect(row?.current).toMatch(/follows the assessment route used, not ACM alone/)
-    expect(row?.current).toMatch(/ACM v2 is guidance/)
+    expect(row?.current).toMatch(/ACM v3 is guidance/)
   })
 
   it('says the text read sets no algorithm or PQC deadline', () => {
@@ -46,7 +46,7 @@ describe('PCI row of the scheme table', () => {
 describe('market deadline labels', () => {
   it('keeps the binding label tied to the instrument scope and states what it omits', () => {
     expect(MANDATE_LABEL.HARD).toMatch(/within its own scope/)
-    expect(MANDATE_SCOPE_NOTE).toMatch(/applies only to the organisations, systems and functions/)
+    expect(MANDATE_SCOPE_NOTE).toMatch(/applies only to the organizations, systems and functions/)
     expect(MANDATE_SCOPE_NOTE).toMatch(/assumption of this scenario/)
   })
 })

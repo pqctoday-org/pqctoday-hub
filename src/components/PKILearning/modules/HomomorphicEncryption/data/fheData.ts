@@ -111,6 +111,8 @@ export interface FheQuantumExposure {
   component: string
   typical: string
   broken: boolean
+  /** shown instead of a plain No, when the weakness is not a quantum break */
+  note?: string
   fix: string
 }
 
@@ -154,7 +156,8 @@ export const FHE_QUANTUM_EXPOSURE: FheQuantumExposure[] = [
     id: 'stream',
     component: 'Transciphering stream cipher (TFHE-rs)',
     typical: 'Trivium (80-bit key)',
-    broken: true,
+    broken: false,
+    note: 'No, but its key is too short',
     fix: 'Kreyvium (128-bit key), also in TFHE-rs; Grover leaves 80-bit keys too short',
   },
 ]
@@ -181,9 +184,11 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     license: 'Apache-2.0',
     schemes: 'BGV, BFV, CKKS, multiparty (threshold)',
     wasm: 'Pure Go — compiles to WebAssembly with the standard Go toolchain',
-    currentVersion: '6.2.0',
+    caveat:
+      'v6.3.0 (December 2026) is a security release: it corrects the Gaussian sampling used for noise flooding and smudging, so update before relying on either',
+    currentVersion: '6.3.0',
     testedVersion: '6.2.0',
-    checkedOn: '2026-10-17',
+    checkedOn: '2026-12-24',
     url: 'https://github.com/tuneinsight/lattigo',
   },
   {
@@ -194,9 +199,9 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     schemes: 'BGV, BFV, CKKS, CGGI/FHEW, scheme switching, threshold, proxy re-encryption',
     wasm: 'Official openfhe-wasm port (Emscripten)',
     caveat: 'WASM port is work in progress — a subset of BGV/BFV/CKKS, no FHEW/TFHE',
-    currentVersion: '1.6.1',
+    currentVersion: '1.6.2',
     testedVersion: '1.6.0',
-    checkedOn: '2026-10-17',
+    checkedOn: '2026-12-24',
     url: 'https://github.com/openfheorg/openfhe-development',
   },
   {
@@ -207,9 +212,9 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     schemes: 'BFV, BGV, CKKS (no bootstrapping)',
     wasm: 'node-seal (community Emscripten build)',
     caveat: 'node-seal tracks SEAL 4.1.2, behind upstream',
-    currentVersion: '4.7.0',
+    currentVersion: '4.7.3',
     testedVersion: '4.1.2',
-    checkedOn: '2026-10-17',
+    checkedOn: '2026-12-18',
     url: 'https://github.com/microsoft/SEAL',
   },
   {
@@ -219,17 +224,17 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     license: 'BSD-3-Clause-Clear',
     schemes: 'TFHE / CGGI (integers, booleans)',
     wasm: 'Official npm package “tfhe” — client-side keygen, encrypt, decrypt',
-    caveat: 'Zama states commercial use requires a separate patent licence',
-    currentVersion: '1.8.1',
+    caveat: 'Zama states commercial use requires a separate patent license',
+    currentVersion: '1.8.2',
     testedVersion: '1.8.1',
-    checkedOn: '2026-10-17',
+    checkedOn: '2026-12-18',
     url: 'https://github.com/zama-ai/tfhe-rs',
   },
   {
     id: 'fhe-rs',
     name: 'fhe.rs',
     maintainer: 'tlepoint',
-    license: 'BSD-3-Clause',
+    license: 'MIT',
     schemes: 'BFV',
     wasm: 'Rust library; no supported browser package documented here',
     caveat: 'Listed for coverage; this module has no local performance or interoperability run',
@@ -241,7 +246,7 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
 
 export const FHE_COMMERCIAL_NAMES = [
   'Duality Platform (built on OpenFHE)',
-  'Zama commercial licences and hardware',
+  'Zama commercial licenses and hardware',
   'DataKrypto FHE Module',
   'FHE hardware accelerators (Niobium, Optalysys, Intel)',
 ]

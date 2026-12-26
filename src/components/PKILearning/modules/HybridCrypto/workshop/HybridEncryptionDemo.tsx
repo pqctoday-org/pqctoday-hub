@@ -11,6 +11,7 @@ import { StepWizard } from '@/components/PKILearning/modules/DigitalAssets/compo
 import type { Step } from '@/components/PKILearning/modules/DigitalAssets/components/StepWizard'
 import { useStepWizard } from '@/components/PKILearning/modules/DigitalAssets/hooks/useStepWizard'
 import { WorkshopOperationLog } from '@/components/PKILearning/common/WorkshopOperationLog'
+import { WorkshopSchematicView } from '@/components/grammar'
 import {
   hsm_generateECKeyPair,
   hsm_generateMLKEMKeyPair,
@@ -140,7 +141,7 @@ const STEPS: Step[] = [
       {
         label: 'Verification',
         value: 'Both-ways match',
-        description: 'Alice→Bob secret === Bob→Alice secret — confirms correct DH behaviour',
+        description: 'Alice→Bob secret === Bob→Alice secret — confirms correct DH behavior',
       },
     ],
   },
@@ -148,7 +149,7 @@ const STEPS: Step[] = [
     id: 'mlkem-keygen',
     title: 'Step 4 — ML-KEM-768 Keypair',
     description:
-      "The recipient (Bob) generates an ML-KEM-768 keypair. ML-KEM is a lattice-based Key Encapsulation Mechanism standardised in FIPS 203, resistant to both Grover's algorithm (symmetric) and Shor's algorithm (asymmetric).",
+      "The recipient (Bob) generates an ML-KEM-768 keypair. ML-KEM is a lattice-based Key Encapsulation Mechanism standardized in FIPS 203, resistant to both Grover's algorithm (symmetric) and Shor's algorithm (asymmetric).",
     code: `const { pubHandle, privHandle } = hsm_generateMLKEMKeyPair(\n  module, session, 768\n)`,
     language: 'javascript',
     actionLabel: 'Generate ML-KEM key pair',
@@ -547,44 +548,68 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
 
   return (
     <div className="flex flex-col h-full relative">
-      {/* Top control */}
-      <div className="flex items-center justify-between px-6 py-3 border-b border-border bg-muted/10 mb-6 rounded-t-xl">
+      {/* Top control + standards reference */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-1.5 border-b border-border bg-muted/10 mb-2 rounded-t-[6px]">
         <LiveHSMToggle hsm={hsm} operations={HYBRID_LIVE_OPERATIONS} />
-      </div>
-
-      {/* Section header */}
-      <div className="px-6 mb-4">
-        <h2 className="text-lg font-semibold text-gradient">
-          Hybrid Key Establishment (X25519 + ML-KEM-768)
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Live PKCS#11 demo: X25519 ECDH + ML-KEM-768 encapsulation + HKDF-SHA-256 over the
-          concatenated secrets (ML-KEM first, as RFC 10024 §4.3 orders X25519MLKEM768). Both secrets
-          contribute to the 32 B hybrid session key, which stays secret as long as either component
-          is unbroken, given an approved combiner form such as concatenation into an HKDF (
-          <a
-            href="/library?ref=FIPS%20203"
-            className="text-primary underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+        <p className="type-small text-muted-foreground">
+          X25519 + ML-KEM-768 + HKDF-SHA256 (RFC 10024 §4.3 ·{' '}
+          <Link to="/library?ref=FIPS%20203" className="text-primary underline">
             FIPS 203
-          </a>
+          </Link>
           {' · '}
-          <a
-            href="/library?ref=RFC 5869"
-            className="text-primary underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link to="/library?ref=RFC%205869" className="text-primary underline">
             RFC 5869
-          </a>
-          ).
+          </Link>
+          )
         </p>
       </div>
 
       {/* Step executor */}
-      <div className="px-6">
+      <div className="px-4 space-y-2">
+        <WorkshopSchematicView
+          testId="hybrid-kem-schematic-view"
+          label="Hybrid KEM workshop view"
+          steps={[
+            {
+              id: 'ecdh',
+              label: 'X25519 ECDH KeyGen & Derive',
+              standard: 'RFC 7748 · CKM_ECDH1_DERIVE',
+              state: wizard.currentStep > 2 ? 'done' : 'current',
+              detail: '32 B public keys → 32 B classical shared secret',
+            },
+            {
+              id: 'mlkem',
+              label: 'ML-KEM-768 KeyGen, Encaps & Decaps',
+              standard: 'FIPS 203 · CKM_ML_KEM',
+              state: wizard.currentStep > 5 ? 'done' : wizard.currentStep >= 3 ? 'current' : 'next',
+              detail: '1,184 B pk + 1,088 B ct → 32 B post-quantum shared secret',
+            },
+            {
+              id: 'hkdf',
+              label: 'Hybrid Combiner (HKDF-SHA256)',
+              standard: 'RFC 10024 §4.3 · RFC 5869',
+              state: combinerInputs ? 'done' : wizard.currentStep >= 6 ? 'current' : 'next',
+              detail: 'Concatenate ss_PQ || ss_ECDH → 32 B hybrid session key',
+            },
+          ]}
+          terms={[
+            {
+              plain: 'Two locks on one vault',
+              engineering: 'X25519MLKEM768 hybrid KEM',
+              note: 'Both classical and PQ secrets contribute to the session key',
+            },
+            {
+              plain: 'Sealed key envelope',
+              engineering: 'ML-KEM ciphertext (1,088 B)',
+              note: 'Sent over the wire instead of a Diffie-Hellman share',
+            },
+            {
+              plain: 'Key mixer',
+              engineering: 'HKDF-SHA256 combiner',
+              note: 'Derives one 32 B key from both shared secrets',
+            },
+          ]}
+        />
         <StepWizard
           steps={STEPS}
           isExecuteDisabled={!hsm.isReady}
@@ -614,7 +639,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
         </div>
       ) : (
         <div className="px-6 mt-4">
-          <p className="glass-panel p-4 text-xs text-muted-foreground">
+          <p className="rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
             <strong className="text-foreground">Combiner comparison.</strong> After you run Step 6,
             this spot shows the same two shared secrets combined three ways: this demo&apos;s HKDF,
             X-Wing (also the composite ML-KEM MLKEM768-X25519 formula), and plain concatenation.
@@ -651,7 +676,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
 
       {/* Educational note */}
       <div className="px-6 mt-6 mb-6">
-        <div className="glass-panel p-4 text-sm text-muted-foreground space-y-2">
+        <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground space-y-2">
           <p className="font-semibold text-foreground">Why combine ECDH and ML-KEM?</p>
           <p>
             A Key Encapsulation Mechanism (KEM) is a one-sided primitive: the sender gives Encaps
@@ -689,11 +714,9 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
             The TLS simulator negotiates the X25519MLKEM768 group with real OpenSSL.
           </p>
           <p className="text-xs text-muted-foreground mt-2">
-            Note: softhsmv3 WASM is an in-browser educational PKCS#11 v3.2 sandbox (not a FIPS 140-3
-            CMVP-validated production HSM). It uses X25519 (Montgomery) for the classical leg via{' '}
-            <code>CKM_EC_MONTGOMERY_KEY_PAIR_GEN</code> + <code>CKM_ECDH1_DERIVE</code>. Keys
-            generated here are for learning only — in production, verify your HSM&apos;s active FIPS
-            140-3 CMVP certificate, Security Policy, and supported hybrid combiner profile.
+            The classical leg uses X25519 (Montgomery) through{' '}
+            <code>CKM_EC_MONTGOMERY_KEY_PAIR_GEN</code> + <code>CKM_ECDH1_DERIVE</code>. On a
+            production HSM, check its Security Policy for the hybrid combiner profile it supports.
           </p>
         </div>
       </div>

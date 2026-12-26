@@ -15,7 +15,6 @@ interface FlowStep {
 interface AttestationFlow {
   id: AttestationType
   steps: FlowStep[]
-  currentMigrationPath: string
   /** Module estimate of how long the device and its attestation trust anchors stay in service (0 = no signature involved). */
   fieldLifeYears: number
 }
@@ -76,8 +75,6 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
         pqcStatus: 'quantum-safe',
       },
     ],
-    currentMigrationPath:
-      'Measured Boot itself requires no PQC migration — PCR extend operations use SHA-256 which is quantum-safe. Migration is needed for TPM Quote signatures used to attest the PCR values to remote verifiers.',
     fieldLifeYears: 0,
   },
   {
@@ -91,14 +88,9 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
       },
       {
         actor: 'Device TPM',
-        action: 'TPM2_Quote: hash PCR selection + nonce',
-        crypto: 'SHA-256 digest (quantum-safe)',
-        pqcStatus: 'quantum-safe',
-      },
-      {
-        actor: 'Device TPM',
-        action: 'TPM2_Sign: AIK signs the quoted digest',
-        crypto: 'RSA-2048 or ECDSA P-256 (AIK)',
+        action:
+          'TPM2_Quote: the TPM hashes the selected PCRs, builds the attestation structure with the nonce and signs it with the AIK',
+        crypto: 'SHA-256 digest + RSA-2048 or ECDSA P-256 (AIK) signature',
         pqcStatus: 'vulnerable',
       },
       {
@@ -114,40 +106,37 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
         pqcStatus: 'vulnerable',
       },
     ],
-    currentMigrationPath:
-      'Interim sketch for a TPM built to a library version earlier than 185 (illustrative, with limits): (1) TPM RSA AIK signs quote as normal, (2) a software ML-DSA-65 key signs the same nonce together with the quote and the reported PCR values, (3) verifier validates both. A software key has no hardware root of trust and how the verifier trusts its public key is unresolved, so this is not by itself quantum-safe attestation. In TPM 2.0 Library v185 (March 2026), TPMU_SIGNATURE is a union of the signature types that a given TPM implementation supports.',
     fieldLifeYears: 10,
   },
   {
     id: 'dice',
     steps: [
       {
-        actor: 'Hardware (DICE layer 0)',
-        action: 'Derive CDI from UDS + firmware measurement via HKDF',
-        crypto: 'HKDF-SHA-256 (quantum-safe)',
+        actor: 'Hardware RoT (DICE layer 0)',
+        action: 'Derive CDI from unique per-asset hardware entropy + firmware measurement',
+        crypto: 'One-way hash / KDF derivation (quantum-safe)',
         pqcStatus: 'quantum-safe',
       },
       {
-        actor: 'Firmware (DICE layer 1)',
-        action: 'Generate key pair from CDI, create layer certificate',
-        crypto: 'ECDSA P-256 (current) / ML-DSA-44 (PQC)',
+        actor: 'Silicon RoT / Firmware (DICE layer 1)',
+        action: 'Generate layer key or sign PCRs (e.g., Caliptra 2.1 silicon RoT example)',
+        crypto:
+          'ECC sign flow (Caliptra 2.1 PCR signing) or separate Adams Bridge ML-DSA-87 control',
         pqcStatus: 'hybrid',
       },
       {
         actor: 'Bootloader (DICE layer 2)',
-        action: 'Measure next layer, derive new CDI, issue certificate',
-        crypto: 'ECDSA P-256 or ML-DSA-44',
+        action: 'Measure next layer, derive next CDI, issue layer certificate',
+        crypto: 'Layer certificate signature (algorithm depends on implementation)',
         pqcStatus: 'hybrid',
       },
       {
         actor: 'Verifier',
-        action: 'Validate DICE certificate chain to root of trust',
-        crypto: 'ECDSA or ML-DSA certificate chain verification',
+        action: 'Validate DICE certificate and PCR attestation chain to silicon RoT',
+        crypto: 'Certificate / PCR signature verification',
         pqcStatus: 'hybrid',
       },
     ],
-    currentMigrationPath:
-      'DICE specification update adds ML-DSA-44 for constrained devices. Key derivation (HKDF) is already quantum-safe. New device provisioning uses ML-DSA-44 DevID. Existing devices: hardware reset required (CDI is immutable). Deploy ML-DSA certificates in new device manufacturing runs.',
     fieldLifeYears: 8,
   },
   {
@@ -156,13 +145,13 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
       {
         actor: 'Manufacturer',
         action: 'Issue device attestation certificate at factory',
-        crypto: 'RSA-2048 or ECDSA P-384 (current) / ML-DSA-65 (PQC)',
+        crypto: 'ECDSA P-256 or P-384 (FDO 1.1 also allows Intel EPID)',
         pqcStatus: 'vulnerable',
       },
       {
         actor: 'Device',
         action: 'First-boot: connect to FDO Rendezvous Server',
-        crypto: 'TLS 1.3 mutual authentication',
+        crypto: 'TLS with server authentication only (where TLS is used)',
         pqcStatus: 'vulnerable',
       },
       {
@@ -180,12 +169,10 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
       {
         actor: 'Device',
         action: 'Receive credentials, complete onboarding',
-        crypto: 'AES-256 session encryption (quantum-safe)',
-        pqcStatus: 'quantum-safe',
+        crypto: 'AES session; its key comes from a classical key exchange (ECDH, DH or RSA)',
+        pqcStatus: 'vulnerable',
       },
     ],
-    currentMigrationPath:
-      'FIDO Alliance FDO specification (planned PQC update) adds ML-DSA-65 support. OEM must issue PQC device attestation certs at manufacture. Update rendezvous server and owner onboarding server to support ML-DSA certificate verification. Voucher signing chain migrates to ML-DSA-65.',
     fieldLifeYears: 12,
   },
   {
@@ -218,12 +205,10 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
       {
         actor: 'Both',
         action: 'Establish encrypted session',
-        crypto: 'AES-256-GCM (quantum-safe for confidentiality)',
-        pqcStatus: 'quantum-safe',
+        crypto: 'AES-256-GCM; its key comes from a classical TLS key exchange',
+        pqcStatus: 'vulnerable',
       },
     ],
-    currentMigrationPath:
-      'Two-layer migration: (1) TLS layer — migrate to ML-KEM-768 key exchange + ML-DSA-65 certificates (follow TLS 1.3 PQC hybrid migration). (2) Attestation layer — replace embedded ECDSA/RSA signatures with ML-DSA-65 (depends on TPM/DICE PQC timeline). Both layers must migrate: the TLS key exchange is exposed to harvest-now-decrypt-later, while the attestation signatures are a forgery risk once a CRQC exists.',
     fieldLifeYears: 15,
   },
 ]
@@ -242,7 +227,7 @@ export const AttestationFlowDesigner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Attestation Flow Designer</h3>
+        <h3 className="type-block-title mb-2">Attestation Flow Designer</h3>
         <p className="text-sm text-muted-foreground">
           Explore attestation protocols and their PQC migration paths. Select an attestation type to
           see the step-by-step flow, identify quantum-vulnerable operations, and understand the
@@ -265,7 +250,7 @@ export const AttestationFlowDesigner: React.FC = () => {
       {selectedAttType && selectedFlow && (
         <>
           {/* Type Overview */}
-          <div className="glass-panel p-5">
+          <div className="rounded-2xl border border-border bg-card p-5">
             <div className="flex items-start gap-3">
               <div className={`p-2 rounded-lg shrink-0 ${RISK_BG[selectedAttType.forgeryUrgency]}`}>
                 {selectedAttType.forgeryUrgency === 'low' ||
@@ -285,18 +270,18 @@ export const AttestationFlowDesigner: React.FC = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <h4 className="text-sm font-bold text-foreground">{selectedAttType.name}</h4>
+                  <h4 className="type-block-title">{selectedAttType.name}</h4>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold capitalize ${RISK_COLOR[selectedAttType.forgeryUrgency]} border-current/30`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold capitalize ${RISK_COLOR[selectedAttType.forgeryUrgency]} border-current/30`}
                   >
                     {selectedAttType.forgeryUrgency} migration urgency
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     {selectedAttType.tpmNative ? 'TPM-native' : 'Software / external'}
                   </span>
                 </div>
                 <p className="text-xs text-foreground/80 mb-2">{selectedAttType.description}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 type-small">
                   <div>
                     <span className="text-muted-foreground">Current crypto: </span>
                     <span className="text-foreground">{selectedAttType.currentCrypto}</span>
@@ -311,10 +296,8 @@ export const AttestationFlowDesigner: React.FC = () => {
           </div>
 
           {/* Flow Diagram */}
-          <div className="glass-panel p-6">
-            <h4 className="text-sm font-bold text-foreground mb-4">
-              Protocol Flow: {selectedAttType.name}
-            </h4>
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h4 className="type-block-title mb-4">Protocol Flow: {selectedAttType.name}</h4>
 
             <div className="space-y-2">
               {selectedFlow.steps.map((step, idx) => (
@@ -330,14 +313,14 @@ export const AttestationFlowDesigner: React.FC = () => {
                   )}
                   <div className={`rounded-lg border p-3 ${FLOW_STATUS_COLOR[step.pqcStatus]}`}>
                     <div className="flex items-start gap-3">
-                      <span className="text-[10px] font-bold w-5 shrink-0 mt-0.5 text-center">
+                      <span className="type-small font-bold w-5 shrink-0 mt-0.5 text-center">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                           <span className="text-xs font-bold text-foreground">{step.actor}</span>
                           <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border capitalize font-medium ${FLOW_STATUS_COLOR[step.pqcStatus]}`}
+                            className={`type-small px-1.5 py-0.5 rounded border capitalize font-medium ${FLOW_STATUS_COLOR[step.pqcStatus]}`}
                           >
                             {step.pqcStatus === 'quantum-safe'
                               ? 'Quantum-safe'
@@ -349,7 +332,7 @@ export const AttestationFlowDesigner: React.FC = () => {
                           </span>
                         </div>
                         <p className="text-xs text-foreground/80">{step.action}</p>
-                        <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">
+                        <div className="type-code text-muted-foreground mt-0.5 font-mono">
                           {step.crypto}
                         </div>
                       </div>
@@ -364,7 +347,7 @@ export const AttestationFlowDesigner: React.FC = () => {
               {Object.entries(FLOW_STATUS_COLOR).map(([key, cls]) => (
                 <div
                   key={key}
-                  className={`flex items-center gap-1.5 px-2 py-1 rounded border text-[10px] font-medium ${cls}`}
+                  className={`flex items-center gap-1.5 px-2 py-1 rounded border type-small font-medium ${cls}`}
                 >
                   <span className="capitalize">
                     {key === 'quantum-safe'
@@ -381,10 +364,10 @@ export const AttestationFlowDesigner: React.FC = () => {
           </div>
 
           {/* Migration Path */}
-          <div className="glass-panel p-6">
+          <div className="rounded-2xl border border-border bg-card p-6">
             <div className="flex items-center gap-2 mb-3">
               <Shield size={16} className="text-primary" aria-hidden="true" />
-              <h4 className="text-sm font-bold text-foreground">PQC Migration Path</h4>
+              <h4 className="type-block-title">PQC Migration Path</h4>
             </div>
             <p className="text-sm text-foreground/80 leading-relaxed mb-4">
               {selectedAttType.pqcMigrationPath}
@@ -403,7 +386,7 @@ export const AttestationFlowDesigner: React.FC = () => {
                       Forgery exposure: about {selectedFlow.fieldLifeYears} years in service (module
                       estimate)
                     </div>
-                    <p className="text-[10px] text-foreground/80">
+                    <p className="type-small text-foreground/80">
                       A signature protects no secret, so this is a forgery risk, not harvest now,
                       decrypt later. Once a CRQC exists, whoever holds the public key could derive
                       the private key and produce attestation evidence the verifier accepts. The
@@ -412,7 +395,7 @@ export const AttestationFlowDesigner: React.FC = () => {
                       lifetime.
                     </p>
                     {selectedType === 'remote-tls' && (
-                      <p className="text-[10px] text-foreground/80 mt-1">
+                      <p className="type-small text-foreground/80 mt-1">
                         The TLS key exchange in this flow is different: a recorded session can be
                         decrypted later, so that leg is a true harvest-now-decrypt-later exposure.
                       </p>
@@ -424,8 +407,8 @@ export const AttestationFlowDesigner: React.FC = () => {
           </div>
 
           {/* Comparison of all types */}
-          <div className="glass-panel p-6">
-            <h4 className="text-sm font-bold text-foreground mb-4">
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h4 className="type-block-title mb-4">
               All Attestation Types — Migration Urgency Summary
             </h4>
             <div className="overflow-x-auto">
@@ -466,7 +449,7 @@ export const AttestationFlowDesigner: React.FC = () => {
                             aria-label="TPM native"
                           />
                         ) : (
-                          <span className="text-muted-foreground text-[10px]">No</span>
+                          <span className="text-muted-foreground type-small">No</span>
                         )}
                       </td>
                     </tr>

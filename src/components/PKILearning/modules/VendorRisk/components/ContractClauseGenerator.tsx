@@ -24,7 +24,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'pqc-timeline',
     title: 'PQC Timeline Requirements',
     description:
-      'Define when vendors must achieve post-quantum cryptographic readiness. Anchoring vendor deadlines to your own migration timeline is the primary lever for keeping vendor delay off your critical path (NIST CSWP 39 §5.3). For US federal civilian contracting, also track EO 14412, OMB M-26-15, and the directed FAR contractor rule.',
+      'Define when vendors must achieve post-quantum cryptographic readiness. Anchoring vendor deadlines to your own migration timeline is the primary lever for keeping vendor delay off your critical path. For US federal civilian contracting, also track EO 14412, OMB M-26-15, and the directed FAR contractor rule.',
     fields: [
       {
         id: 'deadline-year',
@@ -79,7 +79,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'fips-mandate',
     title: 'FIPS Validation Mandate',
     description:
-      'Where your policy or contract requires validated cryptographic modules, require an Active FIPS 140-3 CMVP module certificate for the modules that cover the PQC operations in scope — not ACVP/CAVP algorithm-only validation, vendor marketing claims, or FIPS 140-2 (which moved to the CMVP Historical List in September 2026 and is not valid for new procurement). This is a procurement control of this module, not a CSWP 39 requirement; NIST CSWP 39 §5.3 notes that the supply chains depend on the maturity of standards, protocols, and the cryptographic validation program.',
+      'Where your policy or contract requires validated cryptographic modules, require an Active FIPS 140-3 CMVP module certificate for the modules that cover the PQC operations in scope — not ACVP/CAVP algorithm-only validation, vendor marketing claims, or FIPS 140-2 (which moved to the CMVP Historical List in September 2026; CMVP says Federal Agencies should not include these modules in new systems). This is a procurement control of this module, not a CSWP 39 requirement; NIST CSWP 39 §5.3 notes that the supply chains depend on the maturity of standards, protocols, and the cryptographic validation program.',
     fields: [
       {
         id: 'validation-level',
@@ -163,7 +163,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'change-notification',
     title: 'Crypto Change Notification',
     description:
-      'Require advance notice for any changes to cryptographic implementations. Silent algorithm changes break your own inventory and risk assessment the moment they ship (NIST CSWP 39 §5.3).',
+      'Require advance notice for any changes to cryptographic implementations. Silent algorithm changes break your own inventory and risk assessment the moment they ship.',
     fields: [
       {
         id: 'notice-period',
@@ -201,7 +201,7 @@ export const CONTRACT_SECTIONS: ArtifactSection[] = [
     id: 'audit-rights',
     title: 'Audit Rights',
     description:
-      'Reserve the right to audit vendor cryptographic practices. Audit rights convert vendor PQC commitments from a one-time questionnaire response into an ongoing, verifiable obligation (NIST CSWP 39 §5.3).',
+      'Reserve the right to audit vendor cryptographic practices. Audit rights convert vendor PQC commitments from a one-time questionnaire response into an ongoing, verifiable obligation.',
     fields: [
       {
         id: 'audit-frequency',
@@ -303,8 +303,26 @@ export function renderContractPreview(
 
   // CBOM
   const cbom = data['cbom-delivery'] || {}
+  const deliveryFrequencyLabels: Record<string, string> = {
+    'per-release': 'per major release',
+    quarterly: 'quarterly',
+    'semi-annual': 'semi-annually',
+    annual: 'annually',
+  }
+  const formatLabels: Record<string, string> = {
+    'cyclonedx-1.7': 'CycloneDX 1.7',
+    'cyclonedx-1.6': 'CycloneDX 1.6',
+    'spdx-3.0': 'SPDX 3.0',
+    custom: 'vendor-specific (with schema mapping)',
+  }
+  const deliveryFreqText =
+    deliveryFrequencyLabels[cbom['delivery-frequency'] as string] ||
+    (cbom['delivery-frequency'] as string) ||
+    '[FREQUENCY]'
+  const formatText =
+    formatLabels[cbom['format'] as string] || (cbom['format'] as string) || '[FORMAT]'
   md += '## ARTICLE 3. CRYPTOGRAPHIC BILL OF MATERIALS\n\n'
-  md += `**3.1** Vendor shall deliver a Cryptographic Bill of Materials (CBOM) **${cbom['delivery-frequency'] || '[FREQUENCY]'}** in **${cbom['format'] || '[FORMAT]'}** format.\n\n`
+  md += `**3.1** Vendor shall deliver a Cryptographic Bill of Materials (CBOM) **${deliveryFreqText}** in **${formatText}** format.\n\n`
 
   const scope = Array.isArray(cbom['scope']) ? cbom['scope'] : []
   if (scope.length > 0) {
@@ -327,8 +345,18 @@ export function renderContractPreview(
 
   // Change Notification
   const change = data['change-notification'] || {}
+  const noticePeriodLabels: Record<string, string> = {
+    '30-days': '30 days',
+    '60-days': '60 days',
+    '90-days': '90 days',
+    '180-days': '180 days',
+  }
+  const noticeText =
+    noticePeriodLabels[change['notice-period'] as string] ||
+    (change['notice-period'] as string) ||
+    '[PERIOD]'
   md += '## ARTICLE 4. CRYPTOGRAPHIC CHANGE NOTIFICATION\n\n'
-  md += `**4.1** Vendor shall provide a minimum of **${change['notice-period'] || '[PERIOD]'}** advance written notice before any change to cryptographic implementations.\n\n`
+  md += `**4.1** Vendor shall provide a minimum of **${noticeText}** advance written notice before any change to cryptographic implementations.\n\n`
 
   if (change['approval-process']) {
     md += `**4.2 Approval Process:** ${change['approval-process']}\n\n`
@@ -353,8 +381,18 @@ export function renderContractPreview(
 
   // Audit Rights
   const audit = data['audit-rights'] || {}
+  const auditFrequencyLabels: Record<string, string> = {
+    annual: 'annually',
+    'semi-annual': 'semi-annually',
+    'on-demand': 'on-demand (with reasonable notice)',
+    incident: 'on a post-incident basis',
+  }
+  const auditFreqText =
+    auditFrequencyLabels[audit['audit-frequency'] as string] ||
+    (audit['audit-frequency'] as string) ||
+    '[FREQUENCY]'
   md += '## ARTICLE 5. AUDIT RIGHTS\n\n'
-  md += `**5.1** Buyer reserves the right to audit Vendor cryptographic practices **${audit['audit-frequency'] || '[FREQUENCY]'}**.\n\n`
+  md += `**5.1** Buyer reserves the right to audit Vendor cryptographic practices **${auditFreqText}**.\n\n`
 
   const auditScope = Array.isArray(audit['audit-scope']) ? audit['audit-scope'] : []
   if (auditScope.length > 0) {
@@ -382,9 +420,9 @@ export function renderContractPreview(
 
   md += '\n---\n\n'
   md +=
-    '*Aligned to NIST CSWP 39-upd1 (Considerations for Achieving Crypto Agility: Strategies and Practices) §5.3 — supply-chain considerations. https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
+    '*Background on supply chains: NIST CSWP 39-upd1 (Considerations for Achieving Crypto Agility: Strategies and Practices) §5.3. The clauses are drafting guidance, not text from that paper. https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only.
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only.
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
   return md
@@ -481,32 +519,27 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
   const showHighSeverityHint = vendorDependency === 'heavy-vendor' || vendorDependency === 'mixed'
 
   const lowReadinessVendors = scorecardOutput?.lowReadinessVendors ?? []
+  const SUPPORTED_DEADLINE_YEARS = new Set(['2027', '2030', '2031', '2035'])
+  const seededDeadline =
+    migrationDeadlineYear && SUPPORTED_DEADLINE_YEARS.has(String(migrationDeadlineYear))
+      ? String(migrationDeadlineYear)
+      : undefined
+  const initialData =
+    savedFormData ??
+    (seededDeadline ? { 'pqc-timeline': { 'deadline-year': seededDeadline } } : undefined)
 
   return (
     <div className="space-y-6">
-      {/* The generated markdown has always carried "Consult legal counsel
-          before incorporating into vendor agreements" in its footer — but only
-          in the EXPORT, so a user drafting clauses on screen never saw it.
-          Contract language binds a counterparty; the caution belongs where the
-          work happens, not only in the artifact it produces. (Audit
-          2026-08-10, W6.) */}
-      <div
-        role="note"
-        className="glass-panel p-3 border border-status-warning/30 bg-status-warning/5 text-xs text-status-warning leading-relaxed"
-      >
-        <strong>Not legal advice.</strong> These clauses are educational drafting aids. Have counsel
-        review any language before it goes into a vendor agreement.
-      </div>
-      {seedSources.length > 0 && (
+      {seededDeadline && (
         <PreFilledBanner
-          sources={seedSources}
-          summary={`Contract scope informed by ${seedSources.join(' + ')}.`}
+          sources={[`deadline ${seededDeadline} from /timeline`]}
+          summary={`PQC Compliance Deadline Year pre-filled to ${seededDeadline} from /timeline.${seedSources.length > 0 ? ` Scope context: ${seedSources.join(' + ')}.` : ''}`}
         />
       )}
       {lowReadinessVendors.length > 0 && (
         <PreFilledBanner
-          sources={['your Step 2 scorecard']}
-          summary={`Pre-filled with ${lowReadinessVendors.length} low-readiness vendor${lowReadinessVendors.length !== 1 ? 's' : ''} from Step 2: ${lowReadinessVendors.join(', ')}. Prioritize these vendors in your contract clauses.`}
+          sources={['your Vendor Scorecard']}
+          summary={`Low-readiness vendor${lowReadinessVendors.length !== 1 ? 's' : ''} flagged by your Vendor Scorecard: ${lowReadinessVendors.join(', ')}. Prioritize these vendors in your contract clauses.`}
         />
       )}
       {showHighSeverityHint && (
@@ -528,12 +561,12 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
       </div>
 
       <ArtifactBuilder
-        hasDocumentSeed={seedSources.length > 0}
+        hasDocumentSeed={Boolean(seededDeadline)}
         title="PQC Vendor Contract Requirements"
         description="Generated contract clauses for vendor PQC compliance."
         sections={CONTRACT_SECTIONS}
         demoFill={CONTRACT_DEMO_FILL}
-        initialData={savedFormData}
+        initialData={initialData}
         onExport={handleExport}
         exportFilename="pqc-vendor-contract"
         exportFormats={['markdown', 'pdf']}

@@ -58,7 +58,7 @@ const PARAM_TAG: Record<string, string> = {
 function FieldLabel({ param }: { param: OpParam }) {
   const tag = PARAM_TAG[param.key]
   return (
-    <label className="mb-1 block text-[10.5px] font-medium text-muted-foreground">
+    <label className="mb-1 block type-small font-medium text-muted-foreground">
       {tag ? <Term glossaryKey={tag}>{param.label}</Term> : param.label}
     </label>
   )
@@ -147,7 +147,7 @@ export function ParamField({
           onChange={(e) => onChange(e.target.value)}
           placeholder="paste or pick a UID"
           list={keystoreUids?.length ? listId : undefined}
-          className="h-8 font-mono text-[11px]"
+          className="h-8 font-mono type-code"
         />
         {keystoreUids && keystoreUids.length > 0 && (
           <datalist id={listId}>
@@ -167,7 +167,7 @@ export function ParamField({
         type={param.kind === 'number' ? 'number' : 'text'}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={param.kind === 'hex' ? 'h-8 font-mono text-[11px]' : 'h-8 text-[11.5px]'}
+        className={param.kind === 'hex' ? 'h-8 font-mono type-code' : 'h-8 type-small'}
       />
     </div>
   )

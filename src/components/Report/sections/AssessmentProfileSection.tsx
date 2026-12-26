@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // /report's "Assessment Profile" section (REPORT_SECTION_ORDER: 'assessmentProfile').
 // Extracted from ReportContent.tsx — see reportSectionToCswp39.ts.
+import { Chip } from '@/components/grammar'
 import { Briefcase } from 'lucide-react'
-import clsx from 'clsx'
 import type { AssessmentProfile } from '../../../hooks/assessmentTypes'
 import { timelineAnswerLabel } from '../../../utils/timelineMilestone'
 import {
@@ -32,6 +32,9 @@ export const AssessmentProfileSummary = ({
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <ProfileField label="Industry" value={profile.industry} />
         <ProfileField label="Country" value={profile.country || 'Not specified'} />
+        {!!profile.additionalCountries?.length && (
+          <ProfileField label="Also regulated in" value={profile.additionalCountries.join(', ')} />
+        )}
         <ProfileField
           label="Algorithms"
           value={
@@ -106,7 +109,9 @@ export const AssessmentProfileSummary = ({
                 profile.scaleUnknown
                   ? 'Unknown (industry default)'
                   : profile.systemScale
-                    ? `${SCALE_LABELS[profile.systemScale] ?? profile.systemScale} systems, ${SCALE_LABELS[profile.teamSize ?? ''] ?? profile.teamSize} engineers`
+                    ? profile.teamSize
+                      ? `${SCALE_LABELS[profile.systemScale] ?? profile.systemScale} systems, ${SCALE_LABELS[profile.teamSize] ?? profile.teamSize} engineers`
+                      : `${SCALE_LABELS[profile.systemScale] ?? profile.systemScale} systems`
                     : undefined
               }
             />
@@ -156,16 +161,10 @@ export const AssessmentProfileSummary = ({
         )}
       </div>
       <div className="mt-2">
-        <span
-          className={clsx(
-            'inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full',
-            profile.mode === 'comprehensive'
-              ? 'bg-primary/10 text-primary'
-              : 'bg-muted/20 text-muted-foreground'
-          )}
-        >
-          {profile.mode === 'comprehensive' ? 'Comprehensive' : 'Quick'} Assessment
-        </span>
+        <Chip
+          family="category"
+          word={profile.mode === 'comprehensive' ? 'Comprehensive Assessment' : 'Quick Assessment'}
+        />
       </div>
     </CollapsibleSection>
   )

@@ -62,7 +62,7 @@ export const VectorSetAnatomy: React.FC = () => {
 
   return (
     <div className="min-w-0 max-w-full space-y-4 overflow-x-hidden">
-      <div className="glass-panel space-y-3 p-4 text-sm">
+      <div className="rounded-2xl border border-border bg-card space-y-3 p-4 text-sm">
         <p className="text-foreground/80">
           Load one of the two public NIST ACVP-Server sample vector sets the Hub pins. It is parsed
           by the same code the Hub’s ACVP-format prototype uses, into the prompt’s own structure:
@@ -103,7 +103,10 @@ export const VectorSetAnatomy: React.FC = () => {
 
       {ok && outcomes ? (
         <>
-          <div className="glass-panel space-y-1 p-4 text-xs" data-testid="vector-set-header">
+          <div
+            className="rounded-2xl border border-border bg-card space-y-1 p-4 text-xs"
+            data-testid="vector-set-header"
+          >
             <p className="text-sm font-semibold text-foreground">
               {ok.schema.algorithm} / {ok.schema.mode} / {ok.schema.revision} · vsId {ok.ir.vsId}
             </p>
@@ -132,17 +135,18 @@ export const VectorSetAnatomy: React.FC = () => {
           </p>
 
           <div
-            className="glass-panel space-y-1 p-4 text-xs text-foreground/80"
+            className="rounded-2xl border border-border bg-card space-y-1 p-4 text-xs text-foreground/80"
             data-testid="how-to-choose"
           >
             <p>
               <strong className="text-foreground">How to choose for each group.</strong> Read the
               function and the test case fields. A standard PKCS#11 v3.2 call can carry inputs such
               as a key, a ciphertext, a message or a signature. It cannot carry a value the module
-              normally chooses for itself, and it has no call for the key checks. For ML-KEM
-              encapsulation the test supplies <code>m</code>, the random input NIST fixes so the
-              answer is repeatable, but the standard encapsulate call takes it from the module’s own
-              random generator and has no input for it. So that group is ‘Unsupported through
+              normally chooses for itself, and it has no call for the key checks or for an ML-DSA
+              external μ (<code>mu</code>, a digest of the message computed outside the module). For
+              ML-KEM encapsulation the test supplies <code>m</code>, the random input NIST fixes so
+              the answer is repeatable, but the standard encapsulate call takes it from the module’s
+              own random generator and has no input for it. So that group is ‘Unsupported through
               standard PKCS#11’. Choose ‘Some tests execute’ only when a group mixes both kinds of
               case.
             </p>
@@ -154,11 +158,11 @@ export const VectorSetAnatomy: React.FC = () => {
             return (
               <article
                 key={g.tgId}
-                className="glass-panel space-y-2 p-4"
+                className="rounded-2xl border border-border bg-card space-y-2 p-4"
                 aria-labelledby={`tg-${g.tgId}`}
                 data-testid={`tg-${g.tgId}`}
               >
-                <h3 id={`tg-${g.tgId}`} className="text-sm font-semibold text-foreground">
+                <h3 id={`tg-${g.tgId}`} className="type-block-title">
                   tgId {g.tgId} · {g.testType} · {g.tests.length} test cases
                 </h3>
                 <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 text-xs sm:grid-cols-2">
@@ -223,8 +227,8 @@ export const VectorSetAnatomy: React.FC = () => {
                     {o.unsupported > 0 ? (
                       <p className="text-foreground/80" data-testid={`tg-${g.tgId}-step3`}>
                         This is the standard PKCS#11 v3.2 path only. Step 3 answers these tests
-                        through the engines&rsquo; labelled test-only inputs or values computed
-                        outside the engine.
+                        through the engines&rsquo; labeled test-only inputs, values computed outside
+                        the engine or the vendor-defined external-&mu; mechanism.
                       </p>
                     ) : null}
                     {o.unsupported === 0 ? (

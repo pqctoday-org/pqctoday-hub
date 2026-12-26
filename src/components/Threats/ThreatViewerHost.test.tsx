@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
+import { useBookmarkStore } from '@/store/useBookmarkStore'
 import type { ThreatItem } from '@/data/threatsData'
 import { MANIFESTS } from '@/components/PKILearning/manifest/registry'
 import { SOC_LEARN_MODULE_HREF, SOC_LEARN_MODULE_ID } from '@/data/socQuantumPlaybook'
@@ -95,14 +96,12 @@ describe('ThreatViewerHost — Detection & Response (UX-1 / UX-2)', () => {
     renderDialog(threat({}))
     expect(screen.getByText('Hybrid Downgrade Detection')).toBeInTheDocument()
     expect(screen.getByText('Cryptographic Drift Monitoring')).toBeInTheDocument()
-    expect(screen.getByText('Enhanced HNDL-Indicator Detection')).toBeInTheDocument()
+    expect(
+      screen.getByText('Exfiltration Detection Weighted by Confidentiality Horizon')
+    ).toBeInTheDocument()
     expect(screen.queryByText('Certificate Lifecycle Anomalies')).not.toBeInTheDocument()
     expect(
       screen.getByText(/Applied Quantum PQC Migration Framework v3\.0, p\. 218/)
-    ).toBeInTheDocument()
-    // UC5's v3.0 heading is named so a reader can find it in the document.
-    expect(
-      screen.getByText(/Exfiltration Detection Weighted by Confidentiality Horizon/)
     ).toBeInTheDocument()
   })
 
@@ -178,7 +177,7 @@ describe('ThreatViewerHost — blank fields and internal notes (UX-5 / UX-6 / UX
     expect(screen.queryByText(/Maintenance note/)).not.toBeInTheDocument()
     expect(screen.queryByText(/intake queue/)).not.toBeInTheDocument()
     // The rest of the evidence panel still renders.
-    expect(screen.getByText('Evidence')).toBeInTheDocument()
+    expect(screen.getAllByText('Evidence').length).toBeGreaterThan(0)
   })
 })
 
@@ -318,9 +317,35 @@ describe('ThreatViewerHost — actions and CTA (UX-19)', () => {
     expect(screen.queryByText('Title taken from the summary.')).not.toBeInTheDocument()
   })
 
-  it('Try it is one button inside the scrolling content that opens the assessment', () => {
+  beforeEach(() => {
+    useBookmarkStore.setState({ myThreats: [] })
+  })
+
+  it('renders NextAction linking to /assess and Evidence inside Source & trust', () => {
     renderDialog(threat({}))
-    expect(screen.getAllByRole('button', { name: 'Try it' })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: /Run the PQC Risk Assessment/i })).toHaveAttribute(
+      'href',
+      '/assess'
+    )
+    expect(screen.getByRole('heading', { name: /Source & trust/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Evidence/i })).toBeInTheDocument()
+  })
+
+  it('reflects bookmark state on the Save button and skips openSource for url_needs_review', () => {
+    renderDialog(
+      threat({
+        threatId: 'FIN-001',
+        sourceUrl: 'https://example.org/review',
+        sourceUrlQuality: 'url_needs_review',
+      })
+    )
+    expect(screen.queryByRole('link', { name: /Open cited source/i })).not.toBeInTheDocument()
+    const saveBtn = screen.getByRole('button', { name: /Save/i })
+    expect(saveBtn).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(saveBtn)
+    expect(saveBtn).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(saveBtn)
+    expect(saveBtn).toHaveAttribute('aria-pressed', 'false')
   })
 })
 

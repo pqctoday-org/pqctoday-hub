@@ -19,6 +19,7 @@ import {
 import type { SoftwareItem } from '../../../types/MigrateTypes'
 import { softwareData, vendorMap, retiredProductSuccessors } from '@/data/migrateData'
 import { classifyProductDomain } from '@/data/migrationAssets'
+import { documentsForVendor } from '@/data/productDocumentsData'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
 
 function item(overrides: Partial<SoftwareItem>): SoftwareItem {
@@ -371,7 +372,7 @@ describe('migrate link params (deep-link PR 2)', () => {
     expect(link({ industry: 'Finance' })).toEqual({ tab: 'replace', elsewhere: [], notice: null })
   })
 
-  it('?vendor= opens Roadmaps for a vendor with a card; others get a notice', () => {
+  it('?vendor= opens Roadmaps for a vendor with a card or cited pages; others get a notice', () => {
     expect(link({ vendor: roadmapVendorName })).toMatchObject({
       tab: 'roadmaps',
       vendorId: roadmapVendorId,
@@ -379,7 +380,9 @@ describe('migrate link params (deep-link PR 2)', () => {
     })
     expect(link({ vendor: 'no such vendor zz' })).toMatchObject({ tab: 'roadmaps' })
     expect(link({ vendor: 'no such vendor zz' }).notice).toMatch(/no such vendor zz/)
-    const noCard = [...vendorMap.keys()].find((id) => !vendorHasRoadmapCard(id))
+    const noCard = [...vendorMap.keys()].find(
+      (id) => !vendorHasRoadmapCard(id) && documentsForVendor(id).length === 0
+    )
     if (noCard) {
       const r = link({ vendor: noCard })
       expect(r.vendorId).toBeUndefined()

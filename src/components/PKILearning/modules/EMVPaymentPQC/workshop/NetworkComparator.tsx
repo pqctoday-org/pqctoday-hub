@@ -11,6 +11,7 @@ import {
   BarChart3,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander, TagChip, RoleButton } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PAYMENT_NETWORKS } from '../data/paymentNetworkData'
 import {
@@ -71,11 +72,11 @@ const RADAR_CY = RADAR_SIZE / 2
 const RADAR_R = 80
 
 const NETWORK_STROKE_COLORS: Record<string, string> = {
-  visa: '#3b82f6',
-  mastercard: '#f59e0b',
-  amex: '#10b981',
-  unionpay: '#ef4444',
-  discover: '#8b5cf6',
+  visa: 'hsl(var(--status-info))',
+  mastercard: 'hsl(var(--status-warning))',
+  amex: 'hsl(var(--status-success))',
+  unionpay: 'hsl(var(--status-error))',
+  discover: 'hsl(var(--primary))',
 }
 
 function radarPoint(axisIndex: number, value: number, total: number): [number, number] {
@@ -156,7 +157,7 @@ const RadarChart: React.FC<{ networks: PaymentNetwork[] }> = ({ networks }) => {
       {/* Network polygons */}
       {networks.map((net) => {
         const points = radarScoredPoints(net)
-        const color = NETWORK_STROKE_COLORS[net.id] ?? '#888'
+        const color = NETWORK_STROKE_COLORS[net.id] ?? 'hsl(var(--muted-foreground))'
         return (
           <g key={net.id}>
             {points.length >= 3 && (
@@ -283,9 +284,9 @@ export const NetworkComparator: React.FC = () => {
           noContainer
         />
         <div className="ml-auto">
-          <Button
-            variant={compareMode ? 'gradient' : 'outline'}
-            size="sm"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={() => {
               setCompareMode((p) => !p)
               if (compareMode) setSelected(new Set())
@@ -293,15 +294,15 @@ export const NetworkComparator: React.FC = () => {
           >
             <BarChart3 size={16} className="mr-1" />
             {compareMode ? 'Exit Compare' : 'Compare'}
-          </Button>
+          </RoleButton>
         </div>
       </div>
 
       {/* Summary stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <CreditCard size={20} className="mx-auto text-primary mb-1" />
-          <div className="text-2xl font-bold text-foreground">
+          <div className="type-stat">
             {cardComparison.total === null
               ? 'no compatible total'
               : formatCardTotal(cardComparison.total)}
@@ -310,12 +311,12 @@ export const NetworkComparator: React.FC = () => {
           <div className="text-xs text-muted-foreground">
             At 31 Dec 2025 ({cardComparison.coverageLabel})
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1">
+          <div className="type-small text-muted-foreground mt-1">
             Only exact counts dated the same day are added. Cards and accounts are defined a little
             differently and can overlap, so this is not a count of unique or at-risk cards.
           </div>
           {cardComparison.excluded.length > 0 && (
-            <ul className="text-[11px] text-muted-foreground mt-1 text-left list-disc list-inside">
+            <ul className="type-small text-muted-foreground mt-1 text-left list-disc list-inside">
               {cardComparison.excluded.map((e) => (
                 <li key={e.id}>
                   <span className="font-medium text-foreground">{e.name}</span> is not in the card
@@ -325,14 +326,14 @@ export const NetworkComparator: React.FC = () => {
             </ul>
           )}
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <ShieldCheck size={20} className="mx-auto text-status-success mb-1" />
-          <div className="text-2xl font-bold text-foreground">{reviewedProfileCount}</div>
+          <div className="type-stat">{reviewedProfileCount}</div>
           <div className="text-xs text-muted-foreground">Evidence-Reviewed Profiles</div>
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <TrendingUp size={20} className="mx-auto text-primary mb-1" />
-          <div className="text-2xl font-bold text-foreground">
+          <div className="type-stat">
             {volumeComparison.totalUsdBn === null
               ? 'no compatible total'
               : formatUsdBillions(volumeComparison.totalUsdBn)}
@@ -340,12 +341,12 @@ export const NetworkComparator: React.FC = () => {
           <div className="text-xs text-muted-foreground">
             Purchase volume, {volumeComparison.periodLabel} ({volumeComparison.coverageLabel})
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1">
+          <div className="type-small text-muted-foreground mt-1">
             Gross purchases of the networks that report them on the same basis, in US dollars. Not
             an all-network market total, unique spend or cryptographic risk.
           </div>
           {volumeComparison.excluded.length > 0 && (
-            <ul className="text-[11px] text-muted-foreground mt-1 text-left list-disc list-inside">
+            <ul className="type-small text-muted-foreground mt-1 text-left list-disc list-inside">
               {volumeComparison.excluded.map((e) => (
                 <li key={e.id}>
                   <span className="font-medium text-foreground">{e.name}</span> is not in the total:{' '}
@@ -371,7 +372,7 @@ export const NetworkComparator: React.FC = () => {
           return (
             <div
               key={net.id}
-              className={`glass-panel p-4 space-y-3 transition-all ${
+              className={`rounded-2xl border border-border bg-card p-4 space-y-3 transition-all ${
                 compareMode && isChecked ? 'ring-2 ring-primary' : ''
               }`}
             >
@@ -382,7 +383,7 @@ export const NetworkComparator: React.FC = () => {
                     <Button
                       variant="ghost"
                       onClick={() => toggleSelected(net.id)}
-                      className="shrink-0"
+                      className="max-md:min-h-touch max-md:min-w-touch shrink-0"
                       aria-label={isChecked ? `Deselect ${net.name}` : `Select ${net.name}`}
                     >
                       {isChecked ? (
@@ -393,17 +394,17 @@ export const NetworkComparator: React.FC = () => {
                     </Button>
                   )}
                   <div>
-                    <h3 className="font-semibold text-foreground">{net.name}</h3>
+                    <h3 className="type-block-title">{net.name}</h3>
                     <span className="text-xs text-muted-foreground">
                       {net.abbreviation} &middot; {net.headquartersRegion}
                     </span>
                   </div>
                 </div>
-                <span
-                  className={`text-xs px-2 py-0.5 rounded-full border whitespace-nowrap ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
+                <TagChip
+                  className={`px-2 py-0.5 border whitespace-nowrap ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
                 >
                   {PQC_POSTURE_LABELS[net.pqcPosture]}
-                </span>
+                </TagChip>
               </div>
 
               {/* Stats row */}
@@ -420,7 +421,7 @@ export const NetworkComparator: React.FC = () => {
 
               {/* Dated, sourced figures */}
               <div className="text-xs text-muted-foreground space-y-1">
-                <h4 className="font-medium text-secondary">Figures and their scope</h4>
+                <h4 className="type-block-title">Figures and their scope</h4>
                 <p>
                   <span className="font-medium text-foreground">Cards:</span>{' '}
                   {net.figures.cards.scope}
@@ -467,12 +468,12 @@ export const NetworkComparator: React.FC = () => {
 
               {/* Initiatives */}
               <div className="space-y-1">
-                <h4 className="text-xs font-medium text-secondary">Official Stance</h4>
+                <h4 className="type-eyebrow text-secondary">Official Stance</h4>
                 <p className="text-xs text-muted-foreground">{net.pqcStance}</p>
               </div>
 
               <div>
-                <h4 className="text-xs font-medium text-secondary mb-1">Public Evidence</h4>
+                <h4 className="type-eyebrow text-secondary mb-1">Public Evidence</h4>
                 <ul className="text-xs text-muted-foreground space-y-0.5 list-disc list-inside">
                   {net.pqcInitiatives.map((init, i) => (
                     <li key={i}>{init}</li>
@@ -481,9 +482,9 @@ export const NetworkComparator: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <h4 className="text-xs font-medium text-secondary">Public / Tentative Plan</h4>
+                <h4 className="type-eyebrow text-secondary">Public / Tentative Plan</h4>
                 <p className="text-xs text-muted-foreground">{net.pqcTimeline}</p>
-                <p className="text-[11px] text-muted-foreground italic">{net.evidenceBasis}</p>
+                <p className="type-small text-muted-foreground italic">{net.evidenceBasis}</p>
               </div>
 
               <div className="flex flex-wrap gap-x-3 gap-y-1">
@@ -512,60 +513,67 @@ export const NetworkComparator: React.FC = () => {
       </div>
 
       {/* Radar score rubric */}
-      <details className="glass-panel p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground">
-          How the six radar scores are assigned (authored rubric)
-        </summary>
-        <p className="text-xs text-muted-foreground mt-2">{RADAR_SCORES_NOTICE}</p>
-        <div className="overflow-x-auto mt-3">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th className="p-2">Criterion</th>
-                <th className="p-2">Question and direction</th>
-                <th className="p-2">0</th>
-                <th className="p-2">1</th>
-                <th className="p-2">3</th>
-                <th className="p-2">5</th>
-                <th className="p-2">Rule used</th>
-                <th className="p-2">Check</th>
-              </tr>
-            </thead>
-            <tbody>
-              {RADAR_RUBRIC.map((entry) => (
-                <tr key={entry.key} className="border-b border-border last:border-0 align-top">
-                  <td className="p-2 font-medium text-foreground">{entry.label}</td>
-                  <td className="p-2 text-muted-foreground">
-                    {entry.question} {entry.direction}
-                  </td>
-                  <td className="p-2 text-muted-foreground">{entry.anchors.zero}</td>
-                  <td className="p-2 text-muted-foreground">{entry.anchors.one}</td>
-                  <td className="p-2 text-muted-foreground">{entry.anchors.three}</td>
-                  <td className="p-2 text-muted-foreground">{entry.anchors.five}</td>
-                  <td className="p-2 text-muted-foreground">{entry.rule}</td>
-                  <td className="p-2 text-muted-foreground">{entry.evidenceToCheck}</td>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <Expander
+          title="How the six radar scores are assigned (authored rubric)"
+          className="border-b-0"
+        >
+          <p className="text-xs text-muted-foreground mt-2">{RADAR_SCORES_NOTICE}</p>
+          <div className="overflow-x-auto mt-3">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="p-2">Criterion</th>
+                  <th className="p-2">Question and direction</th>
+                  <th className="p-2">0</th>
+                  <th className="p-2">1</th>
+                  <th className="p-2">3</th>
+                  <th className="p-2">5</th>
+                  <th className="p-2">Rule used</th>
+                  <th className="p-2">Check</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-[11px] text-muted-foreground mt-2">
-          Scores 2 and 4 sit between the anchors on either side.
-        </p>
-      </details>
+              </thead>
+              <tbody>
+                {RADAR_RUBRIC.map((entry) => (
+                  <tr key={entry.key} className="border-b border-border last:border-0 align-top">
+                    <td className="p-2 font-medium text-foreground">{entry.label}</td>
+                    <td className="p-2 text-muted-foreground">
+                      {entry.question} {entry.direction}
+                    </td>
+                    <td className="p-2 text-muted-foreground">{entry.anchors.zero}</td>
+                    <td className="p-2 text-muted-foreground">{entry.anchors.one}</td>
+                    <td className="p-2 text-muted-foreground">{entry.anchors.three}</td>
+                    <td className="p-2 text-muted-foreground">{entry.anchors.five}</td>
+                    <td className="p-2 text-muted-foreground">{entry.rule}</td>
+                    <td className="p-2 text-muted-foreground">{entry.evidenceToCheck}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="type-small text-muted-foreground mt-2">
+            Scores 2 and 4 sit between the anchors on either side.
+          </p>
+        </Expander>
+      </div>
 
       {/* Side-by-side comparison */}
       {compareMode && comparedNetworks.length >= 2 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">Side-by-Side Comparison</h3>
-            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+            <h3 className="type-section-title">Side-by-Side Comparison</h3>
+            <Button
+              className="max-md:min-h-touch"
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelected(new Set())}
+            >
               <X size={14} className="mr-1" /> Clear
             </Button>
           </div>
 
           {/* Comparison table */}
-          <div className="glass-panel overflow-x-auto">
+          <div className="rounded-2xl border border-border bg-card overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border">
@@ -584,11 +592,11 @@ export const NetworkComparator: React.FC = () => {
                     {comparedNetworks.map((net) => (
                       <td key={net.id} className="p-3 text-foreground">
                         {row === 'PQC Posture' ? (
-                          <span
-                            className={`text-xs px-2 py-0.5 rounded-full border ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
+                          <TagChip
+                            className={`px-2 py-0.5 border ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
                           >
                             {compareValue(net, row)}
-                          </span>
+                          </TagChip>
                         ) : (
                           compareValue(net, row)
                         )}
@@ -633,10 +641,8 @@ export const NetworkComparator: React.FC = () => {
           </div>
 
           {/* Radar chart overlay */}
-          <div className="glass-panel p-4">
-            <h3 className="text-sm font-semibold text-foreground mb-3 text-center">
-              Illustrative Score Overlay
-            </h3>
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <h3 className="type-block-title mb-3 text-center">Illustrative Score Overlay</h3>
             <p className="text-xs text-muted-foreground mb-3 text-center">{RADAR_SCORES_NOTICE}</p>
             <p className="text-xs text-muted-foreground mb-3 text-center">
               Axes that are not scored are left out of the chart.{' '}

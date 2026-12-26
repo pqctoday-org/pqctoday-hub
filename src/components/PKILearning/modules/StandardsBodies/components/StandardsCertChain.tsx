@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
-import { CheckCircle2, ChevronRight, Eye, EyeOff, XCircle } from 'lucide-react'
+import { CheckCircle2, ChevronRight, XCircle } from 'lucide-react'
 import { CHAIN_SCENARIOS } from '../data'
 import type { ChainNode } from '../data'
 import { Button } from '@/components/ui/button'
+import { Expander, TagChip } from '@/components/grammar'
 
 type ChainRole = ChainNode['role']
 
@@ -93,7 +94,7 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        Each scenario below is one chain from algorithm standard to certification programme to
+        Each scenario below is one chain from algorithm standard to certification program to
         compliance mandate, with its three links shown in mixed order. For each link, decide which
         job it does. You get feedback straight away, and a link you place correctly can be opened to
         read why. When all three are placed, the chain falls into order.
@@ -102,11 +103,11 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
       <ul className="grid gap-1 text-xs text-muted-foreground md:grid-cols-3" aria-label="The jobs">
         {ROLES.map((role) => (
           <li key={role}>
-            <span
-              className={`mr-1.5 inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${roleBadgeClass(role)}`}
+            <TagChip
+              className={`mr-1.5 inline-flex items-center border px-2 py-0.5 ${roleBadgeClass(role)}`}
             >
               {roleLabel(role)}
-            </span>
+            </TagChip>
             {roleMeaning(role)}
           </li>
         ))}
@@ -119,7 +120,7 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
             variant="ghost"
             key={scenario.id}
             onClick={() => setActiveScenarioIdx(idx)}
-            className={`px-3 py-1.5 rounded-lg text-sm border transition-colors
+            className={`max-md:min-h-touch px-3 py-1.5 rounded-lg text-sm border transition-colors
               ${
                 idx === activeScenarioIdx
                   ? 'bg-primary/10 border-primary/40 text-primary font-semibold'
@@ -133,9 +134,7 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
 
       {/* Context */}
       <div className="bg-muted/40 rounded-lg p-4 border border-border">
-        <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
-          Scenario Context
-        </div>
+        <div className="type-eyebrow text-muted-foreground mb-1">Scenario Context</div>
         <p className="text-sm text-foreground">{activeScenario.context}</p>
       </div>
 
@@ -165,11 +164,11 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
                 <div className="flex items-center justify-between min-h-6">
                   {placed ? (
                     <>
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${roleBadgeClass(node.role)}`}
+                      <TagChip
+                        className={`inline-flex items-center px-2 py-0.5 border ${roleBadgeClass(node.role)}`}
                       >
                         {roleLabel(node.role)}
-                      </span>
+                      </TagChip>
                       <span className="text-xs text-muted-foreground">Step {idx + 1}</span>
                     </>
                   ) : (
@@ -197,7 +196,7 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
                           variant="ghost"
                           aria-pressed={state.guess === role}
                           onClick={() => updateNode(activeScenario.id, node.id, { guess: role })}
-                          className={`px-2 py-1 rounded border text-xs transition-colors ${
+                          className={`max-md:min-h-touch px-2 py-1 rounded border text-xs transition-colors ${
                             state.guess === role
                               ? 'border-status-error/40 text-status-error'
                               : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground'
@@ -232,39 +231,20 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
                   </p>
                 )}
 
-                {/* Revealed description */}
-                {isRevealed && (
-                  <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3">
-                    {node.description}
-                  </div>
-                )}
-
-                {/* Reveal button, once the link is placed */}
+                {/* Reveal the description, once the link is placed */}
                 {placed && (
-                  <Button
-                    variant="ghost"
-                    onClick={() =>
-                      updateNode(activeScenario.id, node.id, { revealed: !state.revealed })
+                  <Expander
+                    compact
+                    open={isRevealed}
+                    onOpenChange={(open) =>
+                      updateNode(activeScenario.id, node.id, { revealed: open })
                     }
-                    className={`w-full flex items-center justify-center gap-1.5 text-xs py-1.5 rounded border transition-colors
-                    ${
-                      isRevealed
-                        ? 'border-primary/30 text-primary hover:bg-primary/5'
-                        : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground'
-                    }`}
+                    title={isRevealed ? 'Hide' : 'Reveal'}
                   >
-                    {isRevealed ? (
-                      <>
-                        <EyeOff size={12} />
-                        Hide
-                      </>
-                    ) : (
-                      <>
-                        <Eye size={12} />
-                        Reveal
-                      </>
-                    )}
-                  </Button>
+                    <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3">
+                      {node.description}
+                    </div>
+                  </Expander>
                 )}
               </div>
 

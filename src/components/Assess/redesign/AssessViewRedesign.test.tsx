@@ -147,14 +147,13 @@ describe('AssessViewRedesign resume banner', () => {
 
 describe('AssessViewRedesign fits one screen (decision 25)', () => {
   const title = () => screen.getByRole('heading', { level: 1, name: /PQC Risk Assessment/i })
-  const SUMMARY = /Explore how self-reported inputs can shape PQC priorities/i
 
   it('keeps the full header and a closed one-line sample-estate section on the first question', async () => {
     const user = userEvent.setup()
     renderAt('/assess?mode=comprehensive')
     await screen.findByRole('heading', { name: /what industry are you in/i })
     expect(title()).toBeInTheDocument()
-    expect(screen.getByText(SUMMARY)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
 
     const offer = screen.getByRole('button', { name: /no estate of your own to describe/i })
     expect(offer).toHaveAttribute('aria-expanded', 'false')
@@ -171,7 +170,7 @@ describe('AssessViewRedesign fits one screen (decision 25)', () => {
     await screen.findByRole('heading', { name: /which jurisdiction/i })
 
     expect(title()).toBeInTheDocument()
-    expect(screen.queryByText(SUMMARY)).not.toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).not.toBeInTheDocument()
     expect(screen.queryByText(/For you,/)).not.toBeInTheDocument()
     // the sample-estate offer goes once an answer exists
     expect(

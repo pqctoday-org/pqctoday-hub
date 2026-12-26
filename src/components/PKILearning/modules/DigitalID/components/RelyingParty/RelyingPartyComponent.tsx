@@ -11,9 +11,8 @@ import {
   sampleHolderMatchesIssuer,
 } from '../../utils/samplePresentation'
 import type { CryptoProvider } from '../../utils/crypto-provider'
-import { OpenSSLCryptoProvider } from '../../utils/openssl-crypto-provider'
-import { SoftHSMCryptoProvider, isHsmBackedKey } from '../../utils/hsm-crypto-provider'
-import { DualCryptoProvider } from '../../utils/dual-crypto-provider'
+import { isHsmBackedKey } from '../../utils/hsm-crypto-provider'
+import { cryptoProviderFor } from '../../utils/provider-for-key'
 import type { UseHSMResult, HsmKey } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
@@ -70,18 +69,8 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
   const { logs, opensslLogs, activeLogTab, setActiveLogTab, addLog, addOpenSSLLog } =
     useDigitalIDLogs()
 
-  const getCryptoProvider = (): CryptoProvider => {
-    const ossl = new OpenSSLCryptoProvider()
-    if (hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current) {
-      const hsmProvider = new SoftHSMCryptoProvider(
-        hsm.moduleRef.current,
-        hsm.hSessionRef.current,
-        { addKey: hsm.addKey }
-      )
-      return new DualCryptoProvider(hsmProvider, ossl)
-    }
-    return ossl
-  }
+  // A step that signs with a wallet key uses the provider that made that key (see cryptoProviderFor).
+  const getCryptoProvider = (key?: CryptoKey): CryptoProvider => cryptoProviderFor(hsm, key)
 
   /** The SD-JWT credential this presentation will disclose from, if any. */
   const sdJwtCred = wallet.credentials.find(
@@ -179,7 +168,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
         hsm.addStepLog('🔐 Generate Key Binding Proof (Presentation)')
       }
 
-      const provider = getCryptoProvider()
+      const provider = getCryptoProvider(availableKey)
       const nonce = crypto.randomUUID()
       let signature: string
       let payload: string
@@ -247,7 +236,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
     addLog('Checking the sample presentation...')
     try {
       if (!presentationData) throw new Error('No complete sample presentation is available.')
-      const provider = getCryptoProvider()
+      const provider = getCryptoProvider(presentationData.key)
       const expectedAudience = verifyOtherAudience ? OTHER_AUDIENCE : BANK_AUDIENCE
       let diplomaClaims: string[] = []
       if (presentationData.issuerJwt) {
@@ -374,8 +363,9 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                     <p>
                       OpenID4VP lets the wallet prove only minimum required attributes — not the
                       full credential. A <strong>Key Binding proof</strong> is produced: the holder
-                      signs the RP&apos;s challenge with their private key. The RP never sees raw
-                      credential data, only the SD-JWT disclosure and the cryptographic proof.
+                      signs the RP&apos;s challenge with their private key. The RP sees only the
+                      attributes the holder discloses and the cryptographic proof, not the rest of
+                      the credential.
                     </p>
                     <p>
                       The signature is produced by a real crypto call (OpenSSL WASM, or softhsmv3
@@ -396,8 +386,9 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                       requests your data, the{' '}
                       <InlineTooltip term="EUDI Wallet">EUDI Wallet</InlineTooltip> shows you
                       exactly which attributes are requested. You consent to share only the minimum
-                      required data (aligned with GDPR Art. 5(1)(c)). Attributes not requested are
-                      cryptographically hidden from the verifier.
+                      required data. Whether a request meets GDPR Art. 5(1)(c) depends on what the
+                      verifier asks for and why. Attributes not requested are cryptographically
+                      hidden from the verifier.
                     </p>
                   </div>
                   {/* Steps 3 and 5 guard on a missing PID with an explanatory
@@ -407,7 +398,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                       entered cold, straight from the step rail. */}
                   {!availableKey ? (
                     <div className="bg-warning/5 p-4 rounded border border-warning/30 text-warning">
-                      <h4 className="font-bold flex items-center gap-2">
+                      <h4 className="type-block-title text-warning flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4" /> Identity Required
                       </h4>
                       <p className="text-sm mt-1">
@@ -419,7 +410,11 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                       </Button>
                     </div>
                   ) : (
-                    <Button variant="ghost" onClick={handleStart} className="w-full">
+                    <Button
+                      variant="ghost"
+                      onClick={handleStart}
+                      className="w-full max-md:min-h-touch"
+                    >
                       Login with Wallet
                     </Button>
                   )}
@@ -458,20 +453,20 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                               />
                               <label
                                 htmlFor={`claim-${c.source}-${c.key}`}
-                                className="text-xs font-mono cursor-pointer"
+                                className="text-xs font-mono cursor-pointer inline-flex items-center max-md:min-h-touch"
                               >
                                 {c.key}
                               </label>
-                              <span className="text-[10px] px-1 py-0.5 rounded bg-muted text-muted-foreground">
+                              <span className="text-xs font-semibold tracking-wide px-1 py-0.5 rounded bg-muted text-muted-foreground">
                                 {c.source === 'pid' ? 'PID' : 'diploma'}
                               </span>
                               {asked && (
-                                <span className="text-[10px] px-1 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/20">
+                                <span className="text-xs font-semibold tracking-wide px-1 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/20">
                                   requested
                                 </span>
                               )}
                               {c.key === 'birth_date' && (
-                                <span className="text-[10px] text-muted-foreground italic">
+                                <span className="type-small text-muted-foreground italic">
                                   not requested — age_over_18 proves eligibility instead
                                 </span>
                               )}
@@ -497,7 +492,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                     variant="ghost"
                     onClick={handleDisclosure}
                     disabled={loading}
-                    className="w-full"
+                    className="w-full max-md:min-h-touch"
                   >
                     {loading && <Loader2 className="animate-spin mr-2" />} Consent & Share
                   </Button>
@@ -519,7 +514,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                     The holder signed for {BANK_AUDIENCE}. Try the same presentation with another
                     recipient to see how the audience check works.
                   </p>
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
                     <input
                       type="checkbox"
                       checked={verifyOtherAudience}
@@ -531,7 +526,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                     variant="ghost"
                     onClick={handleVerification}
                     disabled={loading}
-                    className="w-full"
+                    className="w-full max-md:min-h-touch"
                   >
                     Check Verification Result
                   </Button>
@@ -542,7 +537,9 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                 <div className="space-y-4">
                   <div className="bg-status-warning/5 p-4 rounded border border-status-warning/30 text-center">
                     <AlertTriangle className="w-12 h-12 text-status-warning mx-auto mb-2" />
-                    <h3 className="font-bold text-status-warning">Account Opening Refused</h3>
+                    <h3 className="type-block-title text-status-warning">
+                      Account Opening Refused
+                    </h3>
                     <p className="text-sm text-muted-foreground mt-1">
                       A sample proof check failed or required information was missing. Read the
                       recorded reason above before trying again. Withheld attributes are not
@@ -569,10 +566,14 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                 <div className="space-y-4">
                   <div className="bg-success/5 p-4 rounded border border-success/30 text-center">
                     <CheckCircle className="w-12 h-12 text-success mx-auto mb-2" />
-                    <h3 className="font-bold text-success">Sample account opening accepted</h3>
+                    <h3 className="type-block-title text-success">
+                      Sample account opening accepted
+                    </h3>
                     <p className="text-sm text-success mb-4">
                       Sample proof checks passed. Identity approval, issuer trust, status checks and
-                      the account decision remain simulated.
+                      the account decision remain simulated. This step does not verify the
+                      issuer&apos;s signature on either credential, or make a device proof for the
+                      PID.
                     </p>
                     <Button onClick={onBack} variant="outline" size="sm">
                       Return to Wallet
@@ -612,7 +613,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                   activeLogTab === 'protocol'
                     ? 'text-tertiary bg-muted/50 border-b-2 border-tertiary'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 Protocol log
               </Button>
@@ -623,7 +624,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                   activeLogTab === 'openssl'
                     ? 'text-success bg-muted/50 border-b-2 border-success'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 OpenSSL log
               </Button>

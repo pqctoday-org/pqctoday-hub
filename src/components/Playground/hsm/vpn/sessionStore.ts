@@ -17,7 +17,8 @@
 import type {
   IKEv2Mode,
   KemSize,
-} from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+} from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
+import type { IkeSuite } from './ikeSuite'
 
 export interface VpnSessionRecord {
   id: string
@@ -36,6 +37,12 @@ export interface VpnSessionRecord {
   ipsecConfResp: string
   clientPsk: string
   serverPsk: string
+  /** Which algorithms surround ML-KEM; absent in records saved before this choice existed. */
+  ikeSuite?: IkeSuite
+  /** RFC 8784 pre-shared key; absent = off. */
+  ppk?: { id: string; clientSecret: string; serverSecret: string; required: boolean }
+  /** Seconds until the CHILD_SA rekey; absent = off. */
+  rekeySecs?: number
   initiatorCertPem?: string
   responderCertPem?: string
   initiatorCkaId?: string

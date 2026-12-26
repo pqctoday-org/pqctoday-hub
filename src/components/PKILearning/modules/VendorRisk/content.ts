@@ -6,6 +6,8 @@ import type { ModuleContent } from '@/types/ModuleContentTypes'
 import { CNSA_2_0 } from '@/data/regulatoryTimelines'
 import {
   CNSA_2022_PREFERRED_LABEL,
+  CNSA_ACQUISITION_LABEL,
+  CNSA_MANDATE_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 import { getStandard } from '@/data/standardsRegistry'
@@ -14,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'vendor-risk',
   version: '1.0.3',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-24',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Five entries, so all are sampled. This module is about supply-chain scoring and
@@ -59,18 +61,20 @@ export const content: ModuleContent = {
       year: CNSA_2_0.softwarePreferred,
       source: 'CNSA 2.0',
     },
+    { label: CNSA_ACQUISITION_LABEL, year: CNSA_2_0.networkingRequired, source: 'CNSA 2.0' },
     { label: CNSA_PHASE_OUT_LABEL, year: CNSA_2_0.softwareExclusive, source: 'CNSA 2.0' },
+    { label: CNSA_MANDATE_LABEL, year: CNSA_2_0.fullEnforcement, source: 'CNSA 2.0' },
   ],
 
   narratives: {
     overview:
-      "The Vendor & Supply Chain Risk module teaches executives how to assess, score, and manage cryptographic risk across their vendor ecosystem. It covers PQC readiness scorecards with six weighted dimensions, contract clause generation for quantum-safe procurement, and supply chain risk matrix visualization across infrastructure layers. The module integrates live data from the app's migration catalog to auto-score FIPS validation status and vendor PQC readiness.",
+      "The Vendor & Supply Chain Risk module teaches executives how to assess, score, and manage cryptographic risk across their vendor ecosystem. It covers PQC readiness scorecards with six weighted dimensions, contract clause generation for quantum-safe procurement, and supply chain risk matrix visualization across migration domains. The module integrates live data from the app's migration catalog to auto-score FIPS validation status and vendor PQC readiness.",
     keyConcepts:
       'Vendor PQC Scorecard — six weighted dimensions: PQC Algorithm Support (25%), FIPS 140-3 Validation (20%), Published PQC Roadmap (15%), Crypto Agility (15%), SBOM/CBOM Delivery (10% — see the sbom and cbom modules for what each artifact actually contains), Hybrid Mode Support (15%).',
     workshopSummary:
-      'The workshop has 4 interactive steps: Step 1: Your Infrastructure — select products from the migration catalog to scope your vendor portfolio. Step 2: Vendor Scorecard Builder — interactive scorecard with 6 weighted dimensions; FIPS validation auto-scored from catalog data; saves assessment as an executive document. Step 3: Contract Clause Generator — 5-section artifact builder producing legal-style contract articles (PQC Timeline, FIPS Validation, CBOM Delivery, Crypto Change Notification, Audit Rights) with customizable parameters. Step 4: Supply Chain Risk Matrix — heatmap visualization of vendor PQC, FIPS, and hybrid readiness across infrastructure layers.',
+      'The workshop has 4 interactive steps: Step 1: Your Infrastructure — review the products you selected in the migration catalog, which scope your vendor portfolio. Step 2: Vendor Scorecard Builder — interactive scorecard with 6 weighted dimensions; PQC algorithm support, FIPS validation and hybrid mode support auto-scored from catalog data; saves assessment as an executive document. Step 3: Contract Clause Generator — 5-section artifact builder producing legal-style contract articles (PQC Timeline, FIPS Validation, CBOM Delivery, Crypto Change Notification, Audit Rights) with customizable parameters. Step 4: Supply Chain Risk Matrix — a Migration Gap × Impact grid by migration domain, with cards showing PQC-ready, FIPS-validated, hybrid support and known CVEs.',
     relatedStandards:
-      "NIST SP 800-161 (Cybersecurity Supply Chain Risk Management). NIST IR 8547 (Transition to Post-Quantum Cryptography Standards; final, October 2026). NSA CNSA 2.0 FAQ v2.2 (US National Security Systems). EO 14412 & OMB M-26-15 (US federal civilian mandate + directed FAR contractor rule). EU PQC Roadmap v1.1 and DORA/NIS2 (EU ICT third-party cyber risk-management duties). CycloneDX CBOM Specification — this hub's OWASP CycloneDX CBOM Guide citation is deprecated pending re-capture of the source page, not because the guide changed (not sourced in the Library). FIPS 140-3 (CMVP module-level validation vs. ACVP algorithm testing).",
+      'NIST SP 800-161 (Cybersecurity Supply Chain Risk Management). NIST IR 8547 (Transition to Post-Quantum Cryptography Standards; final, October 2026). NSA CNSA 2.0 FAQ v2.2 (US National Security Systems). EO 14412 & OMB M-26-15 (US federal civilian mandate + directed FAR contractor rule). EU PQC Roadmap v1.1 and DORA/NIS2 (EU ICT third-party cyber risk-management duties). CycloneDX CBOM Specification. FIPS 140-3 (CMVP module-level validation vs. ACVP algorithm testing).',
   },
 }
 

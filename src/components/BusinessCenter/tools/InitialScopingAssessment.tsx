@@ -11,7 +11,7 @@
  * artifact under the Governance zone.
  */
 import React, { useMemo, useState } from 'react'
-import { ClipboardList, ChevronDown, ChevronRight, Info } from 'lucide-react'
+import { ClipboardList, Info } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,7 +22,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
-import { DataTable, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
+import { DataTable, Expander, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
 import { useRegisterOpen } from '@/components/BusinessCenter/lib/useRegisterOpen'
 import { INSTANCES_PER_PRODUCT_ESTIMATE } from '@/data/roleCrosswalk'
 import { formatDateStamp } from '@/lib/format'
@@ -271,27 +271,20 @@ export function buildMarkdown(s: ScopingState, industry: string): string {
 
 /** Collapsible "how this data is sourced" panel. */
 function DataSourcesPanel() {
-  const [open, setOpen] = useState(false)
   return (
-    <div className="glass-panel">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-2 p-3 text-left h-auto"
-        aria-expanded={open}
+    <div className="rounded-2xl border border-border bg-card px-3 py-1">
+      <Expander
+        className="border-b-0"
+        title={
+          <span className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
+            <Info size={14} className="text-primary shrink-0" aria-hidden="true" />
+            How this data is sourced
+          </span>
+        }
       >
-        {open ? (
-          <ChevronDown size={14} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronRight size={14} className="text-muted-foreground shrink-0" />
-        )}
-        <Info size={14} className="text-primary shrink-0" />
-        <span className="text-xs font-semibold text-foreground">How this data is sourced</span>
-      </Button>
-      {open && (
-        <div className="border-t border-border p-4 space-y-4 text-xs text-foreground/80">
+        <div className="border-t border-border pt-3 space-y-4 text-xs text-foreground/80">
           <section className="space-y-1.5">
-            <h4 className="font-semibold text-foreground">
+            <h4 className="type-block-title">
               Applied Quantum Framework, Activity 0.5 — Conduct Initial Scoping Assessment
             </h4>
             <p>
@@ -307,7 +300,7 @@ function DataSourcesPanel() {
             </p>
           </section>
           <section className="space-y-1.5">
-            <h4 className="font-semibold text-foreground">NIST CSWP.39 §5 grounding</h4>
+            <h4 className="type-block-title">NIST CSWP.39 §5 grounding</h4>
             <p>
               The scope you capture here is the input to the Crypto Agility Strategic Plan&apos;s
               scoping step (
@@ -324,19 +317,18 @@ function DataSourcesPanel() {
             </p>
           </section>
           <section className="space-y-1.5">
-            <h4 className="font-semibold text-foreground">Seeding from your other pages</h4>
+            <h4 className="type-block-title">Seeding from your other pages</h4>
             <p>
-              When you have a product selection on <code className="text-[11px]">/migrate</code>,
-              the systems and vendor lists open pre-filled from it (systems from the product names,
-              with ownership inferred from whether a vendor backs each; vendors from the distinct
-              vendor ids). Priority is left un-triaged (&mdash;) for you to set — it isn&apos;t
-              guessed. The estate-size estimate is seeded at {INSTANCES_PER_PRODUCT_ESTIMATE}{' '}
-              cryptographic instances per selected product — a rough order of magnitude, not a
-              measurement.
+              When you have a product selection on <code className="type-small">/migrate</code>, the
+              systems and vendor lists open pre-filled from it (systems from the product names, with
+              ownership inferred from whether a vendor backs each; vendors from the distinct vendor
+              ids). Priority is left un-triaged (&mdash;) for you to set — it isn&apos;t guessed.
+              The estate-size estimate is seeded at {INSTANCES_PER_PRODUCT_ESTIMATE} cryptographic
+              instances per selected product — a rough order of magnitude, not a measurement.
             </p>
           </section>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }
@@ -368,14 +360,14 @@ function RowList({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">{label}</span>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="type-small text-muted-foreground">
           {rows.length} / {max}
         </span>
       </div>
       <div className="space-y-1.5">
         {rows.map((row, i) => (
           <div key={i} className="flex items-center gap-2">
-            <span className="text-[10px] tabular-nums text-muted-foreground w-5 shrink-0">
+            <span className="type-small tabular-nums text-muted-foreground w-5 shrink-0">
               {i + 1}.
             </span>
             <Input
@@ -412,7 +404,9 @@ function RowList({
   )
 }
 
-export const InitialScopingAssessment: React.FC = () => {
+export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<ScopingState>('initial-scoping')
   const { myProducts, industry } = useExecutiveModuleData()
@@ -565,13 +559,17 @@ export const InitialScopingAssessment: React.FC = () => {
           }
         />
       )}
+
       <header className="flex items-start gap-3">
-        <ClipboardList size={24} className="text-primary shrink-0 mt-0.5" />
+        <ClipboardList
+          size={24}
+          className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'}
+        />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>
             Initial Scoping Assessment
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className={hideHeader ? 'hidden' : 'text-sm text-muted-foreground'}>
             Phase 0 rapid first-cut: your top {MAX_SYSTEMS} systems triaged by priority and owner, a
             rough estate-size estimate, and your top {MAX_VENDORS} vendor dependencies.
           </p>
@@ -580,12 +578,15 @@ export const InitialScopingAssessment: React.FC = () => {
 
       <DataSourcesPanel />
 
-      <section aria-labelledby="scoping-systems" className="glass-panel p-4 space-y-3">
+      <section
+        aria-labelledby="scoping-systems"
+        className="rounded-2xl border border-border bg-card p-4 space-y-3"
+      >
         <div className="flex items-center justify-between">
-          <h3 id="scoping-systems" className="text-sm font-semibold font-display text-heading">
+          <h3 id="scoping-systems" className="type-block-title">
             Systems under review
           </h3>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="type-small text-muted-foreground">
             {state.systems.length} / {MAX_SYSTEMS}
           </span>
         </div>
@@ -629,7 +630,7 @@ export const InitialScopingAssessment: React.FC = () => {
               className={`rounded border border-border p-2 space-y-1.5 ${open === String(i + 1) ? 'ring-2 ring-highlight-border' : ''}`}
             >
               <div className="flex items-center gap-2">
-                <span className="text-[10px] tabular-nums text-muted-foreground w-5 shrink-0">
+                <span className="type-small tabular-nums text-muted-foreground w-5 shrink-0">
                   {i + 1}.
                 </span>
                 <Input
@@ -651,7 +652,7 @@ export const InitialScopingAssessment: React.FC = () => {
                 </Button>
               </div>
               <div className="flex flex-wrap items-center gap-2 pl-7">
-                <span className="text-[10px] text-muted-foreground">Priority</span>
+                <span className="type-small text-muted-foreground">Priority</span>
                 <FilterDropdown
                   items={PRIORITIES.map((p) => ({
                     id: p,
@@ -664,7 +665,7 @@ export const InitialScopingAssessment: React.FC = () => {
                   noContainer
                   size="sm"
                 />
-                <span className="text-[10px] text-muted-foreground">Owner</span>
+                <span className="type-small text-muted-foreground">Owner</span>
                 <FilterDropdown
                   items={OWNERSHIPS}
                   selectedId={sys.ownership}
@@ -678,7 +679,7 @@ export const InitialScopingAssessment: React.FC = () => {
                   value={sys.notes}
                   onChange={(e) => setSystem(i, { notes: e.target.value })}
                   placeholder="if known: protocols / sensitivity / dependents"
-                  className="h-7 flex-1 min-w-[10rem] text-[11px]"
+                  className="h-7 flex-1 min-w-[10rem] type-small"
                   aria-label={`System ${i + 1} notes`}
                 />
               </div>
@@ -719,7 +720,7 @@ export const InitialScopingAssessment: React.FC = () => {
         <RoleButton onClick={addSystem} disabled={state.systems.length >= MAX_SYSTEMS}>
           {verbLabel('add', 'system')}
         </RoleButton>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           Triage the top 20 by <strong>priority tier</strong> (A = internet-exposed + long-lived
           secrecy/trust; B = internal Tier-1; C = everything else) and <strong>owner</strong>. The
           detailed crypto per system belongs in the{' '}
@@ -735,7 +736,7 @@ export const InitialScopingAssessment: React.FC = () => {
           aria-labelledby="scoping-boundary"
           className="space-y-1 rounded border border-border p-3 text-sm"
         >
-          <h4 id="scoping-boundary" className="font-medium">
+          <h4 id="scoping-boundary" className="type-block-title">
             Scope boundaries
           </h4>
           <p>Excluded systems: {boundary.excluded.join(', ') || 'None recorded'}</p>
@@ -755,7 +756,7 @@ export const InitialScopingAssessment: React.FC = () => {
         </section>
       </section>
 
-      <section className="glass-panel p-4 space-y-2">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <label
           htmlFor="scoping-estate-instances"
           className="text-sm font-semibold text-foreground block"
@@ -786,17 +787,12 @@ export const InitialScopingAssessment: React.FC = () => {
           placeholder="e.g. 2400"
           className="max-w-[12rem]"
         />
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setEstateOpen((o) => !o)}
-          aria-expanded={estateOpen}
-          className="h-7 px-2 -ml-2 text-xs text-muted-foreground"
+        <Expander
+          compact
+          open={estateOpen}
+          onOpenChange={setEstateOpen}
+          title="Break down by category (optional, if known)"
         >
-          {estateOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-          Break down by category (optional, if known)
-        </Button>
-        {estateOpen && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             {(
               [
@@ -807,7 +803,7 @@ export const InitialScopingAssessment: React.FC = () => {
                 ['Code-signing pipelines', 'codeSigningPipelines'],
               ] as const
             ).map(([label, key]) => (
-              <div key={key} className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <div key={key} className="flex items-center gap-2 type-small text-muted-foreground">
                 <label htmlFor={`scoping-estate-${key}`} className="w-40 shrink-0">
                   {label}
                 </label>
@@ -824,10 +820,10 @@ export const InitialScopingAssessment: React.FC = () => {
               </div>
             ))}
           </div>
-        )}
+        </Expander>
       </section>
 
-      <section className="glass-panel p-4 space-y-2">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <RowList
           label={`Top vendor dependencies`}
           rows={state.vendors}
@@ -835,7 +831,7 @@ export const InitialScopingAssessment: React.FC = () => {
           placeholder="e.g. OpenSSL / Microsoft / F5"
           onChange={(vendors) => setState((prev) => ({ ...prev, vendors }))}
         />
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           Capped at {MAX_VENDORS} — Framework Activity 0.5 asks for the 5&ndash;10 vendors whose PQC
           readiness will most constrain your migration timeline.
         </p>

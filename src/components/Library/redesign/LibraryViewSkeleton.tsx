@@ -10,30 +10,68 @@
 // It draws the page's Loading state from the design: the header and the lens and type rows in
 // place (their words are fixed; the counts and document types are data, so those are bars),
 // then the two blocks as loading skeletons. It imports no data, so the chunk stays small.
+import { useInRouterContext, useLocation } from 'react-router'
 import { BlockFrame, BlockSkeleton } from '@/components/grammar/BlockFrame'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
 
 const LENS_WORDS = ['NICE area', 'Role', 'Industry', 'Geography', 'Proficiency']
 
-export function LibraryViewSkeleton() {
+interface SkeletonCopy {
+  eyebrow: string
+  title: string
+  summary: string
+  ariaLabel: string
+  srText: string
+}
+
+function copyForPath(pathname: string): SkeletonCopy {
+  const lower = pathname.toLowerCase()
+  if (lower === '/ai' || lower.startsWith('/ai/')) {
+    return {
+      eyebrow: 'AI',
+      title: 'AI in cybersecurity',
+      summary: 'Threats, detection, remediation, protecting AI and governance, newest first.',
+      ariaLabel: 'Loading AI in cybersecurity',
+      srText: 'Loading AI in cybersecurity…',
+    }
+  }
+  if (lower === '/quantum' || lower.startsWith('/quantum/')) {
+    return {
+      eyebrow: 'Quantum',
+      title: 'Quantum computing and quantum cryptography',
+      summary:
+        "Progress and limits of quantum computing as a threat to today's cryptography, and of quantum technology that protects infrastructure.",
+      ariaLabel: 'Loading Quantum computing and quantum cryptography',
+      srText: 'Loading Quantum computing and quantum cryptography…',
+    }
+  }
+  return {
+    eyebrow: 'Library',
+    title: 'PQC Library',
+    summary: 'The standards, drafts and guidance that define post-quantum cryptography.',
+    ariaLabel: 'Loading the PQC Library',
+    srText: 'Loading the PQC Library…',
+  }
+}
+
+function LibraryViewSkeletonBody({ pathname }: { pathname: string }) {
   const phoneGutter = usePhoneGutter(false)
+  const copy = copyForPath(pathname)
   return (
     <div
       aria-busy="true"
-      aria-label="Loading the PQC Library"
-      className={cn('animate-fade-in flex flex-col gap-2 pb-24', phoneGutter)}
+      aria-label={copy.ariaLabel}
+      className={cn('flex flex-col gap-2 pb-24', phoneGutter)}
     >
       <header className="flex flex-col gap-2">
-        <p className="type-eyebrow text-heading -mb-1">Library</p>
-        <h1 className="page-title">PQC Library</h1>
-        <p className="type-body text-muted-foreground">
-          The standards, drafts and guidance that define post-quantum cryptography.
-        </p>
+        <p className="type-eyebrow text-heading -mb-1">{copy.eyebrow}</p>
+        <h1 className="page-title">{copy.title}</h1>
+        <p className="type-body text-muted-foreground">{copy.summary}</p>
       </header>
 
       <div className="mt-1 flex items-center gap-1.5 md:hidden" aria-hidden="true">
-        <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3.5 text-[12.5px] font-bold">
+        <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[6px] border border-border bg-card px-3.5 type-small font-semibold">
           <span>⚙</span>
           <span>Filters</span>
         </span>
@@ -44,7 +82,7 @@ export function LibraryViewSkeleton() {
         {LENS_WORDS.map((w) => (
           <span
             key={w}
-            className="inline-flex min-h-[32px] items-center rounded-full border-2 border-ink bg-card px-3.5 text-[12.5px] font-bold"
+            className="inline-flex min-h-[32px] items-center rounded-[6px] border border-border bg-card px-3.5 type-small font-semibold"
           >
             {w} ▾
           </span>
@@ -52,7 +90,7 @@ export function LibraryViewSkeleton() {
       </div>
       <div className="flex flex-wrap items-center gap-1.5 max-md:hidden" aria-hidden="true">
         <span className="type-eyebrow mr-1 text-muted-foreground">Type</span>
-        <span className="inline-flex min-h-[32px] items-center rounded-full border-2 border-highlight-border bg-highlight px-3.5 text-[12.5px] font-bold">
+        <span className="inline-flex min-h-[32px] items-center rounded-full border-2 border-highlight-border bg-highlight px-3.5 type-small font-bold">
           All
         </span>
         {[96, 112, 72, 132, 168].map((w) => (
@@ -86,7 +124,19 @@ export function LibraryViewSkeleton() {
         </div>
         <BlockFrame title="Documents" status="loading" />
       </div>
-      <span className="sr-only">Loading the PQC Library…</span>
+      <span className="sr-only">{copy.srText}</span>
     </div>
   )
+}
+
+function LibraryViewSkeletonWithRouter() {
+  const { pathname } = useLocation()
+  return <LibraryViewSkeletonBody pathname={pathname} />
+}
+
+export function LibraryViewSkeleton() {
+  const inRouter = useInRouterContext()
+  if (inRouter) return <LibraryViewSkeletonWithRouter />
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : ''
+  return <LibraryViewSkeletonBody pathname={pathname} />
 }

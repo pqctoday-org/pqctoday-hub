@@ -118,7 +118,7 @@ describe('ROICalculator', () => {
     expect(screen.getByText(/Board-ready business case/i)).toBeInTheDocument()
     const financialSummary = within(screen.getByRole('region', { name: 'Financial summary' }))
     expect(financialSummary.getByText(/Total Cost \(3 yr\)/i)).toBeInTheDocument()
-    expect(financialSummary.getByText(/Cost of Inaction \(3 yr\)/i)).toBeInTheDocument()
+    expect(financialSummary.getByText(/Avoided Loss \(3 yr\)/i)).toBeInTheDocument()
     expect(financialSummary.getByText(/NPV @ 10%/i)).toBeInTheDocument()
     expect(financialSummary.getByText(/Payback Period/i)).toBeInTheDocument()
   })
@@ -202,6 +202,20 @@ describe('ROICalculator', () => {
     fireEvent.change(hndlSlider, { target: { value: '100' } })
     // 100% HNDL + 50% CRQC + 50% detection = 3.0×
     expect(screen.getByText(/^3\.00×$/)).toBeInTheDocument()
+  })
+
+  it('counts no breach saving when the quantum uplifts are all zero', () => {
+    const onOutput = vi.fn()
+    render(
+      <MemoryRouter>
+        <ROICalculator onOutput={onOutput} />
+      </MemoryRouter>
+    )
+    for (const name of [/HNDL Exposure/i, /Post-CRQC Attacker Uplift/i, /Detection-Timeline/i]) {
+      fireEvent.change(sliderByLabel(name), { target: { value: '0' } })
+    }
+    // Ordinary breaches happen with or without PQC, so they are not a saving.
+    expect(onOutput.mock.lastCall?.[0].breachCostSavingsUSD).toBe(0)
   })
 
   it('exposes a tornado chart for sensitivity analysis', () => {
@@ -291,7 +305,7 @@ describe('ROICalculator', () => {
     expect(screen.queryByText(/catalogue products/i)).not.toBeInTheDocument()
   })
 
-  it('uses a labelled number field with an example of 50, not a slider capped by the catalogue', () => {
+  it('uses a labeled number field with an example of 50, not a slider capped by the catalogue', () => {
     renderCalc()
     const field = screen.getByLabelText(/Systems or products in your scenario/i) as HTMLInputElement
     expect(field.type).toBe('text')

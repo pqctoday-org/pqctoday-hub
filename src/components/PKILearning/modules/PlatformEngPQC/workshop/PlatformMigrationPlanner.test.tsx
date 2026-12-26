@@ -69,6 +69,32 @@ describe('Platform migration planner: rollback guidance', () => {
   })
 })
 
+describe('Platform migration planner: admission rollback', () => {
+  it('asks questions that Yes and No can answer', () => {
+    openRollbackTree()
+    answer('Yes')
+    expect(text()).toMatch(
+      /Is the failure on key exchange \(ML-KEM\), not certificate validation\?/
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
+    answer('No')
+    answer('Yes')
+    expect(text()).toMatch(
+      /Is the failure "no valid signature" \(rather than "wrong algorithm"\)\?/
+    )
+  })
+
+  it('patches the image policy with a merge patch, which custom resources require', () => {
+    openRollbackTree()
+    answer('No')
+    answer('Yes')
+    answer('No')
+    expect(text()).toMatch(
+      /kubectl patch imagevalidatingpolicy require-pqc-image-signature --type=merge -p/
+    )
+  })
+})
+
 describe('Platform migration planner: certificate monitoring wording', () => {
   it('inventories certificate algorithms from a documented source instead of prescribing exporter alert rules', () => {
     render(<PlatformMigrationPlanner />)
@@ -86,5 +112,30 @@ describe('Platform migration planner: certificate monitoring wording', () => {
     expect(t).not.toMatch(/Check Prometheus alerts for non-PQC cert drift/)
     expect(t).toMatch(/expiry metrics do not carry the key algorithm/)
     expect(t).toMatch(/a missing algorithm stays Unknown/)
+  })
+})
+
+describe('Platform migration planner: phase rows', () => {
+  it('opens phase 0 first, keeps a locked phase closed, and unlocks it once its dependency is marked complete', () => {
+    render(<PlatformMigrationPlanner />)
+    const phase0 = screen.getByRole('button', { name: /^Phase 0\s*Inventory & Baseline/ })
+    const phase1 = screen.getByRole('button', { name: /^Phase 1\s*Root CA Migration/ })
+    expect(phase0).toHaveAttribute('aria-expanded', 'true')
+    expect(phase1).toBeDisabled()
+    expect(phase1).toHaveAttribute('aria-expanded', 'false')
+    const markPhase1 = screen.getByRole('button', { name: 'Mark Root CA Migration complete' })
+    expect(markPhase1).toBeDisabled()
+    // The mark-complete toggle sits beside the row button, not inside it.
+    expect(phase0).not.toContainElement(
+      screen.getByRole('button', { name: 'Mark Inventory & Baseline complete' })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Mark Inventory & Baseline complete' }))
+    expect(
+      screen.getByRole('button', { name: 'Mark Inventory & Baseline not complete' })
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(phase1).toBeEnabled()
+    fireEvent.click(phase1)
+    expect(phase1).toHaveAttribute('aria-expanded', 'true')
+    expect(phase0).toHaveAttribute('aria-expanded', 'false')
   })
 })

@@ -10,6 +10,19 @@ describe('ToolOutput', () => {
     expect(document.querySelector('[data-first-verb]')).toHaveTextContent('Generate key pair')
   })
 
+  it('Done: a quiet inline line says what finished; Ready, Running and Error draw none', () => {
+    const { rerender } = render(<ToolOutput state="done" label="Signature" />)
+    expect(document.querySelector('[data-completion-line]')).toHaveTextContent('Done: Signature')
+    rerender(<ToolOutput state="done" label="Signature" completion="Signature verified" />)
+    expect(document.querySelector('[data-completion-line]')).toHaveTextContent('Signature verified')
+    rerender(<ToolOutput state="done" label="Signature" completion={false} />)
+    expect(document.querySelector('[data-completion-line]')).toBeNull()
+    for (const state of ['ready', 'running', 'error'] as const) {
+      rerender(<ToolOutput state={state} label="Signature" />)
+      expect(document.querySelector('[data-completion-line]')).toBeNull()
+    }
+  })
+
   it('Running: busy, with a skeleton and no result', () => {
     render(
       <ToolOutput

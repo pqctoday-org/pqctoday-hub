@@ -2,7 +2,7 @@
 import React from 'react'
 import { Link } from 'react-router'
 import { ShieldAlert, ExternalLink, Bitcoin, Hexagon, Zap } from 'lucide-react'
-import { InfoTooltip } from './InfoTooltip'
+import { CryptoTerm, CryptoTermsNote } from './CryptoTerm'
 
 export const PQCThreatSummary: React.FC = () => {
   return (
@@ -11,16 +11,15 @@ export const PQCThreatSummary: React.FC = () => {
       <div className="flex items-start gap-3">
         <ShieldAlert className="text-destructive mt-1 shrink-0" size={24} />
         <div>
-          <h3 className="text-lg font-bold text-foreground mb-2">
-            Why This Matters: Quantum Threats to Blockchain
-          </h3>
+          <h3 className="type-block-title mb-2">Why This Matters: Quantum Threats to Blockchain</h3>
           <p className="text-muted-foreground text-sm leading-relaxed">
             Every cryptographic algorithm you used in this module — secp256k1 (ECDSA), Ed25519
             (EdDSA), and the elliptic curves underlying HD wallets — is vulnerable to{' '}
-            <InfoTooltip term="shors" />. A sufficiently powerful quantum computer (
-            <InfoTooltip term="qday" />) could derive private keys from public keys, breaking the
+            <CryptoTerm term="shors" />. A sufficiently powerful quantum computer (
+            <CryptoTerm term="qday" />) could derive private keys from public keys, breaking the
             security of all three blockchains.
           </p>
+          <CryptoTermsNote terms={['shors', 'qday', 'hnfl']} />
         </div>
       </div>
 
@@ -49,8 +48,8 @@ export const PQCThreatSummary: React.FC = () => {
                   secp256k1 ECDSA; Schnorr (BIP-340) for Taproot
                 </td>
                 <td className="p-3">
-                  Shor's algorithm breaks ECDLP, and with it both ECDSA and Schnorr signatures. A
-                  large share of early P2PK outputs sits in addresses with exposed public keys.
+                  Shor's algorithm breaks ECDLP, and with it both ECDSA and Schnorr signatures.
+                  Every early P2PK output shows its public key on-chain.
                 </td>
                 <td className="p-3 space-y-1">
                   <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-warning/20 text-warning">
@@ -74,7 +73,8 @@ export const PQCThreatSummary: React.FC = () => {
                   </span>
                   <p className="text-xs text-muted-foreground">
                     Custom validation possible via smart accounts (prototype PQ verifiers; no
-                    mainnet PQ precompile yet); EF PQC team funded
+                    mainnet PQ precompile yet); the Ethereum Foundation plan targets the first half
+                    of 2027
                   </p>
                 </td>
               </tr>
@@ -82,15 +82,16 @@ export const PQCThreatSummary: React.FC = () => {
                 <td className="p-3 font-medium text-foreground">Solana</td>
                 <td className="p-3 font-mono text-xs">Ed25519 EdDSA</td>
                 <td className="p-3">
-                  Shor's algorithm breaks Ed25519. All account public keys are the address itself
-                  (always exposed).
+                  Shor's algorithm breaks Ed25519. A keypair wallet's address is its public key, so
+                  it is always exposed.
                 </td>
                 <td className="p-3 space-y-1">
                   <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-warning/20 text-warning">
-                    SIMD community discussion
+                    Announced plan (Dec 2026)
                   </span>
                   <p className="text-xs text-muted-foreground">
-                    No ratified proposal; structural migration challenge
+                    Recovery-key native program targeted for Q1 2027; structural migration challenge
+                    remains for keys without one
                   </p>
                 </td>
               </tr>
@@ -101,8 +102,8 @@ export const PQCThreatSummary: React.FC = () => {
 
       {/* HNFL Callout */}
       <div className="glass-panel p-4 border-l-4 border-l-destructive">
-        <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-          <InfoTooltip term="hnfl" /> Risk for Blockchains
+        <h4 className="type-block-title mb-2 flex items-center gap-2">
+          <CryptoTerm term="hnfl" /> Risk for Blockchains
         </h4>
         <p className="text-sm text-muted-foreground leading-relaxed">
           On-chain data is <strong className="text-foreground">immutable</strong> — unlike
@@ -110,16 +111,18 @@ export const PQCThreatSummary: React.FC = () => {
           permanent. Public keys exposed in past transactions remain harvestable indefinitely. When
           cryptographically relevant quantum computers arrive, every previously exposed public key
           becomes a target. This makes the HNFL threat particularly severe for blockchains: there is
-          no retroactive fix for exposed keys.
+          no retroactive fix for past data: a published public key stays public. Funds can be
+          protected only by moving them or changing the protocol in time.
         </p>
         <p className="text-xs text-muted-foreground mt-2 italic">
-          Source: Federal Reserve Board FEDS Paper, September 2025
+          Source: Federal Reserve Board FEDS Paper 2025-093, September 2025 (authors&apos; views; it
+          studies data privacy)
         </p>
       </div>
 
       {/* Active Migration Initiatives */}
       <div className="space-y-3">
-        <h4 className="font-semibold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <ShieldAlert size={16} className="text-primary" />
           Active PQC Protection Initiatives
         </h4>
@@ -128,9 +131,7 @@ export const PQCThreatSummary: React.FC = () => {
           <div className="glass-panel p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Bitcoin size={18} className="text-warning shrink-0" />
-              <span className="font-semibold text-foreground text-sm">
-                Bitcoin — BIP-360 (P2MR)
-              </span>
+              <span className="type-block-title text-foreground">Bitcoin — BIP-360 (P2MR)</span>
             </div>
             <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-warning/20 text-warning">
               Draft
@@ -140,7 +141,9 @@ export const PQCThreatSummary: React.FC = () => {
               <code className="font-mono">bc1z…</code>) that works like Taproot with the
               quantum-vulnerable key-spend path removed. Requires a soft fork. It contains no
               post-quantum signature: its authors say they intend to offer a separate proposal for
-              that upon further research.
+              that upon further research. SHRINCS, a draft hash-based signature scheme written for
+              Bitcoin (48 B public key; 548–4,615 B stateful or 5,777 B stateless signatures), is
+              one candidate.
             </p>
             <a
               href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki"
@@ -156,9 +159,7 @@ export const PQCThreatSummary: React.FC = () => {
           <div className="glass-panel p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Hexagon size={18} className="text-accent shrink-0" />
-              <span className="font-semibold text-foreground text-sm">
-                Ethereum — AA + EIP-7702
-              </span>
+              <span className="type-block-title text-foreground">Ethereum — AA + EIP-7702</span>
             </div>
             <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-accent/20 text-accent">
               Active Research
@@ -168,14 +169,22 @@ export const PQCThreatSummary: React.FC = () => {
               smart-contract wallets deploy custom validation logic (including prototype PQ
               verifiers, though no PQ signature precompile is live on mainnet). EIP-7702 (Pectra)
               lets EOAs set persistent delegation code (active until replaced or cleared), though
-              the underlying secp256k1 key retains authority. The Ethereum Foundation&apos;s Lean
-              Ethereum roadmap proposes replacing validator BLS signatures with the hash-based
-              leanXMSS scheme and using EIP-8141 account abstraction (considered for Hegotá in the
-              second half of 2026) to give accounts signature agility, targeting core post-quantum
-              infrastructure by approximately 2029. STARK-based and lattice-based commitments are
-              the two leading candidates to replace KZG commitments.
+              the underlying secp256k1 key retains authority. The Ethereum Foundation&apos;s
+              post-quantum plan (as of 23 December 2026) targets the first half of 2027: validators
+              sign with hash-based XMSS in place of BLS on test networks, accounts would sign with
+              the hash-based leanSPHINCS inside EIP-8141 frame transactions, hash-based leanDA
+              commitments would replace KZG, and EIP-7851, a draft scheduled for the Hegotá upgrade,
+              would let accounts retire their ECDSA keys.
             </p>
             <div className="flex flex-wrap gap-2">
+              <a
+                href="https://pq.ethereum.org/plan/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+              >
+                EF PQ plan <ExternalLink size={11} />
+              </a>
               <a
                 href="https://ethresear.ch/t/tasklist-for-post-quantum-eth/21296"
                 target="_blank"
@@ -207,26 +216,40 @@ export const PQCThreatSummary: React.FC = () => {
           <div className="glass-panel p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Zap size={18} className="text-success shrink-0" />
-              <span className="font-semibold text-foreground text-sm">Solana — SIMD Process</span>
+              <span className="type-block-title text-foreground">Solana — Recovery Keys</span>
             </div>
-            <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground">
-              Community Discussion
+            <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-success/20 text-success">
+              Announced Plan
             </span>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              SIMD-0461 (Solana Improvement Document), a proposed Falcon signature-verification
-              syscall, was closed by its author on 2026-06-17. The core challenge is structural:
-              Solana addresses <em>are</em> Ed25519 public keys — there is no hash layer to hide
-              behind. Community proposals explore new PQC-keyed account types requiring users to
-              explicitly migrate all assets and positions.
+              The core challenge is structural: Solana addresses <em>are</em> Ed25519 public keys —
+              there is no hash layer to hide behind. The Solana Foundation&apos;s plan (3 December
+              2026) targets 31 March 2027 for post-quantum asset security: a native program where
+              holders pre-register recovery keys under Falcon-512, ML-DSA-44 or SLH-DSA-128s, and
+              Ed25519-PoKoS, a zero-knowledge proof of ownership for seed-derived keys that stays
+              usable after a curve break. Quantumglow, a hash-based consensus upgrade replacing
+              BLS12-381, is targeted for the end of 2027. An earlier Falcon syscall proposal,
+              SIMD-0461, was closed by its author on 2026-06-17. The recovery-key code is public but
+              is still an unaudited demo; the PQC Defense workshop step shows how it works.
             </p>
-            <a
-              href="https://github.com/solana-foundation/solana-improvement-documents"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-            >
-              SIMD repository <ExternalLink size={11} />
-            </a>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href="https://solana.com/news/solana-is-going-post-quantum"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+              >
+                Solana Foundation plan <ExternalLink size={11} />
+              </a>
+              <a
+                href="https://github.com/solana-foundation/solana-improvement-documents"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+              >
+                SIMD repository <ExternalLink size={11} />
+              </a>
+            </div>
           </div>
         </div>
       </div>

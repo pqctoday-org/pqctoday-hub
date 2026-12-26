@@ -57,15 +57,24 @@ function buildTree(leaves: number): { nodes: TreeNode[]; treeDepth: number } {
   return { nodes, treeDepth: depth }
 }
 
-function directPath(leafNodeId: number): number[] {
-  // Path from leaf up to (but not including) the root, in RFC 9420 terms.
-  const path: number[] = []
+/**
+ * The nodes a Commit with a path re-keys: the committer's leaf and its filtered direct path
+ * (RFC 9420 section 4.1.2), which skips a parent whose other child has no member below it.
+ * Members fill the leaves from the left, so a subtree is empty when its leftmost leaf is.
+ */
+function rekeyedPath(leafNodeId: number, firstLeafId: number, memberCount: number): number[] {
+  const hasMember = (node: number) => {
+    let n = node
+    while (n < firstLeafId) n = 2 * n + 1
+    return n - firstLeafId < memberCount
+  }
+  const path = [leafNodeId]
   let cur = leafNodeId
   while (cur > 0) {
-    path.push(cur)
+    const sibling = cur % 2 === 1 ? cur + 1 : cur - 1
     cur = Math.floor((cur - 1) / 2)
+    if (hasMember(sibling)) path.push(cur)
   }
-  path.push(0) // root
   return path
 }
 
@@ -91,10 +100,12 @@ export const TreeKEMVisualizer: React.FC = () => {
     const newMembers = [...members, newMember]
     setMembers(newMembers)
     setEpoch((e) => e + 1)
-    setLastOp(`Add ${newLabel} → Commit re-keys the new member's direct path`)
+    setLastOp(
+      `Add ${newLabel} → Alice commits; the joiner enters via Welcome. This Commit carries a path, though an Add-only Commit may omit it`
+    )
     const { treeDepth: d } = buildTree(newMembers.length)
     const newFirstLeafId = (1 << d) - 1
-    setRekeyedIds(new Set(directPath(newFirstLeafId + newMembers.length - 1)))
+    setRekeyedIds(new Set(rekeyedPath(newFirstLeafId, newFirstLeafId, newMembers.length)))
   }
 
   const removeMember = () => {
@@ -103,17 +114,19 @@ export const TreeKEMVisualizer: React.FC = () => {
     const newMembers = members.slice(0, -1)
     setMembers(newMembers)
     setEpoch((e) => e + 1)
-    setLastOp(`Remove ${removed.label} → committer blanks their leaf and re-keys the path`)
+    setLastOp(
+      `Remove ${removed.label} → their leaf and the nodes above it are blanked, then Alice re-keys her path`
+    )
     const { treeDepth: d } = buildTree(newMembers.length)
     const newFirstLeafId = (1 << d) - 1
-    setRekeyedIds(new Set(directPath(newFirstLeafId + (newMembers.length - 1))))
+    setRekeyedIds(new Set(rekeyedPath(newFirstLeafId, newFirstLeafId, newMembers.length)))
   }
 
   const updateMember = () => {
     const idx = Math.floor(Math.random() * members.length)
     setEpoch((e) => e + 1)
-    setLastOp(`Update from ${members[idx].label} → re-key direct path, new epoch secret`)
-    setRekeyedIds(new Set(directPath(firstLeafId + idx)))
+    setLastOp(`${members[idx].label} commits a fresh leaf key and path → new epoch secret`)
+    setRekeyedIds(new Set(rekeyedPath(firstLeafId + idx, firstLeafId, members.length)))
   }
 
   const reset = () => {
@@ -141,13 +154,14 @@ export const TreeKEMVisualizer: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <div>
-            <h3 className="text-lg font-semibold">TreeKEM ratchet tree</h3>
+            <h2 className="type-section-title">TreeKEM ratchet tree</h2>
             <p className="text-sm text-muted-foreground mt-1">
               Watch which nodes get re-keyed on every Commit. Highlighted nodes are the
-              committer&apos;s direct path — the only nodes touched by an O(log N) update.
+              committer&apos;s leaf and filtered direct path, which skips nodes with nobody on the
+              other side.
             </p>
           </div>
           <div className="flex gap-2 flex-wrap">
@@ -165,7 +179,7 @@ export const TreeKEMVisualizer: React.FC = () => {
             <Button variant="outline" size="sm" onClick={updateMember}>
               <RefreshCw size={14} className="mr-1" /> Update
             </Button>
-            <Button variant="ghost" size="sm" onClick={reset}>
+            <Button variant="ghost" size="sm" onClick={reset} className="max-md:min-h-touch">
               <RotateCcw size={14} className="mr-1" /> Reset
             </Button>
           </div>
@@ -275,7 +289,7 @@ export const TreeKEMVisualizer: React.FC = () => {
                   >
                     {n.isLeaf
                       ? n.leafIdx !== undefined && n.leafIdx < members.length
-                        ? members[n.leafIdx].label.slice(0, 3)
+                        ? members[n.leafIdx].label.replace(/^Member /, 'M').slice(0, 3)
                         : '∅'
                       : n.id === 0
                         ? 'root'
@@ -300,6 +314,11 @@ export const TreeKEMVisualizer: React.FC = () => {
             Blank / unoccupied
           </div>
         </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          This picture draws every parent node as filled. In a real group, a parent node is blank
+          (it holds no key) until a Commit with a path from a member below it sets one, and a Remove
+          or an Update can blank it again.
+        </p>
       </div>
     </div>
   )

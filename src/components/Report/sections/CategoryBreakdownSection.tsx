@@ -8,6 +8,7 @@ import type { CategoryScores, CategoryDrivers, FrameworkRisk } from '../../../ho
 import { ReportLockedOverlay } from '../redesign/ReportLockedOverlay'
 import { CategoryBreakdownPreviewSkeleton } from '../redesign/ReportKpiStates'
 import { AskAssistantButton } from '../../ui/AskAssistantButton'
+import { priorityIndexQuestion } from './reportAssistantQuestions'
 import { CollapsibleSection } from './reportContentShared'
 
 export const CategoryBreakdown = ({
@@ -107,13 +108,11 @@ export const CategoryBreakdown = ({
 export const RiskBreakdownUnlocked = ({
   scores,
   drivers,
-  riskScore,
-  riskLevel,
-  industry,
   defaultOpen,
 }: {
   scores: CategoryScores
   drivers?: CategoryDrivers
+  /** Still passed by the report; the Ask Assistant question no longer names the score. */
   riskScore: number
   riskLevel: string
   industry: string
@@ -125,10 +124,7 @@ export const RiskBreakdownUnlocked = ({
       drivers={drivers}
       defaultOpen={defaultOpen}
       headerExtra={
-        <AskAssistantButton
-          question={`Explain the educational PQC priority index of ${riskScore}/100 (${riskLevel}) for ${industry}, including its assumptions and limits`}
-          className="print:hidden"
-        />
+        <AskAssistantButton question={priorityIndexQuestion()} className="print:hidden" />
       }
     />
   </div>
@@ -155,6 +151,7 @@ export const FrameworkRiskLensSection = ({ frameworkRisk }: { frameworkRisk: Fra
     title="Framework Risk Lens (Applied Quantum)"
     icon={<ShieldAlert className="text-primary" size={20} />}
     defaultOpen={false}
+    infoTip="frameworkRiskLens"
   >
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {(
@@ -166,7 +163,7 @@ export const FrameworkRiskLensSection = ({ frameworkRisk }: { frameworkRisk: Fra
         ] as const
       ).map(([label, val, note]) => (
         <div key={label} className="rounded-2xl border border-border bg-card p-3">
-          <div className="text-2xl font-extrabold text-foreground">{val}</div>
+          <div className="type-stat text-foreground">{val}</div>
           <div className="text-sm font-semibold text-foreground">{label}</div>
           <div className="text-xs text-muted-foreground">{note}</div>
         </div>

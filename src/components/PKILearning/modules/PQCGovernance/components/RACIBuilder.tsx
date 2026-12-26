@@ -240,7 +240,7 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
           setCellParam(cellKey(activity, role))
         }}
         aria-label={`${activity} \u2014 ${role}: ${value || 'empty'}. Click to cycle.`}
-        className={`w-full text-center text-xs font-bold rounded border px-1 py-1.5 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[32px] ${getRACIColor(value)}`}
+        className={`max-md:min-h-touch w-full text-center text-xs font-bold rounded border px-1 py-1.5 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[32px] ${getRACIColor(value)}`}
       >
         {value || '\u2014'}
       </Button>
@@ -311,9 +311,7 @@ export const RACIBuilder: React.FC<RACIBuilderProps> = ({ initialMatrix, onOutpu
         <strong>Consulted</strong> gives two-way input before the work happens, and{' '}
         <strong>Informed</strong> gets a one-way status update after. Exactly one role must be
         Accountable per activity — accountability split across two people is accountability held by
-        no one. Click a cell to cycle through R, A, C, I, or empty. This is an educational planning
-        template; formalize real-world role authority and sign-off in your organization&apos;s
-        governance charter and ITSM/GRC system.
+        no one. Click a cell to cycle through R, A, C, I, or empty.
       </p>
 
       <StatTiles

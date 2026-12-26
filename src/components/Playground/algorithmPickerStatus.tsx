@@ -151,7 +151,7 @@ export function PickerAdvisoryBadge({ id }: { id: string }) {
   if (!advisory) return null
   return (
     <span
-      className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30 font-medium ml-auto shrink-0"
+      className="inline-flex items-center type-small px-1.5 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30 font-medium ml-auto shrink-0"
       title={advisory.note}
     >
       {advisory.label}
@@ -172,7 +172,7 @@ export function PickerDraftBadge({ tier }: { tier: AlgorithmStatusTier | undefin
     'Draft or candidate standard — sizes and parameters may change before finalization'
   return (
     <span
-      className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30 font-medium ml-auto shrink-0"
+      className="inline-flex items-center type-small px-1.5 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30 font-medium ml-auto shrink-0"
       title={note}
     >
       Draft

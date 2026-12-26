@@ -9,7 +9,8 @@ import { FiveGIntroduction } from './components/FiveGIntroduction'
 import { FiveGExercises } from './components/FiveGExercises'
 import type { SimulationConfig } from './components/FiveGExercises'
 import { useModuleStore } from '@/store/useModuleStore'
-import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { LearningFrame } from '@/components/grammar'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
 import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
 import { LessonStepBarHost } from '../../common/lessonStepBar'
@@ -18,7 +19,7 @@ import { getModuleDeepLink } from '@/hooks/useModuleDeepLink'
 
 const MODULE_ID = '5g-security'
 
-const PARTS = [
+const PARTS: WorkshopPart[] = [
   {
     id: 'suci',
     title: 'Part 1: SUCI Deconcealment',
@@ -28,6 +29,14 @@ const PARTS = [
     // strip is not misled before reaching the explanation.
     description: 'Subscriber Privacy: ECIES (Profile A/B) & KEM (proposed Profile C).',
     icon: Shield,
+    frame: {
+      shows:
+        'How a subscriber identifier is concealed in a SUCI and recovered by the home network, step by step with real key exchange and encryption.',
+      limits:
+        'A fixed sample home network and subscriber are used. The key operations run in the in-browser SoftHSM engine with an OpenSSL cross-check, but Profile C is a proposal and not a 3GPP profile, and none of this tests a real SIM or core network.',
+      withYourTools:
+        "Ask your operator or SIM vendor which SUCI protection scheme is enabled, and check the SIM's configured home network public key against the operator's published value.",
+    },
   },
   {
     id: 'auth',
@@ -35,12 +44,28 @@ const PARTS = [
     description:
       'Local UE/network authentication checks with editable received values and a fictional next-sequence rule.',
     icon: Lock,
+    frame: {
+      shows:
+        'The UE and network each checking the other in a 5G-AKA exchange, with editable received values and a sequence-number rule.',
+      limits:
+        'A fictional single subscriber uses MILENAGE and key derivation in browser software with a simple exact-next-sequence rule. There is no SQN window, resynchronization, NAS exchange or live network.',
+      withYourTools:
+        'Replay a captured challenge against a test core network or test USIM and confirm that the replay is rejected and the sequence number is not accepted twice.',
+    },
   },
   {
     id: 'provisioning',
     title: 'Part 3: SIM Key Provisioning',
     description: 'Supply Chain Security & Key Lifecycle.',
     icon: Server,
+    frame: {
+      shows:
+        'How an operator key and a subscriber key give a derived OPc, and how a sample key record is encrypted and accepted by a receiver.',
+      limits:
+        'Fictional keys are encrypted with browser AES-GCM and kept in memory only. No card is personalized, nothing reaches a subscriber database, and manufacturer identity and key distribution are not covered.',
+      withYourTools:
+        'Review how your SIM vendor delivers key files to you, and test your import path by sending one valid record and one with a changed byte to confirm the changed one is rejected.',
+    },
   },
 ]
 
@@ -113,7 +138,7 @@ export const FiveGModule: React.FC = () => {
       <WorkshopStartOver onClick={handleReset} />
 
       {/* Content Area */}
-      <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px] animate-fade-in">
+      <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]">
         <WorkshopStepHeader
           moduleId={MODULE_ID}
           stepId={PARTS[currentPart].id}
@@ -134,6 +159,15 @@ export const FiveGModule: React.FC = () => {
         )}
         {currentPart === 1 && <AuthFlow onBack={() => setCurrentPart(0)} />}
         {currentPart === 2 && <ProvisioningFlow onBack={() => setCurrentPart(1)} />}
+        {PARTS[currentPart].frame ? (
+          <LearningFrame
+            key={`frame-${PARTS[currentPart].id}`}
+            className="mt-6"
+            shows={PARTS[currentPart].frame.shows}
+            limits={PARTS[currentPart].frame.limits}
+            withYourTools={PARTS[currentPart].frame.withYourTools}
+          />
+        ) : null}
       </div>
 
       {/* Part Navigation */}

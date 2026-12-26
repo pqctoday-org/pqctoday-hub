@@ -15,6 +15,7 @@ import type { KatTestSpec } from '@/utils/katRunner'
 import { Button } from '@/components/ui/button'
 import { ObservationEvaluation } from './ObservationEvaluation'
 import { ModelManifestCheck } from './ModelManifestCheck'
+import { TagChip } from '@/components/grammar'
 
 const AI_SECURITY_PRIMITIVE_SPECS: KatTestSpec[] = [
   {
@@ -75,16 +76,16 @@ export const DataAuthenticityVerifier: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Data Authenticity Verifier</h3>
+        <h3 className="type-section-title mb-1">Data Authenticity Verifier</h3>
         <p className="text-sm text-muted-foreground">
           Plan verification capabilities, then evaluate supplied fictional tool observations.
           Cryptographic provenance protects signed records; detector and similarity results need
-          their own labelled evaluation.
+          their own labeled evaluation.
         </p>
       </div>
 
       {/* Scenario selector */}
-      <div className="glass-panel p-4 flex flex-wrap items-center gap-4">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-center gap-4">
         <FilterDropdown
           items={SCENARIO_ITEMS}
           selectedId={selectedScenario}
@@ -94,15 +95,15 @@ export const DataAuthenticityVerifier: React.FC = () => {
           hideDefaultOption
           noContainer
         />
-        <span
-          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
+        <TagChip
+          className={`px-2 py-0.5 rounded border ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
         >
           {scenario.riskLevel.toUpperCase()} RISK
-        </span>
+        </TagChip>
       </div>
 
       {/* Scenario details */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <p className="text-sm text-foreground/80">{scenario.description}</p>
         <p className="text-xs text-muted-foreground mt-2">
           Illustrative synthetic share: <strong>{scenario.typicalSyntheticPercent}%</strong>
@@ -111,7 +112,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
 
       {/* Verification layers */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <FileCheck size={16} className="text-primary" />
           Verification Layers
         </h4>
@@ -125,7 +126,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
                 type="button"
                 aria-pressed={isEnabled}
                 key={layer.id}
-                className={`flex-col items-stretch h-auto whitespace-normal w-full text-left glass-panel p-4 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                className={`max-md:min-h-touch flex-col items-stretch h-auto whitespace-normal w-full text-left rounded-2xl border border-border bg-card p-4 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   isEnabled ? 'border-primary/50 ring-1 ring-primary/30' : ''
                 }`}
                 onClick={() => toggleLayer(layer.id)}
@@ -134,7 +135,9 @@ export const DataAuthenticityVerifier: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-                        isEnabled ? 'bg-primary border-primary text-black' : 'border-border'
+                        isEnabled
+                          ? 'bg-primary border-primary text-primary-foreground'
+                          : 'border-border'
                       }`}
                     >
                       {isEnabled && <ShieldCheck size={12} />}
@@ -143,15 +146,15 @@ export const DataAuthenticityVerifier: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     {isRecommended && (
-                      <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/20 text-primary border-primary/50">
+                      <TagChip className="px-2 py-0.5 rounded border bg-primary/20 text-primary border-primary/50">
                         Recommended
-                      </span>
+                      </TagChip>
                     )}
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
+                    <TagChip
+                      className={`px-2 py-0.5 rounded border ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
                     >
                       {layer.maturity}
-                    </span>
+                    </TagChip>
                   </div>
                 </div>
                 <p className="text-xs text-foreground/70 mt-2 ml-8">{layer.description}</p>
@@ -167,11 +170,11 @@ export const DataAuthenticityVerifier: React.FC = () => {
 
       {/* Model collapse table */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <AlertTriangle size={16} className="text-status-warning" />
           Model Collapse Across Generations
         </h4>
-        <div className="glass-panel overflow-x-auto">
+        <div className="rounded-2xl border border-border bg-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
@@ -217,8 +220,8 @@ export const DataAuthenticityVerifier: React.FC = () => {
 
       {/* Signing overhead */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">Manifest Signing Overhead</h4>
-        <div className="glass-panel p-4 space-y-3">
+        <h4 className="type-block-title mb-3">Manifest Signing Overhead</h4>
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <FilterDropdown
             items={SIGNING_ITEMS}
             selectedId={selectedSigning}
@@ -230,9 +233,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
           />
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
             <div>
-              <p className="text-lg font-bold text-foreground">
-                {signingProfile.signatureSize.toLocaleString()}
-              </p>
+              <p className="type-stat">{signingProfile.signatureSize.toLocaleString()}</p>
               <p className="text-xs text-muted-foreground">
                 {signingProfile.id === 'ecdsa-p256'
                   ? 'Raw r || s signature (bytes)'
@@ -240,27 +241,23 @@ export const DataAuthenticityVerifier: React.FC = () => {
               </p>
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{signingProfile.signTimeMs}ms</p>
+              <p className="type-stat">{signingProfile.signTimeMs}ms</p>
               <p className="text-xs text-muted-foreground">Illustrative signing time</p>
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{signingProfile.verifyTimeMs}ms</p>
+              <p className="type-stat">{signingProfile.verifyTimeMs}ms</p>
               <p className="text-xs text-muted-foreground">Illustrative verification time</p>
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{signingProfile.nistLevel || '—'}</p>
+              <p className="type-stat">{signingProfile.nistLevel || '—'}</p>
               <p className="text-xs text-muted-foreground">NIST Level</p>
             </div>
             <div>
-              <span
-                className={`inline-block text-[10px] px-2 py-0.5 rounded border font-bold ${
-                  signingProfile.quantumSafe
-                    ? 'bg-status-success/20 text-status-success border-status-success/50'
-                    : 'bg-status-error/20 text-status-error border-status-error/50'
-                }`}
+              <TagChip
+                className={`inline-block px-2 py-0.5 rounded border ${signingProfile.quantumSafe ? 'bg-status-success/20 text-status-success border-status-success/50' : 'bg-status-error/20 text-status-error border-status-error/50'}`}
               >
                 {signingProfile.quantumSafe ? 'Quantum-Safe' : 'Vulnerable'}
-              </span>
+              </TagChip>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">

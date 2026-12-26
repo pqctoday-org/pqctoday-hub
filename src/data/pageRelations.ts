@@ -39,15 +39,17 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
   '/report': [
     P('/assess', 'Assess', 'Change an answer and the report re-computes'),
     P('/business', 'Command Center', 'The tools that turn each recommendation into a deliverable'),
-    P('/migrate', 'Migrate', 'The product catalogue the migration recommendations draw on'),
+    P('/migrate', 'Migrate', 'The product catalog the migration recommendations draw on'),
+    P('/simulation', 'Simulation', 'Walk a reference migration program using your assessment'),
   ],
   '/learn': [
     P('/playground', 'Playground', 'The hands-on tools the modules link to'),
     L('quiz', 'Questions per module category, with answers'),
-    P('/explore', 'Explore', 'The same topics organised by question instead of by track'),
+    P('/explore', 'Explore', 'The same topics organized by question instead of by track'),
+    P('/simulation', 'Simulation', 'Practice the full migration lifecycle across phases and gates'),
   ],
   '/playground': [
-    P('/learn', 'Learn', 'Every tool practises a module; the modules explain the why'),
+    P('/learn', 'Learn', 'Every tool practices a module; the modules explain the why'),
     P('/openssl', 'OpenSSL Studio', 'The command-line view of the same operations'),
     P('/algorithms', 'Algorithms', 'The parameter sets and sizes the tools use'),
   ],
@@ -70,6 +72,11 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
     P('/algorithms', 'Algorithms', 'What each parameter set costs in bytes and time'),
     L('pqc-candidates', 'Where the algorithms here came from'),
     P('/playground', 'Playground', 'The rest of the hands-on tools'),
+  ],
+  '/playground/docker': [
+    P('/playground', 'Playground', 'Browse all browser and Docker sandbox scenarios'),
+    P('/playground/hsm', 'PKCS#11 HSM', 'Run PKCS#11 v3.2 operations directly in the browser'),
+    P('/migrate', 'Migrate', 'Catalog of real-world PQC-ready tools and libraries'),
   ],
   '/openssl': [
     P('/playground/openssl-studio', 'OpenSSL Studio tool', 'The same studio inside the Playground'),
@@ -99,15 +106,15 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
     P(
       '/business/tools/roadmap-builder',
       'Roadmap Builder',
-      'Sequence the migration the catalogue describes'
+      'Sequence the migration the catalog describes'
     ),
     P('/timeline', 'Timeline', 'The dates vendor support is measured against'),
-    L('migration-program', 'The module on running the programme'),
+    L('migration-program', 'The module on running the program'),
   ],
   '/business': [
     P('/report', 'Readiness Report', 'The recommendations the tools produce deliverables for'),
     L('pqc-business-case', 'The module behind the funding tools'),
-    P('/simulation', 'Simulation', 'A guided walk through a reference programme'),
+    P('/simulation', 'Simulation', 'A guided walk through a reference program'),
   ],
   '/timeline': [
     P('/compliance', 'Compliance', 'What each deadline requires'),
@@ -129,9 +136,9 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
     P('/business/tools/risk-register', 'Risk Register', 'Record the threats that apply to you'),
   ],
   '/simulation': [
-    P('/assess', 'Assess', 'Start the same programme on your own estate'),
+    P('/assess', 'Assess', 'Start the same program on your own estate'),
     P('/business', 'Command Center', 'The tools the simulation stages use'),
-    L('migration-program', 'The module on the programme being walked'),
+    L('migration-program', 'The module on the program being walked'),
   ],
   '/patents': [
     P('/algorithms', 'Algorithms', 'The schemes the claims are filed on'),
@@ -140,13 +147,14 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
   ],
   '/leaders': [
     P('/library', 'Library', 'The documents these people authored'),
-    L('standards-bodies', 'The organisations they work in'),
-    P('/patents', 'Patents', 'Filings by the same organisations'),
+    L('standards-bodies', 'The organizations they work in'),
+    P('/patents', 'Patents', 'Filings by the same organizations'),
   ],
   '/explore': [
     P('/learn', 'Learn', 'The modules each topic card points at'),
     P('/assess', 'Assess', 'A score and a first stop in a few minutes'),
     P('/faq', 'FAQ', 'Short answers with a link to the module that explains each'),
+    P('/simulation', 'Simulation', 'Experience an end-to-end PQC migration program'),
   ],
   '/revisions': [
     P('/changelog', 'Changelog', 'What each release changed'),
@@ -169,12 +177,12 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
       'The policy behind assessments and vendor rows'
     ),
     P('/sponsor', 'Sponsor', 'What sponsorship funds and does not buy'),
-    P('/terms', 'Terms', 'Licence, reuse and disclaimers'),
+    P('/terms', 'Terms', 'License, reuse and disclaimers'),
   ],
   '/editorial-independence': [
     P('/about', 'About', 'The trust score and transparency sections'),
     P('/sponsor', 'Sponsor', 'Sponsorship tiers and what they fund'),
-    P('/migrate', 'Migrate', 'The catalogue the inclusion criteria apply to'),
+    P('/migrate', 'Migrate', 'The catalog the inclusion criteria apply to'),
   ],
   '/sponsor': [
     P(

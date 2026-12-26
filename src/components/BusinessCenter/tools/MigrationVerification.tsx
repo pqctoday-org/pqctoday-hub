@@ -68,7 +68,7 @@ const EVIDENCE_FIELDS: { key: EvidenceField; label: string; hint: string }[] = [
   {
     key: 'downgradeDocumented',
     label: 'Downgrade documented',
-    hint: 'Fallback/downgrade behaviour is known, tested and acceptable.',
+    hint: 'Fallback/downgrade behavior is known, tested and acceptable.',
   },
   {
     key: 'dossierLink',
@@ -306,7 +306,9 @@ function isVerifyState(x: unknown): x is VerifyState {
   return Array.isArray(s.records) && Array.isArray(s.decommissions) && !!s.closure
 }
 
-export const MigrationVerification: React.FC = () => {
+export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const executiveDocuments = useModuleStore((s) => s.artifacts.executiveDocuments)
   const { myProducts } = useExecutiveModuleData()
@@ -464,22 +466,26 @@ export const MigrationVerification: React.FC = () => {
           }))
         }
       />
+
       <header className="flex items-start gap-3">
-        <ClipboardCheck size={24} className="text-primary shrink-0 mt-0.5" />
+        <ClipboardCheck
+          size={24}
+          className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'}
+        />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>
             Migration Verification &amp; Program Closure
           </h2>
           <p className="text-sm text-muted-foreground">
-            Practise recording evidence references, retirement decisions and closure requirements.
+            Practice recording evidence references, retirement decisions and closure requirements.
             These educational prompts do not evaluate evidence or verify a deployment.
           </p>
         </div>
       </header>
 
       {/* 1 — Verification recorder */}
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">
           Verification records · {verifiedTotal}/{state.records.length} evidence complete
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -526,7 +532,7 @@ export const MigrationVerification: React.FC = () => {
                 key={r.id}
                 role="group"
                 aria-label={r.system.trim() || 'Unnamed system'}
-                className="glass-panel glass-panel-row p-3 space-y-2"
+                className="rounded-lg border border-border bg-card/50 p-3 space-y-2"
               >
                 <div className="flex items-center gap-2">
                   <Input
@@ -538,7 +544,7 @@ export const MigrationVerification: React.FC = () => {
                   />
                   <span
                     role="status"
-                    className={`min-w-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                    className={`min-w-0 rounded-full border px-2 py-0.5 type-small font-semibold ${
                       done
                         ? 'border-status-success/40 bg-status-success/10 text-status-success'
                         : 'border-status-warning/40 bg-status-warning/10 text-status-warning'
@@ -554,7 +560,7 @@ export const MigrationVerification: React.FC = () => {
                     size="sm"
                     onClick={() => removeRecord(r.id)}
                     aria-label="Remove record"
-                    className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                    className="h-8 w-8 max-md:min-h-touch max-md:min-w-touch p-0 text-muted-foreground hover:text-destructive"
                   >
                     ×
                   </Button>
@@ -594,8 +600,7 @@ export const MigrationVerification: React.FC = () => {
                     <div key={f.key}>
                       <label
                         htmlFor={`${r.id}-${f.key}`}
-                        className="text-[11px] font-medium text-muted-foreground"
-                        title={f.hint}
+                        className="type-small font-medium text-muted-foreground"
                       >
                         {f.label}
                       </label>
@@ -609,7 +614,7 @@ export const MigrationVerification: React.FC = () => {
                       />
                       <p
                         id={`${r.id}-${f.key}-hint`}
-                        className="mt-1 text-[11px] text-muted-foreground"
+                        className="mt-1 type-small text-muted-foreground"
                       >
                         {f.hint}
                       </p>
@@ -625,17 +630,15 @@ export const MigrationVerification: React.FC = () => {
           variant="ghost"
           size="sm"
           onClick={addRecord}
-          className="h-7 px-3 rounded-full border border-border text-[11px] font-semibold text-muted-foreground hover:bg-muted/50"
+          className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
         >
           + Add system
         </Button>
       </section>
 
       {/* 2 — Decommissioning log */}
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
-          Decommissioning log (classical material)
-        </h3>
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Decommissioning log (classical material)</h3>
         <p className="text-xs text-muted-foreground">
           Destroying a retired signing private key does not prevent quantum forgery while verifiers
           still trust its vulnerable public key. Plan withdrawal of that trust and handle
@@ -724,7 +727,7 @@ export const MigrationVerification: React.FC = () => {
                 size="sm"
                 onClick={() => removeDecommission(d.id)}
                 aria-label="Remove material"
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive justify-self-end"
+                className="h-8 w-8 max-md:min-h-touch max-md:min-w-touch p-0 text-muted-foreground hover:text-destructive justify-self-end"
               >
                 ×
               </Button>
@@ -736,22 +739,20 @@ export const MigrationVerification: React.FC = () => {
           variant="ghost"
           size="sm"
           onClick={addDecommission}
-          className="h-7 px-3 rounded-full border border-border text-[11px] font-semibold text-muted-foreground hover:bg-muted/50"
+          className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
         >
           + Add material
         </Button>
       </section>
 
       {/* 3 — Closure & BAU handover */}
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
-          Closure &amp; BAU handover
-        </h3>
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Closure &amp; BAU handover</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div className="sm:col-span-3">
             <label
               htmlFor="mv-closure-decision"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="type-small font-medium text-muted-foreground"
             >
               Closure decision / scope
             </label>
@@ -766,7 +767,7 @@ export const MigrationVerification: React.FC = () => {
           <div className="sm:col-span-2">
             <label
               htmlFor="mv-sign-off-by"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="type-small font-medium text-muted-foreground"
             >
               Signed off by
             </label>
@@ -781,7 +782,7 @@ export const MigrationVerification: React.FC = () => {
           <div>
             <label
               htmlFor="mv-sign-off-date"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="type-small font-medium text-muted-foreground"
             >
               Sign-off date
             </label>

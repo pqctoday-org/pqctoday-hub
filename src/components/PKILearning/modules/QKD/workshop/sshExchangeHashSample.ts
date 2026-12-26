@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ed25519, x25519 } from '@noble/curves/ed25519.js'
 import { sha256 } from '@noble/hashes/sha2.js'
-import fixtures from '../../VPNSSHModule/data/sshMeasuredSamples.json'
+import fixtures from '@/components/PKILearning/common/protocolHandshakes/sshMeasuredSamples.json'
 import {
   measureSshSample,
   type EncodedSshSample,
-} from '../../VPNSSHModule/data/measuredSshHandshake'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredSshHandshake'
 
 export const sshSampleHex = (bytes: Uint8Array) =>
   Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')

@@ -232,7 +232,7 @@ export const STEP_META: Record<AssessStepKey, AssessStepMeta> = {
     subtitle: 'Migration scope and team capacity directly affect timelines and effort.',
     why: 'The ratio of systems to engineers calibrates how aggressive a timeline is realistic and where to invest in automation.',
     changesInReport:
-      'Adjusts the modelled complexity and team-capacity indicators; it does not estimate project cost or duration from measured estate data.',
+      'Adjusts the modeled complexity and team-capacity indicators; it does not estimate project cost or duration from measured estate data.',
     freelyOptional: false,
   },
   agility: {
@@ -266,7 +266,7 @@ export const STEP_META: Record<AssessStepKey, AssessStepMeta> = {
     subtitle: 'Timeline pressure affects how aggressively migration must be prioritized.',
     why: 'A confirmed obligation, published target and internal goal carry different authority. This answer records the pressure you want the learning model to plan against.',
     changesInReport:
-      'Adjusts the modelled urgency and roadmap pacing; source panels still distinguish binding requirements from guidance and internal targets.',
+      'Adjusts the modeled urgency and roadmap pacing; source panels still distinguish binding requirements from guidance and internal targets.',
     freelyOptional: false,
   },
 }
@@ -441,6 +441,11 @@ export function hasAnswer(key: AssessStepKey, s: AssessAnswerState): boolean {
     default:
       return STEP_VALIDATORS[key](s)
   }
+}
+
+/** True when the reader has recorded at least one real answer across any step. */
+export function hasAnyAnswer(s: AssessAnswerState): boolean {
+  return LEGACY_ORDER.some((k) => hasAnswer(k, s))
 }
 
 /** "Answered" as the rail and progress counts show it: a real answer, or — for a

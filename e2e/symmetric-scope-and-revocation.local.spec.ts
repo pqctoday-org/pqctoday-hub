@@ -77,8 +77,12 @@ for (const width of [1280, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/business/tools/crqc-scenario')
+    // 497880f56: the entries are behind an Expander button now, named by its title.
     await page
-      .getByText('Inspect symmetric, hash and post-quantum entries', { exact: true })
+      .getByRole('button', {
+        name: 'Inspect symmetric and hash entries',
+        exact: true,
+      })
       .press('Enter')
     await expect(page.getByText(/AES-128 key search as its Category 1 reference/)).toBeVisible()
     await expect(page.getByText(/Category 2 to 256-bit hash collision search/)).toBeVisible()
@@ -113,19 +117,5 @@ for (const width of [1280, 390]) {
       await expect(exponent).toHaveText(bits)
       await expect(category).toContainText(ref)
     }
-  })
-
-  test(`PQC 101 labels the SHA-256 comparison as specified-target search at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 })
-    await page.goto('/learn/pqc-101?tab=workshop')
-    await page.getByRole('button', { name: /^Hash-Based/ }).press('Enter')
-    const example = page.getByText('Ideal Grover preimage queries for a specified SHA-256 digest')
-    await expect(example).toBeVisible()
-    await expect(example.locator('..')).toContainText('2^128')
-    await expect(
-      page.getByText(/Finding any pair with the same digest is a different problem/)
-    ).toBeVisible()
   })
 }

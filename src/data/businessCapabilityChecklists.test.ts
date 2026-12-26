@@ -42,8 +42,8 @@ describe('Business Center production-tool capability checklists', () => {
     const { unmount } = render(
       React.createElement(BusinessCapabilityFooter, { toolId: 'vendor-scorecard' })
     )
-    const collapsed = screen.getByTestId('business-capability-footer') as HTMLDetailsElement
-    expect(collapsed.open).toBe(false)
+    expect(screen.getByTestId('business-capability-footer')).toBeTruthy()
+    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
     unmount()
 
     render(
@@ -52,10 +52,11 @@ describe('Business Center production-tool capability checklists', () => {
         defaultOpen: true,
       })
     )
-    const footer = screen.getByTestId('business-capability-footer') as HTMLDetailsElement
-    expect(footer.open).toBe(true)
+    expect(screen.getByTestId('business-capability-footer')).toBeTruthy()
+    const toggleButtons = screen.getAllByRole('button')
+    expect(toggleButtons).toHaveLength(1)
+    expect(toggleButtons[0]).toHaveAttribute('aria-expanded', 'true')
     const spec = getBusinessCapabilityChecklist('vendor-scorecard')!
     expect(screen.getAllByRole('listitem')).toHaveLength(spec.requiredCapabilities.length)
-    expect(screen.queryByRole('button')).toBeNull()
   })
 })

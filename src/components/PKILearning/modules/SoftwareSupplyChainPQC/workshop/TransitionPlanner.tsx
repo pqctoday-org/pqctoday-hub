@@ -9,18 +9,19 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Scale } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
 import {
   CURRENT_ALGORITHM,
   NEW_ALGORITHMS,
   OPTIONS,
   VERIFIERS,
+  compositeSpecified,
   rawRows,
   rawSum,
   type OptionKind,
   type VerifierKind,
 } from '../data/transitionData'
+import { RoleButton } from '@/components/grammar'
 
 export const TransitionPlanner = () => {
   const [verifier, setVerifier] = useState<VerifierKind>('updatable')
@@ -35,13 +36,13 @@ export const TransitionPlanner = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Scale size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Transition Planner</h3>
+            <h3 className="type-section-title">Transition Planner</h3>
             <p className="text-sm text-muted-foreground">
               Which choices does a change from {CURRENT_ALGORITHM} involve, and what do the
               documents say about each?
@@ -53,16 +54,16 @@ export const TransitionPlanner = () => {
           <p className="text-xs text-muted-foreground">The verifier on the device</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Verifier">
             {VERIFIERS.map((x) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={x.id}
                 type="button"
-                variant={verifier === x.id ? 'gradient' : 'outline'}
                 onClick={() => setVerifier(x.id)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={verifier === x.id}
               >
                 {x.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -70,16 +71,16 @@ export const TransitionPlanner = () => {
           <p className="text-xs text-muted-foreground">Transition option</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Transition option">
             {OPTIONS.map((x) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={x.id}
                 type="button"
-                variant={option === x.id ? 'gradient' : 'outline'}
                 onClick={() => setOption(x.id)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={option === x.id}
               >
                 {x.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -87,23 +88,26 @@ export const TransitionPlanner = () => {
           <p className="text-xs text-muted-foreground">New algorithm</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="New algorithm">
             {NEW_ALGORITHMS.map((x) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={x.registryId}
                 type="button"
-                variant={algorithmId === x.registryId ? 'gradient' : 'outline'}
                 onClick={() => setAlgorithmId(x.registryId)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={algorithmId === x.registryId}
               >
                 {x.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="glass-panel p-6 space-y-3" aria-live="polite">
-        <h4 className="font-semibold text-foreground">Raw sizes for this choice</h4>
+      <section
+        className="rounded-2xl border border-border bg-card p-6 space-y-3"
+        aria-live="polite"
+      >
+        <h4 className="type-block-title">Raw sizes for this choice</h4>
         <p className="text-sm text-muted-foreground">{o.summary}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -139,20 +143,37 @@ export const TransitionPlanner = () => {
         </p>
       </section>
 
-      <section className="glass-panel p-6 space-y-3">
-        <h4 className="font-semibold text-foreground">
-          What the documents say about these choices
-        </h4>
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
+        <h4 className="type-block-title">What the documents say about these choices</h4>
         {[...v.claims, ...o.claims, ...a.claims]
           .filter((id, i, all) => all.indexOf(id) === i)
           .map((id) => (
             <ClaimLine key={id} id={id} />
           ))}
+        {option === 'composite' &&
+        algorithmId.startsWith('ML-DSA') &&
+        !compositeSpecified(algorithmId) ? (
+          <ReadingNote>
+            <p>
+              RFC 10073 defines no composite of {a.label} with {CURRENT_ALGORITHM}, so the sizes
+              shown for this choice are not a specified composite.
+            </p>
+          </ReadingNote>
+        ) : null}
+        {option === 'composite' && !algorithmId.startsWith('ML-DSA') ? (
+          <ReadingNote>
+            <p>
+              The composite source line above covers composite ML-DSA only. It does not describe a
+              composite with {a.label}, so the sizes shown for this choice are not a specified
+              composite.
+            </p>
+          </ReadingNote>
+        ) : null}
         <ReadingNote>
           <p>
             {verifier === 'rom'
               ? 'In this lesson’s reading, a verifier that cannot change checks only the algorithms it shipped with, so a second signature or a composite signature helps only if that verifier already knows the new algorithm.'
-              : 'In this lesson’s reading, an updatable verifier can be changed to accept a new algorithm; whether and when to do so is a decision this step does not make.'}{' '}
+              : 'In this lesson’s reading, an updatable verifier can be changed to accept a new algorithm.'}{' '}
             For LMS state management, see{' '}
             <Link to="/learn/stateful-signatures" className="text-primary hover:underline">
               Stateful Signatures

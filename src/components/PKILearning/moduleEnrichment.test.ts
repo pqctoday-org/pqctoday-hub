@@ -13,22 +13,42 @@ import {
 } from './moduleEnrichment'
 
 describe('moduleEnrichment — playground mapping (P2-1)', () => {
-  it('returns the curated tool id for known modules', () => {
+  it('returns the curated tool id for known modules and falls back to derived tools_*.csv reverse links', () => {
     expect(getPlaygroundToolForModule('tls-basics')).toBe('tls-simulator')
     expect(getPlaygroundToolForModule('email-signing')).toBe('email-signing')
     expect(getPlaygroundToolForModule('pki-workshop')).toBe('pki-workshop')
+    expect(getPlaygroundToolForModule('crypto-agility')).toBe('cacp-kmip')
+    expect(getPlaygroundToolForModule('secure-boot-pqc')).toBe('firmware-signing')
+    expect(getPlaygroundToolForModule('iam-pqc')).toBe('token-migration')
+    expect(getPlaygroundToolForModule('crypto-dev-apis')).toBe('openssl-studio')
+    expect(getPlaygroundToolForModule('confidential-computing')).toBe('tee-channel')
   })
 
-  it('returns undefined for modules without a curated mapping', () => {
+  it('returns undefined for modules without a curated or derived mapping', () => {
     expect(getPlaygroundToolForModule('pqc-101')).toBeUndefined()
     expect(getPlaygroundToolForModule('nonexistent-module')).toBeUndefined()
   })
 
   it('shouldShowPlaygroundLink only fires for ops persona with a mapped module', () => {
     expect(shouldShowPlaygroundLink('ops', 'tls-basics')).toBe(true)
+    expect(shouldShowPlaygroundLink('ops', 'secure-boot-pqc')).toBe(true)
     expect(shouldShowPlaygroundLink('ops', 'pqc-101')).toBe(false) // no mapping
     expect(shouldShowPlaygroundLink('developer', 'tls-basics')).toBe(false) // wrong persona
     expect(shouldShowPlaygroundLink(null, 'tls-basics')).toBe(false)
+  })
+
+  it('prefers explicit MODULE_PLAYGROUND_TOOL overrides over derived tools_*.csv reverse links', () => {
+    const mutable = MODULE_PLAYGROUND_TOOL as Record<string, string | undefined>
+    const prev = mutable['secure-boot-pqc']
+    try {
+      mutable['secure-boot-pqc'] = 'custom-manifest-override'
+      expect(getPlaygroundToolForModule('secure-boot-pqc')).toBe('custom-manifest-override')
+      delete mutable['secure-boot-pqc']
+      expect(getPlaygroundToolForModule('secure-boot-pqc')).toBe('firmware-signing')
+    } finally {
+      if (prev === undefined) delete mutable['secure-boot-pqc']
+      else mutable['secure-boot-pqc'] = prev
+    }
   })
 
   it('every mapped Playground tool id is non-empty and lowercase-hyphen', () => {
@@ -100,6 +120,13 @@ describe('moduleEnrichment — researcher taxonomy (P2-3)', () => {
       'CISA 2026 Minimum Elements v2.1',
       'OASIS CSAF 2.0 (VEX)',
       'draft-ietf-hpke-pq',
+      'draft-ietf-plants-merkle-tree-certs',
+      'RFC 9162',
+      'RFC 9941',
+      'RFC 10042',
+      'RFC 9964',
+      'NIST IR 8545',
+      'BSI TR-02102-1',
       'draft-ietf-cose-hpke',
       'draft-ietf-jose-hpke-encrypt',
       'KMIP',

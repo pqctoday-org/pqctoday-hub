@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { formatDate } from '@/lib/format'
+import { QUIZ_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
 import React, { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import {
@@ -23,8 +24,12 @@ import type { QuizCategory, QuizMode, QuizCategoryMeta } from './types'
 
 const SECONDS_PER_QUESTION = 45
 const QUICK_POOL_THRESHOLD_MIN = 15
+const QUICK_PICK_QUESTIONS = 20
 /** The three lengths a quiz offers, in minutes. */
 const TIME_CHOICES = [5, 15, 45] as const
+
+const aboutMinutes = (questions: number) =>
+  Math.max(1, Math.round((questions * SECONDS_PER_QUESTION) / 60))
 
 const DIFFICULTY_OPTIONS = [
   { id: 'beginner', label: 'Beginner' },
@@ -64,8 +69,16 @@ interface QuizIntroProps {
   quickPoolSize?: number
   initialTimeMinutes?: number
   categories: QuizCategoryMeta[]
+  /** Full metadata for all categories so scoped views can still name topics even when filtered to 0 questions. */
+  allCategories?: QuizCategoryMeta[]
   /** Pre-selected categories based on the active learning persona */
   initialCategories?: QuizCategory[]
+  /** Categories explicitly requested via URL (?category=) or checkpoint state; renders a focused start card. */
+  scopedCategories?: QuizCategory[]
+  /** Label of a checkpoint when launched from a learning path phase */
+  checkpointLabel?: string
+  /** Open the full multi-step setup immediately (e.g. after clicking "Change Topics" on results). */
+  initialCustomizing?: boolean
   /** Label of the active persona for the suggestion banner */
   personaLabel?: string
   /** The site-wide role, when one is set; the My role / All roles step is shown only then. */
@@ -97,7 +110,11 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
   quickPoolSize,
   initialTimeMinutes = 15,
   categories,
+  allCategories,
   initialCategories,
+  scopedCategories,
+  checkpointLabel,
+  initialCustomizing = false,
   personaLabel,
   roleLabel,
   allRoles = false,
@@ -112,6 +129,8 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
   const [selectedCategories, setSelectedCategories] = useState<QuizCategory[]>(
     initialCategories ?? []
   )
+  const [customizing, setCustomizing] = useState(initialCustomizing)
+  const [scopedQuickPick, setScopedQuickPick] = useState(false)
   const [timeMinutes, setTimeMinutes] = useState(initialTimeMinutes)
   const [fullQuiz, setFullQuiz] = useState(false)
   // Set when the reader goes back to "My role": the topics only other roles have leave the list, so
@@ -120,6 +139,11 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
   // Set while the reader changes the role scope here, so a change made elsewhere (the notice's
   // button) can be told apart: that one brings the reader back to the step that shows it.
   const scopeChangedHere = useRef(false)
+  // Set when widening to all roles from outside this panel expands the full setup so focus moves
+  // to the All roles radio as soon as it mounts.
+  const focusAllRolesOnExpand = useRef(false)
+
+  const isScoped = Boolean(scopedCategories && scopedCategories.length > 0 && !customizing)
 
   const showWho = Boolean(roleLabel && onAllRolesChange)
   const steps: SetupStep[] = [
@@ -153,7 +177,11 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
     0
   )
   const isQuickPool = timeMinutes <= QUICK_POOL_THRESHOLD_MIN
-  const activePoolSize = isQuickPool ? quickPoolSize || 0 : totalPoolSize || 0
+  const activePoolSize = selectedCategories.length
+    ? availableCount
+    : isQuickPool
+      ? quickPoolSize || 0
+      : totalPoolSize || 0
 
   useEffect(() => {
     if (!dropHiddenTopicsAfterScopeChange.current) return
@@ -176,12 +204,18 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       scopeChangedHere.current = false
       return
     }
+    focusAllRolesOnExpand.current = true
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reacting to a change made outside this panel
+    setCustomizing(true)
     setStepIndex(0)
-    // The switch mounts with the step; focus it once it has.
-    const frame = requestAnimationFrame(() => allRolesRadioRef?.current?.focus())
-    return () => cancelAnimationFrame(frame)
-  }, [allRoles, allRolesRadioRef])
+  }, [allRoles])
+
+  useEffect(() => {
+    if (focusAllRolesOnExpand.current && !isScoped && allRolesRadioRef?.current) {
+      focusAllRolesOnExpand.current = false
+      allRolesRadioRef.current.focus()
+    }
+  }, [isScoped, stepIndex, allRolesRadioRef])
 
   const toggleCategory = (id: QuizCategory) =>
     setSelectedCategories((prev) =>
@@ -190,6 +224,14 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
 
   const handleStart = () => {
     // Topics chosen: those topics, as many questions as the length allows. None chosen: every topic.
+    if (isScoped && scopedCategories) {
+      if (scopedQuickPick && availableCount > QUICK_PICK_QUESTIONS) {
+        onStart('category', selectedCategories, undefined, QUICK_PICK_QUESTIONS)
+      } else {
+        onStart('category', selectedCategories)
+      }
+      return
+    }
     if (fullQuiz) {
       onStart(
         'category',
@@ -212,7 +254,10 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
       chips: (
         <div className="flex flex-wrap items-center gap-1.5">
           {Icon && <Icon size={16} aria-hidden="true" />}
-          <Chip family="category" word={`${category.questionCount} questions`} />
+          <Chip
+            family="category"
+            word={`${category.questionCount} ${category.questionCount === 1 ? 'question' : 'questions'}`}
+          />
           {best !== undefined && <Chip family="category" word={`Best ${best}%`} />}
         </div>
       ),
@@ -326,7 +371,7 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           </p>
           {availableCount > 0 && (
             <FacetPill
-              label={`Full quiz (${availableCount} questions)`}
+              label={`Full quiz (${availableCount} ${availableCount === 1 ? 'question' : 'questions'})`}
               pressed={fullQuiz}
               onToggle={() => setFullQuiz((picked) => !picked)}
             />
@@ -392,6 +437,34 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
     },
   ]
 
+  const metaLookup = new Map((allCategories ?? categories).map((c) => [c.id, c]))
+  const scopedMetas = (scopedCategories ?? []).map((id) => ({
+    id,
+    label: metaLookup.get(id)?.label ?? id,
+    description: metaLookup.get(id)?.description,
+    questionCount: categories.find((c) => c.id === id)?.questionCount ?? 0,
+  }))
+  const scopedTitle =
+    checkpointLabel ??
+    (scopedMetas.length === 1
+      ? scopedMetas[0].label
+      : scopedMetas.length > 1
+        ? `${scopedMetas.length} selected topics`
+        : 'PQC Knowledge Quiz')
+  const scopedRunCount =
+    scopedQuickPick && availableCount > QUICK_PICK_QUESTIONS ? QUICK_PICK_QUESTIONS : availableCount
+  const activeScopeFilters = [
+    ...(roleLabel && !allRoles ? [`role: ${roleLabel}`] : []),
+    ...(selectedDifficulties.length < DIFFICULTY_OPTIONS.length
+      ? [
+          `difficulty: ${selectedDifficulties
+            .map((d) => DIFFICULTY_OPTIONS.find((o) => o.id === d)?.label ?? d)
+            .join(', ')}`,
+        ]
+      : []),
+    ...(industryFilter ? [`industry: ${industryFilter}`] : []),
+  ]
+
   return (
     <StepPage
       className={phoneGutter}
@@ -401,9 +474,25 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           eyebrow="Learn"
           title="PQC Knowledge Quiz"
           titleClassName="page-title"
-          summary={`Test your understanding of post-quantum cryptography across ${categories.length} topic areas.`}
+          decision={QUIZ_GRAMMAR_COPY.decision}
+          takeaway={(() => {
+            const lower =
+              QUIZ_GRAMMAR_COPY.takeaway[0].toLowerCase() + QUIZ_GRAMMAR_COPY.takeaway.slice(1)
+            return isScoped
+              ? `Scoped to ${scopedTitle} — ${lower}`
+              : `Pick your focus across ${categories.length} topic areas — ${lower}`
+          })()}
           count={
-            totalPoolSize ? { value: totalPoolSize, unit: 'questions in the pool' } : undefined
+            isScoped
+              ? availableCount > 0
+                ? {
+                    value: availableCount,
+                    unit: availableCount === 1 ? 'matching question' : 'matching questions',
+                  }
+                : undefined
+              : totalPoolSize
+                ? { value: totalPoolSize, unit: 'questions in the pool' }
+                : undefined
           }
           forYou={forYou}
         />
@@ -413,8 +502,9 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           <>
             {quizMetadata && (
               <NoticeLine
+                compact
                 more={`Source file: ${quizMetadata.filename}`}
-                text={`About this content: questions from ${quizMetadata.filename.replace(/_?\d{8}.*$/, '')} · updated ${formatDate(quizMetadata.lastUpdate, 'day')}.`}
+                text={`About this content: questions from PQC Today Quiz Bank · updated ${formatDate(quizMetadata.lastUpdate, 'day')}.`}
               />
             )}
             {industryFilter && (
@@ -436,33 +526,101 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
         ) : undefined
       }
       step={
-        <WizardStep
-          title="Set up your quiz"
-          panel
-          progress={{
-            answered: Math.min(reached, steps.length),
-            total: steps.length,
-          }}
-          stepChips={steps.map((id) => ({ id, label: STEP_CHIP[id], targetId: `quiz-step-${id}` }))}
-          currentChipId={step}
-          onChipSelect={(id) => goTo(steps.findIndex((item) => item === id))}
-          step={stepIndex + 1}
-          total={steps.length}
-          question={STEP_QUESTION[step]}
-          columns={step === 'time' ? 3 : undefined}
-          last={last}
-          finishLabel={verbLabel('start')}
-          onBack={() => goTo(stepIndex - 1)}
-          endActions={
-            <RoleButton emphasis="quiet" onClick={saveLink}>
-              {verbLabel('saveLink')}
-            </RoleButton>
-          }
-          onContinue={() => (last ? handleStart() : goTo(stepIndex + 1))}
-          {...stepBody[step]}
-        />
+        isScoped ? (
+          <WizardStep
+            title={scopedMetas.length === 1 ? 'Module quiz' : 'Scoped quiz'}
+            panel
+            hideStepCount
+            step={1}
+            total={1}
+            question={scopedTitle}
+            last
+            canContinue
+            continueTarget="quiz-start"
+            finishLabel={verbLabel('start')}
+            onContinue={handleStart}
+            endActions={
+              <RoleButton
+                emphasis="quiet"
+                data-workshop-target="quiz-customize"
+                onClick={() => setCustomizing(true)}
+              >
+                Customize quiz options
+              </RoleButton>
+            }
+            body={
+              <div className="flex flex-col items-start gap-2.5" data-testid="quiz-scoped-summary">
+                {scopedMetas.length === 1 && scopedMetas[0].description && (
+                  <p className="type-small text-muted-foreground">{scopedMetas[0].description}</p>
+                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Chip
+                    family="category"
+                    word={`${scopedRunCount} ${scopedRunCount === 1 ? 'question' : 'questions'}`}
+                  />
+                  {scopedRunCount > 0 && (
+                    <Chip family="category" word={`~${aboutMinutes(scopedRunCount)} min`} />
+                  )}
+                  {scopedMetas.length === 1 &&
+                    previousScores?.[scopedMetas[0].id] !== undefined && (
+                      <Chip family="category" word={`Best ${previousScores[scopedMetas[0].id]}%`} />
+                    )}
+                </div>
+                {scopedMetas.length > 1 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {scopedMetas.map((m) => (
+                      <Chip key={m.id} family="category" word={`${m.label} (${m.questionCount})`} />
+                    ))}
+                  </div>
+                )}
+                {activeScopeFilters.length > 0 && (
+                  <p className="type-small text-muted-foreground">
+                    Active filters: {activeScopeFilters.join(' · ')}
+                  </p>
+                )}
+                {availableCount > QUICK_PICK_QUESTIONS && (
+                  <FacetPill
+                    label={`Quick pick (${QUICK_PICK_QUESTIONS} questions)`}
+                    pressed={scopedQuickPick}
+                    onToggle={() => setScopedQuickPick((picked) => !picked)}
+                  />
+                )}
+              </div>
+            }
+          />
+        ) : (
+          <WizardStep
+            title="Set up your quiz"
+            panel
+            progress={{
+              answered: Math.min(reached, steps.length),
+              total: steps.length,
+            }}
+            stepChips={steps.map((id) => ({
+              id,
+              label: STEP_CHIP[id],
+              targetId: `quiz-step-${id}`,
+            }))}
+            currentChipId={step}
+            onChipSelect={(id) => goTo(steps.findIndex((item) => item === id))}
+            step={stepIndex + 1}
+            total={steps.length}
+            question={STEP_QUESTION[step]}
+            columns={step === 'time' ? 3 : undefined}
+            last={last}
+            finishLabel={verbLabel('start')}
+            onBack={() => goTo(stepIndex - 1)}
+            endActions={
+              <RoleButton emphasis="quiet" onClick={saveLink}>
+                {verbLabel('saveLink')}
+              </RoleButton>
+            }
+            onContinue={() => (last ? handleStart() : goTo(stepIndex + 1))}
+            {...stepBody[step]}
+          />
+        )
       }
-      sections={sections}
+      sections={isScoped ? undefined : sections}
     />
   )
 }

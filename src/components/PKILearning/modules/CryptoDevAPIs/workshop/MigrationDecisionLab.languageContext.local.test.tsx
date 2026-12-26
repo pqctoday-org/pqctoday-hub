@@ -209,7 +209,7 @@ describe('Migration wizard preserves the declared stack', () => {
     expect(instructions).not.toHaveTextContent('SOC 2')
     expect(instructions).not.toHaveTextContent('12 months')
     expect(instructions).toHaveTextContent('View full migration path')
-    click('Open Workshop Step 8')
+    click('Open step 8')
     expect(configure).toHaveBeenCalledWith({ step: 7 })
     expect(navigate).toHaveBeenCalledTimes(1)
   })

@@ -36,17 +36,21 @@ import { deprecatedProductCount, vendorMap } from '@/data/migrateData'
 import { AreaPicker } from './AreaPicker'
 import type { MigrateFrame } from './migrateFrame'
 import { HybridSupportBadges } from './HybridSupportBadges'
+import { MtcSupportBadges } from './MtcSupportBadges'
 import { proofFreshness } from './proofFreshness'
 import { MigrateRecordViewer } from './MigrateRecordViewer'
 import {
   allCatalogProducts,
   domainOfProduct,
   domainProductCount,
+  productsInArea,
   productsForDomain,
   filterProducts,
   applyProductFacets,
+  groupArchitectureVariants,
   NO_FACETS,
   type ProductFacets,
+  type ProductListEntry,
 } from './workbenchCatalog'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { getCertsForProduct } from '@/data/certificationXrefData'
@@ -54,9 +58,12 @@ import { HYBRID_FACET_LABEL, type HybridFacet } from '@/data/hybridSupport'
 import { FilterDropdown } from '../../common/FilterDropdown'
 import { DeepLinkNotice } from '../../common/DeepLinkNotice'
 import {
+  CERT_SCHEMES,
+  parseCertScheme,
   parseFacets,
   pqcOfSupportSlug,
   supportSlugOfPqc,
+  type CertScheme,
   type ReplaceViewState,
 } from './replaceTabParams'
 import { productFipsBadge, productSupportWord, productVerificationBadge } from './productStatus'
@@ -67,7 +74,7 @@ const planningIssueUrl = buildFlagUrl({
   title: 'Migrate products failed to load',
   resourceType: 'Hub page',
   resourceId: 'Products',
-  resourceDetails: 'The catalogue product list could not load.',
+  resourceDetails: 'The catalog product list could not load.',
   pageUrl: '/migrate',
 })
 
@@ -88,7 +95,7 @@ const SUPPORT_TILES: { id: string; label: string; pqc: ProductFacets['pqc'] }[] 
   { id: 'available', label: 'available', pqc: 'available' },
   { id: 'partial', label: 'partial', pqc: 'partial' },
   { id: 'planned', label: 'planned or on a roadmap', pqc: 'planned' },
-  { id: 'unsupported', label: 'none or not determined', pqc: 'unsupported' },
+  { id: 'unsupported', label: 'none or not determined (incl. PSK)', pqc: 'unsupported' },
 ]
 
 const hasCertLink = (p: SoftwareItem) => getCertsForProduct(p.productId, p.softwareName).length > 0
@@ -131,6 +138,8 @@ interface ReplaceTabProps {
   urlFacets?: string
   /** The support facet (?support=) from the URL, with the same rule. */
   urlSupport?: string
+  /** The certificate scheme (?scheme=) from the URL, with the same rule. */
+  urlScheme?: string
   /** The reader edited the text filter or facets while NO deep link is
    *  active — the parent mirrors them to ?rq= / ?facet= (replace). With a
    *  link active the same state rides on onViewChange instead, so both land
@@ -143,6 +152,25 @@ interface ReplaceTabProps {
   onProductOpen?: (productId: string, domain?: DomainId) => void
   /** A row collapsed by hand (parent drops ?product= if it names it). */
   onProductClose?: (productId: string) => void
+}
+
+const CERT_SCHEME_LABEL: Record<Exclude<CertScheme, 'all'>, string> = {
+  'fips140-3': 'FIPS 140-3',
+  cavp: 'CAVP / ACVP PQC',
+  cc: 'Common Criteria',
+}
+
+/** Only a certificate on record counts, and only of the scheme named: a FIPS 140-2 certificate is
+ * not FIPS 140-3, and an algorithm certificate without a post-quantum algorithm is not a PQC one. */
+function matchesCertScheme(p: SoftwareItem, scheme: CertScheme): boolean {
+  if (scheme === 'all') return true
+  return getCertsForProduct(p.productId, p.softwareName).some((c) =>
+    scheme === 'fips140-3'
+      ? c.certType === 'FIPS 140-3'
+      : scheme === 'cavp'
+        ? c.certType === 'ACVP' && !c.classicalOnly
+        : c.certType === 'Common Criteria'
+  )
 }
 
 export function ReplaceTab({
@@ -159,6 +187,7 @@ export function ReplaceTab({
   urlFilter,
   urlFacets,
   urlSupport,
+  urlScheme,
   onFilterStateChange,
   openProductId,
   onProductOpen,
@@ -199,6 +228,11 @@ export function ReplaceTab({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- URL→state sync
     setFacets((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
   }, [urlFacets, urlSupport])
+  const [certScheme, setCertScheme] = useState<CertScheme>(() => parseCertScheme(urlScheme))
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL→state sync
+    if (urlScheme) setCertScheme(parseCertScheme(urlScheme))
+  }, [urlScheme])
   // Facets the reader had before a deep link widened them (Undo restores them).
   const [facetsBeforeLink, setFacetsBeforeLink] = useState<ProductFacets | null>(null)
   const facetsRef = useRef(facets)
@@ -254,20 +288,26 @@ export function ReplaceTab({
 
   // Any reader-driven change of domain / filter / facets ends the deep-linked view.
   // The reader's current filter/facets ride along so the URL stays in step.
-  const consumeDeepLink = (state: ReplaceViewState = { filter, facets }) => {
+  const consumeDeepLink = (state: ReplaceViewState = { filter, facets, certScheme }) => {
     if (deepLinkKey) onViewChange?.(selectedDomain, state)
   }
   // Filter/facet edit: one URL write either way (see onFilterStateChange).
   const reportFilterState = (state: ReplaceViewState) => {
-    if (deepLinkKey) consumeDeepLink({ filter, facets, ...state })
+    if (deepLinkKey) consumeDeepLink({ filter, facets, certScheme, ...state })
     else onFilterStateChange?.(state)
   }
 
   const onSelect = (d: DomainId | null) => {
     setSelectedDomain(d)
-    setFilter('')
     setProductIdFilter(undefined)
-    onViewChange?.(d, { filter: '' })
+    if (d !== null) {
+      // Opening a specific area starts with a clean in-area search.
+      setFilter('')
+      onViewChange?.(d, { filter: '', facets, certScheme })
+    } else {
+      // Clearing an active area chip preserves the reader's search query (?rq=).
+      onViewChange?.(null, { filter, facets, certScheme })
+    }
   }
 
   const setFacet = (next: (f: ProductFacets) => ProductFacets) => {
@@ -277,16 +317,38 @@ export function ReplaceTab({
     reportFilterState({ facets: nextFacets })
   }
 
+  const chooseCertScheme = (next: CertScheme) => {
+    setCertScheme(next)
+    reportFilterState({ certScheme: next })
+  }
+
   const asset = selectedDomain ? (ASSET_BY_ID.get(selectedDomain) ?? null) : null
   // The list: one area's products when an area is open, else the whole catalogue.
-  const products = useMemo(
-    () => (selectedDomain ? productsForDomain(selectedDomain) : allCatalogProducts),
-    [selectedDomain]
-  )
+  // Cryptographic hardware includes HSMs so searching "HSM" inside Hardware never returns 0.
+  const products = useMemo(() => {
+    if (!selectedDomain) return allCatalogProducts
+    return productsInArea(selectedDomain)
+  }, [selectedDomain])
   const filtered = useMemo(
     () =>
-      applyProductFacets(filterProducts(products, filter, productIdFilter), facets, hasCertLink),
-    [products, filter, productIdFilter, facets]
+      applyProductFacets(
+        filterProducts(products, filter, productIdFilter),
+        facets,
+        hasCertLink
+      ).filter((p) => matchesCertScheme(p, certScheme)),
+    [products, filter, productIdFilter, facets, certScheme]
+  )
+  const groupedEntries = useMemo<ProductListEntry[]>(
+    () =>
+      productIdFilter
+        ? filtered.map((p) => ({
+            product: p,
+            displayName: p.softwareName,
+            variants: [p],
+            variantLabels: [],
+          }))
+        : groupArchitectureVariants(filtered),
+    [filtered, productIdFilter]
   )
   const categoryCount = useMemo(
     () => new Set(filtered.map((p) => p.categoryName || '')).size,
@@ -344,20 +406,29 @@ export function ReplaceTab({
     setFilter('')
     setProductIdFilter(undefined)
     setFacets(NO_FACETS)
+    setCertScheme('all')
     setFacetsBeforeLink(null)
-    reportFilterState({ filter: '', facets: NO_FACETS })
+    reportFilterState({ filter: '', facets: NO_FACETS, certScheme: 'all' })
   }
 
-  const productRow = (p: SoftwareItem) => {
+  const productRow = (entry: ProductListEntry) => {
+    const p = entry.product
+    const isGrouped = entry.variants.length > 1
     const fips = productFipsBadge(p)
     const domain = domainOfProduct(p) ?? selectedDomain
     const vendor = p.vendorId ? vendorMap.get(p.vendorId) : undefined
     const proof = proofFreshness(p)
     const verification = productVerificationBadge(p)
-    const certs = getCertsForProduct(p.productId, p.softwareName).length
+    const certs = isGrouped
+      ? new Set(
+          entry.variants.flatMap((v) =>
+            getCertsForProduct(v.productId, v.softwareName).map((c) => c.certId)
+          )
+        ).size
+      : getCertsForProduct(p.productId, p.softwareName).length
     return {
       tag: p.productId || p.softwareName,
-      title: p.softwareName,
+      title: entry.displayName,
       before: <Chip family="category" word="Product" />,
       // Line 2: category and version, the vendor, when it was last checked, then the one-line summary.
       meta: [
@@ -371,9 +442,11 @@ export function ReplaceTab({
         <>
           <Chip family="support" word={productSupportWord(p)} />
           {fips && <Chip family="category" word={fips.label} />}
+          {isGrouped && <Chip family="category" word={`${entry.variants.length} CPU builds`} />}
         </>
       ),
-      // Behind the row's expand: how the claim is backed, hybrid support, the certificates.
+      // Behind the row's expand: how the claim is backed, hybrid and Merkle Tree Certificate support,
+      // the certificates, and grouped builds.
       details: (
         <>
           <ChipRow
@@ -384,10 +457,29 @@ export function ReplaceTab({
           />
           <div className="flex flex-wrap items-center gap-1.5">
             <HybridSupportBadges product={p} />
+            <MtcSupportBadges product={p} />
             {certs > 0 && (
               <Chip family="category" word={`${certs} ${certs === 1 ? 'cert' : 'certs'}`} />
             )}
           </div>
+          {isGrouped && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="type-small text-muted-foreground">CPU builds:</span>
+              {entry.variants.map((variant, i) => (
+                <RoleButton
+                  key={variant.productId || variant.softwareName}
+                  dense
+                  emphasis="quiet"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    openProduct(variant.productId || variant.softwareName)
+                  }}
+                >
+                  {entry.variantLabels[i] ?? variant.softwareName}
+                </RoleButton>
+              ))}
+            </div>
+          )}
           <p className="type-small text-muted-foreground">
             {[p.categoryName, p.vendorId, proof.detail].filter(Boolean).join(' · ')}
           </p>
@@ -466,7 +558,7 @@ export function ReplaceTab({
   const noExtra =
     facets.pqc === 'unsupported' ? (
       <FacetPill
-        label="None or not determined"
+        label="None or not determined (incl. PSK)"
         pressed
         onToggle={() => setFacet((f) => ({ ...f, pqc: 'all' }))}
       />
@@ -533,9 +625,21 @@ export function ReplaceTab({
     {
       id: 'certification',
       title: 'Certification link',
+      active: facets.certified !== 'all' || certScheme !== 'all',
       items: [
         choice3('certified', 'linked', 'Has a certification link'),
         choice3('certified', 'none', 'No certification link'),
+        ...CERT_SCHEMES.map((s) => ({
+          id: `scheme-${s}`,
+          label: CERT_SCHEME_LABEL[s],
+          count: applyProductFacets(
+            filterProducts(products, filter, productIdFilter),
+            facets,
+            hasCertLink
+          ).filter((p) => matchesCertScheme(p, s)).length,
+          pressed: certScheme === s,
+          onToggle: (on: boolean) => chooseCertScheme(on ? s : 'all'),
+        })),
       ],
     },
     {
@@ -582,6 +686,15 @@ export function ReplaceTab({
               : `Hybrid: ${HYBRID_FACET_LABEL[facets.hybrid as HybridFacet]}`,
         onClear: () => setFacet((f) => ({ ...f, [k]: 'all' })),
       })),
+    ...(certScheme !== 'all'
+      ? [
+          {
+            id: 'cert-scheme',
+            label: `Certificate: ${CERT_SCHEME_LABEL[certScheme]}`,
+            onClear: () => chooseCertScheme('all'),
+          },
+        ]
+      : []),
   ]
 
   // Phone: one row, the Filters sheet and the search; the sheet holds the lens, the support pills
@@ -613,7 +726,8 @@ export function ReplaceTab({
     supportRow(true, true)
   )
 
-  const tilesBlock = (
+  const isSearching = filter.trim().length > 0
+  const tilesBlock = isSearching ? null : (
     <StatTiles
       title="At a glance"
       hideTitle={false}
@@ -684,7 +798,7 @@ export function ReplaceTab({
           <RecordList
             title={asset ? 'Products that replace this' : 'Products'}
             hideTitle={false}
-            rows={[] as SoftwareItem[]}
+            rows={[] as ProductListEntry[]}
             toRow={productRow}
             onOpen={() => {}}
             emptyThing="products mapped here"
@@ -707,18 +821,32 @@ export function ReplaceTab({
                 {/* The total, not the rows on screen: the list shows 25 at a time and its footer
                     says "Showing 1–25 of <total>", as on the other list pages. */}
                 <span>
-                  {filtered.length.toLocaleString('en-GB')} products in{' '}
-                  {categoryCount.toLocaleString('en-GB')} categories
+                  {filtered.length.toLocaleString('en-GB')}{' '}
+                  {filtered.length === 1 ? 'product' : 'products'} in{' '}
+                  {categoryCount.toLocaleString('en-GB')}{' '}
+                  {categoryCount === 1 ? 'category' : 'categories'}
                 </span>
                 {deprecatedProductCount > 0 && (
-                  <span>{deprecatedProductCount.toLocaleString('en-GB')} pending proof</span>
+                  <span>
+                    {deprecatedProductCount.toLocaleString('en-GB')} catalog-wide pending proof
+                  </span>
                 )}
               </>
             }
-            rows={filtered}
+            rows={groupedEntries}
+            total={groupedEntries.length}
             toRow={productRow}
             onOpen={openProduct}
-            openTag={viewerTag}
+            openTag={
+              viewerTag
+                ? (() => {
+                    const match = groupedEntries.find((e) =>
+                      e.variants.some((v) => (v.productId || v.softwareName) === viewerTag)
+                    )
+                    return match ? match.product.productId || match.product.softwareName : viewerTag
+                  })()
+                : null
+            }
             emptyThing="products"
             activeFilter={activeFilterText || undefined}
             onClearFilters={clearAllFilters}
@@ -794,11 +922,16 @@ function ChooseButton({
         onChoose()
       }}
       onKeyDown={(e) => e.stopPropagation()}
+      title={
+        chosen
+          ? `Remove ${product.softwareName} from plan`
+          : `Add ${product.softwareName} (and its replacement area) to your plan`
+      }
       aria-label={
-        chosen ? `Remove ${product.softwareName} from plan` : `Choose ${product.softwareName}`
+        chosen ? `Remove ${product.softwareName} from plan` : `Add product ${product.softwareName}`
       }
     >
-      {chosen ? 'In plan' : 'Choose'}
+      {chosen ? 'In plan' : 'Add product'}
     </RoleButton>
   )
 }
@@ -824,12 +957,15 @@ function AssetDetailCard({
           emphasis={inPlan ? 'secondary' : 'primary'}
           onClick={onToggle}
           aria-pressed={inPlan}
-          aria-label={inPlan ? `Remove ${asset.label} from plan` : `Add ${asset.label} to plan`}
+          aria-label={inPlan ? `Remove ${asset.label} from plan` : `Add area only: ${asset.label}`}
         >
-          {inPlan ? 'In your plan' : 'Add to plan'}
+          {inPlan ? 'In your plan' : 'Add area only'}
         </RoleButton>
       </div>
-      <p className="mt-1 type-small text-muted-foreground">{asset.where}</p>
+      <p className="mt-1 type-small text-muted-foreground">
+        {asset.where}
+        {!inPlan && ' · Adding a product below also adds this area to your plan.'}
+      </p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <MonoBox>{asset.classical}</MonoBox>

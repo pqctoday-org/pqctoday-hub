@@ -72,11 +72,47 @@ describe("ReportSummary (the mockup's four blocks)", () => {
     const tiles = within(screen.getByRole('region', { name: 'At a glance' }))
     expect(tiles.getByText('Tier 2')).toBeInTheDocument()
     expect(tiles.getByText('Plan & pilot')).toBeInTheDocument()
-    expect(tiles.getByText('5 / 13')).toBeInTheDocument()
-    expect(tiles.getByText('answers given')).toBeInTheDocument()
+    expect(tiles.getByText('5 / 6')).toBeInTheDocument()
+    expect(tiles.getByText('Fast answers given · 5 of 13 overall')).toBeInTheDocument()
     expect(tiles.getByText('Fast')).toBeInTheDocument()
     expect(tiles.getByText('quantum-vulnerable algorithms found')).toBeInTheDocument()
-    expect(tiles.getAllByText('See the list ›')).toHaveLength(4)
+    expect(tiles.getByText('See priority index ›')).toBeInTheDocument()
+    expect(tiles.getByText('See answers ›')).toBeInTheDocument()
+    expect(tiles.getByText('See profile ›')).toBeInTheDocument()
+    expect(tiles.getByText('See algorithms ›')).toBeInTheDocument()
+  })
+
+  it('counts only quantum-vulnerable algorithms in the At a glance tile', () => {
+    renderSummary(
+      result({
+        algorithmMigrations: [
+          {
+            classical: 'RSA-2048',
+            quantumVulnerable: true,
+            replacement: 'ML-KEM-768',
+            urgency: 'immediate',
+            notes: '',
+          },
+          {
+            classical: 'AES-256',
+            quantumVulnerable: false,
+            replacement: 'No change',
+            urgency: 'long-term',
+            notes: '',
+          },
+          {
+            classical: 'SHA-256',
+            quantumVulnerable: false,
+            replacement: 'No change',
+            urgency: 'long-term',
+            notes: '',
+          },
+        ],
+      })
+    )
+    const tiles = within(screen.getByRole('region', { name: 'At a glance' }))
+    expect(tiles.getByText('1')).toBeInTheDocument()
+    expect(tiles.getByText('quantum-vulnerable algorithms found')).toBeInTheDocument()
   })
 
   it('counts a "not sure" as an answer and a blank optional step as none', () => {
@@ -107,7 +143,7 @@ describe("ReportSummary (the mockup's four blocks)", () => {
 
   it('a fast-track report says what the full assessment adds: no backlog yet, with a way to finish', () => {
     renderSummary()
-    const backlog = within(screen.getByRole('region', { name: 'Prioritised backlog' }))
+    const backlog = within(screen.getByRole('region', { name: 'Prioritized backlog' }))
     expect(backlog.getByText('No backlog yet.')).toBeInTheDocument()
     expect(backlog.getByRole('link', { name: 'Finish the assessment' })).toHaveAttribute(
       'href',
@@ -117,7 +153,7 @@ describe("ReportSummary (the mockup's four blocks)", () => {
 
   it('a full report has no backlog box, and a shared one no link to finish', () => {
     renderSummary(result({ assessmentProfile: profile({ mode: 'comprehensive' }) }))
-    expect(screen.queryByRole('region', { name: 'Prioritised backlog' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Prioritized backlog' })).not.toBeInTheDocument()
   })
 
   it("a shared fast-track report shows the box without a link to finish someone else's assessment", () => {

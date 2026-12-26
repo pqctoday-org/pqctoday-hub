@@ -14,8 +14,8 @@ import { loadPQCAlgorithmsData, getWithheldCatalogueRows } from './pqcAlgorithms
 
 it('accounts for every catalogue row with exact execution or an explicit reason', async () => {
   const visible = await loadPQCAlgorithmsData()
-  expect(algorithmCatalogue).toHaveLength(130)
-  expect(visible).toHaveLength(128)
+  expect(algorithmCatalogue).toHaveLength(142)
+  expect(visible).toHaveLength(140)
   expect(getWithheldCatalogueRows()).toMatchObject({ unclassified: 0, placeholder: 2 })
   for (const row of visible) {
     const cta = getAlgoCtasWithFallback(row.name)
@@ -63,13 +63,22 @@ describe('launch identity', () => {
       backend: 'rust',
     })
   })
+  it('opens the SSH simulator on every hybrid key exchange it offers', () => {
+    for (const name of [
+      'mlkem768x25519-sha256',
+      'mlkem768nistp256-sha256',
+      'mlkem1024nistp384-sha384',
+      'sntrup761x25519-sha512',
+    ])
+      expect(algorithmLaunchHref(name)).toBe(`/playground/pqc-ssh-sim?launchAlgo=${name}`)
+  })
+
   it('rejects draft sets, prefix collisions and mismatched destinations', () => {
     for (const name of [
       'SLH-DSA-SHA2-128-24',
       'ML-KEM-768-RSA-OAEP-2048',
       'ML-DSA-65-composite',
       'DH (Diffie-Hellman)',
-      'sntrup761x25519-sha512',
     ]) {
       expect(algorithmLaunchHref(name)).toBeUndefined()
       expect(getAlgoCtasWithFallback(name).unavailableReason).toBeTruthy()

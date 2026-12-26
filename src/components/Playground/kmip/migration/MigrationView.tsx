@@ -111,7 +111,7 @@ export function MigrationView() {
     <div className="space-y-4" data-tour="migration-root">
       {/* ── Intro ─────────────────────────────────────────────────────────── */}
       <div>
-        <h3 className="flex items-center gap-2 font-semibold text-primary">
+        <h3 className="type-block-title flex items-center gap-2">
           <ArrowRightLeft size={16} /> PQC Migration — label-only crypto, policy-driven algorithms
         </h3>
         <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
@@ -134,9 +134,7 @@ export function MigrationView() {
 
       {/* ── Policy rail ───────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2" data-tour="migration-policy-rail">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-          Policy
-        </span>
+        <span className="type-eyebrow font-bold text-muted-foreground">Policy</span>
         {MIGRATION_POLICIES.map((p) => {
           const active = activePolicy === p.name
           return (
@@ -150,7 +148,7 @@ export function MigrationView() {
               title={p.blurb}
               onClick={() => switchPolicy(p)}
               className={cn(
-                'h-7 rounded-full border px-3 text-[11px] font-medium',
+                'h-7 rounded-full border px-3 type-small font-medium',
                 active
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground',
@@ -162,14 +160,14 @@ export function MigrationView() {
             </Button>
           )
         })}
-        <span className="text-[11px] text-muted-foreground">
+        <span className="type-small text-muted-foreground">
           — switch, then exercise an at-risk key (Encrypt / Sign / Establish) to migrate it.
         </span>
 
         {/* estate summary + reset */}
         <span className="ml-auto flex items-center gap-2">
           {estate.total > 0 && (
-            <span className="flex items-center gap-2 text-[11px]" data-testid="migration-summary">
+            <span className="flex items-center gap-2 type-small" data-testid="migration-summary">
               <span className="inline-flex items-center gap-1 text-status-success">
                 <ShieldCheck size={12} /> {estate.safe} safe
               </span>
@@ -182,7 +180,7 @@ export function MigrationView() {
             variant="ghost"
             size="sm"
             onClick={onReset}
-            className="h-7 gap-1.5 px-2.5 text-[11px] text-muted-foreground hover:text-foreground"
+            className="h-7 gap-1.5 px-2.5 type-small text-muted-foreground hover:text-foreground"
           >
             <RotateCcw size={13} /> Reset estate
           </Button>
@@ -229,11 +227,11 @@ function MigrationMap({ activePolicy }: { activePolicy: string | null }) {
     cn('py-1.5 px-3 font-mono', mode === m && 'bg-primary/10 font-semibold text-primary')
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card p-4">
-      <h4 className="mb-2 text-sm font-semibold text-primary">
+      <h4 className="type-block-title mb-2">
         Migration map — which label, which operation, which algorithm per mode
       </h4>
-      <table className="w-full min-w-[720px] text-left text-[11px]">
-        <thead className="text-[10px] uppercase tracking-wide text-muted-foreground">
+      <table className="w-full min-w-[720px] text-left type-small">
+        <thead className="type-eyebrow text-muted-foreground">
           <tr className="border-b border-border">
             <th className="py-1.5 px-3 font-medium">Key label</th>
             <th className="py-1.5 px-3 font-medium">Operation</th>
@@ -288,16 +286,16 @@ function MigrationKeystore({ engine, bump }: { engine: KmipEngine; bump: number 
 
   return (
     <div className="rounded-xl border border-border bg-card p-4" data-testid="migration-keystore">
-      <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary">
+      <h4 className="type-block-title mb-2 flex items-center gap-2">
         <Boxes size={15} /> Key objects on this engine
-        <span className="text-[11px] font-normal text-muted-foreground">
+        <span className="type-small font-normal text-muted-foreground">
           — {objects.length} objects; deactivated rows are superseded predecessors, linked to their
           rekeyed successor
         </span>
       </h4>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-[11px]">
-          <thead className="text-[10px] uppercase tracking-wide text-muted-foreground">
+        <table className="w-full min-w-[760px] text-left type-small">
+          <thead className="type-eyebrow text-muted-foreground">
             <tr className="border-b border-border">
               <th className="py-1.5 pr-3 font-medium">Label</th>
               <th className="py-1.5 pr-3 font-medium">UID</th>

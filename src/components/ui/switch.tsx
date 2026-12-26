@@ -21,7 +21,7 @@ const Switch = React.forwardRef<
       ref={ref}
       onClick={toggle}
       className={cn(
-        `peer inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer items-center rounded-full border-2 border-ink transition-colors disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-muted ${focusRing}`,
+        `peer inline-flex h-[24px] w-[44px] shrink-0 cursor-pointer items-center rounded-full border border-border transition-colors disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=unchecked]:bg-muted ${focusRing}`,
         className
       )}
       {...props}
@@ -29,7 +29,7 @@ const Switch = React.forwardRef<
       <span
         data-state={checked ? 'checked' : 'unchecked'}
         className={cn(
-          'pointer-events-none block h-4 w-4 rounded-full ring-0 transition-transform data-[state=checked]:translate-x-[22px] data-[state=checked]:bg-card data-[state=unchecked]:translate-x-0.5 data-[state=unchecked]:bg-ink'
+          'pointer-events-none block h-4 w-4 rounded-full ring-0 transition-transform data-[state=checked]:translate-x-[22px] data-[state=checked]:bg-primary-foreground data-[state=unchecked]:translate-x-1 data-[state=unchecked]:bg-muted-foreground'
         )}
       />
     </button>

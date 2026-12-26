@@ -162,7 +162,7 @@ test('executive quantum-impact scope preserves unknowns instead of inventing a r
   await page.goto('/learn/exec-quantum-impact?tab=workshop&step=3')
 
   await expect(
-    page.getByRole('heading', { name: 'Step 4: Organisational Evidence Scope' })
+    page.getByRole('heading', { name: 'Step 4: Organizational Evidence Scope' })
   ).toBeVisible()
   await expect(page.getByText('Unanswered never means low exposure.')).toBeVisible()
   await expect(page.getByText('Low Exposure', { exact: true })).toHaveCount(0)

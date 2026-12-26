@@ -236,17 +236,18 @@ for (const [name, viewport] of [
       await page.goto('/learn?mode=journey&jview=role-map')
       const map = page.getByTestId('role-map')
       await expect(map).toBeVisible({ timeout: 30_000 })
-      // The ten most role-specific modules head the path; the rest of the role's modules follow
-      // them, 25 at a time, and At a glance counts them all.
-      await expect(map.getByRole('heading', { name: /^Your path · 0 of 10 done$/ })).toBeVisible()
+      // RoleMapView titles the list by the persona's NICE work role and counts all modules on the path.
       const onPath = Number(
         await map
           .locator('[data-stat-tile]')
-          .filter({ hasText: 'modules on this path' })
+          .filter({ hasText: /NICE role modules|modules on this path/ })
           .getByText(/^\d+$/)
           .innerText()
       )
       expect(onPath).toBeGreaterThanOrEqual(10)
+      await expect(
+        map.getByRole('heading', { name: new RegExp(`· 0 of ${onPath} done$`) })
+      ).toBeVisible()
       await expect(map.locator('[data-record-tag]')).toHaveCount(Math.min(onPath, 25))
       await openSection(page, 'By stage and NICE area')
       await expect(page.locator('a[href^="/learn?stage="]').first()).toBeVisible()

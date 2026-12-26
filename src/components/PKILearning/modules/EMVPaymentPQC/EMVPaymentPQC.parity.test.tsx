@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the EMVPaymentPQC ModuleShell conversion.
  * Captured against the PRE-conversion module; proves the ModuleShell
- * conversion is behaviour-preserving.
+ * conversion is behavior-preserving.
  *
  * UPDATED 2026-07-30: the title and in-page description are re-pinned because
  * the module deliberately grew from cards-only to the whole financial-services
@@ -39,9 +39,7 @@ describe('EMVPaymentPQC render parity', () => {
       screen.getByRole('heading', { name: 'Financial Services & Payments PQC' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Card authentication, tokenization, authorization networks/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

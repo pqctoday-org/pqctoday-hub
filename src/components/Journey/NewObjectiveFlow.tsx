@@ -192,7 +192,7 @@ export function NewObjectiveFlow({ onCreated, onCancel, initialGoal = '' }: NewO
         >
           {preview.state === 'broad' ? (
             <div role="status">
-              <h3 className="text-lg font-extrabold text-heading">One question first.</h3>
+              <h3 className="type-block-title">One question first.</h3>
               <p className="mt-1 text-sm">
                 That is broad. Is it for a decision, a design, or a briefing? Add a few words and
                 preview again.
@@ -200,7 +200,7 @@ export function NewObjectiveFlow({ onCreated, onCancel, initialGoal = '' }: NewO
             </div>
           ) : (
             <>
-              <h3 className="text-lg font-extrabold text-heading" role="status">
+              <h3 className="type-block-title" role="status">
                 {preview.state === 'duplicate'
                   ? 'Preview · you already have this'
                   : preview.state === 'gap'
@@ -249,7 +249,7 @@ export function NewObjectiveFlow({ onCreated, onCancel, initialGoal = '' }: NewO
           )}
 
           {failedWith ? (
-            <div role="alert" className="space-y-2 rounded-2xl border-2 border-ink bg-card p-3">
+            <div role="alert" className="space-y-2 rounded-[6px] border border-border bg-card p-3">
               <p className="text-sm font-bold text-heading">Your objective was not saved.</p>
               <p className="text-sm">
                 Your goal and this preview are still here. Nothing was lost. Try again, or keep the

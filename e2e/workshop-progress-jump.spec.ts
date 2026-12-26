@@ -12,7 +12,8 @@ const shared = [
   'dnssec-pqc',
   'email-signing',
   'hybrid-crypto',
-  'vpn-ssh-pqc',
+  'ssh-pqc',
+  'vpn-pqc',
 ]
 const custom = ['5g-security', 'digital-id', 'merkle-tree-certs', 'pki-workshop']
 const modules = process.env.FULL_WORKSHOP_PROGRESS_CENSUS

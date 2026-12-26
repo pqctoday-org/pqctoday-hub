@@ -4,9 +4,9 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'mls-group-messaging',
   whyThisMatters:
-    "MLS's TreeKEM provides forward secrecy and, conditionally, post-compromise security (once a committed fresh leaf key replaces the compromised one) for groups from two to thousands, and the draft PQ MLS cipher suites (draft-ietf-mls-pq-ciphersuites-07) have been sent to the IESG with a request for publication.",
+    "MLS's TreeKEM provides forward secrecy and, conditionally, post-compromise security (once a committed fresh leaf key replaces the compromised one) for groups from two to thousands, and the draft PQ MLS cipher suites (draft-ietf-mls-pq-ciphersuites-09) are in IESG review.",
   learnSections: [
-    { id: 'group-messaging-at-scale', label: 'Group messaging at scale, with PQC custody' },
+    { id: 'group-messaging-at-scale', label: 'Group messaging at scale, with PKCS#11 key custody' },
     { id: 'what-is-mls', label: 'What MLS solves' },
     { id: 'mls-overview', label: 'TreeKEM & HPKE (RFC 9420)' },
     { id: 'key-schedule', label: 'Key schedule — from group secret to keys' },
@@ -25,14 +25,6 @@ const manifest: ModuleManifest = {
     step: 'treekem',
     text: 'Alice and Bob start the group in the TreeKEM visualizer; add a third member and see which nodes on the direct path have to re-key.',
   },
-  // reduced 5-tab set (no Exercises) — matches the original render
-  tabs: [
-    { value: 'learn', label: 'Learn' },
-    { value: 'visual', label: 'Visual' },
-    { value: 'workshop', label: 'Workshop' },
-    { value: 'references', label: 'References' },
-    { value: 'tools', label: 'Tools & Products' },
-  ],
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.MLSGroupMessagingModule })),
 }

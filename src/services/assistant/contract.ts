@@ -14,7 +14,7 @@
 import type { PersonaId } from '@/data/personaIds'
 
 /** The four groups of resources, in the names the learner sees. */
-export const ASSISTANT_GROUPS = ['Learn', 'References', 'Tools', 'Data pages'] as const
+export const ASSISTANT_GROUPS = ['Learn', 'Tools', 'References', 'Data pages'] as const
 export type AssistantGroupName = (typeof ASSISTANT_GROUPS)[number]
 
 /** Up to this many rows of a group show at once; the rest sit behind "Show n more records". */
@@ -44,10 +44,12 @@ export type AssistantIntent =
 
 /** What the learner is doing, as far as the Assistant may use it. Every field is optional; none is required to ask. */
 export interface AssistantContext {
-  /** The learner's role: orders the groups when the question has no order of its own (handoff 9.3). */
+  /** The learner's role: chooses which group's closest source leads (the source line); the groups' order is fixed. */
   persona?: PersonaId | null
   /** An industry the learner works in (one of the Hub's fixed industry names). Accepted now; not yet used to order rows. */
   industry?: string | null
+  /** The learner's focused journey objective title, used to prioritize aligned rows within each group without changing the answer type. */
+  objective?: string | null
   /** A region group or place (for example `EU`, `US`). Accepted now; not yet used to order rows. */
   region?: string | null
   /**
@@ -132,15 +134,51 @@ export interface AssistantGroup {
   late?: true
 }
 
-/** The evidence of a direct answer (handoff 9.4): which record, which data file revision. */
+/** The evidence of a direct answer (handoff 9.4): which record it was read from. No file, revision or check date is shown. */
 export interface AssistantEvidence {
   kind: string
   title: string
   tag: string
-  /** "Verified 2026-09-08, library_11242026_r6" for a library document, "Data file compliance_11182026_r3" for others. */
+  /** Always "Source document checked": the line names no data file, revision or check date (owner decision 6 Dec 2026). */
   revision: string
   /** The full line as the copy deck words it: "Evidence: <kind>: <title> (<tag>). <revision>. Checked against the record." */
   line: string
+}
+
+/** One cell in a structured comparison table, with its optional Hub source record tag. */
+export interface AssistantComparisonCell {
+  value: string
+  source?: string
+}
+
+/** One attribute row in a structured comparison table. */
+export interface AssistantComparisonRow {
+  label: string
+  cells: AssistantComparisonCell[]
+}
+
+/** Structured side-by-side comparison (columns = compared records, rows = attributes). */
+export interface AssistantComparison {
+  /** The heading of the first column (the row labels); "Attribute" when absent. */
+  labelHeader?: string
+  columns: string[]
+  rows: AssistantComparisonRow[]
+}
+
+/** One numbered step or verification check linked back to its Hub record. */
+export interface AssistantStepItem {
+  text: string
+  link: string
+  recordTag: string
+  /** Numbered workshop step (default) or checklist verification check. */
+  kind?: 'step' | 'check'
+}
+
+/** Structured how-to steps drawn from a matching Hub lesson's recorded workshop steps. */
+export interface AssistantSteps {
+  /** Neutral intro naming the lesson (never presented as a verified migration procedure). */
+  intro?: string
+  items: AssistantStepItem[]
 }
 
 /**
@@ -156,6 +194,10 @@ export interface AssistantDirect {
   tag: string
   goLink: string
   evidence: AssistantEvidence
+  /** Optional structured comparison table (absent in older saved answers and plain direct answers). */
+  comparison?: AssistantComparison
+  /** Optional numbered lesson steps and checks (absent in older saved answers and plain direct answers). */
+  steps?: AssistantSteps
 }
 
 /** The source line under the answer (handoff 9.5). Hidden for a name, a broad question and a not-a-fact question. */
@@ -201,6 +243,24 @@ export interface AssistantChoice {
   goLink: string
 }
 
+/** One grounded bullet inside a dynamic overview card (date-cohort, deadlines, or intent summary). */
+export interface AssistantOverviewItem {
+  tag: string
+  title: string
+  detail: string
+  meta?: string
+  link: string
+  goLink: string
+}
+
+/** Dynamic grounded overview synthesized from active Hub records when no single entity profile applies. */
+export interface AssistantOverview {
+  kind: 'date-cohort' | 'deadlines' | 'intent-summary'
+  heading: string
+  subtitle: string
+  items: AssistantOverviewItem[]
+}
+
 /** Fields every answer carries. */
 interface AssistantAnswerBase {
   /** The question as asked. */
@@ -209,14 +269,18 @@ interface AssistantAnswerBase {
   intent: AssistantIntent
   /** The label the note uses for the intent ("a concept", "a fact, a date or a rule"). */
   intentLabel: string
-  /** The learner's role the group order was chosen for, or null (first visit order). */
+  /** The learner's role the answer was read for, or null (first visit). */
   persona: PersonaId | null
   /** One of the fixed answer texts: "Here is what the Hub holds on this." / "One Hub record matches that name." / ... */
   answerText: string
   /** The exact note of the copy deck (handoff 9.5). */
   note: string
-  /** The four groups in the order this intent calls for. Empty groups are left out. */
+  /** The four groups in their fixed order: Learn, Tools, References, Data pages. Empty groups are left out. */
   groups: AssistantGroup[]
+  /** Entity tags explicitly named in the question, ordered most-specific first, for Entity Profile matching. */
+  namedTags?: string[]
+  /** Dynamic grounded overview for broad or date-scoped queries when no single-entity profile applies. */
+  overview?: AssistantOverview
 }
 
 /**
@@ -274,6 +338,9 @@ export interface AssistantNotHeldAnswer {
   answerText: string
   note: string
   groups: []
+  /** Never set on this state; declared so code reading any answer's named tags or overview type-checks. */
+  namedTags?: undefined
+  overview?: undefined
 }
 
 /**
@@ -287,6 +354,9 @@ export interface AssistantDataNotLoaded {
   message: string
   /** "Your question is kept in the box below. Nothing was lost. Try again, or keep browsing the Hub." */
   kept: string
+  /** Never set on this state; declared so code reading any answer's named tags or overview type-checks. */
+  namedTags?: undefined
+  overview?: undefined
 }
 
 /** What `answer()` resolves to. It never rejects. */

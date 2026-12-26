@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 
-import { Info } from 'lucide-react'
+import { ArrowRight, Info } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { usePersonaStore } from '../../../store/usePersonaStore'
@@ -12,6 +13,8 @@ import { getPersonaStepContent } from '../../../data/personaWizardHints'
 import { InlineTooltip } from '../../ui/InlineTooltip'
 
 import { Button } from '../../ui/button'
+import { Chip } from '@/components/grammar'
+import { NotSureToggle } from './NotSureToggle'
 
 import clsx from 'clsx'
 
@@ -20,12 +23,16 @@ import { PersonaHint } from './PersonaHint'
 import type { EmbeddedStepProps } from '../redesign/assessFlowModel'
 
 const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedStepProps = {}) => {
+  const inRouter = useInRouterContext()
   const {
     dataSensitivity,
     toggleDataSensitivity,
     sensitivityUnknown,
     setSensitivityUnknown,
     industry,
+    assessmentMode,
+    dataRetention,
+    toggleDataRetention,
   } = useAssessmentStore()
 
   const persona = usePersonaStore((s) => s.selectedPersona)
@@ -68,9 +75,7 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
     <div className="space-y-4">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
-            {stepContent.title ?? 'How sensitive is your data?'}
-          </h3>
+          <h3 className="type-block-title">{stepContent.title ?? 'How sensitive is your data?'}</h3>
           <p className="text-sm text-muted-foreground">
             {stepContent.description ?? (
               <>
@@ -88,10 +93,10 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
 
       {!hideHints && <PersonaHint stepKey="sensitivity" />}
 
-      <div className="glass-panel p-4 border-l-4 border-l-warning mb-4">
+      <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-warning mb-4">
         <div className="flex items-start gap-2">
-          <Info size={16} className="text-warning shrink-0 mt-0.5" />
-          <p className="text-xs text-muted-foreground">
+          <Info size={16} className="text-warning shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="type-small text-muted-foreground">
             <strong className="text-warning">HNDL</strong>: Adversaries collect encrypted data today
             and wait for quantum computers to decrypt it. If your data needs to remain confidential
             for 10+ years, the threat is <em>already active</em>.
@@ -100,32 +105,17 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
       </div>
 
       {/* ── "I don't know" escape hatch ── */}
-      <Button
-        variant="ghost"
-        aria-pressed={sensitivityUnknown}
-        onClick={() => setSensitivityUnknown(!sensitivityUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          sensitivityUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
-      {sensitivityUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {industry || 'your industry'}. You can adjust any selection.
-        </p>
-      )}
+      <NotSureToggle
+        pressed={sensitivityUnknown}
+        onToggle={setSensitivityUnknown}
+        hint={`Recommended for ${industry || 'your industry'}. You can adjust any selection.`}
+      />
 
       <div className="space-y-4">
         {/* ── Industry-specific data types ── */}
         {industrySensitivities.length > 0 && (
           <>
-            <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-primary">
+            <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-primary">
               <div className="flex items-center gap-2">
                 <Info size={14} className="text-primary shrink-0" />
                 <p className="text-xs text-muted-foreground">
@@ -144,7 +134,7 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
               {industrySensitivities.map((item) => {
                 const level = SENSITIVITY_SCORE_TO_LEVEL[item.sensitivityScore] ?? 'medium'
                 // eslint-disable-next-line security/detect-object-injection
-                const badge = SENSITIVITY_BADGE_STYLES[level]
+                const severityWord = SENSITIVITY_SEVERITY_WORD[level]
                 const isSelected = dataSensitivity.includes(level)
                 return (
                   <Button
@@ -161,17 +151,7 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
                   >
                     <div className="flex items-center justify-between gap-2 w-full">
                       <span className="font-bold text-sm">{item.label}</span>
-                      {badge && (
-                        <span
-                          className={clsx(
-                            'text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0',
-                            badge.text,
-                            badge.bg
-                          )}
-                        >
-                          {badge.label}
-                        </span>
-                      )}
+                      {severityWord && <Chip family="severity" word={severityWord} />}
                     </div>
                     <p className="text-xs mt-1 opacity-80">{item.description}</p>
                   </Button>
@@ -211,6 +191,71 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
           </div>
         </div>
       </div>
+      {assessmentMode === 'quick' && (
+        <div className="rounded-xl border border-border bg-card p-3.5 space-y-2">
+          <p className="type-eyebrow font-mono text-muted-foreground">Shelf life (optional)</p>
+          <p className="type-small text-muted-foreground">
+            How long must your most sensitive records stay confidential?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { id: '1-5y', label: '1–5 years' },
+                { id: '5-10y', label: '5–10 years' },
+                { id: '10-25y', label: '10–25 years' },
+                { id: '25-plus', label: '25+ years' },
+              ] as const
+            ).map((opt) => {
+              const selected = dataRetention.includes(opt.id)
+              return (
+                <Button
+                  key={opt.id}
+                  type="button"
+                  variant={selected ? 'secondary' : 'outline'}
+                  size="sm"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    // One answer: picking another period replaces the previous one.
+                    for (const other of dataRetention) {
+                      if (other !== opt.id) toggleDataRetention(other)
+                    }
+                    toggleDataRetention(opt.id)
+                  }}
+                  className={clsx(
+                    'min-h-touch type-small',
+                    selected && 'border-primary text-primary font-semibold'
+                  )}
+                >
+                  {opt.label}
+                </Button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+      <div className="flex justify-end">
+        {inRouter ? (
+          <Link
+            to="/threats"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="type-small text-primary hover:underline flex items-center gap-1"
+          >
+            <ArrowRight size={12} aria-hidden="true" />
+            Explore threat landscape
+          </Link>
+        ) : (
+          <a
+            href="/threats"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="type-small text-primary hover:underline flex items-center gap-1"
+          >
+            <ArrowRight size={12} aria-hidden="true" />
+            Explore threat landscape
+          </a>
+        )}
+      </div>
     </div>
   )
 }
@@ -223,9 +268,12 @@ const SENSITIVITY_SCORE_TO_LEVEL: Record<number, 'low' | 'medium' | 'high' | 'cr
   15: 'high',
   25: 'critical',
 }
-const SENSITIVITY_BADGE_STYLES: Record<string, { text: string; bg: string; label: string }> = {
-  low: { text: 'text-success-legible', bg: 'bg-success/15', label: 'Low' },
-  medium: { text: 'text-primary', bg: 'bg-primary/15', label: 'Medium' },
-  high: { text: 'text-warning', bg: 'bg-warning/15', label: 'High' },
-  critical: { text: 'text-destructive', bg: 'bg-destructive/15', label: 'Critical' },
+const SENSITIVITY_SEVERITY_WORD: Record<
+  'low' | 'medium' | 'high' | 'critical',
+  'Low' | 'Medium' | 'High' | 'Critical'
+> = {
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  critical: 'Critical',
 }

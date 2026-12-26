@@ -52,7 +52,7 @@ describe('OTA exercise default-model scope', () => {
     expect(observation).not.toHaveTextContent(
       /1M-vehicle|200 MB|<0.01%|72 bytes|gates all downstream/
     )
-    fireEvent.click(screen.getAllByRole('button', { name: 'Load & Run' })[4])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[4])
     expect(configure).toHaveBeenCalledExactlyOnceWith({ step: 3 })
     expect(navigate).toHaveBeenCalledExactlyOnceWith()
   })

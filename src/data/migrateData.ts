@@ -2,8 +2,10 @@
 import type { SoftwareItem } from '../types/MigrateTypes'
 import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV } from './csvUtils'
+import * as migrateSelectionStore from '@/store/useMigrateSelectionStore'
 import { vendorMap } from './vendorData'
 import { parseHybridKemSupport, parseHybridSigSupport } from './hybridSupport'
+import { parseMtcSupport } from './mtcSupport'
 import { parseFipsStatus } from './fipsStatus'
 import { parseIndustries } from './dimensionColumns'
 
@@ -80,6 +82,8 @@ interface RawSoftwareItem {
   hybrid_kem_support?: string
   /** 'none' | 'api' | 'api-experimental'; blank = not assessed. */
   hybrid_sig_support?: string
+  /** 'none' or '+'-joined tokens (verify, verify-experimental, issue, issue-experimental); blank = not assessed. */
+  mtc_support?: string
   status?: string
   deprecated_at?: string
   deprecated_reason?: string
@@ -251,6 +255,7 @@ function toSoftwareItem(row: RawSoftwareItem): SoftwareItem {
       : undefined,
     hybridKemSupport: parseHybridKemSupport(row.hybrid_kem_support),
     hybridSigSupport: parseHybridSigSupport(row.hybrid_sig_support),
+    mtcSupport: parseMtcSupport(row.mtc_support),
   }
 }
 
@@ -375,6 +380,15 @@ softwareData.forEach((item) => {
 
 // Re-export vendorMap with computed productCounts
 export { vendorMap }
+
+// Populate the lazy productName -> productId lookup map in useMigrateSelectionStore
+// (including formerNames) without pulling migrateData into the main entry chunk.
+migrateSelectionStore.registerProductIdMap?.(
+  softwareData.flatMap((s) => [
+    [s.softwareName, s.productId] as [string, string],
+    ...(s.formerNames ?? []).map((n) => [n, s.productId] as [string, string]),
+  ])
+)
 
 /**
  * Alias from a legacy catalog token to its canonical MIGRATION_STEPS id.

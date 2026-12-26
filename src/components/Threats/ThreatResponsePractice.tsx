@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Link } from 'react-router'
+import { Heading } from '@/components/grammar'
 
 export function ThreatResponsePractice({ threatId }: { threatId: string }) {
   if (threatId !== 'FIN-001' && threatId !== 'AUS-FIN-002') return null
@@ -7,9 +8,9 @@ export function ThreatResponsePractice({ threatId }: { threatId: string }) {
   return (
     <section
       aria-label="Payment signature evidence and practice"
-      className="glass-panel space-y-2 p-3 text-xs"
+      className="glass-panel glass-panel-row space-y-2 p-3 type-small"
     >
-      <h3 className="font-semibold text-foreground">Payment signature evidence and practice</h3>
+      <Heading className="type-block-title">Payment signature evidence and practice</Heading>
       <p className="text-muted-foreground">
         Project Leap Phase 2 tested a change to payment-message signatures during liquidity
         transfers in an acceptance test environment. The report describes what worked in that setup,

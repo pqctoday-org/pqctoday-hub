@@ -11,7 +11,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Software Guard Extensions create hardware-isolated enclaves within user-space processes. Code and data inside an enclave are encrypted in memory and inaccessible to the OS, hypervisor, or other processes.',
     isolationMechanism: 'Enclave Page Cache (EPC) with hardware-enforced access control',
     memoryEncryption:
-      'Memory Encryption Engine (MEE); mode and key size depend on the processor generation',
+      'Memory Encryption Engine (MEE) on earlier processors; multi-key total memory encryption on current server Xeons, without the replay-protection tree of the MEE',
     attestationType: 'both',
     attestationRoot: 'Intel DCAP PCK Certificate (ECDSA P-256)',
     maxEnclaveSize:
@@ -20,13 +20,13 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Sealing key derived from MRSIGNER + MRENCLAVE + CPU SVN via EGETKEY instruction',
     sideChannelProtection: ['AEX-Notify (SGX2)', 'LFENCE serialization'],
     deploymentModel: 'both',
-    cloudProviders: ['Azure DCsv3/DCdsv3', 'Alibaba Cloud', 'OVHcloud', 'Equinix Metal'],
+    cloudProviders: ['Azure DCsv3/DCdsv3', 'Alibaba Cloud', 'OVHcloud'],
     maturityLevel: 'mature',
-    pqcReadiness: 'planned',
+    pqcReadiness: 'none',
     pqcNotes:
-      "We found no published Intel date for PQC attestation key migration in DCAP; the module's own estimate is 2027, for Xeon data center deployments only. Intel documents ECDSA-based DCAP attestation, which is quantum-vulnerable. The module assumes SGX sealing uses AES-128 (Grover-halved to 64-bit effective).",
+      'Intel says SGX will not move to post-quantum attestation: Diamond Rapids will be the last Xeon platform with SGX, and Intel points to TDX instead (Intel staff, Intel Community forum, October and November 2026). SGX keeps its ECDSA-based DCAP attestation, which is quantum-vulnerable. The module assumes SGX sealing uses AES-128 (Grover-halved to 64-bit effective).',
     strengths: [
-      'Smallest TCB of any TEE (CPU + enclave code only)',
+      'Smallest TCB of any TEE (CPU, Intel-signed attestation enclaves and your enclave code)',
       'Process-level isolation — no hypervisor in trust boundary',
       'Mature SDK and attestation ecosystem (DCAP, Gramine, Occlum)',
       'Widest third-party tooling support',
@@ -55,18 +55,18 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     maxEnclaveSize: 'Full VM memory (no EPC limitation)',
     keyManagement:
       'Per-TD encryption key managed by TME-MK hardware; sealing via TD Report binding',
-    sideChannelProtection: ['TD partitioning', 'Interrupt filtering', 'MSR access control'],
+    sideChannelProtection: ['Interrupt filtering', 'MSR access control'],
     deploymentModel: 'cloud',
     cloudProviders: ['Azure DCesv5', 'GCP C3 (GA, Sep 2024)', 'Alibaba Cloud g8i'],
     maturityLevel: 'emerging',
-    pqcReadiness: 'planned',
+    pqcReadiness: 'announced',
     pqcNotes:
-      "Shares DCAP attestation infrastructure with SGX — the module's own estimate puts its PQC migration around 2027, aligned with SGX; no Intel date is published. TME-MK supports 128- or 256-bit AES-XTS keys depending on processor generation and selection (prefer 256-bit where enumerated). The module expects future CPUs to add ML-KEM-based memory sealing; we found no published Intel plan for it.",
+      'Today TDX uses the same ECDSA-based DCAP attestation as SGX. Intel says post-quantum attestation, based on DICE and ML-DSA, will start with the Diamond Rapids Xeon, which has no announced launch date, and that Sapphire, Emerald and Granite Rapids will not be upgraded (Intel staff, Intel Community forum, October and November 2026). TME-MK supports 128- or 256-bit AES-XTS keys depending on processor generation and selection (prefer 256-bit where enumerated). The module expects future CPUs to add ML-KEM-based memory sealing; we found no published Intel plan for it.',
     strengths: [
       'Full VM isolation — run unmodified OS and applications',
       'No EPC size limitation — full VM memory encrypted',
       'Simpler programming model than SGX (lift-and-shift VMs)',
-      'Hardware-enforced memory integrity via TD partitioning',
+      'Memory integrity through a TD Owner bit on each cache line and, by default, a MAC',
     ],
     limitations: [
       'Larger TCB than SGX (includes guest OS and hypervisor shim)',
@@ -94,19 +94,19 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Hardware Unique Key (HUK) fused per-chip; derived keys via Secure World key derivation service',
     sideChannelProtection: ['Speculation barriers (SSBS)', 'Cache partitioning (optional)'],
     deploymentModel: 'on-prem',
-    cloudProviders: ['Ampere Altra (Oracle Cloud)', 'Graviton (limited TrustZone exposure)'],
+    cloudProviders: [],
     maturityLevel: 'mature',
     pqcReadiness: 'community-only',
     pqcNotes:
-      'No vendor-supplied PQC attestation. OP-TEE community has experimental ML-DSA patches. TrustZone crypto accelerators are AES/SHA-only — PQC must run in software within Secure World.',
+      'We found no vendor-supplied PQC attestation. Unless a SoC documents post-quantum acceleration, PQC runs in software within the Secure World.',
     strengths: [
-      'Ubiquitous — available on virtually all ARM Cortex-A/M processors',
+      'Widely available: optional on Arm A-profile processors, and on Cortex-M from Armv8-M',
       'Minimal hardware overhead (no memory encryption engine)',
       'Mature ecosystem (OP-TEE, Trusty, vendor TEE OS)',
       'Well-suited for IoT and mobile (power-efficient)',
     ],
     limitations: [
-      'Single Secure World — no multi-tenant isolation',
+      'One Secure world (Armv8.4-A adds Secure Partitions inside it)',
       'No standardized remote attestation protocol',
       'Limited to local attestation without custom infrastructure',
       'Vendor fragmentation (each SoC vendor has custom Secure World implementation)',
@@ -125,7 +125,8 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     memoryEncryption:
       'Per-Realm keys; the memory-protection mode and key size are implementation-specific, so check the SoC documentation',
     attestationType: 'remote',
-    attestationRoot: 'CCA Attestation Token (ECDSA P-384, signed by Platform token + Realm token)',
+    attestationRoot:
+      'CCA Attestation Token (Platform token + Realm token; signing algorithm not mandated, ECDSA P-384 in Arm examples)',
     maxEnclaveSize: 'Full Realm memory (VM-sized)',
     keyManagement:
       'Per-Realm memory encryption key generated by RMM; platform attestation key in root of trust',
@@ -135,7 +136,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Emerging availability: no cloud-provider GA dates are published in the sources we hold; verify current cloud announcements for ARM v9.2 CCA silicon availability',
     ],
     maturityLevel: 'emerging',
-    pqcReadiness: 'planned',
+    pqcReadiness: 'module-estimate',
     pqcNotes:
       "We found no published Arm roadmap for PQC support in CCA attestation tokens. The module's own estimate is ML-DSA attestation around 2028, and it assumes initial CCA implementations use ECDSA P-384.",
     strengths: [
@@ -145,7 +146,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Multi-tenant Realm isolation',
     ],
     limitations: [
-      'Not yet in production silicon (Cortex-X925/A925 pending)',
+      'Limited production silicon so far; check current SoC availability',
       'Limited cloud provider support initially',
       'Tooling and SDK ecosystem still developing',
       'Requires new ARM v9.2 architecture — no retrofit to existing ARM chips',
@@ -164,7 +165,8 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     memoryEncryption:
       'AES with a per-VM key (AMD documents AES-128 XEX and AES-256 XTS modes; check your EPYC generation)',
     attestationType: 'remote',
-    attestationRoot: 'AMD VCEK Certificate (ECDSA P-384, signed by AMD Root Key)',
+    attestationRoot:
+      'AMD VCEK certificate (ECDSA P-384 key), signed by the AMD SEV Key under the AMD Root Key (RSA-PSS)',
     maxEnclaveSize: 'Full VM memory (limited only by platform memory)',
     keyManagement:
       'Versioned Chip Endorsement Key (VCEK) derived from CPU fuses; per-VM memory encryption key generated by ASP',
@@ -176,7 +178,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     deploymentModel: 'both',
     cloudProviders: ['Azure DCasv5/ECasv5', 'GCP N2D', 'AWS (EPYC-based instances)'],
     maturityLevel: 'mature',
-    pqcReadiness: 'planned',
+    pqcReadiness: 'module-estimate',
     pqcNotes:
       'AMD VCEK uses ECDSA P-384 (quantum-vulnerable). We found no published AMD date or plan for PQC attestation signing (ML-DSA). AMD documents AES-128 XEX and AES-256 XTS memory encryption modes (check your EPYC generation and guest policy for 256-bit support).',
     strengths: [
@@ -242,8 +244,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
     description:
       'Nitro Enclaves are isolated VMs created by the Nitro Hypervisor, a purpose-built lightweight hypervisor. Enclaves have no persistent storage, no external networking, and no operator access — only a vsock channel to the parent instance.',
     isolationMechanism: 'Nitro Hypervisor partitions CPU and memory; no network/storage in enclave',
-    memoryEncryption:
-      'Nitro security chip provides platform-level encryption; enclave memory isolated at hypervisor level',
+    memoryEncryption: 'None documented for enclaves (the Nitro Hypervisor isolates enclave memory)',
     attestationType: 'remote',
     attestationRoot: 'Nitro Attestation Document (ECDSA P-384, signed by AWS Nitro root CA)',
     maxEnclaveSize: 'Up to parent instance memory minus 512 MB (configurable via allocator)',
@@ -255,16 +256,16 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'No operator access',
     ],
     deploymentModel: 'cloud',
-    cloudProviders: ['AWS (all Nitro-based instance families)'],
+    cloudProviders: ['AWS (most Nitro-based instance types)'],
     maturityLevel: 'mature',
-    pqcReadiness: 'preview',
+    pqcReadiness: 'none',
     pqcNotes:
-      'AWS KMS offers ML-DSA signing keys (GA June 2025), ML-KEM key specs (ML_KEM_512, ML_KEM_768, ML_KEM_1024) and hybrid post-quantum TLS (ML-KEM key exchange). AWS pages differ on the edges: the AWS KMS hybrid post-quantum TLS page says all endpoints, including FIPS 140-3 validated endpoints, in the Regions where AWS KMS is available; the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched; and the Infrastructure security in AWS KMS page says hybrid post-quantum TLS is supported in all Regions except the China Regions and is not supported on AWS GovCloud (US) FIPS endpoints, so check the endpoint and Region you use. Nitro attestation documents still use ECDSA P-384, and the attestation key migration timeline is not public.',
+      'AWS KMS offers ML-DSA signing keys (GA June 2025), ML-KEM key specs (ML_KEM_512, ML_KEM_768, ML_KEM_1024) and hybrid post-quantum TLS (ML-KEM key exchange). AWS pages differ on the China Regions: the AWS KMS hybrid post-quantum TLS page says all endpoints, including FIPS 140-3 validated endpoints, in the Regions where AWS KMS is available; the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched; and the Infrastructure security in AWS KMS page says hybrid post-quantum TLS is supported in all Regions except the China Regions, so check the endpoint and Region you use. Nitro attestation documents still use ECDSA P-384, and the attestation key migration timeline is not public.',
     strengths: [
       'Extremely simple trust model — no OS, no network, no storage in enclave',
       'Tight KMS integration for attestation-based key access',
       'Mature deployment tooling (Nitro CLI, ACM for Nitro)',
-      'No side-channel exposure from shared resources',
+      'Same side-channel mitigations as other EC2 instances, with dedicated vCPUs and memory',
     ],
     limitations: [
       'AWS-only — no multi-cloud or on-prem deployment',
@@ -272,7 +273,7 @@ export const TEE_ARCHITECTURES: TEEArchitecture[] = [
       'Limited debugging capabilities (by design)',
       'Attestation tied to AWS Nitro root CA (vendor lock-in)',
     ],
-    radarScores: { isolation: 5, encryption: 3, attestation: 4, cloud: 3, pqc: 3, maturity: 4 },
+    radarScores: { isolation: 5, encryption: 3, attestation: 4, cloud: 3, pqc: 1, maturity: 4 },
   },
 ]
 

@@ -21,7 +21,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'chain-builder',
-    text: 'Trace one of the four real scenarios from algorithm standard to certification programme to compliance mandate: three bodies, three different jobs, one chain.',
+    text: 'Trace one of the four real scenarios from algorithm standard to certification program to compliance mandate: three bodies, three different jobs, one chain.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.StandardsBodiesModule })),

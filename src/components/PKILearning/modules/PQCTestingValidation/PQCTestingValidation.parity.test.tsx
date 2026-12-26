@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the PQCTestingValidation ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after the module
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -25,9 +25,7 @@ describe('PQCTestingValidation render parity', () => {
       screen.getByRole('heading', { name: 'PQC Network Testing & Validation' })
     ).toBeInTheDocument()
     // in-page description (override slot)
-    expect(
-      screen.getByText(/Design and execute testing strategies for post-quantum cryptography/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

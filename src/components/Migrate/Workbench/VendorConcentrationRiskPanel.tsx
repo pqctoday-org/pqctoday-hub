@@ -28,7 +28,7 @@ export function VendorConcentrationRiskPanel({
     if (!openRef) return null
     const product = resolveProductRef(openRef)?.product
     return product
-      ? classifyProductDomain(product.categoryName, product.infrastructureLayer)
+      ? classifyProductDomain(product.categoryName, product.infrastructureLayer, product)
       : resolveDomainRef(openRef)
   }, [openRef])
   const [dismissed, setDismissed] = useState<string | null>(null)
@@ -78,7 +78,7 @@ export function VendorConcentrationRiskPanel({
         <StatTiles
           title="At a glance"
           hideTitle={false}
-          aside="counted from the catalogue"
+          aside="counted from the catalog"
           info={
             <>
               <p>
@@ -108,7 +108,7 @@ export function VendorConcentrationRiskPanel({
         <ChartPanel
           title="Vendor headquarters"
           hideTitle={false}
-          aside="as recorded: “US” and “United States” are separate values today"
+          aside="grouped by normalized headquarters country"
           status={shown.length === 0 ? 'empty' : 'ready'}
           emptyThing="vendor headquarters"
           layout="columns"

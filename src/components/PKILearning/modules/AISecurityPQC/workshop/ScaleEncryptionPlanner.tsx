@@ -2,6 +2,7 @@
 import React, { useState, useMemo } from 'react'
 import { Calculator, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander, StatTiles, TagChip } from '@/components/grammar'
 import {
   estimateDEKCount,
   estimateKEKCount,
@@ -85,7 +86,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Scale Encryption Planner</h3>
+        <h3 className="type-section-title mb-1">Scale Encryption Planner</h3>
         <p className="text-sm text-muted-foreground">
           Explore illustrative key counts, operation volumes and retention-window comparisons from
           sample inputs. These estimates do not establish production capacity or security.
@@ -93,8 +94,8 @@ export const ScaleEncryptionPlanner: React.FC = () => {
       </div>
 
       {/* Presets */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-2">Quick Presets</h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-2">Quick Presets</h4>
         <div className="flex flex-wrap gap-2">
           {PLANNER_PRESETS.map((ref) => (
             <Button key={ref.id} variant="outline" size="sm" onClick={() => loadPreset(ref.id)}>
@@ -114,8 +115,8 @@ export const ScaleEncryptionPlanner: React.FC = () => {
       </p>
 
       {/* Input parameters */}
-      <div className="glass-panel p-4 space-y-4">
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
+        <h4 className="type-block-title flex items-center gap-2">
           <Calculator size={16} className="text-primary" />
           Infrastructure Parameters
         </h4>
@@ -191,7 +192,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
                 min={input.min}
                 max={input.max}
                 step={input.step}
-                className="w-full px-3 py-2 rounded border border-input bg-background text-foreground text-sm"
+                className="max-md:min-h-touch w-full px-3 py-2 rounded border border-input bg-background text-foreground text-sm"
               />
               {input.value === null && (
                 <p className="text-xs text-muted-foreground mt-1">Not specified — enter a value.</p>
@@ -206,75 +207,43 @@ export const ScaleEncryptionPlanner: React.FC = () => {
       </div>
 
       {/* Results */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Illustrative Sizing Estimates
         </h4>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Estimated DEKs"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-foreground break-words">
-              {formatCount(analysis.totalDEKs)}
-            </p>
-            <p className="text-xs text-muted-foreground">Estimated DEKs</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Estimated KEKs"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-foreground break-words">
-              {formatCount(analysis.totalKEKs)}
-            </p>
-            <p className="text-xs text-muted-foreground">Estimated KEKs</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Modeled KMS operations per day"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-primary break-words">
-              {formatCount(analysis.kmsOps)}
-            </p>
-            <p className="text-xs text-muted-foreground">Modeled KMS Ops/Day</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Modeled storage delta"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-foreground break-words">
-              {analysis.storageOverhead === null
-                ? 'Unknown'
-                : `${analysis.storageOverhead.toFixed(6)} GiB`}
-            </p>
-            <p className="text-xs text-muted-foreground">Modeled Storage Delta</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Illustrative bandwidth overhead"
-          >
-            <p className="text-lg sm:text-2xl font-bold text-foreground break-words">
-              {analysis.bwOverhead === null ? 'Unknown' : `${analysis.bwOverhead.toFixed(2)}%`}
-            </p>
-            <p className="text-xs text-muted-foreground">Illustrative Bandwidth Overhead</p>
-          </div>
-          <div
-            className="glass-panel p-3 text-center min-w-0"
-            role="group"
-            aria-label="Illustrative retention window"
-          >
-            <p className="text-sm font-bold text-foreground">
-              {analysis.hndlRisk?.split('—')[0] ?? 'Not assessed'}
-            </p>
-            <p className="text-xs text-muted-foreground">Illustrative Retention Window</p>
-          </div>
-        </div>
+        <StatTiles
+          title="Illustrative sizing estimates"
+          columns={3}
+          tiles={[
+            { id: 'deks', label: 'Estimated DEKs', value: formatCount(analysis.totalDEKs) },
+            { id: 'keks', label: 'Estimated KEKs', value: formatCount(analysis.totalKEKs) },
+            {
+              id: 'kms-ops',
+              label: 'Modeled KMS operations per day',
+              value: formatCount(analysis.kmsOps),
+            },
+            {
+              id: 'storage',
+              label: 'Modeled Storage Delta',
+              value:
+                analysis.storageOverhead === null
+                  ? 'Unknown'
+                  : `${analysis.storageOverhead.toFixed(6)} GiB`,
+            },
+            {
+              id: 'bandwidth',
+              label: 'Illustrative Bandwidth Overhead',
+              value:
+                analysis.bwOverhead === null ? 'Unknown' : `${analysis.bwOverhead.toFixed(2)}%`,
+            },
+            {
+              id: 'retention',
+              label: 'Illustrative Retention Window',
+              value: analysis.hndlRisk?.split('—')[0] ?? 'Not assessed',
+            },
+          ]}
+        />
         <p className="text-xs text-muted-foreground mt-3">
           {retentionYears === null
             ? 'Enter retention years to compare the sample window.'
@@ -285,10 +254,11 @@ export const ScaleEncryptionPlanner: React.FC = () => {
           after 2035 is High. These are illustrative bands, not a quantum-arrival forecast or an
           organization-specific HNDL risk assessment.
         </p>
-        <details className="text-xs text-muted-foreground mt-3">
-          <summary className="cursor-pointer font-medium">
-            Illustrative calculation assumptions
-          </summary>
+        <Expander
+          compact
+          title="Illustrative calculation assumptions"
+          className="text-xs text-muted-foreground mt-3"
+        >
           <p className="mt-2">
             The existing model assigns one DEK per decimal GB plus ten shards per model; KEKs are
             one root per region plus one per model per region. Daily KMS operations add one per
@@ -301,38 +271,38 @@ export const ScaleEncryptionPlanner: React.FC = () => {
             production tools, inventory actual shards and key hierarchy, and measure caching,
             rotation and connection reuse before sizing.
           </p>
-        </details>
+        </Expander>
       </div>
 
       {/* Migration phases */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">Phased Migration Roadmap</h4>
+        <h4 className="type-block-title mb-3">Phased Migration Roadmap</h4>
         <p className="text-sm text-muted-foreground mb-3" aria-label="Migration schedule basis">
           Hub-authored sequential schedule:{' '}
           {MIGRATION_PHASE_TEMPLATES.map((phase) => phase.durationMonths).join(' + ')}
           {' = '}
           {MIGRATION_PHASE_TEMPLATES.reduce((sum, phase) => sum + phase.durationMonths, 0)} months.
           The four durations and effort labels are fixed exercise assumptions. Workload inputs do
-          not estimate these durations, and no phase overlap is modelled. Use the inventory phase to
-          identify dependencies before prioritising the key-wrapping and transport work; use your
+          not estimate these durations, and no phase overlap is modeled. Use the inventory phase to
+          identify dependencies before prioritizing the key-wrapping and transport work; use your
           own tool and provider readiness evidence to set a real schedule.
         </p>
         <div className="space-y-2">
           {MIGRATION_PHASE_TEMPLATES.map((phase) => (
-            <div key={phase.phase} className="glass-panel p-4">
+            <div key={phase.phase} className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-center justify-between mb-2">
-                <h5 className="text-sm font-bold text-foreground">
+                <h5 className="type-block-title">
                   Phase {phase.phase}: {phase.name}
                 </h5>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground">
                     {phase.durationMonths} months
                   </span>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${EFFORT_COLORS[phase.effortLevel]}`}
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border ${EFFORT_COLORS[phase.effortLevel]}`}
                   >
                     {phase.effortLevel}
-                  </span>
+                  </TagChip>
                 </div>
               </div>
               <ul className="text-xs text-foreground/80 space-y-1 list-disc list-inside">
@@ -345,7 +315,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
                   {phase.pqcAlgorithms.map((alg) => (
                     <span
                       key={alg}
-                      className="text-[10px] px-2 py-0.5 rounded border font-mono bg-status-success/20 text-status-success border-status-success/50"
+                      className="type-code px-2 py-0.5 rounded border font-mono bg-status-success/20 text-status-success border-status-success/50"
                     >
                       {alg}
                     </span>
@@ -359,54 +329,44 @@ export const ScaleEncryptionPlanner: React.FC = () => {
 
       {/* Privacy-preserving tech */}
       <div>
-        <Button
-          variant="ghost"
-          onClick={() => setShowPrivacy(!showPrivacy)}
-          className="text-sm font-bold text-foreground flex items-center gap-2"
+        <Expander
+          open={showPrivacy}
+          onOpenChange={setShowPrivacy}
+          title="Privacy-Preserving ML Technologies"
         >
-          Privacy-Preserving ML Technologies
-          <span className="text-muted-foreground text-xs">
-            {showPrivacy ? '(collapse)' : '(expand)'}
-          </span>
-        </Button>
-        {showPrivacy && (
-          <div className="space-y-2 mt-3">
-            {PRIVACY_TECH_PROFILES.map((tech) => (
-              <div key={tech.id} className="glass-panel p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <h5 className="text-sm font-bold text-foreground">{tech.name}</h5>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}
-                    >
-                      {tech.maturity}
-                    </span>
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
-                        tech.quantumSafe
-                          ? 'bg-status-success/20 text-status-success border-status-success/50'
-                          : 'bg-status-warning/20 text-status-warning border-status-warning/50'
-                      }`}
-                    >
-                      {tech.quantumSafe ? 'Quantum-Safe' : 'Needs PQC'}
-                    </span>
+          {showPrivacy && (
+            <div className="space-y-2 mt-3">
+              {PRIVACY_TECH_PROFILES.map((tech) => (
+                <div key={tech.id} className="rounded-2xl border border-border bg-card p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <h5 className="type-block-title">{tech.name}</h5>
+                    <div className="flex items-center gap-2">
+                      <TagChip
+                        className={`px-2 py-0.5 rounded border ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}
+                      >
+                        {tech.maturity}
+                      </TagChip>
+                      <TagChip className="px-2 py-0.5 rounded border bg-status-warning/20 text-status-warning border-status-warning/50">
+                        {tech.verdict}
+                      </TagChip>
+                    </div>
+                  </div>
+                  <p className="text-xs text-foreground/80">{tech.description}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">Performance: </span>
+                      <span className="text-foreground">{tech.performanceOverhead}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">PQC Relevance: </span>
+                      <span className="text-foreground">{tech.pqcRelevance}</span>
+                    </div>
                   </div>
                 </div>
-                <p className="text-xs text-foreground/80">{tech.description}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 text-xs">
-                  <div>
-                    <span className="text-muted-foreground">Performance: </span>
-                    <span className="text-foreground">{tech.performanceOverhead}</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">PQC Relevance: </span>
-                    <span className="text-foreground">{tech.pqcRelevance}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </Expander>
       </div>
     </div>
   )

@@ -165,7 +165,7 @@ export function MobileSheet({
           <div className="h-1 w-9 rounded-full bg-border" aria-hidden="true" />
           <div className="flex w-full items-center justify-between">
             {title ? (
-              <h2 id={resolvedTitleId} className="text-[15px] font-extrabold text-foreground">
+              <h2 id={resolvedTitleId} className="type-section-title">
                 {title}
               </h2>
             ) : (
@@ -188,7 +188,7 @@ export function MobileSheet({
                 size="icon"
                 onClick={onClose}
                 aria-label="Close"
-                className="h-8 w-8 text-[13px] font-semibold text-muted-foreground hover:text-foreground"
+                className="h-8 w-8 type-body font-semibold text-muted-foreground hover:text-foreground"
               >
                 <X size={16} aria-hidden="true" />
               </Button>

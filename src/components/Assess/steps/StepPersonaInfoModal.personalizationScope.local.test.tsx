@@ -37,7 +37,7 @@ describe('personalization explanation follows the existing role and unknown-answ
       screen.queryByText(/scoring remain the same|Auto-suggests.*for this persona/)
     ).not.toBeInTheDocument()
     expect(screen.getByText('GRC / Risk & Compliance')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    fireEvent.click(screen.getByRole('button', { name: /How This Step Is Personalized/ }))
     expect(onClose).toHaveBeenCalledOnce()
   })
 

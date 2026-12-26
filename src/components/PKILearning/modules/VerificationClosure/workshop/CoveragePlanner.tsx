@@ -18,7 +18,7 @@ function Field({
   max?: number
 }) {
   return (
-    <label className="flex items-center justify-between gap-3 text-sm">
+    <label className="flex items-center justify-between gap-3 text-sm max-md:min-h-touch">
       <span className="text-foreground">{label}</span>
       <input
         type="number"
@@ -91,10 +91,10 @@ export function CoveragePlanner() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <ClipboardCheck size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">Plan verification coverage</h3>
+          <h3 className="type-block-title">Plan verification coverage</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Verify every Tier-1 system. This planning example spreads each lower tier evenly across
@@ -104,7 +104,7 @@ export function CoveragePlanner() {
         </p>
       </div>
 
-      <div className="glass-panel space-y-2 p-4">
+      <div className="rounded-2xl border border-border bg-card space-y-2 p-4">
         <Field label="Tier-1 systems (business-critical)" value={tier1Input} onChange={setTier1} />
         <Field
           label="Tier-2 systems (internal, sensitive)"
@@ -131,12 +131,12 @@ export function CoveragePlanner() {
       </div>
 
       {error ? (
-        <p role="alert" className="glass-panel p-4 text-status-error">
+        <p role="alert" className="rounded-2xl border border-border bg-card p-4 text-status-error">
           {error}
         </p>
       ) : (
-        <div className="glass-panel border border-primary/30 p-4">
-          <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+        <div className="rounded-2xl border border-border bg-card border border-primary/30 p-4">
+          <h4 className="type-block-title mb-2 flex items-center gap-2">
             <Calculator size={15} className="text-primary" /> Verification plan
           </h4>
           <div className="overflow-x-auto">
@@ -145,7 +145,7 @@ export function CoveragePlanner() {
                 {[
                   { label: 'Tier-1', checks: tier1, evidence: 'handshake evidence' },
                   { label: 'Tier-2', checks: tier2Total, evidence: 'sampled scan' },
-                  { label: 'Tier-3', checks: tier3Total, evidence: 'drift monitoring' },
+                  { label: 'Tier-3', checks: tier3Total, evidence: 'sampled check' },
                 ].map(({ label, checks, evidence }) => (
                   <tr key={label} className="border-b border-border/50">
                     <th scope="row" className="py-1 text-left font-normal text-foreground">

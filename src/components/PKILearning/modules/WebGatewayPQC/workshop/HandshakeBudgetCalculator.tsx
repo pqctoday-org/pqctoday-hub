@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
+import { Link } from 'react-router'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   GATEWAY_BENCHMARKS,
@@ -30,8 +31,8 @@ export const HandshakeBudgetCalculator: React.FC = () => {
     )
   return (
     <div className="space-y-6" data-testid="measured-handshake-calculator">
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-lg font-bold">Measured Handshake Comparison</h3>
+      <section className="rounded-lg border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Measured Handshake Comparison</h3>
         <p className="text-sm">
           Choose a retained sample, inspect every message, then compare a certificate-only
           substitution. These examples help you evaluate buffer and bandwidth requirements using
@@ -66,12 +67,12 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           />
         </div>
       </section>
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold">Certificate alternatives</h3>
+      <section className="rounded-lg border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Certificate alternatives</h3>
         <p className="text-xs text-muted-foreground" data-testid="handshake-mitigations-note">
           {HANDSHAKE_MITIGATIONS_NOTE}
         </p>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={mitigations.includes('compression')}
@@ -86,7 +87,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
             </small>
           </span>
         </label>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={mitigations.includes('rpk')}
@@ -109,7 +110,14 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         <p className="text-xs text-muted-foreground sm:hidden">
           Swipe the message table to compare captured and variant byte columns.
         </p>
-        <div className="overflow-x-auto" data-testid="handshake-message-table-scroll">
+        <div
+          className="overflow-x-auto"
+          data-testid="handshake-message-table-scroll"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          role="region"
+          aria-label="Handshake message sizes table"
+        >
           <table className="w-full min-w-[540px] text-xs">
             <caption className="text-left font-bold mb-2">
               Seven-message handshake-layer accounting (bytes)
@@ -141,7 +149,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           <strong data-testid="captured-total">{result.baselineBytes.toLocaleString()} B</strong>
         </p>
         <p>
-          Modelled variant total:{' '}
+          Modeled variant total:{' '}
           <strong data-testid="variant-total">
             {result.adjustedBytes === null
               ? 'Unavailable for this combination'
@@ -164,16 +172,16 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           . This excludes record protection and transport framing.
         </p>
         <a
-          className="text-primary underline text-sm"
+          className="inline-flex items-center text-primary underline text-sm max-md:min-h-touch"
           download="handshake-comparison.json"
           href={`data:application/json;charset=utf-8,${encodeURIComponent(exportHandshakeComparison(result))}`}
         >
           Export comparison JSON
         </a>
       </section>
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold">Transport and connection reuse</h3>
-        <label className="flex items-center gap-2">
+      <section className="rounded-lg border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Transport and connection reuse</h3>
+        <label className="flex items-center gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={mitigations.includes('http3-quic')}
@@ -191,14 +199,14 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           reuse must be established separately.
         </p>
       </section>
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold">Resumption and MTC: different comparison boundaries</h3>
+      <section className="rounded-lg border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Resumption and MTC: different comparison boundaries</h3>
         <p className="text-sm">
           The selected capture has {result.authenticationComponentBytes.toLocaleString()} B of
           Certificate plus CertificateVerify. Removing just those leaves{' '}
           {result.remainingBeforePskEnvelopeChanges.toLocaleString()} B before PSK identity, binder,
-          mode and selection changes. That is a component bound, not a resumed-handshake total; a
-          returning client needs a usable ticket and negotiated support.
+          mode and selection changes. That is only the most you could save, not a resumed-handshake
+          total; a returning client needs a usable ticket and negotiated support.
         </p>
         <p className="text-sm">
           The separate ML-DSA-65 MTC authenticated-component model compares{' '}
@@ -208,9 +216,9 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           subtree). These include CertificateVerify and their own metadata assumptions, not a
           negotiated whole TLS handshake.
         </p>
-        <a href="/learn/merkle-tree-certs" className="text-primary underline text-sm">
+        <Link to="/learn/merkle-tree-certs" className="text-primary underline text-sm">
           Explore the MTC component model and trust assumptions
-        </a>
+        </Link>
       </section>
       {/* Gateway Capacity Benchmarks */}
       <div className="bg-muted/30 rounded-lg p-4 border border-border">
@@ -218,7 +226,13 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         <p className="text-xs text-muted-foreground mb-3" data-testid="gateway-figures-note">
           {GATEWAY_FIGURES_NOTE}
         </p>
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          role="region"
+          aria-label="Gateway capacity benchmarks table"
+        >
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-muted-foreground">

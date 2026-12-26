@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { getCrqcForecast } from '../data/quantumConstants'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
   algorithmA?: string
   algorithmB?: string
+  dataLifetime?: number
 }
 
 interface QuantumThreatsExercisesProps {
@@ -51,12 +53,12 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
       id: 'aes-comparison',
       title: '2. AES-128 vs AES-256 Quantum Security',
       description:
-        "Compare how Grover's algorithm affects AES-128 (a ~64-bit theoretical bound) versus AES-256 (~128-bit) in the Security Level tool. The practical takeaway: prefer AES-256 for long-term confidentiality.",
+        "Compare how Grover's algorithm affects AES-128 (a ~64-bit theoretical bound) versus AES-256 (~128-bit) side by side in the Key Size Analyzer (Step 3). The practical takeaway: prefer AES-256 for long-term confidentiality.",
       badge: "Grover's",
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        "The tool shows AES-128 at a ~64-bit Grover bound and AES-256 at ~128-bit. That bound counts idealised sequential queries; it is not a gate, time or cost estimate. Grover's long serial circuit makes the real attack far costlier than 64 bits suggests: NIST defines security category 1 by AES-128 key search, and its PQC FAQ says AES-128 will remain secure for decades. Authorities still differ (NSA CNSA 2.0 asks national security systems to use 256-bit AES keys), so AES-256 (category 5) is a policy or safety-margin choice for long-term data rather than an automatic rejection of AES-128.",
-      config: { step: 0, algorithmA: 'AES-128', algorithmB: 'AES-256' },
+        "The tool shows AES-128 at a ~64-bit Grover bound and AES-256 at ~128-bit. That bound counts idealized sequential queries; it is not a gate, time or cost estimate. Grover's long serial circuit makes the real attack far costlier than 64 bits suggests: NIST defines security category 1 by AES-128 key search, and its PQC FAQ says AES-128 will remain secure for decades. Authorities still differ (NSA CNSA 2.0 asks national security systems to use 256-bit AES keys), so AES-256 (category 5) is a policy or safety-margin choice for long-term data rather than an automatic rejection of AES-128.",
+      config: { step: 2, algorithmA: 'AES-128', algorithmB: 'AES-256' },
     },
     {
       id: 'vuln-matrix',
@@ -66,17 +68,17 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
       badge: 'Analysis',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'All asymmetric algorithms based on factoring or discrete logs are marked CRQC-vulnerable because Shor\'s algorithm solves their underlying problem on a sufficiently capable fault-tolerant quantum computer. Symmetric algorithms are "weakened" in the idealised query bound but survivable with larger keys or the policy your authority sets. The PQC algorithms are marked as having no known efficient quantum attack on their underlying problems: that is an assumption under continued cryptanalysis, not a proof, and it says nothing about implementation or protocol flaws.',
+        'All asymmetric algorithms based on factoring or discrete logs are marked CRQC-vulnerable because Shor\'s algorithm solves their underlying problem on a sufficiently capable fault-tolerant quantum computer. Symmetric algorithms are "weakened" in the idealized query bound but remain usable; whether to choose larger keys depends on the policy your authority sets. The PQC algorithms are marked as having no known efficient quantum attack on their underlying problems: that is an assumption under continued cryptanalysis, not a proof, and it says nothing about implementation or protocol flaws.',
       config: { step: 1 },
     },
     {
       id: 'hndl-healthcare',
       title: '4. HNDL Risk: Healthcare Records',
-      description: `Calculate the HNDL migration deadline for medical records that must remain confidential for 50 years, assuming a 5-year migration time. With the one published expert forecast putting a CRQC in ${crqc.low}–${crqc.high}, when should migration have started?`,
+      description: `Calculate the HNDL migration deadline for medical records that must remain confidential for 50 years, assuming a 5-year migration time. With this site’s planning range of ${crqc.low}–${crqc.high} for a CRQC, when should migration have started?`,
       badge: 'HNDL',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe: `With 50-year data sensitivity, a 5-year migration time, and a CRQC planning scenario set to ${crqc.planningYear} (the midpoint of this site's ${crqc.low}–${crqc.high} planning range), the modeled migration deadline is ${crqc.planningYear - 50 - 5}. This scenario highlights records intercepted today from sessions that rely on vulnerable classical key establishment; it is not an arrival forecast and does not mean every healthcare record is exposed.`,
-      config: { step: 3 },
+      config: { step: 3, dataLifetime: 50 },
     },
     {
       id: 'hnfl-root-ca',
@@ -107,7 +109,7 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
       badge: "Shor's",
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'secp256k1 would require an estimated \u22641,200 logical qubits — fewer than RSA-2048 (~1,537 per Gidney 2025). A fast-clock CRQC (superconducting) reaching this threshold could derive the private key from an exposed public key within the mempool confirmation window (~10 min for Bitcoin). Migration to PQC signatures is critical for blockchain infrastructure.',
+        'Google\u2019s estimate for secp256k1 is \u22641,200 logical qubits — fewer than RSA-2048 (~1,537 per Gidney 2025). A fast-clock CRQC (superconducting) reaching this threshold could derive the private key from an exposed public key within the mempool confirmation window (~10 min for Bitcoin). Migration to PQC signatures is critical for blockchain infrastructure.',
       config: { step: 0, algorithmA: 'ECDSA secp256k1' },
     },
   ]
@@ -120,11 +122,11 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand how quantum computing threatens current
           cryptography and why PQC algorithms are resistant. Each exercise pre-configures the
-          Workshop — click &quot;Load &amp; Run&quot; to begin.
+          Workshop — click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -134,25 +136,21 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -164,19 +162,19 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the Quantum Threats quiz to test what you&apos;ve learned.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=quantum-threats')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

@@ -303,7 +303,7 @@ function sampleCharter(base: CharterState): CharterState {
   }
 }
 
-export const ProgramCharter: React.FC = () => {
+export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader = false }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<CharterState>('program-charter')
   const [state, setState] = useState<CharterState>(() => {
@@ -345,18 +345,19 @@ export const ProgramCharter: React.FC = () => {
   return (
     <div className="space-y-4">
       <ToolStartBar loadSample={() => setState(sampleCharter(blankCharter()))} />
+
       <header className="flex items-start gap-3">
-        <ScrollText size={24} className="text-primary shrink-0 mt-0.5" />
+        <ScrollText size={24} className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'} />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">Program Charter</h2>
-          <p className="text-sm text-muted-foreground">
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>Program Charter</h2>
+          <p className={hideHeader ? 'hidden' : 'text-sm text-muted-foreground'}>
             Phase 0 — Executive Mandate. Record sponsor sign-off, the SteerCo, the QRPM appointment,
             governance cadence, and the multi-year budget commitment.
           </p>
         </div>
       </header>
 
-      <section className="glass-panel rounded-2xl p-3">
+      <section className="rounded-2xl border border-border bg-card rounded-2xl p-3">
         <div className="flex items-start gap-2 text-xs text-foreground/80">
           <Info size={14} className="text-primary shrink-0 mt-0.5" />
           <div className="space-y-1">
@@ -387,8 +388,8 @@ export const ProgramCharter: React.FC = () => {
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Program</h3>
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Program</h3>
         <div className="block">
           <label
             htmlFor="charter-program-name"
@@ -406,8 +407,8 @@ export const ProgramCharter: React.FC = () => {
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Purpose &amp; scope</h3>
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Purpose &amp; scope</h3>
         <div className="block">
           <label htmlFor="charter-purpose" className="text-xs font-medium text-muted-foreground">
             Purpose &amp; objectives
@@ -451,8 +452,8 @@ export const ProgramCharter: React.FC = () => {
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Executive sponsorship</h3>
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Executive sponsorship</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="block">
             <label
@@ -529,8 +530,8 @@ export const ProgramCharter: React.FC = () => {
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">
           Steering Committee · {seatCount} seat{seatCount === 1 ? '' : 's'}
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -549,7 +550,7 @@ export const ProgramCharter: React.FC = () => {
                 size="sm"
                 onClick={() => toggleSeat(id)}
                 aria-pressed={on}
-                className={`h-7 px-3 rounded-full border text-[11px] font-semibold transition-all ${
+                className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                   on
                     ? 'border-primary/40 bg-primary/10 text-primary'
                     : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -560,7 +561,7 @@ export const ProgramCharter: React.FC = () => {
             )
           })}
         </div>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           The framework&apos;s full SteerCo is broader than the role model&apos;s seats — it also
           includes Compliance/Legal, PKI/Identity, Infrastructure/NetSec, and Business-Unit
           representatives. Add them as named members when you formalize the committee.
@@ -575,7 +576,7 @@ export const ProgramCharter: React.FC = () => {
             ] as const
           ).map(([label, key]) => (
             <div key={key} className="block" role="group" aria-label={`${label} cadence`}>
-              <span className="text-[11px] text-muted-foreground">{label}</span>
+              <span className="type-small text-muted-foreground">{label}</span>
               <div className="mt-1 flex flex-wrap gap-2">
                 {CADENCE_OPTIONS.map((c) => (
                   <Button
@@ -585,7 +586,7 @@ export const ProgramCharter: React.FC = () => {
                     size="sm"
                     onClick={() => set(key, c)}
                     aria-pressed={state[key] === c}
-                    className={`h-7 px-3 rounded-full border text-[11px] font-semibold transition-all ${
+                    className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                       state[key] === c
                         ? 'border-primary/40 bg-primary/10 text-primary'
                         : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -600,8 +601,8 @@ export const ProgramCharter: React.FC = () => {
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Budget commitment</h3>
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Budget commitment</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="block">
             <label
@@ -661,14 +662,14 @@ export const ProgramCharter: React.FC = () => {
             uplift; testing environments; program management overhead. Build an estimate from scoped
             work, system counts, supplier pricing, staffing, delivery schedule and stated
             assumptions. Explain what is included, what remains uncertain and when the estimate will
-            be reviewed. The sample budget fields are editable teaching inputs, not observed
-            programme spending or a supplier quote.
+            be reviewed. The sample budget fields are editable teaching inputs, not observed program
+            spending or a supplier quote.
           </p>
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">
           Workstreams (optional) · {WORKSTREAMS.filter((w) => state.workstreams[w.id]).length}{' '}
           selected
         </h3>
@@ -687,7 +688,7 @@ export const ProgramCharter: React.FC = () => {
                 size="sm"
                 onClick={() => toggleWorkstream(w.id)}
                 aria-pressed={on}
-                className={`h-auto justify-start px-3 py-1.5 rounded-md border text-left text-[11px] font-normal transition-all ${
+                className={`h-auto justify-start px-3 py-1.5 rounded-md border text-left type-small font-normal transition-all ${
                   on
                     ? 'border-primary/40 bg-primary/10 text-primary'
                     : 'border-border text-muted-foreground hover:bg-muted/50'

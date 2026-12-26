@@ -26,6 +26,7 @@ import {
   type TraceScenario,
 } from '../data/ccEuData'
 import { OpenQuestion, PlainSource, SourceCite } from '../components/sections/CcEuSections'
+import { RoleButton } from '@/components/grammar'
 
 const key = (scenarioId: string, layerId: string) => `${scenarioId}:${layerId}`
 
@@ -110,7 +111,7 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="min-w-0 max-w-full space-y-6 overflow-x-hidden">
-      <div className="glass-panel space-y-3 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-3 p-5">
         <div className="flex items-start gap-3">
           <Scale size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
           <div className="space-y-2 text-sm text-foreground/90">
@@ -123,22 +124,22 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Scenario">
           {EIDAS_TRACE_SCENARIOS.map((s) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={s.id}
-              size="sm"
-              variant={s.id === scenario.id ? 'gradient' : 'outline'}
+              dense
               aria-pressed={s.id === scenario.id}
               onClick={() => switchScenario(s.id)}
             >
               {s.title}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </div>
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         {/* The chain */}
-        <nav aria-label="Trace layers" className="glass-panel p-4">
+        <nav aria-label="Trace layers" className="rounded-2xl border border-border bg-card p-4">
           <p className="mb-2 text-xs text-muted-foreground">
             {solvedCount} of {scenario.layers.length} layers traced
           </p>
@@ -152,7 +153,7 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
                     variant={i === layerIndex ? 'secondary' : 'ghost'}
                     size="sm"
                     aria-current={i === layerIndex ? 'step' : undefined}
-                    className="w-full justify-start"
+                    className="w-full justify-start max-md:min-h-touch"
                     onClick={() => setLayerIndex(i)}
                   >
                     {done ? (
@@ -185,11 +186,11 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
         </nav>
 
         {/* The current layer */}
-        <div className="glass-panel min-w-0 space-y-4 p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="rounded-2xl border border-border bg-card min-w-0 space-y-4 p-5">
+          <p className="type-eyebrow text-muted-foreground">
             Layer {layerIndex + 1} — {layer.title}
           </p>
-          <h3 className="text-base font-semibold text-foreground">{layer.question}</h3>
+          <h3 className="type-block-title">{layer.question}</h3>
           <div className="grid gap-2" role="group" aria-label="Answer options">
             {layer.options.map((o) => {
               const isPicked = picked?.id === o.id
@@ -265,21 +266,21 @@ export const EidasTrace: FC<CertWorkshopStepProps> = ({ config }) => {
             >
               Previous layer
             </Button>
-            <Button
-              variant={solved ? 'gradient' : 'outline'}
-              size="sm"
+            <RoleButton
+              emphasis="primary"
+              dense
               disabled={layerIndex >= scenario.layers.length - 1}
               onClick={() => setLayerIndex((i) => Math.min(scenario.layers.length - 1, i + 1))}
             >
               Next layer <ArrowDown size={14} className="ml-1.5 -rotate-90" aria-hidden="true" />
-            </Button>
+            </RoleButton>
           </div>
         </div>
       </div>
 
-      <div className="glass-panel space-y-2 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-2 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-foreground">Your trace</h3>
+          <h3 className="type-block-title">Your trace</h3>
           <CopyButton text={artifact} label="Copy trace" />
         </div>
         <CodeBlock

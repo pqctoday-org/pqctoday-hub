@@ -6,7 +6,7 @@
  * quotes the white paper: the changes are proposals that are not yet approved.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { SecureBootIntroduction } from './components/SecureBootIntroduction'
@@ -21,9 +21,7 @@ describe('Secure Boot: UEFI Forum PQC specification work', () => {
         <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
       </MemoryRouter>
     )
-    fireEvent.click(
-      screen.getByRole('button', { name: /AMI, Insyde, EDK2, Dell, HPE Firmware PQC Roadmaps/ })
-    )
+
     const heading = screen.getByText('UEFI Forum PQC Specification Work')
     const box = heading.parentElement as HTMLElement
     const text = flat(box.textContent ?? '')

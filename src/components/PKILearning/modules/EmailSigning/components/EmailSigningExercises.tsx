@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -48,7 +49,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
       id: 'signing-pipeline',
       title: '2. CMS SignedData Pipeline',
       description:
-        'Walk through the four-stage signing pipeline: content preparation, SHA-256 hashing, signature generation, and CMS wrapping. Step through each stage and observe how the ASN.1 tree builds up.',
+        'Walk through the four-stage signing pipeline: content preparation, hashing (SHA-256 with ECDSA, SHA-512 with ML-DSA-65), signature generation, and CMS wrapping. Step through each stage and observe how the ASN.1 tree builds up.',
       badge: 'Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -74,7 +75,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
       id: 'recipient-info',
       title: '4. KEMRecipientInfo Deep Dive',
       description:
-        'Study the RecipientInfo comparison table in the encryption demo. Understand every field of KEMRecipientInfo (RFC 9629) and how it differs from the classical KeyTransRecipientInfo.',
+        'Study the RecipientInfo comparison table in the encryption demo. Understand the main fields of KEMRecipientInfo (RFC 9629) and how they differ from the classical KeyTransRecipientInfo.',
       badge: 'RFC 9629',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
@@ -119,11 +120,11 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand S/MIME certificate structure, CMS signing, and
-          KEM-based encryption. Each exercise pre-configures the Workshop &mdash; click &quot;Load
-          &amp; Run&quot; to begin.
+          KEM-based encryption. Each exercise opens the relevant Workshop step &mdash; click
+          &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -133,9 +134,9 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`text-xs font-semibold tracking-wide px-2 py-0.5 rounded border ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -149,13 +150,11 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
                   {scenario.productionCheck.slice(scenario.productionCheck.indexOf(':') + 1)}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -167,7 +166,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about email and document signing.
               </p>
@@ -175,8 +174,8 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
           </div>
           <Button
             variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            onClick={() => navigate('/learn/quiz?category=email-signing')}
+            className="max-md:min-h-touch btn inline-flex items-center justify-center rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted/80 flex items-center gap-2 px-4 py-2"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

@@ -200,7 +200,7 @@ export function CommentBox({
     failure && (failure.id ?? undefined) === forId ? (
       <div
         role="alert"
-        className="mt-3 rounded-2xl border-2 border-ink bg-caution px-4 py-3 text-caution-foreground"
+        className="mt-3 rounded-[6px] border border-border bg-caution px-4 py-3 text-caution-foreground"
       >
         <p className="flex items-center gap-2 text-sm font-bold">
           <AlertTriangle size={16} aria-hidden="true" />
@@ -223,7 +223,7 @@ export function CommentBox({
       className={className}
       data-testid="comment-box"
     >
-      <h3 id={headingId} className="flex items-center gap-2 text-base font-extrabold text-heading">
+      <h3 id={headingId} className="type-block-title flex items-center gap-2">
         <MessageSquare size={18} aria-hidden="true" />
         {heading}
         <span className="text-sm font-semibold text-muted-foreground">({comments.length})</span>

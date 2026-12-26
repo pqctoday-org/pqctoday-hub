@@ -64,10 +64,10 @@ export function SimConfirmDialog({
           transition={{ duration: reduce ? 0 : 0.16, ease: 'easeOut' }}
           className="w-full max-w-sm rounded-2xl border-2 border-status-error/40 bg-card p-5 shadow-2xl"
         >
-          <h2 id="sim-confirm-title" className="text-base font-bold text-foreground">
+          <h2 id="sim-confirm-title" className="type-section-title">
             {title}
           </h2>
-          <p id="sim-confirm-description" className="mt-2 text-[13px] text-muted-foreground">
+          <p id="sim-confirm-description" className="mt-2 type-body text-muted-foreground">
             {description}
           </p>
           <div className="mt-4 flex justify-end gap-2">

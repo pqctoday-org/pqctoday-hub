@@ -18,6 +18,7 @@ import {
   roleButtonClass,
   verbLabel,
 } from '@/components/grammar'
+import { SPONSOR_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
 
 export const SPONSORSHIP_EMAIL = 'sponsor@pqctoday.com'
 const GITHUB_SPONSORS_URL = 'https://github.com/sponsors/pqctoday-org'
@@ -27,7 +28,7 @@ const GITHUB_SPONSORS_URL = 'https://github.com/sponsors/pqctoday-org'
  * address and, when a tier is chosen, its name in the subject. Nothing is collected or stored.
  */
 export function sponsorEnquiryHref(tierName?: string): string {
-  const subject = tierName ? `Sponsorship enquiry - ${tierName} tier` : 'Sponsorship enquiry'
+  const subject = tierName ? `Sponsorship inquiry - ${tierName} tier` : 'Sponsorship inquiry'
   return `mailto:${SPONSORSHIP_EMAIL}?subject=${encodeURIComponent(subject)}`
 }
 
@@ -170,15 +171,16 @@ function Hero() {
   return (
     <section className="flex flex-col gap-3">
       <PageHeader
-        eyebrow="Sponsor program"
         title="Sponsor PQC Today"
         titleClassName="page-title"
+        decision={SPONSOR_GRAMMAR_COPY.decision}
+        takeaway={SPONSOR_GRAMMAR_COPY.takeaway}
         count={{ value: TIERS.length, unit: 'tiers' }}
         forYou={forYou}
-        summary="Help fund the independent reference platform for post-quantum cryptography migration."
       />
       <NoticeLine
-        text="Sponsorship does not change catalogue positions or algorithm assessments."
+        compact
+        text="Sponsorship does not change catalog positions or algorithm assessments."
         more={
           <>
             <p className="type-small max-w-3xl text-muted-foreground">
@@ -232,7 +234,7 @@ function MarketContext() {
         Sponsorship funds educational resources that help CISOs, architects, compliance officers and
         PKI engineers compare vendors, libraries, HSMs and migration capabilities. It does not
         purchase a favorable listing or prove a product capability. Readers can inspect sources in
-        the Migrate catalogue and use the editorial-independence policy to understand this boundary.
+        the Migrate catalog and use the editorial-independence policy to understand this boundary.
       </p>
     </StickerCard>
   )
@@ -300,7 +302,7 @@ function BillingToggle({
             checked={mode === option}
             onChange={() => onChange(option)}
           />
-          <span className="inline-flex min-h-touch items-center rounded-full px-4 type-button text-muted-foreground peer-checked:bg-highlight peer-checked:text-heading peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-focus-visible:outline-solid">
+          <span className="inline-flex min-h-touch items-center rounded-[6px] px-4 type-button text-muted-foreground peer-checked:bg-highlight peer-checked:text-heading peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-focus-visible:outline-solid">
             {option === 'monthly' ? 'Monthly' : 'One-time'}
           </span>
         </label>
@@ -399,7 +401,7 @@ function Goal() {
             {to ? (
               <Link
                 to={to}
-                className={`${roleButtonClass('secondary')} w-full justify-between gap-3`}
+                className={roleButtonClass('secondary', false, 'w-full justify-between gap-3')}
               >
                 <span>{label}</span>
                 <span className="type-small">Verify →</span>

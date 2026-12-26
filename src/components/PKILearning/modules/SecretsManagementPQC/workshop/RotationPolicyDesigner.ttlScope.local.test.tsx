@@ -50,7 +50,7 @@ describe('illustrative rotation TTL comparisons', () => {
     ).toBeInTheDocument()
     expect(within(rowFor('Code Signing Keys')).getByText('Selected: 3 years')).toBeInTheDocument()
   })
-  it('retains the numeric hour multiplier in a labelled four-hour sample-boundary fixture', () => {
+  it('retains the numeric hour multiplier in a labeled four-hour sample-boundary fixture', () => {
     const policy = ROTATION_POLICIES.find((p) => p.id === 'db-credential-rotation')!
     policy.maxTTL = '4 hours' // Fixture boundary; not a new production-policy recommendation.
     policy.ttl = '8 hours'

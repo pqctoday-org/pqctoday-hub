@@ -16,7 +16,7 @@ function rowFor(osName: string): HTMLElement {
 }
 
 function expandCard(osName: string) {
-  const title = screen.getAllByText(osName).find((el) => el.tagName === 'DIV')
+  const title = screen.getAllByText(osName).find((el) => el.closest('button') !== null)
   expect(title).toBeDefined()
   fireEvent.click(title!.closest('button') as HTMLButtonElement)
 }
@@ -106,5 +106,13 @@ describe('FIPSCompatibilityChecker recommendation follows the certificate eviden
     // The oqsprovider-next-to-FIPS question is open, so the row must not instruct it.
     expect(text).not.toMatch(/Run oqsprovider alongside FIPS provider/)
     expect(text).toMatch(/not settled here/)
+  })
+})
+
+describe('RHEL 9 FIPS certificate', () => {
+  it('cites the active certificate #5573 and marks #4857 as Historical', () => {
+    const { container } = render(<FIPSCompatibilityChecker />)
+    expect(container.textContent).toContain('CMVP certificate #5573')
+    expect(container.textContent).toContain('#4857, which is now Historical')
   })
 })

@@ -27,7 +27,7 @@ describe('API comparison carries no 0-10 rating bars', () => {
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Compare Mode' }))
-    const pick = screen.getAllByTitle('Add to comparison')
+    const pick = screen.getAllByLabelText('Add to comparison')
     fireEvent.click(pick[0])
     fireEvent.click(pick[1])
     expect(screen.getByRole('row', { name: /Session Model/ })).toBeVisible()

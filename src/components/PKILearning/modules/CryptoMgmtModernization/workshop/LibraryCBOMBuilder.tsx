@@ -1,9 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { DOWNLOAD_FORMAT_LABELS, StatTiles } from '@/components/grammar'
+import {
+  Chip,
+  DOWNLOAD_FORMAT_LABELS,
+  RoleButton,
+  StatTiles,
+  type ChipTone,
+} from '@/components/grammar'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { FlaskConical } from 'lucide-react'
+import { useInRouterContext, useNavigate } from 'react-router'
+import { ArrowRight, FlaskConical } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { useAssessmentStore } from '@/store/useAssessmentStore'
+import { useAlgorithmChipsByCategory } from '@/data/cryptoAlgorithmChips'
+import { parseCbom } from '@/components/Assess/cbomImport'
+import { storeIndexOf } from '@/components/Assess/redesign/assessFlowModel'
 import {
   CRYPTO_LIBRARIES,
   type EsvStatus,
@@ -27,6 +38,7 @@ import {
   hsmToCbomInput,
   libraryToCbomInput,
   matchLibrary,
+  componentValidation,
   eolLabel,
   isPastEol,
   type CbomRow,
@@ -58,14 +70,14 @@ const FIPS_LABEL: Record<FipsStatus, string> = {
   unknown: 'Unknown',
 }
 
-const FIPS_COLOR: Record<FipsStatus, string> = {
-  active: 'bg-status-success/15 text-status-success border-status-success/30',
-  'active-pqc': 'bg-status-success/20 text-status-success border-status-success/40',
-  historical: 'bg-status-warning/15 text-status-warning border-status-warning/30',
-  revoked: 'bg-status-error/15 text-status-error border-status-error/30',
-  'in-mip': 'bg-status-info/15 text-status-info border-status-info/30',
-  'not-validated': 'bg-muted text-muted-foreground border-border',
-  unknown: 'bg-muted text-muted-foreground border-border border-dashed',
+const FIPS_TONE: Record<FipsStatus, ChipTone> = {
+  active: 'ok',
+  'active-pqc': 'ok',
+  historical: 'warn',
+  revoked: 'critical',
+  'in-mip': 'info',
+  'not-validated': 'mute',
+  unknown: 'mute',
 }
 
 const ESV_LABEL: Record<EsvStatus, string> = {
@@ -77,13 +89,13 @@ const ESV_LABEL: Record<EsvStatus, string> = {
   unknown: 'Unknown',
 }
 
-const ESV_COLOR: Record<EsvStatus, string> = {
-  active: 'bg-status-success/15 text-status-success border-status-success/30',
-  historical: 'bg-status-warning/15 text-status-warning border-status-warning/30',
-  revoked: 'bg-status-error/15 text-status-error border-status-error/30',
-  'in-mip': 'bg-status-info/15 text-status-info border-status-info/30',
-  'not-validated': 'bg-muted text-muted-foreground border-border',
-  unknown: 'bg-muted text-muted-foreground border-border border-dashed',
+const ESV_TONE: Record<EsvStatus, ChipTone> = {
+  active: 'ok',
+  historical: 'warn',
+  revoked: 'critical',
+  'in-mip': 'info',
+  'not-validated': 'mute',
+  unknown: 'mute',
 }
 
 /** The status as the Markdown export prints it: the other values keep their catalogue ids. */
@@ -122,6 +134,69 @@ interface SavedCbomInputs {
 }
 
 const VALID_MODES: readonly Mode[] = ['sbom', 'libs', 'hsm', 'files', 'assessment']
+
+function seedCbomAlgorithmsIntoAssessment(
+  algorithms: string[],
+  algosByCategory: Record<string, { storedKey: string }[]>
+): number {
+  if (algorithms.length === 0) return 0
+  const initial = useAssessmentStore.getState()
+  if (initial.cryptoUnknown) initial.setCryptoUnknown(false)
+  const store = useAssessmentStore.getState()
+  const openedCategories = new Set(store.currentCryptoCategories)
+  const alreadySelected = new Set(store.currentCrypto)
+  const categoryEntries = Object.entries(algosByCategory)
+  let addedCount = 0
+  for (const algo of algorithms) {
+    const match = categoryEntries.find(([, chips]) => chips.some((c) => c.storedKey === algo))
+    if (match && !openedCategories.has(match[0])) {
+      openedCategories.add(match[0])
+      store.toggleCryptoCategory(match[0])
+    }
+    if (!alreadySelected.has(algo)) {
+      alreadySelected.add(algo)
+      store.toggleCrypto(algo)
+      addedCount += 1
+    }
+  }
+  const latest = useAssessmentStore.getState()
+  if (latest.assessmentStatus === 'complete') {
+    useAssessmentStore.setState({ assessmentStatus: 'in-progress' })
+  }
+  const effectiveMode = latest.assessmentMode ?? 'quick'
+  const cryptoStepIdx = storeIndexOf(effectiveMode, 'crypto')
+  if (cryptoStepIdx >= 0) {
+    latest.setStep(cryptoStepIdx)
+  }
+  return addedCount
+}
+
+const UseInAssessButton: React.FC<{
+  algorithms: string[]
+  algosByCategory: Record<string, { storedKey: string }[]>
+  disabled: boolean
+}> = ({ algorithms, algosByCategory, disabled }) => {
+  const navigate = useNavigate()
+  return (
+    <RoleButton
+      emphasis="primary"
+      dense
+      disabled={disabled}
+      onClick={() => {
+        const addedCount = seedCbomAlgorithmsIntoAssessment(algorithms, algosByCategory)
+        const effectiveMode = useAssessmentStore.getState().assessmentMode ?? 'quick'
+        const cryptoStepParam = storeIndexOf(effectiveMode, 'crypto') + 1
+        navigate(`/assess?step=${cryptoStepParam}`, {
+          state: { cbomSeeded: addedCount },
+        })
+      }}
+      data-testid="cbom-use-in-assess"
+    >
+      Use in Risk Assessment
+      <ArrowRight size={13} aria-hidden="true" />
+    </RoleButton>
+  )
+}
 
 export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
   onCbomExport,
@@ -223,17 +298,18 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       const name = component.name
       const version = (component.version as string | undefined) ?? ''
       const lib = matchLibrary(name, version)
+      const validation = lib ? componentValidation(lib, version) : undefined
       rows.push({
         name,
         version,
         matched: Boolean(lib),
         // A component with no catalogue record has no known validation status; saying
         // "not-validated" would state a fact the record cannot support.
-        fipsStatus: lib?.fipsStatus ?? 'unknown',
+        fipsStatus: validation?.fipsStatus ?? 'unknown',
         esvStatus: lib?.esvStatus ?? 'unknown',
         pqcSupport: lib?.pqcSupport ?? '—',
         posture: lib?.posture ?? 'yellow',
-        notes: lib?.notes ?? 'No posture record — add to inventory and research.',
+        notes: validation?.notes ?? 'No posture record — add to inventory and research.',
         eolDate: lib ? lib.eolDate : undefined,
       })
     }
@@ -269,6 +345,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       pqcSupport: row.pqcSupport,
       posture: row.posture,
       notes: row.notes,
+      eolDate: row.eolDate,
     }))
     onCbomExport(items)
   }, [cbomSlice, parsedSbom.valid, onCbomExport])
@@ -296,8 +373,8 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
    *  the Markdown export, this is a real machine-readable artifact downstream
    *  tooling (Dependency-Track, scanners, auditors) can ingest. */
   const assessmentCbom = useMemo(
-    () => buildAssessmentCbom(assessmentTransitions),
-    [assessmentTransitions]
+    () => buildAssessmentCbom(assessmentTransitions, myProducts),
+    [assessmentTransitions, myProducts]
   )
   const cycloneDxJson = useMemo(() => {
     if (mode === 'assessment') return assessmentCbom.json
@@ -311,6 +388,21 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
     if (mode === 'sbom' && !latestSbomValidity.current) return
     downloadCbomJson(cycloneDxJson, 'crypto-bom-cyclonedx')
   }, [cycloneDxJson, mode])
+
+  const inRouter = useInRouterContext()
+  const algosByCategory = useAlgorithmChipsByCategory()
+  const wizardAlgoOptions = useMemo(
+    () => Object.values(algosByCategory).flatMap((chips) => chips.map((c) => c.storedKey)),
+    [algosByCategory]
+  )
+  const recognisedAssessAlgorithms = useMemo(() => {
+    if (mode === 'sbom' && !parsedSbom.valid) return []
+    try {
+      return parseCbom(cycloneDxJson, wizardAlgoOptions).recognised
+    } catch {
+      return []
+    }
+  }, [cycloneDxJson, wizardAlgoOptions, mode, parsedSbom.valid])
 
   /** Compact structured summary persisted alongside the save so /report can
    *  render real numbers without re-parsing the CycloneDX JSON. */
@@ -565,7 +657,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                     <td className="p-2">
                       <div className="font-bold text-foreground">{t.classical}</div>
                       {t.keySize && (
-                        <div className="text-[10px] text-muted-foreground">{t.keySize}</div>
+                        <div className="type-small text-muted-foreground">{t.keySize}</div>
                       )}
                     </td>
                     <td className="p-2 text-muted-foreground">{t.function}</td>
@@ -590,11 +682,38 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 ))}
               </tbody>
             </table>
-            <p className="text-[10px] text-muted-foreground italic mt-3">
+            <p className="type-small text-muted-foreground italic mt-3">
               Source: NIST algorithm transitions catalog. Use this slice as the seed for your full
               CBOM — match each row to actual library / HSM owners on your team.
             </p>
           </div>
+          {myProducts.length > 0 && (
+            <div className="overflow-x-auto bg-muted/40 rounded-lg p-3 border border-border">
+              <h3 className="type-block-title mb-2">
+                Selected products from /migrate ({myProducts.length})
+              </h3>
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-muted/60 text-left">
+                    <th className="p-2 font-bold">Product</th>
+                    <th className="p-2 font-bold">Category</th>
+                    <th className="p-2 font-bold">Catalogue PQC support</th>
+                    <th className="p-2 font-bold">Catalogue FIPS status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {myProducts.map((p) => (
+                    <tr key={p.softwareName} className="border-t border-border align-top">
+                      <td className="p-2 font-bold text-foreground">{p.softwareName}</td>
+                      <td className="p-2 text-muted-foreground">{p.categoryName || '—'}</td>
+                      <td className="p-2 text-muted-foreground">{p.pqcSupport || '—'}</td>
+                      <td className="p-2 text-muted-foreground">{p.fipsValidated || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -606,7 +725,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             selected bundled sample. Pasted text stays in this mounted module; saved reports do not
             restore pasted source after a reload.
           </p>
-          <div className="bg-muted/40 rounded-lg p-3 border border-border">
+          <div>
             <div className="text-xs font-bold text-foreground block mb-2">Sample SBOM</div>
             <FilterDropdown
               items={SAMPLE_SBOMS.map((s) => ({ id: s.id, label: s.filename }))}
@@ -618,7 +737,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               ariaLabel="Sample SBOM"
               size="sm"
             />
-            <p className="text-[11px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               {SAMPLE_SBOMS.find((s) => s.id === selectedSbom)?.description}
             </p>
             <label
@@ -631,12 +750,12 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               id="cmm-user-sbom"
               value={userSbom}
               onChange={(e) => setUserSbom(e.target.value)}
-              className="w-full h-24 bg-background border border-input rounded px-2 py-1 text-[11px] font-mono text-foreground"
+              className="max-md:min-h-touch w-full h-24 bg-background border border-input rounded px-2 py-1 type-code font-mono text-foreground"
               placeholder="Paste an object with a components array to override the sample"
             />
           </div>
 
-          <div className="bg-muted/40 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-4">
             <div className="font-bold text-sm text-foreground mb-2">CBOM slice</div>
             {parsedSbom.valid && cbomSlice.length > 0 && (
               <p role="status" className="text-xs text-muted-foreground mb-2">
@@ -691,7 +810,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             ) : cbomSlice.length === 0 ? (
               <p role="status" className="text-xs text-muted-foreground italic">
                 Supported empty components sample: no rows were supplied. This does not establish
-                that an organisation has no cryptographic dependencies.
+                that an organization has no cryptographic dependencies.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -714,35 +833,34 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                         <td className="p-2">{row.version}</td>
                         <td className="p-2">
                           {isPastEol(row) ? (
-                            <span className="inline-block rounded px-1.5 py-0.5 text-[10px] border bg-status-error/15 text-status-error border-status-error/30">
-                              {eolLabel(row)}
-                            </span>
+                            <Chip family="category" word={eolLabel(row)} tone="critical" />
                           ) : (
                             <span className="text-muted-foreground">{eolLabel(row)}</span>
                           )}
                         </td>
                         <td className="p-2">
-                          <span
-                            className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${FIPS_COLOR[row.fipsStatus]}`}
-                          >
-                            {FIPS_LABEL[row.fipsStatus]}
-                          </span>
+                          <Chip
+                            family="category"
+                            word={FIPS_LABEL[row.fipsStatus]}
+                            tone={FIPS_TONE[row.fipsStatus]}
+                          />
                         </td>
                         <td className="p-2">
-                          <span
-                            className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${ESV_COLOR[row.esvStatus]}`}
-                          >
-                            {ESV_LABEL[row.esvStatus]}
-                          </span>
+                          <Chip
+                            family="category"
+                            word={ESV_LABEL[row.esvStatus]}
+                            tone={ESV_TONE[row.esvStatus]}
+                          />
                         </td>
                         <td className="p-2 text-muted-foreground">{row.pqcSupport}</td>
                         <td className="p-2">
-                          <span
-                            role="img"
-                            aria-label={`Posture: ${row.posture}`}
-                            title={`Posture: ${row.posture}`}
-                            className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[row.posture]}`}
-                          />
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              aria-hidden="true"
+                              className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[row.posture]}`}
+                            />
+                            <span className="capitalize">{row.posture}</span>
+                          </span>
                         </td>
                       </tr>
                     ))}
@@ -780,7 +898,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
             <thead>
               <tr className="bg-muted/60 text-left">
                 <th className="p-2 font-bold">Library</th>
-                <th className="p-2 font-bold">Latest</th>
+                <th className="p-2 font-bold">Version</th>
                 <th className="p-2 font-bold">EoL</th>
                 <th className="p-2 font-bold">Reported FIPS status</th>
                 <th className="p-2 font-bold">ESV (SP 800-90B)</th>
@@ -794,18 +912,18 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 <tr key={lib.id} className="border-t border-border align-top">
                   <td className="p-2">
                     <div className="font-bold text-foreground">{lib.name}</div>
-                    <div className="text-[10px] text-muted-foreground">{lib.vendor}</div>
+                    <div className="type-small text-muted-foreground">{lib.vendor}</div>
                   </td>
                   <td className="p-2 font-mono">{lib.latestVersion}</td>
                   <td className="p-2 text-muted-foreground">{lib.eolDate ?? 'active'}</td>
                   <td className="p-2">
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${FIPS_COLOR[lib.fipsStatus]}`}
-                    >
-                      {FIPS_LABEL[lib.fipsStatus]}
-                    </span>
+                    <Chip
+                      family="category"
+                      word={FIPS_LABEL[lib.fipsStatus]}
+                      tone={FIPS_TONE[lib.fipsStatus]}
+                    />
                     {lib.cmvpCertNumber && (
-                      <div className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
+                      <div className="type-small text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
                         <span>{lib.cmvpCertNumber}</span>
                         <SampleDataBadge />
                         <LiveCmvpBadge
@@ -815,27 +933,28 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                     )}
                   </td>
                   <td className="p-2">
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${ESV_COLOR[lib.esvStatus]}`}
-                    >
-                      {ESV_LABEL[lib.esvStatus]}
-                    </span>
+                    <Chip
+                      family="category"
+                      word={ESV_LABEL[lib.esvStatus]}
+                      tone={ESV_TONE[lib.esvStatus]}
+                    />
                   </td>
                   <td className="p-2 text-muted-foreground max-w-[220px]">{lib.pqcSupport}</td>
                   <td className="p-2 text-center">{lib.openCveHigh}</td>
                   <td className="p-2">
-                    <span
-                      role="img"
-                      aria-label={`Posture: ${lib.posture}`}
-                      title={`Posture: ${lib.posture}`}
-                      className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[lib.posture]}`}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[lib.posture]}`}
+                      />
+                      <span className="capitalize">{lib.posture}</span>
+                    </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground italic mt-3">
+          <p className="type-small text-muted-foreground italic mt-3">
             Illustrative values for teaching purposes. Verify live against the NIST CMVP
             validated-modules list and vendor pages.
           </p>
@@ -861,20 +980,20 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 <tr key={h.id} className="border-t border-border align-top">
                   <td className="p-2">
                     <div className="font-bold text-foreground">{h.product}</div>
-                    <div className="text-[10px] text-muted-foreground">{h.vendor}</div>
+                    <div className="type-small text-muted-foreground">{h.vendor}</div>
                   </td>
-                  <td className="p-2 font-mono text-[11px]">
+                  <td className="p-2 font-mono type-code">
                     <span>{h.firmwareRev}</span>{' '}
                     <SampleDataBadge tooltip="Firmware revision is an illustrative sample. Verify against the vendor's product page." />
                   </td>
                   <td className="p-2">
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${FIPS_COLOR[h.fipsStatus]}`}
-                    >
-                      L{h.fipsLevel} · {FIPS_LABEL[h.fipsStatus]}
-                    </span>
+                    <Chip
+                      family="category"
+                      word={`L${h.fipsLevel} · ${FIPS_LABEL[h.fipsStatus]}`}
+                      tone={FIPS_TONE[h.fipsStatus]}
+                    />
                     {h.cmvpCertNumber && (
-                      <div className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
+                      <div className="type-small text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
                         <span>{h.cmvpCertNumber}</span>
                         <SampleDataBadge />
                         <LiveCmvpBadge match={liveCmvp.matchById(h.cmvpCertNumber, 'FIPS 140-3')} />
@@ -882,34 +1001,35 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                     )}
                   </td>
                   <td className="p-2">
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[10px] border ${ESV_COLOR[h.esvStatus]}`}
-                    >
-                      {ESV_LABEL[h.esvStatus]}
-                    </span>
+                    <Chip
+                      family="category"
+                      word={ESV_LABEL[h.esvStatus]}
+                      tone={ESV_TONE[h.esvStatus]}
+                    />
                   </td>
                   <td className="p-2 text-muted-foreground max-w-[360px]">
                     <HsmCapabilityEvidence softwareName={h.catalogName} />
                   </td>
                   <td className="p-2 text-muted-foreground max-w-[180px]">{h.platformBinding}</td>
                   <td className="p-2">
-                    <span
-                      role="img"
-                      aria-label={`Posture: ${getHsmPqcPosture(h)}`}
-                      title={`Posture: ${getHsmPqcPosture(h)}`}
-                      className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[getHsmPqcPosture(h)]}`}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[getHsmPqcPosture(h)]}`}
+                      />
+                      <span className="capitalize">{getHsmPqcPosture(h)}</span>
+                    </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground mt-3">
-            Posture colour shows PQC availability from the product catalog (green: available;
-            yellow: partial, roadmap or unverified; red: none). The FIPS level and certificate
-            column is separate: green does not mean the PQC algorithms are FIPS-validated.
+          <p className="type-small text-muted-foreground mt-3">
+            Posture color shows PQC availability from the product catalog (green: available; yellow:
+            partial, roadmap or unverified; red: none). The FIPS level and certificate column is
+            separate: green does not mean the PQC algorithms are FIPS-validated.
           </p>
-          <p className="text-[10px] text-muted-foreground italic mt-3">
+          <p className="type-small text-muted-foreground italic mt-3">
             CMVP certificates bind to a specific firmware revision and platform list. A firmware
             upgrade on an HSM may invalidate its current cert — subscribe to NIST CMVP change
             notices and include the query in the Assurance pillar&apos;s monthly monitor.
@@ -942,40 +1062,76 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                 <tr key={f.id} className="border-t border-border align-top">
                   <td className="p-2">
                     <div className="font-bold text-foreground">{f.label}</div>
-                    <div className="text-[10px] text-muted-foreground">{f.notes}</div>
+                    <div className="type-small text-muted-foreground">{f.notes}</div>
                   </td>
                   <td className="p-2 text-muted-foreground">{f.category}</td>
                   <td className="p-2 font-mono text-foreground">{f.classical}</td>
                   <td className="p-2 font-mono text-foreground max-w-[260px]">{f.pqcTarget}</td>
                   <td className="p-2">
-                    <span
-                      role="img"
-                      aria-label={`Posture: ${f.posture}`}
-                      title={`Posture: ${f.posture}`}
-                      className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[f.posture]}`}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`inline-block w-3 h-3 rounded-full ${POSTURE_LIGHT[f.posture]}`}
+                      />
+                      <span className="capitalize">{f.posture}</span>
+                    </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground italic mt-3">
+          <p className="type-small text-muted-foreground italic mt-3">
             Illustrative defaults for teaching. Replace with the actual file artifacts in your
             environment before quoting.
           </p>
         </div>
       )}
 
-      {/* Machine-readable CycloneDX 1.7 export */}
-      <div className="glass-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          The Download menu offers a schema-valid{' '}
-          <span className="font-medium text-foreground">CycloneDX 1.7 (ECMA-424)</span> CBOM of the
-          current view — a machine-readable sample artifact for Dependency-Track, scanners, or
-          auditors (PQC and classical algorithms emit as <code>cryptographic-asset</code>{' '}
-          components; align production schemas with CISA minimum CBOM elements due 19 March 2027
-          under EO 14412).
-        </p>
+      {/* Machine-readable CycloneDX 1.7 export & Assess handoff */}
+      <div className="rounded-lg border border-border bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1 flex-1 min-w-0">
+          <p className="text-sm text-muted-foreground">
+            The Download menu offers a schema-valid{' '}
+            <span className="font-medium text-foreground">CycloneDX 1.7 (ECMA-424)</span> CBOM of
+            the current view — a machine-readable sample artifact for Dependency-Track, scanners, or
+            auditors (PQC and classical algorithms emit as <code>cryptographic-asset</code>{' '}
+            components; align production schemas with CISA minimum CBOM elements due 19 March 2027
+            under EO 14412).
+          </p>
+          {recognisedAssessAlgorithms.length > 0 && (
+            <p className="type-small text-muted-foreground">
+              Seeds <strong className="text-foreground">{recognisedAssessAlgorithms.length}</strong>{' '}
+              recognized algorithm{recognisedAssessAlgorithms.length === 1 ? '' : 's'} into Risk
+              Assessment Step 3 (Crypto in use).
+            </p>
+          )}
+        </div>
+        <div className="shrink-0">
+          {inRouter ? (
+            <UseInAssessButton
+              algorithms={recognisedAssessAlgorithms}
+              algosByCategory={algosByCategory}
+              disabled={
+                (mode === 'sbom' && !parsedSbom.valid) || recognisedAssessAlgorithms.length === 0
+              }
+            />
+          ) : (
+            <RoleButton
+              emphasis="primary"
+              dense
+              disabled={
+                (mode === 'sbom' && !parsedSbom.valid) || recognisedAssessAlgorithms.length === 0
+              }
+              onClick={() =>
+                seedCbomAlgorithmsIntoAssessment(recognisedAssessAlgorithms, algosByCategory)
+              }
+              data-testid="cbom-use-in-assess"
+            >
+              Use in Risk Assessment
+              <ArrowRight size={13} aria-hidden="true" />
+            </RoleButton>
+          )}
+        </div>
       </div>
 
       {/* Save to Command Center / export */}

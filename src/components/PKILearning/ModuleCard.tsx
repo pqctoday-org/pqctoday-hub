@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useModuleStore } from '../../store/useModuleStore'
 import { useBookmarkStore } from '../../store/useBookmarkStore'
+import { moduleQuestion } from '@/utils/askAssistantQuestions'
 import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { EndorseButton } from '../ui/EndorseButton'
 import { FlagButton } from '../ui/FlagButton'
@@ -25,6 +26,7 @@ import { ReviewedBadge } from '@/components/ui/ReviewedBadge'
 import { getNiceMapping } from '@/data/niceModuleMapping'
 import { getLearnOrder } from '@/data/learnOrderData'
 import { CategoryBadge } from '@/components/ui/category-badge'
+import { TagChip } from '@/components/grammar'
 
 const CA_CHIP_COLORS: Record<string, string> = {
   'CA-CRYPTO': 'bg-primary/10 text-primary',
@@ -107,7 +109,7 @@ export const ModuleCard = ({
           <div className="shrink-0 w-24 space-y-1.5">
             {/* Learn bar */}
             <div>
-              <div className="flex justify-between text-[9px] mb-0.5">
+              <div className="flex justify-between type-small mb-0.5">
                 <span
                   className={`flex items-center gap-0.5 font-medium ${learnPct === 100 ? 'text-status-success' : 'text-muted-foreground'}`}
                 >
@@ -135,7 +137,7 @@ export const ModuleCard = ({
             {/* Workshop bar — only for modules with workshop steps */}
             {hasWorkshop && (
               <div>
-                <div className="flex justify-between text-[9px] mb-0.5">
+                <div className="flex justify-between type-small mb-0.5">
                   <span
                     className={`flex items-center gap-0.5 font-medium ${workshopPct === 100 ? 'text-status-success' : 'text-muted-foreground'}`}
                   >
@@ -175,18 +177,14 @@ export const ModuleCard = ({
             }}
             className={`p-1 rounded transition-colors ${
               isBookmarked
-                ? 'text-primary hover:text-primary/80'
+                ? 'text-primary hover:text-primary-hover'
                 : 'text-muted-foreground/40 hover:text-primary'
             }`}
             aria-label={isBookmarked ? 'Remove from My Learn' : 'Add to My Learn'}
           >
             {isBookmarked ? <CheckSquare size={16} /> : <Square size={16} />}
           </Button>
-          {isRelevant && (
-            <span className="text-[10px] font-mono uppercase tracking-widest text-primary border border-primary/30 rounded px-1.5 py-0.5">
-              Relevant
-            </span>
-          )}
+          {isRelevant && <TagChip tone="info" word="Relevant" />}
           <span
             className={
               'px-3 py-1 rounded-full text-xs font-bold border whitespace-nowrap ' +
@@ -206,7 +204,7 @@ export const ModuleCard = ({
         </div>
       </div>
 
-      <h3 className="text-xl font-bold mb-2">{module.title}</h3>
+      <h3 className="type-block-title mb-2">{module.title}</h3>
       {learnOrder ? (
         <CategoryBadge
           category="global"
@@ -248,22 +246,21 @@ export const ModuleCard = ({
           <Clock size={14} className="shrink-0" />
           <span className="whitespace-nowrap">{durationDisplay}</span>
           {module.difficulty && (
-            <span
-              className={
-                'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide shrink-0 ' +
-                (module.difficulty === 'beginner'
-                  ? 'bg-status-success/15 text-status-success'
+            <TagChip
+              tone={
+                module.difficulty === 'beginner'
+                  ? 'ok'
                   : module.difficulty === 'intermediate'
-                    ? 'bg-status-warning/15 text-status-warning'
-                    : 'bg-status-error/15 text-status-error')
+                    ? 'warn'
+                    : 'critical'
               }
-            >
-              {module.difficulty}
-            </span>
+              word={module.difficulty}
+              className="capitalize shrink-0"
+            />
           )}
           {primaryCA && (
             <span
-              className={`font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 ${CA_CHIP_COLORS[primaryCA] ?? 'bg-muted text-muted-foreground'}`}
+              className={`font-mono type-code px-1.5 py-0.5 rounded shrink-0 ${CA_CHIP_COLORS[primaryCA] ?? 'bg-muted text-muted-foreground'}`}
               title="NICE Competency Area"
             >
               {primaryCA}
@@ -271,7 +268,7 @@ export const ModuleCard = ({
           )}
           {trackName && (
             <span
-              className={`text-[9px] px-1.5 py-0.5 rounded shrink-0 font-medium ${trackColor}`}
+              className={`type-small px-1.5 py-0.5 rounded shrink-0 font-medium ${trackColor}`}
               title="Module track"
             >
               {trackName}
@@ -318,9 +315,7 @@ export const ModuleCard = ({
               resourceLabel={module.title}
               resourceType="Module"
             />
-            <AskAssistantButton
-              question={`Tell me about the ${module.title} module — what will I learn and why does it matter for PQC migration?`}
-            />
+            {module.id !== 'quiz' && <AskAssistantButton question={moduleQuestion(module.title)} />}
           </div>
           {status === 'completed' ? (
             <CheckCircle className="text-status-success" size={20} aria-hidden="true" />
@@ -328,7 +323,7 @@ export const ModuleCard = ({
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-xs text-primary hover:text-primary/80 gap-1"
+              className="h-7 px-2 text-xs text-primary hover:text-primary-hover gap-1"
               onClick={(e) => {
                 e.stopPropagation()
                 onSelectModule(module.id)

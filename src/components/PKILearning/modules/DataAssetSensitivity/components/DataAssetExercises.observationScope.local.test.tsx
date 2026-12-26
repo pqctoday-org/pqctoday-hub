@@ -45,7 +45,7 @@ describe('illustrative asset observations', () => {
     // The root-CA observation names the signature algorithm by its FIPS name.
     expect(screen.getByText(/CNSA 2\.0 specifies ML-DSA-87 \(FIPS 204\) for signing/)).toBeVisible()
     expect(screen.queryByText(/CRYSTALS-Dilithium with Level V/)).toBeNull()
-    const buttons = screen.getAllByRole('button', { name: 'Load & Run' })
+    const buttons = screen.getAllByRole('button', { name: /^Open step \d+$/ })
     fireEvent.click(buttons[0])
     fireEvent.click(buttons[3])
     expect(setConfig.mock.calls).toEqual([[{ step: 0 }], [{ step: 0 }]])

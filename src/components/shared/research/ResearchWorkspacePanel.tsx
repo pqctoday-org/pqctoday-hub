@@ -26,7 +26,7 @@ const Block: FC<{ title: string; intro: string; children: ReactNode; testId: str
   testId,
 }) => (
   <section className="space-y-2 border-t border-border pt-3" data-testid={testId}>
-    <h3 className="text-sm font-semibold font-display text-heading">{title}</h3>
+    <h4 className="type-block-title">{title}</h4>
     <p className="max-w-3xl text-xs text-muted-foreground">{intro}</p>
     {children}
   </section>
@@ -49,9 +49,9 @@ export const ResearchWorkspacePanel: FC = () => {
       aria-labelledby={`${PANEL_ID}-title`}
     >
       <div>
-        <h2 id={`${PANEL_ID}-title`} className="flex items-center gap-2 font-semibold text-primary">
+        <h3 id={`${PANEL_ID}-title`} className="type-block-title flex items-center gap-2">
           <FlaskConical size={16} aria-hidden="true" /> Research workspace
-        </h2>
+        </h3>
         <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
           Your own working notes: your question, the sources you collected and the state each one
           was in when you saved it. They stay in your browser and go into the evidence bundle. Best

@@ -15,7 +15,7 @@
  * conceptually (as a place to learn discovery techniques), never as a data
  * source.
  */
-import { roleButtonClass } from '@/components/grammar'
+import { TagChip, roleButtonClass } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { Search, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
@@ -56,7 +56,7 @@ export function DiscoverySection({
         </p>
 
         {algorithmUnknown ? (
-          <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-warning">
+          <div className="rounded-xl border border-border bg-muted/20 p-3 border-l-4 border-l-warning">
             <p className="text-sm text-foreground font-medium">
               You told us your cryptography isn&apos;t inventoried yet.
             </p>
@@ -67,22 +67,15 @@ export function DiscoverySection({
           </div>
         ) : (
           <div>
-            <h4 className="text-sm font-semibold mb-2 font-display text-heading">
-              Your starting inventory
-            </h4>
+            <h4 className="type-block-title mb-2">Your starting inventory</h4>
             {specific || categories ? (
               <>
                 <div className="flex flex-wrap gap-1.5">
                   {(specific ?? categories ?? []).map((item) => (
-                    <span
-                      key={item}
-                      className="text-xs px-2 py-1 rounded-full bg-chip text-chip-foreground font-bold"
-                    >
-                      {item}
-                    </span>
+                    <TagChip key={item}>{item}</TagChip>
                   ))}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-2 italic">
+                <p className="type-small text-muted-foreground mt-2 italic">
                   {specific
                     ? 'A self-reported starting point — the algorithms you told us you use. Not a scan of your actual codebase or infrastructure.'
                     : 'Coarse crypto families you told us you use — not a scan of your actual codebase or infrastructure.'}

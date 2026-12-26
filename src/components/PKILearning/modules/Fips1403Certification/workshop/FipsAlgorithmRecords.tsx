@@ -15,6 +15,7 @@
  * Output: an inspectable plain-text reading note the learner copies.
  */
 import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
+import { Expander, TagChip, RoleButton } from '@/components/grammar'
 import {
   CalendarClock,
   CheckCircle2,
@@ -73,10 +74,10 @@ const ExtLink = ({ href, children }: { href: string; children: ReactNode }) => (
 )
 
 const AsOf = ({ cert }: { cert: RecordModuleId }) => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+  <TagChip className="inline-flex items-center gap-1 border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" /> records as of{' '}
     {ALGORITHM_RECORDS_AS_OF_LABEL[cert]}
-  </span>
+  </TagChip>
 )
 
 /** Unchanged quotes, each with the page and a link to NIST's copy. */
@@ -85,7 +86,7 @@ const QuoteList = ({ quotes }: { quotes: readonly RecordQuote[] }) =>
     <ul className="space-y-1">
       {quotes.map((q) => (
         <li key={`${q.source}|${q.text}`} className="text-xs text-foreground/90">
-          <q className="font-mono text-[11px]">{q.text}</q>{' '}
+          <q className="font-mono type-code">{q.text}</q>{' '}
           <span className="whitespace-nowrap text-muted-foreground">
             (<ExtLink href={q.url}>{q.source}</ExtLink>)
           </span>
@@ -116,7 +117,10 @@ const MarkField = ({
     </legend>
     <div className="flex flex-wrap gap-x-4 gap-y-1">
       {(['listed', 'not-listed'] as const).map((answer) => (
-        <label key={answer} className="flex cursor-pointer items-center gap-2 text-sm">
+        <label
+          key={answer}
+          className="flex cursor-pointer items-center gap-2 text-sm max-md:min-h-touch"
+        >
           <input
             type="radio"
             name={`${MARK_NAME_PREFIX}-${itemId}-${markId}`}
@@ -133,9 +137,12 @@ const MarkField = ({
 )
 
 const ModulePanel = ({ module }: { module: RecordModule }) => (
-  <div className="glass-panel space-y-3 p-5" data-testid={`fips-records-module-${module.cert}`}>
+  <div
+    className="rounded-2xl border border-border bg-card space-y-3 p-5"
+    data-testid={`fips-records-module-${module.cert}`}
+  >
     <div className="flex flex-wrap items-center gap-2">
-      <h3 className="text-base font-bold text-foreground">{module.heading}</h3>
+      <h3 className="type-block-title">{module.heading}</h3>
       <AsOf cert={module.cert} />
     </div>
     <p className="text-xs text-muted-foreground">{module.source}</p>
@@ -169,12 +176,15 @@ const ModulePanel = ({ module }: { module: RecordModule }) => (
           <li key={d}>{d}</li>
         ))}
       </ul>
-      <details className="mt-1 text-xs text-muted-foreground">
-        <summary className="cursor-pointer font-medium">Security Policy file pin</summary>
-        <p className="mt-1 break-all font-mono text-[11px]">SHA-256 {module.policySha256}</p>
-      </details>
+      <Expander
+        compact
+        title="Security Policy file pin"
+        className="mt-1 text-xs text-muted-foreground"
+      >
+        <p className="mt-1 break-all font-mono type-code">SHA-256 {module.policySha256}</p>
+      </Expander>
       {module.cert === '5450' ? (
-        <p className="mt-1 text-[11px] text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
+        <p className="mt-1 type-small text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
       ) : null}
     </div>
   </div>
@@ -241,7 +251,7 @@ const CompareResult = ({
         </div>
       ) : null}
       {item.module === '5450' && hasPolicyQuote(allQuotes) ? (
-        <p className="text-[11px] text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
+        <p className="type-small text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
       ) : null}
       <p className="text-xs text-muted-foreground">{item.explanation}</p>
       {item.id === 'ml-dsa-65-deterministic' ? (
@@ -412,16 +422,16 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="min-w-0 max-w-full space-y-5 overflow-x-hidden">
-      <div className="glass-panel space-y-3 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-3 p-5">
         <div className="mb-1 flex items-center gap-2">
           <ScrollText size={20} className="text-primary" aria-hidden="true" />
-          <h2 className="text-lg font-bold text-foreground">
+          <h2 className="type-section-title">
             The algorithm validation and the Security Policy, side by side
           </h2>
         </div>
         <p className="text-sm text-foreground/80">
           A certificate for a module and a certificate for its algorithms are different records.
-          Practise reading both for the same operation.
+          Practice reading both for the same operation.
         </p>
         <p className="text-sm text-foreground/80">
           A CMVP certificate lists algorithms, and each entry carries a reference such as A5631.
@@ -443,7 +453,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
         </p>
 
         <div>
-          <h3 className="text-sm font-bold text-foreground">How to work through it</h3>
+          <h3 className="type-block-title">How to work through it</h3>
           <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-foreground/90">
             <li>Open the records for the module in new tabs, from the list above its items.</li>
             <li>
@@ -468,7 +478,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
 
         <div>
-          <h3 className="text-sm font-bold text-foreground">Terms used in the items</h3>
+          <h3 className="type-block-title">Terms used in the items</h3>
           <dl className="mt-1 space-y-1 text-sm text-foreground/90">
             <div>
               <dt className="inline font-semibold">Operation</dt>
@@ -527,7 +537,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
               aria-labelledby={itemHeadingId(item.id)}
               className={`rounded-lg border p-4 ${highlight ? 'border-primary bg-primary/5' : 'border-border'}`}
             >
-              <h3 id={itemHeadingId(item.id)} className="text-sm font-bold text-foreground">
+              <h3 id={itemHeadingId(item.id)} className="type-block-title">
                 {index + 1}. {item.title}
               </h3>
               <p className="mt-1 text-sm text-foreground/90">{item.prompt}</p>
@@ -561,7 +571,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
                     {item.choices.map((c) => (
                       <label
                         key={c.id}
-                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm"
+                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm max-md:min-h-touch"
                       >
                         <input
                           type="radio"
@@ -587,10 +597,10 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
       })}
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="gradient" disabled={!complete} onClick={() => setChecked(true)}>
+        <RoleButton emphasis="primary" disabled={!complete} onClick={() => setChecked(true)}>
           <ClipboardList size={16} className="mr-2" aria-hidden="true" />
           Check
-        </Button>
+        </RoleButton>
         <Button variant="outline" onClick={reset}>
           <RotateCcw size={16} className="mr-2" aria-hidden="true" />
           Reset
@@ -604,7 +614,10 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
 
       <div aria-live="polite" aria-atomic="true">
         {checked ? (
-          <div className="glass-panel space-y-2 p-5" data-testid="fips-records-score">
+          <div
+            className="rounded-2xl border border-border bg-card space-y-2 p-5"
+            data-testid="fips-records-score"
+          >
             <p className="text-sm font-bold text-foreground">
               {score} of {total} items match the records
             </p>
@@ -613,9 +626,9 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
         ) : null}
       </div>
 
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground">Your reading note</h3>
+          <h3 className="type-block-title">Your reading note</h3>
           <CopyButton text={noteText} label="Copy reading note" />
         </div>
         <CodeBlock

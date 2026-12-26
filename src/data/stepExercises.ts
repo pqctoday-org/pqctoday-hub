@@ -23,8 +23,19 @@ export interface StepExercise {
 }
 
 export const STEP_EXERCISES: Record<string, StepExercise> = {
-  // ── PQC 101 (batch 1, 2026-09-19; written from the step components) ──
-  'pqc-101/algorithm-families': {
+  // ── PQC 101 (workshop rebuilt 2026-12; the Shor question is kept from batch 1) ──
+  'pqc-101/harvest-exposure': {
+    prompt:
+      "In Mosca's inequality, which of the three numbers can an organization directly control?",
+    options: [
+      'The number of years its migration takes',
+      'The year a sufficiently large, fault-tolerant quantum computer is built',
+      'The legal secrecy period required for past medical records',
+    ],
+    answer: 0,
+    why: 'Migration time is the only variable an organization controls directly. Data secrecy lifetimes are set by sensitivity or rules, and the quantum timeline is unknown.',
+  },
+  'pqc-101/which-locks-break': {
     prompt:
       "Which problem does Shor's algorithm solve in polynomial time on a large quantum computer?",
     options: [
@@ -35,33 +46,38 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     answer: 0,
     why: "That is why RSA and ECC are marked broken. No efficient quantum algorithm is known for the lattice problems behind ML-KEM and ML-DSA, and hash-based signatures rest on hash-function security. Quantum-resistant does not mean no quantum speedup at all: generic quantum search (Grover's algorithm) still gives a quadratic speedup against brute-force key or preimage search, so parameters are chosen with it in mind.",
   },
-  'pqc-101/algorithm-comparison': {
-    prompt: 'ML-KEM is quantum-resistant because its security rests on which problem?',
+  'pqc-101/replacement-in-action': {
+    prompt:
+      'What happens when a single byte of a sample update signed with ML-DSA-65 is altered before verification?',
     options: [
-      'Module Learning With Errors (M-LWE)',
-      'Integer factorisation',
-      'The discrete logarithm',
+      'Signature verification fails immediately',
+      'Verification succeeds if the key size is large enough',
+      'ML-DSA-65 repairs the altered byte automatically',
     ],
     answer: 0,
-    why: 'The comparison table gives M-LWE as the basis: no known quantum or classical algorithm solves it efficiently, unlike factoring and discrete logs.',
+    why: 'Changing even one byte of a signed message causes ML-DSA verification to fail. That property protects software and firmware updates from tampering and forgery.',
   },
-  'pqc-101/key-generation': {
+  'pqc-101/which-deadline': {
     prompt:
-      'After generating an RSA-2048 key and an ML-KEM-768 key, what does the step call the main migration cost of PQC?',
+      'Which document sets 31 December 2030 for key establishment and 31 December 2031 for digital signatures on U.S. federal civilian high value assets?',
     options: [
-      'The larger public key',
-      'A slower key-generation command',
-      'A new file format for private keys',
+      'Executive Order 14412',
+      'UK NCSC PQC migration timelines',
+      'NSA CNSA 2.0 FAQ version 2.2',
     ],
     answer: 0,
-    why: 'Both keys come out of the same openssl genpkey command; what changes is the size of the public key, which is what certificates, handshakes and storage must carry.',
+    why: 'Executive Order 14412 (22 June 2026) sets those two deadlines for U.S. federal civilian high value assets and high impact systems, excluding NSS.',
   },
-  'pqc-101/signature-demo': {
+  'pqc-101/first-six-actions': {
     prompt:
-      'Which signature scheme in the demo is hash-based, with tiny keys but large signatures?',
-    options: ['SLH-DSA-SHA2-128s', 'ML-DSA-65', 'ED25519'],
+      'Why does the NSA December 2026 advisory place cryptographic inventory before moving TLS services or replacing certificates?',
+    options: [
+      'The inventory gives every later action a target list and helps prioritize the broadest-reach systems',
+      'TLS 1.3 cannot be configured until every non-upgradable device is retired',
+      'Certificate authorities require a completed live traffic audit before issuing keys',
+    ],
     answer: 0,
-    why: 'SLH-DSA security rests only on hash-function properties (BSI TR-02102-1 section 5.3.4; FIPS 205 section 1.1) and pays for that conservative assumption with signature size; ML-DSA is lattice-based, and ED25519 is classical elliptic-curve.',
+    why: 'The NSA advisory starts with visibility so teams know where vulnerable algorithms live, who owns them, and which high-impact systems to address first.',
   },
   // ── Quantum Threats ──
   'quantum-threats/security-levels': {
@@ -132,14 +148,14 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     why: 'CycloneDX 1.7 expresses algorithm, parameter set and quantum level per asset; SPDX 3.0.1 cannot carry them yet, though the PKIC profiles work aims at both.',
   },
   'cbom/cbom-verify': {
-    prompt: 'Why does the policy check normalise algorithm names before evaluating the Rego rules?',
+    prompt: 'Why does the policy check normalize algorithm names before evaluating the Rego rules?',
     options: [
       'So that the same algorithm written three ways matches one rule',
       'To shorten the CBOM file',
       'Because Rego cannot read strings',
     ],
     answer: 0,
-    why: 'Scanners, HSMs and certificates name the same mechanism differently; the rules match on the normalised name, which is the point of the Cryptography Registry.',
+    why: 'Scanners, HSMs and certificates name the same mechanism differently; the rules match on the normalized name, which is the point of the Cryptography Registry.',
   },
   'cbom/key-correlator': {
     prompt: 'Four artifacts collapse into one logical key. What correlates them?',
@@ -228,7 +244,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'Expand the Open Source strategy card. According to its PQC Implications, which of these libraries has ML-KEM listed on an active CMVP certificate?',
     options: ['wolfSSL', 'AWS-LC', 'Bouncy Castle'],
     answer: 1,
-    why: 'AWS-LC 3 certificates #5298 and #5314 list ML-KEM as approved, while wolfCrypt #4718 lists no PQC algorithm and Bouncy Castle #4943 approves only LMS signature verification. Read the certificate for the exact version you ship.',
+    why: 'AWS-LC 4 certificates #5595 and #5596 list ML-KEM and ML-DSA as approved and AWS-LC 3 certificates #5298 and #5314 list ML-KEM, while wolfCrypt #4718 lists no PQC algorithm and Bouncy Castle #4943 approves only LMS signature verification. Read the certificate for the exact version you ship.',
   },
   'crypto-dev-apis/crypto-agility-patterns': {
     prompt:
@@ -278,14 +294,14 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // verification-closure
   'verification-closure/closure-handover-register': {
     prompt:
-      'You have picked an owner for all five capabilities, ticked all four closure criteria, but left the re-eval date blank on one capability. What does the gate show?',
+      'You have picked an owner for all five capabilities, ticked all four closure criteria, but left the handover date blank on one capability. What does the gate show?',
     options: [
       'Closure gate OPEN — program can close',
       'Not ready to close — 1 capability(ies) unassigned',
       'Not ready to close — 1 criterion(a) unmet',
     ],
     answer: 1,
-    why: 'A capability only counts as handed over when it has both a permanent owner and a re-evaluation date; an owner without a date is still orphaned, so the register stays at 4/5 assigned and the gate stays shut.',
+    why: 'A capability only counts as handed over when it has both a permanent owner and a handover date; an owner without a date is still orphaned, so the register stays at 4/5 assigned and the gate stays shut.',
   },
   // exec-quantum-impact
   'exec-quantum-impact/how-to-act': {
@@ -294,10 +310,10 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       '100% — every data asset re-encrypted with PQC',
       'Quarterly — HNDL reported to the board each quarter',
-      "< 5 years — the maximum gap between a data asset's confidentiality requirement and its PQC migration date",
+      'Organization-set — the margin of confidentiality lifetime plus migration time against chosen CRQC scenarios',
     ],
     answer: 2,
-    why: 'Harvest-now-decrypt-later risk is measured as a time window: how long data must stay secret beyond the date it is protected by PQC. Keeping that gap under five years is the metric, while 100% and Quarterly belong to the inventory-coverage and board-awareness KPIs.',
+    why: 'The metric adds how long data must stay secret to how long migration takes and compares that with the CRQC scenarios your organization has chosen; a negative margin needs treatment. No standard sets a number. 100% and Quarterly are examples for the inventory-coverage and board-awareness metrics.',
   },
   'exec-quantum-impact/self-assessment': {
     prompt:
@@ -376,7 +392,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       'Start with a certificate inventory and automate any remaining manual renewal processes',
       'Review your monitoring baselines now so you have a clean pre-migration benchmark',
-      'Prioritise building PQC operational playbooks and identifying which CA and VPN vendors have published timelines',
+      'Prioritize building PQC operational playbooks and identifying which CA and VPN vendors have published timelines',
     ],
     answer: 1,
     why: '25 of 100 points is below the 40% threshold, so the step reports Low Exposure and gives the monitoring-baseline advice; the inventory-and-automation advice is reserved for 70% and above, and the playbook advice for 40-69%.',
@@ -396,7 +412,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt:
       "In 'How this number is built', why does the model add no separate reputational-damage term on top of the IBM breach figure?",
     options: [
-      'Reputational damage is modelled in the Cost of Inaction step instead',
+      'Reputational damage is modeled in the Cost of Inaction step instead',
       'The GRI 2025 survey does not cover reputational loss',
       "IBM's figure already includes lost business and reputational damage, so adding it again would double-count",
     ],
@@ -538,7 +554,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // standards-bodies
   'standards-bodies/coverage-grid': {
     prompt:
-      'Which cell of the coverage grid shows only a dash, meaning no organisation is listed there?',
+      'Which cell of the coverage grid shows only a dash, meaning no organization is listed there?',
     options: [
       'United States — Regulatory Agency',
       'European Union — Certification Body',
@@ -550,7 +566,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // crypto-registry
   'crypto-registry/algorithm-normalizer': {
     prompt:
-      "You click the RSA2048 preset (labelled 'Vendor scanner (under-specified)'). What does the resolver report?",
+      "You click the RSA2048 preset (labeled 'Vendor scanner (under-specified)'). What does the resolver report?",
     options: [
       'Resolved to a canonical family: RSASSA-PKCS1',
       'No canonical family found — the registry has no bare RSA family',
@@ -641,10 +657,10 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       'Verification Passed — a single character is within tolerance',
       'Verification Passed for the untouched siblings and Failed only for the tampered one',
-      'Verification Failed — the computed root diverges completely from the signed root',
+      'Verification Failed — the computed root no longer matches the expected root',
     ],
     answer: 2,
-    why: 'Every step of the proof hashes the running value with the next sibling, so one changed character alters that hash and every hash above it (the avalanche effect). The computed root therefore no longer matches the signed root, which is what makes Merkle proofs infeasible to forge.',
+    why: 'Every step of the proof hashes the running value with the next sibling, so one changed character alters that hash and every hash above it (the avalanche effect). The computed root therefore no longer matches the expected root, which is what makes Merkle proofs infeasible to forge.',
   },
   'merkle-tree-certs/size-comparison': {
     prompt:
@@ -751,7 +767,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt:
       'The solution adds an Allow on kms:CreateKey with kms:KeySpec limited to ML-DSA specs and kms:KeyUsage = SIGN_VERIFY. Which statement about this policy is true?',
     options: [
-      'It is an IAM policy, because kms:CreateKey is authorised by IAM, and it does nothing to make clients use post-quantum TLS',
+      'It is an IAM policy, because kms:CreateKey is authorized by IAM, and it does nothing to make clients use post-quantum TLS',
       'It is a key policy that forces every Decrypt call on the key to use hybrid post-quantum TLS',
       'It also lets administrators create ML-KEM keys, because KEY_AGREEMENT is implied by SIGN_VERIFY',
     ],
@@ -830,14 +846,14 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // healthcare-pqc
   'healthcare-pqc/pharma-ip-calculator': {
     prompt:
-      'With the default pipeline loaded, you drag the Estimated CRQC Year slider from 2035 (consensus) toward 2042 (conservative). What happens to Total Portfolio Exposure, and why?',
+      'With the default compounds loaded, you move the Assumed CRQC Year slider from 2035 to 2042. What happens to the value tied to the vulnerable path, and why?',
     options: [
-      'It rises, because a later CRQC gives attackers more years to harvest data',
-      'It falls, because a compound is only At Risk while its patent expiry is after the CRQC year, and its exposure scales with how many years past CRQC the patent still runs',
-      'It stays the same — exposure depends only on commercial value and encryption choice',
+      'It rises, because a later quantum computer gives attackers more years to record data',
+      'It stays at $800M: only PQC-7291 wraps its record key with RSA-2048, and that record must stay confidential until 2046',
+      'It falls to zero, because every patent in the sample has expired by 2042',
     ],
     answer: 1,
-    why: 'Harvest-now-decrypt-later only pays off if the stolen trial data is still commercially protected when a CRQC arrives. The calculator therefore treats each compound as exposed only when its expiry year is beyond the CRQC year, and scales the dollar exposure by that overlap (capped at ten years), so pushing CRQC later shrinks the overlap for every compound.',
+    why: 'The calculator counts a compound only when its record key is wrapped with RSA-2048 and its confidentiality lasts beyond the assumed year. PQC-7291 meets both tests in 2035 and in 2042: 20 years from the 2026 base year is 2046. The other two samples use a pre-shared AES-256 key and a hybrid key exchange, so the scenario does not expose them. Patent dates are shown but never change the result.',
   },
   'healthcare-pqc/patient-privacy-mapper': {
     prompt:
@@ -845,10 +861,10 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       '10 of 10 — every category outlives a 14-year window',
       '8 of 10 — Adult EHR and Pediatric EHR both fall inside the window',
-      '9 of 10 — only Adult EHR (10-year true retention) is shorter than the 14-year window until 2040',
+      '9 of 10 — only Adult EHR (10-year sample lifetime) is shorter than the 14-year window until 2040',
     ],
     answer: 2,
-    why: 'A category counts as exposed when its true retention period is longer than the years remaining until CRQC arrival, because data harvested today would still be inside its retention window when it becomes decryptable. From 2026, a 2040 CRQC leaves 14 years; Adult EHR is retained 10 years, while every other category is retained 25 years to a lifetime.',
+    why: 'The counter includes a category when its sample planning lifetime is longer than the years remaining until CRQC arrival: data captured today through RSA or elliptic-curve key establishment could then be decrypted while it still needs to stay confidential. From 2026, a 2040 CRQC leaves 14 years; the Adult EHR sample lifetime is 10 years, and every other category is 25 to 100 years.',
   },
   'healthcare-pqc/device-safety-simulator': {
     prompt:
@@ -859,7 +875,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'LMS (H5/W8) and XMSS (H10) only — the device must track which one-time keys have been used and FN-DSA needs floating point on the device',
     ],
     answer: 0,
-    why: "The pacemaker only verifies, so the question is verification cost. In this module's model, hash-based verification fits in a few kilobytes, and FN-DSA verification is integer-only (its floating-point cost is in signing, which the signer bears; modelled from Cortex-M4F measurements, not measured on a Cortex-M0+). The module assumes ML-DSA-44 verification needs more RAM than the 32 KB, which depends on the implementation chosen. Hash-based signature state is the signer's concern (NIST SP 800-208), not the device's.",
+    why: "The pacemaker only verifies, so the question is verification cost. In this module's model, hash-based verification fits in a few kilobytes, and FN-DSA verification is integer-only (its floating-point cost is in signing, which the signer bears; modeled from Cortex-M4F measurements, not measured on a Cortex-M0+). The module assumes ML-DSA-44 verification needs more RAM than the 32 KB, which depends on the implementation chosen. Hash-based signature state is the signer's concern (NIST SP 800-208), not the device's.",
   },
   'healthcare-pqc/hospital-migration-planner': {
     prompt:
@@ -898,18 +914,18 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
   // aerospace-pqc
   'aerospace-pqc/satellite-link-budget': {
     prompt:
-      'In the Handshake Latency panel, X25519 and ML-KEM-768 show exactly the same time (for example 1.80 s on GEO), yet the data overhead line says 35.5x classical. Why are the two latencies equal?',
+      'In the Handshake Latency panel, X25519 and ML-KEM-768 show exactly the same time (for example 1.80 s on GEO), yet the data overhead line says 36.5x classical. Why are the two latencies equal?',
     options: [
       'Because the PQC handshake is compressed to the same byte count as X25519',
       'Because both handshakes take the same 3 round trips, so latency is 3 x RTT either way; what grows is the bytes per round — 1,184 + 1,088 for ML-KEM-768 versus 32 + 32 for X25519',
       'Because ML-KEM-768 needs one fewer round trip, which cancels out its larger messages',
     ],
     answer: 1,
-    why: 'Over a satellite link, latency is dominated by propagation delay times the number of round trips, and a KEM-based handshake needs the same number of rounds as the classical key exchange. The PQC cost shows up as payload instead: 1,184 B key + 1,088 B ciphertext = 2,272 B per round (FIPS 203) against 64 against 64, which is the 35.5x overhead ratio, and matters most where every handshake is repeated for SEU-driven key refresh.',
+    why: 'Over a satellite link, latency is dominated by propagation delay times the number of round trips, and a KEM-based handshake needs the same number of rounds as the classical key exchange. The PQC cost shows up as payload instead: 1,184 B key + 1,088 B ciphertext (FIPS 203) on top of the two 32 B X25519 shares, 2,336 B against 64 B, which is the 36.5x overhead ratio, and matters most where every handshake is repeated for SEU-driven key refresh.',
   },
   'aerospace-pqc/fleet-interoperability-matrix': {
     prompt:
-      'In the default fleet, what does the Crypto Interoperability Matrix show for the Boeing 737-800 paired with the Airbus A350 XWB?',
+      'In the default fleet, what does the Sample Upgrade-Category Matrix show for the Boeing 737-800 paired with the Airbus A350 XWB?',
     options: [
       'Gateway-Mediated — the A350 is PQC-native, so a ground gateway bridges the link',
       'Native PQC — both are in-service airframes',
@@ -930,11 +946,11 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt: 'Expand IEC 61850 GOOSE. Which layer is marked quantum-exposed, and why?',
     options: [
       'The per-frame HMAC/GMAC tag, because a quantum computer breaks HMAC-SHA256',
-      'Group key management: the GDOI key distribution centre registration (IEC 62351-9 / RFC 8052) uses public-key authentication',
+      'Group key management: the GDOI key distribution center registration (IEC 62351-9 / RFC 8052) uses public-key authentication',
       'Nothing: GOOSE carries no cryptography at all',
     ],
     answer: 1,
-    why: 'The frame MAC is symmetric (HMAC-SHA256 or AES-GMAC per IEC 62351-6) and stays safe; the exposure is where group keys are handed out, because the GDOI registration with the key distribution centre is authenticated with classical public-key crypto.',
+    why: 'The frame MAC is symmetric (HMAC-SHA256 or AES-GMAC per IEC 62351-6) and stays safe; the exposure is where group keys are handed out, because the GDOI registration with the key distribution center is authenticated with classical public-key crypto.',
   },
   'ot-pqc/substation-migration-planner': {
     prompt:
@@ -961,11 +977,11 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt: 'Raise the number of sites from 50 to 400. What now ends after the 2033 planning year?',
     options: [
       'Nothing: every phase still ends before 2033',
-      'The site-rollout phase, which stretches to 192 months so the programme ends in 2043',
+      'The site-rollout phase, which stretches to 192 months so the program ends in 2043',
       'Only the inventory phase',
     ],
     answer: 1,
-    why: 'Site rollout scales with the number of sites; at 400 sites it runs 192 months, pushing the programme end to 2043, ten years past the planning year. This is a model estimate, not a forecast.',
+    why: 'Site rollout scales with the number of sites; at 400 sites it runs 192 months, pushing the program end to 2043, ten years past the planning year. This is a model estimate, not a forecast.',
   },
   'iot-pqc/lpwan-airtime': {
     prompt:
@@ -983,7 +999,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt: "Pick Class 1, role 'Device verifies' and the speed build. Which algorithms turn red?",
     options: ['ML-DSA-44, -65 and -87', 'LMS and XMSS', 'FN-DSA-512 only'],
     answer: 0,
-    why: 'The speed-optimised ML-DSA builds need several KB of stack plus key and signature buffers, more than a ~10 KiB Class 1 device has; hash-based and FN-DSA verifiers stay small. Switch to the stack build to see the difference.',
+    why: 'The speed-optimized ML-DSA builds need several KB of stack plus key and signature buffers, more than a ~10 KiB Class 1 device has; hash-based and FN-DSA verifiers stay small. Switch to the stack build to see the difference.',
   },
   'iot-pqc/firmware-signing': {
     prompt: 'Which algorithms does the step mark as accepted for CNSA 2.0 firmware signing?',
@@ -1046,10 +1062,10 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     options: [
       'ML-DSA-44 — its 2,420 B signature makes it the slowest',
       'LMS H10/W4 — hash-based verification needs thousands of hash calls',
-      'RSA-3072 — about 25 M cycles in software, roughly 211 ms at 120 MHz',
+      'RSA-3072 — about 4.6 M cycles in software, roughly 38 ms at 120 MHz',
     ],
     answer: 2,
-    why: 'Verify time is cycles divided by clock. On a Cortex-M4, software RSA-3072 verify costs about 25 M cycles (Oryx STM32G4: 149 ms at 170 MHz), against ~1.42 M for ML-DSA-44 (pqm4) and ~2.66 M for LMS H10/W4 (ePrint 2020/470). Signature size mostly affects flash read time, which is under 2 ms for every algorithm here.',
+    why: 'Verify time is cycles divided by clock. On a Cortex-M4, software RSA-3072 verify costs about 4.6 M cycles (Oryx STM32F4: 25.3 ms at 180 MHz), against ~1.42 M for ML-DSA-44 (pqm4) and ~2.66 M for LMS H10/W4 (ePrint 2020/470). Signature size mostly affects flash read time, which is under 2 ms for every algorithm here.',
   },
   'automotive-pqc/sensor-data-integrity': {
     prompt:
@@ -1174,17 +1190,17 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
     prompt:
       'With the default inputs (40 Tier-1, 600 Tier-2, 3,400 Tier-3, a 15% sample rate, 6 waves), what does the Total verifications row show?',
     options: [
-      '640 — 16% of 4,040',
+      '644 — 16% of 4,040',
       '606 — a flat 15% of 4,040',
       '4,040 — every system is verified',
     ],
     answer: 0,
-    why: 'Tier-1 is verified in full (40) while only the sample rate is applied to the lower tiers (90 of Tier-2, 510 of Tier-3), so the total lands slightly above a flat 15% of the estate; any sampled failure widens that wave to 100%.',
+    why: 'Tier-1 is verified in full (40) while only the sample rate is applied to the lower tiers (90 of Tier-2, 514 of Tier-3), so the total lands slightly above a flat 15% of the estate; any sampled failure widens that wave to 100%.',
   },
   // vendor-risk
   'vendor-risk/contract-clauses': {
     prompt:
-      'In the PQC Compliance Deadline Year dropdown, which year is labelled as the NSM-10 quantum-risk objective?',
+      'In the PQC Compliance Deadline Year dropdown, which year is labeled as the NSM-10 quantum-risk objective?',
     options: ['2030', '2031', '2035'],
     answer: 2,
     why: "The dropdown lists the three dates of NSA's CNSA 2.0 FAQ (2027 for new acquisitions, 2030 for the phase-out of equipment that cannot support CNSA 2.0, 2031 for the mandate), the 2025 step of NSA's 2022 category guidance marked as the older schedule, and 2035, which it labels the NSM-10 quantum-risk objective.",
@@ -1199,7 +1215,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'Intermediate',
     ],
     answer: 0,
-    why: 'The plan measures hands-on literacy by breadth across the NIST families: a lattice KEM, a lattice signature and a hash-based signature, so a researcher has touched each of the standardised approaches rather than just one.',
+    why: 'The plan measures hands-on literacy by breadth across the NIST families: a lattice KEM, a lattice signature and a hash-based signature, so a researcher has touched each of the standardized approaches rather than just one.',
   },
   'research-quantum-impact/self-assessment': {
     prompt:
@@ -1291,12 +1307,12 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'A customer’s PQC deadline is close, so Orrin N7 adds ML-KEM and ML-DSA to its already-validated HSM firmware. Which CMVP route does the planner accept?',
     options: [
       'TRNS — the deadline makes it an algorithm transition',
-      'UPDT if each of the five change ratios stays under 30 %, otherwise a Full Submission',
+      'UPDT if changes stay under 30 % overall and no category exceeds 30 %, otherwise a Full Submission',
       'ALG — it only adds algorithms',
       'CVE — it closes a quantum vulnerability',
     ],
     answer: 1,
-    why: 'Route eligibility comes from the Management Manual, not the calendar: new approved algorithms, services and self-tests are security-relevant changes (UPDT under 30 % per category, else FS). TRNS needs a published CMVP transition, ALG allows no code change, and CVE may not add cryptography.',
+    why: 'Route eligibility comes from the Management Manual, not the calendar: new approved algorithms, services and self-tests are security-relevant changes (UPDT if under 30 % overall and no category above 30 %, else FS). TRNS needs a published CMVP transition, ALG allows no code change, and CVE may not add cryptography.',
   },
   'fips-140-3-certification/fips-algorithm-records': {
     prompt:
@@ -1385,7 +1401,7 @@ export const STEP_EXERCISES: Record<string, StepExercise> = {
       'Only that the data arrived and was well-formed',
     ],
     answer: 2,
-    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgement, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
+    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgment, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
   },
 }
 

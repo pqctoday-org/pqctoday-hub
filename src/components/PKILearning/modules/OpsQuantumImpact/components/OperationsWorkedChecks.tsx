@@ -37,7 +37,7 @@ export function OperationsWorkedChecks() {
         store.
       </p>
       <article className="glass-panel p-5 space-y-3" aria-labelledby="rewrap-worked-title">
-        <h2 id="rewrap-worked-title" className="text-lg font-semibold">
+        <h2 id="rewrap-worked-title" className="type-section-title">
           Count completed rewraps, not request latency
         </h2>
         <p className="text-sm">
@@ -89,20 +89,20 @@ export function OperationsWorkedChecks() {
           Apply A success and B failure: 2 recorded, 1 remaining. Repeating A does not count twice.
           A failed B stays pending until a valid correlated result arrives. In your own tooling,
           retain per-item outcomes, checkpoints and retries; a duration metric cannot supply a
-          backlog count. These authored responses do not prove ciphertext validity or a real
-          migration.
+          backlog count. These responses were written for the exercise, so they do not prove
+          ciphertext validity or a real migration.
         </p>
         <Link className="text-primary underline" to="/learn/kms-pqc?tab=workshop&step=4">
           Open the maintained KMS migration commands
         </Link>
       </article>
       <article className="glass-panel p-5 space-y-3" aria-labelledby="custody-worked-title">
-        <h2 id="custody-worked-title" className="text-lg font-semibold">
+        <h2 id="custody-worked-title" className="type-section-title">
           Keep an HSM-required request pending until its requirement is met
         </h2>
         <p className="text-sm">
           This existing signing scenario requires a new HSM-held ML-DSA-65 private key. Select an
-          authored response to test the decision. An audit trail records an event; it cannot make a
+          prepared response to test the decision. An audit trail records an event; it cannot make a
           software key HSM-held.
         </p>
         <div className="flex flex-wrap gap-2">

@@ -13,7 +13,7 @@ import type { AnchorComponentId, AnchorCustomerId } from './anchorScenario'
 
 /** The date every version-sensitive claim in this module was checked. */
 export const AS_OF_ISO = '2026-09-24'
-export const AS_OF_LABEL = 'as of 24 September 2026'
+export const AS_OF_LABEL = 'as of 24 September 2026, unless a newer date is shown'
 
 /** Library rows the core cites (build spec §6.2). */
 export const CORE_SOURCES = {
@@ -29,7 +29,10 @@ export const CORE_SOURCES = {
   ccTransition: getStandard('CCMC-2023-04-001-CC2022-Transition-Policy'),
   eucc: getStandard('CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'),
   eidas: getStandard('eIDAS-2-Regulation'),
+  cir1567: getStandard('CIR-EU-2025-1567-Remote-QSCD-Management'),
+  ccmc011: getStandard('CCMC-011-CCRA-EUCC-Coexistence'),
   en4192215: getStandard('ANSSI-CC-PP-2016-05-EN-419221-5'),
+  en4192412: getStandard('ANSSI-CC-PP-2018-02-EN-419241-2'),
   securityIc: getStandard('BSI-CC-PP-0084-V2-2026'),
   ptsV5: getStandard('PCI-SSC-Blog-Publishes-PTS-HSM-v5-0'),
   ptsListing: getStandard('PCI-PTS-Listing-Field-Definitions'),
@@ -357,13 +360,13 @@ export const SHORTCUTS: Shortcut[] = [
     wrong:
       'EUCC is simply the EU version of a CCRA certificate, recognized identically everywhere.',
     right:
-      'EUCC is an EU legal scheme with its own rules and levels. EUCC certificates may carry the CCRA mark if they also meet the requirements of the CCRA (CCMC-011, March 2025), and the document proposes that all CCRA participants then mutually recognise certificates bearing that mark.',
+      'EUCC is an EU legal scheme with its own rules and levels (substantial and high, mutually recognized across EU Member States). Under the CCRA (Article 2 and Annex), automatic mutual recognition across CCRA participants reaches only EAL2 (optionally augmented with flaw remediation, ALC_FLR) or a collaborative Protection Profile (cPP) — not EAL4+. EUCC certificates may carry the CCRA mark only where they also satisfy CCRA conditions (CCMC-011, March 2025).',
   },
   {
     wrong:
       'A FIPS Level 3 HSM automatically satisfies PCI PTS HSM, or an eIDAS / QSCD Protection Profile.',
     right:
-      'PTS HSM approval and PP certification are separate evaluations. But see the nuance below: some PCI entity requirements accept a FIPS Level 3 HSM.',
+      'PTS HSM approval and PP certification are separate evaluations. A PCI operational standard sets its own HSM evidence rule: see the nuance below.',
   },
   {
     wrong:
@@ -493,7 +496,7 @@ export const SELECTOR_CLAIMS: SelectorClaim[] = [
     claim:
       'Show that the PIN-processing environment we run on this HSM meets the PIN security requirements.',
     answer: 'pci-entity',
-    why: 'In this module’s reading, PIN Security looks at the entity’s operations, not the device. The device is one component of the processor’s environment, and the assessment is of the processor.',
+    why: 'This module reads PIN Security as looking at the entity’s operations, not the device. The device is one component of the processor’s environment, and the assessment is of the processor.',
     timed: true,
   },
   {
@@ -518,7 +521,7 @@ export const SELECTOR_CLAIMS: SelectorClaim[] = [
     customer: 'us-federal-agency',
     claim: 'Our procurement template says: “the highest FIPS level available”.',
     answer: 'clarify',
-    why: 'A level is chosen from the threat and the environment, for a defined boundary — not maximised. Ask what the agency must protect, where the HSM sits, and which level its policy actually requires.',
+    why: 'A level is chosen from the threat and the environment, for a defined boundary — not maximized. Ask what the agency must protect, where the HSM sits, and which level its policy actually requires.',
     timed: false,
   },
 ]
@@ -600,13 +603,13 @@ export const CUSTOMER_APPLICABILITY: Record<AnchorCustomerId, CustomerApplicabil
       },
     ],
     clarify: [
-      'Which PP and which version does the conformity assessment expect? (EN 419221-5’s certified PP is written against CC 3.1 R4. It may stay usable through the 2024/3144 carve-out for PPs that eIDAS requires — confirm with the certification body.)',
-      'Which complete device is certified under Article 30, by which designated body and assessment route? An HSM component certificate is not automatically certification of the complete remote QSCD.',
+      'Which PP and which version does the conformity assessment expect? EN 419 221-5 covers the TSP cryptographic module (HSM), whereas EN 419 241-2 (Protection Profile for QSCD for Server Signing, also in EUCC Annex II) covers the server-signing / Signature Activation Module that enforces signatory “sole control” alongside the HSM. (EN 419 221-5 is written against CC 3.1 R4 and may stay usable through the 2024/3144 carve-out for eIDAS PPs — confirm with the certification body.)',
+      'Which complete device is certified under Article 30, by which designated body and assessment route? An HSM component certificate is not automatically certification of the complete remote QSCD, and QTSPs managing remote QSCDs also face service-level conformity assessment under eIDAS Article 29a and CIR (EU) 2025/1567 (referencing ETSI TS 119 431-1, applicable from 19 August 2027).',
       'Which EUCC assurance level? High means AVA_VAN 3–5; EN 419221-5 requires EAL4 augmented with AVA_VAN.5.',
       'For this EUCC scenario, check the applicable ECCG ACM guidance for the PQC mechanism. Do not apply that guidance automatically to every eIDAS assessment route.',
     ],
     cloudNote:
-      'If tenants share one appliance, ask whether tenant isolation is a security function of the certified TOE or only a service feature outside it.',
+      'Under EUCC Annex I’s FPT_PHP state-of-the-art interpretation for EN 419 221-5, the HSM is assumed to run in a protected room (OE.ENV) that only authorized administrators can enter. Physical attacks by anyone else are therefore out of scope. Logical and administrator interfaces are still penetration-tested under the CEM. On shared cloud hardware, ask whether tenant-isolation SFRs sit inside the certified TOE or only in an unevaluated cloud wrapper, and how third-party hosting aligns with the QTSP’s remote-QSCD management conformity assessment (CIR (EU) 2025/1567).',
   },
   'secure-element-manufacturer': {
     rows: [
@@ -628,13 +631,13 @@ export const CUSTOMER_APPLICABILITY: Record<AnchorCustomerId, CustomerApplicabil
       {
         scheme: 'PCI PTS HSM',
         status: 'does-not-answer',
-        note: 'Unless the manufacturer also personalises payment cards — clarify.',
+        note: 'Unless the manufacturer also personalizes payment cards — clarify.',
       },
     ],
     clarify: [
       'Is the HSM inside the evaluated production site, and which functions does the site rely on it for?',
       'What evidence has the manufacturer’s evaluator or certification body accepted for site tools before?',
-      'Does any programme the chips are sold into set its own PQC date?',
+      'Does any program the chips are sold into set its own PQC date?',
     ],
     cloudNote:
       'A shared cloud HSM in a certified production flow raises a site-security question: who else runs on the appliance, and where is it?',
@@ -663,13 +666,13 @@ export const CUSTOMER_APPLICABILITY: Record<AnchorCustomerId, CustomerApplicabil
       },
     ],
     clarify: [
-      'Which payment brand requires which assessment for this processor?',
-      'The listing’s PQC flag means only that PQC support exists. Which algorithms are in the Security Policy?',
-      'For the cloud offering: PTS HSM v5.0 adds Remote Administration and HSM Solution Security modules — is the service evaluated against them?',
-      'Does PCI KMO v1.0 replace the PIN Security and P2PE key-management requirements for this processor, or sit beside them? Open question — check the current documents.',
+      'Which payment brand or acquirer requires which assessment for this processor and for any remote cloud HSM operator?',
+      'The listing’s PQC flag means only that PQC support exists, and “Functions Provided: Partitioned HSM” on a listing is not multi-tenant HSM approval. Which algorithms and modes are in the Security Policy?',
+      'For the cloud offering: PTS HSM v4.0 had a “Multi-tenant HSM (v4 only)” listing type, whereas v5.0 consolidated multi-tenant controls (strict tenant isolation and tenant key erasure) and added three modular evaluation areas (Key-Transfer Functionality, Remote Administration and HSM Solution Security, scoped where implemented) — which ones cover this service?',
+      'Does PCI KMO v1.0 assess the remote / as-a-service HSM operator separately while PIN Security or P2PE assesses the payment processor, and where do they overlap? Payment brands decide who must validate; check the full standards.',
     ],
     cloudNote:
-      'Device approval stops at initial deployment. The cloud operation of the HSM is assessed separately — and PTS HSM v5.0 adds multi-tenant isolation and tenant key-erasure requirements.',
+      'Device approval stops at initial deployment, and “Functions Provided: Partitioned HSM” on a listing does not equal PCI multi-tenant HSM approval. PTS HSM v5.0 consolidates multi-tenant isolation and tenant key-erasure controls alongside three optional modules (Key-Transfer Functionality, Remote Administration, HSM Solution Security), while remote HSM service operations are assessed separately (for example under PCI KMO v1.0, as required by payment brands).',
   },
 }
 
@@ -753,7 +756,13 @@ export function evaluateBoundary(
       out.push({
         severity: 'warning',
         component: 'tenant-partition',
-        text: 'Partitioning is enforced by firmware inside the enclosure. Excluding part of the firmware needs the lab to agree it is separated and not security-relevant — and tenants then get no validated isolation.',
+        text: 'Partitioning is enforced by security-relevant firmware inside the enclosure (ISO/IEC 19790 §7.2). Excluding part of the firmware requires explicit justification and testing as an excluded component (IG 2.3.D) — and tenants then get no validated separation.',
+      })
+    if (deployment === 'cloud' && has('tenant-partition'))
+      out.push({
+        severity: 'info',
+        component: 'tenant-partition',
+        text: 'A partition runs inside the hardware module boundary and has no FIPS level of its own. FIPS 140-3 covers ISO/IEC 19790 §7.4 roles, services, Level 3 identity-based operator authentication and concurrent operators, plus §7.9 SSP access rules and module-level plaintext SSP zeroization — not organizational custody of Master vs Partition Crypto Officer roles, cross-tenant side-channel resistance (SP 800-140F is N/A by default), or automatic partition-scoped erasure (check the Security Policy’s services and zeroization tables, such as CN_DELETE_PARTITION on Marvell #4703, while external wrapped key blobs and backups remain outside scope).',
       })
     if (has('client-sdk'))
       out.push({
@@ -818,13 +827,19 @@ export function evaluateBoundary(
       out.push({
         severity: 'warning',
         component: has('network-service') ? 'network-service' : 'client-sdk',
-        text: 'Device approval covers the device “up to the point of initial deployment”. Remote administration and HSM-as-a-service are addressed by their own v5.0 modules (Remote Administration, HSM Solution Security), and the operator’s use is assessed separately under PIN, P2PE or KMO.',
+        text: 'Device approval covers the device “up to the point of initial deployment”. PTS HSM v5.0 addresses optional functional areas through three modular packages where implemented (Key-Transfer Functionality, Remote Administration and HSM Solution Security), while entity and remote-operator operations are assessed separately under PIN, P2PE or KMO (as required by payment brands).',
       })
-    if (deployment === 'cloud')
+    if (deployment === 'cloud' && !has('tenant-partition'))
+      out.push({
+        severity: 'warning',
+        component: 'tenant-partition',
+        text: 'In a multi-tenant cloud payment HSM, excluding tenant-partition enforcement leaves tenant isolation and tenant key-erasure functions outside the evaluated device configuration.',
+      })
+    if (deployment === 'cloud' && has('tenant-partition'))
       out.push({
         severity: 'info',
         component: 'tenant-partition',
-        text: 'PTS HSM v5.0 adds multi-tenant isolation and tenant key-erasure requirements (public v5.0 announcement; the requirement text is not a public PCI SSC page).',
+        text: 'PTS HSM v4.0 had “Multi-tenant HSM (v4 only)”, whereas v5.0 consolidates strict tenant isolation and tenant key-erasure controls; note that “Functions Provided: Partitioned HSM” on a PTS listing does not by itself indicate multi-tenant HSM approval.',
       })
   }
 

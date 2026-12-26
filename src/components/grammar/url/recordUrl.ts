@@ -37,6 +37,7 @@ export const FACET_KEY_BY_PAGE = {
   '/compliance': 'scheme',
   '/library': 'type',
   '/migrate': 'support',
+  '/quantum': 'side',
 } as const
 
 export type FacetPage = keyof typeof FACET_KEY_BY_PAGE
@@ -103,6 +104,7 @@ export const RECORD_KEY_ALIASES: readonly RecordKeyAlias[] = [
   { page: '/playground', key: 'lesson', type: 'lesson' },
   { page: '/playground', key: 'algo', type: 'tool' },
   { page: '/faq', key: 'item', type: 'document' },
+  { page: '/quantum', key: 'id', type: 'document' },
 ]
 
 const pageMatches = (pathname: string, page: string) =>

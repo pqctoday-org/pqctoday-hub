@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import {
-  Play,
-  ChevronDown,
-  ChevronUp,
-  CheckSquare,
-  Code2,
-  ShieldAlert,
-  Cpu,
-  ClipboardCheck,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Code2, ShieldAlert, Cpu, ClipboardCheck } from 'lucide-react'
+import { Expander } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface ImplSecurityWorkshopConfig {
   step: number
@@ -51,7 +43,7 @@ const ROLE_EXERCISES: RoleExercise[] = [
     icon: <Code2 size={18} className="text-primary" />,
     checklist: [
       'Replace secret-dependent division by q = 3329 with constant-time Barrett or Montgomery multiply-shift reductions.',
-      'Rewrite ML-DSA norm checks (||z||_∞, ||r0||_∞, ||ct0||_∞) to scan full vectors branchlessly and accumulate a single rejection bit.',
+      'Rewrite ML-DSA norm checks (||z||_∞, ||r0||_∞, ||ct0||_∞) so that no branch depends on the value or sign of a coefficient; which check or coefficient failed is safe to reveal.',
       'Eliminate secret-indexed lookup tables in noise sampling and decoding in favor of arithmetic/bitsliced ops or full-table scans.',
       'Add per-ISA CI disassembly checks banning DIV/SDIV/UDIV in secret-handling symbols alongside dudect and Timecop/ctgrind runs.',
     ],
@@ -91,14 +83,15 @@ const ROLE_EXERCISES: RoleExercise[] = [
     scenario:
       'A smart-card and HSM engineering team must protect ML-KEM-768 decapsulation and ML-DSA-65 signing against DPA/EM attacks and single-pulse voltage glitches within strict SRAM and DRBG budgets.',
     decisionPrompt:
-      'Why does masking only the NTT leave the module exposed, where do cycle and randomness costs concentrate, and why is redundant verification still needed alongside masking?',
+      'Why does masking only the NTT leave the module exposed, where do cycle and randomness costs concentrate, and why are separate fault checks still needed alongside masking?',
     workshopStep: 2,
     workshopLabel: 'Open Step 3: Masking & Fault Cost Explorer',
     icon: <Cpu size={18} className="text-primary" />,
     checklist: [
       'Account for non-linear bottlenecks (A2B/B2A conversions, masked rejection sampling, and Keccak/SHAKE Chi layer) rather than extrapolating from linear NTT cost.',
-      'Size the approved DRBG / TRNG throughput for fresh randomness, especially if targeting 2nd-order masking where randomness scales quadratically.',
-      'Pair masking with redundant verification (verify-after-sign for ML-DSA/SLH-DSA) to block single-fault glitch key recovery.',
+      'Size the DRBG / TRNG throughput for fresh, unpredictable randomness, especially if targeting 2nd-order masking where randomness scales quadratically.',
+      'Pair masking with fault checks: sign twice with the same randomness and compare for SLH-DSA (verify-after-sign does not protect it, RFC 9814); for ML-DSA, add nonce checks and redundant computation to verify-after-sign.',
+      'Use hedged signing, not the deterministic variant, where side-channel or fault attacks are a concern.',
       'Evaluate random operation shuffling to harden against single-trace horizontal/template attacks on NTT butterflies and sampling.',
     ],
     evidenceToCollect:
@@ -121,8 +114,8 @@ const ROLE_EXERCISES: RoleExercise[] = [
     checklist: [
       'Reject the 2023 FIPS 140-2 certificate for new acquisitions (FIPS 140-2 moved to Historical status in September 2026) and require an active FIPS 140-3 CMVP certificate covering PQC in Approved mode.',
       'Request full TVLA methodology details (trace count, fixed-vs-random vectors, probe points, and follow-up key-recovery analysis) and note that univariate TVLA pass alone does not rule out higher-order or template attacks.',
-      'Verify FIPS 140-3 non-invasive attack mitigation scope (ISO/IEC 19790, ISO/IEC 17825, NIST SP 800-140F, FIPS 140-3 IG PQC).',
-      'For high-assurance EUCC deployments, verify an active EUCC/CC certificate at AVA_VAN.4 or AVA_VAN.5 bound to the exact shipping firmware and silicon TOE revision.',
+      'Do not read a FIPS 140-3 certificate as side-channel assurance (NIST SP 800-140F currently lists no additional requirements): check the Security Policy for a section 7.12 mitigation claim and ask for separate lab evidence (ISO/IEC 17825 testing or EUCC evaluation).',
+      'For high-assurance EUCC deployments, verify an active EUCC/CC certificate, at AVA_VAN.4 or AVA_VAN.5 where the hardware must resist the strongest attackers, bound to the exact shipping firmware and silicon TOE revision.',
     ],
     evidenceToCollect:
       'Active CMVP FIPS 140-3 Security Policy, accredited lab TVLA + attack-potential report, and EUCC Certification Report matching shipping TOE version.',
@@ -170,25 +163,20 @@ export const ImplSecurityExercises: React.FC<ImplSecurityExercisesProps> = ({
                 <div className="space-y-1.5 flex-1 min-w-[240px]">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${ex.roleBadgeColor}`}
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full type-small font-semibold border ${ex.roleBadgeColor}`}
                     >
                       {ex.role}
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                  <h3 className="type-block-title flex items-center gap-2">
                     {ex.icon}
                     <span>{ex.title}</span>
                   </h3>
                 </div>
-                <Button
-                  variant="gradient"
-                  size="sm"
+                <ExerciseStepButton
+                  stepIndex={ex.workshopStep}
                   onClick={() => handleJump(ex.workshopStep)}
-                  className="shrink-0"
-                >
-                  <Play size={14} className="mr-1.5" />
-                  {ex.workshopLabel}
-                </Button>
+                />
               </div>
 
               <div className="space-y-2 text-xs leading-relaxed">
@@ -201,24 +189,13 @@ export const ImplSecurityExercises: React.FC<ImplSecurityExercisesProps> = ({
               </div>
 
               <div className="pt-2 border-t border-border/50">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => toggleChecklist(ex.id)}
-                  aria-expanded={isOpen}
-                  className="h-8 px-2 text-xs text-primary hover:text-primary"
+                <Expander
+                  compact
+                  title="Decision &amp; Production Evidence Checklist"
+                  open={isOpen}
+                  onOpenChange={() => toggleChecklist(ex.id)}
                 >
-                  <CheckSquare size={14} className="mr-1.5" />
-                  Decision &amp; Production Evidence Checklist
-                  {isOpen ? (
-                    <ChevronUp size={14} className="ml-1.5" />
-                  ) : (
-                    <ChevronDown size={14} className="ml-1.5" />
-                  )}
-                </Button>
-
-                {isOpen && (
-                  <div className="mt-3 rounded-lg border border-border bg-muted/30 p-4 space-y-3 text-xs">
+                  <div className="mt-3 space-y-3 text-xs">
                     <ul className="space-y-1.5 list-disc pl-4 text-foreground/85">
                       {ex.checklist.map((item) => (
                         <li key={item}>{item}</li>
@@ -237,7 +214,7 @@ export const ImplSecurityExercises: React.FC<ImplSecurityExercisesProps> = ({
                       </p>
                     </div>
                   </div>
-                )}
+                </Expander>
               </div>
             </article>
           )

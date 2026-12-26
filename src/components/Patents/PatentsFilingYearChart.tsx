@@ -20,7 +20,7 @@ interface YearRow {
 
 /**
  * Patents by filing year, stacked classical (bottom) + PQC (top) in the SAME
- * bar. Only selected catalogue records with a usable filing year are plotted;
+ * bar. Only selected catalog records with a usable filing year are plotted;
  * missing years remain explicitly excluded. Stacking the two crypto classes makes the PQC-vs-classical
  * ratio — and how it shifts toward PQC over time — readable at a glance.
  *
@@ -72,7 +72,7 @@ export function PatentsFilingYearChart({
   return (
     <div className="glass-panel glass-panel-row p-3">
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3">
-        <h3 className="text-sm font-medium font-display text-heading">Patents by filing year</h3>
+        <h3 className="type-block-title">Patents by filing year</h3>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           {hasClassical && (
             <span className="flex items-center gap-3">
@@ -93,7 +93,7 @@ export function PatentsFilingYearChart({
             </span>
           )}
           <span>
-            {total.toLocaleString()} catalogue record{total === 1 ? '' : 's'} with filing year
+            {total.toLocaleString()} catalog record{total === 1 ? '' : 's'} with filing year
             {data.length > 0 && (
               <>
                 {' '}
@@ -105,12 +105,12 @@ export function PatentsFilingYearChart({
       </div>
       {excluded > 0 && (
         <p className="mb-2 text-xs text-muted-foreground">
-          {excluded.toLocaleString()} selected catalogue record{excluded === 1 ? ' has' : 's have'}{' '}
-          no usable filing year and {excluded === 1 ? 'is' : 'are'} excluded from the chart.
+          {excluded.toLocaleString()} selected catalog record{excluded === 1 ? ' has' : 's have'} no
+          usable filing year and {excluded === 1 ? 'is' : 'are'} excluded from the chart.
         </p>
       )}
       <p className="mb-2 text-xs text-muted-foreground">
-        Selected catalogue records only; not a census of patent filings.
+        Selected catalog records only; not a census of patent filings.
       </p>
       {data.length > 0 ? (
         <ResponsiveContainer width="100%" height={140}>
@@ -193,7 +193,7 @@ export function PatentsFilingYearChart({
         </ResponsiveContainer>
       ) : (
         <p className="text-xs text-muted-foreground">
-          No usable filing years in the selected catalogue records.
+          No usable filing years in the selected catalog records.
         </p>
       )}
     </div>

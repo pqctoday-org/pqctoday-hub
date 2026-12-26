@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useMemo } from 'react'
-import { DeltaTable, RoleButton, SetupSheet, verbLabel } from '@/components/grammar'
+import { DeltaTable, Expander, RoleButton, SetupSheet, verbLabel } from '@/components/grammar'
 import { formatBytes, formatRatio } from '@/lib/format'
 import { CalculatorNumberInput } from '@/components/Playground/common/CalculatorNumberInput'
 import { PlaygroundToolOutput } from '@/components/Playground/toolFrame/PlaygroundToolOutput'
@@ -73,8 +73,8 @@ export function CertCapacityCalculator() {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-4 space-y-2">
-        <h2 className="text-lg font-semibold">Certificate size and storage explorer</h2>
+      <div className="rounded-xl border border-border bg-card p-4 space-y-2">
+        <h2 className="type-section-title">Certificate size and storage explorer</h2>
         <p className="text-sm text-muted-foreground">
           Educational estimates for entirely classical or entirely PQC chains. Each example uses one
           algorithm and parameter set throughout.
@@ -92,7 +92,7 @@ export function CertCapacityCalculator() {
       <SetupSheet
         count={fields.length}
         current={`${format(inputs.certCount)} certificates`}
-        className="glass-panel p-4"
+        className="rounded-xl border border-border bg-card p-4"
       >
         <div className="grid gap-4 md:grid-cols-2">
           {fields.map((f) => (
@@ -156,8 +156,8 @@ export function CertCapacityCalculator() {
           />
         }
       />
-      <div className="glass-panel p-4 space-y-2 text-sm">
-        <h3 className="font-semibold">How to read these estimates</h3>
+      <div className="rounded-xl border border-border bg-card p-4 space-y-2 text-sm">
+        <h3 className="type-block-title">How to read these estimates</h3>
         <p>
           Certificate = raw public key + public-key encoding allowance + issuer signature + template
           overhead.
@@ -175,8 +175,7 @@ export function CertCapacityCalculator() {
           authentication are excluded. This is not total handshake bandwidth or a latency estimate.
           Signing and key exchange are separate: PQC certificates can accompany hybrid key exchange.
         </p>
-        <details>
-          <summary className="cursor-pointer">Size sources and encoding assumptions</summary>
+        <Expander title="Size sources and encoding assumptions" compact>
           <ul className="list-disc pl-5 mt-2 space-y-1">
             {rows.map((r) => (
               <li key={r.algorithm}>
@@ -188,7 +187,7 @@ export function CertCapacityCalculator() {
             ECDSA DER signatures vary in length; this example uses a 72 B upper bound. The template
             allowance is illustrative, not a measured certificate size.
           </p>
-        </details>
+        </Expander>
       </div>
       <div className="flex flex-wrap gap-2">
         {!framed && <RoleButton onClick={exportCsv}>Download estimate (CSV)</RoleButton>}

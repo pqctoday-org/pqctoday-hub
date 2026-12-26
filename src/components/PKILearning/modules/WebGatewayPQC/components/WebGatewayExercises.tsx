@@ -45,12 +45,12 @@ const SCENARIOS: Scenario[] = [
     title: 'CDN Origin Shield Migration',
     icon: Globe,
     context:
-      'You operate a SaaS platform serving 50M monthly users behind Cloudflare CDN. Cloudflare already terminates PQC hybrid TLS to clients, but your 12 origin servers still use classical RSA-2048 certificates with 1-year validity.',
+      'You operate a SaaS platform serving 50M monthly users behind Cloudflare CDN. Cloudflare already terminates PQC hybrid TLS to clients, but your 12 origin servers still use classical RSA-2048 certificates from a private CA with 1-year validity.',
     tasks: [
       'Compare re-encrypt-backend and split TLS patterns for your CDN-to-origin connection',
       'Evaluate whether origin shielding reduces your certificate migration scope',
-      'Plan the certificate rotation from RSA-2048 to ML-DSA-65 across 12 origin servers',
-      'Set a phased rollout (90 days) and identify the risk window where mixed algorithms exist',
+      'Plan the certificate rotation from RSA-2048 to ML-DSA-65 (private CA) across 12 origin servers',
+      'Set a phased rollout (90 days) and work out from the batch schedule which days have both certificate types',
     ],
     productionCheck:
       'Decision & evidence: Confirm both CDN edge-to-origin TLS settings and origin ACME/CLM automation support the target certificate profile, and capture negotiated groups on both the client-to-edge and edge-to-origin legs.',
@@ -67,7 +67,7 @@ const SCENARIOS: Scenario[] = [
     tasks: [
       'Calculate the handshake-layer byte budget of hybrid PQC handshakes at 100K new connections/sec',
       'Inspect the separate effect of RFC 8879 certificate compression versus connection reuse (lowering the explicit new-handshake rate)',
-      'Export the declared boundary notes showing which combinations are modeled versus unmeasured',
+      'Export the notes that say what is counted and which combinations were not measured',
       'Design a staging load test on your HAProxy cluster to measure actual CPU, latency, and peak-event headroom',
     ],
     productionCheck:
@@ -91,7 +91,7 @@ export const WebGatewayExercises: React.FC<WebGatewayExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Practical Exercises</h2>
+        <h2 className="type-section-title mb-2">Practical Exercises</h2>
         <p className="text-sm text-muted-foreground">
           Apply what you&apos;ve learned to real-world scenarios. Each exercise uses the workshop
           tools to solve a concrete PQC gateway deployment challenge.
@@ -106,10 +106,10 @@ export const WebGatewayExercises: React.FC<WebGatewayExercisesProps> = ({
               <div className="p-2 rounded-lg bg-primary/10">
                 <Icon size={20} className="text-primary" />
               </div>
-              <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+              <h3 className="type-block-title">{scenario.title}</h3>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="p-4">
               <div className="text-xs font-bold text-foreground mb-1">Scenario</div>
               <p className="text-sm text-muted-foreground">{scenario.context}</p>
             </div>
@@ -144,7 +144,7 @@ export const WebGatewayExercises: React.FC<WebGatewayExercisesProps> = ({
                   variant="ghost"
                   key={stepLink.label}
                   onClick={() => handleOpenStep(stepLink.step)}
-                  className="text-xs px-2 py-1 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors"
+                  className="text-xs px-2 py-1 bg-primary/10 text-primary rounded hover:bg-primary/20 transition-colors max-md:min-h-touch"
                 >
                   {stepLink.label}
                 </Button>

@@ -115,14 +115,14 @@ const Toggle: React.FC<{
 
 type ChipState = 'on' | 'off' | 'gone'
 
-/** A small labelled box for a key or a record; the state is also written in words. */
+/** A small labeled box for a key or a record; the state is also written in words. */
 const Chip: React.FC<{ label: string; state?: ChipState; note?: string }> = ({
   label,
   state = 'on',
   note,
 }) => (
   <span
-    className={`inline-flex flex-wrap items-center gap-x-1.5 rounded border px-2 py-1 text-[11px] ${
+    className={`inline-flex flex-wrap items-center gap-x-1.5 rounded border px-2 py-1 type-small ${
       state === 'on'
         ? 'border-primary/50 bg-primary/10 text-foreground'
         : state === 'gone'
@@ -131,7 +131,7 @@ const Chip: React.FC<{ label: string; state?: ChipState; note?: string }> = ({
     }`}
   >
     <span className={`font-mono ${state === 'gone' ? 'line-through' : ''}`}>{label}</span>
-    {note && <span className="text-[10px]">{note}</span>}
+    {note && <span className="type-small">{note}</span>}
   </span>
 )
 
@@ -168,7 +168,7 @@ const RotationIllustration: React.FC<{ viz: RotationViz }> = ({ viz }) => (
       {viz.manifest && <Chip label="rotation manifest" note="signed" />}
       {viz.retirement && <Chip label="retirement record" note="signed, public" />}
     </Party>
-    <div className="flex items-center justify-center text-[11px] text-muted-foreground text-center sm:w-36">
+    <div className="flex items-center justify-center type-small text-muted-foreground text-center sm:w-36">
       {viz.arrow ? <span>→ {viz.arrow} →</span> : <span>&nbsp;</span>}
     </div>
     <Party title="FHE server" sub="no secret">
@@ -218,7 +218,7 @@ const SharedIllustration: React.FC<{ viz: SharedViz }> = ({ viz }) => (
       </Party>
     </div>
     {viz.arrows.length > 0 && (
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 type-small text-muted-foreground">
         {viz.arrows.map((a) => (
           <li key={`${a.from}${a.to}${a.label}`}>
             <span className="font-mono text-foreground">
@@ -243,7 +243,10 @@ export const RotationAttemptPanel: React.FC<{ onInteract?: () => void }> = ({ on
   const [newSecret, setNewSecret] = useState<RotationNewSecret>('token-made')
   const out = rotationAttempt(session, newSecret)
   return (
-    <div className="glass-panel p-3 space-y-3" data-testid="rotation-attempt">
+    <div
+      className="rounded-2xl border border-border bg-card p-3 space-y-3"
+      data-testid="rotation-attempt"
+    >
       <p className="text-sm font-semibold text-foreground">Try to start a rotation</p>
       <p className="text-xs text-muted-foreground">
         The token checks the session first, then the parameter set, whether the seeds differ,
@@ -309,10 +312,13 @@ export const RotationView: React.FC<{ onInteract: () => void }> = ({ onInteract 
           onInteract()
         }}
       />
-      <div className="glass-panel p-3 space-y-3" data-testid="rotation-step">
+      <div
+        className="rounded-2xl border border-border bg-card p-3 space-y-3"
+        data-testid="rotation-step"
+      >
         <RotationIllustration viz={step.viz} />
         <p className="text-xs font-mono text-muted-foreground">{step.actor}</p>
-        <h4 className="text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title">{step.title}</h4>
         <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
         {step.numbers && (
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
@@ -337,7 +343,7 @@ export const RotationView: React.FC<{ onInteract: () => void }> = ({ onInteract 
         </div>
       </div>
       <RotationAttemptPanel onInteract={onInteract} />
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
         <p>
           <strong className="text-foreground">Measured, N = 2¹⁶:</strong> the rotation key is{' '}
           {ROTATION_MEASURED.keyBytes.toLocaleString('en-US')} B (
@@ -371,7 +377,10 @@ export const SharedSwitchesPanel: React.FC<{ onInteract?: () => void }> = ({ onI
   const [flooding, setFlooding] = useState(false)
   const out = sharedOutcome(independent, flooding)
   return (
-    <div className="glass-panel p-3 space-y-3" data-testid="shared-switches">
+    <div
+      className="rounded-2xl border border-border bg-card p-3 space-y-3"
+      data-testid="shared-switches"
+    >
       <p className="text-sm font-semibold text-foreground">What does sharing fix, and what not?</p>
       <p className="text-xs text-muted-foreground">Approvals for the two tokens</p>
       <Toggle
@@ -457,10 +466,13 @@ export const SharedDecryptView: React.FC<{ onInteract: () => void }> = ({ onInte
           onInteract()
         }}
       />
-      <div className="glass-panel p-3 space-y-3" data-testid="shared-step">
+      <div
+        className="rounded-2xl border border-border bg-card p-3 space-y-3"
+        data-testid="shared-step"
+      >
         <SharedIllustration viz={step.viz} />
         <p className="text-xs font-mono text-muted-foreground">{step.actor}</p>
-        <h4 className="text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title">{step.title}</h4>
         <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
         {step.numbers && (
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">

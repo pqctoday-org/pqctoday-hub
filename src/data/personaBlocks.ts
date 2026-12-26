@@ -110,9 +110,9 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     architect:
       'Read KBKDF vs HKDF — Choosing the Right KDF before the run: it says when SP 800-108 counter mode and when HKDF is the right choice for splitting one master secret into encryption, MAC and IV keys.',
     researcher:
-      'Open What runs live vs. simulated? to see that the QKD retrieval is a modelled REST exchange while the derivation runs in the PKCS#11 log; the QKD/HSM PQC Known Answer Tests panel runs the KDF checks and labels each result with its evidence class.',
+      'Open What runs live vs. simulated? to see that the QKD retrieval is a modeled REST exchange while the derivation runs in the PKCS#11 log; the QKD/HSM PQC Known Answer Tests panel runs the KDF checks and labels each result with its evidence class.',
     'cert-engineer':
-      'Follow the SP 800-108 counter-mode derivation in the PKCS#11 log, then run the QKD/HSM PQC Known Answer Tests panel: each KDF check carries its evidence class, and What runs live vs. simulated? says the QKD retrieval is modelled.',
+      'Follow the SP 800-108 counter-mode derivation in the PKCS#11 log, then run the QKD/HSM PQC Known Answer Tests panel: each KDF check carries its evidence class, and What runs live vs. simulated? says the QKD retrieval is modeled.',
   },
   '/playground/tee-channel': {
     architect:
@@ -120,13 +120,20 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     researcher:
       'Open What runs live vs. simulated? before reading the results: the ML-DSA-65 attestation key, ML-KEM key agreement and the AES key wrap run in the PKCS#11 call log, and the attestation transport is simulated.',
   },
+  '/playground/cloud-kms-key-exchange': {
+    developer:
+      'Pick AWS KMS, Google Cloud KMS, or Azure, run the classical RSA import next to the HPKE import, and inspect the wrapped blob sizes and PKCS#11 calls at each step.',
+    architect:
+      'Compare classical `CKM_RSA_AES_KEY_WRAP` BYOK imports against post-quantum ML-KEM / X-Wing HPKE flows to plan cloud KMS key-custody migration without calling a live cloud API.',
+    ops: 'Inspect the import-token and key-wrapping steps for each cloud provider to verify what your on-premises HSM must support before planning BYOK key-import cutover.',
+  },
   '/playground/tls-simulator': {
     developer:
-      'Choose a key share such as X25519MLKEM768 and a signature algorithm such as mldsa65 on the client and server panels, then Run handshake: the TXT and HEX views show every handshake message and Config is the OpenSSL configuration that produces it.',
+      'Choose a key share such as X25519MLKEM768 and a sample certificate such as ML-DSA-44 or ML-DSA-87 on the client and server panels, then Run handshake: the TXT and HEX views show every handshake message and Config is the OpenSSL configuration that produces it.',
     architect:
       'Compare the handshake with P-256 against ML-KEM-768 and a hybrid: the message sizes and the Trusted Root CA and mTLS options show what a PQC certificate chain adds to every connection.',
     researcher:
-      'The supported set is listed at the top (pure ML-DSA certificates, hybrid key shares per the IETF drafts); use INSPECT and the HEX view to check the key share and signature encodings against the drafts.',
+      'The supported set is listed at the top (pure ML-DSA certificates, hybrid key shares per RFC 9954 and RFC 10024); use INSPECT and the HEX view to check the key share and signature encodings against the specifications.',
     ops: 'Set the server side the way your edge is configured, tick Require client certificate (mTLS) if you use it, and run the interaction: Config is the snippet shape you will deploy, and the Learn module holds the Apache, nginx, HAProxy and Caddy versions.',
     curious:
       'Leave the settings as they are and press Run handshake: your browser runs a real TLS 1.3 connection whose key exchange (X25519MLKEM768) is post-quantum, while the RSA certificate that proves who the server is stays classical. It is a teaching run, not a test of any product or of what your own browser uses.',
@@ -142,7 +149,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/pqc-ssh-sim': {
     developer:
-      'Pick a key exchange such as mlkem768-curve25519-sha256 (marked REAL) and a host key like ssh-mldsa-65, press Run comparison, read the Run Log and Wire Packets tabs beside the classical baseline, and use Show PKCS#11 calls.',
+      'Pick a key exchange such as mlkem768x25519-sha256 (marked REAL) and a host key like ssh-mldsa-65, press Run comparison, read the Run Log and Wire Packets tabs beside the classical baseline, and use Show PKCS#11 calls.',
     architect:
       'Compare the displayed algorithm identifiers, byte counts and timing for the classical and PQC samples. Check the retained result origin: a modeled operation trace does not measure network round trips or establish authentication. The Host Trust & TOFU note explains the host-key transition context.',
     researcher:
@@ -226,7 +233,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'Pick a profile in Select Profile and read the constraints it applies, then compare the parsed certificate in Step 4: the fields and sizes are what a PQC key changes in a chain.',
     researcher:
       'Use the Console Output at each step to reproduce the CSR, CA, issuance and CRL outside the browser.',
-    ops: 'Run the five steps once with the default RSA key to see the full issue-and-revoke cycle, then note the Step 5 CRL: it is the artefact your revocation distribution has to carry.',
+    ops: 'Run the five steps once with the default RSA key to see the full issue-and-revoke cycle, then note the Step 5 CRL: it is the artifact your revocation distribution has to carry.',
     curious:
       'Follow the five steps in order: you make a request, create an authority, get a certificate issued, read what is inside it, and revoke it — the whole life of a certificate in one sitting.',
   },
@@ -311,7 +318,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/email-signing': {
     developer:
-      'Run Sign + Verify with ML-DSA-65 on a payload, then Encrypt + Decrypt with ML-KEM-768 and aes-256-gcm: the CMS SignedData and AuthEnvelopedData are produced by OpenSSL 3.6 WASM, and Use HSM key routes the signing key through softhsmv3.',
+      'Run Sign + Verify with ML-DSA-65 on a payload, then Encrypt + Decrypt with ML-KEM-768 and aes-256-gcm: the CMS SignedData and AuthEnvelopedData are produced by OpenSSL 4.1.1 WASM, and Use HSM key routes the signing key through softhsmv3.',
     architect:
       'The Dual-sign + Verify step (ML-DSA-65 with EC, marked WIP and not LAMPS composite) shows the migration-period pattern of two SignerInfos; the CMS Encryption step shows KEMRecipientInfo replacing key transport.',
     researcher:
@@ -326,7 +333,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/business/tools/board-pitch': {
     executive:
       'Fill the Executive Summary, Harvest-Now Risks, Migration Timeline and Budget Request sections in Edit, then Preview: one ask, one date, one consequence of missing it is the test the tool sets for the deck.',
-    grc: 'The Risk Assessment Summary, Governance Structure and Peer Benchmark sections are where the compliance position goes; the Recommended Actions section is what the board is asked to approve and later hold the programme to.',
+    grc: 'The Risk Assessment Summary, Governance Structure and Peer Benchmark sections are where the compliance position goes; the Recommended Actions section is what the board is asked to approve and later hold the program to.',
   },
   '/business/tools/breach-simulator': {
     executive:
@@ -345,7 +352,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/crqc-scenario': {
     executive:
-      'Set the CRQC arrival year and read which of RSA-2048, ECDSA P-256 and the others are broken by then, and the HNDL exposure window for data kept past that year; the default is the 2038 consensus median.',
+      'Set the CRQC arrival year and read which of RSA-2048, ECDSA P-256 and the others are modeled as vulnerable, and which retention periods reach that year; the default, 2038, is our interpolated midpoint of an expert survey, not a forecast.',
     grc: 'Tick your compliance deadlines against the arrival year you chose: the Compliance Deadlines panel shows which obligations fall before the algorithms break, which is the order the controls have to land in.',
   },
   '/business/tools/risk-register': {
@@ -360,7 +367,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/compliance-checklist': {
     executive:
-      'Pick the industry and primary jurisdiction and add the frameworks in scope (or star them on the Compliance page): each framework gets a checklist with a deadline and an owner, which is the compliance programme in one view.',
+      'Pick the industry and primary jurisdiction and add the frameworks in scope (or star them on the Compliance page): each framework gets a checklist with a deadline and an owner, which is the compliance program in one view.',
     grc: "Each per-framework checklist carries evidence items such as 'Crypto inventory mapped to this framework' with a compliance owner; complete Scope & context first so exclusions are recorded before the controls are.",
   },
   '/business/tools/audit-checklist': {
@@ -376,7 +383,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/business/tools/raci-builder': {
     executive:
       'Read the pre-filled matrix: each PQC activity has one Accountable role and the tool flags a row with two, because two Accountables means nobody owns it.',
-    grc: 'Set Accountable, Responsible and Consulted per activity, for example the Enterprise Architect as Accountable for Crypto Inventory; the RACI Matrix Export is the governance artefact the programme charter refers to.',
+    grc: 'Set Accountable, Responsible and Consulted per activity, for example the Enterprise Architect as Accountable for Crypto Inventory; the RACI Matrix Export is the governance artifact the program charter refers to.',
   },
   '/business/tools/policy-generator': {
     executive:
@@ -385,13 +392,13 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/kpi-dashboard': {
     executive:
-      'Switch View as to Executive and enter evidence for the three to five measures that would move if the programme stalled. The combined score stays hidden until evidence coverage is sufficient; catalog-wide figures remain a separate comparison.',
-    grc: "Enter the scores you can evidence, Customise Weights to your framework's priorities, and note which KPIs need assessment or compliance data to unlock; How this score is computed is the method to cite with the .csv export.",
+      'Switch View as to Executive and enter evidence for the three to five measures that would move if the program stalled. The combined score stays hidden until evidence coverage is sufficient; catalog-wide figures remain a separate comparison.',
+    grc: "Enter the scores you can evidence, Customize Weights to your framework's priorities, and note which KPIs need assessment or compliance data to unlock; How this score is computed is the method to cite with the .csv export.",
   },
   '/business/tools/vendor-scorecard': {
     executive:
       'Score each vendor on the six criteria, PQC Algorithm Support, FIPS 140-3 Validation, Published PQC Roadmap, Crypto Agility, SBOM/CBOM Delivery and Hybrid Mode Support: the weighted total ranks the vendors you depend on.',
-    grc: 'Set each score with the migrate catalogue as evidence and fill the Observability Tooling Notes (crypto scanner, CVE feed, SIEM rules, zero-trust enforcement): the export is the vendor-assurance record.',
+    grc: 'Set each score with the migrate catalog as evidence and fill the Observability Tooling Notes (crypto scanner, CVE feed, SIEM rules, zero-trust enforcement): the export is the vendor-assurance record.',
   },
   '/business/tools/contract-clause': {
     executive:
@@ -400,23 +407,23 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/supply-chain-matrix': {
     executive:
-      'The matrix maps the products you selected on Migrate across TLS, VPN, SSH, email and messaging by migration gap and impact: the suppliers you cannot replace inside your own deadline are the programme.',
-    grc: 'Read the Product Dependencies per domain with the catalogue evidence behind each cell; a product in the high-gap, high-impact corner is a third-party risk entry with its proof attached.',
+      'The matrix maps the products you selected on Migrate across TLS, VPN, SSH, email and messaging by migration gap and impact: the suppliers you cannot replace inside your own deadline are the program.',
+    grc: 'Read the Product Dependencies per domain with the catalog evidence behind each cell; a product in the high-gap, high-impact corner is a third-party risk entry with its proof attached.',
   },
   '/business/tools/roadmap-builder': {
     executive:
       'Track A (confidentiality, key exchange) and Track B (integrity, signatures and PKI) run in parallel on the eight-phase spine with gates G0 to G6: each phase needs an exit test, not only an end date.',
-    grc: "Add milestones against the regulatory dates listed for your countries and check the Mitigation Gateways: the Roadmap Export shows each gate's criterion, which is the evidence the programme review will ask for.",
+    grc: "Add milestones against the regulatory dates listed for your countries and check the Mitigation Gateways: the Roadmap Export shows each gate's criterion, which is the evidence the program review will ask for.",
   },
   '/business/tools/stakeholder-comms': {
     executive:
       'Write the Board / C-Suite message and set the reporting frequency and status-report format: the export is the communication plan that keeps the board informed without a second briefing.',
-    grc: 'List the stakeholders with their power and interest, set the engagement strategy per group and the escalation triggers and path: the plan documents who is told what, when, which an audit of programme governance expects.',
+    grc: 'List the stakeholders with their power and interest, set the engagement strategy per group and the escalation triggers and path: the plan documents who is told what, when, which an audit of program governance expects.',
   },
   '/business/tools/kpi-tracker': {
     executive:
       'Choose the Executive lens, select your products in Migrate and enter your own reviewed progress and compliance measures. A start year provides planning context; it does not measure progress. Missing values remain visible and the combined score requires sufficient evidence coverage.',
-    grc: 'Enter the scores you can evidence, note which measures use catalogue data for the products you selected and which need your own values, and export the .csv each period. Assessment-index history is context, not measured migration progress.',
+    grc: 'Enter the scores you can evidence, note which measures use catalog data for the products you selected and which need your own values, and export the .csv each period. Assessment-index history is context, not measured migration progress.',
   },
   '/business/tools/deployment-playbook': {
     executive:
@@ -442,7 +449,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/business/tools/crypto-architecture-diagram': {
     executive:
       'Add the applications, libraries, HSMs, protocols, key stores and certificate authorities with their dependencies: the diagram preview draws the chain and the detail lines say which components have post-quantum support yet.',
-    grc: "Capture each cryptographic component with its version and dependencies (for example an HSM's firmware and whether it has ML-DSA): the structured table and the Mermaid diagram are the inventory artefact, exportable as markdown or PDF.",
+    grc: "Capture each cryptographic component with its version and dependencies (for example an HSM's firmware and whether it has ML-DSA): the structured table and the Mermaid diagram are the inventory artifact, exportable as markdown or PDF.",
   },
   '/business/tools/management-tools-audit': {
     executive:
@@ -462,7 +469,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   '/business/tools/program-charter': {
     executive:
       'Name the sponsor, write the purpose and scope boundary, fill the Steering Committee seats and cadence, and enter the year-one budget and multi-year commitment: the export is the one-page charter that closes gate G0.',
-    grc: 'Record the mandate sign-off date, the QRPM appointment, the governance cadence and the success criteria: these are the Phase 0 records a programme review checks first.',
+    grc: 'Record the mandate sign-off date, the QRPM appointment, the governance cadence and the success criteria: these are the Phase 0 records a program review checks first.',
   },
   '/business/tools/initial-scoping': {
     executive:
@@ -471,7 +478,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/skills-team-plan': {
     executive:
-      'Enter the instances in scope: the one-FTE-per-500-instances heuristic sizes the core roles for years one and two and for production rollout, and each role gets build, borrow or buy.',
+      'Enter the instances in scope: the one-FTE-per-500-instances heuristic sizes the core roles for years one and two and for production rollout, and you choose build, borrow or buy for each role.',
     grc: 'Record the build, borrow or buy decision per core role and where the sizing comes from: the export is the resourcing evidence behind the training and staffing controls.',
   },
   '/business/tools/infra-modernization-planner': {
@@ -481,8 +488,8 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/business/tools/refresh-cycle-alignment': {
     executive:
-      'Set the planning horizon and list the refresh programmes with their years: the assets whose refresh lands after the deadline are named, and those need a decision now rather than later.',
-    grc: 'Add each funded refresh programme (data centre, SD-WAN, cloud, PKI, HSM, vendor renewals) with its year and the PQC task that rides it: the export shows which migration work has a budget line and which does not.',
+      'Set the planning horizon and list the refresh programs with their years: the assets whose refresh lands after the deadline are named, and those need a decision now rather than later.',
+    grc: 'Add each funded refresh program (data centre, SD-WAN, cloud, PKI, HSM, vendor renewals) with its year and the PQC task that rides it: the export shows which migration work has a budget line and which does not.',
   },
   '/business/tools/accelerated-execution-profile': {
     executive:
@@ -549,7 +556,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/code-signing': {
     developer:
-      'Sign a file hash with ML-DSA and verify it, build a PQC code-signing chain, simulate RPM-style hybrid ML-DSA-87 plus Ed448 package signing and walk through Sigstore keyless signing with transparency logs.',
+      'Sign a sample message with ML-DSA and verify it, build a PQC code-signing chain, simulate RPM-style hybrid ML-DSA-87 plus Ed448 package signing and walk through Sigstore keyless signing with transparency logs.',
     architect:
       'The certificate-chain step and the hybrid package-signing step show the two migration patterns for software distribution; the firmware step compares LMS, XMSS and ML-DSA trust chains for secure boot.',
     researcher:
@@ -571,7 +578,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     developer:
       'Compare seven TEE architectures in Step 1, step through remote attestation for Intel DCAP, ARM CCA and AMD SEV in Step 2, then design the TEE-to-HSM trusted channel in Step 4: the same flow the TEE-HSM Secure Channel tool runs live.',
     architect:
-      "Step 4's TEE-HSM Trusted Channel designs mutual attestation and PQC key provisioning between an enclave and an HSM, and Step 5 assesses quantum risk per TEE component into a prioritised migration plan.",
+      "Step 4's TEE-HSM Trusted Channel designs mutual attestation and PQC key provisioning between an enclave and an HSM, and Step 5 assesses quantum risk per TEE component into a prioritized migration plan.",
     researcher:
       'Step 3 covers memory encryption engines, sealing-key derivation and the Grover margin on symmetric keys; the attestation flows in Step 2 are per vendor, which is where the differences live.',
     ops: "Step 5's per-component quantum risk assessment and migration plan is the operational output; Step 1's architecture comparison says which TEE features your platforms expose today.",
@@ -586,14 +593,16 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'Use the foundations path to choose the scheme and parameter envelope; the advanced path then maps secrets, public evaluation keys, ciphertexts and controlled decryption across trust zones.',
     researcher:
       'Compare the four ISO/IEC 28033 draft scheme families and the measured implementation evidence, then use the advanced path for decryption-oracle, flooding and threshold limitations.',
+    'cert-engineer':
+      "Start with the standards and compliance section and the 'check a compliance claim' exercise: FHE itself is not FIPS-validated or FIPS-approved, and only the conventional cryptography around it (TLS, AES, key wrapping, signatures, random number generation) can be validated in a FIPS 140-3 module, so ask for the CMVP certificate and check which algorithms it lists. The HSM custody path, the default for certification engineers, then shows which FHE steps the lab's HSM runs (secret-key generation, decryption, streamed evaluation-key generation) and which it does not (homomorphic evaluation and bootstrapping).",
     ops: 'Start with the operational cost and failure boundary, then use the advanced path for controlled decryption, audit, rate limits, rotation, backup and recovery.',
     curious:
       'Follow the foundations path for the central idea: a server can calculate on encrypted data, but it pays a large performance cost and still reveals some metadata. The HSM custody material is intentionally left out of this path.',
   },
   '/learn/crypto-agility': {
     executive:
-      'Score your organisation across four crypto-agility dimensions in the last step: the result says whether the next algorithm change is a configuration change or a rebuild.',
-    grc: 'The scan of a sample enterprise for quantum-vulnerable algorithms and the four-dimension agility score are the two artefacts a governance review wants: what is exposed and how fast it can change.',
+      'Score your organization across four crypto-agility dimensions in the last step: the result says whether the next algorithm change is a configuration change or a rebuild.',
+    grc: 'The scan of a sample enterprise for quantum-vulnerable algorithms and the four-dimension agility score are the two artifacts a governance review wants: what is exposed and how fast it can change.',
     developer:
       'The first step shows algorithm-agnostic APIs swapping backends without code changes; the scanner then finds the hardcoded algorithms in a sample enterprise, which is what your codebase would look like.',
     architect:
@@ -612,7 +621,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/crypto-mgmt-modernization': {
     executive:
-      'The CPM Maturity Self-Assessment scores five pillars and four asset classes, and the ROI step models quantum-happens and quantum-never-happens scenarios: certificate outages and forgotten keys pay for the programme either way.',
+      'The CPM Maturity Self-Assessment scores five pillars and four asset classes, and the ROI step models quantum-happens and quantum-never-happens scenarios: certificate outages and forgotten keys pay for the program either way.',
     developer:
       'The Library & Hardware CBOM Builder maps SBOMs into crypto-focused CBOMs and tracks library end of life: the inventory step where your dependencies show up.',
     architect:
@@ -629,19 +638,19 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'Use the Algorithm Name Normalizer and the Curve Identifier Lookup to map the identifiers your libraries and tokens emit to the CycloneDX registry names a CBOM expects.',
     architect:
       'The registry is the shared vocabulary between discovery tools, HSMs, certificates and libraries; the lookups show where PQC families sit in it.',
-    ops: "Resolve the names your scanners and HSM logs emit to the registry's canonical entries so the same key does not appear as three assets.",
+    ops: "Resolve the names your scanners and HSM logs emit to the registry's canonical entries so the same algorithm does not appear under three names.",
   },
   '/learn/dnssec-pqc': {
     developer:
       'Compare RSA, ECDSA, Ed25519, ML-DSA-44 and SLH-DSA signature sizes against DNS response limits in Step 1, then walk the root, TLD and domain validation chain to see where algorithm 18 sits today.',
     architect:
-      "The PQ Validation Chain Walkthrough and the Deployment Roadmap Tracker set Cloudflare's resolver-side pilot against the DNS root's separate rollover estimate: the dependencies a signed-zone plan waits on.",
+      "The PQ Validation Chain Walkthrough and the Deployment Roadmap Tracker set Cloudflare's resolver-side pilot against the DNS root's separate rollover plans: the dependencies a signed-zone plan waits on.",
     ops: 'Check DNS UDP fragmentation, EDNS0 buffer sizes, and TCP fallback impact under ML-DSA-44 and SLH-DSA before planning authoritative zone-signing and resolver rollouts.',
   },
   '/learn/data-asset-sensitivity': {
     executive:
-      'Catalogue data assets by type, sensitivity tier and retention, score them across four weighted dimensions, and read the prioritised migration list: not every dataset moves on the same timeline.',
-    grc: 'The Classification Challenge scores ten real scenarios on the four-tier model and the conflict step resolves GDPR, HIPAA and CNSA obligations against each other; the output is a prioritised list with recommended algorithms.',
+      'Catalogue data assets by type, sensitivity tier and retention, score them across four weighted dimensions, and read the prioritized migration list: not every dataset moves on the same timeline.',
+    grc: 'The Classification Challenge scores ten real scenarios on the four-tier model and the conflict step resolves GDPR, HIPAA and CNSA obligations against each other; the output is a prioritized list with recommended algorithms.',
     researcher:
       'The four-dimension composite score and the multi-framework conflict resolution are explicit methods (NIST RMF, ISO 27005, FAIR), so the priority map is reproducible.',
     curious:
@@ -649,7 +658,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/database-encryption-pqc': {
     developer:
-      'Map the encryption layers of a database in Step 1, step through the TDE migration from AES-256 to an ML-KEM-wrapped key hierarchy, and check queryable encryption schemes against PQC compatibility in Step 4.',
+      'Map the encryption layers of a database in Step 1, step through a TDE protector change that keeps AES-256 data encryption, and check queryable encryption schemes against PQC compatibility in Step 4.',
     architect:
       'The BYOK Architecture Designer in Step 3 places key ownership with an external PQC KMS; the readiness assessment in Step 5 covers the fleet.',
     researcher:
@@ -690,7 +699,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     architect:
       'The KEM-based encryption step (RFC 9629) replaces key transport with KEMRecipientInfo; the certificate-structure step shows what a PQC S/MIME certificate changes for relying parties.',
     researcher:
-      'The CMS SignedData and AuthEnvelopedData structures are shown in ASN.1 with the RFC references; the live step runs real OpenSSL 3.6 through the PKCS#11 provider.',
+      'The CMS SignedData and AuthEnvelopedData structures are shown in ASN.1 with the RFC references; the live step runs real OpenSSL 4.1.1 through the PKCS#11 provider.',
     curious:
       'A signature on an email has to be trustworthy for years; this module shows what a signed and an encrypted message are made of and what changes for post-quantum algorithms.',
   },
@@ -715,7 +724,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/exec-quantum-impact': {
     executive:
-      "Use the nine-question Organisational Evidence Scope to record Yes, No or Unknown, identify missing evidence and name who should supply it. Then explore the sample action plan; neither the checklist nor the plan measures your organisation's exposure or determines which obligations apply.",
+      "Use the nine-question Organisational Evidence Scope to record Yes, No or Unknown, identify missing evidence and name who should supply it. Then explore the sample action plan; neither the checklist nor the plan measures your organization's exposure or determines which obligations apply.",
   },
   '/learn/5g-security': {
     developer:
@@ -791,7 +800,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/mls-group-messaging': {
     developer:
-      'TreeKEM, HPKE and a PKCS#11-backed OpenMLS provider: the workshop tool runs the ML-DSA-65 credential signing, the ML-KEM-768 HPKE node update and the AES-128-GCM message encryption, then adds members to the ratchet tree.',
+      'TreeKEM, HPKE and a PKCS#11-backed OpenMLS provider: the workshop tool runs the ML-DSA-65 credential signing, the ML-KEM-768 node update step and the AES-128-GCM message encryption, then adds members to the ratchet tree.',
     architect:
       "Group key agreement that scales to thousands while signature keys stay in the HSM: the tool's Add, Remove and Update on the ratchet tree show how many nodes re-key per change.",
     researcher:
@@ -810,8 +819,8 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'Build the roadmap with milestones on the regulatory deadlines for your countries, the stakeholder communication plan and the KPI tracker: the operating model that turns a mandate into shipped systems.',
     grc: 'The roadmap overlays framework deadlines on your milestones and the KPI tracker pulls live data; the execution checklist covers pre-migration, migration and validation, which is the evidence trail.',
     researcher:
-      "The roadmap's deadlines come from the live compliance data and the KPI tracker scores from the migrate catalogue, so both are checkable against their sources.",
-    ops: 'The step-by-step execution checklist from pre-migration through validation is the runbook; the roadmap and KPI tracker are what the programme office reports from.',
+      "The roadmap's deadlines come from the live compliance data and the KPI tracker scores from the migrate catalog, so both are checkable against their sources.",
+    ops: 'The step-by-step execution checklist from pre-migration through validation is the runbook; the roadmap and KPI tracker are what the program office reports from.',
     curious:
       'A migration is a project with dates, people to tell and numbers to watch; the module builds each of the three in turn.',
   },
@@ -831,14 +840,14 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/network-security-pqc': {
     architect:
-      'Simulate TLS-intercept proxy behaviour with PQC certificate chains, design a quantum-safe zero-trust network access architecture, and analyse PQC payload sizes against TCP initial congestion windows.',
+      'Simulate TLS-intercept proxy behavior with PQC certificate chains, design a quantum-safe zero-trust network access architecture, and analyse PQC payload sizes against TCP initial congestion windows.',
     researcher:
       'The initcwnd analysis and the DPI-with-larger-certificates simulation quantify what PQC handshakes do to inspection appliances; the vendor comparison across Cisco, Palo Alto, Fortinet, Juniper and Check Point records the schedules.',
     ops: 'Analyse NGFW cipher suites and the impact of enabling PQC, configure IDS/IPS rule categories for PQC traffic, and read the vendor roadmaps: the appliances migrate on different schedules you plan around.',
   },
   '/learn/os-pqc': {
     developer:
-      'Audit the OS crypto components, then configure system-wide TLS policy on RHEL, Ubuntu and Windows, migrate SSH host keys to ML-DSA-65 with the sshd_config changes, and move RPM and DEB signing from RSA-4096 to ML-DSA-65.',
+      'Audit the OS crypto components, then configure system-wide TLS policy on RHEL, Ubuntu and Windows, plan post-quantum SSH host keys with the sshd_config changes, and move RPM and DEB signing from RSA-4096 to ML-DSA-65.',
     architect:
       'FIPS 140-3 module PQC inclusion and the hybrid FIPS design in Step 5 decide what the platform layer can offer applications; the audit in Step 1 is the inventory.',
     researcher:
@@ -876,23 +885,23 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     developer:
       'Sort and filter the nine signature on-ramp candidates by use case in Step 3, and read the cryptanalysis timeline: choosing the wrong scheme means migrating twice.',
     architect:
-      'The Standardisation Lifecycle step advances a candidate through the NIST rounds, and the Future Rounds Forecaster says where each is likely to land: the basis for not betting a design on one scheme.',
+      'The Standardization Lifecycle step advances a candidate through the NIST rounds, and the Future Rounds Forecaster says where each is likely to land: the basis for not betting a design on one scheme.',
     researcher:
-      'The animated visualisers for MPCitH, multivariate, isogeny and lattice families, the cryptanalysis timeline with every attack and reparameterisation, and the worldwide map of KpqC, CACR and ISO/IEC tracks.',
+      'The animated visualisers for MPCitH, multivariate, isogeny and lattice families, the cryptanalysis timeline with every attack and reparameterization, and the worldwide map of KpqC, CACR and ISO/IEC tracks.',
     curious:
       'How a new cryptographic algorithm becomes a standard: pick a candidate and advance it through the rounds, watching what an attack does to it along the way.',
   },
   '/learn/pqc-governance': {
     executive:
       "Define roles and responsibilities, generate the policy templates and design the governance KPI dashboard for board reporting: without a policy naming owners, deadlines and exceptions, migration is everyone's job and no one's.",
-    grc: 'The RACI step, the policy generator and the escalation-tier step that evaluates exception requests are the governance controls a framework expects, each producing an exportable artefact.',
+    grc: 'The RACI step, the policy generator and the escalation-tier step that evaluates exception requests are the governance controls a framework expects, each producing an exportable artifact.',
     researcher:
       "The governance model's roles, policy structure and exception criteria are explicit and map to the Command Center tools the module hands off to.",
   },
   '/learn/pqc-risk-management': {
     executive:
       'Model when a cryptographically relevant quantum computer could arrive, build the risk register, assign treatments and read the residual risk: priority without waiting for a certainty that will never come.',
-    grc: 'The register with likelihood and impact, the treatment step with residual risk, and the Compliance Gap Analysis against CNSA 2.0 and NIST IR 8547 deadlines are the risk artefacts an audit expects.',
+    grc: 'The register with likelihood and impact, the treatment step with residual risk, and the Compliance Gap Analysis against CNSA 2.0 and NIST IR 8547 deadlines are the risk artifacts an audit expects.',
     researcher:
       'The CRQC timeline scenarios are parameterised and the register is built from real threat data on this site; the heatmap method is explicit.',
     curious:
@@ -902,7 +911,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     developer:
       'Run an active PQC readiness scan against simulated endpoints, build the interoperability matrix of client and server combinations and run the known-answer and functional tests against the SoftHSMv3 WASM engine.',
     architect:
-      "Design the performance test plan comparing classical, hybrid and PQC, then compose the complete validation programme from your migration scope: what 'PQC-working' rather than 'PQC-capable' has to prove.",
+      "Design the performance test plan comparing classical, hybrid and PQC, then compose the complete validation program from your migration scope: what 'PQC-working' rather than 'PQC-capable' has to prove.",
     researcher:
       'The TVLA side-channel assessment visualiser for ML-KEM and ML-DSA and the KAT runs against the WASM engine are the measurable parts; the passive tap classifier shows what discovery can see.',
     ops: 'The passive tap and SPAN classifier and the active endpoint scan are what you run on the network; the interoperability matrix says which client and server pairs complete.',
@@ -915,7 +924,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     architect:
       "The Quantum Threat Timeline models HNDL risk per pipeline asset under different CRQC arrival years; the Policy-as-Code Enforcer is where the architecture's algorithm decisions become enforceable.",
     researcher:
-      'The four-panel Crypto Posture Monitor (Prometheus metrics, SIEM queries, capacity) shows what a measured pipeline posture looks like; the signing-tool comparison records current PQC readiness.',
+      'The four-panel Crypto Posture Monitor (Prometheus metrics, SIEM queries, capacity) shows, with illustrative figures, what a pipeline posture view can and cannot tell you; the signing-tool comparison records current PQC readiness.',
     ops: 'The Crypto Posture Monitor and the container-signing migration are the operational pieces; the pipeline inventory in Step 1 finds the defaults nobody chose deliberately.',
   },
   '/learn/pqc-grc': {
@@ -971,11 +980,11 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/secrets-management-pqc': {
     developer:
-      'Classify secret types by HNDL exposure, simulate Vault transit operations with PQC algorithms, and integrate PQC-safe secrets into Kubernetes, GitHub Actions and Terraform in the Pipeline Integration Lab.',
+      'Classify secret types by HNDL exposure, compare Vault transit operations with an application-side ML-KEM envelope, and integrate PQC-safe secrets into Kubernetes, GitHub Actions and Terraform in the Pipeline Integration Lab.',
     architect:
       'The Rotation Policy Designer with automated TTL recommendations and the cloud provider comparison across AWS, Azure, GCP and Vault are the design decisions; a five-year rotation policy needs a plan now.',
     researcher:
-      'The provider comparison records current PQC readiness of the secrets managers, and the Vault transit simulator shows the operations with PQC algorithms.',
+      'The provider comparison records current PQC readiness of the secrets managers, and the Vault transit simulator compares the operations and their post-quantum sizes.',
     ops: 'The rotation policy designer and the pipeline integration steps are the operational changes; the classification step says which secrets go first.',
   },
   '/learn/secure-boot-pqc': {
@@ -989,24 +998,24 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/learn/skills-team-structure': {
     executive:
-      'Convert the estate size into an FTE estimate with the 1-FTE-per-500-instances heuristic, then build the Crypto Champion roster: who does the migration, by when.',
-    grc: "The Team Sizing Calculator and the champion roster with each champion's four readiness commitments are the staffing evidence behind the programme's training and ownership controls.",
+      'Convert the estate size into an FTE estimate (one delivery FTE per 500 instances, plus coordination roles this site adds), then build the Crypto Champion roster: who does the migration.',
+    grc: "The Team Sizing Calculator and the champion roster with each champion's four readiness commitments are the staffing evidence behind the program's training and ownership controls.",
   },
   '/learn/soc-implementation-pqc': {
-    grc: 'The five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, HNDL indicators) and the coverage planner are the monitoring controls to evidence; the readiness score across nine criteria is the gap.',
+    grc: 'The five detection use cases (hybrid downgrade, crypto drift, certificate-lifecycle anomalies, signature integrity, theft of long-lived data) and the coverage planner are the monitoring controls to evidence; the readiness score across nine criteria is the gap.',
     architect:
       "The posture registry the detections depend on and the phased SOC implementation plan are the design work; the coverage planner sets each capability's target state.",
     ops: 'Plan coverage across the five detection use cases and score SOC readiness across nine criteria: a SOC that cannot detect hybrid downgrade misses a PQC incident even after a perfect migration.',
   },
   '/learn/standards-bodies': {
     executive:
-      'Classify twelve organisations by type, scope and authority, then trace the chain from algorithm standard to certification programme to compliance mandate: who requires what, where.',
+      'Classify twelve organizations by type, scope and authority, then trace the chain from algorithm standard to certification program to compliance mandate: who requires what, where.',
     grc: "The Standards, Certification and Compliance chain and the five-region by four-type coverage grid are the map of which body's requirement applies in each jurisdiction; the scored scenarios test it.",
     researcher:
       'Twelve bodies with founding, scope and authority, the standard-to-certification-to-compliance chain and the regional grid: the reference for citing the right body.',
-    ops: 'The regional coverage grid says which certification programme a product in a given region has to hold; the scenarios show how to pick the right body for a question.',
+    ops: 'The regional coverage grid says which certification program a product in a given region has to hold; the scenarios show how to pick the right body for a question.',
     curious:
-      'Who decides which cryptography is allowed, who checks products, and who makes rules: the module sorts the alphabet soup of organisations into three jobs and five regions.',
+      'Who decides which cryptography is allowed, who checks products, and who makes rules: the module sorts the alphabet soup of organizations into three jobs and five regions.',
     'cert-engineer':
       'Optional orientation for this role, placed first on your path: the standard-to-certification-to-compliance chain separates who writes a standard, who certifies against it and who mandates it — the order in which a certificate should be read. The FIPS 140-3, ACVP, Common Criteria and EUCC modules that follow go into each scheme in depth.',
   },
@@ -1039,29 +1048,36 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     developer:
       'The longevity calculator sets how long a signature must remain evaluable; the ETSI TS 119 312 hybrid combinations step lists the algorithm pairings to implement.',
     architect:
-      'Timestamping, proof of existence, long-term validation and re-timestamping are the mechanisms; the standards supersession explorer shows the same ETSI standard before and after PQC.',
-    ops: 'The longevity calculator and the re-timestamping mechanism define the maintenance a long-lived signature archive needs; the ETSI hybrid table says which combinations conform.',
+      'Timestamping, proof of existence, long-term validation and re-timestamping are the mechanisms; the standards supersession explorer shows the same ETSI standard before and after it added post-quantum algorithms.',
+    ops: 'The longevity calculator and the re-timestamping mechanism define the maintenance a long-lived signature archive needs; the ETSI hybrid table lists the combinations ETSI recommends.',
   },
-  '/learn/vpn-ssh-pqc': {
+  '/learn/vpn-pqc': {
     developer:
-      'Step through IKEv2 in Classical, Hybrid and Pure PQC modes, compare SSH key exchange with curve25519, sntrup761 and mlkem768, and compare IKEv2, SSH, WireGuard and TLS 1.3 sizes and round trips.',
+      'Step through IKEv2 in Classical, Hybrid and Pure PQC modes, and compare IKEv2, SSH, WireGuard and TLS 1.3 sizes and round trips.',
     researcher:
-      'The protocol comparison of sizes, RTTs and features across IKEv2, SSH, WireGuard and TLS 1.3 is the measurement; the VPN and SSH simulators produce the packets.',
-    ops: 'The IKEv2 modes and the SSH KEX comparison are what your VPN and SSH configurations will carry; the simulators produce the strongSwan config and the sshd changes.',
+      'The protocol comparison of sizes, RTTs and features across IKEv2, SSH, WireGuard and TLS 1.3 is the measurement; the VPN simulator produces the packets.',
+    ops: 'The IKEv2 modes are what your VPN configurations will carry; the simulator produces the strongSwan config.',
+  },
+  '/learn/ssh-pqc': {
+    developer:
+      'Compare SSH key exchange with curve25519, sntrup761 and mlkem768, then run an OpenSSH handshake with the host key type you choose.',
+    researcher:
+      'Key exchange and signature sizes for each SSH method are the measurement; the SSH simulator lists the messages and marks which runs are modeled.',
+    ops: 'The SSH KEX comparison is what your SSH configurations will carry; the simulator and the config generator produce the sshd changes.',
   },
   '/learn/vendor-risk': {
     executive:
-      'Select the products you run from the Migrate catalogue, score the vendors on PQC readiness from real product data, and read the three scenarios: a critical vendor without a roadmap is the one to act on.',
+      'Select the products you run from the Migrate catalog, score the vendors on PQC readiness from real product data, and read the three scenarios: a critical vendor without a roadmap is the one to act on.',
     grc: 'Score vendors from product data rather than marketing pages, generate the contract clauses, and map dependencies across infrastructure layers; the FIPS-validation-gap scenario is the audit finding to look for.',
     researcher:
-      "The scoring uses the migrate catalogue's product records, so every score can be traced to a row with its evidence.",
+      "The scoring uses the migrate catalog's product records, so every score can be traced to a row with its evidence.",
     ops: 'Map vendor dependencies across your infrastructure layers in Step 4: the appliance vendors on your critical path are the ones whose roadmaps decide your cutover dates.',
   },
   '/learn/verification-closure': {
     executive:
       'Retire one classical asset through deprecate, remove, verify removed and close, plan which systems to verify with what proof per tier, and hand standing capabilities to permanent owners: done means proven, not ticketed.',
     grc: 'The Verification Coverage Planner sets the proof per tier, and the Closure & Handover Register records the transfer of standing capabilities: the closure evidence the Migration Verification tool collects.',
-    ops: 'The Decommission Checklist is the runbook for retiring a classical asset; the coverage planner says which systems need observed-behaviour proof and which a lighter check.',
+    ops: 'The Decommission Checklist is the runbook for retiring a classical asset; the coverage planner says which systems need observed-behavior proof and which a lighter check.',
   },
   '/learn/web-gateway-pqc': {
     developer:
@@ -1073,6 +1089,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
 }
 
 export function personaBlocksFor(route: string): PersonaBlockSet | undefined {
+  const key = route === '/playground/cacp' ? '/playground/cacp-kmip' : route
   // eslint-disable-next-line security/detect-object-injection -- route is a literal from the calling component
-  return PERSONA_BLOCKS[route]
+  return PERSONA_BLOCKS[key]
 }

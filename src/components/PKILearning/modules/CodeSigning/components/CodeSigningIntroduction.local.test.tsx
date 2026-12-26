@@ -20,7 +20,7 @@ describe('Code signing introduction keeps each threat and date in its own catego
     expect(t).not.toMatch(/All deployed NSS must use CNSA 2\.0 signatures/)
     expect(t).not.toMatch(/Full quantum-resistant enforcement/)
     expect(t).not.toMatch(/2033.{0,3}35/)
-    // General dates are given separately, labelled as not specific to signing.
+    // General dates are given separately, labeled as not specific to signing.
     expect(t).toMatch(/not specific to signing/)
     expect(t).toMatch(/31 December 2031/)
   })

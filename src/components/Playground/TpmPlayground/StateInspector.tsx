@@ -81,7 +81,7 @@ export function StateInspector({ objects, isWasmReady }: StateInspectorProps) {
   return (
     <div className="space-y-6">
       <div className="bg-background border border-border rounded-lg overflow-hidden">
-        <div className="bg-muted/30 px-4 py-2 border-b border-border text-xs font-bold text-muted-foreground uppercase flex items-center gap-2">
+        <div className="type-eyebrow bg-muted/30 px-4 py-2 border-b border-border font-bold text-muted-foreground flex items-center gap-2">
           <Database className="h-4 w-4" />
           Active Object Table
         </div>
@@ -104,7 +104,7 @@ export function StateInspector({ objects, isWasmReady }: StateInspectorProps) {
                 Transient slots: {transientHandles.length}/{TRANSIENT_SLOT_BUDGET} in use
               </span>
               {transientHandles.length > 0 && (
-                <span className="ml-2 font-mono text-[10px]">
+                <span className="ml-2 font-mono type-code">
                   {transientHandles.map((h) => `0x${h.toString(16)}`).join(', ')}
                 </span>
               )}
@@ -132,7 +132,7 @@ export function StateInspector({ objects, isWasmReady }: StateInspectorProps) {
                 <div className="space-y-1 w-full">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold">{obj.handle}</span>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary">
+                    <span className="type-eyebrow font-bold px-2 py-0.5 rounded bg-primary/10 text-primary">
                       {obj.algorithm}
                     </span>
                   </div>
@@ -145,7 +145,7 @@ export function StateInspector({ objects, isWasmReady }: StateInspectorProps) {
       </div>
 
       <div className="bg-background border border-border rounded-lg overflow-hidden">
-        <div className="bg-muted/30 px-4 py-2 border-b border-border text-xs font-bold text-muted-foreground uppercase flex items-center gap-2">
+        <div className="type-eyebrow bg-muted/30 px-4 py-2 border-b border-border font-bold text-muted-foreground flex items-center gap-2">
           <HardDrive className="h-4 w-4" />
           Persistent Handles (live TPM2_GetCapability query)
         </div>

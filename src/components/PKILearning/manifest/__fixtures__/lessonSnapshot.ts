@@ -2,7 +2,7 @@
 /**
  * Captures every lesson fact a page shows, as the app computes it. The golden
  * file beside it (`lessonFacts.beforeMove.golden.json`) was captured with this
- * same function on the commit before the organising fields moved out of the
+ * same function on the commit before the organizing fields moved out of the
  * manifests into the lessons data file, so lessonData.test.ts can prove the
  * move changed nothing a reader sees.
  */

@@ -61,7 +61,7 @@ function svgLogicalSize(svg: string): { width: number; height: number } {
  */
 export async function renderMermaidToPngDataUrl(
   source: string,
-  { scale = 2, background = '#ffffff' }: { scale?: number; background?: string } = {}
+  { scale = 2, background = 'white' }: { scale?: number; background?: string } = {}
 ): Promise<{ dataUrl: string; width: number; height: number }> {
   const mermaid = await getMermaid()
   const { svg } = await mermaid.render(

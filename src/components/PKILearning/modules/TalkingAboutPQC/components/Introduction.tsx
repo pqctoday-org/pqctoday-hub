@@ -8,7 +8,7 @@ import {
   MessageSquareWarning,
   MessagesSquare,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { CNSA_2_0, EO_14412, NIST_DEPRECATION, formatMonthYear } from '@/data/regulatoryTimelines'
 
@@ -25,7 +25,7 @@ const Section: FC<{
   <section id={id} className="glass-panel p-5 scroll-mt-24">
     <div className="flex items-center gap-2 mb-3">
       <Icon size={18} className="text-primary" />
-      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+      <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm text-foreground/90 leading-relaxed">{children}</div>
   </section>
@@ -48,9 +48,15 @@ const DATES: { what: string; who: string; status: string }[] = [
     status: 'Final standards',
   },
   {
-    what: `Post-quantum key establishment by end of ${KEY_EST_YEAR}; signatures by end of ${EO_14412.digitalSignatures}`,
-    who: 'US federal civilian high-value and high-impact systems, and their contractors (EO 14412 & OMB M-26-15)',
-    status: 'In force',
+    what: `Post-quantum key establishment by end of ${KEY_EST_YEAR}; digital signatures by end of ${EO_14412.digitalSignatures}`,
+    who: 'US federal civilian agency high-value and high-impact systems (National Security Systems excluded; EO 14412 & OMB M-26-15)',
+    status: 'In force for federal agencies',
+  },
+  {
+    what: `A FAR rule for covered federal contractors, to be proposed (31 Dec ${KEY_EST_YEAR} target to comply with NIST FIPS, including all applicable PQC FIPS; the ${EO_14412.digitalSignatures} digital-signatures date applies to federal agencies)`,
+    who: 'Covered US federal contractors (EO 14412 Sec. 6(c) procurement rulemaking direction to FAR Council)',
+    status:
+      'Rulemaking directed — not binding on contractors until finalized in the FAR and incorporated into contracts',
   },
   {
     what: `New acquisitions use CNSA 2.0 algorithms from 1 January ${CNSA_2_0.networkingRequired}; equipment that cannot support them is phased out by 31 December ${CNSA_2_0.softwareExclusive}, exceptions possible; the algorithms are mandated by 31 December ${CNSA_2_0.fullEnforcement}, unless otherwise noted`,
@@ -72,8 +78,7 @@ const DATES: { what: string; who: string; status: string }[] = [
 const WORDS: { phrase: string; problem: string; instead: string }[] = [
   {
     phrase: '“Quantum-proof”, “unbreakable”',
-    problem:
-      'No cryptography is proven unbreakable, and standards bodies do not use these words (not sourced in the Library).',
+    problem: 'No public-key cryptography is proven unbreakable.',
     instead: '“Uses ML-KEM (FIPS 203), NIST’s post-quantum standard, from version 5.2.”',
   },
   {
@@ -94,7 +99,7 @@ const WORDS: { phrase: string; problem: string; instead: string }[] = [
   },
   {
     phrase: '“PQC-ready”',
-    problem: 'There is no agreed definition.',
+    problem: 'We know of no agreed definition.',
     instead: 'Say which parts of the product, which algorithms, and from which version.',
   },
   {
@@ -115,7 +120,7 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
+            className="max-md:min-h-touch text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
           >
             {s.label}
           </a>
@@ -125,9 +130,10 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="one-minute" icon={Clock} title="The one-minute version">
         <p>
           Most online security — the padlock in a browser, signed software updates, bank transfers —
-          relies on mathematics that a large enough quantum computer could undo. No such computer
+          relies on mathematics that a large enough quantum computer could break. No such computer
           exists yet. But data copied today could be read once one does, which is why people call
-          the risk <strong>“harvest now, decrypt later”</strong>.
+          the risk <strong>“harvest now, decrypt later”</strong>. Signatures face a different risk:
+          they could be forged.
         </p>
         <p>
           The replacements already exist. NIST published three post-quantum standards in{' '}
@@ -171,23 +177,35 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </div>
         <p>
           A private company outside these scopes may have no legal deadline at all — but its
-          customers may. Other countries set their own schedules; the{' '}
+          customers may. Check primary sources in the Library, such as{' '}
+          <Link to="/library?ref=OMB-M-26-15" className="text-primary underline">
+            OMB M-26-15
+          </Link>{' '}
+          for US federal agency dates and{' '}
+          <Link to="/library?ref=RFC-10024" className="text-primary underline">
+            RFC 10024{' '}
+          </Link>{' '}
+          for hybrid key agreement in TLS 1.3. Other countries set their own schedules; the{' '}
           <Link to="/timeline" className="text-primary underline">
             Timeline
           </Link>{' '}
-          lists them with their sources.
+          and{' '}
+          <Link to="/compliance" className="text-primary underline">
+            Compliance Tracker
+          </Link>{' '}
+          list them with their sources.
         </p>
       </Section>
 
       <Section id="certificates" icon={BadgeCheck} title="What a certificate proves">
         <p>
-          In this module's reading, “Certified” is the word most often stretched. In the US and
-          Canada, the FIPS 140-3 programme has three stages that are easy to confuse:
+          “Certified” is a word that is easily stretched. In the US and Canada, three things about
+          FIPS testing are easy to confuse:
         </p>
         <ul className="list-disc pl-5 space-y-2">
           <li>
-            <strong>Algorithm tested (CAVP certificate).</strong> One implementation of one
-            algorithm passed its tests. It says nothing about the rest of the product.
+            <strong>Algorithm tested (CAVP certificate).</strong> One implementation passed tests
+            for the algorithms the certificate lists. It says nothing about the rest of the product.
           </li>
           <li>
             <strong>In process.</strong> The module appears on NIST’s Modules In Process list:
@@ -196,8 +214,16 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <li>
             <strong>Validated (FIPS 140-3 certificate).</strong> The module passed. The certificate
             has a number anyone can look up, and it covers a specific version and configuration.
+            Check that the certificate or its security policy lists the post-quantum algorithm as
+            approved.
           </li>
         </ul>
+        <div className="rounded-lg border border-status-warning/30 bg-status-warning/10 p-3 text-xs text-foreground/90">
+          <strong>Do not cite retired FIPS 140-2 certificates as active PQC validations:</strong>{' '}
+          NIST’s CMVP transition timeline scheduled all remaining active FIPS 140-2 certificates to
+          move to the Historical List on 21/22 September 2026. FIPS 140-2 records never cover NIST
+          PQC algorithms (FIPS 203, 204, 205), which are validated exclusively under FIPS 140-3.
+        </div>
         <p>
           Other schemes — Common Criteria and the EU’s EUCC, for example — work differently, but the
           same rule applies: read what a certificate covers before you read its level. Post-quantum
@@ -206,9 +232,9 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           This site’s{' '}
           <Link to="/migrate" className="text-primary underline">
-            product catalogue
+            product catalog
           </Link>{' '}
-          shows these same three stages, taken from the public records, for every product it lists.
+          shows which of these stages a product has reached, where a public record exists.
         </p>
       </Section>
 
@@ -233,14 +259,9 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             </tbody>
           </table>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onNavigateToWorkshop?.(0)}
-          className="border-primary text-primary hover:bg-primary/10"
-        >
+        <RoleButton emphasis="secondary" onClick={() => onNavigateToWorkshop?.(0)}>
           Try the Claim Checker →
-        </Button>
+        </RoleButton>
       </Section>
 
       <Section
@@ -271,14 +292,28 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           This site lists every product on the same terms, whoever makes it, and links each claim to
           its source. It is evidence you can point to — not a ranking.
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onNavigateToWorkshop?.(1)}
-          className="border-primary text-primary hover:bg-primary/10"
-        >
-          Practise the customer questions →
-        </Button>
+        <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs space-y-1.5">
+          <p className="font-semibold text-foreground">
+            Practice communications &amp; procurement wording in the Business Center:
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/business/tools/stakeholder-comms" className="text-primary underline">
+              Stakeholder Communications
+            </Link>
+            <Link to="/business/tools/board-pitch" className="text-primary underline">
+              Board Pitch Builder
+            </Link>
+            <Link to="/business/tools/contract-clause" className="text-primary underline">
+              Contract Clause Builder
+            </Link>
+            <Link to="/business/tools/vendor-scorecard" className="text-primary underline">
+              Vendor PQC Scorecard
+            </Link>
+          </div>
+        </div>
+        <RoleButton emphasis="secondary" onClick={() => onNavigateToWorkshop?.(1)}>
+          Practice the customer questions →
+        </RoleButton>
       </Section>
     </div>
   )

@@ -342,9 +342,10 @@ describe('one header for each intent', () => {
     expect(within(box).getByText('NIST, mathematician and PQC project lead.')).toBeInTheDocument()
   })
 
-  it('site: a release note opens the changelog, a page opens the page', () => {
+  it('site: a release note is never offered, and nothing links to the changelog', () => {
     draw(resourcesFor('site', [grp('Data pages', [release])]))
-    expect(screen.getByRole('button', { name: 'Open the changelog: 4.228.0' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /changelog/i })).toBeNull()
+    expect(screen.queryByText(/Release note/)).toBeNull()
   })
 
   it('site: a page of the Hub', () => {

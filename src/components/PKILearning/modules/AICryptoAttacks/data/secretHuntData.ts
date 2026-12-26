@@ -33,7 +33,7 @@ export const SAMPLE_REPO_FILES: readonly RepoSecretArtifact[] = [
     ].join('\n'),
     regexDetectable: true,
     whyRegexMissesOrHits:
-      'Matches simple prefix/assignment regexes (`SIGNING_API_TOKEN=...`), so pre-commit push protection can block it before push.',
+      'Matches simple prefix/assignment regexes (`SIGNING_API_TOKEN=...`), so push protection can block it if you define a custom pattern for it.',
     remediationTitle: 'Remove static token, revoke & use workload OIDC',
     remediationSteps: [
       'Block commit with push protection before it reaches remote history.',
@@ -43,7 +43,7 @@ export const SAMPLE_REPO_FILES: readonly RepoSecretArtifact[] = [
   },
   {
     id: 'git-history',
-    path: '.git/COMMIT_EDITMSG (rev 4f9a21c)',
+    path: 'git show 4f9a21c (repository history)',
     locationClass: 'commit-history',
     label: 'Historical Git Commit',
     snippet: [

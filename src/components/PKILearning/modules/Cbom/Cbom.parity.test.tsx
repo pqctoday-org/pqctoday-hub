@@ -22,7 +22,7 @@ describe('CBOM module render', () => {
     expect(
       screen.getByRole('heading', { name: 'Cryptography Bill of Materials (CBOM)' })
     ).toBeInTheDocument()
-    expect(screen.getByText(/Choose a format, discover all your cryptography/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',
@@ -33,5 +33,22 @@ describe('CBOM module render', () => {
     ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }
+  })
+})
+
+describe('CBOM workshop learning frame (R-Frame)', () => {
+  it('draws the shared frame under the open workshop step', async () => {
+    window.history.pushState({}, '', '/learn/cbom?tab=workshop')
+    render(
+      <EmbedProvider>
+        <MemoryRouter initialEntries={['/learn/cbom?tab=workshop']}>
+          <CbomModule />
+        </MemoryRouter>
+      </EmbedProvider>
+    )
+    const frame = await screen.findByLabelText('What this shows and its limits')
+    expect(frame).toHaveTextContent(/fictional sample estate/)
+    expect(frame).toHaveTextContent(/export each one.s findings/)
+    window.history.pushState({}, '', '/')
   })
 })

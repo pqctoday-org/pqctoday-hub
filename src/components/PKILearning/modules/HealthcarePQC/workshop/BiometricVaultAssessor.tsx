@@ -10,7 +10,6 @@ import {
   CheckCircle,
   XCircle,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { CRQC_ESTIMATES } from '@/data/regulatoryTimelines'
 import {
@@ -22,6 +21,7 @@ import {
 } from '../data/healthcareConstants'
 import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimatesNotice'
 import { formatBytes as formatBytesShared } from '@/lib/format'
+import { RoleButton } from '@/components/grammar'
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -64,10 +64,34 @@ export const BiometricVaultAssessor: React.FC = () => {
     return (
       enc.includes('RSA') ||
       enc.includes('ECDH') ||
+      enc.includes('TLS 1.2') ||
       enc.includes('None') ||
       enc.includes('plaintext')
     )
   }, [profile, selectedEncryption])
+
+  const isUnencrypted = useMemo(() => {
+    // eslint-disable-next-line security/detect-object-injection
+    const enc = profile.commonEncryption[selectedEncryption] || ''
+    return enc.includes('None') || enc.includes('plaintext')
+  }, [profile, selectedEncryption])
+
+  // What to do with the selected encryption. ML-KEM replaces public-key wrapping, not AES.
+  const storageAction = useMemo(() => {
+    // eslint-disable-next-line security/detect-object-injection
+    const enc = profile.commonEncryption[selectedEncryption] || ''
+    const { kem } = profile.pqcRecommendation
+    if (enc.includes('TLS')) {
+      return `Encrypt the stored templates, and move the TLS connection to a hybrid ML-KEM key exchange in TLS 1.3`
+    }
+    if (isUnencrypted) {
+      return `Encrypt the stored templates first, then protect the data key with ${kem}`
+    }
+    if (isVulnerable) {
+      return `Migrate storage encryption key wrapping from ${enc} to ${kem}`
+    }
+    return `Keep ${enc}; check how its key is wrapped and move any RSA or elliptic-curve wrapping to ${kem}`
+  }, [profile, selectedEncryption, isUnencrypted, isVulnerable])
 
   const totalDataAtRisk = useMemo(() => {
     return recordCount * profile.templateSizeBytes
@@ -96,7 +120,7 @@ export const BiometricVaultAssessor: React.FC = () => {
       </p>
 
       {/* ── Section 1: Biometric Selector + Config ─────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <Fingerprint size={16} className="text-primary" />
           <div className="text-sm font-bold text-foreground">Biometric Data Profile</div>
@@ -117,18 +141,18 @@ export const BiometricVaultAssessor: React.FC = () => {
           </div>
 
           {/* Profile Description */}
-          <div className="bg-muted/30 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3">
             <p className="text-xs text-foreground">{profile.description}</p>
             <div className="flex flex-wrap gap-4 mt-2">
               <div className="flex items-center gap-1.5">
                 <Database size={12} className="text-muted-foreground" />
-                <span className="text-[10px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   Template size: {formatBytes(profile.templateSizeBytes)}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Lock size={12} className="text-muted-foreground" />
-                <span className="text-[10px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   Revocability:{' '}
                   <span
                     className={`inline-block rounded px-1 py-0.5 ${REVOCABILITY_COLORS[profile.revocability]}`}
@@ -181,7 +205,7 @@ export const BiometricVaultAssessor: React.FC = () => {
                 step={1000}
                 value={recordCount}
                 onChange={(e) => setRecordCount(Math.max(100, parseInt(e.target.value) || 100))}
-                className="w-full bg-muted border border-border rounded px-3 py-2 text-sm text-foreground"
+                className="w-full bg-muted border border-border rounded px-3 py-2 text-sm text-foreground max-md:min-h-touch"
               />
             </div>
           </div>
@@ -189,7 +213,7 @@ export const BiometricVaultAssessor: React.FC = () => {
       </div>
 
       {/* ── Section 2: HNDL Exposure Calculator ────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <Clock size={16} className="text-status-warning" />
           <div className="text-sm font-bold text-foreground">
@@ -197,7 +221,7 @@ export const BiometricVaultAssessor: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-muted/30 rounded-lg p-3 border border-border mb-4">
+        <div className="mb-4">
           <div className="flex items-start gap-2">
             <AlertTriangle size={14} className="text-status-warning shrink-0 mt-0.5" />
             <p className="text-xs text-foreground">
@@ -221,14 +245,14 @@ export const BiometricVaultAssessor: React.FC = () => {
             step={1}
             value={crqcYear}
             onChange={(e) => setCrqcYear(parseInt(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
             <span>2030</span>
             <span className="text-sm font-mono text-primary">{crqcYear}</span>
             <span>2040</span>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             {yearsUntilCrqc > 0
               ? `Approximately ${yearsUntilCrqc} years until a cryptographically relevant quantum computer`
               : 'CRQC may already be available'}
@@ -264,13 +288,26 @@ export const BiometricVaultAssessor: React.FC = () => {
                     {formatBytes(totalDataAtRisk)} of biometric data
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Current encryption (
-                    {/* eslint-disable-next-line security/detect-object-injection */}
-                    {profile.commonEncryption[selectedEncryption]}) is vulnerable to Shor&apos;s
-                    algorithm. Adversaries can harvest encrypted biometric data{' '}
-                    <span className="font-medium text-foreground">today</span> and decrypt it when a
-                    CRQC becomes available (~{crqcYear}). Since biometric data is irrevocable, the
-                    breach window is infinite.
+                    {isUnencrypted ? (
+                      <>
+                        This data is not encrypted, so no quantum computer is needed: anyone who
+                        obtains it can read it{' '}
+                        <span className="font-medium text-foreground">today</span>. Add encryption
+                        first, then plan the PQC migration. Biometric traits can&apos;t be replaced,
+                        so the data stays exposed for as long as the trait can be matched.
+                      </>
+                    ) : (
+                      <>
+                        Current encryption (
+                        {/* eslint-disable-next-line security/detect-object-injection */}
+                        {profile.commonEncryption[selectedEncryption]}) relies on classical
+                        public-key cryptography that Shor&apos;s algorithm breaks. Adversaries can
+                        harvest encrypted biometric data{' '}
+                        <span className="font-medium text-foreground">today</span> and decrypt it
+                        when a CRQC becomes available (~{crqcYear}). Biometric traits can&apos;t be
+                        replaced, so the data stays exposed for as long as the trait can be matched.
+                      </>
+                    )}
                   </p>
                 </>
               ) : (
@@ -285,9 +322,9 @@ export const BiometricVaultAssessor: React.FC = () => {
 
               {/* Severity Badge */}
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-muted-foreground">HNDL Severity:</span>
+                <span className="type-small text-muted-foreground">HNDL Severity:</span>
                 <span
-                  className={`text-[10px] font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[profile.hndlSeverity]}`}
+                  className={`type-small font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[profile.hndlSeverity]}`}
                 >
                   {profile.hndlSeverity.toUpperCase()}
                 </span>
@@ -298,7 +335,7 @@ export const BiometricVaultAssessor: React.FC = () => {
       </div>
 
       {/* ── Section 3: Revocability Matrix ─────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <AlertTriangle size={16} className="text-status-error" />
           <div className="text-sm font-bold text-foreground">
@@ -363,7 +400,7 @@ export const BiometricVaultAssessor: React.FC = () => {
                     </td>
                     <td className="p-2 text-center">
                       <span
-                        className={`text-[10px] font-bold rounded px-1.5 py-0.5 ${REVOCABILITY_COLORS[item.revocability]}`}
+                        className={`type-small font-bold rounded px-1.5 py-0.5 ${REVOCABILITY_COLORS[item.revocability]}`}
                       >
                         {item.revocability}
                       </span>
@@ -385,20 +422,20 @@ export const BiometricVaultAssessor: React.FC = () => {
       </div>
 
       {/* ── Section 4: PQC Recommendation ──────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Shield size={16} className="text-status-success" />
             <div className="text-sm font-bold text-foreground">PQC Migration Recommendation</div>
           </div>
-          <Button
-            variant={showRecommendation ? 'default' : 'gradient'}
-            size="sm"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={() => setShowRecommendation(!showRecommendation)}
             className="text-xs"
           >
             {showRecommendation ? 'Hide' : 'Generate'} Recommendation
-          </Button>
+          </RoleButton>
         </div>
 
         {showRecommendation && (
@@ -407,7 +444,7 @@ export const BiometricVaultAssessor: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* KEM Recommendation */}
               <div className="bg-muted/30 rounded-lg p-3 border border-border">
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                <div className="type-eyebrow text-muted-foreground mb-1">
                   Key Encapsulation (KEM)
                 </div>
                 <div className="text-sm font-bold font-mono text-primary">
@@ -415,7 +452,7 @@ export const BiometricVaultAssessor: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-1 mt-1">
                   <Lock size={10} className="text-status-success" />
-                  <span className="text-[10px] text-status-success">
+                  <span className="type-small text-status-success">
                     Quantum-resistant key exchange
                   </span>
                 </div>
@@ -423,15 +460,13 @@ export const BiometricVaultAssessor: React.FC = () => {
 
               {/* Signature Recommendation */}
               <div className="bg-muted/30 rounded-lg p-3 border border-border">
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-                  Digital Signature
-                </div>
+                <div className="type-eyebrow text-muted-foreground mb-1">Digital Signature</div>
                 <div className="text-sm font-bold font-mono text-primary">
                   {profile.pqcRecommendation.signature}
                 </div>
                 <div className="flex items-center gap-1 mt-1">
                   <Shield size={10} className="text-status-success" />
-                  <span className="text-[10px] text-status-success">
+                  <span className="type-small text-status-success">
                     Quantum-resistant authentication
                   </span>
                 </div>
@@ -439,27 +474,20 @@ export const BiometricVaultAssessor: React.FC = () => {
             </div>
 
             {/* Rationale */}
-            <div className="bg-muted/20 rounded-lg p-3 border border-border">
-              <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-                Rationale
-              </div>
+            <div className="border-t border-border pt-3">
+              <div className="type-eyebrow text-muted-foreground mb-1">Rationale</div>
               <p className="text-xs text-foreground">{profile.pqcRecommendation.rationale}</p>
             </div>
 
             {/* Action Summary */}
             <div className="bg-status-success/10 rounded-lg p-3 border border-status-success/30">
-              <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">
+              <div className="type-eyebrow text-muted-foreground mb-2">
                 Recommended Actions for {profile.name}
               </div>
               <ul className="space-y-1.5">
                 <li className="flex items-start gap-2 text-xs text-foreground">
                   <CheckCircle size={12} className="text-status-success shrink-0 mt-0.5" />
-                  <span>
-                    Migrate storage encryption key wrapping from{' '}
-                    {/* eslint-disable-next-line security/detect-object-injection */}
-                    {profile.commonEncryption[selectedEncryption] ||
-                      profile.commonEncryption[0]} to {profile.pqcRecommendation.kem}
-                  </span>
+                  <span>{storageAction}</span>
                 </li>
                 <li className="flex items-start gap-2 text-xs text-foreground">
                   <CheckCircle size={12} className="text-status-success shrink-0 mt-0.5" />
@@ -471,10 +499,13 @@ export const BiometricVaultAssessor: React.FC = () => {
                 <li className="flex items-start gap-2 text-xs text-foreground">
                   <CheckCircle size={12} className="text-status-success shrink-0 mt-0.5" />
                   <span>
-                    Re-encrypt {formatNumber(recordCount)} existing records in{' '}
+                    {isVulnerable
+                      ? 'Re-encrypt'
+                      : 'Where keys use RSA or elliptic curves, re-wrap them for'}{' '}
+                    {formatNumber(recordCount)} existing records in{' '}
                     {/* eslint-disable-next-line security/detect-object-injection */}
-                    {profile.storageLocations[selectedStorage] || profile.storageLocations[0]} with
-                    PQC-wrapped keys
+                    {profile.storageLocations[selectedStorage] || profile.storageLocations[0]}
+                    {isVulnerable ? ' with PQC-wrapped keys' : ''}
                   </span>
                 </li>
                 <li className="flex items-start gap-2 text-xs text-foreground">

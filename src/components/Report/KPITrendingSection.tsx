@@ -69,9 +69,8 @@ export const KPITrendingSection: React.FC<KPITrendingSectionProps> = ({
   currentResult,
   defaultOpen = false,
 }) => {
-  const style = getComputedStyle(document.documentElement)
-  const primaryColor = `hsl(${style.getPropertyValue('--primary').trim()})`
-  const mutedColor = `hsl(${style.getPropertyValue('--muted-foreground').trim()})`
+  const primaryColor = 'hsl(var(--primary))'
+  const mutedColor = 'hsl(var(--muted-foreground))'
 
   const lineData = useMemo(
     () =>
@@ -252,7 +251,7 @@ export const KPITrendingSection: React.FC<KPITrendingSectionProps> = ({
             <p className="text-xs font-medium text-muted-foreground mb-2">Category Breakdown</p>
             <ResponsiveContainer width="100%" height={220}>
               <RadarChart data={radarData} margin={{ top: 8, right: 24, left: 24, bottom: 8 }}>
-                <PolarGrid stroke={`hsl(${style.getPropertyValue('--border').trim()})`} />
+                <PolarGrid stroke="hsl(var(--border))" />
                 <PolarAngleAxis dataKey="subject" tick={{ fill: mutedColor, fontSize: 10 }} />
                 <Radar
                   name="Current"

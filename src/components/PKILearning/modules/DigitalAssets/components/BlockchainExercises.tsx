@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface BlockchainExercisesProps {
   onNavigateToWorkshop: (chain?: string) => void
@@ -49,7 +50,7 @@ const scenarios: Scenario[] = [
     badge: 'EdDSA',
     badgeColor: 'bg-success/20 text-success border-success/50',
     observe:
-      'Notice that EdDSA derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defences; ECDSA needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979; reuse leaks the key). The address is simpler: just the Base58-encoded 32 B public key. EdDSA signs the raw message (hashing is internal).',
+      'Notice that EdDSA derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defenses; ECDSA needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979; reuse leaks the key). The address is simpler: just the Base58-encoded 32 B public key. EdDSA signs the raw message (hashing is internal).',
     chain: 'solana',
   },
   {
@@ -95,11 +96,11 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios in order to compare the cryptographic primitives across
           Bitcoin, Ethereum, and Solana. Each exercise loads the corresponding workshop flow — click
-          &quot;Load &amp; Run&quot; to start.
+          &quot;Open step&quot; to start.
         </p>
       </div>
 
@@ -109,25 +110,20 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepId={scenario.chain}
                 onClick={() => onNavigateToWorkshop(scenario.chain)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load & Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -139,19 +135,19 @@ export const BlockchainExercises: React.FC<BlockchainExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the quiz to test what you&apos;ve learned about blockchain cryptography.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=digital-assets')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

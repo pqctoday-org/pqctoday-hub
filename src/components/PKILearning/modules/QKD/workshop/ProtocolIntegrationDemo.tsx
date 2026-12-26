@@ -15,6 +15,7 @@ import {
   type PpkMixResult,
   type PpkPathOutcome,
 } from './ikev2KeyDerivationSample'
+import { RoleButton } from '@/components/grammar'
 
 function getRandomHex(bytes: number): string {
   const buf = new Uint8Array(bytes)
@@ -134,12 +135,10 @@ const TLSPanel: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-2">
           <ShieldCheck size={16} className="text-primary" />
-          <h3 className="font-bold text-foreground">
-            TLS 1.3 — Executed Importer Mechanics Sample
-          </h3>
+          <h3 className="type-block-title">TLS 1.3 — Executed Importer Mechanics Sample</h3>
           <a
             href="https://datatracker.ietf.org/doc/html/rfc9258"
             target="_blank"
@@ -212,14 +211,14 @@ const TLSPanel: React.FC = () => {
         </ul>
       </div>
 
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={run}
         disabled={running}
         className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
       >
         <Play size={14} /> {running ? 'Calculating…' : 'Run TLS Importer Mechanics'}
-      </Button>
+      </RoleButton>
 
       {error && (
         <p role="alert" className="text-sm text-status-error">
@@ -438,10 +437,10 @@ const IKEv2Panel: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <Wifi size={16} className="text-primary" />
-          <h3 className="font-bold text-foreground">
+          <h3 className="type-block-title">
             IKEv2 / IPsec: SKEYSEED and SK_* with a QKD Key as RFC 8784 PPK
           </h3>
           <a
@@ -505,7 +504,7 @@ const IKEv2Panel: React.FC = () => {
       <div className="bg-muted/30 rounded p-3 border border-border space-y-2">
         <div className="text-xs font-bold text-muted-foreground">PPK policy (RFC 8784 §2)</div>
         <div className="flex flex-wrap gap-4 text-xs">
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 max-md:min-h-touch">
             <input
               type="radio"
               name="ppk-policy"
@@ -514,7 +513,7 @@ const IKEv2Panel: React.FC = () => {
             />
             Optional: allow fallback to plain IKEv2 (default)
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 max-md:min-h-touch">
             <input
               type="radio"
               name="ppk-policy"
@@ -532,14 +531,14 @@ const IKEv2Panel: React.FC = () => {
         </p>
       </div>
 
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={run}
         disabled={running}
         className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
       >
         <Play size={14} /> {running ? 'Calculating…' : 'Run IKEv2 + RFC 8784 Key Derivation'}
-      </Button>
+      </RoleButton>
 
       {error && (
         <p role="alert" className="text-sm text-status-error">
@@ -698,10 +697,10 @@ const MACsecPanel: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-2">
           <Server size={16} className="text-primary" />
-          <h3 className="font-bold text-foreground">MACsec Context — Local HKDF Illustration</h3>
+          <h3 className="type-block-title">MACsec Context — Local HKDF Illustration</h3>
           <a
             href="https://1.ieee802.org/security/802-1ae-2018/"
             target="_blank"
@@ -755,7 +754,7 @@ const MACsecPanel: React.FC = () => {
 
       <div className="bg-muted/30 rounded p-3 border border-border">
         <div className="text-xs font-bold text-muted-foreground mb-1">
-          IEEE 802.1AE §10 — Cipher Suites
+          IEEE 802.1AE §14 — Cipher Suites
         </div>
         <p className="text-xs text-muted-foreground">
           MACsec supports GCM-AES-128, GCM-AES-256, and XPN variants for high-speed links. The SAK
@@ -766,14 +765,14 @@ const MACsecPanel: React.FC = () => {
         </p>
       </div>
 
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={run}
         disabled={running}
         className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
       >
         <Play size={14} /> {running ? 'Simulating…' : 'Run Local MACsec-Context HKDF Example'}
-      </Button>
+      </RoleButton>
 
       {error && (
         <p role="alert" className="text-sm text-status-error">
@@ -848,14 +847,14 @@ const SSHPanel: React.FC = () => {
       : null
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-4 space-y-2">
-        <h3 className="font-bold text-foreground">SSH — Complete Exchange-Hash Reference Sample</h3>
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
+        <h3 className="type-block-title">SSH — Complete Exchange-Hash Reference Sample</h3>
         <p className="text-xs text-muted-foreground">
-          Existing conventional profile: curve25519-sha256 / ssh-ed25519, aes128-ctr, hmac-sha2-256,
-          no compression. Fresh fictional local X25519 keys establish the same K at both endpoints.
-          An Ed25519 sample host key signs the complete exchange hash H. Retained public
-          identification and full KEXINIT payloads are inputs; no new network negotiation or login
-          runs. Cookies are inside KEXINIT, not substitutes for its name lists.
+          Classical SSH settings: curve25519-sha256 / ssh-ed25519, aes128-ctr, hmac-sha2-256, no
+          compression. Fresh fictional local X25519 keys establish the same K at both endpoints. An
+          Ed25519 sample host key signs the complete exchange hash H. The hash covers both version
+          strings and both full KEXINIT messages, which are public. No network connection or login
+          takes place. Cookies are inside KEXINIT, not substitutes for its name lists.
         </p>
         <p className="text-xs text-muted-foreground">
           This selected SSH method does not consume a QKD key. The QKD delivery API and any
@@ -873,17 +872,17 @@ const SSHPanel: React.FC = () => {
           RFC 8731 / RFC 5656 exchange fields
         </a>
       </div>
-      <Button
+      <RoleButton
+        emphasis="primary"
         className="max-w-full h-auto whitespace-normal text-left"
         onClick={() => execute()}
         disabled={running}
-        variant="gradient"
       >
         {running ? 'Calculating…' : 'Run Complete SSH Exchange-Hash Sample'}
-      </Button>
+      </RoleButton>
       {error && <p role="alert">Sample operation failed: {error}. Retry when ready.</p>}
       {result && checked && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <p className="font-bold" role="status">
             {checked.verified
               ? 'Host signature VALID for this complete transcript'

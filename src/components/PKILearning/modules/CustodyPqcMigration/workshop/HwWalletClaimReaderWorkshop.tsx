@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { HW_CLAIM_CARDS, FIVE_HW_QUESTIONS, type HwPartId } from '../data/custodyPqcData'
 import type { ClaimMaturity } from '../data/sourceClaims'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
+import { TagChip } from '@/components/grammar'
 
 interface Props {
   initialPreset?: string
@@ -47,17 +48,17 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
 
   return (
     <div className="space-y-6 w-full">
-      <div className="glass-panel p-6 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Cpu className="text-primary" size={20} aria-hidden="true" />
-            <h2 className="text-xl font-bold text-gradient">
+            <h2 className="type-section-title">
               W13: Hardware Wallet &ldquo;Quantum-Ready&rdquo; Claim Reader
             </h2>
           </div>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-muted border border-border text-muted-foreground">
+          <TagChip className="px-2.5 py-1 bg-muted border border-border text-muted-foreground">
             Fully classified: {completedCount}/{HW_CLAIM_CARDS.length}
-          </span>
+          </TagChip>
         </div>
         <p className="text-sm text-muted-foreground">
           Dissect six hardware-wallet and secure-element statements into the four architectural
@@ -67,7 +68,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
       </div>
 
       {/* Card selector */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap gap-2">
           {HW_CLAIM_CARDS.map((c) => {
             const active = c.id === card.id
@@ -82,7 +83,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
                   active
                     ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
                     : 'bg-muted/40 text-foreground border-border hover:bg-muted/70'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {done ? (
                   <CheckCircle2 size={12} className="text-status-success" aria-hidden="true" />
@@ -93,17 +94,15 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
           })}
         </div>
 
-        <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-            Statement to classify
-          </p>
-          <p className="text-sm font-semibold text-foreground">{card.productLabel}</p>
+        <div className="border-t border-border pt-4 space-y-1.5">
+          <p className="type-eyebrow text-primary">Statement to classify</p>
+          <p className="type-block-title text-foreground">{card.productLabel}</p>
           <p className="text-sm text-muted-foreground">{card.statement}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               1. Which of the four parts does it cover?
             </p>
             {(Object.keys(PART_LABELS) as HwPartId[]).map((partId) => (
@@ -115,7 +114,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
                   pickedPart === partId
                     ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
                     : 'bg-background/60 text-foreground border-border hover:bg-muted/50'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {/* eslint-disable-next-line security/detect-object-injection */}
                 {PART_LABELS[partId]}
@@ -124,9 +123,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              2. What is its maturity status?
-            </p>
+            <p className="type-eyebrow text-muted-foreground">2. What is its maturity status?</p>
             {MATURITY_OPTIONS.map((opt) => (
               <Button
                 key={opt.value}
@@ -136,7 +133,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
                   pickedMaturity === opt.value
                     ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
                     : 'bg-background/60 text-foreground border-border hover:bg-muted/50'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {opt.label}
               </Button>

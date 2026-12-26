@@ -27,17 +27,15 @@ export function NextStepCard({ route, className }: NextStepCardProps) {
     <section
       aria-label="Next step"
       data-testid="next-step"
-      className={cn('rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5', className)}
+      className={cn('border-l-[3px] border-l-primary bg-muted/55 px-5 py-4', className)}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Next step
-      </p>
+      <p className="type-eyebrow text-muted-foreground">Next step</p>
       <Link
         to={step.to}
-        className="mt-1.5 inline-flex items-center gap-2 text-base font-semibold text-foreground hover:text-primary"
+        className="mt-1.5 inline-flex items-center gap-2 text-base font-bold text-primary-legible hover:underline"
       >
         <span>{step.label}</span>
-        <ArrowRight size={16} className="shrink-0 text-primary" aria-hidden="true" />
+        <ArrowRight size={16} className="shrink-0 text-primary-legible" aria-hidden="true" />
       </Link>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.why}</p>
     </section>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { ChevronDown, ChevronUp, BarChart3, BookOpen } from 'lucide-react'
+import { BarChart3, BookOpen } from 'lucide-react'
 import {
   SOURCING_STRATEGIES,
   WIZARD_QUESTIONS,
@@ -8,6 +8,7 @@ import {
   type SourcingStrategy,
 } from '../data/buildBuyData'
 import { Button } from '@/components/ui/button'
+import { Expander, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   assessBuildBuy,
@@ -76,101 +77,99 @@ export const BuildBuyAnalyzer: React.FC = () => {
     <div className="space-y-6">
       {/* Strategy Cards */}
       <div>
-        <h3 className="font-bold text-foreground mb-3">Sourcing Strategies</h3>
+        <h3 className="type-block-title mb-3">Sourcing Strategies</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {SOURCING_STRATEGIES.map((s) => {
             const colors = STRATEGY_COLORS[s.id]
             const isExpanded = expandedStrategies.has(s.id)
             return (
-              <div key={s.id} className={`glass-panel overflow-hidden border ${colors.border}`}>
-                <Button
-                  variant="ghost"
-                  className="h-auto whitespace-normal w-full text-left p-4"
-                  onClick={() => toggleStrategy(s.id)}
+              <div
+                key={s.id}
+                className={`rounded-2xl border border-border bg-card overflow-hidden border ${colors.border}`}
+              >
+                <Expander
+                  title={
+                    <span className="block">
+                      <span className={`block font-bold text-base ${colors.text}`}>{s.name}</span>
+                      <span className="block text-xs font-normal text-muted-foreground italic">
+                        {s.tagline}
+                      </span>
+                    </span>
+                  }
+                  open={isExpanded}
+                  onOpenChange={() => toggleStrategy(s.id)}
+                  className="border-b-0 px-4"
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className={`font-bold text-base ${colors.text}`}>{s.name}</div>
-                      <div className="text-xs text-muted-foreground italic">{s.tagline}</div>
-                    </div>
-                    {isExpanded ? (
-                      <ChevronUp size={16} className="text-muted-foreground" />
-                    ) : (
-                      <ChevronDown size={16} className="text-muted-foreground" />
-                    )}
-                  </div>
-                </Button>
-                {isExpanded && (
-                  <div className="border-t border-border p-4 space-y-3">
-                    <p className="text-sm text-muted-foreground">{s.description}</p>
-                    <div>
-                      <div className="font-semibold text-xs text-status-success mb-1">Pros</div>
-                      <ul className="space-y-0.5">
-                        {s.pros.map((p, i) => (
-                          <li key={i} className="text-xs text-muted-foreground flex gap-1">
-                            <span className={`shrink-0 font-bold ${IMPACT_COLORS[p.impact]}`}>
-                              +
-                            </span>{' '}
-                            {p.text}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div>
-                      <div className="font-semibold text-xs text-status-error mb-1">Cons</div>
-                      <ul className="space-y-0.5">
-                        {s.cons.map((c, i) => (
-                          <li key={i} className="text-xs text-muted-foreground flex gap-1">
-                            <span className={`shrink-0 font-bold ${IMPACT_COLORS[c.impact]}`}>
-                              −
-                            </span>{' '}
-                            {c.text}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div>
-                      <div className="font-semibold text-xs text-foreground mb-1">
-                        PQC Implications
+                  {isExpanded && (
+                    <div className="space-y-3 pb-4">
+                      <p className="text-sm text-muted-foreground">{s.description}</p>
+                      <div>
+                        <div className="font-semibold text-xs text-status-success mb-1">Pros</div>
+                        <ul className="space-y-0.5">
+                          {s.pros.map((p, i) => (
+                            <li key={i} className="text-xs text-muted-foreground flex gap-1">
+                              <span className={`shrink-0 font-bold ${IMPACT_COLORS[p.impact]}`}>
+                                +
+                              </span>{' '}
+                              {p.text}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                      <p className="text-xs text-muted-foreground">{s.pqcImplications}</p>
-                    </div>
-                    <div className="border-t border-border pt-3">
-                      <div className="font-semibold text-xs text-foreground mb-1 flex items-center gap-1">
-                        <BarChart3 size={12} className="text-primary" /> Illustrative TCO bands
+                      <div>
+                        <div className="font-semibold text-xs text-status-error mb-1">Cons</div>
+                        <ul className="space-y-0.5">
+                          {s.cons.map((c, i) => (
+                            <li key={i} className="text-xs text-muted-foreground flex gap-1">
+                              <span className={`shrink-0 font-bold ${IMPACT_COLORS[c.impact]}`}>
+                                −
+                              </span>{' '}
+                              {c.text}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                      <p className="text-xs text-muted-foreground mb-2">
-                        Authored planning ranges, not supplier quotes or a cost calculation from
-                        your answers.
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 text-xs">
-                        {(['year1', 'year3', 'year5'] as const).map((yr) => (
-                          <div key={yr} className="text-center">
-                            <div className="text-muted-foreground">
-                              {yr.replace('year', 'Year ')}
+                      <div>
+                        <div className="font-semibold text-xs text-foreground mb-1">
+                          PQC Implications
+                        </div>
+                        <p className="text-xs text-muted-foreground">{s.pqcImplications}</p>
+                      </div>
+                      <div className="border-t border-border pt-3">
+                        <div className="font-semibold text-xs text-foreground mb-1 flex items-center gap-1">
+                          <BarChart3 size={12} className="text-primary" /> Illustrative TCO bands
+                        </div>
+                        <p className="text-xs text-muted-foreground mb-2">
+                          Authored planning ranges, not supplier quotes or a cost calculation from
+                          your answers.
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 text-xs">
+                          {(['year1', 'year3', 'year5'] as const).map((yr) => (
+                            <div key={yr} className="text-center">
+                              <div className="text-muted-foreground">
+                                {yr.replace('year', 'Year ')}
+                              </div>
+                              <div className="font-mono font-bold text-foreground">
+                                {s.estimatedTCO[yr]}
+                              </div>
                             </div>
-                            <div className="font-mono font-bold text-foreground">
-                              {s.estimatedTCO[yr]}
-                            </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {s.estimatedTCO.breakdown}
+                        </p>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {s.estimatedTCO.breakdown}
-                      </p>
                     </div>
-                  </div>
-                )}
+                  )}
+                </Expander>
               </div>
             )
           })}
         </div>
       </div>
 
-      <div className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold text-foreground">
-          Fictional candidate assumptions and worked costs
-        </h3>
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Fictional candidate assumptions and worked costs</h3>
         <p className="text-sm text-muted-foreground">
           These editable facts describe fictional candidates, not properties inferred from a
           sourcing category or proof about a real product. A selected mandatory requirement must be
@@ -238,7 +237,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
                       min="0"
                       step="any"
                       aria-label={`${strategy.name} ${field} cost`}
-                      className="mt-1 w-full min-w-0 rounded border border-border bg-background p-2"
+                      className="mt-1 w-full min-w-0 rounded border border-border bg-background p-2 max-md:min-h-touch"
                       value={
                         field === 'setup' ? costs[strategy.id].setup : costs[strategy.id].annual
                       }
@@ -282,8 +281,8 @@ export const BuildBuyAnalyzer: React.FC = () => {
       </div>
 
       {/* Scoring Wizard */}
-      <div className="glass-panel p-4">
-        <h3 className="font-bold text-foreground mb-4">Decision Wizard</h3>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h3 className="type-block-title mb-4">Decision Wizard</h3>
         <div className="space-y-4">
           {WIZARD_QUESTIONS.map((q) => (
             <div key={q.id} className="border border-border rounded-lg p-3">
@@ -297,7 +296,7 @@ export const BuildBuyAnalyzer: React.FC = () => {
                     onClick={() => {
                       setAnswers((prev) => ({ ...prev, [q.id]: idx }))
                     }}
-                    className={`h-auto min-w-0 max-w-full whitespace-normal text-left text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+                    className={`max-md:min-h-touch h-auto min-w-0 max-w-full whitespace-normal text-left text-xs px-3 py-1.5 rounded-lg border transition-colors ${
                       answers[q.id] === idx
                         ? 'border-primary text-primary bg-primary/10'
                         : 'border-border text-muted-foreground hover:border-primary/50'
@@ -395,10 +394,11 @@ export const BuildBuyAnalyzer: React.FC = () => {
                 points.
               </p>
             )}
-            <details className="mt-3 text-sm">
-              <summary className="cursor-pointer font-semibold">
-                Inspect selected answer contributions
-              </summary>
+            <Expander
+              compact
+              title="Inspect selected answer contributions"
+              className="mt-3 text-sm"
+            >
               <p className="my-2">
                 Each strategy starts at 5 points. Add the unchanged authored weights below.
               </p>
@@ -416,14 +416,14 @@ export const BuildBuyAnalyzer: React.FC = () => {
                   </li>
                 ))}
               </ul>
-            </details>
+            </Expander>
           </div>
         )}
       </div>
 
       {/* Case Studies */}
       <div>
-        <h3 className="font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <BookOpen size={18} className="text-primary" /> Named examples and fictional scenarios
         </h3>
         <p className="text-xs text-muted-foreground mb-3">
@@ -435,79 +435,81 @@ export const BuildBuyAnalyzer: React.FC = () => {
             const colors = STRATEGY_COLORS[cs.strategy]
             const isExpanded = expandedCases.has(cs.id)
             return (
-              <div key={cs.id} className={`glass-panel overflow-hidden border ${colors.border}`}>
-                <Button
-                  variant="ghost"
-                  className="h-auto whitespace-normal w-full text-left p-4"
-                  onClick={() => toggleCase(cs.id)}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
+              <div
+                key={cs.id}
+                className={`rounded-2xl border border-border bg-card overflow-hidden border ${colors.border}`}
+              >
+                <Expander
+                  title={
+                    <span className="block">
+                      <span className="flex items-center gap-2">
                         <span className="font-bold text-foreground">{cs.company}</span>
-                        <span
-                          className={`text-xs px-2 py-0.5 rounded border ${colors.border} ${colors.text}`}
+                        <TagChip
+                          className={`font-normal px-2 py-0.5 rounded border ${colors.border} ${colors.text}`}
                         >
                           {cs.strategy}
+                        </TagChip>
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {cs.industry}
                         </span>
-                        <span className="text-xs text-muted-foreground">{cs.industry}</span>
-                      </div>
-                      <div className="text-sm text-muted-foreground">{cs.title}</div>
-                      <div className="text-xs text-muted-foreground mt-1">
+                      </span>
+                      <span className="block text-sm font-normal text-muted-foreground">
+                        {cs.title}
+                      </span>
+                      <span className="mt-1 block text-xs font-normal text-muted-foreground">
                         {cs.id === 'enterprise-openssl' || cs.id === 'startup-bc'
                           ? 'Fictional planning scenario — illustrative outcome'
                           : 'Named reference example'}
+                      </span>
+                    </span>
+                  }
+                  open={isExpanded}
+                  onOpenChange={() => toggleCase(cs.id)}
+                  className="border-b-0 px-4"
+                >
+                  {isExpanded && (
+                    <div className="space-y-3 pb-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <div className="font-semibold text-xs text-muted-foreground mb-1">
+                            Situation
+                          </div>
+                          <p className="text-sm text-foreground">{cs.situation}</p>
+                        </div>
+                        <div>
+                          <div className="font-semibold text-xs text-muted-foreground mb-1">
+                            Decision
+                          </div>
+                          <p className="text-sm text-foreground">{cs.decision}</p>
+                        </div>
+                        <div>
+                          <div className="font-semibold text-xs text-muted-foreground mb-1">
+                            Outcome
+                          </div>
+                          <p className="text-sm text-foreground">{cs.outcome}</p>
+                        </div>
                       </div>
-                    </div>
-                    {isExpanded ? (
-                      <ChevronUp size={16} className="text-muted-foreground shrink-0" />
-                    ) : (
-                      <ChevronDown size={16} className="text-muted-foreground shrink-0" />
-                    )}
-                  </div>
-                </Button>
-                {isExpanded && (
-                  <div className="border-t border-border p-4 space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
                         <div className="font-semibold text-xs text-muted-foreground mb-1">
-                          Situation
+                          Library Used
                         </div>
-                        <p className="text-sm text-foreground">{cs.situation}</p>
+                        <code className="text-sm font-mono text-primary">{cs.libraryUsed}</code>
                       </div>
                       <div>
                         <div className="font-semibold text-xs text-muted-foreground mb-1">
-                          Decision
+                          Lessons Learned
                         </div>
-                        <p className="text-sm text-foreground">{cs.decision}</p>
-                      </div>
-                      <div>
-                        <div className="font-semibold text-xs text-muted-foreground mb-1">
-                          Outcome
-                        </div>
-                        <p className="text-sm text-foreground">{cs.outcome}</p>
+                        <ul className="space-y-0.5">
+                          {cs.lessonsLearned.map((l, i) => (
+                            <li key={i} className="text-sm text-muted-foreground">
+                              • {l}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </div>
-                    <div>
-                      <div className="font-semibold text-xs text-muted-foreground mb-1">
-                        Library Used
-                      </div>
-                      <code className="text-sm font-mono text-primary">{cs.libraryUsed}</code>
-                    </div>
-                    <div>
-                      <div className="font-semibold text-xs text-muted-foreground mb-1">
-                        Lessons Learned
-                      </div>
-                      <ul className="space-y-0.5">
-                        {cs.lessonsLearned.map((l, i) => (
-                          <li key={i} className="text-sm text-muted-foreground">
-                            • {l}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                )}
+                  )}
+                </Expander>
               </div>
             )
           })}

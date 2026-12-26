@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CheckCircle2, AlertTriangle, RefreshCw, FlaskConical, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { CodeBlock } from '@/components/ui/code-block'
 import { CopyButton } from '@/components/ui/CopyButton'
 import {
@@ -36,7 +37,7 @@ const HSM_CMS_RECIPE = [
   {
     title: 'Sign the entered payload',
     command:
-      "openssl cms -sign -signer alice.crt -inkey 'pkcs11:object=alice;type=private?pin-value=1234' -in payload-alice.bin -binary -nodetach -outform DER -out signed-alice.p7m -md sha256",
+      "openssl cms -sign -signer alice.crt -inkey 'pkcs11:object=alice;type=private?pin-value=1234' -in payload-alice.bin -binary -nodetach -outform DER -out signed-alice.p7m -md sha512",
   },
   {
     title: 'Verify and recover the payload',
@@ -120,7 +121,7 @@ export function LiveHSMProvider() {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h2 className="type-section-title flex items-center gap-2">
           <FlaskConical size={18} className="text-primary" />
           Live HSM Provider — bundle smoke test
         </h2>
@@ -132,7 +133,7 @@ export function LiveHSMProvider() {
         </p>
       </header>
 
-      <div className="glass-panel space-y-3 p-4">
+      <div className="rounded-xl border border-border bg-card space-y-3 p-4">
         <StatusBanner status={status} />
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -140,7 +141,7 @@ export function LiveHSMProvider() {
             size="sm"
             onClick={startInit}
             disabled={status.kind === 'loading'}
-            className="gap-1.5"
+            className="max-md:min-h-touch gap-1.5"
           >
             <RefreshCw size={14} className={status.kind === 'loading' ? 'animate-spin' : ''} />
             Re-run init
@@ -155,17 +156,16 @@ export function LiveHSMProvider() {
       </div>
 
       {logs.length > 0 && (
-        <details className="glass-panel p-4">
-          <summary className="cursor-pointer text-sm font-medium text-foreground">
-            Worker logs ({logs.length})
-          </summary>
-          <div className="mt-2">
-            <WorkshopOperationLog entries={logs} className="max-h-64" />
-          </div>
-        </details>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <Expander title={`Worker logs (${logs.length})`} className="border-b-0">
+            <div className="mt-2">
+              <WorkshopOperationLog entries={logs} className="max-h-64" />
+            </div>
+          </Expander>
+        </div>
       )}
 
-      <div className="glass-panel space-y-2 p-4 text-xs text-muted-foreground">
+      <div className="rounded-xl border border-border bg-card space-y-2 p-4 text-xs text-muted-foreground">
         <p className="font-medium text-foreground">What initialization checks</p>
         <p>
           The worker reports the outcome of its provider-initialization request. Use each sample
@@ -183,25 +183,21 @@ export function LiveHSMProvider() {
           >
             pkcs11-provider <ExternalLink size={10} />
           </a>{' '}
-          vendored at{' '}
-          <code className="rounded bg-muted px-1 py-0.5">
-            pqctoday-hsm/src/vendor/pkcs11-provider/
-          </code>
-          .
+          bundled with this workshop build.
         </p>
       </div>
 
       <section
         aria-label="ML-DSA-65 HSM command recipe"
-        className="glass-panel min-w-0 space-y-3 p-4 text-sm"
+        className="rounded-xl border border-border bg-card min-w-0 space-y-3 p-4 text-sm"
       >
-        <h3 className="font-semibold">Worked ML-DSA-65 HSM recipe</h3>
+        <h3 className="type-block-title">Worked ML-DSA-65 HSM recipe</h3>
         <p>
           When the signing sample below is available (it needs the provider check above to finish
           without an error), select <strong>ML-DSA-65</strong>, keep <strong>Use HSM key</strong>{' '}
           selected, enter a fictional payload, then choose <strong>Sign + Verify</strong>. These are
           the provider-routed commands after token and key preparation, for the bundled OpenSSL
-          3.6.3 and pkcs11-provider 1.1 sample. This named recipe stays ML-DSA-65 if you select a
+          4.1.1 and pkcs11-provider 1.1 sample. This named recipe stays ML-DSA-65 if you select a
           different algorithm below.
         </p>
         <p>
@@ -223,7 +219,7 @@ export function LiveHSMProvider() {
         {HSM_CMS_RECIPE.map(({ title, command }) => (
           <div key={title} className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-medium">{title}</h4>
+              <h4 className="type-block-title">{title}</h4>
               <CopyButton
                 text={command}
                 label={`Copy: ${title}`}

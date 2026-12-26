@@ -1604,6 +1604,24 @@
       "boundaries": {
         "messageBytes": [0]
       }
+    },
+    "CKM_KMAC128": {
+      "algorithm": "KMAC128",
+      "revision": "SP 800-185 (PKCS #11 v3.3 working draft, committee number 0x1e)",
+      "section": null,
+      "workingDraft": true,
+      "boundaries": {
+        "messageBytes": [0]
+      }
+    },
+    "CKM_KMAC256": {
+      "algorithm": "KMAC256",
+      "revision": "SP 800-185 (PKCS #11 v3.3 working draft, committee number 0x22)",
+      "section": null,
+      "workingDraft": true,
+      "boundaries": {
+        "messageBytes": [0]
+      }
     }
   },
   "declaredUnreachable": [

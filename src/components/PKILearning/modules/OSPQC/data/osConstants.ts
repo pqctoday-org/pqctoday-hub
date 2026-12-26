@@ -109,9 +109,9 @@ export const CRYPTO_SUBSYSTEMS: CryptoSubsystem[] = [
     platform: 'Linux (all distros)',
     type: 'kernel',
     pqcStatus: 'partial',
-    version: 'Linux 6.x',
+    version: 'Linux 7.0+ for ML-DSA module signing',
     notes:
-      'Linux kernel PQC support is in active development (experimental patchset stage). Most PQC operations occur in userspace via OpenSSL or other crypto libraries. Kernel CryptoAPI may gain ML-KEM/ML-DSA in future releases pending upstream acceptance.',
+      'ML-DSA kernel module signing is in mainline Linux from 7.0, and IMA ML-DSA signature verification from 7.2. Most PQC operations still occur in userspace via OpenSSL or other crypto libraries.',
   },
   {
     id: 'openssl-3x',
@@ -131,7 +131,7 @@ export const CRYPTO_SUBSYSTEMS: CryptoSubsystem[] = [
     pqcStatus: 'supported',
     version: 'Windows 11 24H2+ / Server 2025 (Nov 2025)',
     notes:
-      'ML-KEM and ML-DSA APIs GA in CNG since November 2025 on Windows 11 24H2+ and Windows Server 2025; SLH-DSA is not implemented by the default CNG provider. Schannel TLS 1.3 hybrid key exchange (x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024) is available from Windows 11 update KB5089573 (24H2 and 25H2) and, with the 14 July 2026 update KB5099536, on Windows Server 2025. Microsoft documents the groups as disabled by default, so enable them explicitly via Group Policy (ECC Curve Order) or TLS cmdlets; the Microsoft TLS Supported Groups page still mentions Insider builds, so confirm the behaviour on your build.',
+      'ML-KEM and ML-DSA APIs GA in CNG since November 2025 on Windows 11 24H2+ and Windows Server 2025; SLH-DSA is not implemented by the default CNG provider. Schannel TLS 1.3 hybrid key exchange (x25519_mlkem768, secp256r1_mlkem768, secp384r1_mlkem1024) is available from Windows 11 update KB5089573 (24H2 and 25H2) and, with the 14 July 2026 update KB5099536, on Windows Server 2025. Microsoft documents the groups as disabled by default, so enable them explicitly via Group Policy (ECC Curve Order) or TLS cmdlets; the Microsoft TLS Supported Groups page still mentions Insider builds, so confirm the behavior on your build.',
   },
   {
     id: 'gnutls',
@@ -201,9 +201,10 @@ export const PACKAGE_FORMATS: PackageFormat[] = [
     id: 'homebrew',
     name: 'Homebrew (macOS)',
     tool: 'brew, git, SHA-256 checksums',
-    currentSigningAlgo: 'SHA-256 checksums + HTTPS (no package signature)',
+    currentSigningAlgo:
+      'SHA-256 checksums + HTTPS; Sigstore build attestations on homebrew/core bottles (checked when verification is enabled)',
     pqcMigrationPath:
-      'No traditional package signing — relies on HTTPS and git commit signing. Could adopt ML-DSA for bottle signing.',
+      'homebrew/core bottles carry a Sigstore build attestation instead of a traditional package signature, so a post-quantum change would come through Sigstore.',
     status: 'planned',
     notes:
       'Homebrew uses HTTPS download integrity, not cryptographic signatures. A proposal for ML-DSA bottle signing exists but is not scheduled. Migration risk is lower than RPM/DEB.',
@@ -218,9 +219,10 @@ export const SSH_HOST_KEY_TYPES: SSHKeyType[] = [
     publicKeyBytes: 512,
     signatureBytes: 512,
     quantumSafe: false,
-    opensshSupport: 'OpenSSH 5.x+ (deprecated in 9.x)',
+    opensshSupport: 'OpenSSH 5.x+ (SHA-1 ssh-rsa signatures off by default since 8.8)',
     rfcStatus: 'RFC 4253 (2006)',
-    notes: 'Deprecated in OpenSSH 9.0. Still widely supported for legacy compatibility.',
+    notes:
+      'Quantum-vulnerable. OpenSSH 8.8 turned off the SHA-1 ssh-rsa signature scheme by default; RSA keys still work with rsa-sha2-256/512.',
   },
   {
     id: 'ecdsa-256',
@@ -255,7 +257,7 @@ export const SSH_HOST_KEY_TYPES: SSHKeyType[] = [
     rfcStatus:
       'draft-sfluhrer-ssh-mldsa (Internet-Draft, revision 08 when checked; not a standard)',
     notes:
-      'The Internet-Draft draft-sfluhrer-ssh-mldsa (revision 08 when checked; expires 1 March 2027) names the key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87, written with hyphens. Composite ML-DSA signatures for SSH are in draft-ietf-sshm-composite-sigs-00 (SSHM working group, 21 August 2026, Intended Status: Standards Track), which specifies ssh-mldsa44-ed25519 and ssh-mldsa87-p384; OpenSSH 10.6 (6 October 2026) enables ssh-mldsa44-ed25519. Another Internet-Draft, draft-sun-ssh-composite-sigs-03, describes further composite types such as ssh-mldsa65-es256. An Internet-Draft is a work in progress, not a standard.',
+      'The Internet-Draft draft-sfluhrer-ssh-mldsa (revision 08 when checked; expires 1 March 2027) names the key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87, written with hyphens. Composite ML-DSA signatures for SSH are in draft-ietf-sshm-composite-sigs-04 (SSHM working group, 23 December 2026, Intended Status: Standards Track), which specifies ssh-mldsa44-ed25519 and ssh-mldsa87-p384; OpenSSH 10.6 (6 October 2026) enables ssh-mldsa44-ed25519. Another Internet-Draft, draft-sun-ssh-composite-sigs-03, describes further composite types such as ssh-mldsa65-es256. An Internet-Draft is a work in progress, not a standard.',
   },
 ]
 
@@ -291,6 +293,6 @@ export const SYSTEM_TLS_POLICIES: SystemTLSPolicy[] = [
     command:
       'Enable-TlsEccCurve -Name "x25519_mlkem768" -Position 0 (elevated PowerShell on a supported build)',
     notes:
-      'CNG PQC APIs (ML-KEM and ML-DSA) are GA since November 2025; SLH-DSA is not implemented by the default CNG provider. Schannel TLS 1.3 hybrid key exchange (x25519_mlkem768) is available from Windows 11 update KB5089573 (24H2 and 25H2) and, with the 14 July 2026 update KB5099536, on Windows Server 2025. Microsoft documents the groups as disabled by default, so enable them explicitly via Group Policy (ECC Curve Order) or TLS cmdlets; the Microsoft TLS Supported Groups page still mentions Insider builds, so confirm the behaviour on your build.',
+      'CNG PQC APIs (ML-KEM and ML-DSA) are GA since November 2025; SLH-DSA is not implemented by the default CNG provider. Schannel TLS 1.3 hybrid key exchange (x25519_mlkem768) is available from Windows 11 update KB5089573 (24H2 and 25H2) and, with the 14 July 2026 update KB5099536, on Windows Server 2025. Microsoft documents the groups as disabled by default, so enable them explicitly via Group Policy (ECC Curve Order) or TLS cmdlets; the Microsoft TLS Supported Groups page still mentions Insider builds, so confirm the behavior on your build.',
   },
 ]

@@ -189,7 +189,13 @@ export const InlineTooltip: React.FC<InlineTooltipProps> & { displayName?: strin
         aria-haspopup="dialog"
         aria-controls={isOpen ? dialogId : undefined}
         aria-expanded={isOpen}
-        aria-label={`Definition of ${entry.term}`}
+        aria-label={(() => {
+          const visible = typeof children === 'string' ? children.trim() : term.trim()
+          const base = `Definition of ${entry.term}`
+          return visible && !base.toLowerCase().includes(visible.toLowerCase())
+            ? `${visible}: ${base}`
+            : base
+        })()}
       >
         {children ?? term}
       </Button>
@@ -240,21 +246,25 @@ export const InlineTooltip: React.FC<InlineTooltipProps> & { displayName?: strin
               transform: 'translateX(-50%)',
               ...tooltipStyle,
             }}
-            className="w-72 p-3 rounded-2xl border-2 border-ink bg-card print:hidden"
+            className="w-72 p-3 rounded-[6px] border border-border bg-card shadow-md print:hidden"
           >
             <div className="flex items-center gap-2 mb-1.5">
               <span className="font-semibold text-sm text-foreground">{entry.term}</span>
               {entry.acronym && (
-                <span className="text-[10px] font-mono text-muted-foreground">
-                  ({entry.acronym})
-                </span>
+                <span className="type-code font-mono text-muted-foreground">({entry.acronym})</span>
               )}
             </div>
+            {entry.plainIntuition && (
+              <p className="mb-1.5 rounded-[4px] border-l-2 border-primary bg-muted/40 px-2 py-1.5 text-xs leading-relaxed text-foreground">
+                <span className="font-semibold text-primary">In plain English: </span>
+                {entry.plainIntuition}
+              </p>
+            )}
             <p className="text-xs text-muted-foreground leading-relaxed">{entry.definition}</p>
             {entry.relatedModule && (
               <Link
                 to={entry.relatedModule}
-                className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline mt-2"
+                className="inline-flex items-center gap-1 type-small text-primary hover:underline mt-2"
                 onClick={close}
               >
                 <ExternalLink size={9} />

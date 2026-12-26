@@ -29,7 +29,6 @@ import { useEmbedPersistence } from '../../embed/useEmbedPersistence'
 import { isIframeEmbed } from '../../embed/platform'
 import { useHostCheck } from '../../embed/useHostCheck'
 import { RightPanelFAB } from '../RightPanel/RightPanelFAB'
-import { WhatsNewModal } from '../ui/WhatsNewModal'
 import { useRightPanelStore } from '../../store/useRightPanelStore'
 import {
   useAssistantLayout,
@@ -321,12 +320,12 @@ export const EmbedLayout = () => {
           />
           {isSidebarLayout ? (
             <span
-              className={isNarrowSidebar ? 'text-[10px] leading-tight text-center' : 'text-[13px]'}
+              className={isNarrowSidebar ? 'type-small leading-tight text-center' : 'type-body'}
             >
               {item.label}
             </span>
           ) : (
-            <span className="text-[13px]">{item.label}</span>
+            <span className="type-body">{item.label}</span>
           )}
         </NavLink>
       )
@@ -367,7 +366,7 @@ export const EmbedLayout = () => {
         </span>
       ) : (
         <span
-          className={navBg ? 'text-lg font-bold' : 'text-lg font-bold text-gradient'}
+          className={navBg ? 'type-block-title' : 'type-block-title text-gradient'}
           style={navFg ? { color: navFg } : undefined}
         >
           {brandName}
@@ -420,9 +419,7 @@ export const EmbedLayout = () => {
       <div className="flex min-h-screen items-center justify-center bg-background text-foreground p-8">
         <div className="max-w-md text-center space-y-3">
           <div className="text-4xl">🔒</div>
-          <h1 className="text-lg font-semibold text-foreground">
-            Unauthorized host for embedding mode
-          </h1>
+          <h1 className="type-section-title">Unauthorized host for embedding mode</h1>
           <p className="text-sm text-muted-foreground">
             You may use{' '}
             <a
@@ -487,7 +484,7 @@ export const EmbedLayout = () => {
                     aria-hidden="true"
                     className={isNarrowSidebar ? '' : 'mr-1.5'}
                   />
-                  <span className={isNarrowSidebar ? 'text-[10px] leading-tight' : ''}>Help</span>
+                  <span className={isNarrowSidebar ? 'type-small leading-tight' : ''}>Help</span>
                 </a>
               </div>
             )}
@@ -512,7 +509,6 @@ export const EmbedLayout = () => {
               {renderContent()}
             </main>
             <PoweredByBadge />
-            <WhatsNewModal />
           </div>
 
           {/* Assistant drawer — pinned at bottom, outside scroll */}
@@ -601,7 +597,6 @@ export const EmbedLayout = () => {
       </main>
 
       <PoweredByBadge />
-      <WhatsNewModal />
 
       {/* PQC AI Assistant — shown only if cert policy grants assistantEnabled=true */}
       {embedConfig.policy.features.assistantEnabled && (

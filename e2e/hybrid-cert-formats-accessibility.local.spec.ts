@@ -27,6 +27,10 @@ test('hybrid certificate playground is accessible at desktop and phone widths', 
     await expect(page.getByRole('heading', { name: 'Hybrid Certificate Formats' })).toBeVisible({
       timeout: 60_000,
     })
+    // The exercise sits in a fold-out, closed by default since 4.234: open it first.
+    const fold = page.getByRole('button', { name: /^Certificate-to-TLS exercise \(compare/ })
+    await fold.click()
+    await expect(fold).toHaveAttribute('aria-expanded', 'true')
     const exercise = page.getByRole('region', { name: 'Certificate-to-TLS exercise' })
     await expect(exercise).toBeVisible()
     await expect(

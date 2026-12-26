@@ -8,12 +8,9 @@ export function SecretEnvelopeExercise() {
   const [error, setError] = useState('')
   return (
     <section className="glass-panel p-4 space-y-3">
-      <h3 className="font-bold">Run a real PQC secret envelope</h3>
+      <h3 className="type-block-title">Run a real PQC secret envelope</h3>
       <p className="text-sm">
-        This fictional application encrypts a sample token with a key derived from ML-KEM-768 using
-        HKDF-SHA256 and AES-256-GCM. Vault KV can store the envelope as opaque versioned data; Vault
-        transit is not performing ML-KEM here. Predict what happens if the KEM ciphertext or
-        authentication tag changes.
+        Predict what happens if the KEM ciphertext or authentication tag changes.
       </p>
       <Button
         onClick={() => {

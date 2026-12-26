@@ -56,17 +56,14 @@ for (const { name, size } of VIEWPORTS) {
         page.getByRole('status', { name: /Achievement unlocked: Conversation Starter/ })
       ).toHaveCount(0)
 
-      // The tenth earns it, with the celebration the other badges get.
+      // The tenth earns the badge in the store without a pop-up toast (R-Restraint).
       await ask(page, drawer, QUESTIONS[9])
       await expect
         .poll(async () => (await deviceCopy(page)).earned, { timeout: 10_000 })
         .toContain('chat-engaged')
       await expect(
-        page.getByRole('status', { name: 'Achievement unlocked: Conversation Starter' })
-      ).toBeVisible({ timeout: 15_000 })
-      await expect(
-        page.getByRole('status', { name: 'Achievement unlocked: Conversation Starter' })
-      ).toContainText('Asked the PQC Assistant 10 or more questions')
+        page.getByRole('status', { name: /Achievement unlocked: Conversation Starter/ })
+      ).toHaveCount(0)
 
       // Only a number is kept: no question text on the device.
       const before = await deviceCopy(page)

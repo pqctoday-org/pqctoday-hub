@@ -10,7 +10,7 @@ const manifest: ModuleManifest = {
     { id: 'appetite', label: 'Risk Appetite & Tolerance' },
     { id: 'handoff', label: 'The GRC-SOC Handoff' },
     { id: 'assurance', label: 'Audit, Assurance & Insurance' },
-    { id: 'resources', label: 'Resources & Workshop' },
+    { id: 'resources', label: 'Resources & Workshop', optional: true },
   ],
   workshopSteps: [
     { id: 'kri-cascade', label: 'KRI Cascade' },

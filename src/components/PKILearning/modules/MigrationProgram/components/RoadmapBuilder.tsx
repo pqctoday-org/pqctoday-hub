@@ -41,6 +41,7 @@ import {
   TRACK_META,
   TRACK_ORDER,
   criticalPathLength,
+  criticalPathSpanYears,
   milestoneDateConflicts,
   trackForFunction,
   type RoadmapMilestone,
@@ -170,13 +171,14 @@ export function buildRoadmapMarkdown(
     md += '\n'
   }
 
-  md += `**Critical path:** ${criticalPathLength(currentMilestones)} milestones deep (longest dependency chain).\n\n`
+  const critSpan = criticalPathSpanYears(currentMilestones)
+  md += `**Critical path:** ${criticalPathLength(currentMilestones)} milestones deep, spanning ${critSpan === 0 ? 'within one year' : `${critSpan} year${critSpan !== 1 ? 's' : ''}`} (longest dependency chain).\n\n`
 
   // CSWP.39 §4.6 — Mitigation Gateway specs. The sunset date is a Hub suggestion, not a NIST rule.
   md += '## Mitigation Gateway (CSWP.39 §4.6)\n\n'
   if (mitigations.length === 0) {
     md +=
-      '_No mitigation gateways specified. CSWP.39 §4.6 frames a crypto gateway as an architectural fix for legacy systems that cannot be modified directly, not a substitute for migrating the algorithm inside them. The sunset date is our suggestion: we suggest a planned end date for each gateway. CSWP.39 §4.6 does not prescribe one._\n\n'
+      '_No mitigation gateways specified. CSWP.39 §4.6 says a crypto gateway can help provide crypto agility for legacy systems that cannot be modified directly. A gateway does not migrate the algorithm inside them. The sunset date is our suggestion: we suggest a planned end date for each gateway. CSWP.39 §4.6 does not prescribe one._\n\n'
   } else {
     md +=
       '| Asset | Gateway product | Reason | Sunset (Hub suggestion, not a NIST rule) |\n|---|---|---|---|\n'
@@ -364,13 +366,16 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
   // the transition's `function`, anchored on the NIST deprecation year.
   const assessmentMilestones = useMemo<RoadmapMilestone[]>(() => {
     if (transitions.length === 0) return []
+    const currentYear = new Date().getFullYear()
     return transitions.map((t, i) => {
+      const depYear = extractYear(t.deprecationDate)
+      const stdYear = extractYear(t.standardizationDate)
       const year =
-        extractYear(t.deprecationDate) ??
-        extractYear(t.standardizationDate) ??
+        (depYear && depYear >= currentYear ? depYear : undefined) ??
+        (stdYear && stdYear >= currentYear ? stdYear : undefined) ??
         (algorithmMigrations.find((m) => m.classical === t.classical)?.urgency === 'immediate'
-          ? new Date().getFullYear() + 1
-          : new Date().getFullYear() + 3)
+          ? currentYear + 1
+          : currentYear + 3)
       return {
         id: `assess-ms-${i + 1}`,
         label: `Migrate ${t.classical}${t.keySize ? ` (${t.keySize})` : ''} → ${t.pqc}`,
@@ -545,7 +550,6 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       })
     }
     return lanes
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- deadlineKey is a pure helper of its argument
   }, [currentMilestones, selectedDeadlines, deadlineCountryFilter])
 
   // CSWP.39 §4.6 — Mitigation gateway rows for assets where direct migration is blocked.
@@ -700,15 +704,15 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
           <div className="bg-muted/50 rounded-lg p-3">
             <p className="text-xs text-muted-foreground">
               This list mixes policy publications, advisory targets, and binding deadlines, each
-              with its own issuer and scope. A country listing does not tell you which apply to you:
-              select only the milestones whose issuer and scope cover your systems. For example, US
-              federal items derive from{' '}
+              with its own issuer and scope. Seeing a country in the list does not mean its dates
+              apply to you: select only the milestones whose issuer and scope cover your systems.
+              For example, some US federal items derive from{' '}
               <a
                 href="https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks"
                 target="_blank"
                 rel="noopener noreferrer"
                 // `underline`, not `hover:underline`: this link sits inside a
-                // paragraph, so colour alone is not a sufficient affordance
+                // paragraph, so color alone is not a sufficient affordance
                 // (axe link-in-text-block / WCAG 1.4.1).
                 className="text-primary underline"
               >
@@ -734,7 +738,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                 onChange={(e) => setDeadlineSearch(e.target.value)}
                 placeholder="Search year, country, or name…"
                 aria-label="Search regulatory deadlines"
-                className="text-xs rounded-md border border-input bg-background px-2 py-1 w-56"
+                className="text-xs rounded-md border border-input bg-background px-2 py-1 w-56 max-md:min-h-touch"
               />
               <FilterDropdown
                 items={deadlineCountries}
@@ -752,38 +756,50 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
             <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
               {deadlineGroups.map(([source, group]) => (
                 <div key={source}>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
+                  <p className="type-eyebrow text-muted-foreground mb-1">
                     {source} ({group.length})
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {group.map((d) => {
                       const on = selectedDeadlines.some((x) => deadlineKey(x) === deadlineKey(d))
                       return (
-                        <Button
-                          key={deadlineKey(d)}
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleDeadline(d)}
-                          title={[
-                            d.issuer,
-                            d.kind,
-                            MILESTONE_STATUS_LABEL[d.status ?? 'unclassified'],
-                            d.sourceUrl,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                          className={`h-auto rounded px-2 py-0.5 text-[11px] border font-normal ${
-                            on
-                              ? 'bg-primary/15 border-primary/40 text-primary'
-                              : 'bg-background border-border text-muted-foreground'
-                          }`}
-                        >
-                          {d.year} · {d.label} ·{' '}
-                          <span className="italic">
-                            {MILESTONE_STATUS_LABEL[d.status ?? 'unclassified']}
-                          </span>
-                        </Button>
+                        <span key={deadlineKey(d)} className="inline-flex items-center gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            aria-pressed={on}
+                            onClick={() => toggleDeadline(d)}
+                            className={`h-auto flex-wrap whitespace-normal justify-start text-left rounded px-2 py-0.5 type-small border font-normal ${
+                              on
+                                ? 'bg-primary/15 border-primary/40 text-primary'
+                                : 'bg-background border-border text-muted-foreground'
+                            } max-md:min-h-touch`}
+                          >
+                            <span>
+                              {d.year} · {d.label} ·{' '}
+                              <span className="italic">
+                                {MILESTONE_STATUS_LABEL[d.status ?? 'unclassified']}
+                              </span>
+                            </span>
+                            {(d.issuer || d.kind) && (
+                              <span className="basis-full">
+                                {[d.issuer, d.kind].filter(Boolean).join(' · ')}
+                              </span>
+                            )}
+                          </Button>
+                          {d.sourceUrl && (
+                            <a
+                              href={d.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center type-small text-primary underline max-md:min-h-touch"
+                            >
+                              source{' '}
+                              <span className="sr-only">for {d.label} (opens in a new tab)</span>
+                            </a>
+                          )}
+                        </span>
                       )
                     })}
                   </div>
@@ -809,13 +825,12 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-base font-semibold text-foreground">
-              Mitigation Gateways (CSWP.39 §4.6)
-            </h3>
+            <h3 className="type-block-title">Mitigation Gateways (CSWP.39 §4.6)</h3>
             <p className="text-xs text-muted-foreground mt-1">
               For assets where direct migration is blocked, document the gateway / bump-in-the-wire
               that mitigates the risk. We suggest a planned end (sunset) date for each gateway;
-              CSWP.39 §4.6 does not prescribe one.
+              CSWP.39 §4.6 does not prescribe one. Select “+ Mine” to add a gateway product to My
+              Products, which is saved on the Migrate page.
             </p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={addMitigation}>
@@ -830,7 +845,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
               <div key={idx} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-start">
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Asset (e.g., legacy MQ)"
                   value={row.asset}
                   onChange={(e) => updateMitigation(idx, { asset: e.target.value })}
@@ -858,13 +873,9 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                           : 'outline'
                       }
                       size="sm"
-                      className="h-7 px-2 text-[10px] shrink-0"
+                      className="h-7 px-2 type-small shrink-0"
                       onClick={() => toggleMyProduct(row.gatewayProductId)}
-                      title={
-                        myProductIdsBookmarked.includes(row.gatewayProductId)
-                          ? 'Remove from My Products'
-                          : 'Add to My Products (saves on /migrate)'
-                      }
+                      aria-pressed={myProductIdsBookmarked.includes(row.gatewayProductId)}
                     >
                       {myProductIdsBookmarked.includes(row.gatewayProductId) ? '★ Mine' : '+ Mine'}
                     </Button>
@@ -872,7 +883,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                 </div>
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Reason (why migration is blocked)"
                   value={row.reason}
                   onChange={(e) => updateMitigation(idx, { reason: e.target.value })}
@@ -881,12 +892,12 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                 <div className="flex gap-1">
                   <input
                     type="text"
-                    className="text-sm rounded-md border border-input bg-background p-2 flex-1"
+                    className="text-sm rounded-md border border-input bg-background p-2 flex-1 max-md:min-h-touch"
                     placeholder="Suggested sunset (YYYY-MM-DD, our suggestion)"
                     value={row.sunset}
                     onChange={(e) => updateMitigation(idx, { sunset: e.target.value })}
                     aria-label="Suggested sunset date"
-                    title="A Hub suggestion for a planned end date. CSWP.39 §4.6 does not set one."
+                    aria-describedby={`sunset-note-${idx}`}
                   />
                   <Button
                     type="button"
@@ -894,11 +905,14 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                     size="sm"
                     onClick={() => removeMitigation(idx)}
                     aria-label="Remove mitigation"
-                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive"
+                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive max-md:min-h-touch max-md:min-w-touch"
                   >
                     ×
                   </Button>
                 </div>
+                <p id={`sunset-note-${idx}`} className="type-small text-muted-foreground">
+                  A Hub suggestion for a planned end date. CSWP.39 §4.6 does not set one.
+                </p>
               </div>
             ))}
           </div>

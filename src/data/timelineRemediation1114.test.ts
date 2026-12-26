@@ -30,6 +30,7 @@ import {
 import { getTimelineEnrichment, timelineLibraryLinks } from './timelineEnrichmentData'
 import { getTrustScore } from './trustScore/trustScoreData'
 import { libraryData } from './libraryData'
+import { findCollectionReference } from './referenceCollections'
 
 const lanes = timelineData.map((c) => c.countryName)
 const gantt = transformToGanttData(timelineData)
@@ -185,7 +186,11 @@ describe('enrichment and Library links', () => {
     const libIds = new Set(libraryData.map((l) => l.referenceId))
     const linked = withRefs.flatMap((e) => timelineLibraryLinks(e))
     expect(linked.length).toBeGreaterThan(0)
-    for (const l of linked) expect(libIds.has(l.referenceId)).toBe(true)
+    // A document moved to the AI or Quantum references is answered from its list.
+    for (const l of linked)
+      expect(
+        l.collection ? !!findCollectionReference(l.referenceId) : libIds.has(l.referenceId)
+      ).toBe(true)
   })
 })
 

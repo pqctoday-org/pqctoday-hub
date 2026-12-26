@@ -99,7 +99,7 @@ function suggestKemPair(
   // CNSA 2.0 mandates ML-KEM-1024 (Category 5) and discourages hybrid for NSS.
   if (cnsa2) return 'ML-KEM-1024 (FIPS 203 — CNSA 2.0 Category 5 mandate)'
   if (targetState === 'pure-PQC') return 'ML-KEM-768 (FIPS 203)'
-  if (targetState === 'hybrid-PQC+PQC') return 'ML-KEM-768 + HQC-128 (PQC + PQC defence-in-depth)'
+  if (targetState === 'hybrid-PQC+PQC') return 'ML-KEM-768 + HQC-128 (PQC + PQC defense-in-depth)'
   if (targetState === 'crypto-gateway') {
     return 'Gateway-terminated ML-KEM-768 (legacy peer keeps classical KEM)'
   }
@@ -183,7 +183,7 @@ function rationaleForTarget(targetState: TargetState): string {
     case 'hybrid-PQC+PQC':
       return 'Two PQC algorithms provide belt-and-suspenders coverage during the early-PQC confidence period — CSWP-39 §3.2.4 notes that SDOs are considering hybrids of more than one PQC algorithm.'
     case 'pure-PQC':
-      return 'Pure-PQC is the preferred long-term target — CSWP-39 §3.2.4 names this end-state directly in Fig.1; choose it when the system has the crypto-agility to swap algorithms again later if needed.'
+      return 'CSWP-39 §3.2.4 (Fig. 1) shows pure PQC as one path from traditional algorithms, directly or after a hybrid step; choose it when the system has the crypto-agility to swap algorithms again later if needed.'
     case 'crypto-gateway':
       return 'CSWP-39 §4.6 describes an external crypto gateway that can help provide system-level crypto agility when direct legacy modifications are not feasible. Review/exit planning here is Hub guidance, not a sunset requirement from that section.'
   }
@@ -207,6 +207,8 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
 
   const cnsa2 = interoperabilityRequirement.includes('cnsa-2')
   const fipsRequired = interoperabilityRequirement.includes('fips-validated')
+  const classicalPeers = interoperabilityRequirement.includes('classical-peers')
+  const hybridPeers = interoperabilityRequirement.includes('hybrid-peers')
 
   let targetState: TargetState
 
@@ -214,20 +216,32 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
   if (cryptoAgility === 'none' && deploymentMaturity === 'legacy-frozen') {
     targetState = 'crypto-gateway'
   }
-  // Rule 2: greenfield + reasonable deadline -> pure PQC directly
+  // Rule 1b: CNSA 2.0 mandates pure Category-5 PQC (ML-KEM-1024 / ML-DSA-87) and discourages hybrid
+  else if (cnsa2) {
+    targetState = 'pure-PQC'
+  }
+  // Rule 2: greenfield + reasonable deadline (and no classical-only peer constraint) -> pure PQC directly
   else if (
     deploymentMaturity === 'greenfield' &&
+    !classicalPeers &&
     (complianceDeadline === 'none' ||
       parseInt(complianceDeadline, 10) >= 2030 ||
       !Number.isFinite(parseInt(complianceDeadline, 10)))
   ) {
     targetState = 'pure-PQC'
   }
-  // Rule 3: very-long lifetime OR immediate deadline -> hybrid PQC+PQC (defence-in-depth)
-  else if (isVeryLongLifetime(dataLifetime) || isImmediateDeadline(complianceDeadline)) {
+  // Rule 3: classical-only peer interop requires hybrid traditional+PQC transition
+  else if (classicalPeers) {
+    targetState = 'hybrid-traditional+PQC'
+  }
+  // Rule 4: very-long lifetime OR immediate deadline (without hybrid-peer constraint) -> hybrid PQC+PQC
+  else if (
+    !hybridPeers &&
+    (isVeryLongLifetime(dataLifetime) || isImmediateDeadline(complianceDeadline))
+  ) {
     targetState = 'hybrid-PQC+PQC'
   }
-  // Rule 4: long lifetime + agility + near deadline -> hybrid traditional+PQC (transition step)
+  // Rule 5: long lifetime + agility + near deadline -> hybrid traditional+PQC (transition step)
   else if (
     isLongLifetime(dataLifetime) &&
     hasMinimumAgility(cryptoAgility) &&
@@ -285,7 +299,7 @@ export function recommendTransitionPathway(inputs: TransitionInputs): Transition
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 §3.2.4 verbatim quote (sanitised to ASCII)
+// CSWP-39 §3.2.4 verbatim quote (sanitized to ASCII)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const CSWP39_324_QUOTE =
@@ -444,7 +458,6 @@ const SECTIONS: ArtifactSection[] = [
         label: 'Compliance deadline',
         type: 'select',
         options: [
-          { value: '2025', label: '2025' },
           { value: '2027', label: '2027' },
           { value: '2030', label: '2030' },
           { value: '2033', label: '2033' },
@@ -504,7 +517,7 @@ function targetStateLabel(targetState: TargetState): string {
     case 'hybrid-traditional+PQC':
       return 'Hybrid (Traditional + PQC)'
     case 'hybrid-PQC+PQC':
-      return 'Hybrid (PQC + PQC) - defence in depth'
+      return 'Hybrid (PQC + PQC) - defense in depth'
     case 'pure-PQC':
       return 'Pure PQC'
     case 'crypto-gateway':
@@ -760,7 +773,9 @@ export function renderHybridTransitionMarkdown(
 // Component
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const HybridTransitionPlanner: React.FC = () => {
+export const HybridTransitionPlanner: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
 
   // Read half of WS6's autosave: ArtifactBuilder now writes a draft on every
@@ -791,20 +806,21 @@ export const HybridTransitionPlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
-        <GitBranch size={20} className="text-status-info mt-0.5 shrink-0" />
-        <div>
-          <h2 className="text-base font-semibold text-foreground">
-            Hybrid Algorithm Transition Planner
-          </h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            Hub planning worksheet with references to NIST CSWP 39 Section 3.2.4 — Hybrid
-            Cryptographic Algorithms. It suggests a target and produces an editable planning draft,
-            not a complete delivery plan. Risks and validation fields start with generic hybrid
-            examples; review and replace them for the target and protocol you are considering.
-          </p>
+      {!hideHeader && (
+        <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
+          <GitBranch size={20} className="text-status-info mt-0.5 shrink-0" />
+          <div>
+            <h2 className="type-section-title">Hybrid Algorithm Transition Planner</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Hub planning worksheet with references to NIST CSWP 39 Section 3.2.4 — Hybrid
+              Cryptographic Algorithms. It suggests a target and produces an editable planning
+              draft, not a complete delivery plan. Risks and validation fields start with generic
+              hybrid examples; review and replace them for the target and protocol you are
+              considering.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div className="glass-panel p-3 flex items-start gap-2">

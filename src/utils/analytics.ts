@@ -330,6 +330,34 @@ export const logExternalLink = (category: string, url: string) => {
   logEvent(category, 'External Link', url)
 }
 
+// --- World, AI and Quantum pages ---
+//
+// Ids only: no titles, no addresses, nothing a visitor typed.
+
+export const logWorldBuildingOpened = (buildingId: string) => {
+  logEvent('World', 'Building Open', buildingId, { building_id: buildingId })
+}
+
+export const logWorldRoomOpened = (roomId: string) => {
+  logEvent('World', 'Room Open', roomId, { room_id: roomId })
+}
+
+export const logWorldStoryOpened = (storyId: string) => {
+  logEvent('World', 'Story Open', storyId, { story_id: storyId })
+}
+
+export const logWorldGlobeSiteOpened = (siteId: string, layer: string) => {
+  logEvent('World', 'Globe Site Open', siteId, { site_id: siteId, site_layer: layer })
+}
+
+/** A reader follows the link to a document on the AI or Quantum page. */
+export const logSourceOpened = (page: 'AI' | 'Quantum', referenceId: string, kind: string) => {
+  logEvent(page, 'Source Open', referenceId, {
+    reference_id: referenceId,
+    reference_kind: kind,
+  })
+}
+
 export const logAboutOutboundLink = (url: string) => {
   logEvent('About', 'Outbound Link', personaLabel(url))
 }

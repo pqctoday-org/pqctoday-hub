@@ -18,6 +18,7 @@ import {
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { EntropyGauge } from './EntropyGauge'
 import { BitMatrixGrid } from './BitMatrixGrid'
+import { RoleButton } from '@/components/grammar'
 
 type StreamSource = 'webcrypto' | 'mathrandom' | 'lcg' | 'zeros' | 'pattern' | 'increment'
 
@@ -172,7 +173,7 @@ export const StreamingEntropyMonitor: React.FC = () => {
     return map
   }, [history])
 
-  // Groups are shown and summarised separately (Entropy remediation P0.4):
+  // Groups are shown and summarized separately (Entropy remediation P0.4):
   // there is no combined "N/M passing" across visual checks and health tests.
   const groups = currentResults ? groupResults(currentResults) : []
 
@@ -182,7 +183,7 @@ export const StreamingEntropyMonitor: React.FC = () => {
       <div className="flex items-center gap-3">
         <Activity size={20} className="text-primary" />
         <div>
-          <h3 className="text-base font-semibold text-foreground">Streaming Entropy Monitor</h3>
+          <h2 className="type-section-title">Streaming Entropy Monitor</h2>
           <p className="text-xs text-muted-foreground">
             Watch the checks react in real time. Switch sources mid-stream and see which group
             responds — none of them measures entropy.
@@ -209,10 +210,10 @@ export const StreamingEntropyMonitor: React.FC = () => {
         />
 
         {!running ? (
-          <Button variant="gradient" size="sm" onClick={start} className="gap-1.5">
+          <RoleButton emphasis="primary" dense onClick={start} className="gap-1.5">
             <Play size={14} />
             Start
-          </Button>
+          </RoleButton>
         ) : (
           <Button variant="outline" size="sm" onClick={stop} className="gap-1.5">
             <Pause size={14} />
@@ -220,7 +221,7 @@ export const StreamingEntropyMonitor: React.FC = () => {
           </Button>
         )}
 
-        <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
+        <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5 max-md:min-h-touch">
           <RotateCcw size={14} />
           Reset
         </Button>
@@ -247,9 +248,7 @@ export const StreamingEntropyMonitor: React.FC = () => {
           return (
             <div key={g.group} className="space-y-2">
               <div className="flex items-center gap-3 flex-wrap">
-                <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                  {g.label}
-                </h4>
+                <h3 className="type-eyebrow text-muted-foreground">{g.label}</h3>
                 <span
                   className={`text-xs font-bold ${failed > 0 ? 'text-warning' : 'text-success'}`}
                 >

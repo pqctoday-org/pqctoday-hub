@@ -9,18 +9,17 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'dev-quantum-impact',
   version: '1.0.0',
-  lastReviewed: '2026-08-18',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
-  // reads only four. Sampled at 0,1,3,5: RFC 8446 (TLS 1.3 handshake growth), FIPS 203 (key and
+  // reads only four. Sampled at 0,1,3,5: RFC 9846 (TLS 1.3 handshake growth), FIPS 203 (key and
   // ciphertext sizes), SP 800-227 (hybrid combiners) and RFC 9980 — the PQC
   // OpenPGP spec this module's prose actually discusses. RFC 9580 is the base
   // OpenPGP spec and was the only one cited until 2026-08-22.
   standards: [
     // RFC 9846 (July 2026) is the current TLS 1.3 specification — its header reads
-    // "Obsoletes: 5077, 5246, 6961, 7627, 8422, 8446". In-module prose still cites
-    // RFC 8446 sections where it discusses the original, which stays accurate.
+    // "Obsoletes: 5077, 5246, 6961, 7627, 8422, 8446".
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
@@ -28,6 +27,7 @@ export const content: ModuleContent = {
     getStandard('FIPS 205'),
     getStandard('RFC 9980'),
     getStandard('RFC 9580'),
+    getStandard('RFC-10024'),
   ],
 
   algorithms: [
@@ -51,7 +51,7 @@ export const content: ModuleContent = {
     overview:
       'Developer Quantum Impact connects six descriptive threat scenarios to a skill self-rating, a phased action checklist and a nine-item exposure checklist. Use the linked sample tools to examine token sizing, TLS configurations, API migration, signing, hybrid key derivation and test-vector input support, then decide what to test with your own development tools.',
     keyConcepts:
-      'Library API Transitions — OpenSSL EVP API (PQC native since OpenSSL 3.5; oqsprovider only for 3.2-3.4), Bouncy Castle 1.79+ PQC provider, liboqs C/Python/Go/Rust bindings, and @oqs/liboqs-js for browser WASM; migration from RSA_generate_key / EC_KEY_new_by_curve_name patterns to EVP_PKEY_CTX_new_from_name(ctx, "ML-DSA-65", NULL) and equivalent provider-aware calls.',
+      'Library API Transitions — OpenSSL EVP API (PQC native since OpenSSL 3.5; oqsprovider not needed for FIPS 203/204/205 from OpenSSL 3.5), Bouncy Castle 1.79+ PQC provider, liboqs C/Python/Go/Rust bindings, and @oqs/liboqs-js for browser WASM; migration from RSA_generate_key / EC_KEY_new_by_curve_name patterns to EVP_PKEY_CTX_new_from_name(NULL, "ML-DSA-65", NULL) and equivalent provider-aware calls.',
     workshopSummary:
       'The workshop has four steps: Why It Matters shows six expandable impact/scenario cards and links to separate sample tools; What to Learn lets you self-rate skills and follow linked learning modules; How to Act provides a phased action checklist with Markdown export; Skill Self-Assessment is a nine-item exposure checklist. Separate API migration and code-signing lessons, the Token Size Analyzer, TLS Simulator, Hybrid KEM + ECDH tool and VectorSet Anatomy lesson support the next technical investigations; they are not embedded calculators or automated source-code analysis in the role cards.',
     relatedStandards:

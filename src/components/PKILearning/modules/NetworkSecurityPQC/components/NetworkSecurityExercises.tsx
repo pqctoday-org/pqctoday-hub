@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { useEmbeddedLearn } from '../../../embeddedLearnContext'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -63,11 +64,11 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       id: 'ids-rule-update',
       title: '3. IDS Rule Update',
       description:
-        'Update your IDS/IPS signature library for PQC traffic detection. Enable and disable rule categories covering hybrid KEM handshake detection, certificate size anomalies, PQC algorithm inventory, and downgrade attack detection. Adjust the base false positive rate slider to see how high-risk rules amplify alert noise.',
+        'Update your IDS/IPS signature library for PQC traffic detection. Enable and disable rule categories covering hybrid KEM handshake detection, certificate size anomalies, PQC algorithm inventory, and downgrade attack detection. TLS 1.3 encrypts certificates, so certificate rules need decrypted traffic or server logs. Adjust the base false positive rate slider to see how high-risk rules amplify alert noise.',
       badge: 'IDS/IPS',
       badgeColor: 'bg-warning/20 text-foreground border-warning/50',
       observe:
-        'In this illustrative model, enabling one high false positive risk rule, such as downgrade attack detection, at 5% base FP rate increases the adjusted rate to 7% (5% × 1.4). With no high-risk rules enabled, the same base rate remains 5%. Compare the selected rules’ modelled coverage and adjusted rate; these outputs are not measured IDS performance or a calibrated detection guarantee. Evaluate the trade-off with your own tools and environment.',
+        'In this illustrative model, enabling one high false positive risk rule, such as downgrade attack detection, at 5% base FP rate increases the adjusted rate to 7% (5% × 1.4). With no high-risk rules enabled, the same base rate remains 5%. Compare the selected rules’ modeled coverage and adjusted rate; these outputs are not measured IDS performance or a calibrated detection guarantee. Evaluate the trade-off with your own tools and environment.',
       productionCheck:
         'Decision & evidence: Replay recorded hybrid TLS pcaps (including RFC 10024 0x11EC key shares) against your staged IDS/IPS rule set to verify parser compatibility and measure real alert volume before enabling blocking rules.',
       config: { step: 2 },
@@ -76,11 +77,11 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       id: 'vendor-selection',
       title: '4. Vendor Selection',
       description:
-        'Compare PQC migration readiness across Cisco, Palo Alto, Fortinet, Juniper, Check Point, Sophos, SonicWall, and pfSense/OPNsense. Filter by feature (TLS inspection support, ML-KEM availability, hardware offload) to identify which platforms meet your 2026-2027 procurement requirements.',
+        'Compare PQC migration readiness across Cisco, Palo Alto, Fortinet, Juniper, Check Point, Sophos, SonicWall, and pfSense/OPNsense. Filter by feature (TLS inspection support, ML-KEM availability, hardware offload) to identify which platforms meet your procurement requirements.',
       badge: 'Vendor Matrix',
       badgeColor: 'bg-destructive/20 text-status-error border-destructive/50',
       observe:
-        'Vendor support varies widely and moves fast. The Cisco Secure Firewall roadmap blog (13 April 2026) targets ML-KEM support for late 2026 and ML-DSA for the second half of 2027, Sophos SFOS 22.0 MR2 detects and controls ML-KEM key exchange, and the OPNsense 26.7.4 release notes (15 September 2026) add some hybrid post-quantum variants as additional IPsec key exchange. Use the Vendor Matrix for current per-vendor status rather than relying on fixed dates.',
+        'Vendor support varies widely and moves fast. The Cisco Secure Firewall roadmap blog (13 April 2026) targeted ML-KEM support for late 2026 and ML-DSA for the second half of 2027; its 7 December 2026 roadmap now says by June 2027 for post-quantum IPsec, SSH and TLS decryption. Sophos SFOS 22.0 MR2 detects and controls ML-KEM key exchange, and the OPNsense 26.7.4 release notes (15 September 2026) add some hybrid post-quantum variants as additional IPsec key exchange. Use the Vendor Matrix for current per-vendor status rather than relying on fixed dates.',
       productionCheck:
         'Decision & evidence: Require exact firmware version numbers, supported TLS/IKEv2 PQC codepoints, and lab proof-of-concept test logs in vendor RFP responses rather than roadmap slides.',
       config: { step: 3 },
@@ -95,7 +96,7 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       observe:
         'In this illustrative scoring model, all five components set to Hybrid produce 28 (Low Risk). Leaving the Identity Provider on Classical while the other four remain Hybrid produces 40 (Moderate Risk), so review the IdP dependency even though this model does not label that case High Risk. Selecting Hybrid does not establish compatibility: check matching endpoint, protocol and certificate or token profile support, define the intended fallback policy, and test it with your own tools.',
       productionCheck:
-        'Decision & evidence: Sequence ZTNA migration starting with your Identity Provider and Policy Engine, verify end-to-end token/mTLS algorithm compatibility across gateways and clients, and document explicit fallback rules.',
+        'Decision & evidence: Move key exchange first wherever data must stay secret; among signature migrations, start with your Identity Provider. Verify end-to-end token/mTLS algorithm compatibility across gateways and clients, and document explicit fallback rules.',
       config: { step: 4 },
     },
     {
@@ -106,7 +107,7 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       badge: 'Telemetry',
       badgeColor: 'bg-accent/20 text-accent border-accent/50',
       observe:
-        'Once a server handshake flight exceeds the initial congestion window (~14.6 KB at 1,460 B MSS), the connection requires an additional round trip. These profiles are illustrative payload models, not measurements of your network.',
+        'Once a server handshake flight exceeds the initial congestion window (~14.4 KB at the 1,440 B segment size used in the analyzer; about 14.6 KB at a 1,460 B MSS), the connection requires an additional round trip. These profiles are illustrative payload models, not measurements of your network.',
       productionCheck:
         'Decision & evidence: Capture actual TLS 1.3 handshake packet traces on high-RTT links in your staging environment to verify segment counts, middlebox fragmentation handling, and whether session resumption or certificate compression reduces added round trips.',
       config: { step: 5 },
@@ -121,10 +122,11 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master PQC migration for network security infrastructure.
-          Each exercise pre-configures the Workshop — click &quot;Load &amp; Run&quot; to begin.
+          Each exercise opens the matching Workshop step — click &quot;Open step&quot;, then set the
+          inputs described.
         </p>
       </div>
 
@@ -134,9 +136,9 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -150,13 +152,11 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
                   {scenario.productionCheck.slice(scenario.productionCheck.indexOf(':') + 1)}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -168,20 +168,20 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
             <div className="flex items-center gap-3">
               <BookOpen size={24} className="text-primary" />
               <div>
-                <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+                <h3 className="type-block-title">Test Your Knowledge</h3>
                 <p className="text-sm text-muted-foreground">
                   Take the PQC quiz to test what you&apos;ve learned about network security and PQC
                   migration.
                 </p>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/learn/quiz')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            <RoleButton
+              emphasis="secondary"
+              onClick={() => navigate('/learn/quiz?category=network-security-pqc')}
+              className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
             >
               Take Quiz <ArrowRight size={14} />
-            </Button>
+            </RoleButton>
           </div>
         </div>
       )}

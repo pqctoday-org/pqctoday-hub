@@ -13,7 +13,7 @@
  *  - BENCHMARKS (stack bytes, cycles, code size) measured on an Arm Cortex-M4
  *    by a named source at a named commit/date. Always shown with that source.
  *  - MODELS (fit verdicts, handshake/chain/airtime sizes) computed from the two
- *    above. Always labelled "Model estimate".
+ *    above. Always labeled "Model estimate".
  */
 
 // ── Benchmark sources ────────────────────────────────────────────────────────
@@ -578,7 +578,7 @@ export interface IoTProtocol {
 
 export const IOT_PROTOCOLS: IoTProtocol[] = [
   {
-    name: 'CoAP + DTLS 1.3 (RFC 7252, RFC 9147, RFC 7925 profile)',
+    name: 'CoAP + DTLS 1.3 (RFC 7252, RFC 9147; IoT profile: draft-ietf-uta-tls13-iot-profile, companion to RFC 7925 for 1.2)',
     layer: 'UDP over 6LoWPAN / IPv6',
     sizeFact:
       'IPv6 minimum MTU 1,280 B; low-power radios such as IEEE 802.15.4 only support small frame sizes, e.g., 127 B.',
@@ -632,7 +632,7 @@ export const IOT_PROTOCOLS: IoTProtocol[] = [
     publicKeyCrypto:
       'ECDH P-256 provisioning with OOB authentication; 1.1 adds certificate-based provisioning (X.509 device certificates)',
     pqcPath:
-      'No PQC provisioning algorithm is defined (not sourced in the Library); a FIPS 203 key would need tens of segments.',
+      'Mesh Protocol 1.1 defines no PQC provisioning algorithm; a FIPS 203 key would need tens of segments.',
     status: 'spec-change',
   },
   {

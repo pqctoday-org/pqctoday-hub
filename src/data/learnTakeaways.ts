@@ -10,14 +10,12 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
     'PQC spans lattice-based, hash-based, and code-based families, with NIST standards replacing classical algorithms for either key establishment or digital signatures.',
   'LM-001/s:building-blocks':
     'Understanding keys, encryption, hash functions, digital signatures, and key establishment clarifies how cryptographic tools protect confidentiality, verify integrity, and establish shared keys.',
-  'LM-001/s:next-steps':
-    'After finishing PQC 101, learners can follow role-based tracks or explore deeper topics including quantum attack mechanics, hybrid cryptography, and crypto-agile architecture.',
   'LM-001/s:quantum-threat':
-    "Quantum computers running Shor's Algorithm threaten RSA and ECC, enabling both later decryption of harvested ciphertext and future signature forgery from public keys.",
+    "If built, a sufficiently large, fault-tolerant quantum computer running Shor's algorithm could break RSA and elliptic-curve cryptography, allowing decryption of harvested data and forgery of digital signatures.",
   'LM-001/s:readiness':
     'All sectors using public-key cryptography face impact, with illustrative Critical to Medium urgency rankings reflecting data sensitivity and system lifecycles rather than regulatory classification.',
   'LM-001/s:timeline':
-    "PQC migration is underway, with many compliance frameworks already requiring readiness assessments ahead of NIST's 2030 deprecation and 2035 disallowance targets.",
+    "Migration dates depend on scope, including U.S. National Security Systems (2027–2031), federal high-value assets and high-impact systems (2030–2031), NIST deprecation after 2030 and disallowance after 2035, and other countries' timelines.",
   'LM-002/s:crqc':
     'Although CRQC arrival estimates remain open, agencies set migration milestones because transitions take years and Harvest Now, Decrypt Later threatens long-lived data.',
   'LM-002/s:hndl':
@@ -86,7 +84,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
     'To counter harvest-now-decrypt-later threats, PQC integration into TLS uses ML-KEM, ML-DSA, and hybrid approaches with classical fallback, increasing key and ciphertext sizes.',
   'LM-009/s:ikev2':
     "An IETF draft uses RFC 9370's multiple key exchanges framework to add ML-KEM to IKEv2, enabling hybrid key exchange alongside classical DH.",
-  'LM-009/s:ssh':
+  'LM-090/s:ssh':
     'OpenSSH adopted hybrid key exchange, defaulting to ML-KEM-768 with X25519 in 10.0 and deriving shared secrets from both classical and PQC parts.',
   'LM-009/s:wireguard':
     "Because WireGuard's fixed X25519 is quantum-vulnerable, Rosenpass adds a separate PSK exchange for quantum resistance while preserving WireGuard's simplicity and classical security.",
@@ -249,11 +247,11 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-053/s:families':
     "Third-round candidates span four math families with distinct hardness assumptions, strengths, and open concerns, though HAWK's withdrawal left the lattice family empty.",
   'LM-053/s:rolling-process':
-    'PQC standardisation is ongoing across NIST, national tracks, and international bodies, making how quickly your stack can adopt arriving algorithms the main operational question.',
+    'PQC standardization is ongoing across NIST, national tracks, and international bodies, making how quickly your stack can adopt arriving algorithms the main operational question.',
   'LM-053/s:validation':
     'Public cryptanalysis and four evaluation criteria test candidates over time, sometimes leading authors to withdraw schemes or national bodies to advise against new use.',
   'LM-053/s:whats-next':
-    'With no NIST standardisation year set, SQIsign and MPCitH are the most mature candidates, HAWK was withdrawn, and multivariate schemes need another round.',
+    'With no NIST standardization year set, SQIsign and MPCitH are the most mature candidates, HAWK was withdrawn, and multivariate schemes need another round.',
   'LM-053/s:worldwide':
     'Beyond NIST, national tracks, international standards bodies, and regional regulators issue separate algorithm selections, protocol bindings, and deployment guidance across jurisdictions.',
   'LM-058/s:appetite':
@@ -271,7 +269,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-060/s:cbom-discovery':
     'Because no single method finds all ghost crypto, discovery combines five layers and reuses existing tools before scanning net-new where blind.',
   'LM-060/s:cbom-estate':
-    'Recording 13 mandatory fields per instance supports risk scoring, though four fields alone can unblock prioritization for the highest-risk systems.',
+    'Recording the 13 fields for each cryptographic instance supports risk scoring, and a starter record of six fields is enough to begin setting priorities.',
   'LM-060/s:cbom-formats':
     'CycloneDX v1.7 offers a released cryptographic asset model today while SPDX support is still evolving, and a PKI Consortium working group is mapping both.',
   'LM-060/s:cbom-verify':
@@ -283,7 +281,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-061/s:verify-coverage':
     'Verifying a large estate means choosing proof per tier, checking business-critical systems fully and applying practitioner-guided wave sampling that widens on failure.',
   'LM-061/s:verify-evidence':
-    'Under practitioner guidance, proving migration depends on observed ML-KEM/ML-DSA handshake behaviour from scanning and passive capture, not change tickets or vendor claims.',
+    'Under practitioner guidance, proving migration depends on observed ML-KEM/ML-DSA handshake behavior from scanning and passive capture, not change tickets or vendor claims.',
   'LM-065/s:agility-latency':
     'Cryptographic changes alter evaluated baselines, so agile releases must keep certified artifacts distinct and clearly show what is covered, under evaluation, or outside scope.',
   'LM-065/s:change-routes-detail':
@@ -305,13 +303,13 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-066/s:capability-registration':
     'ACVP registrations commit an implementation to answer test groups for value combinations, so they must match what the test harness can drive.',
   'LM-066/s:contributing-tests':
-    'Contributing vectors to the Hub requires an immutable primary source, licence note, manifest entry, and two reviewers, while keeping ACVTS session data local.',
+    'Contributing vectors to the Hub requires an immutable primary source, license note, manifest entry, and two reviewers, while keeping ACVTS session data local.',
   'LM-066/s:cross-implementation-limits':
     'Engine agreement is not independent validation when code is shared, and results cover only the tested operational environment and confirmed execution path.',
   'LM-066/s:deterministic-randomized':
     'Hedged signing allows differing signatures that still verify, whereas deterministic variants and ACVP tests injecting randomness via internal interfaces require byte-exact matches.',
   'LM-066/s:pkcs11-adapter-boundaries':
-    'When standard interfaces lack required ACVP fields, the Hub uses labelled test inputs outside the standard and records answered, unsupported, or error outcomes.',
+    'When standard interfaces lack required ACVP fields, the Hub uses labeled test inputs outside the standard and records answered, unsupported, or error outcomes.',
   'LM-066/s:prompt-response-lifecycle':
     'ACVP runs from capability registration through prompts, responses, disposition, and certification to validation retrieval, and a passed disposition is not itself validation.',
   'LM-067/s:fips-acvp-bridge':
@@ -343,7 +341,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-068/s:eidas-chain':
     'Under eIDAS, certifying a qualified signature creation device against a Protection Profile is separate from assessing the remote trust service managing it.',
   'LM-068/s:eucc-pqc-today':
-    'EUCC cryptographic guidance currently uses ACM v2, which recommends larger post-quantum parameters and hybridising lattice schemes rather than standalone use.',
+    'EUCC cryptographic guidance now uses ACM v3, which recommends larger post-quantum parameters and combining lattice schemes with a classical mechanism rather than using them alone.',
   'LM-068/s:eucc-scheme':
     'EUCC is an EU legal scheme built on Common Criteria that replaces national EU schemes and adds assurance levels and change rules.',
   'LM-068/s:niap-pqc-route':

@@ -35,7 +35,7 @@ export const ReadingCompleteButton = () => {
 
   if (allDone) {
     return (
-      <div className="mt-8 flex items-center justify-center gap-3 rounded-xl bg-status-success/15 border border-status-success/30 px-6 py-4 animate-in fade-in duration-300">
+      <div className="mt-8 flex items-center justify-center gap-3 rounded-xl bg-status-success/15 border border-status-success/30 px-6 py-4">
         <CheckCircle size={20} className="text-status-success shrink-0" />
         <div>
           <p className="text-sm font-semibold text-status-success">Reading Complete!</p>

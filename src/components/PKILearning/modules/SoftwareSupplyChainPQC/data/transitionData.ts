@@ -65,6 +65,14 @@ export const OPTIONS: {
   },
 ]
 
+/**
+ * Whether RFC 10073 defines a composite of this algorithm with the current ECDSA P-256 key.
+ * It does for ML-DSA-44 and ML-DSA-65; ML-DSA-87 is paired only with other traditional keys.
+ */
+export function compositeSpecified(newAlgorithm: string): boolean {
+  return newAlgorithm === 'ML-DSA-44' || newAlgorithm === 'ML-DSA-65'
+}
+
 export interface RawSize {
   label: string
   publicKeyBytes: number

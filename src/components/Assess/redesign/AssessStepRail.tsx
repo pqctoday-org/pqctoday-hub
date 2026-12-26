@@ -6,7 +6,7 @@
 import React from 'react'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { ProgressLine, StepStrip } from '@/components/grammar'
-import { STEP_META, isStepAnswered, type AssessStepKey } from './assessFlowModel'
+import { STEP_META, TRACK_INFO, isStepAnswered, type AssessStepKey } from './assessFlowModel'
 import type { AssessFlow } from './useAssessFlow'
 
 interface AssessStepRailProps {
@@ -28,7 +28,12 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow }) => {
 
   const answeredCount = renderOrder.filter((k, i) => isAnswered(k, i)).length
   const total = renderOrder.length
-  const minsLeft = Math.max(1, Math.round((total - answeredCount) * 0.4))
+  const trackMinutes =
+    total === TRACK_INFO.quick.count ? TRACK_INFO.quick.minutes : TRACK_INFO.comprehensive.minutes
+  const minsLeft =
+    answeredCount >= total
+      ? 0
+      : Math.max(1, Math.round(((total - answeredCount) / total) * trackMinutes))
 
   return (
     <div className="flex min-w-0 flex-col gap-2.5">
@@ -47,7 +52,7 @@ export const AssessStepRail: React.FC<AssessStepRailProps> = ({ flow }) => {
       />
       <StepStrip
         label="Assessment steps"
-        wrap
+        wrap="md"
         steps={renderOrder.map((key) => ({
           id: key,
           // eslint-disable-next-line security/detect-object-injection

@@ -45,7 +45,8 @@ export const AI_PIPELINE_PROFILES: AIPipelineProfile[] = [
         pqcAlgorithm: 'SHA-256 (quantum-resistant)',
         quantumVulnerable: false,
         hndlExposure: false,
-        dataAtRisk: 'Dedup indices — Grover reduces collision resistance',
+        dataAtRisk:
+          'Dedup indices — Grover reduces SHA-256 preimage security to ~128 bits; collision resistance is not meaningfully reduced',
         migrationPriority: 1,
       },
       {
@@ -243,10 +244,10 @@ export const AI_PIPELINE_PROFILES: AIPipelineProfile[] = [
         operation: 'encrypt',
         description:
           'Model response encrypted back to the user. Contains synthesized information from proprietary documents.',
-        classicalAlgorithm: 'AES-256-GCM (session key)',
-        pqcAlgorithm: 'AES-256-GCM (ML-KEM session key)',
-        quantumVulnerable: false,
-        hndlExposure: false,
+        classicalAlgorithm: 'AES-256-GCM (key from ECDH)',
+        pqcAlgorithm: 'AES-256-GCM (key from ML-KEM-768)',
+        quantumVulnerable: true,
+        hndlExposure: true,
         dataAtRisk: 'Generated response — may contain sensitive information',
         migrationPriority: 2,
       },

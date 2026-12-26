@@ -232,7 +232,7 @@ describe('the drawer header objective area', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('counts the changes in an objective in its update link, with the same number as the Updates tab', () => {
+  it('shows no update link in the Assistant header: the Updates tab counts the changes, the Assistant gives no revision information', () => {
     const id = saveTlsObjective()
     // A retired step is a change the Updates tab counts; no release notice is involved.
     useJourneyStore.setState((s) => {
@@ -268,9 +268,8 @@ describe('the drawer header objective area', () => {
       '/playground'
     )
     expect(screen.getByTestId('tab-count')).toHaveTextContent('1')
-    expect(
-      screen.getByRole('link', { name: /1 update affects this objective/ })
-    ).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /update/i })).toBeNull()
+    expect(screen.queryByText(/update(s)? affects?/i)).toBeNull()
   })
 
   describe('on a phone, every control of the header that leads to a page closes the sheet', () => {
@@ -299,38 +298,6 @@ describe('the drawer header objective area', () => {
       renderAt(<ObjectiveHeaderSlot />, '/playground')
       await user.click(screen.getByRole('button', { name: 'Go to your current step' }))
       expect(screen.getByTestId('where')).not.toHaveTextContent('/playground')
-      expect(useRightPanelStore.getState().isOpen).toBe(false)
-    })
-
-    it('the link to the updates that affect the objective', async () => {
-      const user = userEvent.setup()
-      const id = saveTlsObjective()
-      useJourneyStore.setState((s) => {
-        const o = s.objectives[id]
-        return {
-          objectives: {
-            ...s.objectives,
-            [id]: {
-              ...o,
-              steps: [
-                ...o.steps,
-                {
-                  id: `${id}-s90`,
-                  position: o.steps.length + 1,
-                  kind: 'module',
-                  resourceTag: 'LM-032',
-                  required: true,
-                  origin: { type: 'match' },
-                },
-              ],
-            },
-          },
-        }
-      })
-      phone()
-      renderAt(<ObjectiveHeaderSlot />, '/playground')
-      await user.click(screen.getByRole('link', { name: /1 update affects this objective/ }))
-      expect(screen.getByTestId('where')).toHaveTextContent('view=updates')
       expect(useRightPanelStore.getState().isOpen).toBe(false)
     })
   })

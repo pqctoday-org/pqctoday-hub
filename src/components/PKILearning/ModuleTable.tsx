@@ -4,9 +4,11 @@ import { useState } from 'react'
 import { ArrowUpDown, ChevronDown, ChevronRight, ClipboardCheck, Clock } from 'lucide-react'
 import clsx from 'clsx'
 import { useModuleStore } from '../../store/useModuleStore'
+import { moduleQuestion } from '@/utils/askAssistantQuestions'
 import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { Button } from '../ui/button'
 import { TRACK_COLORS, MODULE_STEP_COUNTS } from './moduleData'
+import { TagChip } from '@/components/grammar'
 import type { ModuleItem } from './ModuleCard'
 
 // ---------------------------------------------------------------------------
@@ -197,7 +199,7 @@ export const ModuleTable = ({
                         className="text-secondary shrink-0"
                         aria-hidden="true"
                       />
-                      <span className="text-xs font-mono uppercase tracking-widest text-secondary whitespace-nowrap shrink-0">
+                      <span className="type-eyebrow font-mono text-secondary whitespace-nowrap shrink-0">
                         Quiz Checkpoint
                       </span>
                       <span className="text-sm font-semibold text-foreground group-hover:text-secondary transition-colors flex-1 min-w-0 truncate">
@@ -247,41 +249,29 @@ export const ModuleTable = ({
                 <td className="py-3 px-4">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-foreground">{module.title}</span>
-                    {isRelevant && (
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-primary border border-primary/30 rounded px-1 py-0.5">
-                        Relevant
-                      </span>
-                    )}
+                    {isRelevant && <TagChip tone="info" word="Relevant" />}
                   </div>
                 </td>
 
                 {/* Path */}
                 <td className="py-3 px-4 hidden md:table-cell">
-                  <span
-                    className={clsx(
-                      'text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded',
-                      trackColorClass
-                    )}
-                  >
-                    {track}
-                  </span>
+                  <TagChip tone="neutral" word={track} className={trackColorClass} />
                 </td>
 
                 {/* Difficulty */}
                 <td className="py-3 px-4 hidden md:table-cell">
                   {module.difficulty ? (
-                    <span
-                      className={clsx(
-                        'text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded',
+                    <TagChip
+                      tone={
                         module.difficulty === 'beginner'
-                          ? 'bg-status-success/15 text-status-success'
+                          ? 'ok'
                           : module.difficulty === 'intermediate'
-                            ? 'bg-status-warning/15 text-status-warning'
-                            : 'bg-status-error/15 text-status-error'
-                      )}
-                    >
-                      {module.difficulty}
-                    </span>
+                            ? 'warn'
+                            : 'critical'
+                      }
+                      word={module.difficulty}
+                      className="capitalize"
+                    />
                   ) : (
                     <span className="text-muted-foreground">—</span>
                   )}
@@ -364,9 +354,9 @@ export const ModuleTable = ({
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <AskAssistantButton
-                          question={`Tell me about the ${module.title} module — what will I learn and why does it matter for PQC migration?`}
-                        />
+                        {module.id !== 'quiz' && (
+                          <AskAssistantButton question={moduleQuestion(module.title)} />
+                        )}
                         <Button variant="gradient" size="sm" onClick={() => navigate(module.id)}>
                           {status === 'in-progress' && progressPct > 0
                             ? 'Resume'

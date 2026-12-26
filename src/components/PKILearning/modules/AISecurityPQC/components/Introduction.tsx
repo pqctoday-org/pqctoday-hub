@@ -13,10 +13,10 @@ import {
   Eye,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 // ── Introduction Component ───────────────────────────────────────────────
 
@@ -38,12 +38,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           Every AI system depends on a <strong>data pipeline</strong> — the flow from raw data
           ingestion through preprocessing, storage, training, and inference. Each stage involves
           cryptographic operations that protect data confidentiality and integrity. With the advent
-          of cryptographically relevant quantum computers (CRQCs), these protections face an
-          existential threat.
+          of cryptographically relevant quantum computers (CRQCs), the public-key parts of these
+          protections face a serious threat.
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-warning">
-          <h3 className="font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <AlertTriangle size={16} className="text-status-warning" />
             Harvest Now, Decrypt Later (HNDL)
           </h3>
@@ -55,7 +55,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </p>
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Cryptographic Touchpoints</h3>
+        <h3 className="type-block-title mt-4">Cryptographic Touchpoints</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {[
             {
@@ -119,9 +119,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-error">
-          <h4 className="font-bold text-foreground">
+          <h3 className="type-block-title">
             One Illustrative Collapse Scenario (fictional numbers)
-          </h4>
+          </h3>
           <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-foreground/70">
             <span className="px-2 py-1 rounded bg-status-success/20 text-status-success">
               Gen 0: 100% Human Data
@@ -137,7 +137,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </div>
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Cryptographic Defenses</h3>
+        <h3 className="type-block-title mt-4">Cryptographic Defenses</h3>
         <ul className="list-disc list-inside space-y-2 text-sm text-foreground/80">
           <li>
             <strong>
@@ -159,17 +159,18 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </ul>
 
         <div className="glass-panel p-4 border-l-4 border-primary mt-3">
-          <h4 className="font-bold text-foreground flex items-center gap-2">
+          <h4 className="type-block-title flex items-center gap-2">
             <Shield size={16} className="text-primary" />
             PQC Imperative
           </h4>
           <p className="text-sm text-foreground/70 mt-1">
-            Provenance signatures must outlive the data they protect — potentially decades.
-            Provenance records signed with ECDSA, RSA-PSS or Ed25519 (the signature algorithms C2PA
-            2.4 allows) become forgeable post-CRQC, allowing retroactive injection of synthetic data
-            into verified datasets. Migrating to <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>{' '}
-            signatures removes that quantum forgery risk for the signature algorithm. Trust in the
-            signer, its key management and what its claims say remains a separate question.
+            Provenance signatures must stay trustworthy for as long as the data is used, potentially
+            decades. Provenance records signed with ECDSA, RSA-PSS or Ed25519 become forgeable
+            post-CRQC, allowing retroactive injection of synthetic data into verified datasets.
+            Migrating to <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> signatures removes that
+            quantum forgery risk for the signature algorithm. C2PA 2.4 does not allow ML-DSA;
+            version 2.5 (October 2026) adds ML-DSA-44, ML-DSA-65 and ML-DSA-87. Trust in the signer,
+            its key management and what its claims say remains a separate question.
           </p>
         </div>
         <ReadingCompleteButton />
@@ -184,12 +185,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <p className="text-foreground/80 leading-relaxed">
           <InlineTooltip term="Model Weights">Model weights</InlineTooltip> are the crown jewels of
           an AI organization — billions of parameters representing multi-million dollar intellectual
-          property (IP). Protecting this IP from Harvest-Now-Decrypt-Later (HNDL) attacks requires
-          ML-KEM wrapping for confidentiality and ML-DSA signing for integrity to ensure long-term
-          protection.
+          property (IP). Against Harvest-Now-Decrypt-Later (HNDL), protect the keys that encrypt the
+          weights with quantum-resistant key establishment such as ML-KEM. Separately, sign models
+          with ML-DSA to protect their integrity.
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Three Layers of Protection</h3>
+        <h3 className="type-block-title mt-4">Three Layers of Protection</h3>
         <div className="space-y-3">
           {[
             {
@@ -212,15 +213,15 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               layer: 'Encryption in Use',
               description:
                 'Model loaded inside a Trusted Execution Environment (TEE) — weights decrypted only within hardware-isolated memory.',
-              classical: 'AES-128 memory encryption',
-              pqc: 'AES-256 + PQC attestation',
+              classical: 'ECDSA attestation',
+              pqc: 'PQC attestation (AES memory encryption stays; AES-256 gives more margin)',
               icon: <Eye size={16} className="text-primary" />,
             },
           ].map((item) => (
             <div key={item.layer} className="glass-panel p-4 flex gap-3">
               <div className="p-2 rounded-lg bg-primary/10 self-start">{item.icon}</div>
               <div>
-                <h4 className="font-bold text-foreground">{item.layer}</h4>
+                <h4 className="type-block-title">{item.layer}</h4>
                 <p className="text-sm text-foreground/70 mt-1">{item.description}</p>
                 <div className="flex flex-wrap gap-4 mt-2 text-xs">
                   <span className="text-status-error">Classical: {item.classical}</span>
@@ -231,18 +232,18 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           ))}
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Model Signing & Attestation</h3>
+        <h3 className="type-block-title mt-4">Model Signing & Attestation</h3>
         <p className="text-sm text-foreground/70">
           Just as{' '}
           <Link to="/learn/code-signing" className="text-primary hover:underline">
             code signing
           </Link>{' '}
           verifies software integrity, <strong>model signing</strong> uses digital signatures to
-          prove a model has not been tampered with. Frameworks like{' '}
-          <strong>Sigstore (cosign)</strong> and <strong>in-toto</strong> are adding support for
-          ML-DSA signatures on model artifacts. This creates a{' '}
-          <InlineTooltip term="Model Provenance">provenance</InlineTooltip> record: who trained the
-          model, on what data, when, and with what hyperparameters.
+          prove a model has not been tampered with. The algorithm registry of{' '}
+          <strong>Sigstore</strong>, a signing project, lists ML-DSA as experimental and not yet
+          operational. A signed attestation can also record{' '}
+          <InlineTooltip term="Model Provenance">provenance</InlineTooltip> (who trained the model,
+          on what data, when, and with what hyperparameters) if the publisher includes it.
         </p>
         <p className="text-sm text-foreground/70 mt-2">
           See also:{' '}
@@ -268,9 +269,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           authority securely? How do agents trust each other?
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">
-          Machine Identity vs Human Identity
-        </h3>
+        <h3 className="type-block-title mt-4">Machine Identity vs Human Identity</h3>
         <p className="text-sm text-foreground/70">
           AI agents need cryptographic credentials — certificates, tokens, keys — that are{' '}
           <strong>not tied to a human session</strong>. Unlike a user who logs in once, an agent may
@@ -278,34 +277,34 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           verifiable identity.
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Delegation Chains</h3>
+        <h3 className="type-block-title mt-4">Delegation Chains</h3>
         <div className="glass-panel p-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary font-medium">
-              Human
-            </span>
+            <TagChip className="px-3 py-1.5 bg-primary/20 text-primary">Human</TagChip>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info font-medium">
+            <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border">
               Coordinator Agent
-            </span>
+            </TagChip>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-warning/20 text-status-warning font-medium">
+            <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border">
               Task Agent
-            </span>
+            </TagChip>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-success/20 text-status-success font-medium">
+            <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border">
               Service
-            </span>
+            </TagChip>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
             In a delegation design like this one, each hop carries a signed{' '}
             <InlineTooltip term="Delegation Token">delegation token</InlineTooltip> — a
             cryptographic credential granting limited authority with scope, expiration, and a
-            signature chain back to the original delegating human.
+            signature chain back to the original delegating human. For post-quantum tokens, RFC 9964
+            (May 2026) defines how ML-DSA signatures are carried in JOSE, which JSON Web Tokens use,
+            and in COSE.
           </p>
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Agentic Commerce</h3>
+        <h3 className="type-block-title mt-4">Agentic Commerce</h3>
         <p className="text-sm text-foreground/70">
           When agents transact on behalf of users — purchasing goods, negotiating contracts,
           managing subscriptions — a signature alone is not enough. One sample architecture, not a
@@ -321,7 +320,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-warning mt-3">
-          <h4 className="font-bold text-foreground flex items-center gap-2">
+          <h4 className="type-block-title flex items-center gap-2">
             <AlertTriangle size={16} className="text-status-warning" />
             Quantum Threat to Agent Systems
           </h4>
@@ -330,10 +329,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             entire transaction histories, business strategies, and negotiation patterns. Long-lived
             agent credentials (certificates with 1-year validity) are exposed once a CRQC exists: it
             could forge the agent&apos;s identity and impersonate it. That is a forgery risk, not
-            harvest-now-decrypt-later, which concerns encrypted data (NIST IR 8547, final October
-            2026 — deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them
-            after 2035; EO 14412 and OMB M-26-15 set earlier civilian federal deadlines of 31
-            December 2030 for key establishment and 31 December 2031 for digital signatures).
+            harvest-now-decrypt-later, which concerns encrypted data. NIST IR 8547 (final, October
+            2026) deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them
+            after 2035. EO 14412 and OMB M-26-15 set earlier deadlines for US federal high value
+            assets and high impact systems, not national security systems: 31 December 2030 for key
+            establishment and 31 December 2031 for digital signatures.
           </p>
         </div>
 
@@ -361,9 +361,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           than fixed rules.
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">
-          Privacy-Preserving Machine Learning
-        </h3>
+        <h3 className="type-block-title mt-4">Privacy-Preserving Machine Learning</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {[
             {
@@ -390,16 +388,16 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div key={item.tech} className="glass-panel p-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-foreground">{item.tech}</p>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-status-warning/20 text-status-warning border-status-warning/50">
+                <TagChip className="px-2 py-0.5 rounded border bg-status-warning/20 text-status-warning border-status-warning/50">
                   {item.badge}
-                </span>
+                </TagChip>
               </div>
               <p className="text-xs text-foreground/70 mt-1">{item.desc}</p>
             </div>
           ))}
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Key Management at Scale</h3>
+        <h3 className="type-block-title mt-4">Key Management at Scale</h3>
         <p className="text-sm text-foreground/70">
           One common design is a hierarchical KMS with envelope encryption: root keys wrap
           intermediate keys, which wrap data encryption keys (DEKs), and{' '}
@@ -435,7 +433,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <ul className="space-y-1 text-xs text-foreground/80 list-disc pl-4">
               <li>Surfacing candidate crypto call-sites for human triage.</li>
               <li>Drafting CBOM entries and migration-ticket boilerplate.</li>
-              <li>Summarising vendor docs and standards for reviewers.</li>
+              <li>Summarizing vendor docs and standards for reviewers.</li>
             </ul>
           </div>
           <div className="rounded-lg p-4 border border-destructive/30 bg-destructive/5">
@@ -464,7 +462,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </p>
         </div>
 
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           Source: Applied Quantum PQC Migration Framework §5.7 (AI-assisted migration).
         </p>
         <ReadingCompleteButton />
@@ -472,15 +470,15 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       {/* CTA */}
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20 text-center">
-        <h3 className="text-lg font-bold text-foreground mb-2">Ready for the Workshop?</h3>
+        <h3 className="type-block-title mb-2">Ready for the Workshop?</h3>
         <p className="text-sm text-muted-foreground mb-4">
           Explore 7 interactive tools: audit AI pipelines, verify data authenticity, configure model
           protection, design agent authentication, simulate agentic commerce, build agent-to-agent
           protocols, and plan PQC migration at scale.
         </p>
-        <Button onClick={onNavigateToWorkshop} variant="gradient" className="gap-2">
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2">
           Start Workshop <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </ReaderSection>
     </div>
   )

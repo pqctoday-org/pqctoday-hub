@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -35,11 +36,11 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       id: 'rsa-to-hybrid',
       title: '1. RSA to Hybrid: What Changes, What Does Not',
       description:
-        'Start with the RSA-2048 backend, then switch to X25519MLKEM768. Notice that the encrypt()/keyExchange() call sites stay the same — the configuration selects the algorithm. Then look at what the abstraction cannot hide: the key and ciphertext sizes.',
+        'Start with the RSA-2048 backend, then switch to X25519MLKEM768. Notice that the keyExchange() call site stays the same — the configuration selects the algorithm. Then look at what the abstraction cannot hide: the key and ciphertext sizes.',
       badge: 'Agility',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The encrypt()/keyExchange() calls never change: the abstraction layer maps the same API to different algorithm implementations. What still changes around them is the algorithm identifier, key and ciphertext sizes (buffers, storage and message formats), key encodings, negotiation with peers, and the error path when a peer does not support the new algorithm.',
+        'The keyExchange() call site can stay the same: the abstraction layer maps the same API to different algorithm implementations. What still changes around them is the algorithm identifier, key and ciphertext sizes (buffers, storage and message formats), key encodings, negotiation with peers, and the error path when a peer does not support the new algorithm.',
       config: { step: 0, backend: 'rsa' },
     },
     {
@@ -50,7 +51,7 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       badge: 'Architecture',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'Each anti-pattern would require code changes across multiple services to migrate. The provider model centralizes the algorithm choice in configuration.',
+        'Each anti-pattern would require code changes across multiple services to migrate. The provider model moves the algorithm choice into configuration.',
       config: { step: 0, backend: 'hybrid' },
     },
     {
@@ -61,7 +62,7 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       badge: 'CBOM',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'The majority of asymmetric algorithms (RSA, ECDSA, ECDH, Ed25519) are quantum-vulnerable. Symmetric algorithms (AES-256) and hashes (SHA-256) are generally safe. This is typical — most enterprises have 60-70% vulnerable assets (our estimate, not a survey figure).',
+        'The majority of asymmetric algorithms (RSA, ECDSA, ECDH, Ed25519) are quantum-vulnerable. Symmetric algorithms (AES-256) and hashes (SHA-256) are generally safe.',
       config: { step: 1 },
     },
     {
@@ -79,7 +80,7 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       id: 'full-migration',
       title: '5. Complete Migration Walkthrough',
       description:
-        'Walk through all 7 phases of the migration framework. Mark each phase complete as you go. Notice how the phases align with NIST IR 8547 and NSA CNSA 2.0 timelines.',
+        'Walk through all 7 phases of the migration framework. Mark each phase complete as you go. The phases and durations are this module\u2019s teaching model. NIST IR 8547 gives the dates for deprecating (after 2030) and disallowing (after 2035) quantum-vulnerable algorithms.',
       badge: 'Full Plan',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
@@ -96,11 +97,11 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand crypto agility, CBOM scanning, and PQC
-          migration planning. Each exercise pre-configures the Workshop &mdash; click &quot;Load
-          &amp; Run&quot; to begin.
+          migration planning. Each exercise pre-configures the Workshop &mdash; click the &quot;Open
+          step&quot; button on a card to begin.
         </p>
       </div>
 
@@ -110,25 +111,21 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -140,19 +137,19 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the Crypto Agility quiz to test what you&apos;ve learned.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=crypto-agility')}
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

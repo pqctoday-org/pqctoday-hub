@@ -17,7 +17,8 @@ import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { MyPathView } from './MyPathView'
 import { BrowseAllView } from './BrowseAllView'
 import { RoleMapPage, JourneyPanelPage } from './JourneyPages'
-import { LEARN_TABS, LEARN_SUMMARY, tabFromParams, type Tab } from './learnTabs'
+import { LEARN_TABS, tabFromParams, type Tab } from './learnTabs'
+import { PILOT_LEARN } from '@/data/pilotGrammarCopy'
 import type { LearnFrame } from './learnFrame'
 import { lessonHasFacets, parseFacets } from '@/data/learnFacets'
 import { PERSONA_ORDER, TOTAL_MODULE_COUNT } from './learnRedesign.helpers'
@@ -163,9 +164,10 @@ export const LearnRedesignView = () => {
       />
     ),
   }
+  const isCuriousPersona = selectedPersona === 'curious'
   const lensBar = (
     <LensBar
-      order={['Role', 'Proficiency', 'NICE area']}
+      order={isCuriousPersona ? ['Role', 'Proficiency'] : ['Role', 'Proficiency', 'NICE area']}
       groupNotMapped
       dimensions={[
         ...(tab === 'path' ? [roleDimension] : []),
@@ -175,12 +177,16 @@ export const LearnRedesignView = () => {
           options: PROFICIENCY.map((p) => p.label),
           value: prof?.label ?? null,
         },
-        {
-          dimension: 'NICE area',
-          available: true,
-          options: Object.values(NICE_COMPETENCY_AREAS).map((a) => a.title),
-          value: area ? NICE_COMPETENCY_AREAS[area].title : null,
-        },
+        ...(!isCuriousPersona
+          ? [
+              {
+                dimension: 'NICE area' as const,
+                available: true,
+                options: Object.values(NICE_COMPETENCY_AREAS).map((a) => a.title),
+                value: area ? NICE_COMPETENCY_AREAS[area].title : null,
+              },
+            ]
+          : []),
         { dimension: 'Industry', available: false, options: [], value: null },
         { dimension: 'Geography', available: false, options: [], value: null },
       ]}
@@ -211,7 +217,7 @@ export const LearnRedesignView = () => {
   useEffect(() => {
     if (isEmbed) return
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
-    setPageActions({ title: 'Learn', dataSource: `${TOTAL_MODULE_COUNT} modules` })
+    setPageActions({ title: 'Learn' })
     return () => clearPageActions()
   }, [isEmbed])
 
@@ -241,13 +247,21 @@ export const LearnRedesignView = () => {
     lensBar
   )
 
-  const header = isEmbed ? null : (
+  // My work leads with the reader's own progress, not with the catalogue's introduction and quiz.
+  const header = isEmbed ? null : tab === 'my-work' ? (
     <PageHeader
-      eyebrow="Learn"
+      title="My work"
+      titleClassName="page-title"
+      summary="Your progress, saved notes and outputs in one place."
+    />
+  ) : (
+    <PageHeader
       title="Learn"
       titleClassName="page-title"
-      summary={LEARN_SUMMARY}
+      decision={PILOT_LEARN.decision}
+      takeaway={PILOT_LEARN.takeaway}
       count={{ value: TOTAL_MODULE_COUNT, unit: 'modules' }}
+      summary={`The catalog holds ${TOTAL_MODULE_COUNT} interactive modules.`}
       forYou={forYou}
       actions={
         <RoleButton emphasis="secondary" dense onClick={() => navigate('/learn/quiz')}>

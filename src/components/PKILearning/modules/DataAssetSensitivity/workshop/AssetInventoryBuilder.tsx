@@ -12,6 +12,7 @@ import {
   DEFAULT_ASSETS,
   computeAssetHndlRiskYear,
   formatConfidentialityPeriod,
+  NO_THRESHOLD_YEAR_LABEL,
   CURRENT_YEAR,
   ESTIMATED_CRQC_YEAR,
   type DataAsset,
@@ -21,6 +22,7 @@ import {
   type RetentionPeriod,
 } from '../data/sensitivityConstants'
 import { COMPLIANCE_MANDATES } from '../data/industryComplianceData'
+import { TagChip } from '@/components/grammar'
 
 interface AssetInventoryBuilderProps {
   assets: DataAsset[]
@@ -33,29 +35,27 @@ function SensitivityBadge({ tier }: { tier: SensitivityTier }) {
   const config = SENSITIVITY_TIERS.find((t) => t.id === tier)
   if (!config) return null
   return (
-    <span
-      className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
+    <TagChip
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
     >
       {tier === 'critical' && <ShieldAlert size={10} />}
       {tier === 'high' && <Shield size={10} />}
       {tier === 'medium' && <ShieldCheck size={10} />}
       {config.label}
-    </span>
+    </TagChip>
   )
 }
 
-function HndlIndicator({ riskYear }: { riskYear: number | null }) {
-  if (riskYear === null)
+function HndlIndicator({ asset, crqcYear }: { asset: DataAsset; crqcYear: number }) {
+  if (asset.confidentialityPeriod === 'not-applicable')
     return <span className="text-xs text-muted-foreground">Not applicable</span>
+  const riskYear = computeAssetHndlRiskYear(asset, crqcYear)
+  if (riskYear === null)
+    return <span className="text-xs text-status-error font-bold">{NO_THRESHOLD_YEAR_LABEL}</span>
   const isAtRisk = riskYear <= CURRENT_YEAR
   return (
     <span
       className={`text-xs font-mono ${isAtRisk ? 'text-status-error font-bold' : 'text-muted-foreground'}`}
-      title={
-        isAtRisk
-          ? 'Threshold year already reached: data captured now that must stay confidential for this long would still be sensitive when a CRQC arrives'
-          : 'Threshold year: data captured from this year on, and kept confidential for this long, would still be sensitive when a CRQC arrives'
-      }
     >
       {isAtRisk ? (
         <span className="flex items-center gap-1">
@@ -139,7 +139,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
     <div className="space-y-6">
       {/* CRQC Year Scenario Slider */}
       {onCrqcYearChange && (
-        <div className="glass-panel p-4 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-foreground">
               CRQC Arrival Scenario: <span className="text-primary">{crqcYear}</span>
@@ -148,7 +148,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => onCrqcYearChange(ESTIMATED_CRQC_YEAR)}
-                className="text-xs text-muted-foreground hover:text-foreground underline"
+                className="max-md:min-h-touch text-xs text-muted-foreground hover:text-foreground underline"
               >
                 Reset to {ESTIMATED_CRQC_YEAR}
               </Button>
@@ -161,15 +161,15 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
             step={1}
             value={crqcYear}
             onChange={(e) => onCrqcYearChange(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
             aria-label="Assumed CRQC arrival year"
           />
-          <div className="flex justify-between text-[10px] text-muted-foreground">
+          <div className="flex justify-between type-small text-muted-foreground">
             <span>2028 (earlier)</span>
             <span>2034 (module default)</span>
             <span>2042 (later)</span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Drag to explore how CRQC timing moves each asset&apos;s HNDL threshold year. The HNDL
             Risk Year column updates live for each asset.
           </p>
@@ -177,8 +177,8 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
       )}
 
       {/* Add Asset Form */}
-      <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-base font-semibold text-foreground">Add Data Asset</h3>
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+        <h3 className="type-block-title">Add Data Asset</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
@@ -298,7 +298,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
             <legend className="text-xs text-muted-foreground mb-1">
               Applicable laws and standards
             </legend>
-            <p id="asset-flags-help" className="text-[10px] text-muted-foreground mb-2">
+            <p id="asset-flags-help" className="type-small text-muted-foreground mb-2">
               Tick the laws and standards you have confirmed apply to this asset. An asset with none
               ticked is scored without a legal mandate.
             </p>
@@ -329,12 +329,14 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
       </div>
 
       {/* Asset Table */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-foreground">
-            Asset Inventory ({assets.length})
-          </h3>
-          <Button onClick={handleReset} variant="ghost" className="text-xs text-muted-foreground">
+          <h3 className="type-block-title">Asset Inventory ({assets.length})</h3>
+          <Button
+            onClick={handleReset}
+            variant="ghost"
+            className="max-md:min-h-touch text-xs text-muted-foreground"
+          >
             Reset to examples
           </Button>
         </div>
@@ -391,7 +393,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
                         {formatConfidentialityPeriod(asset)}
                       </td>
                       <td className="py-3 pr-4">
-                        <HndlIndicator riskYear={computeAssetHndlRiskYear(asset, crqcYear)} />
+                        <HndlIndicator asset={asset} crqcYear={crqcYear} />
                       </td>
                       <td className="py-3 pr-4 text-muted-foreground text-xs">{asset.industry}</td>
                       <td className="py-3 pr-4 text-muted-foreground text-xs font-mono">
@@ -408,7 +410,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
                         <Button
                           variant="ghost"
                           onClick={() => handleRemove(asset.id)}
-                          className="p-1 h-auto text-muted-foreground hover:text-status-error"
+                          className="max-md:min-h-touch max-md:min-w-touch p-1 h-auto text-muted-foreground hover:text-status-error"
                           aria-label={`Remove ${asset.name}`}
                         >
                           <Trash2 size={14} />
@@ -423,19 +425,21 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
         )}
 
         {assets.length > 0 && (
-          <div className="bg-muted/30 rounded-lg p-3 border border-border text-xs text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             <strong className="text-foreground">HNDL Risk Year</strong> is the threshold year for
             newly captured data: assumed CRQC year (
             <span className="font-mono text-primary">{crqcYear}</span>) − required confidentiality
-            lifetime. This tool uses the retention period as a stand-in for that lifetime. Data
-            captured in year <em>c</em> would still need confidentiality at the CRQC year when{' '}
-            <em>c</em> + lifetime ≥ CRQC year (sample: captured 2027 + 7 years = 2034). Assets
-            showing <span className="text-status-error font-bold">at risk</span> have a threshold
-            year that has already been reached, so data captured today with that lifetime would be
-            exposed if recorded while protected only by quantum-vulnerable key establishment. This
-            tool does not collect when or whether any data was captured, so it cannot show that
-            anything is already in an adversary&apos;s possession. Use the scenario slider above to
-            explore how CRQC timing shifts the threshold.
+            lifetime. This tool uses the selected confidentiality period as that lifetime, falling
+            back to the retention period when none is set; assets marked Not applicable are
+            excluded. An indefinite need has no threshold year: a captured copy stays exposed
+            whenever it was taken. Data captured in year <em>c</em> would still need confidentiality
+            at the CRQC year when <em>c</em> + lifetime ≥ CRQC year (sample: captured 2027 + 7 years
+            = 2034). Assets showing <span className="text-status-error font-bold">at risk</span>{' '}
+            have a threshold year that has already been reached, so data captured today with that
+            lifetime would be exposed if recorded while protected only by quantum-vulnerable key
+            establishment. This tool does not collect when or whether any data was captured, so it
+            cannot show that anything is already in an adversary&apos;s possession. Use the scenario
+            slider above to explore how CRQC timing shifts the threshold.
           </div>
         )}
       </div>
@@ -446,7 +450,8 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
         <ul className="space-y-1 list-disc list-inside text-xs text-muted-foreground">
           <li>
             Assets with <strong>Critical</strong> sensitivity and <strong>25+ year</strong>{' '}
-            retention are your highest priority for PQC migration
+            retention are strong candidates to migrate first; Step 4 also weighs compliance and, for
+            data that must stay private, the HNDL window
           </li>
           <li>
             Key material (root CA keys, HSM-protected secrets) is often rated Critical; confirm it

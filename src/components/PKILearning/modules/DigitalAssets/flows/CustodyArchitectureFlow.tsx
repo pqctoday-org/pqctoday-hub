@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useCallback, useRef, useEffect } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
+import { AccordionGroup, TagChip, RoleButton } from '@/components/grammar'
 import { Link } from 'react-router'
 import {
   Globe,
@@ -7,8 +8,6 @@ import {
   Wallet,
   Shield,
   Radio,
-  ChevronDown,
-  ChevronUp,
   ChevronLeft,
   ChevronRight,
   AlertTriangle,
@@ -65,14 +64,12 @@ const ThreatBadge: React.FC<{ level: ThreatLevel; size?: 'sm' | 'md' }> = ({
 }) => {
   const config = THREAT_LEVEL_CONFIG[level]
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full font-medium ${config.bgClass} ${config.colorClass} ${
-        size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'
-      }`}
+    <TagChip
+      className={`inline-flex items-center gap-1 ${config.bgClass} ${config.colorClass} ${size === 'sm' ? 'px-2 py-0.5' : 'px-3 py-1 text-sm'}`}
     >
       <AlertTriangle size={size === 'sm' ? 10 : 12} />
       {config.label}
-    </span>
+    </TagChip>
   )
 }
 
@@ -83,7 +80,7 @@ const SubComponentCard: React.FC<{ component: ArchitectureSubComponent }> = ({ c
   return (
     <div className="glass-panel p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
-        <h4 className="font-semibold text-foreground text-sm">{component.name}</h4>
+        <h4 className="type-block-title">{component.name}</h4>
         <ThreatBadge level={pqcThreat.threatLevel} />
       </div>
 
@@ -165,29 +162,27 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
   const [exploredLayers, setExploredLayers] = useState<Set<string>>(new Set())
   const [txFlowStep, setTxFlowStep] = useState(0)
   const [visitedTxSteps, setVisitedTxSteps] = useState(() => new Set([0]))
-  const layerRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
-  const toggleLayer = useCallback((layerId: string) => {
-    setExpandedLayer((prev) => (prev === layerId ? null : layerId))
-    setExploredLayers((prev) => {
-      const next = new Set(prev)
-      next.add(layerId)
-      return next
-    })
+  const handleLayerChange = useCallback((layerId: string | null) => {
+    setExpandedLayer(layerId)
+    if (layerId) {
+      setExploredLayers((prev) => {
+        const next = new Set(prev)
+        next.add(layerId)
+        return next
+      })
+    }
   }, [])
 
-  // Scroll expanded layer into view
+  // Scroll the opened layer into view (each item carries data-layer with its id).
   useEffect(() => {
-    if (expandedLayer && layerRefs.current[expandedLayer]) {
-      // Small delay to let the DOM update
-      const timeout = setTimeout(() => {
-        layerRefs.current[expandedLayer]?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'nearest',
-        })
-      }, 100)
-      return () => clearTimeout(timeout)
-    }
+    if (!expandedLayer) return
+    const timeout = setTimeout(() => {
+      document
+        .querySelector(`[data-layer="${expandedLayer}"]`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }, 100)
+    return () => clearTimeout(timeout)
   }, [expandedLayer])
 
   const handleTxStepChange = useCallback((step: number) => {
@@ -206,7 +201,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
         <div className="flex items-start gap-3 mb-4">
           <Landmark size={24} className="text-accent mt-1 shrink-0" />
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Corporate Custody Architecture</h2>
+            <h2 className="type-section-title">Corporate Custody Architecture</h2>
             <p className="text-muted-foreground text-sm mt-1">
               Explore the five layers of an institutional digital asset custody platform. Click each
               layer to reveal its cryptographic primitives and quantum threat assessment. Then walk
@@ -216,7 +211,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                 to="/learn/custody-threats-controls"
                 className="text-primary font-medium hover:underline"
               >
-                Continue to Custody Key Threats &amp; Controls (LM-083)
+                Continue to Custody Key Threats &amp; Controls
               </Link>{' '}
               (optional further reading) for key-compromise paths, control combinations, and
               incident case studies.
@@ -245,93 +240,68 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
       </div>
 
       {/* Architecture Stack */}
-      <div className="space-y-2">
-        {ARCHITECTURE_LAYERS.map((layer, idx) => {
+      <AccordionGroup
+        title="Architecture layers"
+        mountClosed={false}
+        openId={expandedLayer}
+        onOpenChange={handleLayerChange}
+        items={ARCHITECTURE_LAYERS.map((layer) => {
           const Icon = LAYER_ICONS[layer.id] ?? Shield
           const worstThreat = getWorstThreatLevel(layer)
           const threatConfig = THREAT_LEVEL_CONFIG[worstThreat]
-          const isExpanded = expandedLayer === layer.id
           const isExplored = exploredLayers.has(layer.id)
           const isHighlightedByTxFlow = currentTxStep?.activeLayerId === layer.id
 
-          return (
-            <div
-              key={layer.id}
-              ref={(el) => {
-                layerRefs.current[layer.id] = el
-              }}
-            >
-              {/* Connector line between layers */}
-              {idx > 0 && (
-                <div className="flex justify-center -my-1">
-                  <div className="w-0.5 h-3 bg-border" />
-                </div>
-              )}
-
-              <div
-                className={`glass-panel overflow-hidden border-l-4 transition-all ${threatConfig.borderClass} ${
-                  isHighlightedByTxFlow
-                    ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
-                    : ''
-                }`}
+          return {
+            id: layer.id,
+            dataAttrs: { 'data-layer': layer.id },
+            title: (
+              <span
+                className={`flex min-w-0 items-center gap-3 border-l-4 pl-3 ${threatConfig.borderClass}`}
               >
-                {/* Layer header */}
-                <Button
-                  variant="ghost"
-                  onClick={() => toggleLayer(layer.id)}
-                  className="w-full flex items-center justify-between p-4 text-left hover:bg-muted/30 transition-colors"
+                <span
+                  className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                    isExplored
+                      ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)] text-status-success'
+                      : 'border-border bg-background text-muted-foreground'
+                  }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                        isExplored
-                          ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)] text-status-success'
-                          : 'border-border bg-background text-muted-foreground'
-                      }`}
-                    >
-                      <Icon size={18} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-bold text-foreground">{layer.name}</h3>
-                        <span className="text-xs text-muted-foreground font-mono px-2 py-0.5 bg-muted rounded hidden sm:inline-block">
-                          {layer.depthLabel}
-                        </span>
-                        <ThreatBadge level={worstThreat} />
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">{layer.description}</p>
-                    </div>
-                  </div>
-                  <div className="shrink-0 ml-2 text-muted-foreground">
-                    {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                  </div>
-                </Button>
-
-                {/* Expanded content */}
-                {isExpanded && (
-                  <div className="px-4 pb-4 animate-fade-in">
-                    <div className="border-t border-border pt-4 mb-4">
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        {layer.description}
-                      </p>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {layer.subComponents.map((sc) => (
-                        <SubComponentCard key={sc.id} component={sc} />
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  <Icon size={18} />
+                </span>
+                <span className="block min-w-0">
+                  <span className="flex items-center gap-2 flex-wrap">
+                    <span className="type-block-title">{layer.name}</span>
+                    <TagChip className="font-mono px-2 py-0.5 bg-muted rounded hidden sm:inline-block">
+                      {layer.depthLabel}
+                    </TagChip>
+                    <ThreatBadge level={worstThreat} />
+                    {isHighlightedByTxFlow && (
+                      <TagChip className="px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary">
+                        Active in walkthrough
+                      </TagChip>
+                    )}
+                  </span>
+                  <span className="block type-small text-muted-foreground mt-0.5">
+                    {layer.description}
+                  </span>
+                </span>
+              </span>
+            ),
+            content: (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {layer.subComponents.map((sc) => (
+                  <SubComponentCard key={sc.id} component={sc} />
+                ))}
               </div>
-            </div>
-          )
+            ),
+          }
         })}
-      </div>
+      />
 
       {/* Transaction Flow Walkthrough */}
       <div className="space-y-4">
         <div className="glass-panel p-4">
-          <h3 className="text-lg font-bold text-foreground mb-1 flex items-center gap-2">
+          <h3 className="type-section-title mb-1 flex items-center gap-2">
             <Eye size={20} className="text-primary" />
             Transaction Flow Walkthrough
           </h3>
@@ -359,12 +329,12 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                         : visitedTxSteps.has(idx)
                           ? 'text-status-success'
                           : 'text-muted-foreground'
-                    }`}
+                    } max-md:min-h-touch`}
                   >
                     <div
                       className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
                         idx === txFlowStep
-                          ? 'border-primary bg-primary/10 shadow-[0_0_15px_hsl(var(--primary)/0.3)]'
+                          ? 'border-primary bg-primary/10'
                           : visitedTxSteps.has(idx)
                             ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)]'
                             : 'border-border bg-background'
@@ -372,7 +342,7 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                     >
                       <StepIcon size={18} />
                     </div>
-                    <span className="text-[10px] sm:text-xs font-medium text-center leading-tight max-w-[80px]">
+                    <span className="type-small sm:text-xs font-medium text-center leading-tight max-w-[80px]">
                       Step {step.step}
                     </span>
                   </Button>
@@ -389,16 +359,16 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
 
         {/* Step content */}
         {currentTxStep && (
-          <div className="glass-panel p-6 min-h-[250px] animate-fade-in">
+          <div className="glass-panel p-6 min-h-[250px]">
             <div className="mb-4 border-b border-border pb-4">
-              <h3 className="text-xl font-bold text-foreground">
+              <h3 className="type-block-title">
                 Step {currentTxStep.step}: {currentTxStep.title}
               </h3>
               <div className="flex items-center gap-2 mt-1">
-                <span className="text-xs font-mono text-muted-foreground px-2 py-0.5 bg-muted rounded">
+                <TagChip className="font-mono text-muted-foreground px-2 py-0.5 bg-muted rounded">
                   Active layer:{' '}
                   {ARCHITECTURE_LAYERS.find((l) => l.id === currentTxStep.activeLayerId)?.name}
-                </span>
+                </TagChip>
               </div>
             </div>
 
@@ -443,14 +413,14 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
             variant="ghost"
             onClick={() => handleTxStepChange(Math.max(0, txFlowStep - 1))}
             disabled={txFlowStep === 0}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed max-md:min-h-touch"
           >
             <ChevronLeft size={16} />
             Previous
           </Button>
           {txFlowStep < TRANSACTION_FLOW_STEPS.length - 1 ? (
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={() =>
                 handleTxStepChange(Math.min(TRANSACTION_FLOW_STEPS.length - 1, txFlowStep + 1))
               }
@@ -458,17 +428,17 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
             >
               Next Step
               <ChevronRight size={16} />
-            </Button>
+            </RoleButton>
           ) : (
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={onComplete ?? onBack}
               disabled={!reviewedAllTxSteps}
               className="flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium"
             >
               Complete
               <CheckCircle size={16} />
-            </Button>
+            </RoleButton>
           )}
         </div>
         {txFlowStep === TRANSACTION_FLOW_STEPS.length - 1 && !reviewedAllTxSteps && (

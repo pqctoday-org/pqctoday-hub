@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Link } from 'react-router'
 import clsx from 'clsx'
 import type { CategoryScore, QuizCategory } from '../types'
 import { QUIZ_CATEGORIES } from '@/data/quizData'
+import { resolveQuizCategoryLearnPath } from '@/data/quizDataLoader'
 
 interface ScoreBreakdownProps {
   scores: Partial<Record<QuizCategory, CategoryScore>>
@@ -30,16 +32,28 @@ export const ScoreBreakdown: React.FC<ScoreBreakdownProps> = ({
 
   return (
     <div className="space-y-4">
-      <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">{title}</h4>
+      <h4 className="type-eyebrow">{title}</h4>
       <div className="space-y-3">
         {entries.map(([categoryId, score]) => {
           const meta = QUIZ_CATEGORIES.find((c) => c.id === categoryId)
           const label = meta?.label ?? categoryId
+          const learnPath = resolveQuizCategoryLearnPath(categoryId)
 
           return (
             <div key={categoryId}>
-              <div className="flex justify-between mb-1">
-                <span className="text-sm text-muted-foreground">{label}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm text-muted-foreground">{label}</span>
+                  {learnPath && (
+                    <Link
+                      to={learnPath}
+                      aria-label={`Review lesson: ${label}`}
+                      className="text-xs font-medium text-primary underline underline-offset-2 hover:text-primary-hover"
+                    >
+                      Review lesson
+                    </Link>
+                  )}
+                </div>
                 <span className={clsx('text-sm font-bold', getScoreColor(score.percentage))}>
                   {score.correct}/{score.total} ({score.percentage}%)
                 </span>

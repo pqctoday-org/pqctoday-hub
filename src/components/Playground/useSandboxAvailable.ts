@@ -13,30 +13,25 @@
  * live site the probe fails fast (connection refused) → 'unavailable'.
  */
 import { useEffect, useState } from 'react'
+import { resolveSandboxBaseUrl, useSandboxStore } from '@/store/useSandboxStore'
 
 export type SandboxAvailability = 'checking' | 'available' | 'unavailable'
 
-const DEFAULT_BASE_URL = 'http://localhost:4000'
 const HEALTH_PATH = '/api/status'
 const TIMEOUT_MS = 3000
 
-function resolveBaseUrl(): string | null {
-  const raw = (import.meta.env.VITE_SANDBOX_BASE_URL as string | undefined) ?? DEFAULT_BASE_URL
-  const trimmed = raw.trim().replace(/\/$/, '')
-  return trimmed.length > 0 ? trimmed : null
-}
-
 export function useSandboxAvailable(): SandboxAvailability {
-  // Decide the starting state in a lazy initializer (not a synchronous setState in
-  // the effect): no base URL configured → 'unavailable' up front; else 'checking'
-  // until the health probe answers.
-  const [state, setState] = useState<SandboxAvailability>(() =>
-    resolveBaseUrl() ? 'checking' : 'unavailable'
-  )
+  const localSandboxEnabled = useSandboxStore((s) => s.localSandboxEnabled)
+  const baseUrl = resolveSandboxBaseUrl(localSandboxEnabled)
+  // Key settled results by baseUrl so state transitions derive cleanly without
+  // synchronous setState calls inside useEffect.
+  const [probeResult, setProbeResult] = useState<{
+    baseUrl: string
+    status: 'available' | 'unavailable'
+  } | null>(null)
 
   useEffect(() => {
-    const baseUrl = resolveBaseUrl()
-    if (!baseUrl) return // stays 'unavailable'
+    if (!baseUrl) return
     let cancelled = false
     const ctrl = new AbortController()
     const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
@@ -45,10 +40,12 @@ export function useSandboxAvailable(): SandboxAvailability {
         // Only the status matters. An unread body keeps the request pending in Chromium, so
         // the page never reaches network idle while a sandbox answers.
         void res.body?.cancel()
-        if (!cancelled) setState('available')
+        if (!cancelled) {
+          setProbeResult({ baseUrl, status: res.ok ? 'available' : 'unavailable' })
+        }
       })
       .catch(() => {
-        if (!cancelled) setState('unavailable')
+        if (!cancelled) setProbeResult({ baseUrl, status: 'unavailable' })
       })
       .finally(() => clearTimeout(timer))
     return () => {
@@ -56,7 +53,8 @@ export function useSandboxAvailable(): SandboxAvailability {
       clearTimeout(timer)
       ctrl.abort()
     }
-  }, [])
+  }, [baseUrl])
 
-  return state
+  if (!baseUrl) return 'unavailable'
+  return probeResult?.baseUrl === baseUrl ? probeResult.status : 'checking'
 }

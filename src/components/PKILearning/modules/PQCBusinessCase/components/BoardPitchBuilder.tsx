@@ -6,6 +6,7 @@ import {
 import React, { useCallback, useMemo, useState } from 'react'
 import { FileText, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
+import { Expander } from '@/components/grammar'
 import { ArtifactBuilder } from '@/components/PKILearning/common/executive'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -93,7 +94,7 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
               ? `${Math.round(effectiveRoiOutput.paybackMonths)} months`
               : 'N/A'
             parts.push(
-              `Migration investment: ${formatCurrency(effectiveRoiOutput.totalCostUSD)}${countNote ? ` (${countNote})` : ''} | Modeled ROI: ${effectiveRoiOutput.roiPercent.toFixed(0)}% | Payback: ${paybackLabel} | Annual breach cost savings: ${formatCurrency(effectiveRoiOutput.breachCostSavingsUSD)}`
+              `Migration investment: ${formatCurrency(effectiveRoiOutput.totalCostUSD)}${countNote ? ` (${countNote})` : ''} | Modeled ROI: ${effectiveRoiOutput.roiPercent.toFixed(0)}% | Payback: ${paybackLabel} | Annual avoided quantum breach loss (scenario): ${formatCurrency(effectiveRoiOutput.breachCostSavingsUSD)}`
             )
           }
           if (effectiveInactionOutput) {
@@ -104,7 +105,7 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
         if (effectiveBreachOutput && s.id === 'quantum-urgency' && f.id === 'urgency') {
           return {
             ...f,
-            defaultValue: `Classical breach cost: ${formatCurrency(effectiveBreachOutput.classicalCostUSD)} | Quantum-enabled breach cost: ${formatCurrency(effectiveBreachOutput.quantumCostUSD)} | Delta: ${formatCurrency(effectiveBreachOutput.deltaUSD)}\n\n${f.defaultValue}`,
+            defaultValue: `Classical breach cost: ${formatCurrency(effectiveBreachOutput.classicalCostUSD)} | Quantum-enabled breach cost: ${formatCurrency(effectiveBreachOutput.quantumCostUSD)} | Delta: ${formatCurrency(effectiveBreachOutput.deltaUSD)} | CRQC scenario weight: ${Math.round(effectiveBreachOutput.pCrqc * 100)}% | Probability-weighted annual loss: ${formatCurrency(effectiveBreachOutput.quantumALEUSD)}\n\n${f.defaultValue}`,
           }
         }
         if (effectiveRoiOutput && s.id === 'budget' && f.id === 'amount') {
@@ -124,7 +125,7 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
           return {
             ...f,
             // With products selected the first line is a different note, so the
-            // modelled-total sentence goes in front of it instead.
+            // modeled-total sentence goes in front of it instead.
             defaultValue: [
               f.defaultValue.includes(NO_COST_ESTIMATE_NOTE)
                 ? f.defaultValue.replace(NO_COST_ESTIMATE_NOTE, MODELLED_COST_NOTE)
@@ -207,9 +208,9 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
     effectiveRoiOutput || effectiveBreachOutput || effectiveInactionOutput
       ? `- **Imported financial scenarios** — inspect the saved model inputs and their baseline sources before adapting them. ${IBM_BREACH_BENCHMARK_SCOPE}`
       : '- **Financial models** — no ROI, breach or delay-model output is attached; figures entered in this proposal have not been checked by a model.',
-    '- **Funding** — distinguish total programme cost, existing commitments, the incremental request and gate-linked release conditions.',
+    '- **Funding** — distinguish total program cost, existing commitments, the incremental request and gate-linked release conditions.',
     '',
-    '*This is an educational proposal template, not an approved budget. Any loss probability or avoided-loss benefit remains a stated scenario assumption, not a measured outcome. Have the accountable finance and programme owners review the figures and decision rights.*',
+    '*This is an educational proposal template, not an approved budget. Any loss probability or avoided-loss benefit remains a stated scenario assumption, not a measured outcome. Have the accountable finance and program owners review the figures and decision rights.*',
     '',
   ].join('\n')
 
@@ -331,18 +332,15 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
         initialData={savedFormData}
       />
 
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-medium text-foreground cursor-pointer">
-          How this pitch is built
-        </summary>
+      <Expander title="How this pitch is built" className="glass-panel px-4">
         <div className="mt-3 text-sm text-muted-foreground space-y-2">
           <p>
-            <strong>Programme budget:</strong> enter reviewed estimates for the named systems and
+            <strong>Program budget:</strong> enter reviewed estimates for the named systems and
             services, planning horizon, dependencies and uncertainty. Catalogue coverage does not
-            establish your organisation’s estate size or migration cost.
+            establish your organization’s estate size or migration cost.
           </p>
           <p>
-            <strong>Funding request:</strong> distinguish the total programme envelope, existing
+            <strong>Funding request:</strong> distinguish the total program envelope, existing
             commitments, additional funding, annual allocations and the conditions for releasing
             each tranche.
           </p>
@@ -353,11 +351,11 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
           </p>
           <p className="text-xs italic mt-2">
             Reconcile the proposal with the cost model and charter before submission. Your
-            organisation’s governance determines approval authority; a completed template is not
+            organization’s governance determines approval authority; a completed template is not
             spending approval.
           </p>
         </div>
-      </details>
+      </Expander>
     </div>
   )
 }

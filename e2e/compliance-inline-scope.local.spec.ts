@@ -151,3 +151,32 @@ for (const viewport of VIEWPORTS) {
     await expect(page.getByText(/in the catalog match\s+Healthcare/)).toBeVisible()
   })
 }
+
+for (const viewport of VIEWPORTS) {
+  test(`the open record keeps its title and Close on screen at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000)
+    await page.setViewportSize(viewport)
+    await seedFreshPersona(page, 'grc')
+    await page.goto('/compliance?tab=obligations')
+    const rows = page
+      .getByRole('region', { name: 'Rules and standards' })
+      .getByRole('button', { name: /^Open / })
+    await rows.first().click({ timeout: 40000 })
+    const viewer = page.locator('[data-record-viewer]')
+    const close = viewer.getByRole('button', { name: 'Close', exact: true })
+    await expect(close).toBeInViewport()
+    // The content scrolls; the panel around it must not, or Close goes behind the top bar.
+    await viewer.evaluate((panel) => {
+      panel.scrollTop = 300
+      panel.querySelectorAll('*').forEach((el) => {
+        el.scrollTop = 300
+      })
+    })
+    expect(await viewer.evaluate((panel) => panel.scrollTop)).toBe(0)
+    await expect(close).toBeInViewport({ ratio: 1 })
+    await close.click()
+    await expect(viewer).toHaveCount(0)
+  })
+}

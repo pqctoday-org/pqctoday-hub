@@ -17,6 +17,7 @@ import { BINDING_CHIP_CLASS, bindingChipFor, bindingChipMeta } from '../../../ut
 import { applicableFrameworks } from '../../../utils/applicabilityEngine'
 import { ApplicabilityPanel } from '../../applicability/ApplicabilityPanel'
 import { AskAssistantButton } from '../../ui/AskAssistantButton'
+import { complianceImpactQuestion } from './reportAssistantQuestions'
 import { CollapsibleSection } from './reportContentShared'
 
 /** True when the engine puts this framework in the reader's mandatory tier. */
@@ -33,6 +34,7 @@ export const ComplianceImpactSection = ({
   industry,
   country,
   defaultOpen,
+  sample = false,
 }: {
   complianceImpacts: ComplianceImpact[]
   /** Selected frameworks left out because they do not apply to this industry or country. */
@@ -40,6 +42,7 @@ export const ComplianceImpactSection = ({
   industry: string
   country: string
   defaultOpen: boolean
+  sample?: boolean
 }) => (
   <CollapsibleSection
     id="report-section-complianceImpact"
@@ -50,7 +53,7 @@ export const ComplianceImpactSection = ({
     infoTip="complianceImpact"
     headerExtra={
       <AskAssistantButton
-        question={`What PQC compliance requirements apply to ${industry} in ${country}?`}
+        question={complianceImpactQuestion(industry, country)}
         className="print:hidden"
       />
     }
@@ -178,7 +181,7 @@ export const ComplianceImpactSection = ({
                   </>
                 ) : (
                   <>
-                    it applies only to the systems or organisations its own text names. Check
+                    it applies only to the systems or organizations its own text names. Check
                     whether yours are covered
                   </>
                 )}
@@ -197,10 +200,10 @@ export const ComplianceImpactSection = ({
                   <Link
                     to={`/library?ref=${encodeURIComponent(ref)}`}
                     key={ref}
-                    className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium hover:bg-primary/20 transition-colors"
-                    title={`View ${ref} in Library`}
+                    className="inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium hover:bg-primary/20 transition-colors"
+                    aria-label={`View ${ref} in Library`}
                   >
-                    <BookOpen size={8} />
+                    <BookOpen size={8} aria-hidden="true" />
                     {ref}
                   </Link>
                 ))}
@@ -209,10 +212,10 @@ export const ComplianceImpactSection = ({
                     // timeline_refs are "Country:Org" — open that country's timeline.
                     to={`/timeline?country=${encodeURIComponent(ref.split(':')[0].trim())}`}
                     key={ref}
-                    className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent font-medium hover:bg-accent/20 transition-colors"
-                    title={`${ref} in Timeline`}
+                    className="inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded bg-accent/10 text-accent font-medium hover:bg-accent/20 transition-colors"
+                    aria-label={`${ref} in Timeline`}
                   >
-                    <Calendar size={8} />
+                    <Calendar size={8} aria-hidden="true" />
                     {ref}
                   </Link>
                 ))}
@@ -224,13 +227,14 @@ export const ComplianceImpactSection = ({
       {omitted.length > 0 && (
         <p className="text-xs text-muted-foreground" data-testid="compliance-omitted">
           <span className="font-medium text-foreground">
-            Left out because they do not apply to your country or industry:
+            Left out because they do not apply to {sample ? 'the sample’s' : 'your'} country or
+            industry:
           </span>{' '}
           {omitted.join(', ')}.
         </p>
       )}
       <Link
-        to={`/compliance?tab=compliance${industry ? `&industry=${encodeURIComponent(industry)}` : ''}${country ? `&country=${encodeURIComponent(country)}` : ''}`}
+        to={`/compliance?tab=progress-landscape&pillar=comply${industry ? `&industry=${encodeURIComponent(industry)}` : ''}${country ? `&country=${encodeURIComponent(country)}` : ''}`}
         className={cn(roleButtonClass('quiet', true), 'mt-3 print:hidden')}
       >
         <ArrowRight size={12} />
@@ -238,25 +242,22 @@ export const ComplianceImpactSection = ({
       </Link>
     </div>
     <div className="mt-4 pt-4 border-t border-border">
-      <h4 className="text-sm font-semibold mb-2 font-display text-heading">
-        Profile-driven applicability
-      </h4>
+      <h4 className="type-block-title mb-2">Profile-driven applicability</h4>
       <p className="text-xs text-muted-foreground mb-3">
         Frameworks, threats, library docs, and milestones the engine identifies as applicable to
-        your industry and country. This list does not depend on the frameworks you selected above
+        {sample ? 'the sample organization’s' : 'your'} industry and country. This list does not
+        depend on the frameworks {sample ? 'selected' : 'you selected'} above
         {bindingDataPresent() ? (
           <>
-            . Binding means a law, regulation or enforceable rule that applies to organisations like
-            yours; guidance and drafts are issued by a body in your country but nobody is required
-            to follow them. A framework you selected that binds only within a scope your country and
-            sector fall outside is marked Binding for others. A framework marked Binding for its
-            scope binds only the systems or organisations its own text names; check whether yours
-            are covered. A framework marked Not yet classified has not been reviewed for this yet.
+            {sample
+              ? '. Binding means a law, regulation or enforceable rule that applies to organizations like the sample; guidance and drafts are issued by a body in its country but nobody is required to follow them. A selected framework that binds only within a scope its country and sector fall outside is marked Binding for others. A framework marked Binding for its scope binds only the systems or organizations its own text names. A framework marked Not yet classified has not been reviewed for this yet.'
+              : '. Binding means a law, regulation or enforceable rule that applies to organizations like yours; guidance and drafts are issued by a body in your country but nobody is required to follow them. A framework you selected that binds only within a scope your country and sector fall outside is marked Binding for others. A framework marked Binding for its scope binds only the systems or organizations its own text names; check whether yours are covered. A framework marked Not yet classified has not been reviewed for this yet.'}
           </>
         ) : (
           <>
-            , and &ldquo;mandatory&rdquo; here means issued or enforced by a body in your country,
-            which includes guidance and drafts, so check each item&apos;s status.
+            , and &ldquo;mandatory&rdquo; here means issued or enforced by a body in
+            {sample ? ' the sample’s' : ' your'} country, which includes guidance and drafts, so
+            check each item&apos;s status.
           </>
         )}
       </p>

@@ -62,20 +62,20 @@ function ExerciseQuestions({ toolId, family = 'playground', className }: ToolExe
       data-testid="tool-exercise"
       className={cn('glass-panel p-4', className)}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Try it
-      </p>
-      <ol className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-3">
-        <li>
-          <span className="font-semibold text-foreground">1. Predict</span> before you run it.
-        </li>
-        <li>
-          <span className="font-semibold text-foreground">2. Run</span> or change the tool above.
-        </li>
-        <li>
-          <span className="font-semibold text-foreground">3. Explain</span> what the result shows.
-        </li>
-      </ol>
+      <p className="type-eyebrow font-semibold text-muted-foreground">Try it</p>
+      {family !== 'page' && (
+        <ol className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-3">
+          <li>
+            <span className="font-semibold text-foreground">1. Predict</span> before you run it.
+          </li>
+          <li>
+            <span className="font-semibold text-foreground">2. Run</span> or change the tool above.
+          </li>
+          <li>
+            <span className="font-semibold text-foreground">3. Explain</span> what the result shows.
+          </li>
+        </ol>
+      )}
       {questions.map((ex, qi) => {
         const shown = presentExercise(toolId, qi, ex)
         // eslint-disable-next-line security/detect-object-injection -- qi is the map index

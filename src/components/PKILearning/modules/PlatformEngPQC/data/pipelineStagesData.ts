@@ -64,7 +64,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         pqcAlgorithm: 'ml-dsa',
         exposureWindow: '2–5 years (typically rotated with repo access reviews)',
         notes:
-          'OpenSSH 10.4 introduced composite ML-DSA-44+Ed25519 signatures experimentally and off by default. OpenSSH 10.6 adds ssh-mldsa44-ed25519; 10.6p2 permits it as a CA signature algorithm. This is a hybrid signature, not a pure ML-DSA SSH key. The IETF SSHM composite-signature specification is draft-ietf-sshm-composite-sigs-01 (17 Nov 2026), still an Internet-Draft. Check the installed release, enabled algorithms and whether the required user, host or CA role is supported. Sources: https://www.openssh.org/releasenotes.html and https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-01.',
+          'OpenSSH 10.4 introduced composite ML-DSA-44+Ed25519 signatures experimentally and off by default. OpenSSH 10.6 adds ssh-mldsa44-ed25519; 10.6p2 permits it as a CA signature algorithm. This is a hybrid signature, not a pure ML-DSA SSH key. The IETF SSHM composite-signature specification is draft-ietf-sshm-composite-sigs-04 (23 Dec 2026), still an Internet-Draft. Check the installed release, enabled algorithms and whether the required user, host or CA role is supported. Sources: https://www.openssh.org/releasenotes.html and https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-04.',
       },
     ],
   },
@@ -90,10 +90,10 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         keySize: 'RS256 (GitHub Actions OIDC)',
         quantumVulnerable: true,
         hndlRisk: 'none',
-        pqcReplacement: 'ML-DSA-65 JWT signing (JOSE draft)',
+        pqcReplacement: 'ML-DSA-65 JWT signing (RFC 9964; check your provider supports it)',
         pqcAlgorithm: 'ml-dsa',
         exposureWindow:
-          '15+ years (OIDC provider cert chains must remain trusted for audit trails)',
+          "15+ years (OIDC provider cert chains must remain trusted for audit trails) (this module's planning assumption, not a measurement)",
         notes:
           'GitHub Actions OIDC discovery advertises RS256, and its published signing JWKS uses RSA keys (checked 12 November 2026). This sample follows that provider; other issuers require their own discovery and key checks. Validate the signature, issuer, audience and job claims against the trusted provider context; reading a JWT header alone does not authenticate it. A compromised OIDC signing key allows forging pipeline identities.',
       },
@@ -205,7 +205,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         pqcAlgorithm: 'ml-dsa',
         exposureWindow: '10–20 years (provenance used in supply chain audits)',
         notes:
-          'SLSA build provenance attestations link artifacts to their build environment. Forged provenance lets an attacker pass SLSA provenance checks even with other controls in place.',
+          'SLSA build provenance attestations link artifacts to their build environment. If an attacker can forge provenance, a harmful build passes the SLSA provenance check.',
       },
     ],
   },
@@ -257,7 +257,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         pqcAlgorithm: 'ml-dsa',
         exposureWindow: '10+ years (images remain in use post-deployment)',
         notes:
-          'OCI manifest signatures are stored in the registry as referrers. The signature format is standardized in OCI Image Spec v1.1 and must be updated to carry PQC signatures.',
+          'OCI manifest signatures are stored in the registry as referrers. OCI Image Spec v1.1 defines how a signature is linked to its image, not the signature format: the signing tool sets that, and it must be able to carry PQC signatures.',
       },
     ],
   },
@@ -326,11 +326,11 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         keySize: 'RSA-4096 (GPG keyring)',
         quantumVulnerable: true,
         hndlRisk: 'none',
-        pqcReplacement: 'ML-DSA-87 (Helm v4 PQC signing backend)',
+        pqcReplacement: 'ML-DSA-87 (once your chart-signing tool supports it)',
         pqcAlgorithm: 'ml-dsa',
         exposureWindow: '10+ years (chart provenance must remain verifiable for audit)',
         notes:
-          'Helm chart GPG signing (helm package --sign) uses RSA or ECDSA keys. Helm v4 is expected to support PQC signing backends. Until then, migrate to Notation for OCI-packaged charts.',
+          'Helm chart GPG signing (helm package --sign) uses RSA or ECDSA keys. Keep chart signature verification on, and track Helm and your signing tool for documented ML-DSA support.',
       },
     ],
   },
@@ -360,7 +360,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         keySize: 'P-256 (SPIFFE SVID, 1-hour TTL)',
         quantumVulnerable: true,
         hndlRisk: 'high',
-        pqcReplacement: 'ML-DSA-44 SVID + ML-KEM-512 key exchange',
+        pqcReplacement: 'ML-DSA-44 SVID + X25519MLKEM768 hybrid key exchange',
         pqcAlgorithm: 'ml-dsa',
         exposureWindow:
           '1 hour (short-lived certs, but encrypted payloads may be sensitive for 10+ years)',
@@ -385,7 +385,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         pqcAlgorithm: 'ml-dsa',
         exposureWindow: '90 days – 1 year',
         notes:
-          'The cert-manager Certificate privateKey.algorithm field accepts RSA, ECDSA or Ed25519; request ML-DSA-44 certificates from an issuer that supports them.',
+          'cert-manager 1.22 adds ML-DSA as an alpha feature for its SelfSigned and CA issuers (feature gate MLDSAPrivateKeys); otherwise request ML-DSA-44 certificates from an issuer that supports them.',
       },
     ],
   },

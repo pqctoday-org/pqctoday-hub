@@ -50,7 +50,7 @@ export function AreaPicker({
         <span>
           {asset.classical} → {asset.target}
         </span>
-        <span>{domainProductCount(asset.id).toLocaleString('en-GB')} catalogue products</span>
+        <span>{domainProductCount(asset.id).toLocaleString('en-GB')} catalog products</span>
         <RoleButton
           dense
           aria-label={
@@ -82,22 +82,59 @@ export function AreaPicker({
       onClearFilters={onClearSearch}
     />
   ) : (
-    <CardGrid
-      title="Pick an area"
-      hideTitle={false}
-      aside={
-        <>
-          <span>
-            {assetCards.length} of {REPLACE_ASSETS.length} areas
-          </span>
+    <>
+      {/* Mobile: compact horizontal scrollable pill strip instead of 11 stacked full cards */}
+      <div className="md:hidden">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <p className="type-eyebrow font-mono text-muted-foreground">
+            Pick an area ({assetCards.length})
+          </p>
           {onShowAll && (
-            <RoleButton dense onClick={onShowAll}>
-              Show all areas
+            <RoleButton emphasis="quiet" dense onClick={onShowAll}>
+              Show all
             </RoleButton>
           )}
-        </>
-      }
-      cards={assetCards}
-    />
+        </div>
+        <div
+          role="group"
+          aria-label="Migration areas"
+          className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1"
+        >
+          {assets.map((asset) => {
+            const active = selectedDomain === asset.id
+            return (
+              <RoleButton
+                key={asset.id}
+                emphasis={active ? 'primary' : 'secondary'}
+                dense
+                onClick={() => onSelect(asset.id)}
+                className="shrink-0 whitespace-nowrap"
+              >
+                {asset.label} ({domainProductCount(asset.id)})
+              </RoleButton>
+            )
+          })}
+        </div>
+      </div>
+      <div className="hidden md:block">
+        <CardGrid
+          title="Pick an area"
+          hideTitle={false}
+          aside={
+            <>
+              <span>
+                {assetCards.length} of {REPLACE_ASSETS.length} areas
+              </span>
+              {onShowAll && (
+                <RoleButton dense onClick={onShowAll}>
+                  Show all areas
+                </RoleButton>
+              )}
+            </>
+          }
+          cards={assetCards}
+        />
+      </div>
+    </>
   )
 }

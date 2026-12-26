@@ -145,7 +145,7 @@ function StatCell({
     <div className="flex flex-col items-center gap-0.5">
       {icon}
       <span className="text-sm font-semibold text-foreground">{value}</span>
-      <span className="text-[10px] text-muted-foreground">{label}</span>
+      <span className="type-small text-muted-foreground">{label}</span>
     </div>
   )
 }
@@ -168,7 +168,7 @@ function StreakCalendar({ visitDates }: { visitDates: string[] }) {
 
   return (
     <div>
-      <p className="text-[10px] text-muted-foreground mb-1">Last 30 days</p>
+      <p className="type-small text-muted-foreground mb-1">Last 30 days</p>
       <div className="flex gap-[3px] flex-wrap">
         {days.map(({ date, visited }) => (
           <div

@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest'
 import {
   TLS_MODES,
   GATEWAY_BENCHMARKS,
+  GATEWAY_VENDORS,
   GATEWAY_FIGURES_NOTE,
   HANDSHAKE_MITIGATIONS_NOTE,
   ALL_SEGMENTS_PQC_NOTE,
@@ -77,5 +78,20 @@ describe('a topology where every segment uses a PQC mode', () => {
     expect(ALL_SEGMENTS_PQC_NOTE).toMatch(/covers the key exchange/)
     expect(ALL_SEGMENTS_PQC_NOTE).toMatch(/certificates and signatures separately/)
     expect(ALL_SEGMENTS_PQC_NOTE).not.toMatch(/quantum-safe/i)
+  })
+})
+
+describe('gateway vendor facts', () => {
+  const vendor = (id: string) => GATEWAY_VENDORS.find((v) => v.id === id)!
+
+  it('shows the versions that ship post-quantum key exchange', () => {
+    expect(vendor('kong').pqcStatus).toBe('production')
+    expect(vendor('envoy').pqcVersion).toMatch(/^1\.40\+/)
+    expect(vendor('haproxy').pqcVersion).toBe('Community 3.3+ / Enterprise 3.2+')
+    expect(vendor('aws-alb').notes).toMatch(/opt-in for existing listeners/)
+  })
+
+  it('does not report a historical FIPS 140-2 status', () => {
+    for (const v of GATEWAY_VENDORS) expect(v.fipsStatus).not.toMatch(/140-2/)
   })
 })

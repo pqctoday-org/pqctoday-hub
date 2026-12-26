@@ -154,6 +154,248 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
     answer: 0,
     why: 'An algorithm list gives evidence of capability in that context. The observed operations and rejection check establish which path actually worked.',
   },
+  'playground/tpm-playground': {
+    prompt:
+      'A TPM 2.0 emulator creates an ML-DSA key under the Owner hierarchy with fixedTPM and fixedParent cleared. What does that establish about hardware binding?',
+    options: [
+      'The key is hardware-bound because it sits under the Owner hierarchy.',
+      'The key is duplicable because hardware binding requires fixedTPM and fixedParent attributes plus policy.',
+      'The key cannot be duplicated because TPM hierarchies enforce CKA_EXTRACTABLE=FALSE.',
+    ],
+    answer: 1,
+    why: 'Hierarchy membership alone does not prevent duplication. Hardware binding in TPM 2.0 depends on object attributes such as fixedTPM, fixedParent, and authorization policy.',
+  },
+  'playground/cloud-kms-key-exchange': {
+    prompt:
+      'An on-premises HSM wraps a customer key for cloud BYOK import, and the cloud KMS reports the import succeeded. How should the operator verify the imported key matches without exporting it?',
+    options: [
+      'Export the imported private key from cloud KMS and compare raw bytes.',
+      'Compare a signature or key check value (KCV) produced by the cloud KMS key against the source HSM key.',
+      'Assume the import matched because the wrapping ciphertext length was valid.',
+    ],
+    answer: 1,
+    why: 'Production KMS and HSM boundaries keep private material non-exportable. Comparing a signature or KCV verifies key identity without exposing raw key bytes.',
+  },
+  'playground/token-migration': {
+    prompt:
+      'An API service migrates JWT signing from RS256 to ML-DSA-65 (RFC 9964) and passes unit tests, but requests fail behind the staging ingress proxy. What should the engineer inspect first?',
+    options: [
+      'Reverse-proxy and WAF HTTP header-buffer limits for ~4.6 KiB Authorization Bearer tokens.',
+      'Whether SHA-256 hashing is enabled on the database server.',
+      'Whether the client browser supports RSA-2048 certificates.',
+    ],
+    answer: 0,
+    why: 'ML-DSA-65 signatures are 3,309 B raw and push Base64URL-encoded JWT headers past 4 KiB, which can trigger default WAF or proxy header limits.',
+  },
+  'playground/kdf-derivation': {
+    prompt:
+      'Two separate microservices derive symmetric keys from the same master secret using SP 800-108 Counter KDF with identical Label and Context fields. What risk does this create?',
+    options: [
+      'No risk because Counter KDF adds random salt on every call.',
+      'Both services derive the exact same subkey, collapsing domain separation between them.',
+      'The HSM refuses to run CKM_SP800_108_COUNTER_KDF twice on one master key.',
+    ],
+    answer: 1,
+    why: 'SP 800-108 Counter KDF is deterministic. Distinct Label and Context values are required so independent services never derive colliding keys from one master secret.',
+  },
+  'playground/tee-channel': {
+    prompt:
+      'An enclave attestation quote verifies against the silicon vendor root, but the quote reportData does not bind the ML-KEM session public key. What attack remains possible?',
+    options: [
+      'A relay or man-in-the-middle can pair a genuine quote with its own unattested key-exchange session.',
+      'No attack is possible once the vendor signature on the quote passes.',
+      'The ML-KEM ciphertext becomes readable without the private key.',
+    ],
+    answer: 0,
+    why: 'Quote verification proves an enclave ran approved code, not that it owns the current session. Cryptographic channel binding links the attested enclave to the active key exchange.',
+  },
+  'playground/mls-group-messaging': {
+    prompt:
+      'A member of an MLS group leaves and the group advances to a new epoch, but a delivery service replays a Commit from the previous epoch. What should clients enforce?',
+    options: [
+      'Accept the replayed Commit because it carries a valid signature from an earlier member.',
+      'Reject the out-of-epoch Commit and verify epoch authenticity and TreeKEM parent hashes.',
+      'Reset the group to epoch 0 without notifying members.',
+    ],
+    answer: 1,
+    why: 'Post-compromise and forward security in MLS depend on strict epoch progression and tree integrity checks. Clients must reject stale or reordered Commits.',
+  },
+  'playground/hybrid-certs': {
+    prompt:
+      'A CA issues an RFC 10073 Composite ML-DSA certificate and later reuses the same classical ECDSA key pair in a separate standalone certificate. Why does RFC 10073 forbid this?',
+    options: [
+      'Cross-protocol or standalone key reuse can undermine composite non-separability and domain-separation guarantees.',
+      'ECDSA keys cannot be stored alongside ML-DSA keys in the same CA database.',
+      'Reusing the classical key doubles the DER size of the composite certificate.',
+    ],
+    answer: 0,
+    why: 'RFC 10073 §9.4 mandates fresh component keys used exclusively inside the composite credential so signatures from one context cannot be stripped or replayed in another.',
+  },
+  'playground/api-security-jwt': {
+    prompt:
+      'A token verifier accepts both RS256 and ML-DSA-65, and derives the verification algorithm solely from the incoming JWT header alg field without an allowlist. What defect does this expose?',
+    options: [
+      'Algorithm-confusion or downgrade attacks (such as alg:none or unexpected key-type misuse).',
+      'Faster verification because the header names the algorithm directly.',
+      'Automatic rollover to new JWKS key identifiers.',
+    ],
+    answer: 0,
+    why: 'Verifiers must pin allowed algorithms and bind each JWKS key to its intended algorithm rather than trusting an attacker-controlled JWT header.',
+  },
+  'playground/email-signing': {
+    prompt:
+      'An organization deploys S/MIME 4.0 with ML-KEM-768 AuthEnvelopedData (RFC 9629/9936) for employee mail, and a laptop is lost before keys are backed up. What operational control prevents permanent mail loss?',
+    options: [
+      'Re-signing the encrypted message with ML-DSA-65.',
+      'Enterprise KMS/HSM key escrow and recovery policies for employee ML-KEM decapsulation keys.',
+      'Switching the sender from AuthEnvelopedData to SignedData.',
+    ],
+    answer: 1,
+    why: 'Decryption of archived encrypted mail requires the recipient decapsulation key. Signing keys should not be escrowed, whereas enterprise encryption keys need controlled recovery.',
+  },
+  'playground/firmware-signing': {
+    prompt:
+      'A Boot ROM verifies an ML-DSA-87 firmware signature, but the device has no monotonic security version number (SVN) check. What threat remains open?',
+    options: [
+      'An attacker can flash an older, legitimately signed firmware image that contains a known vulnerability.',
+      'The ML-DSA-87 signature will fail on every second reboot.',
+      'The Boot ROM cannot hash the firmware image with SHA-256.',
+    ],
+    answer: 0,
+    why: 'Signature verification proves authenticity, not freshness. Hardware anti-rollback SVN counters are required to block downgrade to older signed builds.',
+  },
+  'playground/suci-flow': {
+    prompt:
+      'A 5G operator evaluates a post-quantum SUCI protection scheme whose output is 1,200 octets. What must the operator verify in the access network and core before rollout?',
+    options: [
+      'That the USIM, RAN NAS registration payload budget, and Home Network SIDF all support the larger scheme output within TS 33.501 Annex C.1 limits.',
+      'That the subscriber IMSI is transmitted in plaintext alongside the SUCI.',
+      'That 3GPP Rel-19 already mandates one fixed ML-KEM SUCI profile.',
+    ],
+    answer: 0,
+    why: 'TS 33.501 Annex C.1 permits operator-defined schemes up to 3,000 octets, but USIM JavaCard constraints, NAS framing, and SIDF HSM custody must all be verified end to end.',
+  },
+  'playground/drbg-demo': {
+    prompt:
+      'A production module passes all 16 NIST SP 800-90A HMAC_DRBG known-answer vectors in a browser test, and a reviewer asks if that validates the deployed HSM. What is the accurate answer?',
+    options: [
+      'Yes, passing 16 vectors proves FIPS 140-3 validation.',
+      'No; browser vectors check algorithm logic on sample inputs, whereas production requires a CAVP/FIPS 140-3 validated module with proper seeding and zeroization.',
+      'Only if the module runs CTR_DRBG instead of HMAC_DRBG.',
+    ],
+    answer: 1,
+    why: 'Known-answer checks catch functional bugs in a given implementation, but they do not test physical seeding, reseed enforcement, or validated module boundaries.',
+  },
+  'playground/source-combining': {
+    prompt:
+      'Two entropy sources are XOR-combined, and one source fails stuck-at-zero while the second remains healthy and independent. Under what condition does the combined stream still hold entropy?',
+    options: [
+      'Only when the two sources are genuinely independent and the healthy source is validated and uncompromised.',
+      'Always, even if both sources share a failed clock and output identical bytes.',
+      'Never, because XOR always zeroes out entropy when one input is constant.',
+    ],
+    answer: 0,
+    why: 'Combining preserves unpredictability if at least one independent source remains unpredictable, but shared failure domains or adversary-controlled inputs break that assumption.',
+  },
+  'playground/merkle-proof': {
+    prompt:
+      'A custom Merkle tree implementation hashes leaf and internal nodes with the same bare SHA-256(a || b) prefix. What security flaw does RFC 9162 domain separation prevent?',
+    options: [
+      'Second-preimage tree-splicing attacks where an internal node hash is presented as a valid leaf.',
+      'Excessive memory usage when building trees with more than 16 leaves.',
+      'Signature malleability in ML-DSA tree-head checkpoints.',
+    ],
+    answer: 0,
+    why: 'RFC 6962 and RFC 9162 prepend 0x00 to leaf hashes and 0x01 to internal node hashes so an attacker cannot substitute an internal node for a leaf in an inclusion proof.',
+  },
+  'playground/digital-id': {
+    prompt:
+      'A wallet issuer plans to move mobile driving license (mDL) MSO signatures to ML-DSA-44 over NFC. What physical-layer constraint must be tested on real readers before launch?',
+    options: [
+      'NFC/BLE APDU fragmentation and session latency against target tap-to-verify transaction times.',
+      'Whether the issuer can embed RSA-2048 inside the NFC antenna.',
+      'Whether browser WebCrypto passes local unit tests.',
+    ],
+    answer: 0,
+    why: 'Post-quantum signatures add kilobytes to credential payloads. Real-device NFC/BLE APDU fragmentation and Secure Element signing latency determine whether tap times stay usable.',
+  },
+  'playground/pki-enrollment': {
+    prompt:
+      'During a CMPv3 ML-KEM certificate enrollment using encrCert proof-of-possession (RFC 9810), the client returns a certConf with a mismatched certificate hash. What must the CA do?',
+    options: [
+      'Reject confirmation and revoke or withhold activation of the issued ML-KEM certificate.',
+      'Activate the certificate because the CSR public key parsed cleanly.',
+      'Retry enrollment over plain HTTP without mutual authentication.',
+    ],
+    answer: 0,
+    why: 'ML-KEM keys cannot sign a CSR directly. Indirect proof-of-possession relies on decrypting the encrypted certificate and returning the matching certConf hash.',
+  },
+  'playground/tls-simulator': {
+    prompt:
+      'A staging TLS 1.3 server enables X25519MLKEM768 and passes local loopback handshakes, yet 2% of external users time out during ClientHello. What is the most likely cause to investigate?',
+    options: [
+      'Legacy middleboxes or firewalls dropping multi-packet TCP ClientHello messages larger than one 1,500-byte MTU.',
+      'Clients rejecting AES-256-GCM symmetric encryption.',
+      'ML-KEM-768 failing to derive a 32-byte shared secret on external networks.',
+    ],
+    answer: 0,
+    why: 'Adding an ML-KEM-768 key share (1,184 B) pushes TLS 1.3 ClientHello across two TCP segments, which buggy middleboxes or DPI appliances can drop.',
+  },
+  'playground/vpn-sim': {
+    prompt:
+      'An IKEv2 gateway enables RFC 9370 ML-KEM-768 in IKE_INTERMEDIATE, and tunnels fail across a carrier link that drops IPv4 UDP fragments. Which protocol controls resolve this?',
+    options: [
+      'RFC 7383 IKEv2 message fragmentation and RFC 9329 TCP encapsulation fallback.',
+      'Switching ESP from AES-256-GCM to DES.',
+      'Disabling IKE_INTERMEDIATE and placing ML-KEM inside IKE_SA_INIT.',
+    ],
+    answer: 0,
+    why: 'IKEv2-level fragmentation (RFC 7383) avoids IP-layer fragmentation drops, and TCP encapsulation (RFC 9329) provides a fallback when UDP paths block fragmented handshakes.',
+  },
+  'playground/rng-demo': {
+    prompt:
+      'A custom token generator passes visual chi-square and byte-distribution checks on a 4 KiB sample, but uses a timestamp-seeded LCG. Why is it unsafe for cryptographic keys?',
+    options: [
+      'Visual distribution checks cannot detect predictable internal state; an attacker who observes outputs or approximate time can recover the seed and predict future keys.',
+      'LCG outputs always have a mean byte value below 64.',
+      'Web Crypto rejects any key generated from a 32-bit integer.',
+    ],
+    answer: 0,
+    why: 'Statistical balance is necessary but never sufficient for cryptographic randomness. Predictable generators pass basic distribution tests while remaining trivially breakable.',
+  },
+  'playground/entropy-test': {
+    prompt:
+      'An engineering team runs browser RCT and APT checks on 2,048 B from a hardware noise source and sees PASS. What still remains before claiming NIST SP 800-90B validation?',
+    options: [
+      'A formal ESV assessment by an accredited lab over at least 1,000,000 raw samples, restart tests, min-entropy estimators, and documentation of how the noise source works.',
+      'Re-running the same 2,048-byte browser check three more times.',
+      'Replacing SHA-256 with SHA-512 in the browser display.',
+    ],
+    answer: 0,
+    why: 'SP 800-90B health tests catch catastrophic runtime failures, not full entropy characterization. Formal ESV requires large raw datasets, restart tests, and lab review.',
+  },
+  'playground/hsm-capacity': {
+    prompt:
+      'An organization splits ten general-purpose HSMs across three sites (4/3/3) and also operates a separate payment HSM fleet. Why must payment workloads be sized separately?',
+    options: [
+      'Payment HSMs carry distinct firmware, compliance boundaries (PCI), and key-block constraints and cannot share capacity with general-purpose partitions.',
+      'General-purpose HSMs cannot perform AES-256 encryption.',
+      'Splitting ten devices across three sites always requires twelve devices.',
+    ],
+    answer: 0,
+    why: 'Payment and general-purpose HSMs are operationally and regulatorily separate fleets; pooling their TPS hides real bottlenecks and violates PCI separation boundaries.',
+  },
+  'playground/cert-capacity': {
+    prompt:
+      'A capacity estimate shows an ML-DSA-65 certificate chain adds ~10 KiB to each full TLS handshake. Which production optimization reduces transmitted certificate bytes without weakening algorithms?',
+    options: [
+      'Enable RFC 8879 TLS certificate compression (Brotli/Zstd), flatten unnecessary intermediate CAs, and measure session-resumption rates.',
+      'Switch back to RSA-1024 leaf certificates.',
+      'Remove the server CertificateVerify signature from TLS 1.3.',
+    ],
+    answer: 0,
+    why: 'Certificate compression, shallower CA hierarchies, and high TLS session-resumption ratios reduce average handshake bandwidth while preserving full PQC authentication.',
+  },
   'business/board-pitch': {
     prompt:
       'The board has time to approve one limited experimental rollout. Which proposal gives it a decision that can be checked afterward?',
@@ -222,7 +464,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'business/compliance-timeline': {
     prompt:
-      'The fictional programme schedules a migration milestone before the chosen reference year. The delivery owner has provided no completion record. How should the date comparison be reported?',
+      'The fictional program schedules a migration milestone before the chosen reference year. The delivery owner has provided no completion record. How should the date comparison be reported?',
     options: [
       'Delivery is complete and the obligation is satisfied.',
       'The milestone is planned before the reference year, with delivery evidence still required.',
@@ -288,7 +530,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'business/skills-team-plan': {
     prompt:
-      'A programme still has four delivery FTE. An extra half-time coordinator is assigned to the updated plan. What should the staffing comparison show?',
+      'A program still has four delivery FTE. An extra half-time coordinator is assigned to the updated plan. What should the staffing comparison show?',
     options: [
       'Delivery rises to 4.5 FTE and the coordination entry stays unchanged.',
       'Delivery stays at four FTE and coordination and the total each increase by 0.5 FTE.',

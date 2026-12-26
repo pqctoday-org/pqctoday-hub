@@ -6,6 +6,7 @@ import { Share2, Check, Link2 } from 'lucide-react'
 import { Button } from './button'
 import { cn } from '../../lib/utils'
 import { logEvent } from '../../utils/analytics'
+import { useCopyToClipboard } from '../../utils/clipboard'
 import { isNativeApp } from '../../embed/platform'
 import { shareContent } from '../../embed/share'
 
@@ -56,26 +57,24 @@ export const ShareButton = ({
   variant = 'icon',
   portal = false,
 }: ShareButtonProps) => {
-  const [copied, setCopied] = useState(false)
+  const {
+    copied,
+    fallbackText,
+    errorMessage,
+    copy,
+    reset: resetCopy,
+  } = useCopyToClipboard({ resetMs: 2000 })
   const [showMenu, setShowMenu] = useState(false)
   const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
-  // The "copied" flag resets after 2 s. Keep the timer so it can be cleared on
-  // unmount: left running it sets state on an unmounted component, and in the
-  // test run it fired after jsdom was torn down ("window is not defined", an
-  // unhandled error that failed pr-test (1) on #790 on 30 Sep).
-  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(
-    () => () => {
-      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current)
-    },
-    []
-  )
 
   const shareUrl = toAbsoluteUrl(url)
   const shareText = text || title
 
-  const closeMenu = useCallback(() => setShowMenu(false), [])
+  const closeMenu = useCallback(() => {
+    setShowMenu(false)
+    resetCopy()
+  }, [resetCopy])
 
   useEffect(() => {
     if (!showMenu) return
@@ -113,14 +112,15 @@ export const ShareButton = ({
   }
 
   const handleCopyLink = async () => {
-    await navigator.clipboard.writeText(shareUrl)
-    setCopied(true)
-    // The menu closes on copy, so its own "Copied!" label is never seen.
-    toast.success('Link copied', { duration: 2000 })
-    logEvent('Share', 'Copy Link', title)
-    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current)
-    copiedTimerRef.current = setTimeout(() => setCopied(false), 2000)
-    setShowMenu(false)
+    const ok = await copy(shareUrl)
+    if (ok) {
+      // The menu closes on copy, so its own "Copied!" label is never seen.
+      toast.success('Link copied', { duration: 2000 })
+      logEvent('Share', 'Copy Link', title)
+      setShowMenu(false)
+    } else {
+      toast.error?.('Could not copy automatically — copy the link below', { duration: 4000 })
+    }
   }
 
   const handleTwitter = () => {
@@ -171,6 +171,22 @@ export const ShareButton = ({
         </svg>
         Share on LinkedIn
       </Button>
+      {fallbackText && (
+        <div className="mt-1 border-t border-border px-2 pt-2 pb-1">
+          <p role="alert" className="type-small mb-1 text-destructive">
+            {errorMessage}
+          </p>
+          <input
+            type="text"
+            readOnly
+            value={fallbackText}
+            aria-label="Share link to copy manually"
+            onFocus={(e) => e.currentTarget.select()}
+            onClick={(e) => e.currentTarget.select()}
+            className="w-full rounded border border-border bg-muted/40 px-2 py-1 type-code text-foreground"
+          />
+        </div>
+      )}
     </>
   )
 
@@ -206,7 +222,7 @@ export const ShareButton = ({
               <div className="fixed inset-0 z-[10000]" onClick={closeMenu} />
               <div
                 role="menu"
-                className="fixed z-[10001] min-w-[160px] max-w-[calc(100vw-1rem)] rounded-2xl border-2 border-ink bg-card shadow-[0_4px_0_hsl(var(--edge))] p-1"
+                className="fixed z-[10001] min-w-[160px] max-w-[calc(100vw-1rem)] rounded-[6px] border border-border bg-card shadow-md p-1"
                 style={{ top: anchor.top, right: anchor.right }}
               >
                 {menuItems}
@@ -217,8 +233,8 @@ export const ShareButton = ({
         ) : (
           <>
             {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop overlay, keyboard close handled by Escape */}
-            <div className="fixed inset-0 embed-backdrop z-40" onClick={() => setShowMenu(false)} />
-            <div className="absolute right-0 top-full mt-1 z-50 min-w-[160px] max-w-[calc(100vw-1rem)] rounded-2xl border-2 border-ink bg-card shadow-[0_4px_0_hsl(var(--edge))] p-1">
+            <div className="fixed inset-0 embed-backdrop z-40" onClick={closeMenu} />
+            <div className="absolute right-0 top-full mt-1 z-50 min-w-[160px] max-w-[calc(100vw-1rem)] rounded-[6px] border border-border bg-card shadow-md p-1">
               {menuItems}
             </div>
           </>

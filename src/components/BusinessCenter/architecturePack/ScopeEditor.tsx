@@ -43,7 +43,7 @@ export function ScopeEditor() {
           <div key={f.key} className="space-y-1">
             <label
               htmlFor={`architecture-scope-${f.key}`}
-              className="text-[11px] font-medium text-muted-foreground"
+              className="type-small font-medium text-muted-foreground"
             >
               {f.label}
             </label>
@@ -62,7 +62,7 @@ export function ScopeEditor() {
         <Button size="sm" variant="outline" onClick={onSave} data-testid="architecture-scope-save">
           Save scope
         </Button>
-        {note && <span className="text-[11px] text-status-success">{note}</span>}
+        {note && <span className="type-small text-status-success">{note}</span>}
       </div>
     </div>
   )

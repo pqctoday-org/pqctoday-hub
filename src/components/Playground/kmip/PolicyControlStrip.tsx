@@ -8,6 +8,7 @@
 // else on the page changes — that's the agility story made visible.
 import { Diamond } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type { KmipEngine, PolicyStatus } from '@/wasm/kmip/kmipEngine'
 import { POLICY_PRESETS, type PolicyPreset } from '@/wasm/kmip/kmipMeta'
 import { PolicyRulesView } from './PolicyRulesView'
@@ -35,11 +36,9 @@ function DefaultCard({ label, value }: { label: string; value: PolicyDefault }) 
   const algo = policyDefaultAlgorithm(value)
   return (
     <div className="min-w-[140px] flex-1 rounded-lg border border-border bg-background/50 px-2.5 py-2">
-      <p className="text-[9.5px] font-semibold uppercase tracking-wide text-muted-foreground">
-        {label} →
-      </p>
+      <p className="type-eyebrow font-semibold text-muted-foreground">{label} →</p>
       <p
-        className={`mt-0.5 font-mono text-[13px] font-semibold ${
+        className={`mt-0.5 font-mono type-code font-semibold ${
           algo
             ? isPqc(algo)
               ? 'text-status-success'
@@ -93,8 +92,8 @@ export function PolicyControlStrip({
       {/* Header */}
       <div className="flex items-center gap-2 flex-wrap">
         <Diamond size={15} className="text-status-warning shrink-0" fill="currentColor" />
-        <h3 className="text-sm font-bold text-status-warning">Plane 1 · Active Policy</h3>
-        <span className="text-[11.5px] text-muted-foreground">
+        <h3 className="type-block-title text-status-warning">Plane 1 · Active Policy</h3>
+        <span className="type-small text-muted-foreground">
           — the one decision that drives every operation below. Flip it; nothing else changes.
         </span>
       </div>
@@ -123,12 +122,8 @@ export function PolicyControlStrip({
                   active ? 'bg-status-warning shadow-glow' : 'bg-muted-foreground/60'
                 }`}
               />
-              <span className="text-[12.5px] font-semibold text-foreground">{p.label}</span>
-              {active && (
-                <span className="text-[9px] font-bold uppercase tracking-wide text-status-warning">
-                  active
-                </span>
-              )}
+              <span className="type-small font-semibold text-foreground">{p.label}</span>
+              {active && <span className="type-eyebrow font-bold text-status-warning">active</span>}
             </Button>
           )
         })}
@@ -138,7 +133,7 @@ export function PolicyControlStrip({
             size="sm"
             disabled={busy}
             onClick={onOpenLibrary}
-            className="h-auto gap-1 rounded-lg border border-dashed border-border px-3 py-2 text-[12px] text-muted-foreground hover:text-foreground hover:border-primary/40"
+            className="h-auto gap-1 rounded-lg border border-dashed border-border px-3 py-2 type-small text-muted-foreground hover:text-foreground hover:border-primary/40"
           >
             All {POLICY_PRESETS.length} policies →
           </Button>
@@ -148,7 +143,7 @@ export function PolicyControlStrip({
       {/* Detail row: active-policy panel + inline dry-run tester */}
       <div className="mt-3 flex flex-wrap gap-3">
         <div className="min-w-[300px] flex-1 rounded-xl border border-border bg-background/40 p-3">
-          <p className="text-[12.5px] text-foreground">
+          <p className="type-small text-foreground">
             {activePreset?.blurb ??
               'Built-in permissive — allows everything. Pick a policy to constrain the engine.'}
           </p>
@@ -156,10 +151,8 @@ export function PolicyControlStrip({
             <DefaultCard label="Signing default" value={defaults.sign} />
             <DefaultCard label="Key-exchange default" value={defaults.kem} />
             <div className="min-w-[80px] rounded-lg border border-border bg-background/50 px-2.5 py-2 text-center">
-              <p className="text-[9.5px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Rules
-              </p>
-              <p className="mt-0.5 text-[15px] font-bold text-foreground">
+              <p className="type-eyebrow font-semibold text-muted-foreground">Rules</p>
+              <p className="mt-0.5 type-body font-bold text-foreground">
                 {typeof policy.rules === 'number' ? policy.rules : '—'}
               </p>
             </div>
@@ -172,12 +165,9 @@ export function PolicyControlStrip({
 
       {/* Expert: the full per-rule breakdown + raw YAML, tucked away by default. */}
       {expert && (
-        <details className="mt-3 group">
-          <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground hover:text-foreground">
-            What this policy enforces (rule-by-rule)
-          </summary>
+        <Expander compact className="mt-3" title="What this policy enforces (rule-by-rule)">
           <PolicyRulesView yaml={policyYaml} />
-        </details>
+        </Expander>
       )}
     </section>
   )

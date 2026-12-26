@@ -79,9 +79,7 @@ export const TimelineDocumentCard = ({
       </span>
 
       {/* Title */}
-      <h3 className="text-sm font-semibold mb-2 leading-snug pr-16 line-clamp-2 font-display text-heading">
-        {row.title}
-      </h3>
+      <h3 className="type-block-title mb-2 pr-16 line-clamp-2">{row.title}</h3>
 
       {/* Phase + Type + Trust + Enriched badges */}
       <div className="flex items-center gap-2 mb-3 flex-wrap">
@@ -93,12 +91,12 @@ export const TimelineDocumentCard = ({
           />
         )}
         <span
-          className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-black"
+          className="type-eyebrow inline-flex items-center px-2 py-0.5 rounded font-bold text-primary-foreground"
           style={{ backgroundColor: colors.start }}
         >
           {row.phase}
         </span>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-status-info text-status-info border border-status-info/50">
+        <span className="type-eyebrow inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold bg-status-info text-status-info border border-status-info/50">
           {row.type === 'Milestone' && <Flag size={9} aria-hidden="true" />}
           {row.type}
         </span>

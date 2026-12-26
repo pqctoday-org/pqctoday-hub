@@ -93,11 +93,6 @@ interface VersionState {
   getModuleChanges: () => ModuleChanges
   markDataSeen: () => void
   markAllSeen: () => void
-
-  // Imperative show/hide for "What's New" modal
-  showWhatsNew: boolean
-  requestShowWhatsNew: () => void
-  clearShowWhatsNew: () => void
 }
 
 // ── Persisted state shape ───────────────────────────────────────────────────
@@ -184,10 +179,6 @@ export const useVersionStore = create<VersionState>()(
           isFirstVisit: false,
         })
       },
-
-      showWhatsNew: false,
-      requestShowWhatsNew: () => set({ showWhatsNew: true }),
-      clearShowWhatsNew: () => set({ showWhatsNew: false }),
 
       resetForTesting: () => {
         set({

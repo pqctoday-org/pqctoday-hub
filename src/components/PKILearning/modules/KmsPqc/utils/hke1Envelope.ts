@@ -13,7 +13,7 @@
  *
  * Boundary: these are the complete binary storage object / transmission bytes. Recipient key
  * provisioning, private keys, shared secrets, HTTP/TLS framing and any hex/base64 text encoding are
- * outside it; a displayed hex or base64 length is a different, separately labelled number.
+ * outside it; a displayed hex or base64 length is a different, separately labeled number.
  */
 
 export const HKE1_FORMAT_LABEL = 'Project sample format, not a standard'

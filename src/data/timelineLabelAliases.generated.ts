@@ -155,6 +155,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'european-union-ec-member-state-strategy-initiation': [
     'European Union:EC — Member State Strategy Initiation',
   ],
+  'european-union-ec-quantum-act-proposed-com-2026-965': [
+    'European Union:EC — Quantum Act Proposed (COM(2026) 965)',
+  ],
   'european-union-eccg-agreed-cryptographic-algorithms-v2': [
     'European Union:ECCG — Agreed Cryptographic Algorithms v2',
     'European Union:ECCG — Agreed Cryptographic Mechanisms v2',
@@ -196,10 +199,12 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'france-anssi-initial-pqc-position-paper': ['France:ANSSI — Initial PQC Position Paper'],
   'france-anssi-ipsec-dr-referential-update-planned': [
+    'France:ANSSI — ANSSI-PA-120 v1.0 IPsec PQC Implementation Guide for DR Systems Published (PQ Key Exchange)',
     'France:ANSSI — IPsec DR Referential Update (Planned)',
   ],
   'france-anssi-pg-083-cryptographic-guide-update-planned': [
     'France:ANSSI — PG-083 Cryptographic Guide Update (Planned)',
+    'France:ANSSI — PG-083 v3.00 Cryptographic Mechanisms Guide Published (Quantum Threat Addressed)',
   ],
   'france-anssi-phase-1-pre-quantum-security': ['France:ANSSI — Phase 1 - Pre-Quantum Security'],
   'france-anssi-phase-2-hybridization-required': [
@@ -212,6 +217,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'france-anssi-pqc-market-studies-published': ['France:ANSSI — PQC Market Studies Published'],
   'france-anssi-pqc-position-paper-follow-up': ['France:ANSSI — PQC Position Paper Follow-up'],
   'france-anssi-pqc-qualification-requirement': ['France:ANSSI — PQC Qualification Requirement'],
+  'france-anssi-quantum-threat-required-in-qualification-for-ot': [
+    'France:ANSSI — ANSSI Qualification Must Address the Quantum Threat for Other Products',
+  ],
   'france-anssi-stop-buying-products-without-pqc-from-2030': [
     'France:ANSSI — Stop Buying Products Without PQC (Recommendation)',
   ],
@@ -253,6 +261,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'germany-bsi-hybrid-tls-required-for-classified-communications': [
     'Germany:BSI — BSI Signals Future Hybrid PQC Key Exchange for TLS',
   ],
+  'germany-bsi-national-pqc-migration-guideline-published': [
+    'Germany:BSI — National PQC Migration Guideline Published',
+  ],
   'germany-bsi-tr-02102-1-pqc-update': ['Germany:BSI — TR-02102-1 PQC Update'],
   'germany-infineon-first-cc-eal6-pqc-security-controller': [
     'Germany:Infineon — First CC EAL6 PQC Security Controller',
@@ -263,6 +274,7 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'global-3gpp-sa3-release-20-pqc-cryptographic-profiles-target': [
     'Global:3GPP SA3 — Release 20 PQC Cryptographic Profiles Target (TS 33.210 and TS 33.310, SA#114)',
+    'Global:3GPP SA3 — Release 20 PQC Migration Work Item Approved (SP-260663: PQCMigration_Ph1-SEC, TS 33.210/33.310)',
   ],
   'global-3gpp-sa3-tr-33-703-v20-0-0-published-study-on-transit': [
     'Global:3GPP SA3 — TR 33.703 V20.0.0 Published (Study on Transitioning to PQC in 3GPP)',
@@ -303,6 +315,12 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'global-microsoft-quantum-safe-program-launch': [
     'Global:Microsoft — Quantum Safe Program Launch',
+  ],
+  'global-oasis-pkcs-11-v3-2-approved-as-oasis-standard': [
+    'Global:OASIS — PKCS#11 v3.2 Approved as OASIS Standard',
+  ],
+  'global-oasis-pkcs-11-v3-2-committee-specification-01-approve': [
+    'Global:OASIS — PKCS#11 v3.2 Committee Specification 01 Approved',
   ],
   'global-oasis-pkcs-11-v3-2-pqc-mechanisms-draft-published': [
     'Global:OASIS — PKCS#11 v3.2 PQC Mechanisms Draft Published',
@@ -353,6 +371,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'hong-kong-hkma-hkma-fintech-adoption-report-pqc-commitment': [
     'Hong Kong:HKMA — HKMA Fintech Adoption Report: PQC Commitment',
+  ],
+  'hong-kong-hkma-hkma-issues-post-quantum-cryptography-pqc-too': [
+    'Hong Kong:HKMA — HKMA Issues Post-Quantum Cryptography (PQC) Toolkit Circular',
   ],
   'hong-kong-hkma-pqc-readiness-assessment-required': [
     'Hong Kong:HKMA — PQC Readiness Assessment Required',
@@ -536,6 +557,15 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'saudi-arabia-nca-saudi-national-cryptographic-standards': [
     'Saudi Arabia:NCA — Saudi National Cryptographic Standards',
   ],
+  'saudi-arabia-nca-saudi-nca-publishes-national-cryptographic': [
+    'Saudi Arabia:NCA — Saudi NCA Publishes National Cryptographic Standards (NCS-2:2026)',
+  ],
+  'saudi-arabia-sama-enterprise-quantum-risk-assessment-due': [
+    'Saudi Arabia:SAMA — Enterprise Quantum Risk Assessment Due',
+  ],
+  'saudi-arabia-sama-sama-circular-482021280-quantum-computing': [
+    'Saudi Arabia:SAMA — Cryptographic Asset Identification and Classification Due',
+  ],
   'saudi-arabia-stc-stc-quantum-safe-framework-launched': [
     'Saudi Arabia:STC — STC Quantum-Safe Framework Launched',
   ],
@@ -557,6 +587,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'singapore-mas-financial-sector-qkd-sandbox-completed': [
     'Singapore:MAS — Financial Sector QKD Sandbox Completed',
+  ],
+  'singapore-mas-mas-consultation-paper-p019-2026-quantum-safe': [
+    'Singapore:MAS — MAS Consultation Paper P019-2026: Quantum-Safe Migration Guidance and Timelines',
   ],
   'singapore-mas-quantum-resilience-supervisory-expectations-an': [
     'Singapore:MAS — Quantum-Resilience Supervisory Expectations Announced',
@@ -581,6 +614,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'spain-ccn-four-phase-pqc-approach': [
     'Spain:CCN — Five-Phase PQC Transition Approach',
     'Spain:CCN — Four-Phase PQC Approach',
+  ],
+  'spain-ccn-initial-cryptographic-inventories-due': [
+    'Spain:CCN — Initial Cryptographic Inventories Due',
   ],
   'spain-ccn-pqc-transition-period': ['Spain:CCN — PQC Transition Period'],
   'spain-spain-govt-spain-quantum-technologies-strategy-eur-808m': [
@@ -644,6 +680,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'united-kingdom-ncsc-ncsc-pqc-migration-roadmap-published': [
     'United Kingdom:NCSC — NCSC PQC Migration Roadmap Published',
+  ],
+  'united-kingdom-ncsc-ncsc-statement-on-recent-pqc-research': [
+    'United Kingdom:NCSC — NCSC Statement on Recent PQC Research',
   ],
   'united-kingdom-ncsc-pqc-white-paper-updated': ['United Kingdom:NCSC — PQC White Paper Updated'],
   'united-kingdom-ncsc-pqc-whitepaper-published': [
@@ -764,6 +803,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'united-states-nist-nccoe-pqc-interoperability-testing': [
     'United States:NIST NCCoE — PQC Interoperability Testing',
+  ],
+  'united-states-nist-nist-cmvp-validation-process-revision-due': [
+    'United States:NIST — NIST CMVP Validation Process Revision Due (EO 14412 Sec. 6(b))',
   ],
   'united-states-nist-nist-ir-8545-round-4-status-report': [
     'United States:NIST — NIST IR 8545 Round 4 Status Report',

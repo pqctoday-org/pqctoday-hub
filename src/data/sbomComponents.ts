@@ -287,16 +287,10 @@ export const SBOM_GROUPS: readonly SbomGroup[] = [
         href: 'https://github.com/rsms/inter',
       },
       {
-        name: 'Fredoka (typeface)',
+        name: 'Newsreader Italic (typeface)',
         license: 'SIL Open Font License 1.1',
-        asset: 'fredoka-font',
-        href: 'https://fonts.google.com/specimen/Fredoka',
-      },
-      {
-        name: 'Nunito (typeface)',
-        license: 'SIL Open Font License 1.1',
-        asset: 'nunito-font',
-        href: 'https://fonts.google.com/specimen/Nunito',
+        asset: 'newsreader-font',
+        href: 'https://fonts.google.com/specimen/Newsreader',
       },
       { name: '@monaco-editor/react (code editor)', pkg: '@monaco-editor/react' },
       {
@@ -351,6 +345,18 @@ export const SBOM_GROUPS: readonly SbomGroup[] = [
         name: '@noble/post-quantum (ML-DSA-65 attestation)',
         pkg: '@noble/post-quantum',
       },
+      {
+        name: '@webpqc/mlkem (ML-KEM fallback for the Web Crypto & PQC workshop)',
+        pkg: '@webpqc/mlkem',
+      },
+      {
+        name: '@webpqc/mldsa (ML-DSA fallback for the Web Crypto & PQC workshop)',
+        pkg: '@webpqc/mldsa',
+      },
+      {
+        name: '@webpqc/slhdsa (SLH-DSA fallback for the Web Crypto & PQC workshop)',
+        pkg: '@webpqc/slhdsa',
+      },
       { name: 'hpke (HPKE for the JWE workshop)', pkg: 'hpke' },
       { name: '@peculiar/x509', pkg: '@peculiar/x509' },
       { name: '@scure/bip32', pkg: '@scure/bip32' },
@@ -396,8 +402,8 @@ export const SBOM_GROUPS: readonly SbomGroup[] = [
         name: 'strongSwan (IKEv2 / VPN, WASM)',
         license: 'GPL-2.0-or-later',
         embedded: 'strongswan',
-        source: 'https://download.strongswan.org/strongswan-6.0.5.tar.bz2',
-        note: 'Built from the strongSwan 6.0.5 release with PQC Today patches and a PKCS#11 plugin; the link is the exact pqctoday-hsm commit holding them.',
+        source: 'https://download.strongswan.org/strongswan-6.2.0.tar.bz2',
+        note: 'Built from the strongSwan 6.2.0 release with PQC Today patches and a PKCS#11 plugin; the link is the exact pqctoday-hsm commit holding them.',
       },
       { name: 'LMS/HSS hash-based signature module (WASM)', license: 'not recorded', built: 'lms' },
       {

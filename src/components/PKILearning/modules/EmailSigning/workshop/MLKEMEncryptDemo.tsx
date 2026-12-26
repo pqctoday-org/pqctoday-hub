@@ -12,7 +12,7 @@ import {
   Mail,
   RefreshCw,
 } from 'lucide-react'
-import { ToolOutput, Verdict } from '@/components/grammar'
+import { Expander, ToolOutput, Verdict } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -204,11 +204,15 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
 
       op = beginOp(`Encrypting payload (${payload.length} B) with ${cipher}…`)
       setStage('encrypt')
+      // RFC 9936: ML-KEM-768 and ML-KEM-1024 pair with AES-256 key wrap, whatever
+      // the content cipher. ML-KEM-512 may use AES-128 wrap with AES-128 content.
+      const aes256Wrap = alg === 'ML-KEM-768' || alg === 'ML-KEM-1024'
       const e = await svc.encrypt({
         recipientCertId: certId,
         payload: new TextEncoder().encode(payload),
         cipher,
         rsaOaep: alg === 'RSA',
+        keyWrap: aes256Wrap ? 'aes256' : undefined,
       })
       const inspection = inspectCmsEnvelope(e.enveloped)
       const expectedCipher = {
@@ -244,7 +248,9 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
         (inspection.recipientOid !== kemOids[alg] ||
           inspection.kdfOid !== '1.2.840.113549.1.9.16.3.28' ||
           inspection.wrapOid !==
-            (cipher === 'aes-128-gcm' ? '2.16.840.1.101.3.4.1.5' : '2.16.840.1.101.3.4.1.45'))
+            (cipher === 'aes-128-gcm' && !aes256Wrap
+              ? '2.16.840.1.101.3.4.1.5'
+              : '2.16.840.1.101.3.4.1.45'))
       ) {
         throw new Error(
           'CMS recipient does not match the selected ML-KEM / HKDF-SHA256 / AES-wrap sample profile'
@@ -318,7 +324,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h2 className="type-section-title flex items-center gap-2">
           <Lock size={18} className="text-primary" />
           ML-KEM CMS encrypt + decrypt (end-to-end)
         </h2>
@@ -334,7 +340,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
         </p>
       </header>
 
-      <div className="glass-panel space-y-3 p-4">
+      <div className="rounded-xl border border-border bg-card space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">Recipient algorithm</span>
@@ -365,18 +371,13 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
             </fieldset>
           </div>
           <label
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors max-md:min-h-touch ${
               providerReady
                 ? useHsm
                   ? 'border-status-success/40 bg-status-success/10 text-status-success cursor-pointer'
                   : 'border-border bg-card cursor-pointer hover:bg-muted/40'
                 : 'border-border bg-muted/30 text-muted-foreground cursor-not-allowed opacity-60'
             }`}
-            title={
-              providerReady
-                ? 'Recipient key stays inside softhsmv3; decapsulate routed via pkcs11-provider'
-                : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands'
-            }
           >
             <input
               type="checkbox"
@@ -388,7 +389,12 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
             <Lock size={12} />
             Use HSM key
           </label>
-          <Button onClick={run} disabled={busy} variant="gradient" size="sm" className="gap-1.5">
+          <span className="type-small text-muted-foreground">
+            {providerReady
+              ? 'Recipient key stays inside softhsmv3; decapsulate routed via pkcs11-provider'
+              : 'HSM provider not initialized; initialize it in the Live HSM Provider step first'}
+          </span>
+          <Button onClick={run} disabled={busy} variant="default" size="sm" className="gap-1.5">
             {busy ? (
               <>
                 <RefreshCw size={14} className="animate-spin" />
@@ -402,7 +408,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
             )}
           </Button>
           {(stage === 'done' || stage === 'error') && (
-            <Button onClick={reset} variant="ghost" size="sm">
+            <Button className="max-md:min-h-touch" onClick={reset} variant="ghost" size="sm">
               Clear
             </Button>
           )}
@@ -440,7 +446,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
                 done={Boolean(result.caKeyPem)}
                 running={stage === 'ca-key'}
               >
-                <p className="text-[11px] italic">
+                <p className="type-small italic">
                   {displayed.alg} can't self-sign — a PQ signing CA issues Bob's cert (RFC 9935
                   path).
                 </p>
@@ -520,11 +526,8 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
             ) : null}
             {result.enveloped ? <KVRow label="Size" value={`${sizes.envBytes} B`} /> : null}
             {result.enveloped && (
-              <details className="mt-2">
-                <summary className="cursor-pointer text-[11px] text-primary">
-                  Show S/MIME envelope (.eml)
-                </summary>
-                <pre className="mt-1 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+              <Expander compact title="Show S/MIME envelope (.eml)" className="mt-2">
+                <pre className="mt-1 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-all rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                   {smimeEnvelopeEncrypted(
                     result.enveloped,
                     {
@@ -533,7 +536,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
                     result.inspection?.contentType
                   )}
                 </pre>
-              </details>
+              </Expander>
             )}
           </StageCard>
 
@@ -554,14 +557,11 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
                   value={`${result.decryptPayload?.length ?? 0} B recovered`}
                 />
                 {decryptedText && (
-                  <details className="mt-2">
-                    <summary className="cursor-pointer text-[11px] text-primary">
-                      Show recovered plaintext
-                    </summary>
-                    <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                  <Expander compact title="Show recovered plaintext" className="mt-2">
+                    <pre className="mt-1 max-h-40 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                       {decryptedText}
                     </pre>
-                  </details>
+                  </Expander>
                 )}
               </>
             )}
@@ -569,7 +569,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
               <>
                 <Verdict word="Fail" detail="Decryption failed" />
                 {result.decryptStderr && (
-                  <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono text-[10px] leading-tight">
+                  <pre className="mt-1 max-h-32 max-w-full overflow-auto whitespace-pre-wrap break-words rounded bg-muted/30 p-1.5 font-mono type-code leading-tight">
                     {result.decryptStderr}
                   </pre>
                 )}
@@ -582,7 +582,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
         </div>
       )}
 
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         <Mail size={11} className="mr-1 inline" />
         This sample MIME wrapper uses the inspected CMS content type (RFC 8551). Compatibility
         depends on the recipient client's exact CMS algorithms and version; passing this workshop
@@ -624,7 +624,7 @@ function StageCard({
         </span>
         {statusIcon}
       </div>
-      <div className="space-y-1 text-[11px] text-muted-foreground">{children}</div>
+      <div className="space-y-1 type-small text-muted-foreground">{children}</div>
     </div>
   )
 }

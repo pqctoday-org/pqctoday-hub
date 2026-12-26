@@ -154,3 +154,50 @@ export function trackForeignRequests(page: Page, baseURL: string): string[] {
   })
   return foreign
 }
+
+/** The two drawer views that have their own button in the top bar; Guide, Sources, Glossary and FAQ are rows of the More menu. */
+const BAR_VIEWS: readonly string[] = ['Assistant', 'Bookmarks']
+
+/** The top bar's More menu trigger on a wide screen. */
+export function moreOf(page: Page): Locator {
+  return page.getByRole('banner').getByRole('button', { name: 'More utilities' })
+}
+
+/** The More menu itself, once open. */
+export function moreMenuOf(page: Page): Locator {
+  return page.getByRole('menu', { name: 'More utilities' })
+}
+
+/** The top bar control of a drawer view: its own button, or its row in the More menu (open the menu first). */
+export function barToggleOf(page: Page, name: string): Locator {
+  return BAR_VIEWS.includes(name)
+    ? page.getByRole('banner').getByRole('button', { name, exact: true })
+    : moreMenuOf(page).getByRole('button', { name, exact: true })
+}
+
+/** Opens the More menu on a wide screen when it is not open yet. */
+export async function openMoreMenu(page: Page): Promise<void> {
+  const more = moreOf(page)
+  if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click()
+  await expect(moreMenuOf(page)).toBeVisible()
+}
+
+/** Closes the More menu, if it is open, with a click beside it. */
+export async function dismissMoreMenu(page: Page): Promise<void> {
+  if ((await moreOf(page).getAttribute('aria-expanded')) === 'true') {
+    await page.mouse.click(300, 400)
+    await expect(moreOf(page)).toHaveAttribute('aria-expanded', 'false')
+  }
+}
+
+/**
+ * Presses a drawer view's top bar control on a wide screen with a real click, whether or not a view is
+ * open. Choosing a row of the More menu closes the menu, which leaves the page free to use.
+ */
+export async function pressBarToggle(page: Page, name: string): Promise<void> {
+  if (!BAR_VIEWS.includes(name)) await openMoreMenu(page)
+  await barToggleOf(page, name).click()
+  if (!BAR_VIEWS.includes(name)) {
+    await expect(moreOf(page)).toHaveAttribute('aria-expanded', 'false')
+  }
+}

@@ -29,7 +29,8 @@ import {
   Users,
 } from 'lucide-react'
 import { CollapsibleSection } from './reportContentShared'
-import { Chip, DataTable, RecordViewer, StatTiles, goPath } from '@/components/grammar'
+import { qraActionQuestion } from './reportAssistantQuestions'
+import { Chip, DataTable, RecordViewer, StatTiles } from '@/components/grammar'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { buildQRA } from '@/hooks/assessment'
@@ -94,7 +95,7 @@ function ExecSummary({ qra }: { qra: ReturnType<typeof buildQRA> }) {
           },
           {
             id: 'backlog',
-            label: 'Prioritised actions',
+            label: 'Prioritized actions',
             value: String(qra.backlog.length),
           },
           {
@@ -131,9 +132,10 @@ function Heatmap({ cells }: { cells: QRAHeatmapCell[] }) {
           <div key={cell.domain}>
             <div className="flex items-center justify-between mb-1">
               <span className="text-sm text-muted-foreground">{cell.label}</span>
-              <span className={clsx('text-xs font-semibold px-2 py-0.5 rounded-full', style.chip)}>
-                {BAND_LABEL[cell.band]}
-              </span>
+              <Chip
+                family="severity"
+                word={BAND_LABEL[cell.band] as 'Low' | 'Medium' | 'High' | 'Critical'}
+              />
             </div>
             <div className="w-full h-2.5 rounded-full bg-border overflow-hidden">
               <div
@@ -149,7 +151,7 @@ function Heatmap({ cells }: { cells: QRAHeatmapCell[] }) {
           </div>
         )
       })}
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Bars show attention needed (higher = more urgent). Organizational readiness is inverted —
         low readiness reads as high attention.
       </p>
@@ -200,7 +202,7 @@ function ProgramOwnership() {
         <div key={f.id}>
           <label
             htmlFor={f.id}
-            className="block text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1"
+            className="type-eyebrow block text-muted-foreground font-medium mb-1"
           >
             {f.label}
           </label>
@@ -253,7 +255,7 @@ function Backlog({ items }: { items: QRABacklogItem[] }) {
         getTag={tagOf}
         onOpen={setOpenTag}
         openTag={openTag}
-        emptyThing="prioritised actions"
+        emptyThing="prioritized actions"
         columns={[
           { key: 'priority', header: '#', phone: 'meta' },
           { key: 'action', header: 'Action', phone: 'title' },
@@ -268,7 +270,7 @@ function Backlog({ items }: { items: QRABacklogItem[] }) {
             header: 'Owner',
             render: (item) => (
               // The owner picker is its own control: it must not also open the row.
-              // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops the row's open from firing; the dropdown inside is the control
+              // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- stops the row's open from firing; the dropdown inside is the control
               <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                 <FilterDropdown
                   items={ROLE_OPTION_ORDER.map((roleId) => ({
@@ -310,9 +312,11 @@ function Backlog({ items }: { items: QRABacklogItem[] }) {
             : null
         }
         onClose={() => setOpenTag(null)}
-        onAskAssistant={() => open && askAssistant(open.action)}
-        onCopyLink={(tag) => {
-          void navigator.clipboard?.writeText(`${window.location.origin}${goPath(tag)}`)
+        onAskAssistant={() => open && askAssistant(qraActionQuestion(open.phase))}
+        onCopyLink={() => {
+          void navigator.clipboard?.writeText(
+            `${window.location.origin}${window.location.pathname}${window.location.search}#report-section-qra`
+          )
         }}
         onOpenRelated={() => {}}
       />
@@ -392,45 +396,29 @@ function ComplianceMapping({ rows }: { rows: ReturnType<typeof buildQRA>['compli
     )
   }
   const badge = (requiresPQC: boolean | null) => {
-    if (requiresPQC === true)
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-destructive/10 text-destructive text-xs font-semibold">
-          Source states PQC required
-        </span>
-      )
-    if (requiresPQC === false)
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-xs">
-          No PQC mandate yet
-        </span>
-      )
-    return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-xs">
-        Unknown
-      </span>
-    )
+    if (requiresPQC === true) return <Chip family="category" word="Source states PQC required" />
+    if (requiresPQC === false) return <Chip family="category" word="No PQC mandate yet" />
+    return <Chip family="category" word="Unknown" />
   }
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm border-collapse">
-        <thead>
-          <tr className="border-b border-border text-left">
-            <th className="py-2 pr-3 font-medium text-muted-foreground">Framework</th>
-            <th className="py-2 pr-3 font-medium text-muted-foreground w-40">PQC Obligation</th>
-            <th className="py-2 pr-3 font-medium text-muted-foreground w-48">Deadline</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.framework} className="border-b border-border/60 align-top">
-              <td className="py-2 pr-3 text-foreground font-medium">{r.framework}</td>
-              <td className="py-2 pr-3">{badge(r.requiresPQC)}</td>
-              <td className="py-2 pr-3 text-muted-foreground text-xs">{r.deadline}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      title="Compliance mapping"
+      hideTitle
+      rows={rows}
+      printAll
+      getTag={(r) => r.framework}
+      emptyThing="selected compliance frameworks"
+      columns={[
+        { key: 'framework', header: 'Framework', phone: 'title' },
+        {
+          key: 'requiresPQC',
+          header: 'PQC Obligation',
+          phone: 'status',
+          render: (r) => badge(r.requiresPQC),
+        },
+        { key: 'deadline', header: 'Deadline', phone: 'meta' },
+      ]}
+    />
   )
 }
 
@@ -453,13 +441,11 @@ export function QRASection({
         icon={<FileCheck2 className="text-primary" size={20} />}
         defaultOpen={defaultOpen}
         className="border-l-4 border-l-primary"
+        infoTip="qra"
       >
         <div className="space-y-6">
           <section aria-labelledby="qra-exec">
-            <h3
-              id="qra-exec"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-exec" className="type-block-title mb-2 inline-flex items-center gap-2">
               <ClipboardList size={16} className="text-primary" aria-hidden="true" />
               Executive Summary
             </h3>
@@ -467,10 +453,7 @@ export function QRASection({
           </section>
 
           <section aria-labelledby="qra-heatmap">
-            <h3
-              id="qra-heatmap"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-heatmap" className="type-block-title mb-2 inline-flex items-center gap-2">
               <Grid3x3 size={16} className="text-primary" aria-hidden="true" />
               Answer-derived attention map
             </h3>
@@ -478,10 +461,7 @@ export function QRASection({
           </section>
 
           <section aria-labelledby="qra-ownership">
-            <h3
-              id="qra-ownership"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-ownership" className="type-block-title mb-2 inline-flex items-center gap-2">
               <Users size={16} className="text-primary" aria-hidden="true" />
               Program Ownership
             </h3>
@@ -489,12 +469,9 @@ export function QRASection({
           </section>
 
           <section aria-labelledby="qra-backlog">
-            <h3
-              id="qra-backlog"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-backlog" className="type-block-title mb-2 inline-flex items-center gap-2">
               <ListChecks size={16} className="text-primary" aria-hidden="true" />
-              Prioritised Backlog
+              Prioritized Backlog
             </h3>
             <p className="text-xs text-muted-foreground mb-2">
               Per-item owners below are the <strong>Responsible</strong> role for each action —
@@ -504,10 +481,7 @@ export function QRASection({
           </section>
 
           <section aria-labelledby="qra-reggaps">
-            <h3
-              id="qra-reggaps"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-reggaps" className="type-block-title mb-2 inline-flex items-center gap-2">
               <Scale size={16} className="text-primary" aria-hidden="true" />
               Requirements to verify
             </h3>
@@ -517,7 +491,7 @@ export function QRASection({
           <section aria-labelledby="qra-compliance">
             <h3
               id="qra-compliance"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
+              className="type-block-title mb-2 inline-flex items-center gap-2"
             >
               <FileCheck2 size={16} className="text-primary" aria-hidden="true" />
               Selected source mapping

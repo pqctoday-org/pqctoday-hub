@@ -27,6 +27,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Review a payment HSM’s evidence: PTS listing, Security Policy, FIPS certificate and KMO/PIN assessment scope.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'How a payment HSM’s evidence splits across documents: three real PCI PTS listings read field by field, then a fictional evidence packet where you judge each claim and name the document that settles it.',
+      limits:
+        'The listings are a snapshot captured on 24 September 2026 and can change, so the live listing is the one that counts. The packet and numbers such as FICT-0007 are fictional, and each payment brand decides who must validate and which evidence counts. Reading evidence here is practice, not an assessment.',
+      withYourTools:
+        'Open the PCI SSC listing for your own payment HSM and compare its approval number, version and expiry date with the model and firmware you run.',
+    },
   },
 ]
 

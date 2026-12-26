@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * The lessons data file (`src/data/learn_modules_*.csv`, read through
- * `learnModules.generated.ts`) is the one place every organising field of a
+ * `learnModules.generated.ts`) is the one place every organizing field of a
  * Learn lesson lives. These tests keep it that way:
  *  - one row per manifest and one manifest per row;
  *  - no manifest carries a field that now lives in the data file;
@@ -84,7 +84,7 @@ describe('lessons data file: generated records', () => {
     ).not.toThrow()
   })
 
-  it('give every track a badge colour, and every colour a track', () => {
+  it('give every track a badge color, and every color a track', () => {
     const tracks = new Set(LEARN_MODULES.map((row) => row.track).filter((t) => t !== undefined))
     expect([...Object.keys(TRACK_COLORS)].sort()).toEqual([...tracks].sort())
   })
@@ -180,12 +180,231 @@ describe('the move changed nothing a page shows', () => {
     'tls-basics',
     'vendor-risk',
     'verification-closure',
-    'vpn-ssh-pqc',
     'web-gateway-pqc',
   ]
 
-  const now = captureLessonFacts()
-  const before = golden as unknown as Record<string, unknown>
+  // Lessons whose content changed again in 4.231 (one recorded update each).
+  const REVISED_IN_4231 = [
+    'merkle-tree-certs',
+    'ai-crypto-attacks',
+    'pqc-101',
+    'soc-implementation-pqc',
+  ]
+
+  // Lessons whose content changed in 4.235 (one recorded update each).
+  const REVISED_IN_4235 = ['quantum-threats']
+
+  // Lessons whose content changed in 4.236 (added Exercises tabs, one recorded update each).
+  const REVISED_IN_4236 = [
+    'government-defense-pqc',
+    'mls-group-messaging',
+    'pki-enrollment-protocols',
+    'pqc-algorithms',
+    'trust-services-pqc',
+  ]
+
+  // Lessons whose content changed in 4.239 (post-quantum updates for digital assets and the
+  // ERC-8517 custody note, one recorded update each).
+  const REVISED_IN_4239 = [
+    'ai-crypto-attacks',
+    'custody-pqc-migration',
+    'digital-assets',
+    'pqc-governance',
+    'pqc-grc',
+    'skills-team-structure',
+  ]
+
+  // Lessons whose content changed in 4.250.0 (VPN and SSH source corrections, hybrid crypto library
+  // row), one recorded update each.
+  const REVISED_IN_4250 = ['hybrid-crypto', 'standards-bodies']
+
+  // 4.254: how blockchain signatures differ from the NIST standards; the custody lesson follows.
+  const REVISED_IN_4254 = [
+    'arch-quantum-impact',
+    'custody-pqc-migration',
+    'digital-assets',
+    'pki-workshop',
+  ]
+  // 4.253: the CBOM scanner text says nine layers; the standards bodies poster was redrawn.
+  const REVISED_IN_4253 = ['crypto-agility', 'standards-bodies']
+  // 4.252: both name the FIPS 140-3 Implementation Guidance of 3 December 2026.
+  const REVISED_IN_4252 = ['crypto-mgmt-modernization', 'entropy-randomness']
+  // Lessons whose text changed in 4.251.0, one recorded update each.
+  const REVISED_IN_4251 = [
+    'cbom',
+    'crypto-product-certification',
+    'fips-140-3-certification',
+    'hsm-pqc',
+    'mls-group-messaging',
+    'os-pqc',
+  ]
+
+  // Lessons whose source citations and wording were corrected against their sources in 4.250.0.
+  const CORRECTED_IN_4250 = [
+    'cert-quantum-impact',
+    'custody-lifecycle-ops',
+    'custody-threats-controls',
+    'dnssec-pqc',
+    'energy-utilities-pqc',
+    'pqc-implementation-security',
+    'software-supply-chain-pqc',
+  ]
+
+  // Lessons whose source citations were corrected in 4.250.0 (one recorded update each).
+  const CITATIONS_CORRECTED_IN_4250 = ['cloud-pqc', 'custody-governance', 'custody-pqc-migration']
+
+  // Lessons whose content changed again in 4.250.0 (one recorded update each): the lesson-wide
+  // change records for 24 lessons edited in this release.
+  const RECORDED_IN_4250 = [
+    'ai-crypto-attacks',
+    'api-security-jwt',
+    'arch-quantum-impact',
+    'cc-eucc-certification',
+    'crypto-agility',
+    'crypto-product-certification',
+    'exec-quantum-impact',
+    'fips-140-3-certification',
+    'homomorphic-encryption',
+    'hsm-pqc',
+    'kms-pqc',
+    'merkle-tree-certs',
+    'pci-certification',
+    'pki-workshop',
+    'pqc-101',
+    'pqc-algorithms',
+    'pqc-candidates',
+    'pqc-hw-acceleration',
+    'quantum-threats',
+    'sbom',
+    'secure-boot-pqc',
+    'stateful-signatures',
+    'talking-about-pqc',
+    'tls-basics',
+  ]
+
+  // 4.250.0: four lessons whose playground tool link was added (see PLAYGROUND_TOOL_LINKS_4250) also
+  // gained one recorded update each, and the CBOM lesson gained one when it was pointed at the
+  // CBOM Builder tool.
+  const TOOL_LINKED_IN_4250 = [
+    'confidential-computing',
+    'crypto-dev-apis',
+    'iam-pqc',
+    'qkd',
+    'cbom',
+  ]
+
+  // 4.250.0: lesson-table corrections. Standards and algorithm tags now match what each lesson cites.
+  const TAXONOMY_CORRECTIONS_4250: Record<string, { was: unknown; now: unknown }> = {
+    'api-security-jwt': {
+      was: { algorithms: ['ML-DSA', 'SLH-DSA'], standards: ['JOSE', 'RFC 9421'] },
+      now: { algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'], standards: ['JOSE', 'RFC 9964'] },
+    },
+    'merkle-tree-certs': {
+      was: { algorithms: ['LMS/XMSS'], standards: ['NIST SP 800-208'] },
+      now: {
+        algorithms: ['ML-DSA'],
+        standards: ['FIPS 204', 'RFC 9162', 'draft-ietf-plants-merkle-tree-certs'],
+      },
+    },
+    'pqc-101': {
+      was: { algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'] },
+      now: {
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
+        standards: [
+          'FIPS 203',
+          'FIPS 204',
+          'FIPS 205',
+          'NIST IR 8547',
+          'OMB M-26-15',
+          'NSA CNSA 2.0',
+        ],
+      },
+    },
+    'pqc-candidates': {
+      was: { algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'Falcon', 'HQC'] },
+      now: {
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'Falcon', 'HQC'],
+        standards: ['NIST IR 8545', 'BSI TR-02102-1'],
+      },
+    },
+    'secure-boot-pqc': {
+      was: {
+        algorithms: ['ML-DSA', 'ML-KEM', 'SLH-DSA'],
+        standards: [
+          'NIST SP 800-161r1',
+          'FIPS 186-5',
+          'NIST SP 800-208',
+          'NSA CNSA 2.0',
+          'FIPS 140-3',
+        ],
+      },
+      now: {
+        algorithms: ['ML-DSA', 'ML-KEM', 'SLH-DSA', 'LMS/XMSS'],
+        standards: [
+          'NIST SP 800-161r1',
+          'FIPS 186-5',
+          'NIST SP 800-208',
+          'NSA CNSA 2.0',
+          'FIPS 140-3',
+        ],
+      },
+    },
+  }
+
+  // 4.250.0: lesson-table corrections. Six lessons now name their matching playground tool.
+  const PLAYGROUND_TOOL_LINKS_4250: Record<string, string> = {
+    'confidential-computing': 'tee-channel',
+    'crypto-agility': 'cacp-kmip',
+    'crypto-dev-apis': 'openssl-studio',
+    'iam-pqc': 'token-migration',
+    qkd: 'kdf-derivation',
+    'secure-boot-pqc': 'firmware-signing',
+  }
+
+  // 4.250.0: lesson-table corrections. Two lesson descriptions were updated: the AI crypto attacks
+  // catalog description (evidence date) and the PQC candidates description (HAWK withdrawn).
+  const AI_ATTACKS_DESCRIPTION = {
+    was: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-11-21.',
+    now: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesized risks as of 2026-12-05.',
+  }
+  // Plain wording: the SOC description names the fifth use case in words instead of "HNDL indicators".
+  const socWording = (text: string): string => {
+    expect(text).toContain('HNDL indicators')
+    return text.replace('HNDL indicators', 'theft of long-lived data')
+  }
+  const PQC_CANDIDATES_DESCRIPTION = {
+    was: 'How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026) across four math families, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC).',
+    now: 'How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026; HAWK since withdrawn) across four math families, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC).',
+  }
+
+  // Lessons added after the move (none of them is in the pre-move snapshot). They are left out of
+  // these comparisons; their facts come from their own data row, checked by the tests above and below.
+  // The former VPN/IPsec & SSH lesson was split into vpn-pqc and ssh-pqc on 20 December 2026, so the
+  // old id is left out of the snapshot side as well.
+  const ADDED_AFTER_MOVE = ['web-crypto-pqc', 'vpn-pqc', 'ssh-pqc', 'vpn-ssh-pqc']
+  const isAdded = (v: unknown): boolean =>
+    typeof v === 'string'
+      ? ADDED_AFTER_MOVE.includes(v) || ADDED_AFTER_MOVE.some((id) => v === `/learn/${id}`)
+      : typeof v === 'object' &&
+        v !== null &&
+        ['id', 'moduleId'].some((k) => isAdded((v as Record<string, unknown>)[k]))
+  const withoutAdded = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.filter((x) => !isAdded(x)).map(withoutAdded)
+    if (typeof v === 'object' && v !== null)
+      return Object.fromEntries(
+        Object.entries(v as Record<string, unknown>)
+          .filter(([k]) => !isAdded(k))
+          .map(([k, x]) => [k, withoutAdded(x)])
+      )
+    return v
+  }
+  const now = withoutAdded(captureLessonFacts()) as ReturnType<typeof captureLessonFacts>
+  // The site moved to US spelling (24 December 2026); two descriptions changed with it.
+  const before = JSON.parse(
+    JSON.stringify(withoutAdded(golden))
+      .replaceAll('standardised', 'standardized')
+      .replaceAll('observed behaviour', 'observed behavior')
+  ) as Record<string, unknown>
   const expectedFacts = (key: string): unknown => {
     const expected = structuredClone(before[key]) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
     for (const [id, { minutes, version }] of Object.entries(NEW_SECTION_LESSONS)) {
@@ -200,6 +419,49 @@ describe('the move changed nothing a page shows', () => {
     }
     if (key === 'contentVersions') {
       for (const id of REVIEWED_IN_4229) expected[id] += 1
+      for (const id of REVISED_IN_4231) expected[id] += 1
+      for (const id of REVISED_IN_4235) expected[id] += 1
+      for (const id of REVISED_IN_4236) expected[id] += 1
+      for (const id of REVISED_IN_4239) expected[id] += 1
+      for (const id of REVISED_IN_4250) expected[id] += 1
+      for (const id of REVISED_IN_4251) expected[id] += 1
+      for (const id of CITATIONS_CORRECTED_IN_4250) expected[id] += 1
+      for (const id of CORRECTED_IN_4250) expected[id] += 1
+      for (const id of RECORDED_IN_4250) expected[id] += 1
+      for (const id of TOOL_LINKED_IN_4250) expected[id] += 1
+      for (const id of REVISED_IN_4252) expected[id] += 1
+      for (const id of REVISED_IN_4253) expected[id] += 1
+      for (const id of REVISED_IN_4254) expected[id] += 1
+      // 4.256.0 corrected every lesson, so each version goes up by one.
+      for (const id of Object.keys(expected)) if (id !== 'quiz') expected[id] += 1
+    }
+    if (key === 'catalog') {
+      expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)
+      expected['ai-crypto-attacks'].description = AI_ATTACKS_DESCRIPTION.now
+      const soc = expected['soc-implementation-pqc']
+      soc.description = socWording(soc.description)
+    }
+    if (key === 'taxonomy') {
+      for (const [id, { was, now: changed }] of Object.entries(TAXONOMY_CORRECTIONS_4250)) {
+        expect(expected[id]).toEqual(was)
+        expected[id] = changed
+      }
+    }
+    if (key === 'playgroundTools') {
+      for (const [id, tool] of Object.entries(PLAYGROUND_TOOL_LINKS_4250)) {
+        expect(expected[id]).toBeUndefined()
+        expected[id] = tool
+      }
+    }
+    if (key === 'quizLabels') {
+      // 4.250.0: Trust Services quiz category restored (its label is shown for the lesson's questions).
+      expect(expected['trust-services-pqc']).toBeUndefined()
+      expected['trust-services-pqc'] = 'Trust Services & Long-Term Signatures'
+    }
+    if (key === 'relatedLessonLinks') {
+      // 12 Dec 2026 (Playground audit): /playground/docker added to PAGE_RELATIONS (links to
+      // Playground/HSM/OpenSSL pages, no Learn lessons).
+      expected['/playground/docker'] = []
     }
     return expected
   }
@@ -281,11 +543,25 @@ describe('the move changed nothing a page shows', () => {
       expect(meta.structuredData?.timeRequired).toBe(`PT${minutes[0]}M`)
       meta.structuredData!.timeRequired = `PT${minutes[1]}M`
     }
+    // 4.245.0: routeMeta strips "(Draft)" suffixes from published lesson SEO titles.
+    const acvpMeta = expected['/learn/acvp-lab-workflow'] as { title?: string } | undefined
+    if (acvpMeta?.title) {
+      acvpMeta.title = acvpMeta.title
+        .replace(/\s*\(Draft\)\s*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    }
+    // 4.250.0: lesson-table corrections: the PQC candidates description notes HAWK was withdrawn.
+    const candidatesMeta = expected['/learn/pqc-candidates'] as { description?: string }
+    expect(candidatesMeta.description).toBe(PQC_CANDIDATES_DESCRIPTION.was)
+    candidatesMeta.description = PQC_CANDIDATES_DESCRIPTION.now
+    const socMeta = expected['/learn/soc-implementation-pqc'] as { description?: string }
+    socMeta.description = socWording(socMeta.description ?? '')
     expect(now.routeMeta).toEqual(expected)
   })
 
   it('route level and minutes come from the data file', () => {
-    const routes = now.routeMeta as Record<
+    const routes = captureLessonFacts().routeMeta as Record<
       string,
       { structuredData?: { educationalLevel: string; timeRequired: string } }
     >

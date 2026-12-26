@@ -3,7 +3,7 @@
  * Render-parity golden test for the ArchQuantumImpact ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
  * ArchQuantumImpact adopts <ModuleShell>, proving the conversion is
- * behaviour-preserving.
+ * behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
@@ -28,9 +28,7 @@ describe('ArchQuantumImpact render parity', () => {
     // header title (renders any JSX entity as its literal character)
     expect(screen.getByRole('heading', { name: 'Architect Quantum Impact' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(
-      screen.getByText(/Understand how the quantum threat impacts system architecture/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

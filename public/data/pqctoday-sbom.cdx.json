@@ -1,13 +1,13 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:24efed56-a282-5300-afce-46e98009bf99",
+  "serialNumber": "urn:uuid:94dfb8d4-5e4b-5296-b4f4-320624add792",
   "version": 1,
   "metadata": {
     "component": {
       "type": "application",
       "name": "pqctoday-hub",
-      "version": "4.230.0"
+      "version": "4.256.0"
     },
     "properties": [
       {
@@ -102,13 +102,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "bcdef08aae1879433cd735548e1564d7664c8c41945056ffce64c4c3a11bcb70"
+          "content": "55d0349f22b3789a8668806e52290dbbf95c5f863d42a2d74f4d28ff2bc34811"
         }
       ],
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/bc92034d12d32b3a1b32111d2114e6a1fb8a6205"
+          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c"
         }
       ],
       "properties": [
@@ -118,7 +118,7 @@
         },
         {
           "name": "pqctoday:build",
-          "value": "built from pqctoday-org/pqctoday-hsm @ bc92034d12d32b3a1b32111d2114e6a1fb8a6205"
+          "value": "built from pqctoday-org/pqctoday-hsm @ fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c"
         },
         {
           "name": "pqctoday:note",
@@ -139,13 +139,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "77fd95ff3b72e7cc91450a4755dae1f05d774f570c0e5cc5a392076207fc1dab"
+          "content": "b0af6829ef4ae4df8234c059e42e7870f36a3fb458a4842bf6783020c614b12c"
         }
       ],
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/48967aeeb31aadf487238c4102894a779377ba20"
+          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/1767f444f6eb5b0ce489e7c4620103e7efe85859"
         }
       ],
       "properties": [
@@ -155,7 +155,7 @@
         },
         {
           "name": "pqctoday:build",
-          "value": "built from pqctoday-org/pqctoday-hsm @ 48967aeeb31aadf487238c4102894a779377ba20"
+          "value": "built from pqctoday-org/pqctoday-hsm @ 1767f444f6eb5b0ce489e7c4620103e7efe85859"
         }
       ]
     },
@@ -209,13 +209,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0"
+          "content": "9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd"
         }
       ],
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/5443f045961e32ced16fdecc48b2700a4a1bc015"
+          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/defcff88307405343ddefb10822c54ca6b36a208"
         }
       ],
       "properties": [
@@ -225,7 +225,7 @@
         },
         {
           "name": "pqctoday:build",
-          "value": "built from pqctoday-org/pqctoday-hsm @ 5443f045961e32ced16fdecc48b2700a4a1bc015"
+          "value": "built from pqctoday-org/pqctoday-hsm @ defcff88307405343ddefb10822c54ca6b36a208"
         }
       ]
     },
@@ -242,13 +242,13 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9ce56d71c324a4893b7fd0080a63ff8ec379b9bf654ee6216915587ff13ad83b"
+          "content": "d9c090cda553504e03ecac7492adeccff5401a807cb82f4e23a850ab0d5905c5"
         }
       ],
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/d1f62a418ce02d6d4aa90fc32674b7aad1a5f2a0"
+          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/defcff88307405343ddefb10822c54ca6b36a208"
         }
       ],
       "properties": [
@@ -258,43 +258,11 @@
         },
         {
           "name": "pqctoday:build",
-          "value": "built from pqctoday-org/pqctoday-hsm @ d1f62a418ce02d6d4aa90fc32674b7aad1a5f2a0"
+          "value": "built from pqctoday-org/pqctoday-hsm @ defcff88307405343ddefb10822c54ca6b36a208"
         },
         {
           "name": "pqctoday:note",
           "value": "Contains OpenSSL code; the OpenSSL version is not embedded in the binary."
-        }
-      ]
-    },
-    {
-      "type": "data",
-      "name": "Fredoka (typeface)",
-      "version": "2.001",
-      "licenses": [
-        {
-          "license": {
-            "name": "SIL Open Font License 1.1"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "edd0d2b176bbe829bb8dd5eb5a5082770ed74f8dd001692b2960e4991af382a2"
-        },
-        {
-          "alg": "SHA-256",
-          "content": "5c9e7eee5c6b25f4b05b8d53b2e470ea4962f9ced742d044a98f7d95d1375bab"
-        }
-      ],
-      "properties": [
-        {
-          "name": "pqctoday:evidence",
-          "value": "read from the shipped font file's own name table"
-        },
-        {
-          "name": "pqctoday:copyright",
-          "value": "Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)"
         }
       ]
     },
@@ -328,8 +296,8 @@
     },
     {
       "type": "data",
-      "name": "Nunito (typeface)",
-      "version": "3.602",
+      "name": "Newsreader Italic (typeface)",
+      "version": "1.003",
       "licenses": [
         {
           "license": {
@@ -340,11 +308,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "df6c2430a5ef555a6c6d7dc85cea9dbad4cdf8a5c7c850791586fc0866fd1244"
+          "content": "146aeba997babda660d7f186f262c3c206d50df05ba94e9d74598bc2e236e333"
         },
         {
           "alg": "SHA-256",
-          "content": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65"
+          "content": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8"
         }
       ],
       "properties": [
@@ -354,7 +322,7 @@
         },
         {
           "name": "pqctoday:copyright",
-          "value": "Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)"
+          "value": "Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)"
         }
       ]
     },
@@ -1288,64 +1256,6 @@
     },
     {
       "type": "library",
-      "name": "@tanstack/react-virtual",
-      "version": "3.14.13",
-      "purl": "pkg:npm/%40tanstack/react-virtual@3.14.13",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "25b0d3030b7367df5a39e0ab01f5b912c139292ab945687a01fd9db45c322c8224e3c25aeef9ba9f86b1bbfe374f7bdf8c59c41896a5c49d70c988d2403e9b4a"
-        }
-      ],
-      "properties": [
-        {
-          "name": "pqctoday:evidence",
-          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
-        },
-        {
-          "name": "pqctoday:listed-on-about-page",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@tanstack/virtual-core",
-      "version": "3.17.11",
-      "purl": "pkg:npm/%40tanstack/virtual-core@3.17.11",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "f882e3bed1eea7a63687343a633c0c817d50fa8429c4418e5c212c08d68fa083f457131b8b32014e66130ed91eae42104bcfc26cfd4146ecadf15ffc042b32d6"
-        }
-      ],
-      "properties": [
-        {
-          "name": "pqctoday:evidence",
-          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
-        },
-        {
-          "name": "pqctoday:listed-on-about-page",
-          "value": "false"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "@ungap/structured-clone",
       "version": "1.3.0",
       "purl": "pkg:npm/%40ungap/structured-clone@1.3.0",
@@ -1399,6 +1309,93 @@
         {
           "name": "pqctoday:listed-on-about-page",
           "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@webpqc/mldsa",
+      "version": "0.2.0",
+      "purl": "pkg:npm/%40webpqc/mldsa@0.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ccdf340b55706806b8c71325e21c36cb4d71e46f559221bd9a6cc0db9560af23650e0eb55cbbbee569cb82a3b1518d2979bae36a2b76d6ff23f58de53057448c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:evidence",
+          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
+        },
+        {
+          "name": "pqctoday:listed-on-about-page",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@webpqc/mlkem",
+      "version": "3.1.0",
+      "purl": "pkg:npm/%40webpqc/mlkem@3.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "108b2c4a5cb809fc45bfa32c34a1f6bd3e7aad982b1c723e5ccdd71d895bfaaff73adf1bd37c5f6fa4afc12a643d33e472eb52201a80983de1f9be22acaec8be"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:evidence",
+          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
+        },
+        {
+          "name": "pqctoday:listed-on-about-page",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@webpqc/slhdsa",
+      "version": "0.2.0",
+      "purl": "pkg:npm/%40webpqc/slhdsa@0.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "955a28bd788a34fa3a3bd121d556cc467d6762ec034af01c47b11a36c6aa0d5c762c1a1246d0437e966638b1841c9040fac920480cbad56198dcfeb2a6f4b21d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:evidence",
+          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
+        },
+        {
+          "name": "pqctoday:listed-on-about-page",
+          "value": "true"
         }
       ]
     },
@@ -1741,7 +1738,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -1762,7 +1759,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -1874,7 +1871,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -2097,7 +2094,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "vendored fork \"classic-mceliece-multi\": source directory present in the engine binary; version read from the pqctoday-hsm sources at 5443f045"
+          "value": "vendored fork \"classic-mceliece-multi\": source directory present in the engine binary; version read from the pqctoday-hsm sources at defcff88"
         },
         {
           "name": "pqctoday:bundles",
@@ -3662,8 +3659,8 @@
     {
       "type": "library",
       "name": "dompurify",
-      "version": "3.4.17",
-      "purl": "pkg:npm/dompurify@3.4.17",
+      "version": "3.5.1",
+      "purl": "pkg:npm/dompurify@3.5.1",
       "licenses": [
         {
           "expression": "(MPL-2.0 OR Apache-2.0)"
@@ -3672,7 +3669,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "07fa52958547439f24a88483ff20e3b89d727f3237e26d60178940a1dd9bc1246188de0ae429771fc01fee1a81d8f9932fdd75b5d12e7679d79f9167851a33d3"
+          "content": "f5f45333440985a483cd1db2e189b9f405b7277c2f348b10ac54260e2942b04c4403f0da92cdade545e1ef9b44dfc3c1eeff12dbfdfe24fd544fcf59a3d62f12"
         }
       ],
       "properties": [
@@ -3859,8 +3856,8 @@
     {
       "type": "library",
       "name": "es-toolkit",
-      "version": "1.45.1",
-      "purl": "pkg:npm/es-toolkit@1.45.1",
+      "version": "1.54.0",
+      "purl": "pkg:npm/es-toolkit@1.54.0",
       "licenses": [
         {
           "license": {
@@ -3871,7 +3868,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "fe38683a3fc5c7e03e208c8334ebcedd322d1a694c2a1b57f084801ca13dd1ce1bfe4d6da9aa8467eb94a9fa54f033275b9720349bfad3acd2e798c6bf36b45f"
+          "content": "1491a2ddba115a3dfbc8f5e48cbc52267cf4359a03ac165b996173d4406ee1b8b9ee87a23ae6d4aee70fc26e13105e33e46e1121f0f6f2eb6a32b5dafdebd335"
         }
       ],
       "properties": [
@@ -4134,7 +4131,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "vendored fork \"fips204-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at 5443f045"
+          "value": "vendored fork \"fips204-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at defcff88"
         },
         {
           "name": "pqctoday:bundles",
@@ -4155,7 +4152,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "vendored fork \"fips205-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at 5443f045"
+          "value": "vendored fork \"fips205-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at defcff88"
         },
         {
           "name": "pqctoday:bundles",
@@ -4278,7 +4275,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -4438,7 +4435,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "vendored fork \"hbs-lms-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at 5443f045"
+          "value": "vendored fork \"hbs-lms-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at defcff88"
         },
         {
           "name": "pqctoday:bundles",
@@ -6547,7 +6544,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "vendored fork \"ml-kem-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at 5443f045"
+          "value": "vendored fork \"ml-kem-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at defcff88"
         },
         {
           "name": "pqctoday:bundles",
@@ -6890,7 +6887,7 @@
     {
       "type": "library",
       "name": "OpenSSL WASM (OpenSSL Studio)",
-      "version": "3.6.3",
+      "version": "4.1.1",
       "licenses": [
         {
           "license": {
@@ -6918,7 +6915,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -6939,7 +6936,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -6960,7 +6957,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -7002,8 +6999,8 @@
     {
       "type": "library",
       "name": "papaparse",
-      "version": "5.7.0",
-      "purl": "pkg:npm/papaparse@5.7.0",
+      "version": "5.7.2",
+      "purl": "pkg:npm/papaparse@5.7.2",
       "licenses": [
         {
           "license": {
@@ -7014,7 +7011,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a811b183fed0dca97d59f86bcf667be149ef9c74d72cd1ba8e628915e06f3f6fb2e2557b4a8fbb491eb6f99778ec9bddac2917fa70dc9ebd0e6cfcde93ffba44"
+          "content": "c913d2a0a7aebe775ac48c8aed8601434640f4ebc5ec3903207e0f601e51a3b9548b79c1f21421a842c7949d43c32ad36b6e63391ca1ca21b43ac37545b05d84"
         }
       ],
       "properties": [
@@ -7041,7 +7038,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -7109,7 +7106,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -7130,7 +7127,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -7754,8 +7751,8 @@
     {
       "type": "library",
       "name": "react-router",
-      "version": "8.4.0",
-      "purl": "pkg:npm/react-router@8.4.0",
+      "version": "8.5.3",
+      "purl": "pkg:npm/react-router@8.5.3",
       "licenses": [
         {
           "license": {
@@ -7766,7 +7763,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "26dc9d02406f53d51311ee6a342f8f3a1bbe64134ceeb94a63621e8305dcec8763ef17d11b5eb1e5166bc379a3bbe5e5a81c5fbdbda4cbd3f78d4a7d5b2582d6"
+          "content": "a0f6033051f8085789f27d9d2af2873c00726108448a4baf51fe8eaee34cbb182bab686f667ee3cf470efc87455bffc41f56bf55cc22f38bf8d3907643f8314f"
         }
       ],
       "properties": [
@@ -8588,7 +8585,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -8609,7 +8606,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "Cargo.lock at 5443f045; leaves no path string in the binary, so not verifiable there"
+          "value": "Cargo.lock at defcff88; leaves no path string in the binary, so not verifiable there"
         },
         {
           "name": "pqctoday:bundles",
@@ -8699,7 +8696,7 @@
     {
       "type": "library",
       "name": "strongSwan (IKEv2 / VPN, WASM)",
-      "version": "6.0.5",
+      "version": "6.2.0",
       "licenses": [
         {
           "license": {
@@ -8710,11 +8707,11 @@
       "externalReferences": [
         {
           "type": "source-distribution",
-          "url": "https://download.strongswan.org/strongswan-6.0.5.tar.bz2"
+          "url": "https://download.strongswan.org/strongswan-6.2.0.tar.bz2"
         },
         {
           "type": "vcs",
-          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/bf53023b78b42078b5936dab91809eaeb9f756e3"
+          "url": "https://github.com/pqctoday-org/pqctoday-hsm/commit/babee40eeb7c06708c17c7a58ece498b06aea788"
         }
       ],
       "properties": [
@@ -9824,7 +9821,7 @@
       "properties": [
         {
           "name": "pqctoday:evidence",
-          "value": "vendored fork \"xmss-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at 5443f045"
+          "value": "vendored fork \"xmss-patched\": source directory present in the engine binary; version read from the pqctoday-hsm sources at defcff88"
         },
         {
           "name": "pqctoday:bundles",

@@ -36,14 +36,14 @@ export const PREFIX_CTA_MAP: Array<[prefix: string, ctas: AlgoCtas]> = [
     'ML-KEM',
     {
       specRef: 'FIPS 203',
-      why: '/learn/hybrid-crypto',
+      why: '/learn/pqc-algorithms',
     },
   ],
   [
     'ML-DSA',
     {
       specRef: 'FIPS 204',
-      why: '/learn/pqc-101',
+      why: '/learn/pqc-algorithms',
     },
   ],
   [
@@ -56,7 +56,8 @@ export const PREFIX_CTA_MAP: Array<[prefix: string, ctas: AlgoCtas]> = [
   [
     'FN-DSA',
     {
-      why: '/learn/pqc-101',
+      specRef: 'Falcon-Spec-v12',
+      why: '/learn/pqc-algorithms',
     },
   ],
   [
@@ -77,55 +78,57 @@ export const PREFIX_CTA_MAP: Array<[prefix: string, ctas: AlgoCtas]> = [
     'HQC',
     {
       specRef: 'HQC Specification',
-      why: '/learn/hybrid-crypto',
+      why: '/learn/pqc-algorithms',
     },
   ],
   [
     'FrodoKEM',
     {
-      why: '/learn/hybrid-crypto',
+      specRef: 'FrodoKEM-key-encapsulation-from-learning-with-errors',
+      why: '/learn/pqc-algorithms',
     },
   ],
-  [
-    'MAYO',
-    {
-      why: '/learn/pqc-101',
-    },
-  ],
-  [
-    'CROSS',
-    {
-      why: '/learn/pqc-101',
-    },
-  ],
-  [
-    'UOV',
-    {
-      why: '/learn/pqc-101',
-    },
-  ],
-  [
-    'OV-',
-    {
-      why: '/learn/pqc-101',
-    },
-  ],
-  [
-    'SNOVA',
-    {
-      why: '/learn/pqc-101',
-    },
-  ],
+  // NIST Additional Signatures Round 3, KpqC & CACR candidates
+  ['MAYO', { why: '/learn/pqc-candidates' }],
+  ['CROSS', { why: '/learn/pqc-candidates' }],
+  ['UOV', { why: '/learn/pqc-candidates' }],
+  ['OV-', { why: '/learn/pqc-candidates' }],
+  ['SNOVA', { why: '/learn/pqc-candidates' }],
+  ['HAWK', { why: '/learn/pqc-candidates' }],
+  ['MQOM', { why: '/learn/pqc-candidates' }],
+  ['QR-UOV', { why: '/learn/pqc-candidates' }],
+  ['SDitH', { why: '/learn/pqc-candidates' }],
+  ['SQIsign', { why: '/learn/pqc-candidates' }],
+  ['FAEST', { why: '/learn/pqc-candidates' }],
+  ['LESS', { why: '/learn/pqc-candidates' }],
+  ['MIRATH', { why: '/learn/pqc-candidates' }],
+  ['PERK', { why: '/learn/pqc-candidates' }],
+  ['RYDE', { why: '/learn/pqc-candidates' }],
+  ['SMAUG-T', { why: '/learn/pqc-candidates' }],
+  ['NTRU+', { why: '/learn/pqc-candidates' }],
+  ['HAETAE', { why: '/learn/pqc-candidates' }],
+  ['AIMer', { why: '/learn/pqc-candidates' }],
+  ['Aigis-', { why: '/learn/pqc-candidates' }],
+  ['LAC', { why: '/learn/pqc-candidates' }],
   [
     'BIKE',
     {
-      why: '/learn/quantum-threats',
+      specRef: 'BIKE-Round4-Spec-2022',
+      why: '/learn/pqc-algorithms',
     },
   ],
   [
     'Classic-McEliece',
     {
-      why: '/learn/quantum-threats',
+      specRef: 'Classic-McEliece-Spec',
+      why: '/learn/pqc-algorithms',
+    },
+  ],
+  [
+    'sntrup761',
+    {
+      specRef: 'RFC 9941',
+      why: '/learn/pqc-algorithms',
     },
   ],
   // Hybrid KEM composites
@@ -143,9 +146,16 @@ export const PREFIX_CTA_MAP: Array<[prefix: string, ctas: AlgoCtas]> = [
       why: '/learn/hybrid-crypto',
     },
   ],
+  [
+    'mlkem',
+    {
+      specRef: 'RFC 10042',
+      why: '/learn/hybrid-crypto',
+    },
+  ],
 ]
 
-const FALLBACK_WHY = '/learn/pqc-101'
+const FALLBACK_WHY = '/learn/pqc-algorithms'
 
 // Publication links come from the same latest catalogue as the Algorithms page.
 // Prefixes supply educational context only; executable selection is exact.
@@ -211,7 +221,7 @@ export function getAlgoCtas(requestedName: string): AlgoCtas | null {
           : algoName === 'DH (Diffie-Hellman)'
             ? 'Choose a DH group before running an exact demonstration.'
             : algoName.startsWith('sntrup')
-              ? 'The sntrup761 KEM is not bundled in the served SSH build.'
+              ? 'sntrup761 runs only inside the sntrup761x25519-sha512 hybrid in the PQC SSH Simulator.'
               : 'Reference only: no exact executable launch is available.',
   }
 }

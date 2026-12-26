@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import {
   certificateTlsConfig,
@@ -122,8 +122,11 @@ export function GatewayTlsLegs() {
   ]
 
   return (
-    <section aria-labelledby="gateway-tls-legs" className="glass-panel space-y-3 p-4">
-      <h3 id="gateway-tls-legs" className="text-lg font-bold">
+    <section
+      aria-labelledby="gateway-tls-legs"
+      className="rounded-lg border border-border bg-card space-y-3 p-4"
+    >
+      <h3 id="gateway-tls-legs" className="type-block-title">
         Check both TLS legs of a re-encrypting gateway
       </h3>
       <p className="text-sm text-muted-foreground">
@@ -133,7 +136,7 @@ export function GatewayTlsLegs() {
       </p>
       <fieldset className="space-y-2 text-sm" disabled={running}>
         <legend className="mb-2 font-semibold">Origin-leg configuration</legend>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={originHybrid}
@@ -145,7 +148,7 @@ export function GatewayTlsLegs() {
           />
           Origin peer supports X25519MLKEM768
         </label>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={allowFallback}
@@ -158,9 +161,9 @@ export function GatewayTlsLegs() {
           Gateway permits classical fallback on the origin leg
         </label>
       </fieldset>
-      <Button disabled={running} onClick={() => void run()}>
+      <RoleButton emphasis="primary" disabled={running} onClick={() => void run()}>
         Run both TLS handshakes
-      </Button>
+      </RoleButton>
       {error && <p role="alert">{error}</p>}
       <p role="status" aria-label="Gateway TLS decision" className="text-sm font-semibold">
         {running

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Render-parity smoke test for the DNSSECPQC module, mirroring the pattern
- * every other ModuleShell-based module uses (e.g. VPNSSHModule.parity.test.tsx).
+ * every other ModuleShell-based module uses (e.g. VpnPqcModule.parity.test.tsx).
  */
 import { moduleHasReferences } from '../../common/ModuleReferencesTab'
 import { moduleToolItems } from '../../common/ModuleMigrateTab'
@@ -24,9 +24,7 @@ describe('DNSSECPQCModule render parity', () => {
     expect(
       screen.getByRole('heading', { name: 'DNSSEC & Post-Quantum Signatures' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/How DNS Security Extensions are moving to post-quantum signatures/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

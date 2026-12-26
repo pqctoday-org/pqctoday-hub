@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 
-import { Info } from 'lucide-react'
+import { ArrowRight, Info } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 
@@ -14,6 +15,7 @@ import {
 import { InlineTooltip } from '../../ui/InlineTooltip'
 
 import { Button } from '../../ui/button'
+import { NotSureToggle } from './NotSureToggle'
 
 import clsx from 'clsx'
 
@@ -24,6 +26,7 @@ import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimat
 import { QC_FIRST_YEAR } from '@/data/quantumTimeline'
 
 const Step8DataRetention = ({ hideHeading = false, hideHints = false }: EmbeddedStepProps = {}) => {
+  const inRouter = useInRouterContext()
   const { dataRetention, toggleDataRetention, retentionUnknown, setRetentionUnknown, industry } =
     useAssessmentStore()
 
@@ -44,9 +47,7 @@ const Step8DataRetention = ({ hideHeading = false, hideHints = false }: Embedded
     <div className="space-y-4">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
-            How long must your data stay confidential?
-          </h3>
+          <h3 className="type-block-title">How long must your data stay confidential?</h3>
           <p className="text-sm text-muted-foreground">
             Select all categories that apply — <InlineTooltip term="HNDL">HNDL</InlineTooltip> risk
             is assessed against the longest period.
@@ -56,10 +57,10 @@ const Step8DataRetention = ({ hideHeading = false, hideHints = false }: Embedded
 
       {!hideHints && <PersonaHint stepKey="retention" />}
 
-      <div className="glass-panel p-4 border-l-4 border-l-warning mb-4">
+      <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-warning mb-4">
         <div className="flex items-start gap-2">
-          <Info size={16} className="text-warning shrink-0 mt-0.5" />
-          <p className="text-xs text-muted-foreground">
+          <Info size={16} className="text-warning shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="type-small text-muted-foreground">
             If your encrypted data needs to remain confidential past the planning anchor this site
             uses for a first CRQC ({QC_FIRST_YEAR}, a planning figure, not a source figure),
             adversaries may already be harvesting it today for future quantum decryption. The Global
@@ -71,31 +72,16 @@ const Step8DataRetention = ({ hideHeading = false, hideHints = false }: Embedded
       <UnresolvedEstimatesNotice detail="oneFigure" className="mb-4" />
 
       {/* I don't know escape hatch */}
-      <Button
-        variant="ghost"
-        aria-pressed={retentionUnknown}
-        onClick={() => setRetentionUnknown(!retentionUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          retentionUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
-      {retentionUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {industry || 'your industry'}. You can adjust any selection.
-        </p>
-      )}
+      <NotSureToggle
+        pressed={retentionUnknown}
+        onToggle={setRetentionUnknown}
+        hint={`Recommended for ${industry || 'your industry'}. You can adjust any selection.`}
+      />
 
       <div className="space-y-4">
         {industryRetentionOptions.length > 0 && (
           <>
-            <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-primary">
+            <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-primary">
               <div className="flex items-center gap-2">
                 <Info size={14} className="text-primary shrink-0" />
                 <p className="text-xs text-muted-foreground">
@@ -155,6 +141,29 @@ const Step8DataRetention = ({ hideHeading = false, hideHints = false }: Embedded
               ))}
             </div>
           </div>
+        )}
+      </div>
+      <div className="flex justify-end">
+        {inRouter ? (
+          <Link
+            to="/threats"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="type-small text-primary hover:underline flex items-center gap-1"
+          >
+            <ArrowRight size={12} aria-hidden="true" />
+            Explore HNDL threats
+          </Link>
+        ) : (
+          <a
+            href="/threats"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="type-small text-primary hover:underline flex items-center gap-1"
+          >
+            <ArrowRight size={12} aria-hidden="true" />
+            Explore HNDL threats
+          </a>
         )}
       </div>
     </div>

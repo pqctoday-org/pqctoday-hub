@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useMemo, useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import type { CbomExportItem } from '../data/workshopTypes'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface RiskAnalysisEngineProps {
   cbomAssets: CbomExportItem[]
@@ -39,7 +39,7 @@ const SAMPLE_ASSETS: CbomExportItem[] = [
     type: 'library',
     fipsStatus: 'historical',
     esvStatus: 'not-validated',
-    pqcSupport: 'None — upgrade to OpenSSL 3.x with oqs-provider',
+    pqcSupport: 'None — upgrade to OpenSSL 3.5 (native ML-KEM, ML-DSA, SLH-DSA)',
     posture: 'red',
     notes: 'EoL September 2023. CMVP cert historical.',
     eolDate: '2023-09-11',
@@ -69,10 +69,10 @@ const SAMPLE_ASSETS: CbomExportItem[] = [
   },
   {
     name: 'wolfCrypt FIPS',
-    version: '5.6.4',
+    version: '5.2.1',
     type: 'library',
     fipsStatus: 'active',
-    esvStatus: 'not-validated',
+    esvStatus: 'active',
     pqcSupport: 'PQC available but outside FIPS boundary per CMVP #4718',
     posture: 'yellow',
     notes: 'PQC APIs exist but not inside FIPS boundary.',
@@ -81,22 +81,23 @@ const SAMPLE_ASSETS: CbomExportItem[] = [
     name: 'OpenSSL FIPS Provider',
     version: '3.0.9',
     type: 'library',
-    fipsStatus: 'in-mip',
-    esvStatus: 'in-mip',
-    pqcSupport: 'ML-KEM, ML-DSA, SLH-DSA via oqs-provider',
+    fipsStatus: 'historical',
+    esvStatus: 'not-validated',
+    pqcSupport: 'None in 3.0.9; FIPS provider 3.5.9 (#5586) lists ML-KEM, ML-DSA and SLH-DSA',
     posture: 'yellow',
-    notes: 'In MIP queue; use 3.5.x FIPS provider when validated.',
+    notes:
+      'CMVP #4282 (3.0.8 and 3.0.9, FIPS 140-2) is Historical since its sunset date. Active provider certificates are #4985 (3.1.2) and #5586 (3.5.9).',
   },
   {
     name: 'AWS-LC 3 Cryptographic Module (dynamic)',
     version: '3.1.0',
     type: 'library',
     fipsStatus: 'active',
-    esvStatus: 'not-validated',
+    esvStatus: 'active',
     pqcSupport: 'ML-KEM approved on CMVP #5298; ML-DSA not listed on it',
     posture: 'yellow',
     notes:
-      'CMVP #5298 (static variant #5314) is Active, FIPS 140-3 Level 1, and lists ML-KEM KeyGen and EncapDecap as approved but no ML-DSA. The module takes its entropy from the calling application, outside its boundary. Posture is a scenario judgement. (#5244 is the BoringCrypto module, a different certificate.)',
+      'CMVP #5298 (static variant #5314) is Active, FIPS 140-3 Level 1, and lists ML-KEM KeyGen and EncapDecap as approved but no ML-DSA. The module takes its entropy from the calling application, outside its boundary. Posture is a scenario judgment. (#5244 is the BoringCrypto module, a different certificate.)',
   },
   {
     name: 'Thales Luna Network HSM 7',
@@ -151,7 +152,11 @@ function computeRisk(item: CbomExportItem): { score: number; factors: string[]; 
     item.pqcSupport === '—' ||
     item.pqcSupport.toLowerCase().startsWith('none') ||
     item.pqcSupport.toLowerCase().startsWith('no pqc')
-  const pqcOutsideBoundary = !noPqc && item.pqcSupport.toLowerCase().includes('outside fips')
+  const pqcOutsideBoundary =
+    !noPqc &&
+    /outside (the )?fips|not yet inside|non-fips path|no pqc algorithm in the approved/i.test(
+      item.pqcSupport
+    )
   if (noPqc) {
     score += 2
     factors.push('No PQC support')
@@ -229,9 +234,10 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        CSWP.39 §5 step 4 (Prioritise) requires a Risk Analysis Engine that scores assets from the
-        Information Repository and produces a prioritised remediation queue. This engine scores each
-        CBOM asset on FIPS validation status, ESV status, PQC readiness, posture, and EoL.
+        CSWP.39 §5 (Prioritize) says a risk assessment engine informed by cryptographic policy
+        should be used to analyze the inventory and recommend actions. This is a simple teaching
+        version: it scores each CBOM asset on FIPS validation status, ESV status, PQC readiness,
+        posture, and EoL.
       </p>
 
       {/* Data source banner */}
@@ -245,7 +251,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
         <p className={usingLive ? 'text-status-success' : 'text-muted-foreground'}>
           {usingLive
             ? `Using CBOM loaded from Step 3 — ${source.length} assets.`
-            : `No CBOM loaded from Step 3 yet. Showing ${SAMPLE_ASSETS.length} educational sample assets; their statuses and postures are practice scenarios, not live records, so check the CMVP certificate for any real module. Complete Step 3 to analyse your own CBOM.`}
+            : `No CBOM loaded from Step 3 yet. Showing ${SAMPLE_ASSETS.length} educational sample assets; their statuses and postures are practice scenarios, not live records, so check the CMVP certificate for any real module. Complete Step 3 to analyze your own CBOM.`}
         </p>
       </div>
 
@@ -253,7 +259,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {(['critical', 'high', 'medium', 'low'] as RiskLevel[]).map((lvl) => (
           <div key={lvl} className={`rounded-lg p-3 border text-center ${RISK_STYLES[lvl].badge}`}>
-            <div className="text-2xl font-bold">{counts[lvl]}</div>
+            <div className="type-stat text-current">{counts[lvl]}</div>
             <div className="text-xs font-bold mt-0.5">{RISK_STYLES[lvl].label}</div>
           </div>
         ))}
@@ -262,39 +268,39 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
       {/* Filter row */}
       <div className="flex flex-wrap gap-2">
         {FILTER_LABELS.map((f) => (
-          <Button
+          <RoleButton
+            emphasis="primary"
             key={f}
-            variant={filter === f ? 'gradient' : 'outline'}
             onClick={() => setFilter(f)}
             className="text-xs capitalize"
           >
             {f === 'all'
               ? `All (${ranked.length})`
               : `${RISK_STYLES[f as RiskLevel].label} (${counts[f as RiskLevel]})`}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 
       {/* Ranked asset table */}
-      <div className="space-y-3">
+      <div className="divide-y divide-border">
         {visible.length === 0 && (
-          <div className="flex items-center gap-2 text-status-success text-sm p-4 bg-muted/30 rounded-lg border border-border">
+          <div className="flex items-center gap-2 text-status-success text-sm">
             <CheckCircle2 size={16} />
             No assets in this risk category.
           </div>
         )}
         {visible.map((asset, i) => (
-          <div key={i} className="bg-muted/40 rounded-lg p-4 border border-border space-y-2">
+          <div key={i} className="space-y-2 py-3 first:pt-0 last:pb-0">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-foreground text-sm">{asset.name}</span>
                 <span className="text-xs text-muted-foreground font-mono">{asset.version}</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold uppercase ${RISK_STYLES[asset.riskLevel].badge}`}
+                <TagChip
+                  className={`px-1.5 py-0.5 rounded border ${RISK_STYLES[asset.riskLevel].badge}`}
                 >
                   {RISK_STYLES[asset.riskLevel].label} · score {asset.riskScore}
-                </span>
-                <span className="text-[10px] text-muted-foreground border border-border rounded px-1.5 py-0.5">
+                </TagChip>
+                <span className="type-small text-muted-foreground border border-border rounded px-1.5 py-0.5">
                   {asset.type}
                 </span>
               </div>
@@ -305,7 +311,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
               {asset.factors.map((f) => (
                 <span
                   key={f}
-                  className="text-[10px] bg-muted/60 text-muted-foreground border border-border rounded px-1.5 py-0.5"
+                  className="type-small bg-muted/60 text-muted-foreground border border-border rounded px-1.5 py-0.5"
                 >
                   {f}
                 </span>
@@ -321,7 +327,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
         ))}
       </div>
 
-      <div className="text-xs text-muted-foreground bg-muted/30 rounded p-3 border border-border">
+      <div className="text-xs text-muted-foreground">
         <strong className="text-foreground">Next:</strong> For Critical and High assets, proceed to
         Step 8 (Mitigate or Migrate) to run the CSWP.39 §4.6 crypto-agility decision wizard and
         determine whether a crypto gateway or full algorithm migration is appropriate.

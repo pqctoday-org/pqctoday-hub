@@ -18,6 +18,7 @@ import { ACTOR_LABELS, ACTOR_COLORS } from '../data/ccConstants'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 import { AmdSnpReportVerifier } from './AmdSnpReportVerifier'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 // These four checks run generic algorithm operations on the engine. None of them parses an
 // attestation quote, verifies a certificate chain, appraises a measurement, runs DICE or uses
@@ -161,7 +162,7 @@ export const AttestationWorkshop: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Attestation Flow Simulator</h3>
+        <h3 className="type-section-title mb-2">Attestation Flow Simulator</h3>
         <p className="text-sm text-muted-foreground">
           Step through the stages of real attestation protocols to understand how TEEs prove their
           identity to relying parties. The stepper only displays each flow; the AMD SEV-SNP
@@ -171,7 +172,7 @@ export const AttestationWorkshop: React.FC = () => {
       </div>
 
       {/* Flow Selector */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <FilterDropdown
           items={flowItems}
           selectedId={selectedFlowId}
@@ -184,8 +185,8 @@ export const AttestationWorkshop: React.FC = () => {
       </div>
 
       {/* Certificate Chain Info */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Flow Configuration</h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-eyebrow mb-3">Flow Configuration</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div>
             <span className="text-muted-foreground">Root of Trust:</span>
@@ -218,7 +219,7 @@ export const AttestationWorkshop: React.FC = () => {
           <ChevronLeft size={14} className="mr-1" />
           Previous
         </Button>
-        <Button variant="gradient" size="sm" onClick={handleRunPause}>
+        <RoleButton emphasis="primary" dense onClick={handleRunPause}>
           {isRunning ? (
             <>
               <Pause size={14} className="mr-1" />
@@ -230,7 +231,7 @@ export const AttestationWorkshop: React.FC = () => {
               {currentStep >= flow.steps.length - 1 ? 'Restart' : 'Run Attestation'}
             </>
           )}
-        </Button>
+        </RoleButton>
         <Button
           variant="outline"
           size="sm"
@@ -278,37 +279,33 @@ export const AttestationWorkshop: React.FC = () => {
           return (
             <div
               key={step.id}
-              className={`glass-panel p-4 border-2 transition-all ${borderClass} ${
+              className={`rounded-2xl border border-border bg-card p-4 border-2 transition-all ${borderClass} ${
                 status === 'future' ? 'border-dashed' : ''
               }`}
             >
               {/* Step Header */}
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-mono text-muted-foreground">
-                  Step {step.order}
-                </span>
+                <span className="type-code font-mono text-muted-foreground">Step {step.order}</span>
                 {/* Actor Badge */}
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded border font-bold ${ACTOR_COLORS[step.actor]}`}
-                >
+                <TagChip className={`px-2 py-0.5 rounded border ${ACTOR_COLORS[step.actor]}`}>
                   {ACTOR_LABELS[step.actor]}
-                </span>
+                </TagChip>
               </div>
 
               {/* Step Label */}
-              <h5 className="text-sm font-bold text-foreground mb-2">{step.label}</h5>
+              <h5 className="type-block-title mb-2">{step.label}</h5>
 
               {/* Description */}
               <p className="text-xs text-muted-foreground mb-3">{step.description}</p>
 
               {/* Crypto Used */}
               <div className="mb-2">
-                <span className="text-[10px] font-bold text-muted-foreground">Crypto:</span>
+                <span className="type-small font-bold text-muted-foreground">Crypto:</span>
                 <div className="flex flex-wrap gap-1 mt-1">
                   {step.cryptoUsed.map((algo) => (
                     <span
                       key={algo}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono"
+                      className="type-code px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-mono"
                     >
                       {algo}
                     </span>
@@ -321,12 +318,12 @@ export const AttestationWorkshop: React.FC = () => {
                 <div className="bg-status-error/10 border border-status-error/30 rounded p-2 mt-2">
                   <div className="flex items-center gap-1 mb-1">
                     <ShieldAlert size={12} className="text-status-error" />
-                    <span className="text-[10px] font-bold text-status-error">
+                    <span className="type-small font-bold text-status-error">
                       Quantum Vulnerable
                     </span>
                   </div>
                   {step.pqcReplacement && (
-                    <span className="text-[10px] text-foreground">
+                    <span className="type-small text-foreground">
                       PQC Replacement:{' '}
                       <span className="font-mono font-bold text-primary">
                         {step.pqcReplacement}
@@ -337,7 +334,7 @@ export const AttestationWorkshop: React.FC = () => {
               )}
 
               {/* Data Exchanged */}
-              <div className="mt-2 text-[10px]">
+              <div className="mt-2 type-small">
                 <span className="text-muted-foreground">Data:</span>{' '}
                 <span className="font-mono text-foreground">{step.dataExchanged}</span>
               </div>
@@ -347,10 +344,10 @@ export const AttestationWorkshop: React.FC = () => {
       </div>
 
       {/* Quantum Vulnerability Summary */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <AlertTriangle size={16} className="text-status-warning" />
-          <h4 className="text-sm font-bold text-foreground">Quantum Vulnerability Summary</h4>
+          <h4 className="type-block-title">Quantum Vulnerability Summary</h4>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
@@ -393,7 +390,7 @@ export const AttestationWorkshop: React.FC = () => {
                   Step {step.order}: {step.label}
                 </span>
                 {step.pqcReplacement && (
-                  <span className="font-mono text-primary text-[10px]">{step.pqcReplacement}</span>
+                  <span className="font-mono text-primary type-code">{step.pqcReplacement}</span>
                 )}
               </div>
             ))}
@@ -405,8 +402,9 @@ export const AttestationWorkshop: React.FC = () => {
         <p className="text-xs text-muted-foreground">
           <strong>Note:</strong> Attestation flows are simplified for educational purposes. Real
           implementations include additional error handling, retry logic, certificate caching, and
-          collateral management. PQC replacements are based on vendor roadmaps and NIST FIPS 203/204
-          standards.
+          collateral management. The PQC replacements shown are this lesson&apos;s suggestions,
+          based on NIST FIPS 203/204. Intel plans ML-DSA attestation for TDX, not for SGX; we found
+          no published plan from AMD, Arm or AWS.
         </p>
       </div>
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
+import { CompletionLine } from '@/components/grammar'
 import { LEARN_SECTIONS } from '../moduleData'
 import { requiredLearnSectionIdsFor } from '../manifest/learnPathScope'
 
@@ -29,17 +30,27 @@ export function SectionReadControl({ moduleId, sectionId }: SectionReadControlPr
     (s) => s.modules[moduleId]?.learnSectionChecks?.[sectionId] ?? false // eslint-disable-line security/detect-object-injection
   )
   const toggle = useModuleStore((s) => s.toggleLearnSection)
+  const checks = useModuleStore((s) => s.modules[moduleId]?.learnSectionChecks) // eslint-disable-line security/detect-object-injection
 
   const required = requiredLearnSectionIdsFor(moduleId, activePath).includes(sectionId)
   const section = (LEARN_SECTIONS[moduleId] ?? []).find((s) => s.id === sectionId)
   if (!required || !section) return null
+  const requiredIds = requiredLearnSectionIdsFor(moduleId, activePath)
+  const readCount = requiredIds.filter((sid) => checks?.[sid]).length // eslint-disable-line security/detect-object-injection
 
   return (
     <div
       data-testid="section-read-control"
       data-section-control={sectionId}
-      className="mt-6 flex justify-end border-t border-border pt-3"
+      className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-3"
     >
+      {/* R-Restraint: a quiet inline line where the section completes, not a pop-up. */}
+      {checked && (
+        <CompletionLine
+          text={`Section read: ${section.label}`}
+          progress={`${readCount} of ${requiredIds.length} sections in this lesson`}
+        />
+      )}
       <label
         htmlFor={id}
         className="inline-flex min-h-touch cursor-pointer items-center gap-2 text-sm text-foreground"

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { PersonaId } from '@/data/personaIds'
+
 /**
  * The drawer's wording. Plain words: nothing here names a language model, a provider, a download
  * or a key. A notice says what happened, what is kept, and offers one action.
@@ -13,6 +15,8 @@ export const COPY = {
   answerDefault: 'Here is what the Hub holds on this.',
   answerName: 'One Hub record matches that name.',
   noDirect: 'No direct answer: resources only.',
+  /** Said in place of `noDirect` when the answer shows an "At a glance" card for the record asked about. */
+  atAGlanceIntro: 'Summary and Hub resources below.',
   fromTheHub: 'From the Hub',
   directAnswer: 'Direct answer',
   loading: 'Looking in the Hub records.',
@@ -79,11 +83,14 @@ export const COPY = {
   resourceTypes: 'Resource types',
   wider: 'Wider',
   narrower: 'Narrower',
-  resize: 'Resize the Assistant',
+  resize: 'Resize Assistant',
+  resizeDrawer: (label: string) => `Resize ${label}`,
   homeLesson: 'Lesson',
   sourceFrom: 'From',
   sourceClosest: 'Closest',
   copyLinkToSource: 'Copy link to the source',
+  openSource: 'Open source',
+  opensInNewTab: ' (opens in a new tab)',
   suggestedShort: 'Suggested',
   resourcesIntro: 'Hub resources in this answer',
   answerReady: (n: number) => `Answer ready, ${n} ${n === 1 ? 'resource' : 'resources'}`,
@@ -94,11 +101,73 @@ export const COPY = {
   guideTitle: 'Page guide',
   sourcesTitle: 'Authoritative sources',
   faqFullPage: 'Open the full FAQ page',
+  atAGlance: 'At a glance',
+  profileCardAria: (label: string) => `At a glance: ${label}`,
+  profileGroundedIn: (n: number) =>
+    n === 1 ? 'Grounded in 1 Hub record' : `Grounded in ${n} Hub records`,
 } as const
 
-/** The starting questions for the empty drawer. The engine's own suggestions replace them when it has any. */
-export const STARTING_SUGGESTIONS = [
+export interface StartingSuggestion {
+  readonly question: string
+  readonly label: string
+}
+
+/** The starting questions for the empty drawer (when no persona is selected). */
+export const STARTING_SUGGESTIONS: readonly StartingSuggestion[] = [
   { question: 'What is post-quantum cryptography, in two minutes?', label: 'Understand' },
-  { question: 'Which deadlines apply to banks in the EU?', label: 'Your context' },
+  { question: 'What is harvest now, decrypt later?', label: 'The basics' },
   { question: 'Where do I start learning about PQC?', label: 'Learn' },
 ] as const
+
+/** Offered first among the starting questions when the reader's profile is a bank in the EU. */
+export const EU_BANK_SUGGESTION: StartingSuggestion = {
+  question: 'Which deadlines apply to banks in the EU?',
+  label: 'Your context',
+}
+
+/** Role-specific starting questions for all 8 personas (3 per persona, all verified answerable). */
+export const PERSONA_STARTING_SUGGESTIONS: Record<PersonaId, readonly StartingSuggestion[]> = {
+  curious: [
+    { question: 'What is post-quantum cryptography, in two minutes?', label: 'Understand' },
+    { question: 'What is harvest now, decrypt later?', label: 'The basics' },
+    { question: 'Where do I start learning about PQC?', label: 'Learn' },
+  ],
+  executive: [
+    { question: 'What is harvest now, decrypt later?', label: 'Risk' },
+    { question: 'What is the CNSA 2.0 deadline?', label: 'Deadlines' },
+    { question: 'Which deadlines apply to banks in the EU?', label: 'Compliance' },
+  ],
+  grc: [
+    { question: 'What is NIST IR 8547?', label: 'Standards' },
+    { question: 'What is DORA?', label: 'Regulation' },
+    { question: 'What is NIS2?', label: 'Regulation' },
+  ],
+  developer: [
+    { question: 'What is the public key size of ML-KEM-768?', label: 'Algorithms' },
+    { question: 'Does OpenSSL support ML-KEM?', label: 'Tooling' },
+    { question: 'What is FIPS 203?', label: 'Standards' },
+  ],
+  architect: [
+    { question: 'What is crypto agility?', label: 'Architecture' },
+    { question: 'Is RSA-2048 quantum-safe?', label: 'Risk' },
+    { question: 'What is FIPS 204?', label: 'Standards' },
+  ],
+  ops: [
+    { question: 'What is a CBOM?', label: 'Inventory' },
+    { question: 'What is a cryptographic inventory?', label: 'Inventory' },
+    { question: 'What is FIPS 205?', label: 'Standards' },
+  ],
+  researcher: [
+    { question: "What is Shor's algorithm?", label: 'Foundations' },
+    { question: 'Can AI break ML-KEM?', label: 'AI & PQC' },
+    { question: 'Can AI find and patch cryptographic vulnerabilities?', label: 'AI & PQC' },
+  ],
+  'cert-engineer': [
+    { question: 'What is FIPS 140-3?', label: 'Validation' },
+    { question: 'What is ACVP?', label: 'Testing' },
+    { question: 'What is the CMVP?', label: 'Validation' },
+  ],
+}
+
+/** Plain-language starting questions for Curious Explorer learners. */
+export const CURIOUS_STARTING_SUGGESTIONS = PERSONA_STARTING_SUGGESTIONS.curious

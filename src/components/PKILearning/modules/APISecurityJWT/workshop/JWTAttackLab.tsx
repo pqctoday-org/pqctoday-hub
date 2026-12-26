@@ -85,7 +85,7 @@ export const JWTAttackLab: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Attack Lab: Validating a JWT</h3>
+        <h3 className="type-section-title mb-2">Attack Lab: Validating a JWT</h3>
         <p className="text-sm text-muted-foreground">
           A post-quantum signature only helps if the API checks it, and checks the right things.
           Each attack below is aimed at an API that accepts {LAB_ALG} access tokens from{' '}
@@ -100,7 +100,7 @@ export const JWTAttackLab: React.FC = () => {
       {!scenarios ? (
         <div className="flex justify-center">
           <Button
-            variant="gradient"
+            variant="default"
             onClick={() => void handleStart()}
             disabled={busy}
             className="px-6 py-3 font-bold rounded-lg"
@@ -115,7 +115,7 @@ export const JWTAttackLab: React.FC = () => {
               key={s.id}
               variant="ghost"
               onClick={() => void handleSelect(s.id)}
-              className={`px-3 py-1.5 rounded text-xs font-medium border ${
+              className={`max-md:min-h-touch px-3 py-1.5 rounded text-xs font-medium border ${
                 selected === s.id
                   ? 'bg-primary/20 text-primary border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border-border hover:border-primary/30'
@@ -134,25 +134,25 @@ export const JWTAttackLab: React.FC = () => {
       )}
 
       {current && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <div className="text-sm text-foreground">
             <strong>{current.title}.</strong> {current.attack}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] font-bold text-primary mb-1">Header</div>
-              <pre className="text-[10px] font-mono text-foreground/80 whitespace-pre-wrap break-all">
+              <div className="type-small font-bold text-primary mb-1">Header</div>
+              <pre className="type-code font-mono text-foreground/80 whitespace-pre-wrap break-all">
                 {decode(h)}
               </pre>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] font-bold text-primary mb-1">Claims</div>
-              <pre className="text-[10px] font-mono text-foreground/80 whitespace-pre-wrap break-all">
+              <div className="type-small font-bold text-primary mb-1">Claims</div>
+              <pre className="type-code font-mono text-foreground/80 whitespace-pre-wrap break-all">
                 {decode(p)}
               </pre>
             </div>
           </div>
-          <div className="text-[10px] text-muted-foreground">
+          <div className="type-small text-muted-foreground">
             Signature:{' '}
             {sig ? `${base64urlDecode(sig).length.toLocaleString()} B` : 'empty (no signature)'}
           </div>
@@ -162,13 +162,13 @@ export const JWTAttackLab: React.FC = () => {
       {outcome && current && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div
-            className={`glass-panel p-4 border ${
+            className={`rounded-xl border border-border bg-card p-4 border ${
               outcome.strict.valid ? 'border-success/40' : 'border-destructive/40'
             }`}
           >
             <div className="flex items-center gap-2 mb-3">
               <ShieldCheck size={16} className="text-primary" />
-              <h4 className="text-sm font-bold text-foreground">Strict validator</h4>
+              <h4 className="type-block-title">Strict validator</h4>
               <Verdict
                 className="ml-auto"
                 word={
@@ -200,7 +200,7 @@ export const JWTAttackLab: React.FC = () => {
           </div>
 
           <div
-            className={`glass-panel p-4 border ${
+            className={`rounded-xl border border-border bg-card p-4 border ${
               outcome.naive.accepted && current.id !== 'legit'
                 ? 'border-destructive/40'
                 : 'border-border'
@@ -208,7 +208,7 @@ export const JWTAttackLab: React.FC = () => {
           >
             <div className="flex items-center gap-2 mb-3">
               <ShieldAlert size={16} className="text-warning" />
-              <h4 className="text-sm font-bold text-foreground">Naive verifier</h4>
+              <h4 className="type-block-title">Naive verifier</h4>
               <Verdict
                 className="ml-auto"
                 word={
@@ -226,7 +226,7 @@ export const JWTAttackLab: React.FC = () => {
               />
             </div>
             <p className="text-xs text-muted-foreground">{outcome.naive.reason}.</p>
-            <p className="text-[10px] text-muted-foreground mt-3">
+            <p className="type-small text-muted-foreground mt-3">
               The anti-pattern: it reads <code>&quot;alg&quot;</code> from the token and stops at
               the signature. RFC 8725 §3.1 says to pin the algorithm to the key instead, and to
               check issuer, audience and expiry on every token.
@@ -238,7 +238,7 @@ export const JWTAttackLab: React.FC = () => {
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <p className="text-xs text-muted-foreground">
           <strong>Key insight:</strong> moving from ES256 to ML-DSA protects the signature against a
-          quantum computer, but none of these attacks touch the signature algorithm. They exploit
+          quantum computer, but none of these attacks breaks the signature algorithm. They exploit
           what the API forgets to check. Explicit typing (<code>{`"typ": "${LAB_TYP}"`}</code>, RFC
           9068) is what stops an ID token being replayed as an access token.
         </p>

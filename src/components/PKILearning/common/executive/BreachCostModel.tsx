@@ -4,7 +4,14 @@ import React, { useState, useMemo, useEffect } from 'react'
 import { Link } from 'react-router'
 import { AlertTriangle, Sliders, Zap, Info, Clock, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ChartPanel, PairedSlider, PickerField, SetupSheet, StatTiles } from '@/components/grammar'
+import {
+  ChartPanel,
+  Expander,
+  PairedSlider,
+  PickerField,
+  SetupSheet,
+  StatTiles,
+} from '@/components/grammar'
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
 import { formatDuration, formatMoney as formatCurrency } from '@/lib/format'
 import { resolveIndustryBreachBaseline } from '@/utils/roiMath'
@@ -272,12 +279,17 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
         current={`${industry} · ${formatDuration(planningHorizonYears, 'yr')} horizon`}
       >
         {/* ── Scenario Inputs ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Sliders size={16} className="text-primary shrink-0" />
-            Scenario Inputs
-          </summary>
-          <div className="mt-4">
+        <Expander
+          defaultOpen
+          title={
+            <span className="text-sm font-semibold text-foreground inline-flex items-center gap-2">
+              <Sliders size={16} className="text-primary shrink-0" />
+              Scenario Inputs
+            </span>
+          }
+          className="glass-panel border-b-0 px-4 py-1"
+        >
+          <div className="mt-2">
             <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2 mb-4">
               <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
               <div className="text-xs text-muted-foreground">
@@ -295,7 +307,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
                     type="button"
                     variant="ghost"
                     onClick={() => setRegion('global')}
-                    className={`h-auto px-2 py-0.5 rounded-full border text-[11px] ${
+                    className={`h-auto px-2 py-0.5 rounded-full border type-small ${
                       region === 'global'
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'border-border hover:text-foreground'
@@ -307,7 +319,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
                     type="button"
                     variant="ghost"
                     onClick={() => setRegion('us')}
-                    className={`h-auto px-2 py-0.5 rounded-full border text-[11px] ${
+                    className={`h-auto px-2 py-0.5 rounded-full border type-small ${
                       region === 'us'
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'border-border hover:text-foreground'
@@ -390,7 +402,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
                     the organization-tier default; the original value was not recovered.
                   </p>
                 )}
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   Default reflects the selected organization size — Cyentia IRIS 2025 anchors per
                   organization size (Figures 6 and 7 of the report). The tiers sit close together
                   because IRIS 2025's finding is that they have converged: small-firm risk has more
@@ -400,15 +412,20 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
               </div>
             </div>
           </div>
-        </details>
+        </Expander>
 
         {/* ── Data sensitivity & horizon ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Clock size={16} className="text-primary shrink-0" />
-            Data Sensitivity &amp; Planning Horizon
-          </summary>
-          <div className="mt-4 space-y-4">
+        <Expander
+          defaultOpen
+          title={
+            <span className="text-sm font-semibold text-foreground inline-flex items-center gap-2">
+              <Clock size={16} className="text-primary shrink-0" />
+              Data Sensitivity &amp; Planning Horizon
+            </span>
+          }
+          className="glass-panel border-b-0 px-4 py-1"
+        >
+          <div className="mt-2 space-y-4">
             <div>
               <span
                 id="data-sensitivity-label"
@@ -437,7 +454,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
                   </Button>
                 ))}
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 Shelf life:{' '}
                 <span className="font-mono text-foreground">{shelfLifeYears} years</span> &mdash;
                 how long this data class stays damaging if later decrypted.{' '}
@@ -469,15 +486,20 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
               formatEnd={(v) => `${v}%`}
             />
           </div>
-        </details>
+        </Expander>
 
         {/* ── Quantum Assumptions ── */}
-        <details className="glass-panel p-4" open>
-          <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-            <Zap size={16} className="text-primary shrink-0" />
-            Quantum Assumptions
-          </summary>
-          <div className="mt-4">
+        <Expander
+          defaultOpen
+          title={
+            <span className="text-sm font-semibold text-foreground inline-flex items-center gap-2">
+              <Zap size={16} className="text-primary shrink-0" />
+              Quantum Assumptions
+            </span>
+          }
+          className="glass-panel border-b-0 px-4 py-1"
+        >
+          <div className="mt-2">
             <div className="bg-muted/50 rounded-lg p-3 flex items-start gap-2 mb-4">
               <Info size={14} className="text-muted-foreground shrink-0 mt-0.5" />
               <p className="text-xs text-muted-foreground">
@@ -512,7 +534,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
               </p>
             </div>
           </div>
-        </details>
+        </Expander>
       </SetupSheet>
 
       {/* ── Per-event cost comparison (SLE) ── */}
@@ -616,7 +638,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             ))}
           </ul>
         </ChartPanel>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Present value of the {planningHorizonYears}-year quantum-risk delta at{' '}
           {formatPct(discountRateAnnual * 100)}% discount:{' '}
           <span className="font-mono text-foreground font-semibold">
@@ -629,7 +651,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
       <div className="glass-panel p-4 space-y-3 border-l-4 border-l-status-warning">
         <div className="flex items-center gap-2">
           <Clock size={16} className="text-status-warning" />
-          <h2 className="text-sm font-bold text-foreground">
+          <h2 className="type-section-title">
             When does migration need to start? (Mosca&apos;s theorem)
           </h2>
         </div>
@@ -701,12 +723,17 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
       </div>
 
       {/* ── Breakdown ── */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer flex items-center gap-2">
-          <AlertTriangle size={16} className="text-status-error shrink-0" />
-          How the quantum breach is built
-        </summary>
-        <div className="mt-3 space-y-1 bg-muted/50 rounded-lg p-3">
+      <Expander
+        defaultOpen
+        title={
+          <span className="text-sm font-semibold text-foreground inline-flex items-center gap-2">
+            <AlertTriangle size={16} className="text-status-error shrink-0" />
+            How the quantum breach is built
+          </span>
+        }
+        className="glass-panel border-b-0 px-4 py-1"
+      >
+        <div className="mt-2 space-y-1 bg-muted/50 rounded-lg p-3">
           <p className="text-xs font-mono text-muted-foreground">
             Classical: {formatBreachBaselineUSD(baseline)} × {breachScale.toFixed(2)} severity ={' '}
             <span className="text-foreground font-semibold">
@@ -747,14 +774,11 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
         <p className="text-xs text-muted-foreground mt-2">
           Working figures are rounded; calculations use underlying values.
         </p>
-      </details>
+      </Expander>
 
       {/* ── Methodology ── */}
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-medium text-foreground cursor-pointer">
-          Calculation Methodology
-        </summary>
-        <div className="mt-3 text-sm text-muted-foreground space-y-2">
+      <Expander title="Calculation Methodology" className="glass-panel border-b-0 px-4 py-1">
+        <div className="mt-2 text-sm text-muted-foreground space-y-2">
           <p>
             <strong>Baseline:</strong> the selected total breach-cost benchmark. It includes
             lost-business costs. The US preset multiplies it by the historical 2025 US-to-global
@@ -793,15 +817,19 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             geography, and regulatory environment.
           </p>
         </div>
-      </details>
+      </Expander>
 
       {/* ── References ── */}
-      <details className="glass-panel p-4">
-        <summary className="text-sm font-medium text-foreground cursor-pointer flex items-center gap-2">
-          <BookOpen size={14} className="text-primary shrink-0" />
-          References
-        </summary>
-        <ul className="mt-3 text-xs text-muted-foreground space-y-1.5 list-disc list-inside">
+      <Expander
+        title={
+          <span className="text-sm font-medium text-foreground inline-flex items-center gap-2">
+            <BookOpen size={14} className="text-primary shrink-0" />
+            References
+          </span>
+        }
+        className="glass-panel border-b-0 px-4 py-1"
+      >
+        <ul className="mt-2 text-xs text-muted-foreground space-y-1.5 list-disc list-inside">
           <li>
             {baselineSource.source ? (
               <a
@@ -869,7 +897,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             </li>
           )}
         </ul>
-      </details>
+      </Expander>
     </div>
   )
 }

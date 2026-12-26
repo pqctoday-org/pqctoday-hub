@@ -1,48 +1,53 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** Shared category metadata for /navigate — kept in one place so ForceClusterView (3D colors) and NavigateDetailPanel (dots/labels) can't drift apart. */
 import type { ForceClusterNodeType } from '@/data/forceClusterGraph'
+import { GRAPH_SERIES_TOKENS, type ChartTokenSpec } from '@/components/grammar'
 
 export const NODE_TYPES: ForceClusterNodeType[] = [
   'certbody',
+  'standard',
+  'compliance',
+  'governance',
   'mechanism',
+  'protocol',
+  'threat',
   'industry',
   'usecase',
-  'compliance',
-  'standard',
-  'glossary',
   'product',
-  'protocol',
-  'patent',
-  'leader',
   'vendor',
+  'certification',
+  'timeline',
+  'module',
+  'tool',
+  'glossary',
+  'leader',
+  'patent',
 ]
 
-export const GRAPH_TOKEN: Record<ForceClusterNodeType, { varName: string; fallback: string }> = {
-  certbody: { varName: '--graph-certbody', fallback: '#1c6f8c' },
-  mechanism: { varName: '--graph-mechanism', fallback: '#6b4d99' },
-  industry: { varName: '--graph-industry', fallback: '#a8631d' },
-  usecase: { varName: '--graph-usecase', fallback: '#8a6b0f' },
-  compliance: { varName: '--graph-compliance', fallback: '#932856' },
-  standard: { varName: '--graph-standard', fallback: '#1a6b52' },
-  glossary: { varName: '--graph-glossary', fallback: '#5a6270' },
-  product: { varName: '--graph-product', fallback: '#3d7a1e' },
-  protocol: { varName: '--graph-protocol', fallback: '#8a2a70' },
-  patent: { varName: '--graph-patent', fallback: '#3e4aa8' },
-  leader: { varName: '--graph-leader', fallback: '#94402e' },
-  vendor: { varName: '--graph-vendor', fallback: '#1f7a7a' },
-}
+/** Default enabled categories on initial load: all 17 base categories; Patents lazy-load on toggle or search. */
+export const DEFAULT_ENABLED_TYPES: ForceClusterNodeType[] = NODE_TYPES.filter(
+  (t) => t !== 'patent'
+)
+
+export const GRAPH_TOKEN: Record<ForceClusterNodeType, ChartTokenSpec> = GRAPH_SERIES_TOKENS
 
 export const TYPE_LABEL: Record<ForceClusterNodeType, string> = {
   certbody: 'Trusted source',
+  standard: 'Standard',
+  compliance: 'Compliance',
+  governance: 'Governance',
   mechanism: 'Crypto mechanism',
+  protocol: 'Protocol',
+  threat: 'Threat & attack',
   industry: 'Industry',
   usecase: 'Use case',
-  compliance: 'Compliance',
-  standard: 'Standard',
-  glossary: 'Glossary',
   product: 'Product',
-  protocol: 'Protocol',
-  patent: 'Patent',
-  leader: 'Community',
   vendor: 'Vendor',
+  certification: 'Certification',
+  timeline: 'Timeline',
+  module: 'Learn module',
+  tool: 'Tool & lab',
+  glossary: 'Glossary',
+  leader: 'Community',
+  patent: 'Patent',
 }

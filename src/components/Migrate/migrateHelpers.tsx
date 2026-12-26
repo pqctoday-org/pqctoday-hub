@@ -23,7 +23,7 @@ export const EvidenceWarnings: React.FC<{ flags?: string[] }> = ({ flags }) => {
   if (!flags || flags.length === 0) return null
   return (
     <div className="mt-3 rounded-lg border border-status-warning/30 bg-status-warning/5 px-3 py-2">
-      <h3 className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-status-warning">
+      <h3 className="type-block-title mb-1 flex items-center gap-1.5 text-status-warning">
         <AlertTriangle size={12} /> Evidence Notices ({flags.length})
       </h3>
       <ul className="space-y-0.5 text-xs text-muted-foreground">
@@ -66,7 +66,7 @@ export const renderQuantumTech = (quantumTech: string | undefined): React.ReactE
   if (!quantumTech) return null
   return (
     <span
-      className="text-[10px] px-1.5 py-0.5 rounded-full font-bold border bg-status-info/10 text-status-info border-status-info/20"
+      className="type-small px-1.5 py-0.5 rounded-full font-bold border bg-status-info/10 text-status-info border-status-info/20"
       title="Quantum hardware technology"
     >
       {quantumTech}
@@ -234,20 +234,20 @@ const CertTypePopover: React.FC<{
                 <span
                   data-testid="cert-module-name"
                   title={cert.certProduct}
-                  className="line-clamp-2 text-[10px] text-muted-foreground"
+                  className="line-clamp-2 type-small text-muted-foreground"
                 >
                   {cert.certProduct}
                 </span>
               )}
               {hasPqc && (
-                <span className="truncate text-[10px] text-muted-foreground">
+                <span className="truncate type-small text-muted-foreground">
                   PQC: {cert.pqcAlgorithms}
                 </span>
               )}
               {cert.classicalOnly && (
                 <span
                   data-testid="cert-classical-only"
-                  className="truncate text-[10px] text-status-warning"
+                  className="truncate type-small text-status-warning"
                 >
                   Classical only — covers no PQC algorithm
                 </span>
@@ -282,7 +282,7 @@ const CertTypeBadge: React.FC<{
   const allClassical = classicalCount === count
   const hasPqc =
     !newest.classicalOnly && newest.pqcAlgorithms && !newest.pqcAlgorithms.startsWith('No ')
-  const badgeClass = `inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded border font-semibold hover:underline ${config.className}`
+  const badgeClass = `inline-flex items-center gap-0.5 type-small px-1.5 py-0.5 rounded border font-semibold hover:underline ${config.className}`
   const classicalChip = allClassical ? (
     <span data-testid="cert-badge-classical-only" className="font-normal">
       classical only

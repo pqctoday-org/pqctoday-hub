@@ -58,7 +58,7 @@ export const PKICertificateLifecycleDiagram: React.FC = () => {
                     <Icon size={24} className={stage.color} />
                   </div>
                   <span className={`text-xs font-bold ${stage.color}`}>{stage.label}</span>
-                  <span className="text-[10px] text-muted-foreground mt-0.5 leading-tight">
+                  <span className="type-small text-muted-foreground mt-0.5 leading-tight">
                     {stage.sublabel}
                   </span>
                 </div>
@@ -77,7 +77,7 @@ export const PKICertificateLifecycleDiagram: React.FC = () => {
 
         {/* Lifecycle loop arrow */}
         <div className="mt-4 flex items-center justify-center">
-          <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+          <div className="flex items-center gap-2 type-small text-muted-foreground">
             <RefreshCw size={12} />
             <span>Certificates expire or are revoked — the lifecycle repeats</span>
           </div>

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { ExportableArtifact } from '../../../common/executive'
 import { scopedArtifactInputs, useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { formatDateStamp } from '@/lib/format'
+import { RoleButton } from '@/components/grammar'
 
 const MODULE_ID = 'pqc-grc'
 /** This workshop step saves under the `risk-register` document type, which the
@@ -20,9 +21,9 @@ const SCOPE = 'pqc-grc-exception-register'
  * The framework (GRC-SOC Handoff, p. 184) makes the exception / deferral
  * register a *dynamic suppression list* the SOC ingests: legitimately deferred
  * legacy systems must NOT alarm the cryptographic-drift detection rules. But the
- * operational KRI "Open Exceptions / Deferrals" (p. 179) says any exception that
- * has run > 6 months without a remediation plan must trigger escalation rather
- * than keep silencing alerts. This workshop has the learner classify each entry
+ * operational KRI "Open Exceptions / Deferrals" (p. 179) escalates an exception
+ * older than 6 months without a remediation plan. This workshop uses a stricter
+ * sample rule: older than 6 months, or no plan, escalates. This workshop has the learner classify each entry
  * and decide its disposition under exactly that rule.
  */
 
@@ -64,7 +65,7 @@ const ENTRIES: ExceptionEntry[] = [
   },
   {
     id: 'archive-store',
-    system: 'Long-term archive store (classical KEM at rest)',
+    system: 'Long-term archive store (classically wrapped keys at rest)',
     reason: 'Holds 25-year-retention records; re-encryption deferred for capacity reasons.',
     ageMonths: 8,
     hasRemediationPlan: false,
@@ -80,7 +81,7 @@ const ENTRIES: ExceptionEntry[] = [
   },
 ]
 
-/** The framework rule: an exception is safe to suppress only while it is fresh
+/** The sample rule (stricter than the framework's): an exception is safe to suppress only while it is fresh
  *  (<= 6 months) AND carries a remediation plan. Anything stale or plan-less
  *  must escalate instead of silently silencing the SOC's drift alerts. Entries
  *  touching HNDL-relevant data raise the stakes of getting this wrong. */
@@ -178,9 +179,10 @@ export const ExceptionRegisterTriage: React.FC = () => {
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
         The exception and deferral register is the SOC&apos;s dynamic suppression list: legitimately
-        deferred systems must not drown drift detection in false alerts. But the operational KRI
-        says any exception older than 6 months without a remediation plan should{' '}
-        <strong>escalate</strong>, not keep silencing alarms. Decide each entry&apos;s disposition.
+        deferred systems must not drown drift detection in false alerts. This exercise uses a sample
+        rule, stricter than the framework&apos;s: any exception older than 6 months, or without a
+        remediation plan, should <strong>escalate</strong>, not keep silencing alarms. Decide each
+        entry&apos;s disposition.
       </p>
 
       <div className="space-y-3">
@@ -198,7 +200,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
                 <div className="flex-1 min-w-[220px]">
                   <div className="text-sm font-bold text-foreground">{e.system}</div>
                   <p className="text-xs text-muted-foreground mt-0.5">{e.reason}</p>
-                  <div className="flex flex-wrap gap-2 mt-2 text-[10px]">
+                  <div className="flex flex-wrap gap-2 mt-2 type-small">
                     <span className="px-2 py-0.5 rounded border border-border bg-muted/50 text-muted-foreground">
                       Age: {e.ageMonths} mo
                     </span>
@@ -220,7 +222,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
                     type="button"
                     onClick={() => setChoice(e.id, 'suppress')}
                     aria-pressed={choice === 'suppress'}
-                    className={`flex items-center gap-1.5 text-xs font-bold rounded border px-3 py-1.5 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+                    className={`max-md:min-h-touch flex items-center gap-1.5 text-xs font-bold rounded border px-3 py-1.5 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
                       choice === 'suppress'
                         ? 'bg-primary/20 text-primary border-primary/40'
                         : 'bg-background text-muted-foreground border-border'
@@ -233,7 +235,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
                     type="button"
                     onClick={() => setChoice(e.id, 'escalate')}
                     aria-pressed={choice === 'escalate'}
-                    className={`flex items-center gap-1.5 text-xs font-bold rounded border px-3 py-1.5 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
+                    className={`max-md:min-h-touch flex items-center gap-1.5 text-xs font-bold rounded border px-3 py-1.5 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-primary/50 ${
                       choice === 'escalate'
                         ? 'bg-status-error/20 text-status-error border-status-error/40'
                         : 'bg-background text-muted-foreground border-border'
@@ -253,7 +255,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
                     {' — '}
                     {rec === 'suppress'
                       ? 'fresh (≤ 6 mo) with a remediation plan, so it belongs on the SOC suppression list.'
-                      : `${e.ageMonths > 6 ? 'older than 6 months' : 'no remediation plan'}${e.hndlRelevant ? ' and touches HNDL-relevant data' : ''}, so it must escalate rather than silence drift alerts.`}
+                      : `${[e.ageMonths > 6 && 'older than 6 months', !e.hasRemediationPlan && 'no remediation plan'].filter(Boolean).join(' and ')}${e.hndlRelevant ? ' and touches HNDL-relevant data' : ''}, so it must escalate rather than silence drift alerts.`}
                   </span>
                 </div>
               )}
@@ -263,18 +265,18 @@ export const ExceptionRegisterTriage: React.FC = () => {
       </div>
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           type="button"
           disabled={!allAnswered}
           onClick={() => setRevealed(true)}
           className="px-5 py-2 font-bold rounded-lg disabled:opacity-50"
         >
           Check Triage
-        </Button>
+        </RoleButton>
         {revealed && (
           <span className="text-sm text-muted-foreground">
-            {score} / {ENTRIES.length} match the framework rule.
+            {score} / {ENTRIES.length} match the sample rule.
           </span>
         )}
         {!allAnswered && (

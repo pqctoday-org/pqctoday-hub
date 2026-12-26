@@ -81,7 +81,7 @@ describe('hybrid-scope section', () => {
     wrap(<HybridScope />)
     const marks = screen.getAllByTestId('module-analysis')
     expect(marks).toHaveLength(3)
-    expect(marks[0]).toHaveTextContent('(Module analysis, summarising the table below.)')
+    expect(marks[0]).toHaveTextContent('(Module analysis, summarizing the table below.)')
     expect(marks[1]).toHaveTextContent('(Module analysis.)')
     for (const mark of marks) expect(mark.tagName).toBe('EM')
   })
@@ -90,7 +90,7 @@ describe('hybrid-scope section', () => {
     wrap(<HybridScope />)
     expectCited([
       'NIST-FIPS140-3-IG-PQC',
-      'EUCC v2.0 ACM',
+      'ECCG-Agreed-Cryptographic-Mechanisms-version-3',
       'ENISA-Hybridization-Standardisation-Status',
     ])
     expect(screen.getByText(/indicative, not recommendations/)).toBeInTheDocument()

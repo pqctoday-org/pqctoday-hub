@@ -1377,6 +1377,10 @@ export interface AwsHybridResult {
   kekDerivationInfo: string
   wrapped: Uint8Array
   wrappedBytes: number
+  /** ML-KEM ciphertext the partner sends alongside the wrapped key. */
+  mlkemCiphertextBytes: number
+  /** The partner's raw ECDH public point, also sent. */
+  ecdhPublicKeyBytes: number
   /** Key check values of the exported key and of the key the application unwrapped; the values themselves are never read. */
   sourceKcv: string
   importedKcv: string
@@ -1451,6 +1455,8 @@ export function runAwsHybridEstablishment(ctx: Hctx, variant: MlKemVariant = 768
       'HKDF-SHA-256(mlkem_secret || ecdh_secret, info = "cloud-kms-exchange hybrid KEK") -> 32 B',
     wrapped,
     wrappedBytes: wrapped.length,
+    mlkemCiphertextBytes: enc.ciphertextBytes.length,
+    ecdhPublicKeyBytes: partnerEcPub.length,
     sourceKcv: source.kcv,
     importedKcv: imported.kcv,
     matches: source.block === imported.block,
@@ -1466,14 +1472,18 @@ const yesNo = (b: boolean): string => (b ? 'yes' : 'no')
 
 export function observeClassical(r: ClassicalImportResult): StepObservations {
   const p = r.profile
+  const setup = [
+    `RSA-${p.rsaBits} wrapping key pair ${
+      r.rsaKeyReused
+        ? 'reused from an earlier run in this HSM session (generating it is slow)'
+        : 'generated just now'
+    }; the public modulus is ${r.rsaPartBytes} B`,
+  ]
+  // Step 1 has a different id in each provider's classical flow (AWS, Google, Azure).
   return {
-    params: [
-      `RSA-${p.rsaBits} wrapping key pair ${
-        r.rsaKeyReused
-          ? 'reused from an earlier run in this HSM session (generating it is slow)'
-          : 'generated just now'
-      }; the public modulus is ${r.rsaPartBytes} B`,
-    ],
+    params: setup,
+    job: setup,
+    kek: setup,
     source: [
       'EC P-256 key pair created; the private key to export is a key object, sensitive, and its value is never read out',
     ],

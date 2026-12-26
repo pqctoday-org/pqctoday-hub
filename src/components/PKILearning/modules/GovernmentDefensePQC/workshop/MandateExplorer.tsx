@@ -2,7 +2,7 @@
 /**
  * Federal Mandate Explorer.
  *
- * Answers the question that actually decides a programme's deadline: is this
+ * Answers the question that actually decides a program's deadline: is this
  * system a National Security System or not? The two answers lead to different
  * instruments, different obligations, and — critically — separately set
  * deadlines: CNSA 2.0 for National Security Systems, Executive Order 14412 for
@@ -13,7 +13,7 @@ import { Landmark, ExternalLink, CalendarClock } from 'lucide-react'
 import { Link } from 'react-router'
 import { FEDERAL_MANDATES } from '../data/mandateData'
 import { CNSA_MILESTONES } from '../data/cnsaData'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 type SystemKind = 'nss' | 'civilian' | 'contractor'
 
@@ -54,13 +54,13 @@ export const MandateExplorer = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Landmark size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Federal Mandate Explorer</h3>
+            <h3 className="type-section-title">Federal Mandate Explorer</h3>
             <p className="text-sm text-muted-foreground">
               Which instruments bind a system, and whether it has a dated deadline at all.
             </p>
@@ -68,21 +68,19 @@ export const MandateExplorer = () => {
         </div>
 
         <fieldset className="border-0 p-0 m-0">
-          <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
-            System type
-          </legend>
+          <legend className="type-eyebrow text-muted-foreground mb-1.5">System type</legend>
           <div className="flex flex-wrap gap-1.5">
             {KINDS.map((k) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={k.id}
                 type="button"
-                variant={kind === k.id ? 'gradient' : 'outline'}
                 onClick={() => setKind(k.id)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={kind === k.id}
               >
                 {k.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </fieldset>
@@ -92,9 +90,9 @@ export const MandateExplorer = () => {
 
       <section className="space-y-3">
         {mandates.map((m) => (
-          <div key={m.id} className="glass-panel p-5">
+          <div key={m.id} className="rounded-2xl border border-border bg-card p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h4 className="font-semibold">{m.label}</h4>
+              <h4 className="type-block-title">{m.label}</h4>
               <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {m.instrument}
               </span>
@@ -112,8 +110,8 @@ export const MandateExplorer = () => {
       </section>
 
       {kind === 'nss' ? (
-        <section className="glass-panel p-6">
-          <h4 className="font-semibold inline-flex items-center gap-2">
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <h4 className="type-block-title inline-flex items-center gap-2">
             <CalendarClock size={16} className="text-primary" /> Your dated milestones
           </h4>
           <ol className="mt-3 space-y-2">
@@ -126,8 +124,8 @@ export const MandateExplorer = () => {
           </ol>
         </section>
       ) : kind === 'civilian' ? (
-        <section className="glass-panel p-6 space-y-3">
-          <h4 className="font-semibold inline-flex items-center gap-2">
+        <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
+          <h4 className="type-block-title inline-flex items-center gap-2">
             <CalendarClock size={16} className="text-primary" /> Your dated milestones (EO 14412
             &amp; OMB M-26-15)
           </h4>
@@ -149,28 +147,30 @@ export const MandateExplorer = () => {
             <li className="text-sm">
               <strong className="text-primary">2035</strong>{' '}
               <span className="text-muted-foreground">
-                Full migration milestone under OMB M-26-15 and NSM-10.
+                Planning target: the final phase of OMB M-26-15 covers the remaining systems, based
+                on risk and available products, and NSM-10 sets the goal of mitigating as much
+                quantum risk as is feasible.
               </span>
             </li>
           </ol>
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">The CNSA 2.0 dates do not apply here.</strong>{' '}
             National Security Systems follow CNSSP 15; federal civilian systems follow QCCPA, OMB
-            M-23-02 / M-26-15, and Executive Order 14412. Programmes sometimes adopt CNSA 2.0
+            M-23-02 / M-26-15, and Executive Order 14412. Programs sometimes adopt CNSA 2.0
             voluntarily as a planning anchor — which is reasonable, as long as it is not described
             to auditors as a requirement.
           </p>
         </section>
       ) : (
-        <section className="glass-panel p-6">
+        <section className="rounded-2xl border border-border bg-card p-6">
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">The CNSA 2.0 dates do not apply here.</strong> The
             obligations are the instruments listed above: for nonfederal systems handling CUI, NIST
             SP 800-171 Rev. 3 (with CMMC assessments remaining against Rev. 2 until DoD adopts Rev.
             3 through rulemaking), while Executive Order 14412 Section 6(c) only directs a proposed
             FAR rule targeting 31 December 2030 compliance with NIST FIPS incorporating PQC — the
-            order is not itself a final FAR rule. Programmes in this category often adopt the CNSA
-            2.0 dates voluntarily as a planning anchor — which is reasonable, as long as it is not
+            order is not itself a final FAR rule. Programs in this category often adopt the CNSA 2.0
+            dates voluntarily as a planning anchor — which is reasonable, as long as it is not
             described to auditors as a requirement.
           </p>
         </section>

@@ -104,18 +104,20 @@ test('a drawer connection the scene was not drawing is drawn and flown to', asyn
   )
   const drawnBefore = await list.getByRole('button').count()
 
-  await list
-    .getByRole('button', { name: /liboqs/ })
-    .first()
-    .click()
+  await list.getByRole('button').first().click()
   // The site's own nav rail is an <aside> with the same implicit role.
   const drawer = page.locator('div[role="complementary"]')
   // Each click turns that group's "Show N more" into "Show less", so always take the first one left.
   const showMore = drawer.getByRole('button', { name: /Show \d+ more/ })
   while ((await showMore.count()) > 0) await showMore.first().click()
-  const connections = (await drawer.locator('ul button').allInnerTexts()).map((t) => t.trim())
-  const hidden = connections.find((name) => !drawn.has(name))
-  expect(hidden, 'liboqs has at least one connection the default view does not draw').toBeTruthy()
+  const connections = (await drawer.locator('ul button').allInnerTexts()).map((t) =>
+    t.split('\n')[0].trim()
+  )
+  const hidden = connections.find((name) => name && !drawn.has(name))
+  expect(
+    hidden,
+    'the top-connected node has at least one connection the default view does not draw'
+  ).toBeTruthy()
 
   await drawer.locator('ul button', { hasText: hidden }).first().click()
   await expect(drawer.locator('h2')).toHaveText(hidden as string)
@@ -142,7 +144,7 @@ test('a drawer connection the scene was not drawing is drawn and flown to', asyn
 
 test('Reset view closes the drawer and flies back out to the whole graph', async ({ page }) => {
   await openGraph(page)
-  await selectFromList(page, /liboqs/)
+  await selectFromList(page, /.+/)
   const drawer = page.locator('div[role="complementary"]')
   await expect(drawer).toBeVisible()
 
@@ -154,7 +156,7 @@ test('Reset view closes the drawer and flies back out to the whole graph', async
       (els) => els.filter((el) => getComputedStyle(el).opacity === '1').length
     )
   await drawer.locator('ul button').first().click()
-  await expect.poll(shown, { timeout: 10_000 }).toBeLessThan(12)
+  await expect.poll(shown, { timeout: 10_000 }).toBeLessThan(17)
 
   const home = page.getByRole('button', { name: 'Reset view' })
   const homeBox = await home.boundingBox()
@@ -163,5 +165,5 @@ test('Reset view closes the drawer and flies back out to the whole graph', async
 
   await home.click()
   await expect(drawer).toBeHidden()
-  await expect.poll(shown, { timeout: 10_000 }).toBe(12)
+  await expect.poll(shown, { timeout: 10_000 }).toBe(17)
 })

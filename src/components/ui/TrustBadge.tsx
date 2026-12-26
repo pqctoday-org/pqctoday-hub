@@ -24,7 +24,7 @@ export const TrustBadge: React.FC<TrustBadgeProps> = ({ tier, score, size = 'md'
       className={clsx(
         'inline-flex items-center gap-1 font-medium rounded-full border select-none',
         TIER_STYLES[tier],
-        size === 'sm' ? 'text-[10px] px-1.5 py-0.5' : 'text-xs px-2 py-0.5',
+        size === 'sm' ? 'type-small px-1.5 py-0.5' : 'text-xs px-2 py-0.5',
         className
       )}
       title={`Trust Score: ${score}/100 (${tier})`}

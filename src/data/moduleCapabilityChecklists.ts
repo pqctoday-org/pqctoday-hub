@@ -39,8 +39,8 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'Certification & Validation Engineers',
     productionCapabilities: [
       'Separate CAVP/ACVP algorithm-validation certificates from CMVP FIPS 140-3 module certificates and verify that FIPS 203/204/205 algorithms sit inside the validated cryptographic boundary.',
-      'Track SP 800-90B Entropy Source Validation (ESV) certificates and SP 800-90C RBG constructions required for PQC key generation under FIPS 140-3 IG.',
-      'Map scheme-specific evidence across CMVP (FIPS 140-3), EUCC v2.0 ACM / NIAP Policy #33 (Common Criteria), and PCI PTS HSM v5.0 scope boundaries without conflating scheme claims.',
+      'Track SP 800-90B Entropy Source Validation (ESV) certificates where FIPS 140-3 IG 9.3.A requires them, and plan the SP 800-90C RBG certificates that new submissions need from 20 May 2028.',
+      'Map scheme-specific evidence across CMVP (FIPS 140-3), ECCG ACM v3 / NIAP Policy #33 (Common Criteria), and PCI PTS HSM v5.0 scope boundaries without conflating scheme claims.',
     ],
     evaluationMethod:
       'Cross-check vendor-supplied certificate numbers against the official NIST CMVP/CAVP/ESV portals, EUCC/NIAP certified product lists, and PCI PTS HSM approval tables, confirming exact firmware versions and approved modes.',
@@ -50,7 +50,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'cloud-pqc': {
     roleFocus: 'Security Architects, IT Ops / DevOps, Developers & GRC Leads',
     productionCapabilities: [
-      'Enforce hybrid PQ/T TLS 1.3 (RFC 10024, e.g., X25519MLKEM768) independently on both CDN/edge ingress and origin/east-west service legs, with downgrade monitoring.',
+      'Verify hybrid PQ/T TLS 1.3 (RFC 10024, e.g., X25519MLKEM768) separately on CDN/edge ingress and on origin/east-west service legs, enable it where the provider supports it, record the other legs as gaps, and monitor for downgrades.',
       'Verify cloud KMS post-quantum key specs, ML-KEM/ML-DSA APIs, and BYOK wrapping boundaries across AWS KMS, Google Cloud KMS, and Azure Key Vault / Managed HSM.',
       'Scope SaaS and identity-federation cryptographic boundaries (SAML/OIDC signing, webhook verification, tenant-managed encryption keys) and collect verifiable provider evidence.',
     ],
@@ -64,7 +64,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     productionCapabilities: [
       'Audit ML-KEM, ML-DSA, and SLH-DSA implementations for constant-time execution across modular arithmetic (Barrett/Montgomery reduction), NTT, rejection sampling, and Fujisaki-Okamoto implicit rejection.',
       'Evaluate masking order, fresh-randomness budgets, and fault-injection countermeasures (re-execution, redundancy checks, glitch-resistant comparisons) for embedded and hardware-backed PQC modules.',
-      'Scope non-specific TVLA (t-test threshold |t| > 4.5), FIPS 140-3 IG physical/non-invasive security requirements, and EUCC/Common Criteria AVA_VAN side-channel evaluation evidence.',
+      'Scope non-specific TVLA (t-test threshold |t| > 4.5), FIPS 140-3 section 7.12 mitigation claims (no non-invasive test requirements are defined yet), and EUCC/Common Criteria AVA_VAN side-channel evaluation evidence.',
     ],
     evaluationMethod:
       'Run dudect or ctgrind/Valgrind constant-time checks on compiled target binaries (inspecting compiler-generated assembly for secret-dependent branches or division), and review accredited lab TVLA trace reports and FIPS 140-3/EUCC evaluation summaries.',
@@ -74,7 +74,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'energy-utilities-pqc': {
     roleFocus: 'Security Architects, IT/OT Ops Engineers, GRC Leads & Researchers',
     productionCapabilities: [
-      'Separate sub-4 ms real-time protection-relay planes (IEC 61850 GOOSE/SV using symmetric IEC 62351-6 HMAC/AES-GMAC) from PQC-protected key-distribution, SCADA WAN (IEC 60870-5-104/DNP3-SA), and gateway boundaries.',
+      'Separate real-time (3 ms transfer limit) protection-relay planes (IEC 61850 GOOSE/SV using symmetric IEC 62351-6 HMAC/AES-GMAC) from PQC-protected key-distribution, SCADA WAN (IEC 60870-5-104/DNP3-SA), and gateway boundaries.',
       'Validate MTU, fragmentation, and handshake-latency budgets across substation serial/Ethernet links, AMI smart-meter meshes (DLMS/COSEM, IEEE 2030.5), and DER edge gateways before field cutover.',
       'Plan 15–25 year field-asset cryptographic lifecycles (firmware signing with LMS/XMSS or SLH-DSA, hardware root-of-trust constraints) and map evidence to NERC CIP-005/007/010/011/012/013 and EU NIS2.',
     ],
@@ -175,17 +175,26 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     evidenceRequired:
       'Staging TLS handshake transcript showing negotiated `Negotiated TLS1.3 group: X25519MLKEM768` and MTU fragmentation telemetry.',
   },
-  'vpn-ssh-pqc': {
+  'vpn-pqc': {
     roleFocus: 'Network Security & Infrastructure Operations',
     productionCapabilities: [
       'IKEv2 Multiple Key Exchanges (RFC 9370 `ADDKE1..ADDKE7`) with `ML-KEM-768` / `ML-KEM-1024` (draft-ietf-ipsecme-ikev2-mlkem). Check RFC 7383 IKE fragmentation for message-size limits and RFC 9329 TCP encapsulation for paths that block UDP.',
-      'OpenSSH 9.9+ hybrid key exchange (`mlkem768x25519-sha256` or `sntrup761x25519-sha512`) enforced via `KexAlgorithms` in `sshd_config`.',
       'PQC X.509 or raw public key authentication for site-to-site and remote-access VPN tunnels.',
+      'A local policy that, for a peer known to support ML-KEM, accepts only proposals that include it, so nobody on the path can steer the two ends to a classical exchange.',
     ],
-    evaluationMethod:
-      'Inspect `swanctl --list-sas` for `IKEv2 ADDKE` transform negotiation and run `ssh -vvv` to verify `mlkem768x25519-sha256` selection.',
+    evaluationMethod: 'Inspect `swanctl --list-sas` for `IKEv2 ADDKE` transform negotiation.',
     evidenceRequired:
-      'VPN security-association (`SA`) status dump, `sshd -T` effective configuration output, and negative KEX rejection logs.',
+      'VPN security-association (`SA`) status dump and negative key-exchange rejection logs.',
+  },
+  'ssh-pqc': {
+    roleFocus: 'Network Security & Infrastructure Operations',
+    productionCapabilities: [
+      'OpenSSH 9.9+ hybrid key exchange (`mlkem768x25519-sha256` or `sntrup761x25519-sha512`) enforced via `KexAlgorithms` in `sshd_config`.',
+      'Hybrid `ssh-mldsa44-ed25519` host and user keys, which OpenSSH enables from 10.6, with a plan for clients that do not accept them yet.',
+      'A trusted way to check host keys: certificates or a managed `known_hosts`, instead of accepting a key on first use.',
+    ],
+    evaluationMethod: 'Run `ssh -vvv` to verify `mlkem768x25519-sha256` selection.',
+    evidenceRequired: '`sshd -T` effective configuration output and negative KEX rejection logs.',
   },
   'dnssec-pqc': {
     roleFocus: 'DNS Administrators & Network Architects',
@@ -195,7 +204,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
       'Verify EDNS UDP sizing and TCP fallback for the actual name, algorithm and response size used by the zone.',
     ],
     evaluationMethod:
-      'Sign a staging DNS zone in a lab environment, query via `dig +dnssec +bufsize=1232`, and measure TC-bit truncation and TCP fallback rates.',
+      'Sign a staging DNS zone in a lab environment, query via `dig +dnssec +bufsize=1232 +ignore` to see the TC bit, then repeat without `+ignore` to measure TCP fallback.',
     evidenceRequired:
       'For a trusted lab resolver, record the signed baseline response, validated data, tampered signature rejection, response size, TC bit and TCP retry result. Record the signer and resolver builds.',
     sources: [
@@ -308,12 +317,12 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'pci-certification': {
     roleFocus: 'Payment Security Architects & PCI QSAs',
     productionCapabilities: [
-      'PCI DSS v4.0.1 Req. 12.3.3 cryptographic cipher-suite and protocol inventory, reviewed annually; a PQC transition plan is good practice that PCI DSS itself does not name.',
+      'PCI DSS v4.0.1 Req. 12.3.3 cryptographic cipher-suite and protocol inventory, kept up to date; a PQC transition plan is good practice that PCI DSS itself does not name.',
       'PCI DSS Req. 4.2.1 strong cryptography for cardholder data in transit; TLS 1.3 with hybrid PQC key exchange is one way to plan ahead, not a PCI DSS requirement.',
       'PCI PTS HSM / TR-31 / ASC X9.143 key-block support, with a documented path for post-quantum key types and key-usage separation.',
     ],
     evaluationMethod:
-      'Inspect the annual PCI DSS Req. 12.3.3 cryptographic inventory artifact and verify payment gateway TLS 1.3 cipher configurations in staging.',
+      'Inspect the PCI DSS Req. 12.3.3 cryptographic inventory artifact and verify payment gateway TLS 1.3 cipher configurations in staging.',
     evidenceRequired:
       'Signed Req. 12.3.3 cryptographic inventory, AOC/ROC evidence package, and payment-channel TLS scan report.',
   },
@@ -590,7 +599,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'homomorphic-encryption': {
     roleFocus: 'Privacy Engineers, Applied Cryptographers & Data Scientists',
     productionCapabilities: [
-      'Ring-LWE / RLWE parameter selection (BGV, BFV, CKKS, TFHE) compliant with the HomomorphicEncryption.org security standard parameter tables (ISO/IEC 28033 is still a Draft International Standard) and ≥128-bit security estimates.',
+      'Ring-LWE / RLWE parameter selection (BGV, BFV, CKKS, TFHE) compliant with the HomomorphicEncryption.org security standard parameter tables (ISO/IEC 28033 is not yet published) and ≥128-bit security estimates.',
       'Strict noise-budget monitoring and circuit-depth bounds preventing decryption failures or key-recovery attacks from IND-CPA^D oracle leakage.',
       'Authenticated PQC transport (`ML-KEM` + `ML-DSA`) wrapping FHE evaluation keys and ciphertexts between client and compute nodes.',
     ],
@@ -644,6 +653,18 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
       'Run unit and integration tests exercising keygen, encapsulate/decapsulate, sign/verify, and negative tampered-ciphertext/signature cases under AddressSanitizer / Valgrind.',
     evidenceRequired:
       'Unit test suite pass log, SAST/Semgrep scan showing zero hardcoded classical primitives, and memory-sanitizer report.',
+  },
+  'web-crypto-pqc': {
+    roleFocus: 'Web Developers, Front-End Security Engineers & AppSec Reviewers',
+    productionCapabilities: [
+      'Feature detection of ML-KEM and ML-DSA in the Web Cryptography API of each supported browser and server runtime, with a recorded result per runtime rather than a user-agent guess.',
+      'A JavaScript fallback for runtimes without native support, installed at an exact version and checked against the same known-answer test vectors as the native path.',
+      'A size budget for public keys, ciphertexts and signatures in every place they travel (HTTP headers, cookies, tokens, storage), checked before the change ships.',
+    ],
+    evaluationMethod:
+      'Run the same encapsulate/decapsulate and sign/verify test vectors through the native path and the fallback in each supported runtime, and compare outputs byte for byte; measure each artifact against the size limits of the place it is stored or sent.',
+    evidenceRequired:
+      'Per-runtime feature-detection results, the lockfile entry pinning the fallback version, the known-answer test log for both paths, and the size-budget check.',
   },
   'platform-eng-pqc': {
     roleFocus: 'Platform Engineers, Kubernetes Administrators & SREs',
@@ -732,7 +753,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'Chief Executive Officers, Boards of Directors & CISOs',
     productionCapabilities: [
       'Enterprise-wide cryptographic visibility (CBOM & external surface discovery) covering customer portals, long-lived record archives, and software/update signing.',
-      'Multi-year capital and operational budget allocation tied to external regulatory milestones (2028/2030/2035) and vendor contract renewals.',
+      'Multi-year capital and operational budget allocation tied to external regulatory milestones (2030/2031/2035) and vendor contract renewals.',
       'Clear separation between business services (e.g., archiving and retrieval service) and protected assets (long-lived records) in executive risk reporting.',
     ],
     evaluationMethod:
@@ -768,7 +789,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'IT Operations, SRE, Network & PKI Operations Teams',
     productionCapabilities: [
       'Automated certificate and key discovery, renewal, and emergency rollover across load balancers, Kubernetes clusters, VPN concentrators, and HSMs.',
-      'Observability pipelines (Prometheus, OpenTelemetry, SIEM) alerting on classical cipher fallbacks, handshake timeouts, or MTU blackholes.',
+      'Observability pipelines (Prometheus, OpenTelemetry, SIEM) alerting on classical key-exchange fallbacks, handshake timeouts, or MTU blackholes.',
       'Tested operational runbooks for HSM firmware upgrades, CA cross-signing, and hybrid group rollback.',
     ],
     evaluationMethod:
@@ -803,7 +824,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'ai-security-pqc': {
     roleFocus: 'AI/ML Security Architects & MLOps Engineers',
     productionCapabilities: [
-      'Cryptographic signing of AI model weights, datasets, and training provenance (C2PA, SLSA/in-toto, Sigstore, OpenSSF Model Signing) using `ML-DSA-65/87` or `SLH-DSA` where the tooling supports it (Cosign ML-DSA is experimental; C2PA 2.4 specifies no PQC algorithms) to prevent model poisoning and supply-chain tampering.',
+      'Cryptographic signing of AI model weights, datasets, and training provenance (C2PA, SLSA/in-toto, Sigstore, OpenSSF Model Signing) using `ML-DSA-65/87` or `SLH-DSA` where the tooling supports it (Cosign ML-DSA is experimental; C2PA 2.4 specifies no PQC algorithms; C2PA 2.5 adds ML-DSA) to prevent model poisoning and supply-chain tampering.',
       'Protection of proprietary training corpora and inference prompts/RAG vectors in transit via hybrid TLS 1.3 (`X25519MLKEM768`) and at rest via `AES-256-GCM` with `ML-KEM` envelope encryption.',
       'Confidential GPU/TEE enclave attestation for high-sensitivity model weights.',
     ],
@@ -982,7 +1003,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
   'media-drm-pqc': {
     roleFocus: 'Media Security Architects, Broadcast Engineers & Content Protection Leads',
     productionCapabilities: [
-      'Verify a C2PA claim signature and content binding with the allowed algorithms and trust configuration for the exact Content Credentials profile. Use Section 8.2 for the C2PA 2.4 claim-signature algorithm list.',
+      'Verify a C2PA claim signature and content binding with the allowed algorithms and trust configuration for the exact Content Credentials profile. Use Section 12.3 for the C2PA 2.5 claim-signature algorithm list; version 2.4 allows only classical signatures, and 2.5 adds ML-DSA.',
       'For the DRM license service, measure the actually negotiated TLS group and authentication on each relevant leg. Confirm that a hybrid requirement survives gateway termination.',
       'Verify provisioning and revocation on the exact device profiles that consume licenses. A gateway-only build has a different scope from a player or device provisioning service.',
     ],
@@ -992,8 +1013,8 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
       'C2PA profile version, signer trust and content-binding results, TLS group and authentication evidence for each in-scope leg, and the applicable device provisioning scope.',
     sources: [
       {
-        label: 'C2PA 2.4 Content Credentials §8.2',
-        href: 'https://spec.c2pa.org/specifications/specifications/2.4/specs/ContentCredentials.html',
+        label: 'C2PA 2.5 Content Credentials §12.3',
+        href: 'https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html',
       },
       {
         label: 'RFC 10024 §4 hybrid key agreement',
@@ -1109,13 +1130,13 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'Security Leaders, Engineering Directors & Workforce Planners',
     productionCapabilities: [
       'Role-based competency frameworks aligned with NICE Workforce Framework (`SP 800-181r1`) covering Architects, Developers, PKI/Network Ops, GRC, and Procurement.',
-      'Cross-functional PQC Center of Excellence (CoE) governance model coordinating central cryptographic standards with federated product-team execution.',
+      'A core PQC team that sets the cryptographic standards, with a crypto champion in each platform or application team.',
       'Hands-on lab and staging simulation validation requiring engineers to demonstrate PQC configuration, debugging, and negative-testing skills.',
     ],
     evaluationMethod:
       'Assess team readiness through practical staging exercises (e.g., diagnosing a TLS 1.3 PQC MTU fragmentation issue or rotating an HSM key) rather than slide-only completion.',
     evidenceRequired:
-      'PQC CoE charter, role-to-skill matrix mapped to NICE work roles, and completed practical lab verification records.',
+      'Core team charter, role-to-skill matrix mapped to NICE work roles, and completed practical lab verification records.',
   },
   'custody-threats-controls': {
     roleFocus: 'Custody Security Architects, Operations Leads & Risk Governance Teams',
@@ -1145,7 +1166,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     roleFocus: 'GRC Leads, Executives & Certification / Assurance Engineers',
     productionCapabilities: [
       'Structured custody-design evaluation across all six signing-boundary questions (Q1–Q6) with explicit Rule G1 authority assumptions for policy edits, approver enrolment, replay counters, and recovery.',
-      'Jurisdiction-scoped regulatory mapping that applies entity/licence applicability gates first, distinguishes binding statutory verbs ("shall") from guidance ("should"), and separates accounting/permissibility texts into a context band.',
+      'Jurisdiction-scoped regulatory mapping that applies entity/license applicability gates first, distinguishes binding statutory verbs ("shall") from guidance ("should"), and separates accounting/permissibility texts into a context band.',
       'Independent scoping review of custody insurance policies (cold specie vs hot crime sub-limits and exclusions), SOC 1/ISAE 3402, SOC 2, ISAE 3000 (Revised), and proof-of-reserves boundaries.',
     ],
     evaluationMethod:

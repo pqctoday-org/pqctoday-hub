@@ -12,7 +12,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
  * capstone). The anchor product (the fictional Orrin N7 network HSM) and the
  * shared types stay single-sourced in LM-065's data/ folder.
  *
- * Two alternative learn paths: CC evaluation criteria, and EUCC scheme/eIDAS context.
+ * Three learn paths: CC evaluation criteria, EUCC scheme rules, and EUCC with eIDAS context.
  * Depth beyond the timed route is `optional` reference material, excluded
  * from duration and completion. Off-path sections are hidden.
  */
@@ -39,7 +39,7 @@ const manifest: ModuleManifest = {
     { id: 'eidas-chain', label: 'From eIDAS to a certified device' },
     { id: 'pp-en419221-5', label: 'PP case: EN 419221-5 HSM' },
     { id: 'pp-security-ic', label: 'PP case: Security IC Platform', optional: true },
-    { id: 'eucc-pqc-today', label: 'PQC under EUCC today (ACM v2)' },
+    { id: 'eucc-pqc-today', label: 'PQC under EUCC today (ACM v3)' },
   ],
   learnPaths: [
     {
@@ -84,6 +84,8 @@ const manifest: ModuleManifest = {
     'CCMC-2023-04-001-CC2022-Transition-Policy': ['cc'],
     'CCDB-014-Assurance-Continuity-v3-1': ['cc'],
     'CCMC-011-CCRA-EUCC-Coexistence': ['cc', 'eucc-eidas'],
+    'SOGIS-Certificate-Issuance-Ceased-2026': ['cc', 'eucc-eidas'],
+    'EIDAS-REG-910-2014': ['eucc-eidas'],
     'COMMON-CRITERIA': ['cc'],
     'CC-2022-PART2': ['cc'],
     'CC-2022-PART3': ['cc'],
@@ -140,6 +142,19 @@ const manifest: ModuleManifest = {
     'NIAP-Announcements-Policy-33-Technical-Decisions-Notice': ['cc'],
     'ENISA-State-of-Cybersecurity-2024': ['eucc-eidas'],
     'EUCC-Guidelines-on-Cryptography': ['eucc', 'eucc-eidas'],
+    'ECCG-Agreed-Cryptographic-Mechanisms-version-3': ['eucc', 'eucc-eidas'],
+    'UK-NCSC-Migration-Timelines-2025': ['cc'],
+    'AU-ASD-ISM-Crypto-2024': ['cc'],
+    'NSA CNSA 2.0': ['cc'],
+    'BSI TR-02102-1': ['cc', 'eucc', 'eucc-eidas'],
+    'FIPS 203': ['cc', 'eucc', 'eucc-eidas'],
+    'FIPS 204': ['cc', 'eucc', 'eucc-eidas'],
+    'FIPS 205': ['cc', 'eucc', 'eucc-eidas'],
+    'NIST SP 800-208': ['cc', 'eucc', 'eucc-eidas'],
+    'NIST SP 800-227': ['cc', 'eucc', 'eucc-eidas'],
+    'NIST-SP-800-56B': ['cc', 'eucc', 'eucc-eidas'],
+    'RFC 5869': ['cc', 'eucc', 'eucc-eidas'],
+    'RFC 7748': ['cc', 'eucc'],
   },
   workshopSteps: [
     { id: 'cc-claim-decoder', label: 'Decode the certificate claim', paths: ['cc', 'eucc'] },

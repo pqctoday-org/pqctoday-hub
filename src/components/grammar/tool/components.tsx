@@ -42,8 +42,11 @@ export const OutputKindChip = familyChip('outputKind', 'OutputKindChip')
 /* ------------------------------------------------------------------ the brief card (T2) */
 
 export interface ToolBriefCardProps {
-  /** The one sentence that says what the reader will do. */
-  whatYouWillDo: React.ReactNode
+  /**
+   * The one sentence that says what the reader will do. Leave it out when the page header's
+   * decision line already says it, so the first screen does not repeat the sentence.
+   */
+  whatYouWillDo?: React.ReactNode
   /** The rest of the description, behind "More". */
   more?: React.ReactNode
   /** The reader's own note: a `ForYouLine`, or a "For your role" disclosure. */
@@ -74,64 +77,104 @@ export function ToolBriefCard({
   className,
 }: ToolBriefCardProps) {
   const inRouter = useInRouterContext()
+  const [openDrawer, setOpenDrawer] = React.useState<'more' | 'example' | 'runtime' | null>(null)
+  const toggle = (key: 'more' | 'example' | 'runtime') =>
+    setOpenDrawer((cur) => (cur === key ? null : key))
+
   return (
     <section
       aria-label="What you will do"
       data-tool-brief
-      className={cn(
-        'flex flex-col gap-2 rounded-2xl border border-border bg-card px-4 py-3',
-        className
-      )}
+      className={cn('flex flex-col gap-1 border-b border-border bg-transparent py-1.5', className)}
     >
-      <p className="type-body">
-        <b>What you will do:</b> {whatYouWillDo}
-      </p>
-      {more && (
-        <details className="type-small" data-brief-more>
-          <summary className="min-h-[24px] cursor-pointer list-none font-semibold text-primary-legible [&::-webkit-details-marker]:hidden">
-            More <span aria-hidden="true">▸</span>
-          </summary>
-          <div className="flex flex-col gap-2 pt-1">{more}</div>
-        </details>
+      {whatYouWillDo && (
+        <p className="type-small max-w-[70ch] text-foreground">
+          <b>What you will do:</b> {whatYouWillDo}
+        </p>
       )}
+      <div className="type-small flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+        {runsLine}
+        {more && (
+          /* eslint-disable-next-line no-restricted-syntax -- compact inline disclosure toggle */
+          <button
+            type="button"
+            data-brief-more
+            aria-expanded={openDrawer === 'more'}
+            onClick={() => toggle('more')}
+            className="min-h-[24px] cursor-pointer font-semibold text-primary-legible max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            More <span aria-hidden="true">{openDrawer === 'more' ? '▾' : '▸'}</span>
+          </button>
+        )}
+        {workedExample && (
+          /* eslint-disable-next-line no-restricted-syntax -- compact inline disclosure toggle */
+          <button
+            type="button"
+            data-brief-worked-example
+            aria-expanded={openDrawer === 'example'}
+            onClick={() => toggle('example')}
+            className="min-h-[24px] cursor-pointer font-semibold text-primary-legible max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            Worked example <span aria-hidden="true">{openDrawer === 'example' ? '▾' : '▸'}</span>
+          </button>
+        )}
+        {runtimeAndPrivacy && (
+          /* eslint-disable-next-line no-restricted-syntax -- compact inline disclosure toggle */
+          <button
+            type="button"
+            data-brief-runtime
+            aria-expanded={openDrawer === 'runtime'}
+            onClick={() => toggle('runtime')}
+            className="min-h-[24px] cursor-pointer max-md:min-h-touch focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            Runtime and privacy{' '}
+            <span aria-hidden="true">{openDrawer === 'runtime' ? '▴' : '▾'}</span>
+          </button>
+        )}
+        {practises && (
+          <span>
+            Practises{' '}
+            {inRouter ? (
+              <Link
+                to={practises.to}
+                className="font-semibold text-primary-legible underline underline-offset-2"
+              >
+                {practises.title}
+              </Link>
+            ) : (
+              <a
+                href={practises.to}
+                className="font-semibold text-primary-legible underline underline-offset-2"
+              >
+                {practises.title}
+              </a>
+            )}
+          </span>
+        )}
+      </div>
       {forYou}
+      {more && (
+        <div
+          hidden={openDrawer !== 'more'}
+          className="flex max-w-[70ch] flex-col gap-2 pt-1 type-small"
+        >
+          {more}
+        </div>
+      )}
       {workedExample && (
-        <p className="type-small">
-          <span className="font-semibold">Worked example: </span>
+        <p
+          hidden={openDrawer !== 'example'}
+          className="max-w-[70ch] pt-1 type-small text-muted-foreground"
+        >
           {workedExample}
         </p>
       )}
-      {(runtimeAndPrivacy || practises || runsLine) && (
-        <div className="type-small flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
-          {runsLine}
-          {runtimeAndPrivacy && (
-            <details data-brief-runtime>
-              <summary className="min-h-[24px] cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                Runtime and privacy <span aria-hidden="true">▾</span>
-              </summary>
-              <div className="pt-1">{runtimeAndPrivacy}</div>
-            </details>
-          )}
-          {practises && (
-            <span>
-              Practises{' '}
-              {inRouter ? (
-                <Link
-                  to={practises.to}
-                  className="font-semibold text-primary-legible underline underline-offset-2"
-                >
-                  {practises.title}
-                </Link>
-              ) : (
-                <a
-                  href={practises.to}
-                  className="font-semibold text-primary-legible underline underline-offset-2"
-                >
-                  {practises.title}
-                </a>
-              )}
-            </span>
-          )}
+      {runtimeAndPrivacy && (
+        <div
+          hidden={openDrawer !== 'runtime'}
+          className="max-w-[70ch] pt-1 type-small text-muted-foreground"
+        >
+          {runtimeAndPrivacy}
         </div>
       )}
     </section>
@@ -155,7 +198,7 @@ export function NextCards({ cards, className }: { cards: NextCard[]; className?:
   const inRouter = useInRouterContext()
   if (cards.length === 0) return null
   const cardClass =
-    'flex h-full min-h-touch flex-col gap-0.5 rounded-xl border border-border bg-card px-3 py-2 hover:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
+    'flex h-full min-h-touch flex-col gap-0.5 rounded-[6px] border border-border bg-card px-3 py-2 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid'
   return (
     <ul
       data-slot-part="next-cards"
@@ -228,7 +271,7 @@ export function EngineBar({
     <div
       data-slot-part="engine-bar"
       className={cn(
-        'flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card px-4 py-2',
+        'flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-card px-4 py-2',
         className
       )}
     >
@@ -443,7 +486,7 @@ export function Pkcs11Panel({
   return (
     <aside
       aria-label="PKCS#11"
-      className={cn('rounded-2xl border border-border bg-card p-3', className)}
+      className={cn('rounded-[6px] border border-border bg-card p-3', className)}
     >
       <div role="tablist" aria-label="PKCS#11 panel" className="mb-2 flex gap-1">
         {(['calls', 'keys'] as const).map((t) => (
@@ -821,7 +864,7 @@ export function ValueCard({ label, value, note, onCopy, className }: ValueCardPr
   const [all, setAll] = React.useState(false)
   const lines = all ? fullLines(hex.copyValue) : hex.lines
   return (
-    <article className={cn('rounded-2xl border border-border bg-card p-3', className)}>
+    <article className={cn('rounded-[6px] border border-border bg-card p-3', className)}>
       <div className="flex flex-wrap items-center gap-2">
         <Heading className="type-eyebrow">{label}</Heading>
         <Chip family="category" word={formatBytes(hex.totalBytes)} />
@@ -882,7 +925,7 @@ export function OperationLog({
       // A scrollable region with no focusable content is unreachable by keyboard.
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
-      className={cn('rounded-2xl border border-border bg-card p-3', className)}
+      className={cn('rounded-[6px] border border-border bg-card p-3', className)}
     >
       {running && (
         <div
@@ -922,7 +965,7 @@ export function OperationLog({
             )}
             <span className="min-w-0 flex-1 break-words">{e.label}</span>
             {e.durationMs !== undefined && (
-              <span className="type-code">{formatDuration(e.durationMs, 'ms')}</span>
+              <span className="type-code">{formatDuration(Math.round(e.durationMs), 'ms')}</span>
             )}
           </li>
         ))}
@@ -991,19 +1034,50 @@ export function CheckYourself({
 }) {
   const [ownIndex, setOwnIndex] = React.useState(0)
   const [chosen, setChosen] = React.useState<Record<string, string>>({})
+  const instanceId = React.useId()
+  const questionFocusRef = React.useRef<HTMLDivElement>(null)
+  const feedbackFocusRef = React.useRef<HTMLDivElement>(null)
+  const pendingFocusRef = React.useRef(false)
+  const pendingFeedbackFocusRef = React.useRef(false)
   const index = controller ? controller.index : ownIndex
   const setIndex = (i: number) => (controller ? controller.onIndexChange(i) : setOwnIndex(i))
   const q = questions[index]
+
+  const several = q ? q.correctIds !== undefined : false
+  const pickedIds =
+    q === undefined
+      ? []
+      : controller
+        ? (controller.picked[q.id] ?? [])
+        : chosen[q.id]
+          ? [chosen[q.id]]
+          : []
+  const checked =
+    q === undefined ? false : controller ? Boolean(controller.checked[q.id]) : pickedIds.length > 0
+
+  React.useEffect(() => {
+    if (!pendingFocusRef.current || !q) return
+    pendingFocusRef.current = false
+    questionFocusRef.current?.focus()
+  }, [index, q])
+
+  React.useEffect(() => {
+    if (!pendingFeedbackFocusRef.current || !checked || !q) return
+    pendingFeedbackFocusRef.current = false
+    feedbackFocusRef.current?.focus()
+  }, [checked, q])
+
   if (!q) return null
-  const several = q.correctIds !== undefined
-  const pickedIds = controller
-    ? (controller.picked[q.id] ?? [])
-    : chosen[q.id]
-      ? [chosen[q.id]]
-      : []
-  const checked = controller ? Boolean(controller.checked[q.id]) : pickedIds.length > 0
+  const goQuestion = (nextIndex: number) => {
+    pendingFocusRef.current = true
+    setIndex(nextIndex)
+  }
   const correct = several ? sameSet(pickedIds, q.correctIds ?? []) : pickedIds[0] === q.correctId
   const last = index >= questions.length - 1
+  const pickedLabels = q.options.filter((o) => pickedIds.includes(o.id)).map((o) => o.label)
+  const rightLabels = q.options
+    .filter((o) => (several ? (q.correctIds ?? []).includes(o.id) : o.id === q.correctId))
+    .map((o) => o.label)
   const pick = (id: string) => {
     if (controller) {
       if (checked) return
@@ -1020,14 +1094,22 @@ export function CheckYourself({
   return (
     <section
       aria-label="Check yourself"
-      className={cn('rounded-2xl border border-border bg-card p-4', className)}
+      className={cn('rounded-[6px] border border-border bg-card p-4', className)}
     >
-      <p className="type-eyebrow">
-        Question {index + 1} of {questions.length}
-      </p>
-      {index === 0 && caption && <p className="type-small text-muted-foreground">{caption}</p>}
-      {q.eyebrow && <p className="type-small text-muted-foreground">{q.eyebrow}</p>}
-      <p className="type-body font-semibold mt-1">{q.prompt}</p>
+      <div
+        ref={questionFocusRef}
+        tabIndex={-1}
+        data-question-focus
+        data-testid="check-question-header"
+        className="rounded-[4px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <p className="type-eyebrow">
+          Question {index + 1} of {questions.length}
+        </p>
+        {index === 0 && caption && <p className="type-small text-muted-foreground">{caption}</p>}
+        {q.eyebrow && <p className="type-small text-muted-foreground">{q.eyebrow}</p>}
+        <p className="type-body font-semibold mt-1">{q.prompt}</p>
+      </div>
       {several && <p className="type-small text-muted-foreground">Select all that apply</p>}
       <div
         role={several ? 'group' : 'radiogroup'}
@@ -1037,57 +1119,103 @@ export function CheckYourself({
         {q.options.map((o) => {
           const on = pickedIds.includes(o.id)
           const right = several ? (q.correctIds ?? []).includes(o.id) : o.id === q.correctId
+          const descId = checked && (right || on) ? `${instanceId}-opt-${o.id}-verdict` : undefined
           return (
-            <label
-              key={o.id}
-              className={cn(
-                'flex min-h-touch cursor-pointer items-center gap-3 rounded-2xl border border-border px-3 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight',
-                controller && checked && 'cursor-default',
-                controller && checked && right && 'border-chip-ok-border bg-chip-ok-bg',
-                controller &&
+            <React.Fragment key={o.id}>
+              <label
+                className={cn(
+                  'flex min-h-touch cursor-pointer items-center gap-3 rounded-[6px] border border-border px-3',
+                  !checked && 'has-[:checked]:border-highlight-border has-[:checked]:bg-highlight',
+                  controller && checked && 'cursor-default',
+                  checked && right && 'border-2 border-chip-ok-border bg-chip-ok-bg',
                   checked &&
-                  on &&
-                  !right &&
-                  'border-chip-critical-border bg-chip-critical-bg'
+                    on &&
+                    !right &&
+                    'border-2 border-dashed border-chip-critical-border bg-chip-critical-bg'
+                )}
+              >
+                <input
+                  type={several ? 'checkbox' : 'radio'}
+                  name={q.id}
+                  checked={on}
+                  disabled={controller ? checked : false}
+                  aria-describedby={descId}
+                  onChange={() => pick(o.id)}
+                />
+                <span className="type-body flex-1">{o.label}</span>
+                {checked && right && (
+                  <span
+                    aria-hidden="true"
+                    data-answer-mark="correct"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-chip-ok-border bg-card px-2 py-0.5 type-small font-semibold text-chip-ok-fg"
+                  >
+                    ✓ Correct
+                  </span>
+                )}
+                {checked && on && !right && (
+                  <span
+                    aria-hidden="true"
+                    data-answer-mark="incorrect"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-chip-critical-border bg-card px-2 py-0.5 type-small font-semibold text-chip-critical-fg"
+                  >
+                    ✗ Incorrect
+                  </span>
+                )}
+              </label>
+              {descId && (
+                <span id={descId} className="sr-only">
+                  {right && on
+                    ? 'Selected, correct answer'
+                    : right
+                      ? 'Correct answer'
+                      : 'Selected, incorrect answer'}
+                </span>
               )}
-            >
-              <input
-                type={several ? 'checkbox' : 'radio'}
-                name={q.id}
-                checked={on}
-                disabled={controller ? checked : false}
-                onChange={() => pick(o.id)}
-              />
-              <span className="type-body">{o.label}</span>
-              {controller && checked && right && <span className="sr-only">(right answer)</span>}
-            </label>
+            </React.Fragment>
           )
         })}
       </div>
       {checked && (
-        <div role="status" className="mt-2">
+        <div
+          ref={feedbackFocusRef}
+          role="status"
+          tabIndex={-1}
+          data-feedback-focus
+          className="mt-2 rounded-[4px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
           <p className="type-small">
             {correct ? 'Correct. ' : 'Not quite. '}
             {q.explanation}
+            {!correct && pickedLabels.length > 0 && rightLabels.length > 0 && (
+              <span className="sr-only">
+                {` You selected ${pickedLabels.join(', ')}; correct ${rightLabels.length > 1 ? 'answers' : 'answer'}: ${rightLabels.join(', ')}.`}
+              </span>
+            )}
+            {correct && pickedLabels.length > 0 && (
+              <span className="sr-only">{` You selected ${pickedLabels.join(', ')}.`}</span>
+            )}
           </p>
           {q.after?.(correct)}
         </div>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         {index > 0 && (
-          <RoleButton onClick={() => setIndex(index - 1)}>{verbLabel('back')}</RoleButton>
+          <RoleButton onClick={() => goQuestion(index - 1)}>{verbLabel('back')}</RoleButton>
         )}
         {controller && !checked && (
           <RoleButton
             emphasis="primary"
             disabled={pickedIds.length === 0}
-            onClick={() => controller.onCheck(q)}
+            onClick={() => {
+              pendingFeedbackFocusRef.current = true
+              controller.onCheck(q)
+            }}
           >
             Check answer
           </RoleButton>
         )}
         {!last && (!controller || checked) && (
-          <RoleButton emphasis="primary" disabled={!checked} onClick={() => setIndex(index + 1)}>
+          <RoleButton emphasis="primary" disabled={!checked} onClick={() => goQuestion(index + 1)}>
             {verbLabel('nextQuestion')}
           </RoleButton>
         )}
@@ -1112,7 +1240,10 @@ export function FormulaLine({
   className?: string
 }) {
   return (
-    <p data-slot-part="formula" className={cn('type-code rounded-2xl bg-muted/50 p-3', className)}>
+    <p
+      data-slot-part="formula"
+      className={cn('type-code rounded-[6px] bg-muted/50 p-3', className)}
+    >
       {children}
     </p>
   )
@@ -1263,7 +1394,7 @@ export function RecordExportBar({
           {menu && (
             <div
               role="menu"
-              className="absolute z-10 mt-1 flex min-w-40 flex-col rounded-2xl border border-border bg-popover p-1"
+              className="absolute z-10 mt-1 flex min-w-40 flex-col rounded-[6px] border border-border bg-popover p-1"
             >
               {downloads.map((d) => (
                 <RoleButton

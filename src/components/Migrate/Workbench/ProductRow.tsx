@@ -9,6 +9,7 @@ import { Chip } from '@/components/grammar'
 import { productFipsBadge, productSupportWord, productVerificationBadge } from './productStatus'
 import { ProductDetail } from './ProductDetail'
 import { HybridSupportBadges } from './HybridSupportBadges'
+import { MtcSupportBadges } from './MtcSupportBadges'
 import { proofFreshness } from './proofFreshness'
 
 interface ProductRowProps {
@@ -97,25 +98,24 @@ export function ProductRow({
             />
             <span className="text-sm font-semibold text-foreground">{product.softwareName}</span>
             {product.vendorId && (
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {product.vendorId}
-              </span>
+              <span className="font-mono type-code text-muted-foreground">{product.vendorId}</span>
             )}
             <Chip family="support" word={productSupportWord(product)} />
             <HybridSupportBadges product={product} />
+            <MtcSupportBadges product={product} />
             {fips && <Chip family="category" word={fips.label} />}
             <Chip family="evidence" word={verification.word} title={verification.title} />
             {sponsored && <Chip family="category" word="Sponsor" />}
             <Chip family="category" word={proof.label} title={proof.detail} />
             {extraBadges}
           </div>
-          <p className="mt-1 pl-6 font-mono text-[11px] text-muted-foreground">
+          <p className="mt-1 pl-6 font-mono type-code text-muted-foreground">
             {product.categoryName}
           </p>
           {/* One line of what the proof actually demonstrates, in the row
               rather than two clicks in. "The page stops asserting and starts
               evidencing" is the whole item. */}
-          <p className="mt-0.5 pl-6 text-[11px] leading-snug text-muted-foreground">
+          <p className="mt-0.5 pl-6 type-small leading-snug text-muted-foreground">
             {proof.detail}
           </p>
         </div>
@@ -126,7 +126,9 @@ export function ProductRow({
             className="shrink-0 min-h-touch md:min-h-0"
             onClick={onChoose}
             aria-label={
-              chosen ? `Remove ${product.softwareName} from plan` : `Choose ${product.softwareName}`
+              chosen
+                ? `Remove ${product.softwareName} from plan`
+                : `Add product ${product.softwareName}`
             }
           >
             {chosen ? (
@@ -135,7 +137,7 @@ export function ProductRow({
               </>
             ) : (
               <>
-                <Plus size={14} /> Choose
+                <Plus size={14} /> Add product
               </>
             )}
           </Button>

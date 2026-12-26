@@ -20,6 +20,7 @@ import {
   type PaymentComponent,
   type PaymentNetworkId,
 } from '../data/emvConstants'
+import { TagChip } from '@/components/grammar'
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -154,7 +155,7 @@ export const MigrationRiskMatrix: React.FC = () => {
             variant={view === 'matrix' ? 'default' : 'outline'}
             size="sm"
             onClick={() => setView('matrix')}
-            className="text-xs h-8 px-3"
+            className="max-md:min-h-touch text-xs h-8 px-3"
           >
             <BarChart3 size={12} className="mr-1" />
             Risk Matrix
@@ -163,7 +164,7 @@ export const MigrationRiskMatrix: React.FC = () => {
             variant={view === 'dag' ? 'default' : 'outline'}
             size="sm"
             onClick={() => setView('dag')}
-            className="text-xs h-8 px-3"
+            className="max-md:min-h-touch text-xs h-8 px-3"
           >
             <GitBranch size={12} className="mr-1" />
             Dependencies
@@ -173,7 +174,7 @@ export const MigrationRiskMatrix: React.FC = () => {
 
       {/* ── Risk Matrix View ───────────────────────────────────────── */}
       {view === 'matrix' && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="text-sm font-bold text-foreground mb-3">
             Severity vs. Migration Effort
           </div>
@@ -186,7 +187,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                 {[1, 2, 3, 4, 5].map((effort) => (
                   <div
                     key={effort}
-                    className="flex-1 text-center text-[10px] text-muted-foreground font-medium"
+                    className="flex-1 text-center type-small text-muted-foreground font-medium"
                   >
                     Effort {effort}
                   </div>
@@ -198,11 +199,11 @@ export const MigrationRiskMatrix: React.FC = () => {
                 <div key={severity} className="flex mb-1">
                   {/* Row label */}
                   <div className="w-20 shrink-0 flex items-center">
-                    <span
-                      className={`text-[10px] font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[severity]}`}
+                    <TagChip
+                      className={`rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[severity]}`}
                     >
                       {SEVERITY_LABELS[severity]}
-                    </span>
+                    </TagChip>
                   </div>
 
                   {/* Cells */}
@@ -226,19 +227,16 @@ export const MigrationRiskMatrix: React.FC = () => {
                             onClick={() =>
                               setSelectedComponentId(selectedComponentId === v.id ? null : v.id)
                             }
-                            className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[9px] font-medium transition-colors border cursor-pointer ${
+                            className={`max-md:min-h-touch h-auto whitespace-normal inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 type-small font-medium transition-colors border cursor-pointer ${
                               selectedComponentId === v.id
                                 ? 'border-primary bg-primary/20 text-primary'
                                 : `border-border bg-background/80 text-foreground hover:border-primary/30`
                             }`}
-                            title={v.componentLabel}
                           >
                             {v.hndlExposure && (
                               <AlertTriangle size={8} className="text-status-error shrink-0" />
                             )}
-                            <span className="truncate max-w-[80px]">
-                              {v.componentLabel.split(' ').slice(0, 2).join(' ')}
-                            </span>
+                            <span className="whitespace-normal text-left">{v.componentLabel}</span>
                           </Button>
                         ))}
                       </div>
@@ -250,7 +248,7 @@ export const MigrationRiskMatrix: React.FC = () => {
               {/* Axis label */}
               <div className="flex mt-1">
                 <div className="w-20 shrink-0" />
-                <div className="flex-1 text-center text-[10px] text-muted-foreground">
+                <div className="flex-1 text-center type-small text-muted-foreground">
                   Migration Effort (1 = easy, 5 = extremely hard) &rarr;
                 </div>
               </div>
@@ -261,11 +259,11 @@ export const MigrationRiskMatrix: React.FC = () => {
           <div className="flex items-center gap-4 mt-3">
             <div className="flex items-center gap-1">
               <AlertTriangle size={10} className="text-status-error" />
-              <span className="text-[10px] text-muted-foreground">HNDL Exposure</span>
+              <span className="type-small text-muted-foreground">HNDL Exposure</span>
             </div>
             <div className="flex items-center gap-1">
               <div className="w-3 h-3 rounded border border-primary bg-primary/20" />
-              <span className="text-[10px] text-muted-foreground">Selected</span>
+              <span className="type-small text-muted-foreground">Selected</span>
             </div>
           </div>
         </div>
@@ -273,7 +271,7 @@ export const MigrationRiskMatrix: React.FC = () => {
 
       {/* ── Dependency DAG View ────────────────────────────────────── */}
       {view === 'dag' && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="text-sm font-bold text-foreground mb-3">
             Illustrative Dependency Depth
           </div>
@@ -294,7 +292,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                 const isCriticalPath = depth === Math.max(...dagOrder.map((d) => d.depth))
                 return (
                   <div key={depth}>
-                    <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+                    <div className="type-eyebrow text-muted-foreground mb-1">
                       Depth {depth}
                       {depth === 0 && ' (No Prerequisites Recorded in This View)'}
                       {isCriticalPath && ' (Deepest Shown Dependency Level)'}
@@ -311,7 +309,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                               if (v)
                                 setSelectedComponentId(selectedComponentId === v.id ? null : v.id)
                             }}
-                            className={`rounded-lg p-2 border text-left transition-colors ${
+                            className={`max-md:min-h-touch rounded-lg p-2 border text-left transition-colors ${
                               isCriticalPath
                                 ? 'border-status-error/30 bg-status-error/5'
                                 : 'border-border bg-muted/20'
@@ -329,7 +327,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                             </div>
                             {vec && (
                               <span
-                                className={`text-[10px] font-bold rounded px-1 py-0 border mt-0.5 inline-block ${SEVERITY_COLORS[vec.severity]}`}
+                                className={`type-small font-bold rounded px-1 py-0 border mt-0.5 inline-block ${SEVERITY_COLORS[vec.severity]}`}
                               >
                                 {SEVERITY_LABELS[vec.severity]}
                               </span>
@@ -352,26 +350,24 @@ export const MigrationRiskMatrix: React.FC = () => {
 
       {/* ── Selected Component Detail Panel ────────────────────────── */}
       {selectedVector && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="text-sm font-bold text-foreground">{selectedVector.componentLabel}</div>
-            <span
-              className={`text-[10px] font-bold rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[selectedVector.severity]}`}
+            <TagChip
+              className={`rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[selectedVector.severity]}`}
             >
               {SEVERITY_LABELS[selectedVector.severity]}
-            </span>
+            </TagChip>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3">
             <div>
-              <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-                Current Crypto
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Current Crypto</div>
               <div className="flex flex-wrap gap-1">
                 {selectedVector.currentCrypto.map((c) => (
                   <span
                     key={c}
-                    className="text-[10px] font-mono bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
+                    className="type-code font-mono bg-muted rounded px-1.5 py-0.5 text-foreground border border-border"
                   >
                     {c}
                   </span>
@@ -379,16 +375,14 @@ export const MigrationRiskMatrix: React.FC = () => {
               </div>
             </div>
             <div>
-              <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-                Vulnerability
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Vulnerability</div>
               <p className="text-xs text-foreground">{selectedVector.vulnerability}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
-            <div className="bg-muted/30 rounded-lg p-2 border border-border text-center">
-              <div className="text-[10px] text-muted-foreground">Effort</div>
+            <div className="p-2 text-center">
+              <div className="type-small text-muted-foreground">Effort</div>
               <div className="flex items-center justify-center gap-0.5 mt-1">
                 {Array.from({ length: 5 }, (_, i) => (
                   <div
@@ -404,8 +398,8 @@ export const MigrationRiskMatrix: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-muted/30 rounded-lg p-2 border border-border text-center">
-              <div className="text-[10px] text-muted-foreground">HNDL</div>
+            <div className="p-2 text-center">
+              <div className="type-small text-muted-foreground">HNDL</div>
               {selectedVector.hndlExposure ? (
                 <div className="flex items-center justify-center gap-1 mt-1">
                   <Eye size={14} className="text-status-error" />
@@ -419,13 +413,13 @@ export const MigrationRiskMatrix: React.FC = () => {
               )}
             </div>
 
-            <div className="bg-muted/30 rounded-lg p-2 border border-border text-center">
-              <div className="text-[10px] text-muted-foreground">Scale</div>
-              <p className="text-[10px] text-foreground mt-1">{selectedVector.affectedScale}</p>
+            <div className="p-2 text-center">
+              <div className="type-small text-muted-foreground">Scale</div>
+              <p className="type-small text-foreground mt-1">{selectedVector.affectedScale}</p>
             </div>
 
-            <div className="bg-muted/30 rounded-lg p-2 border border-border text-center">
-              <div className="text-[10px] text-muted-foreground">Timeline</div>
+            <div className="p-2 text-center">
+              <div className="type-small text-muted-foreground">Timeline</div>
               <div className="text-xs font-mono font-bold text-foreground mt-1">
                 {selectedVector.migrationTimeline}
               </div>
@@ -434,9 +428,7 @@ export const MigrationRiskMatrix: React.FC = () => {
 
           {/* PQC Solutions */}
           <div className="mb-3">
-            <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-              PQC Solutions
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-1">PQC Solutions</div>
             <ul className="space-y-1">
               {selectedVector.pqcSolution.map((sol) => (
                 <li key={sol} className="flex items-start gap-1.5 text-xs text-foreground">
@@ -450,7 +442,7 @@ export const MigrationRiskMatrix: React.FC = () => {
           {/* Dependencies */}
           {selectedVector.dependencies.length > 0 && (
             <div className="mb-3">
-              <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
+              <div className="type-eyebrow text-muted-foreground mb-1">
                 Recorded dependencies in this sample plan
               </div>
               <div className="flex flex-wrap gap-1">
@@ -463,7 +455,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                       onClick={() => {
                         if (depVec) setSelectedComponentId(depVec.id)
                       }}
-                      className="inline-flex items-center gap-1 text-[10px] rounded px-1.5 py-0.5 bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors cursor-pointer"
+                      className="max-md:min-h-touch inline-flex items-center gap-1 type-small rounded px-1.5 py-0.5 bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors cursor-pointer"
                     >
                       <ArrowRight size={8} />
                       {depVec?.componentLabel ?? dep}
@@ -478,9 +470,9 @@ export const MigrationRiskMatrix: React.FC = () => {
           {selectedVector.crossModuleRef && (
             <div className="flex items-center gap-1.5 text-xs text-primary">
               <ExternalLink size={12} />
-              <a href={selectedVector.crossModuleRef} className="hover:underline">
+              <Link to={selectedVector.crossModuleRef} className="hover:underline">
                 Related module: {selectedVector.crossModuleRef}
-              </a>
+              </Link>
             </div>
           )}
         </div>
@@ -490,7 +482,7 @@ export const MigrationRiskMatrix: React.FC = () => {
       {/* relative: the year/deadline labels are absolutely positioned; without a
           positioned ancestor they escaped to the page and widened it on phones. */}
       <div
-        className="glass-panel p-4 relative overflow-x-auto"
+        className="rounded-2xl border border-border bg-card p-4 relative overflow-x-auto"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; making it focusable is axe's documented fix for `scrollable-region-focusable` (same pattern as ui/ScrollFadeContainer.tsx).
         tabIndex={0}
         role="region"
@@ -504,7 +496,7 @@ export const MigrationRiskMatrix: React.FC = () => {
             {/* Simpler inline year labels */}
             {[2025, 2027, 2029, 2031, 2033, 2035].map((year) => (
               <div key={year} className="flex-1 text-center">
-                <span className="text-[10px] font-mono text-muted-foreground">{year}</span>
+                <span className="type-code font-mono text-muted-foreground">{year}</span>
               </div>
             ))}
           </div>
@@ -515,7 +507,11 @@ export const MigrationRiskMatrix: React.FC = () => {
             <div className="w-40 shrink-0" />
             <div className="flex-1 relative h-3">
               {[
-                { year: 2026, label: 'PCI 4.0', color: 'text-status-warning' },
+                {
+                  year: 2025,
+                  label: 'PCI DSS v4.0.1 new requirements apply (31 Mar 2025)',
+                  color: 'text-status-warning',
+                },
                 { year: 2030, label: 'RSA/ECC deprecated after 2030', color: 'text-status-error' },
                 { year: 2035, label: 'RSA/ECC disallowed after 2035', color: 'text-status-error' },
               ].map((deadline) => {
@@ -526,7 +522,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                     className="absolute top-0 whitespace-nowrap"
                     style={{ left: `${pct}%`, transform: `translateX(-${pct}%)` }}
                   >
-                    <div className={`text-[8px] font-bold ${deadline.color}`}>{deadline.label}</div>
+                    <div className={`type-small font-bold ${deadline.color}`}>{deadline.label}</div>
                   </div>
                 )
               })}
@@ -535,7 +531,7 @@ export const MigrationRiskMatrix: React.FC = () => {
 
           {/* Component bars */}
           <div className="space-y-1.5">
-            {filteredVectors
+            {[...filteredVectors]
               .sort(
                 (a, b) =>
                   SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] ||
@@ -562,12 +558,12 @@ export const MigrationRiskMatrix: React.FC = () => {
                     onClick={() =>
                       setSelectedComponentId(selectedComponentId === v.id ? null : v.id)
                     }
-                    className={`flex items-center gap-2 w-full text-left transition-colors rounded ${
+                    className={`max-md:min-h-touch flex items-center gap-2 w-full text-left transition-colors rounded ${
                       selectedComponentId === v.id ? 'bg-muted/30' : 'hover:bg-muted/20'
                     }`}
                   >
                     <div className="w-40 shrink-0 text-right pr-2">
-                      <span className="text-[10px] text-foreground font-medium truncate block">
+                      <span className="type-small text-foreground font-medium truncate block">
                         {v.componentLabel}
                       </span>
                     </div>
@@ -588,7 +584,7 @@ export const MigrationRiskMatrix: React.FC = () => {
                         </div>
                       )}
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-[8px] font-mono text-foreground font-medium">
+                        <span className="type-code font-mono text-foreground font-medium">
                           {v.migrationTimeline}
                         </span>
                       </div>
@@ -612,16 +608,16 @@ export const MigrationRiskMatrix: React.FC = () => {
               return (
                 <div key={sev} className="flex items-center gap-1">
                   <div className={`w-3 h-3 rounded ${barColor} border border-border`} />
-                  <span className="text-[10px] text-muted-foreground">{SEVERITY_LABELS[sev]}</span>
+                  <span className="type-small text-muted-foreground">{SEVERITY_LABELS[sev]}</span>
                 </div>
               )
             })}
             <div className="flex items-center gap-1">
               <AlertTriangle size={10} className="text-status-error" />
-              <span className="text-[10px] text-muted-foreground">HNDL Exposed</span>
+              <span className="type-small text-muted-foreground">HNDL Exposed</span>
             </div>
           </div>
-          <p className="mt-2 text-[10px] text-muted-foreground">
+          <p className="mt-2 type-small text-muted-foreground">
             The 2030 and 2035 markers are the transition trajectory in{' '}
             <Link to="/library?ref=NIST%20IR%208547" className="text-primary hover:underline">
               NIST IR 8547

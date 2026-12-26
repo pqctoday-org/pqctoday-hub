@@ -8,8 +8,8 @@
  */
 import { useState } from 'react'
 import { FileSearch, Info } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { EDITIONS } from '../data/editionData'
+import { RoleButton } from '@/components/grammar'
 
 export const SpecVsQuantum = () => {
   const [selectedId, setSelectedId] = useState(EDITIONS[0].id)
@@ -17,13 +17,13 @@ export const SpecVsQuantum = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <FileSearch size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Spec vs Quantum</h3>
+            <h3 className="type-block-title">Spec vs Quantum</h3>
             <p className="text-sm text-muted-foreground">
               What does each edition specify, and what does its text say about quantum computing?
             </p>
@@ -31,27 +31,30 @@ export const SpecVsQuantum = () => {
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Edition">
           {EDITIONS.map((x) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={x.id}
               type="button"
-              variant={selectedId === x.id ? 'gradient' : 'outline'}
               onClick={() => setSelectedId(x.id)}
               className="px-3 py-1 text-xs"
               aria-pressed={selectedId === x.id}
             >
               {x.name}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </section>
 
-      <section className="glass-panel p-6 space-y-4" aria-live="polite">
-        <h4 className="font-semibold">
+      <section
+        className="rounded-2xl border border-border bg-card p-6 space-y-4"
+        aria-live="polite"
+      >
+        <h4 className="type-block-title">
           {e.name}: {e.edition}
         </h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               Public-key mechanisms this lesson draws from it
             </p>
             {e.publicKey.length > 0 ? (
@@ -65,7 +68,7 @@ export const SpecVsQuantum = () => {
             )}
           </div>
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               Symmetric and hash primitives drawn from it
             </p>
             <ul className="mt-1 list-disc pl-5 text-sm text-foreground space-y-1">
@@ -78,7 +81,7 @@ export const SpecVsQuantum = () => {
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30">
           <p className="text-sm text-foreground">
             <strong>Does the text of this edition mention quantum computing?</strong>{' '}
-            {e.mentionsQuantum ? 'Yes.' : 'No.'}
+            {e.mentionsQuantum ? 'Yes.' : 'No.'} {e.quantumNote}
           </p>
         </div>
         <p className="text-sm text-muted-foreground">{e.scope}</p>

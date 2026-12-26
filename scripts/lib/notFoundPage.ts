@@ -25,7 +25,7 @@ import {
 /** Marks the head tags this page adds, so the app can remove them once it has taken over. */
 export const STATIC_404_ATTRIBUTE = 'data-static-404'
 
-const REMOVED_FROM_HEAD = [
+export const REMOVED_FROM_HEAD = [
   'title',
   'meta[name="description"]',
   'meta[name="robots"]',

@@ -2,10 +2,12 @@
 import { test, expect } from './fixtures/blockAnalytics'
 
 async function startQuizFromSetup(page: import('@playwright/test').Page) {
-  // The setup asks one question at a time; the last step says Start.
+  // Focused ?category= routes open directly to a Start button; unfiltered setup steps through Continue → Start.
   const start = page.getByRole('button', { name: 'Start', exact: true })
+  const cont = page.getByRole('button', { name: 'Continue' })
+  await expect(start.or(cont).first()).toBeVisible({ timeout: 20_000 })
   while ((await start.count()) === 0) {
-    await page.getByRole('button', { name: 'Continue' }).click()
+    await cont.click()
   }
   await start.click()
 }
@@ -54,7 +56,7 @@ test('a missed HNDL question leads to a fresh example without changing the score
   await tab.close()
 
   await expect(stem).toBeVisible()
-  await page.getByText('Try the same concept in a new example', { exact: true }).click()
+  await page.getByRole('button', { name: 'Try the same concept in a new example' }).click()
   const followUp = page.getByRole('group', { name: /A recording must stay confidential/ })
   await followUp.getByRole('button', { name: /only if it is captured after/ }).click()
   await expect(page.getByText(/^Try again\. A captured copy/)).toBeVisible()

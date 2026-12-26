@@ -2,7 +2,7 @@
 /**
  * The "Where do I start?" routing rules, shared by the desktop disclosure
  * (WhereToStartTree) and the phone's Guided tab (MobileGuidedRoutingView), so the
- * two cannot drift: six statements about where a migration programme stands today,
+ * two cannot drift: six statements about where a migration program stands today,
  * each pointing at one first module or page, plus the framework crosswalk read off
  * the canonical phase model. Pure data and lookups: no JSX, no routing.
  *
@@ -53,7 +53,7 @@ export const START_BRANCHES: readonly StartBranch[] = [
     id: 'inventory-no-priorities',
     question: 'Have an inventory, but no risk priorities',
     rationale:
-      'You are at Risk Scoring. Produce a prioritised, two-track backlog from your inventory.',
+      'You are at Risk Scoring. Produce a prioritized, two-track backlog from your inventory.',
     to: '/learn/pqc-risk-management',
     cta: 'Start: PQC Risk Management',
     phase: 'p3',

@@ -22,11 +22,15 @@ export interface RunActionItem {
 export function RunActionsMenu({
   items,
   triggerClassName,
+  placement = 'board',
 }: {
   items: RunActionItem[]
   /** 09-28 nav remediation (WP6.3): the default trigger is styled for the dark
    *  desktop header; the phone's light screens pass their own. */
   triggerClassName?: string
+  /** `board` drops the menu under its button from 768 px up. `phone` keeps it pinned to the
+   *  screen at any width, because a phone on its side is wider than that. */
+  placement?: 'board' | 'phone'
 }) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -67,7 +71,7 @@ export function RunActionsMenu({
         onClick={() => setOpen((v) => !v)}
         className={
           triggerClassName ??
-          'h-auto rounded-md border border-background/20 px-2.5 py-1.5 font-mono text-sim-chip font-bold text-background/70 hover:bg-background/10'
+          'h-auto rounded-md border border-border px-2.5 py-1.5 font-mono text-sim-chip font-bold text-muted-foreground hover:bg-muted'
         }
       >
         ⋯
@@ -76,7 +80,11 @@ export function RunActionsMenu({
         <div
           role="menu"
           aria-label="More run actions"
-          className="fixed right-4 top-16 z-50 w-60 overflow-hidden rounded-lg border border-border bg-card py-1 text-foreground shadow-lg md:absolute md:right-0 md:top-full md:mt-1"
+          className={`fixed right-4 top-16 z-50 w-60 rounded-lg border border-border bg-card py-1 text-foreground shadow-lg ${
+            placement === 'phone'
+              ? 'max-h-[calc(100dvh-5rem)] overflow-y-auto'
+              : 'overflow-hidden md:absolute md:right-0 md:top-full md:mt-1'
+          }`}
         >
           {items.map((it) => (
             <Button

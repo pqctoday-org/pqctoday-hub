@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -49,25 +50,25 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
       badge: 'TLS',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Windows Server 2025 has begun shipping X25519MLKEM768 support through its 2025-2026 servicing updates (verify the exact build/KB and whether it is on by default in your image).',
+        'Windows Server 2025 added X25519MLKEM768 support in update KB5099536, and it is off by default.',
       config: { step: 1 },
     },
     {
       id: 'ssh-migration',
       title: '3. SSH Host Key Migration',
       description:
-        'Walk through the 4-step SSH host key migration wizard: generate an ML-DSA-65 host key, update sshd_config to advertise both classical and PQC keys, update client known_hosts, and verify client compatibility. Check the client compatibility matrix to understand which SSH clients support the new ssh-mldsa65 key type.',
+        'Walk through the 4-step SSH host key migration wizard: generate a post-quantum host key, update sshd_config to advertise both classical and PQC keys, update client known_hosts, and verify client compatibility. Check the client compatibility matrix to see which SSH clients support post-quantum host keys or key exchange.',
       badge: 'SSH',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'ML-DSA-65 host keys are 1,952 B public / 3,309 B signature — vs Ed25519 at 32 B / 64 B. The ML-DSA SSH host key types named in this lesson come from Internet-Drafts, which are not standards, so this lesson keeps Ed25519 host keys as a fallback. For session encryption a hybrid key exchange has been available longer: sntrup761x25519-sha512 initially, by default since OpenSSH 9.0 (April 2022), and then the ML-KEM-based mlkem768x25519-sha256, added in OpenSSH 9.9 and made the new default in OpenSSH 10.0 (April 2025).',
+        'ML-DSA-65 host keys are 1,952 B public / 3,309 B signature — vs Ed25519 at 32 B / 64 B. The ML-DSA SSH host key types named in this lesson come from Internet-Drafts, which are not standards, so this lesson keeps Ed25519 host keys as a fallback. For session encryption a hybrid key exchange has been available longer: sntrup761x25519-sha512@openssh.com initially, by default since OpenSSH 9.0 (April 2022), and then the ML-KEM-based mlkem768x25519-sha256, added in OpenSSH 9.9 and made the new default in OpenSSH 10.0 (April 2025).',
       config: { step: 2 },
     },
     {
       id: 'package-signing',
       title: '4. Package Signing Migration',
       description:
-        'Compare RPM and DEB package signing workflows between classical GPG (RSA-4096) and PQC (ML-DSA-65). Step through each signing and verification command for both formats. Examine the repository trust chain from root signing key down to individual package verification.',
+        'Compare classical GPG (RSA-4096) signing with post-quantum paths: a hybrid ML-DSA-87 + Ed448 signature for RPM, and a lab-only ML-DSA-65 detached signature for DEB. Step through the signing and verification commands. Examine the repository trust chain from root signing key down to individual package verification.',
       badge: 'Packages',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
@@ -95,11 +96,11 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master OS-level PQC migration — from crypto component
-          inventory to FIPS compatibility analysis. Each exercise pre-configures the Workshop
-          &mdash; click &quot;Load &amp; Run&quot; to begin.
+          inventory to FIPS compatibility analysis. Each exercise opens the matching Workshop step
+          &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 
@@ -109,9 +110,9 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -121,13 +122,11 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -139,19 +138,19 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about OS-level PQC migration.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=os-pqc')}
+            className="flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

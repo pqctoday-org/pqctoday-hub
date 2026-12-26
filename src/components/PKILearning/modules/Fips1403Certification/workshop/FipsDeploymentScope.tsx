@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 
 const scope = {
   version: '2.4.1',
@@ -26,7 +27,7 @@ export function FipsDeploymentScope() {
 
   return (
     <section aria-labelledby={id} className="space-y-3 rounded-lg border border-border p-4">
-      <h3 id={id} className="font-semibold text-foreground">
+      <h3 id={id} className="type-block-title">
         Check whether the validation record covers a deployment
       </h3>
       <p className="text-sm text-muted-foreground">
@@ -34,7 +35,7 @@ export function FipsDeploymentScope() {
         environment and decide whether this record supports the same claim.
       </p>
       <div className="space-y-1 rounded-md bg-muted/50 p-3 text-sm">
-        <h4 className="font-medium">Fictional Arden software cryptographic module</h4>
+        <h4 className="type-block-title">Fictional Arden software cryptographic module</h4>
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {fields.map((field) => (
             <div key={field.id}>
@@ -51,22 +52,19 @@ export function FipsDeploymentScope() {
             <label htmlFor={`${id}-${field.id}`} className="block text-xs font-medium">
               {field.label}
             </label>
-            {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright selectOption tests */}
-            <select
-              id={`${id}-${field.id}`}
-              value={deployment[field.id]}
-              onChange={(event) => {
-                setDeployment({ ...deployment, [field.id]: event.target.value })
+            <FilterDropdown
+              noContainer
+              hideDefaultOption
+              triggerId={`${id}-${field.id}`}
+              ariaLabel={field.label}
+              className="mt-1 w-full"
+              selectedId={deployment[field.id]}
+              items={field.options.map((option) => ({ id: option, label: option }))}
+              onSelect={(value) => {
+                setDeployment({ ...deployment, [field.id]: value })
                 setAssessed(false)
               }}
-              className="mt-1 w-full rounded-md border border-input bg-background p-2 text-sm"
-            >
-              {field.options.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         ))}
       </fieldset>

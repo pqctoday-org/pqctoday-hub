@@ -23,8 +23,8 @@ export function SemanticSearchHint(props: {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Sparkles size={12} className="animate-pulse text-primary/60" aria-hidden="true" />
+      <div className="flex items-center gap-2 type-small text-muted-foreground">
+        <Sparkles size={12} className="text-primary/60" aria-hidden="true" />
         <span>Loading semantic search…</span>
       </div>
     )
@@ -32,7 +32,7 @@ export function SemanticSearchHint(props: {
 
   if (mode === 'semantic' && semanticHitCount > 0) {
     return (
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 type-small text-muted-foreground">
         <Sparkles size={12} className="text-primary" aria-hidden="true" />
         <span>
           Expanded with semantically <strong className="text-foreground">{noun}</strong> matches

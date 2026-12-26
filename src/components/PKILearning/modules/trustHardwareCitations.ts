@@ -23,6 +23,7 @@ export const TRUST_HARDWARE_CITATIONS = {
     'Tessera-Integrated-HSM-SDK-tessera-sw-README',
     'Open-source-Integrated-HSM-for-hardware-security-Microsoft-A',
     'Advancing-hardware-security-through-open-source-collaboratio',
+    'Caliptra-RTL-v2.2.0',
     'Azure-Key-Vault-Managed-HSM-Overview',
     'Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M',
     'Cryptographic-Algorithm-Validation-Program-CAVP-Primus-HSM-M-2',
@@ -36,6 +37,7 @@ export const TRUST_HARDWARE_CITATIONS = {
     'Caliptra-A-Datacenter-System-on-a-Chip-SoC-Root-of-Trust-RoT',
     'ML-DSA-Documentation-Caliptra-2-1-Documentation-Adams-Bridge',
     'Advancing-hardware-security-through-open-source-collaboratio',
+    'Caliptra-RTL-v2.2.0',
   ],
   'pqc-hw-acceleration': [
     'Hardware-Specification-Caliptra-2-1-Documentation',
@@ -48,6 +50,7 @@ export const TRUST_HARDWARE_CITATIONS = {
     'tessera-abr-params-pkg-sv-ML-DSA-and-ML-KEM-accelerator-para',
     'Tessera-Integrated-HSM-Chip-Requirements-Specification-0-5-0',
     'Advancing-hardware-security-through-open-source-collaboratio',
+    'Caliptra-RTL-v2.2.0',
   ],
   'kms-pqc': [
     'Secure-Key-Release-with-Azure-Key-Vault-and-Azure-Confidenti',

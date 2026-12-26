@@ -9,8 +9,7 @@
 // complete/phase banners, persona seeding, analytics, CSWP-3.9 badge). A
 // completed assessment does NOT auto-redirect — the user decides.
 //
-// This is the DEFAULT /assess route; the previous page is preserved at
-// /assess/legacy.
+// This is the DEFAULT /assess route.
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { RotateCcw, PlayCircle, FileBarChart, X, LayoutDashboard } from 'lucide-react'
@@ -21,7 +20,6 @@ import { complianceFrameworks } from '../../../data/complianceData'
 import { isSimResumePending } from '../../Simulation/simChrome'
 import { metadata } from '../../../data/industryAssessConfig'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
-import { cn } from '@/lib/utils'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhaseFilter } from '../../../hooks/usePhaseFilter'
 import { FRAMEWORK_PHASES } from '../../../data/frameworkPhases'
@@ -30,6 +28,8 @@ import { usePersonaStore } from '../../../store/usePersonaStore'
 import { PERSONA_NAV_PATHS, PERSONA_RECOMMENDED_MODE } from '../../../data/personaConfig'
 import { useSeedAssessFromPersona } from '../../../hooks/assessment/useSeedAssessFromPersona'
 import { NoticeLine, PageHeader, RoleButton } from '@/components/grammar'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { PILOT_ASSESS } from '@/data/pilotGrammarCopy'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import { logAssessComplete } from '../../../utils/analytics'
@@ -42,11 +42,12 @@ import {
   storeIndexOf,
   renderOrderFor,
   firstIncompleteStepStoreIndex,
+  hasAnyAnswer,
   resumePosition,
   RENDER_ORDER_QUICK,
   type AssessStepKey,
 } from './assessFlowModel'
-import { formatDataSourceLine, formatDateTime } from '@/lib/format'
+import { formatDateTime } from '@/lib/format'
 import { TRACK_INFO } from './assessFlowModel'
 
 // Legacy-order step labels (the meaning of store.currentStep). Used by the
@@ -79,6 +80,7 @@ export const AssessViewRedesign: React.FC<{
   simEmbed?: boolean
   onComplete?: () => void
 }> = ({ simEmbed = false, onComplete }) => {
+  const phone = useIsMobileShell()
   const phoneGutter = usePhoneGutter(simEmbed)
   const forYou = usePersonaForYou('/assess')
   const navigate = useNavigate()
@@ -206,6 +208,18 @@ export const AssessViewRedesign: React.FC<{
       RENDER_ORDER_QUICK
     )
 
+  // Switch track without falsely marking an untouched 0-answer wizard as "in-progress"
+  // (merely browsing Full Track before answering any question should keep Command Center
+  // at "not-started").
+  const applyModeSelection = (mode: AssessmentMode | null) => {
+    const before = useAssessmentStore.getState()
+    const untouched = before.assessmentStatus === 'not-started' && !hasAnyAnswer(before)
+    setAssessmentMode(mode)
+    if (untouched) {
+      useAssessmentStore.setState({ assessmentStatus: 'not-started' })
+    }
+  }
+
   // ?mode=quick|comprehensive — force track, once. The param is consumed so it
   // cannot override a later track pick or switch the next time the URL changes
   // (the wizard rewrites ?step= on every move).
@@ -214,7 +228,7 @@ export const AssessViewRedesign: React.FC<{
     if (m !== 'quick' && m !== 'comprehensive') return
     const current = useAssessmentStore.getState().assessmentMode
     if (current !== m) {
-      setAssessmentMode(m)
+      applyModeSelection(m)
       if (current === 'quick' && m === 'comprehensive') {
         const landing = upgradeToFullStep()
         if (landing !== null) setStep(landing)
@@ -234,10 +248,16 @@ export const AssessViewRedesign: React.FC<{
   // The page opens on step 1 of Fast track under the Fast / Full tabs (there is no chooser); the
   // reader's own pick of a tab is kept. The role's recommended track is named in the report line.
   const effectiveAssessmentMode: AssessmentMode = assessmentMode ?? 'quick'
-  // Once the reader has answered the first question the track on screen is stored with the answers.
+  // Once the reader has answered the first question, store the active track and mark the
+  // assessment in-progress (never downgrading an already-completed assessment).
   useEffect(() => {
-    if (!assessmentMode && industry) setAssessmentMode('quick')
-  }, [assessmentMode, industry, setAssessmentMode])
+    if (!industry) return
+    if (!assessmentMode && assessmentStatus !== 'complete') {
+      setAssessmentMode('quick')
+    } else if (assessmentStatus === 'not-started') {
+      useAssessmentStore.setState({ assessmentStatus: 'in-progress' })
+    }
+  }, [assessmentMode, assessmentStatus, industry, setAssessmentMode])
 
   // From the second question on, the header is its title line: the question and Continue stay on
   // one screen. The chooser, review and done screens keep the full header.
@@ -251,7 +271,7 @@ export const AssessViewRedesign: React.FC<{
 
   // Back to the start (Retake): no track picked, so the page opens on step 1 again.
   const backToStart = () => {
-    setAssessmentMode(null)
+    applyModeSelection(null)
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev)
@@ -281,7 +301,7 @@ export const AssessViewRedesign: React.FC<{
   const handleSwitchTrack = (mode: AssessmentMode) => {
     if (mode === effectiveAssessmentMode) return
     const curKey = keyAtStoreIndex(effectiveAssessmentMode, currentStep)
-    setAssessmentMode(mode)
+    applyModeSelection(mode)
     const upgradeLanding =
       effectiveAssessmentMode === 'quick' && mode === 'comprehensive' ? upgradeToFullStep() : null
     if (upgradeLanding !== null) {
@@ -303,23 +323,21 @@ export const AssessViewRedesign: React.FC<{
     setScreen('wizard')
   }
 
-  // Generate from review → mark complete + show the done screen (the upsell
-  // lives there). The report is opened from the done screen's button.
+  // Generate from review → mark complete and open the report, which carries the
+  // full-track offer. The done screen is only reached by its own address.
   const generate = () => {
-    // Snapshot the live CSV facts for every selected framework so the Report
+    // Snapshot the live CSV facts for every assessed framework so the Report
     // can later detect if a deadline or label changed after this assessment.
-    const snapshots = myFrameworks.flatMap((id) => {
-      const fw = complianceFrameworks.find((f) => f.id === id)
-      if (!fw) return []
-      return [
-        {
-          id: fw.id,
-          label: fw.label,
-          deadline: fw.deadline,
-          deadlineYear: fw.deadlineYear ?? undefined,
-        },
-      ]
-    })
+    const { importComplianceSelection, complianceRequirements } = useAssessmentStore.getState()
+    const assessedFrameworks = importComplianceSelection
+      ? complianceFrameworks.filter((f) => myFrameworks.includes(f.id))
+      : complianceFrameworks.filter((f) => complianceRequirements.includes(f.label))
+    const snapshots = assessedFrameworks.map((fw) => ({
+      id: fw.id,
+      label: fw.label,
+      deadline: fw.deadline,
+      deadlineYear: fw.deadlineYear ?? undefined,
+    }))
     snapshotFrameworks(snapshots)
     markComplete()
     logAssessComplete(selectedPersona ?? 'unknown')
@@ -336,7 +354,7 @@ export const AssessViewRedesign: React.FC<{
       navigate('/simulation')
       return
     }
-    setScreen('done')
+    navigate('/report')
   }
 
   // Retake from done → clear answers, back to the chooser.
@@ -384,9 +402,7 @@ export const AssessViewRedesign: React.FC<{
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     setPageActions({
       title: 'PQC Risk Assessment',
-      dataSource: metadata
-        ? formatDataSourceLine(metadata.filename, metadata.lastUpdate)
-        : undefined,
+      dataSource: metadata ? { name: metadata.filename, updated: metadata.lastUpdate } : undefined,
       endorseUrl: buildEndorsementUrl({
         category: 'pqc-tool-endorsement',
         title: 'Endorse: PQC Risk Assessment',
@@ -420,20 +436,23 @@ export const AssessViewRedesign: React.FC<{
     screen === 'wizard' && currentStep === 0 && assessmentStatus !== 'complete' && !industry ? (
       <>
         <p className="type-small text-muted-foreground">
-          Assess a documented example organisation instead — every question pre-answered, and the
+          Assess a documented example organization instead — every question pre-answered, and the
           report says on its face that it came from a reference estate.
         </p>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-2 flex flex-col border-t border-border">
           {REFERENCE_ESTATES.map((estate) => (
-            <RoleButton
+            <div
               key={estate.id}
-              emphasis="secondary"
-              dense
-              onClick={() => handleStartScenario(estate.id)}
-              title={estate.basis}
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-3"
             >
-              {estate.label}
-            </RoleButton>
+              <div className="min-w-0 flex-1">
+                <p className="type-small font-semibold text-foreground">{estate.label}</p>
+                <p className="type-small text-muted-foreground">{estate.summary}</p>
+              </div>
+              <RoleButton emphasis="secondary" dense onClick={() => handleStartScenario(estate.id)}>
+                {estate.label}
+              </RoleButton>
+            </div>
           ))}
         </div>
       </>
@@ -442,14 +461,12 @@ export const AssessViewRedesign: React.FC<{
   // The page header (decisions 114 and 25: from the second question on, its title line only).
   const header = simEmbed ? undefined : (
     <PageHeader
-      eyebrow={compactHeader ? undefined : 'Assess'}
       title="PQC Risk Assessment"
-      summary={
-        compactHeader
-          ? undefined
-          : 'Explore how self-reported inputs can shape PQC priorities, migration questions, and next learning steps.'
-      }
-      count={{ value: TRACK_INFO.comprehensive.count, unit: 'questions' }}
+      // On a phone the room goes to the first question and its answers.
+      editorialQuestion={compactHeader || phone ? undefined : 'Where should we start?'}
+      decision={compactHeader ? undefined : PILOT_ASSESS.decision}
+      takeaway={compactHeader ? undefined : PILOT_ASSESS.takeaway}
+      count={{ value: TRACK_INFO[effectiveAssessmentMode].count, unit: 'questions' }}
       titleClassName="page-title"
       forYou={compactHeader ? undefined : forYou}
     />
@@ -464,6 +481,7 @@ export const AssessViewRedesign: React.FC<{
   const notice = simEmbed ? undefined : (
     <>
       <NoticeLine
+        compact
         notA="a scan, audit, or compliance determination"
         more={
           <>
@@ -505,7 +523,7 @@ export const AssessViewRedesign: React.FC<{
       )}
       {showCompleteNote && (
         <NoticeLine
-          text="Your assessment is complete. Edit any answer below to update it, view your educational report, or open the Business Center to explore next steps."
+          text="Your assessment is complete. Edit any answer below to update it, view your educational report, or open the Command Center to explore next steps."
           actions={
             <>
               <RoleButton emphasis="quiet" dense onClick={() => navigate('/report')}>
@@ -556,7 +574,7 @@ export const AssessViewRedesign: React.FC<{
   )
 
   return (
-    <div className={cn('animate-fade-in', phoneGutter)}>
+    <div className={phoneGutter}>
       {screen === 'review' ? (
         <AssessReview
           header={header}

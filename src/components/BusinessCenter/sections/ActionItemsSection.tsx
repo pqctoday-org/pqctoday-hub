@@ -2,9 +2,10 @@
 //
 // The next steps of the page (UX grammar block 6): one card per step, ordered by priority, with
 // what it is for, the profile facts that put it here, and one Open action.
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CheckCircle2 } from 'lucide-react'
-import { CardGrid, Chip, type GridCard } from '@/components/grammar'
+import { CardGrid, Chip, RoleButton, type GridCard } from '@/components/grammar'
 import type { BusinessMetrics } from '../hooks/useBusinessMetrics'
 
 export interface ActionItemsSectionProps {
@@ -16,8 +17,10 @@ export interface ActionItemsSectionProps {
 
 export function ActionItemsSection({ metrics, cap }: ActionItemsSectionProps) {
   const navigate = useNavigate()
+  const [expanded, setExpanded] = useState(false)
   const allItems = metrics.actionItems
-  const visibleItems = cap !== undefined ? allItems.slice(0, cap) : allItems
+  const isCapped = cap !== undefined && !expanded && allItems.length > cap
+  const visibleItems = isCapped ? allItems.slice(0, cap) : allItems
   const hiddenCount = allItems.length - visibleItems.length
 
   if (allItems.length === 0) {
@@ -59,15 +62,17 @@ export function ActionItemsSection({ metrics, cap }: ActionItemsSectionProps) {
       <CardGrid
         title="Next steps"
         hideTitle={false}
-        aside="Personalised to your industry, persona, and assessment so far."
+        aside="Personalized to your industry, persona, and assessment so far."
         cards={cards}
       />
-      {hiddenCount > 0 && (
-        <p className="type-small text-muted-foreground">
-          +{hiddenCount} more next-step{hiddenCount === 1 ? '' : 's'} available — switch persona to{' '}
-          <span className="font-semibold text-foreground">developer</span> or{' '}
-          <span className="font-semibold text-foreground">researcher</span> to see all.
-        </p>
+      {(hiddenCount > 0 || (expanded && cap !== undefined && allItems.length > cap)) && (
+        <div>
+          <RoleButton emphasis="quiet" dense onClick={() => setExpanded((v) => !v)}>
+            {expanded
+              ? 'Show fewer next steps'
+              : `Show ${hiddenCount} more next step${hiddenCount === 1 ? '' : 's'}`}
+          </RoleButton>
+        </div>
       )}
     </div>
   )

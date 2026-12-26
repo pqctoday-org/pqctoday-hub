@@ -48,6 +48,9 @@ import { libraryFreshnessChip, libraryLifecycleChip } from './redesign/libraryCh
 import { documentDatesText, publisherStatusText, trustInfo } from './redesign/libraryPills'
 import { canonicalRegionCodes, regionLabel } from './redesign/libraryRegions'
 import { ruleBasedConfidenceLabel } from './ruleBasedConfidence'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { hasWorldLibraryRef } from '@/components/World/worldCoverage'
+import { worldLibraryHref } from '@/components/World/worldHref'
 
 /** The region codes of a document as names ("US;PQC-REGION-GLOBAL" reads "United States, Global"). */
 function regionText(scope: string | undefined): string | undefined {
@@ -286,6 +289,17 @@ function LibraryDetail({
           </div>
         </Section>
       )}
+      {hasWorldLibraryRef(item.referenceId) && (
+        <Section title="In the World">
+          <div>
+            <WorldLinkPill
+              to={worldLibraryHref(item.referenceId)}
+              title="Open the City building and service that cites this document"
+              testId="library-world-link"
+            />
+          </div>
+        </Section>
+      )}
       <Section title="Your collections">
         <AddToCollection record={item} />
       </Section>
@@ -425,9 +439,13 @@ export function LibraryRecordViewer({
     () => (item ? () => libraryViewerExtra(item, { onOpenRef, saved: bookmarked }) : undefined),
     [item, onOpenRef, bookmarked]
   )
+  // The document itself leads the viewer's actions when the Library has a public link to it.
+  const source = item ? resolveLibrarySourceAction(item) : undefined
+  const openSource = source?.href ? { href: source.href, label: source.label } : undefined
   return (
     <KnowledgeRecordViewer
       tag={item ? libraryTag(item) : null}
+      openSource={openSource}
       onClose={onClose}
       onNotFound={onNotFound ? () => item && onNotFound(item.referenceId) : undefined}
       onOpenRelated={(tag) => {

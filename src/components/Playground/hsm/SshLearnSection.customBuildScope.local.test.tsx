@@ -23,5 +23,10 @@ describe('SSH operator example build scope', () => {
       'href',
       'https://www.openssh.org/pq.html'
     )
+    // pq.html still calls signature support future work, so signatures cite the release notes.
+    expect(screen.getByRole('link', { name: 'OpenSSH 10.6 release notes' })).toHaveAttribute(
+      'href',
+      'https://www.openssh.org/txt/release-10.6'
+    )
   })
 })

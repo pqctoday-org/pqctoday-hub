@@ -20,7 +20,7 @@ export function HistoricalProductNotice({ record }: { record: HistoricalProductR
         </a>
       ))}
       {record.deprecatedAt && (
-        <p className="text-xs">Catalogue retirement date: {record.deprecatedAt}</p>
+        <p className="text-xs">Catalog retirement date: {record.deprecatedAt}</p>
       )}
       {record.product.latestVersion && (
         <p className="text-xs">Historical version recorded: {record.product.latestVersion}</p>

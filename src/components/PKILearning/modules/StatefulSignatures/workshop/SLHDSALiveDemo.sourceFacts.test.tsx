@@ -15,6 +15,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, it, expect, vi } from 'vitest'
 import '@testing-library/jest-dom'
+import fs from 'node:fs'
+import path from 'node:path'
 import { SLHDSALiveDemo } from './SLHDSALiveDemo'
 
 vi.mock('@/hooks/useHSM', () => ({
@@ -237,12 +239,16 @@ describe('SLH-DSA live demo: SHA-256 and SHAKE128 pre-hash are category 1 only (
 })
 
 describe('SLH-DSA live demo: the explainer follows FIPS 205 Section 3 and Section 8', () => {
+  // The explainer moved from an on-page note into the step's learning frame (R-Frame).
+  const frameText = () => {
+    const src = fs.readFileSync(path.resolve(__dirname, '../index.tsx'), 'utf8')
+    const start = src.indexOf("id: 'slh-dsa-live'")
+    const end = src.indexOf('},', src.indexOf('withYourTools:', start))
+    return src.slice(start, end).replace(/\s+/g, ' ')
+  }
+
   it('describes the few-time FORS keys, not a fresh WOTS+ key per signature', () => {
-    renderDemo()
-    const p = screen
-      .getByText('Why is SLH-DSA stateless?', { selector: 'strong' })
-      .closest('p')!.textContent!
-    const text = p.replace(/\s+/g, ' ')
+    const text = frameText()
     // Section 3: "an SLH-DSA key pair consists of a very large set of FORS key pairs ...
     // computing a randomized hash of the message, using part of the resulting message digest
     // to pseudorandomly select a FORS key"; Section 8: the security of a FORS key "degrades
@@ -255,20 +261,14 @@ describe('SLH-DSA live demo: the explainer follows FIPS 205 Section 3 and Sectio
   })
 
   it('says what copies of the key can and cannot do, and that FIPS 205 is silent on backup', () => {
-    renderDemo()
-    const text = screen
-      .getByText('Why is SLH-DSA stateless?', { selector: 'strong' })
-      .closest('p')!
-      .textContent!.replace(/\s+/g, ' ')
+    const text = frameText()
     // NIST SP 800-208 section 9.1: "the state of the private key must be updated each time a
     // signature is generated" (the LMS/XMSS danger a copy would create); FIPS 205 section 11:
-    // up to 2^64 messages per key pair.
+    // up to 2^64 messages per key pair, across all copies of the key.
     expect(text).toContain(
       'a copy of the private key cannot cause the one-time key reuse that NIST SP 800-208 section 9.1 warns about for LMS and XMSS'
     )
-    expect(text).toContain(
-      'Signatures made by all copies of a key still count towards the same limit of 2^64 signatures per key (FIPS 205 section 11)'
-    )
+    expect(text).toContain('all copies share the 2^64 limit')
     expect(text).toContain('FIPS 205 gives no rules for backing up or replicating keys')
     expect(text).not.toMatch(/safely backed up|distributed across HSM replicas/)
   })

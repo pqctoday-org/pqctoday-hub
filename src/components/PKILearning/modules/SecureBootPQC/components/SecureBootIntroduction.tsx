@@ -1,20 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { KeyEncodingSizingExercise } from '@/components/ui/KeyEncodingSizingExercise'
-import React, { useState } from 'react'
+import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
-import {
-  Shield,
-  FileCode,
-  Key,
-  Building2,
-  Lock,
-  ArrowRight,
-  ChevronRight,
-  Cpu,
-  Route,
-  ExternalLink,
-} from 'lucide-react'
+import { Shield, Building2, Lock, ArrowRight, Route, ExternalLink } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { findStandard, getStandard } from '@/data/standardsRegistry'
 import { UEFI_KEY_TYPES, BOOT_CHAIN_STAGES, FIRMWARE_ALGO_SIZES } from '../data/secureBootConstants'
@@ -25,54 +14,29 @@ import {
   formatVendorDate,
 } from '../data/secureBootProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
+import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { LabTestsSummary } from './LabTestsSummary'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface SecureBootIntroductionProps {
   onNavigateToWorkshop: () => void
 }
 
 interface CollapsibleSectionProps {
-  icon: React.ReactNode
   title: string
   defaultOpen?: boolean
   children: React.ReactNode
-  sectionId?: string
+  sectionId: string
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  icon,
-  title,
-  defaultOpen = false,
-  children,
-  sectionId,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section data-section-id={sectionId} className="glass-panel p-6 scroll-mt-20">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        // `Button` sets `whitespace-nowrap`; without `whitespace-normal` + `min-w-0`
-        // the flex-1 heading takes its full intrinsic width (up to ~500px) and pushes
-        // the whole section past a 390px viewport.
-        className="flex h-auto w-full items-center gap-3 whitespace-normal py-2 text-left"
-      >
-        <div className="p-2 rounded-lg bg-primary/10 shrink-0">{icon}</div>
-        <h2 className="min-w-0 flex-1 break-words text-lg font-bold text-gradient sm:text-xl">
-          {title}
-        </h2>
-        <ChevronRight
-          size={18}
-          className={`text-muted-foreground transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-90' : ''}`}
-        />
-      </Button>
-      {isOpen && <div className="mt-4 space-y-4 text-sm text-foreground/80">{children}</div>}
-    </section>
-  )
-}
+/** One closed section of the lesson: the shared ClosedSection, so its heading holds the button. */
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children, sectionId }) => (
+  <section data-section-id={sectionId} className="border-b border-border pb-6 scroll-mt-24">
+    <h2 className="type-section-title mb-3 text-heading">{title}</h2>
+    <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+  </section>
+)
 
 /** A verbatim quotation with its source, used by the "What the lab tests" panel. */
 const LabQuote: React.FC<{ source: string; children: React.ReactNode }> = ({
@@ -81,7 +45,7 @@ const LabQuote: React.FC<{ source: string; children: React.ReactNode }> = ({
 }) => (
   <blockquote className="border-l-2 border-primary/30 pl-3 text-xs text-foreground/80">
     &ldquo;{children}&rdquo;{' '}
-    <cite className="text-[10px] not-italic text-muted-foreground">({source})</cite>
+    <cite className="type-small not-italic text-muted-foreground">({source})</cite>
   </blockquote>
 )
 
@@ -107,6 +71,7 @@ const CALIPTRA_SPEC = findStandard(
   title: 'Caliptra: A Datacenter System on a Chip (SoC) Root of Trust (RoT)',
   deepLink: '/library?ref=Caliptra-A-Datacenter-System-on-a-Chip-SoC-Root-of-Trust-RoT',
 }
+const CALIPTRA_RTL = getStandard('Caliptra-RTL-v2.2.0')
 const ADAMS_MLDSA = findStandard(
   'ML-DSA-Documentation-Caliptra-2-1-Documentation-Adams-Bridge'
 ) ?? {
@@ -127,11 +92,7 @@ const LibCite: React.FC<{
   std: { title: string; deepLink: string }
   children: React.ReactNode
 }> = ({ std, children }) => (
-  <Link
-    to={std.deepLink}
-    className="text-primary hover:underline"
-    title={`Open ${std.title} in the library`}
-  >
+  <Link to={std.deepLink} className="text-primary hover:underline">
     {children}
   </Link>
 )
@@ -145,7 +106,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
     <div className="space-y-8 w-full">
       {/* Section 1: UEFI Secure Boot Key Hierarchy */}
       <CollapsibleSection
-        icon={<Shield size={24} className="text-primary" />}
         title="UEFI Secure Boot: Key Hierarchy and Chain of Trust"
         defaultOpen
         sectionId="secure-boot-fundamentals"
@@ -173,13 +133,19 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             depends on how long the device and its trust anchors stay in the field. NSA&apos;s CNSA
             2.0 FAQ (v2.2, p.13) notes that in many firmware-signing cases the validation algorithm
             is not easily updated, so firmware-signing algorithms are &ldquo;frequently locked in
-            for the life of a system&rdquo;. Harvest-now-decrypt-later applies to confidentiality,
-            such as the TLS key exchange that carries remote attestation, not to signatures.
+            for the life of a system&rdquo;. For National Security Systems the same FAQ sets the
+            dates: new acquisitions must use CNSA 2.0 by January 1, 2027, equipment that cannot
+            support it must be phased out by December 31, 2030, and CNSA 2.0 is mandated by December
+            31, 2031, each unless otherwise noted (p.17&ndash;18). It adds that, &ldquo;starting in
+            2027, no new product for NSS should have a burned-in root of trust relying on a non-QR
+            primitive&rdquo; (p.24; QR means quantum-resistant). Harvest-now-decrypt-later applies
+            to confidentiality, such as the TLS key exchange that carries remote attestation, not to
+            signatures.
           </p>
         </div>
 
         {/* Key type table */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-3">UEFI Key Hierarchy Summary</div>
           <p className="text-xs text-muted-foreground mb-3">
             ML-DSA-65 is this module&apos;s general-purpose target (NIST Security Level 3). For
@@ -197,59 +163,67 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <span key="name" className="font-mono font-bold text-foreground">
                 {kt.name}
               </span>,
-              <span key="owner" className="text-[10px] text-muted-foreground">
+              <span key="owner" className="type-small text-muted-foreground">
                 {kt.owner}
               </span>,
               <span
                 key="current"
-                className={`text-[10px] ${
+                className={`type-small ${
                   kt.quantumVulnerable ? 'text-status-error' : 'text-muted-foreground'
                 }`}
               >
                 {kt.currentAlgorithm}
               </span>,
-              <span key="pqc" className="text-[10px] text-primary">
+              <span key="pqc" className="type-small text-primary">
                 {kt.pqcAlgorithm}
               </span>,
-              <span key="cnsa" className="text-[10px] text-muted-foreground">
+              <span key="cnsa" className="type-small text-muted-foreground">
                 {kt.cnsaAlgorithm}
               </span>,
-              <span
+              <TagChip
                 key="priority"
-                className={`text-[10px] px-1.5 py-0.5 rounded capitalize font-bold ${
-                  kt.migrationPriority === 'critical'
-                    ? 'text-status-error'
-                    : kt.migrationPriority === 'high'
-                      ? 'text-status-warning'
-                      : kt.migrationPriority === 'medium'
-                        ? 'text-status-info'
-                        : 'text-status-success'
-                }`}
+                className={`px-1.5 py-0.5 rounded capitalize font-bold ${kt.migrationPriority === 'critical' ? 'text-status-error' : kt.migrationPriority === 'high' ? 'text-status-warning' : kt.migrationPriority === 'medium' ? 'text-status-info' : 'text-status-success'}`}
               >
                 {kt.migrationPriority}
-              </span>,
+              </TagChip>,
             ])}
           />
         </div>
 
         <p>
           The <strong>db size impact</strong> is a key operational concern: a minimal self-signed
-          ML-DSA-65 X.509 certificate is about <strong>5.5 KB</strong> (5,538 B) against about{' '}
-          <strong>0.8 KB</strong> (809 B) for RSA-2048, measured with OpenSSL 3.6.3. Certificates
-          with more fields are larger. Secure Boot variable storage is platform-specific; firmware
-          reports it through QueryVariableInfo() (UEFI 2.11 section 8.2.4). A full PQC db migration
-          may require platform NVRAM reallocation — verify UEFI NVRAM capacity before planning.
+          ML-DSA-65 X.509 certificate is about <strong>5,538 B</strong> against about{' '}
+          <strong>809 B</strong> for RSA-2048, measured with OpenSSL 3.6.3. Certificates with more
+          fields are larger. Secure Boot variable storage is platform-specific; firmware reports it
+          through QueryVariableInfo() (UEFI 2.11 section 8.2.4). A full PQC db migration may require
+          platform NVRAM reallocation — verify UEFI NVRAM capacity before planning.
+        </p>
+
+        <p>
+          KEK and db certificates are being replaced now, for a reason unrelated to post-quantum
+          algorithms: Microsoft&rsquo;s 2011 Secure Boot certificates began expiring in June 2026,
+          and 2023 certificates take their place. Devices without the new ones still start and run,
+          but can no longer receive new protections for the early boot process (
+          <a
+            href="https://support.microsoft.com/help/5062710"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            Microsoft: Windows Secure Boot certificate expiration and CA updates
+          </a>
+          ).
         </p>
 
         {/* Boot chain visual */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-3">Boot Chain: Signing Surfaces</div>
           <div className="space-y-2">
             {BOOT_CHAIN_STAGES.map((stage, idx) => (
               <div key={stage.id} className="flex items-start gap-3">
                 <div className="flex flex-col items-center">
                   <div
-                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                    className={`w-6 h-6 rounded-full flex items-center justify-center type-small font-bold shrink-0 ${
                       stage.forgeryUrgency === 'critical' || stage.forgeryUrgency === 'high'
                         ? 'bg-status-error/20 text-status-error'
                         : stage.forgeryUrgency === 'medium'
@@ -264,11 +238,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                 <div className="flex-1 pb-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-medium text-foreground">{stage.name}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="type-code font-mono text-muted-foreground">
                       {stage.currentAlgorithm}
                     </span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground">{stage.pqcStatus}</p>
+                  <p className="type-small text-muted-foreground">{stage.pqcStatus}</p>
                 </div>
               </div>
             ))}
@@ -278,7 +252,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* Section 2: ML-DSA-65 Firmware Signing */}
       <CollapsibleSection
-        icon={<FileCode size={24} className="text-primary" />}
         title="ML-DSA-65 for Firmware Signature Migration"
         sectionId="firmware-signing"
       >
@@ -384,7 +357,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             The last column uses two different measures. PQC rows show the NIST security category
             from FIPS 204 and FIPS 205. Classical rows show the comparable security strength in bits
             from NIST SP 800-57 Part 1 Rev. 5, Table 2 (RSA-2048: 112, P-256: 128, P-384: 192;
@@ -400,23 +373,46 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </p>
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-2">
             Dual-Signature Hybrid Pattern
           </div>
           <p className="text-xs text-muted-foreground">
-            During the transition period, firmware images can carry both an RSA-2048 and ML-DSA-65
-            signature. Legacy systems that do not support ML-DSA fall back to RSA verification. New
-            systems validate the ML-DSA signature. This dual-signature approach requires careful
-            UEFI variable budget planning — the combined overhead is approximately 3,565 B (3,309 B
-            ML-DSA-65 + 256 B RSA-2048 ≈ 3,565 B) per signed component; with an RSA-4096 second
-            signature it is about 3,821 B (3,309 B + 512 B).
+            One possible transition pattern is a firmware image that carries both an RSA-2048 and an
+            ML-DSA-65 signature: systems that cannot check ML-DSA verify the RSA one, and newer
+            systems verify the ML-DSA one. UEFI Secure Boot does not offer this today: the UEFI 2.11
+            Secure Boot rules use RSA to authorize changes to the Secure Boot variables and name no
+            ML-DSA, so it waits for specification and firmware support. Some vendors already
+            dual-sign their own firmware updates (Dell states classical plus LMS). This
+            dual-signature approach requires careful UEFI variable budget planning — the combined
+            overhead is 3,565 B (3,309 B ML-DSA-65 + 256 B RSA-2048) per signed component; with an
+            RSA-4096 second signature it is about 3,821 B (3,309 B + 512 B).
+          </p>
+        </div>
+
+        <div className="p-4 space-y-2">
+          <h3 className="type-block-title">What Microsoft plans for Windows</h3>
+          <p className="text-xs text-muted-foreground">
+            ML-DSA-65 is this lesson&apos;s example, not the Windows choice. Microsoft&apos;s{' '}
+            <a
+              href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/pqc-uefi-secure-boot-requirements-windows-devices?view=windows-11"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              guidance for device makers
+            </a>{' '}
+            (updated 10 December 2026) says systems must plan to support the composite signature
+            MLDSA87-ECDSA-P384-SHA512, and that ML-DSA on its own is not a substitute. It asks for
+            at least 256 KB of UEFI variable storage and a maximum variable size of at least 128 KB.
+            Microsoft plans to add the capability in its 2027 Windows feature update, off by
+            default, and targets the 2028 release to make it the default on qualifying new devices.
           </p>
         </div>
 
         {/* What the lab tests: verifier vs signer. Every quotation is verbatim from the named document. */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-          <h3 className="text-sm font-bold text-foreground">What the lab tests</h3>
+        <div className="p-4 space-y-3">
+          <h3 className="type-block-title">What the lab tests</h3>
           <p className="text-xs text-muted-foreground">
             Firmware signing has two sides, and they are tested differently. The{' '}
             <strong>verifier</strong> is the code on the device that checks a signature. The{' '}
@@ -431,16 +427,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
           <LabTestsSummary />
 
-          <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">
-              1. The verifier: algorithm tests (CAVP)
-            </h4>
+          <div className="p-3 space-y-2">
+            <h4 className="type-block-title">1. The verifier: algorithm tests (CAVP)</h4>
             <p className="text-xs text-muted-foreground">
-              NIST&apos;s ACVP specification drafts include signature verification for ML-DSA
-              (ML-DSA / sigVer / FIPS204) and for LMS (LMS / sigVer). Both use the test type AFT
-              (algorithm functional test). For LMS:
+              NIST&apos;s ACVP specifications include signature verification for ML-DSA (ML-DSA /
+              sigVer / FIPS204) and for LMS (LMS / sigVer). Both use the test type AFT (algorithm
+              functional test). For LMS:
             </p>
-            <LabQuote source="ACVP draft-celi-acvp-lms-01, 2 October 2026">
+            <LabQuote source="ACVP draft-celi-acvp-lms-01, 16 December 2026">
               The ACVP server generates a series of signatures to communicate to the IUT. The IUT is
               REQUIRED to determine the validity of the signature given the tree structure, key, and
               message.
@@ -450,7 +444,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               part of the signature (commitment, z or hint); each changed version is not a valid
               signature. The same specification says what ACVP does not test:
             </p>
-            <LabQuote source="ACVP draft-celi-acvp-ml-dsa-01, 2 October 2026, section 6.2.2">
+            <LabQuote source="ACVP draft-celi-acvp-ml-dsa-01, 16 December 2026, section 6.2.2">
               An ACVP server will not test the zeroization of intermediate values, security strength
               of the deterministic random bit generators (DRBGs), or incorrect length signatures or
               public keys.
@@ -460,7 +454,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               specification list, October 2026). The FIPS 140-3 Implementation Guidance (IG) C.N,
               last modified September 2024, describes the same state:
             </p>
-            <LabQuote source="IG C.N, Background, p. 169">
+            <LabQuote source="IG C.N, Background, p. 173">
               CAVP tests are undergoing development with testing available for LMS but not yet for
               XMSS, HSS, or XMSSMT.
             </LabQuote>
@@ -470,10 +464,8 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             </p>
           </div>
 
-          <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">
-              2. The signer: SP 800-208 and the CNSA 2.0 FAQ
-            </h4>
+          <div className="border-t border-border p-3 space-y-2">
+            <h4 className="type-block-title">2. The signer: SP 800-208 and the CNSA 2.0 FAQ</h4>
             <p className="text-xs text-muted-foreground">
               NIST SP 800-208 sets this rule for key generation and signing with its stateful
               hash-based schemes (LMS and XMSS, and their multi-tree forms HSS and XMSS^MT):
@@ -487,7 +479,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             <p className="text-xs text-muted-foreground">
               That rule is for key generation and signing only. For a module that only verifies:
             </p>
-            <LabQuote source="IG C.N, Resolution 1, p. 170">
+            <LabQuote source="IG C.N, Resolution 1, p. 174">
               Modules that only support signature verification need to comply with requirements from
               section 8.2 of SP 800-208, but do not need to meet requirements from section 8.1.
             </LabQuote>
@@ -566,37 +558,37 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             </ul>
           </div>
 
-          <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">
+          <div className="border-t border-border p-3 space-y-2">
+            <h4 className="type-block-title">
               3. Module self-tests and module type (FIPS 140-3 IG)
             </h4>
             <p className="text-xs text-muted-foreground">
               A signer or verifier that is a FIPS 140-3 module also runs self-tests (CASTs). IG
-              10.3.A (last modified 19 August 2026) sets the timing and the content:
+              10.3.A (last modified 20 November 2026) sets the timing and the content:
             </p>
-            <LabQuote source="IG 10.3.A, p. 103">
+            <LabQuote source="IG 10.3.A, p. 107">
               The requirements of this IG apply prior to the first operational use of the
               cryptographic algorithm.
             </LabQuote>
             <p className="text-xs text-muted-foreground">
               For a signer (XMSS has the same wording as LMS):
             </p>
-            <LabQuote source="IG 10.3.A, item 5, p. 106">
+            <LabQuote source="IG 10.3.A, item 5, p. 110">
               If the module implements LMS signature generation then it shall also implement key
               generation and shall have CASTs for both LMS signature generation and key generation.
             </LabQuote>
             <p className="text-xs text-muted-foreground">For a verifier:</p>
-            <LabQuote source="IG 10.3.A, item 5, p. 106">
+            <LabQuote source="IG 10.3.A, item 5, p. 110">
               If the module implements signature verification for LMS, it shall have a CAST for it.
             </LabQuote>
-            <LabQuote source="IG 10.3.A, item 15, p. 111">
+            <LabQuote source="IG 10.3.A, item 15, p. 115">
               if the module implements digital signature verification, the module shall have an
               ML-DSA digital signature verification CAST.
             </LabQuote>
             <p className="text-xs text-muted-foreground">
               For the hash-based schemes the size of the tree sets the testing effort:
             </p>
-            <LabQuote source="IG 10.3.A, item 5, Note 5, p. 106">
+            <LabQuote source="IG 10.3.A, item 5, Note 5, p. 110">
               it is sufficient that the CASTs exercise the smallest (or any other single) parameter
               set (e.g., a single table row with the lowest height trees) supported by the module to
               provide assurance that the algorithm is operating correctly.
@@ -605,7 +597,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               Every generated key pair also gets a pairwise consistency test (PCT), which for SP
               800-208 key pairs may be limited:
             </p>
-            <LabQuote source="IG 10.3.A, Additional Comment 1, p. 116">
+            <LabQuote source="IG 10.3.A, Additional Comment 1, p. 120">
               may be limited to confirming the same key identifier (I in the case of LMS, SEED in
               the case of XMSS and PK.SEED for SLH-DSA) is shared by the resulting public and
               private key following generation.
@@ -613,14 +605,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             <p className="text-xs text-muted-foreground">
               For ML-DSA keys rebuilt from a stored seed:
             </p>
-            <LabQuote source="IG 10.3.A, Additional Comment 1, p. 116">
+            <LabQuote source="IG 10.3.A, Additional Comment 1, p. 120">
               Subsequent generations of the key pair from the stored seed are considered a
               reconstitution of the key pair and a PCT is not required.
             </LabQuote>
             <p className="text-xs text-muted-foreground">
               Module type. SP 800-208 asks for a hardware module. IG C.N Resolution 9 reads:
             </p>
-            <LabQuote source="IG C.N, Resolution 9, pp. 171-172">
+            <LabQuote source="IG C.N, Resolution 9, pp. 175-176">
               Provided the hardware components of any FIPS 140-3 certified module satisfies the
               latter two requirements, it is not required that modules are module type:
               &lsquo;hardware&rsquo; and may separately include modules of type
@@ -638,15 +630,15 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             </p>
           </div>
 
-          <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">
+          <div className="border-t border-border p-3 space-y-2">
+            <h4 className="type-block-title">
               4. What a certificate for the signing module does and does not cover
             </h4>
             <p className="text-xs text-muted-foreground">
               <strong>It covers the module the lab tested.</strong> A module claiming SP 800-208 has
               to meet its Section 8 conformance requirements:
             </p>
-            <LabQuote source="IG 10.3.A, item 5, Note 8, p. 107">
+            <LabQuote source="IG 10.3.A, item 5, Note 8, p. 111">
               Modules claiming compliance with SP 800-208 and use of the approved security functions
               described therein shall meet, and make clear in the documentation, the conformance
               requirements noted in Section 8 of the standard including, but not limited to, the
@@ -660,7 +652,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               The entropy source for any approved random bit generator used in the implementation
               shall be located inside the cryptographic module&apos;s physical boundary.
             </LabQuote>
-            <LabQuote source="IG C.N, Resolution 3, p. 170">
+            <LabQuote source="IG C.N, Resolution 3, p. 174">
               In addition to the prohibition of the export of private keys, this resolution extends
               this to include the prohibition of the import of private key material for use with an
               approved HBS service, including the prohibition of importing private keys as a restore
@@ -669,11 +661,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             <p className="text-xs text-muted-foreground">
               The lab checks the one-time-key rule by testing, not by paperwork alone:
             </p>
-            <LabQuote source="IG C.N, Resolution 12, p. 172">
+            <LabQuote source="IG C.N, Resolution 12, p. 176">
               Documentation review in isolation is not sufficient to confirm compliance with these
               requirements.
             </LabQuote>
-            <LabQuote source="IG C.N, Resolution 12 (m), p. 173">
+            <LabQuote source="IG C.N, Resolution 12 (m), p. 177">
               the tester shall confirm they verified the module prevents the use of an OTS key to
               generate a digital signature more than one time.
             </LabQuote>
@@ -689,7 +681,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <li>
                 Anything outside the module boundary. For a signature scheme split across
                 components:
-                <LabQuote source="IG 10.3.A, item 5, Note 7, p. 107">
+                <LabQuote source="IG 10.3.A, item 5, Note 7, p. 111">
                   If the module is part of a distributed signature scheme per Section 7 of SP
                   800-208, the CASTs described above only apply to the functionality implemented
                   within the module&apos;s boundary.
@@ -732,14 +724,12 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
         </div>
 
         {/* Two integrity checks beside the signature: a sibling of "What the lab tests", not a fifth part of it, because no lab tests SP 800-193. */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-          <h3 className="text-sm font-bold text-foreground">
+        <div className="p-4 space-y-3">
+          <h3 className="type-block-title">
             Two integrity checks beside the signature: SP 800-193 and the FIPS 140-3 integrity test
           </h3>
 
-          <h4 className="text-xs font-bold text-foreground">
-            NIST SP 800-193: a guideline for platform designers
-          </h4>
+          <h4 className="type-block-title">NIST SP 800-193: a guideline for platform designers</h4>
           <p className="text-xs text-muted-foreground">
             NIST SP 800-193, Platform Firmware Resiliency Guidelines (May 2018), is aimed at
             developers and engineers who implement firmware-level security.
@@ -766,9 +756,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             which FIPS 186-5 has since superseded, and does not mention post-quantum schemes.
           </p>
 
-          <h4 className="text-xs font-bold text-foreground">
-            The FIPS 140-3 software/firmware integrity test
-          </h4>
+          <h4 className="type-block-title">The FIPS 140-3 software/firmware integrity test</h4>
           <p className="text-xs text-muted-foreground">
             FIPS 140-3 takes its technical requirements and test methods from ISO/IEC 19790:2012 and
             ISO/IEC 24759:2017. The CMVP records changes in the SP 800-140 series and answers lab
@@ -804,7 +792,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             the integrity technique&apos;s self-test uses RSA; it gives no PQC example.
           </p>
 
-          <h4 className="text-xs font-bold text-foreground">How the two differ</h4>
+          <h4 className="type-block-title">How the two differ</h4>
           <p className="text-xs text-muted-foreground">
             SP 800-193 is a design guideline for platforms and names no validation program. The
             integrity test is a requirement on a cryptographic module, tested by an accredited
@@ -836,7 +824,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* Section 3: TPM 2.0 and PQC */}
       <CollapsibleSection
-        icon={<Key size={24} className="text-primary" />}
         title="TPM 2.0 and the Path to Post-Quantum Attestation"
         sectionId="tpm-attestation"
       >
@@ -868,7 +855,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </p>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 divide-y divide-border">
           <div className="text-xs font-bold text-foreground">
             Interim Hybrid Sketch for TPMs Built to Earlier Versions (illustrative, with limits):
           </div>
@@ -877,7 +864,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               step: 1,
               title: 'TPM RSA AIK signs quote (hardware-backed proof)',
               detail:
-                "The TPM's RSA-2048 AIK produces a quote over PCR values — this proves hardware integrity but is quantum-vulnerable for long-lived secrets.",
+                "The TPM's RSA-2048 AIK produces a quote over PCR values — this proves hardware integrity, but the quantum risk is a forged quote, not an exposed secret.",
             },
             {
               step: 2,
@@ -892,10 +879,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                 'The relying party checks: (1) the TPM AIK certificate chain and quote (hardware-backed evidence, still protected only by a quantum-vulnerable signature), (2) the ML-DSA signature over the same evidence and nonce. The second check adds post-quantum protection only to the extent that the software key’s provenance is established, so do not call the pair quantum-safe attestation until a post-quantum key bound to a hardware root of trust (for example a TPM built to library v185 or later) signs the quote.',
             },
           ].map((item) => (
-            <div
-              key={item.step}
-              className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
-            >
+            <div key={item.step} className="flex items-start gap-3 p-3">
               <span className="text-xs font-bold text-primary w-5 shrink-0 mt-0.5">
                 {item.step}
               </span>
@@ -907,7 +891,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           ))}
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-2">PCR[7] and Key Migration</div>
           <p className="text-xs text-muted-foreground">
             PCR[7] records all Secure Boot key changes (PK/KEK/db enrollment). When you migrate UEFI
@@ -918,17 +902,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           </p>
         </div>
 
-        <div
-          className="bg-muted/50 rounded-lg p-4 border border-border"
-          data-testid="tpm-or-caliptra"
-        >
+        <div className="p-4" data-testid="tpm-or-caliptra">
           <div className="text-sm font-bold text-foreground mb-2">TPM or Caliptra?</div>
           <p className="text-xs text-muted-foreground mb-3">
             Both are roots of trust that record measurements and sign reports about them, but they
             sit in different places and measure different things.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-border p-3 text-xs text-muted-foreground space-y-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">
+            <div className="p-3 text-xs text-muted-foreground space-y-1">
               <div className="text-sm font-bold text-foreground">TPM 2.0 (host root of trust)</div>
               <p>
                 <strong>Where:</strong> a hardware TPM, such as a chip on the motherboard, or a
@@ -946,10 +927,10 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               </p>
               <p>
                 Source: <LibCite std={TPM_PART_1}>TCG TPM 2.0 Library v185, Part 1</LibCite>{' '}
-                (sections on Platform Configuration Registers and on initialisation).
+                (sections on Platform Configuration Registers and on initialization).
               </p>
             </div>
-            <div className="rounded-lg border border-border p-3 text-xs text-muted-foreground space-y-1">
+            <div className="p-3 text-xs text-muted-foreground space-y-1">
               <div className="text-sm font-bold text-foreground">
                 Caliptra (root of trust inside a chip)
               </div>
@@ -987,8 +968,9 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                 PCR signing and boot sections) and the{' '}
                 <LibCite std={ADAMS_MLDSA}>Adams Bridge ML-DSA page</LibCite>. All of this is from
                 the Caliptra 2.1 documentation; Caliptra 2.2, which the Tessera Chip Requirements
-                call for, is &ldquo;scheduled for release in December&rdquo; (Microsoft, 13 October
-                2026).
+                call for, was &ldquo;scheduled for release in December&rdquo; (Microsoft, 13 October
+                2026) and was released by the CHIPS Alliance on 15 December 2026 (
+                <LibCite std={CALIPTRA_RTL}>Caliptra RTL v2.2.0 Release</LibCite>).
               </p>
             </div>
           </div>
@@ -997,7 +979,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* Section 4: Vendor Roadmaps */}
       <CollapsibleSection
-        icon={<Building2 size={24} className="text-primary" />}
         title="AMI, Insyde, EDK2, Dell, HPE Firmware PQC Roadmaps"
         sectionId="vendor-roadmaps"
       >
@@ -1007,27 +988,25 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           organizations with CNSA 2.0 or EU NIS2 compliance requirements.
         </p>
 
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {FIRMWARE_VENDORS.map((vendor) => {
             const status = VENDOR_STATUS_LABELS[vendor.pqcStatus]
             return (
-              <div key={vendor.id} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div key={vendor.id} className="p-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{vendor.product}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground uppercase">
+                  <TagChip className="px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                     {vendor.vendor}
-                  </span>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
-                  >
+                  </TagChip>
+                  <TagChip className={`px-2 py-0.5 rounded border font-bold ${status.className}`}>
                     {status.label}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  </TagChip>
+                  <span className="type-small text-muted-foreground">
                     Source dated {formatVendorDate(vendor.statementDate)}
                   </span>
                 </div>
                 <p className="text-xs text-foreground/80 mb-2">{vendor.notes}</p>
-                <div className="text-[10px] text-primary/80">PQC: {vendor.pqcAlgorithm}</div>
+                <div className="type-small text-primary/80">PQC: {vendor.pqcAlgorithm}</div>
               </div>
             )
           })}
@@ -1037,7 +1016,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           the sources are listed in the Firmware Vendor Matrix.
         </p>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-2">
             UEFI Forum PQC Specification Work
           </div>
@@ -1063,7 +1042,6 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
       {/* Section 5: Supply Chain Security */}
       <CollapsibleSection
         sectionId="supply-chain-firmware-integrity"
-        icon={<Cpu size={24} className="text-primary" />}
         title="Hardware Supply Chain and Firmware Integrity at Scale"
       >
         <p>
@@ -1074,7 +1052,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           signing pipeline.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-sm:gap-0 max-sm:divide-y max-sm:divide-border">
           {[
             {
               title: 'Build-Time Code Signing',
@@ -1086,13 +1064,13 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               title: 'Supply Chain Verification',
               icon: Shield,
               description:
-                'NIST SP 800-161r1 says the enterprise should ensure that code authentication mechanisms, such as digital signatures, are implemented to ensure the integrity of software, firmware, and information. Signing firmware manifests (SWID tags, SBOM attestations) with ML-DSA is one way to carry this out.',
+                'NIST SP 800-161r1-upd1 says the enterprise should ensure that code authentication mechanisms, such as digital signatures, are implemented to ensure the integrity of software, firmware, and information. Signing firmware manifests (SWID tags, SBOM attestations) with ML-DSA is one way to carry this out.',
             },
             {
               title: 'Firmware Update Pipeline',
               icon: Route,
               description:
-                'Automated firmware update systems (iDRAC, iLO, iSUM) must validate ML-DSA signatures before applying updates. Update catalogs and manifests must use ML-DSA-65 throughout.',
+                'Update systems need to verify a post-quantum signature before applying an update. Dell and HPE state LMS for their firmware; ML-DSA is another option.',
             },
             {
               title: 'Attestation at Scale',
@@ -1103,7 +1081,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           ].map((item) => {
             const ItemIcon = item.icon
             return (
-              <div key={item.title} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div key={item.title} className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <ItemIcon size={16} className="text-primary shrink-0" aria-hidden="true" />
                   <div className="text-xs font-bold text-foreground">{item.title}</div>
@@ -1114,9 +1092,9 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           })}
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-4 border border-border">
+        <div className="p-4">
           <div className="text-sm font-bold text-foreground mb-2">Migration Phase Plan</div>
-          <div className="space-y-2">
+          <div className="space-y-2 divide-y divide-border">
             {[
               {
                 phase: 'Phase 1: Inventory (2025–2026)',
@@ -1124,23 +1102,20 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                   'Catalog all firmware signing keys, identify platforms, assess UEFI NVRAM capacity, engage OEM vendors for PQC timelines.',
               },
               {
-                phase: 'Phase 2: Dual-Signature Deployment (2026–2027)',
+                phase: 'Phase 2: Dual-Signature Preparation (2026–2027)',
                 description:
-                  'Deploy firmware with hybrid RSA + ML-DSA signatures. Begin PK/KEK/db migration on new platforms. EDK2 OVMF for lab validation.',
+                  'Use post-quantum firmware-update signing where your vendor already offers it (Dell and HPE state LMS). Test a hybrid RSA + ML-DSA boot chain in the lab, for example with EDK2 OVMF development builds. Production use and PK/KEK/db migration wait for UEFI specification and firmware support.',
               },
               {
                 phase: 'Phase 3: Full PQC (2027–2030)',
                 description:
-                  'Retire RSA-only firmware signing. Complete PK/KEK/db migration on all production platforms. Enable ML-DSA-only mode once legacy systems are retired.',
+                  'As specification and firmware support allow, retire RSA-only firmware signing and complete PK/KEK/db migration on all production platforms. Enable ML-DSA-only mode once legacy systems are retired.',
               },
             ].map((p) => (
-              <div
-                key={p.phase}
-                className="flex items-start gap-3 bg-background rounded-lg p-3 border border-border"
-              >
+              <div key={p.phase} className="flex items-start gap-3 p-3">
                 <div className="flex-1">
                   <div className="text-xs font-bold text-foreground mb-0.5">{p.phase}</div>
-                  <p className="text-[10px] text-muted-foreground">{p.description}</p>
+                  <p className="type-small text-muted-foreground">{p.description}</p>
                 </div>
               </div>
             ))}
@@ -1150,18 +1125,19 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Analyze UEFI key hierarchies, migrate firmware signatures, and explore TPM attestation
           flows.
         </p>
       </div>
+      <RecordDecisionLink topic="hsm-choice" />
       <ReadingCompleteButton />
     </div>
   )

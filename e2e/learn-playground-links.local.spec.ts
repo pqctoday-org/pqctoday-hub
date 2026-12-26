@@ -14,7 +14,13 @@ async function openToolsTab(page: Page) {
 
 async function expectLessonLinks(page: Page, modulePath: string) {
   const lessonHref = new RegExp(`^${modulePath}(?:[?#].*)?$`)
-  await expect(page.getByRole('link', { name: lessonBackName })).toHaveAttribute('href', lessonHref)
+  // The HSM Capacity Calculator's Back goes to the Playground; it names its lesson in the other links.
+  if (!page.url().includes('/playground/hsm-capacity')) {
+    await expect(page.getByRole('link', { name: lessonBackName })).toHaveAttribute(
+      'href',
+      lessonHref
+    )
+  }
   const practises = page.getByText('Practises', { exact: false }).getByRole('link')
   await expect(practises.first()).toHaveAttribute('href', lessonHref)
 }
@@ -57,7 +63,11 @@ for (const [module, tools] of TOOLS_BY_MODULE_ID) {
       .click()
     await expect(page).toHaveURL(new RegExp(`/playground/${tools[0]}(?:[?#].*)?$`))
     await expectLessonLinks(page, modulePath)
-    await page.getByRole('link', { name: lessonBackName }).click()
+    if (tools[0] === 'hsm-capacity') {
+      await page.getByText('Practises', { exact: false }).getByRole('link').first().click()
+    } else {
+      await page.getByRole('link', { name: lessonBackName }).click()
+    }
     await expect(page).toHaveURL(new RegExp(`${modulePath}(?:[?#].*)?$`))
     await openToolsTab(page)
     await expect(practice).toBeVisible()

@@ -129,7 +129,7 @@ describe('SimulationView (Mission Control)', () => {
     expect(screen.getByText('Q-Day')).toBeInTheDocument()
     expect(screen.getAllByText(/Game funds/).length).toBeGreaterThan(0)
     expect(
-      screen.getByText(/These are not currency and do not represent programme funding/)
+      screen.getByText(/These are not currency and do not represent program funding/)
     ).toBeInTheDocument()
     expect(screen.getByTitle(/Illustrative game funds/)).toHaveTextContent('game units')
     expect(screen.getByTitle(/Illustrative game funds/)).not.toHaveTextContent('€')
@@ -146,10 +146,10 @@ describe('SimulationView (Mission Control)', () => {
     // assessment to start" — a sample path is available right there, so the
     // old copy described a gate that did not exist.
     expect(
-      screen.getByText(/Practise on a sample organization, or run it on your own/i)
+      screen.getByText(/Lead an organization through its move to post-quantum cryptography/i)
     ).toBeInTheDocument()
     expect(screen.queryByText(/Simulation locked/i)).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Start the assessment/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Use my own organization/i })).toHaveAttribute(
       'href',
       '/assess'
     )
@@ -157,9 +157,7 @@ describe('SimulationView (Mission Control)', () => {
     // stored result and no answers to compute one, so no "View report" link.
     expect(screen.queryByRole('link', { name: /View report/i })).not.toBeInTheDocument()
     // the sample organization stays on offer
-    expect(
-      screen.getByRole('button', { name: /Explore with a sample organization/i })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Play with a sample company/i })).toBeInTheDocument()
     // the console is NOT rendered
     expect(screen.queryByText('Phases cleared')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /End Quarter/ })).not.toBeInTheDocument()
@@ -180,10 +178,10 @@ describe('SimulationView (Mission Control)', () => {
     expect(useAssessmentFormStore.getState().getInput()).not.toBeNull()
     renderPage()
     expect(
-      screen.getByText(/Practise on a sample organization, or run it on your own/i)
+      screen.getByText(/Lead an organization through its move to post-quantum cryptography/i)
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /View report/i })).toHaveAttribute('href', '/report')
-    expect(screen.getByRole('link', { name: /Start the assessment/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Use my own organization/i })).toHaveAttribute(
       'href',
       '/assess'
     )
@@ -396,14 +394,10 @@ describe('SimulationView (Mission Control)', () => {
     }
   )
 
-  // WS-12 — the first-run guide shows on a fresh visit, is skippable, and is
-  // remembered (does not reappear once dismissed).
-  it('shows a skippable first-run guide that is remembered after dismissal', () => {
+  // The guide never opens by itself: a fresh visit shows the board.
+  it('does not open the guide by itself on a first visit', () => {
     useSimulationStore.setState({ tourSeen: false })
     renderPage()
-    expect(screen.getByRole('dialog', { name: /simulation guide/i })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^Skip$/ }))
-    expect(useSimulationStore.getState().tourSeen).toBe(true)
     expect(screen.queryByRole('dialog', { name: /simulation guide/i })).not.toBeInTheDocument()
   })
 
@@ -757,14 +751,11 @@ describe('SimulationView — mobile-ux-layer tablet band (WS-6)', () => {
     mockUseIsMobileShell.mockReturnValue(false)
   })
 
-  it('the first-run guide is NOT suppressed in the tablet band (isMobileShell true, real board visible)', () => {
+  it('the guide does not open by itself in the tablet band either', () => {
     mockUseIsMobileShell.mockReturnValue(true)
     useSimulationStore.setState({ tourSeen: false })
     renderPage()
-    // Before the WS-6 fix this guarded on `!isMobileShell` (false here),
-    // so the tour never rendered even though the desktop board it walks
-    // through is what's actually on screen at this width.
-    expect(screen.getByRole('dialog', { name: /simulation guide/i })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: /simulation guide/i })).not.toBeInTheDocument()
   })
 })
 

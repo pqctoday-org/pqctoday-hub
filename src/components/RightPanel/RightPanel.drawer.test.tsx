@@ -40,8 +40,9 @@ describe('drawer on the default path', () => {
     mount()
     const region = screen.getByRole('region', { name: 'Assistant' })
     expect(region).toHaveAttribute('data-assistant-layout', 'docked')
-    // the window is 1024 px wide here, so the automatic width is the narrower one
-    expect(region).toHaveStyle({ width: '400px' })
+    expect(region).not.toHaveAttribute('aria-modal', 'true')
+    // the window is 1024 px wide here, so the automatic width is the 380 px laptop default
+    expect(region).toHaveStyle({ width: '380px' })
     expect(screen.queryByRole('tab')).toBeNull()
     expect(screen.queryByRole('button', { name: /expand|shrink|minimi[sz]e/i })).toBeNull()
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
@@ -86,12 +87,26 @@ describe('drawer on the default path', () => {
     trigger.remove()
   })
 
-  it('shows Bookmarks in the same slot, with no Assistant objective area', async () => {
+  it('shows Bookmarks in the same slot as a non-modal dialog on desktop, with no Assistant objective area', async () => {
     useRightPanelStore.setState({ isOpen: true, activeTab: 'bookmarks' })
     mount()
-    expect(screen.getByRole('region', { name: 'Bookmarks' })).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: 'Bookmarks' })
+    expect(dialog).toBeInTheDocument()
+    expect(dialog).not.toHaveAttribute('aria-modal', 'true')
     expect(await screen.findByText('Saved items')).toBeInTheDocument()
     expect(screen.queryByText('No objective yet')).toBeNull()
+  })
+
+  it.each([
+    ['faq', 'FAQ'],
+    ['glossary', 'Glossary'],
+    ['guide', 'Page guide'],
+  ] as const)('renders %s drawer as a non-modal dialog labelled %s on desktop', (tab, name) => {
+    useRightPanelStore.setState({ isOpen: true, activeTab: tab })
+    mount()
+    const dialog = screen.getByRole('dialog', { name })
+    expect(dialog).toBeInTheDocument()
+    expect(dialog).not.toHaveAttribute('aria-modal', 'true')
   })
 })
 

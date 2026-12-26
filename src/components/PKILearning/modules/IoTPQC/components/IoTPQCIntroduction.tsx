@@ -25,10 +25,10 @@ import {
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { BENCH_SOURCES, DEVICE_CLASSES, IOT_PROTOCOLS, algorithmById } from '../constants'
 import { LEARN_FACTS as F } from '../learnFacts'
 import { CNSA_2_0_BY_CLASS } from '@/data/regulatoryTimelines'
+import { RoleButton } from '@/components/grammar'
 
 interface IoTPQCIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -52,7 +52,7 @@ function Section({
     <section data-section-id={id} className="glass-panel p-6 scroll-mt-20">
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2 rounded-lg bg-primary/10">{icon}</div>
-        <h2 className="text-xl font-bold text-gradient">{title}</h2>
+        <h2 className="type-section-title">{title}</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">{children}</div>
     </section>
@@ -129,11 +129,10 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             RFC 7228 defines Classes 0–2 only. Classes 3 and 4 come from draft-ietf-iotops-7228bis,
             which also classifies link-layer frame sizes: an IEEE 802.15.4 frame is 127 B, with
-            about {F.radioFramePayload} B left for payload once link security is on (not sourced in
-            the Library).
+            about {F.radioFramePayload} B left for payload once link security is on.
           </p>
         </div>
         <div className="space-y-2">
@@ -152,7 +151,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             },
             {
               t: 'Energy',
-              d: 'Every extra byte on air and every extra million cycles costs battery. That favours session resumption over repeated full handshakes, and verifying on the device while signing elsewhere.',
+              d: 'Every extra byte on air and every extra million cycles costs battery. That favors session resumption over repeated full handshakes, and verifying on the device while signing elsewhere.',
             },
           ].map((item) => (
             <div key={item.t} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
@@ -166,8 +165,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
         </div>
         <Callout title="Symmetric crypto is not the problem">
           <p>
-            AES and SHA-2 stay; a quantum computer weakens them only modestly. For devices too small
-            for AES-GCM, NIST standardised the lightweight{' '}
+            AES and SHA-2 stay; a quantum computer weakens them only modestly. For devices where AES
+            may not perform well, NIST standardized the lightweight{' '}
             <InlineTooltip term="Ascon">Ascon</InlineTooltip> family in SP 800-232 (final, August
             2025). In this module's reading, PQC replaces the public-key parts: key establishment
             and signatures.
@@ -270,10 +269,12 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
         </ul>
         <p className="text-xs">
           Under the module&apos;s fit model (benchmark stack plus buffers, step 1), a Class 1 device
-          using stack-optimised builds can verify with{' '}
-          <strong>{[...F.class1Verify.fits, ...F.class1Verify.tight].join(', ')}</strong>, and run
-          key establishment with <strong>{F.class1Kem.tight.join(', ')}</strong> (tight). Class 0
-          devices fit none of them and need a gateway.
+          using stack-optimized builds can verify with{' '}
+          <strong>{F.class1Verify.fits.join(', ')}</strong> using at most half of its RAM. Verifying
+          with <strong>{F.class1Verify.tight.join(', ')}</strong> is tight, and ML-DSA-87 would take
+          almost all of the RAM. Key establishment with{' '}
+          <strong>{F.class1Kem.tight.join(', ')}</strong> is also tight. Class 0 devices fit none of
+          them and need a gateway.
         </p>
       </Section>
 
@@ -285,15 +286,16 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
       >
         <p>
           A forged firmware image is the worst outcome for a device fleet, and the update signature
-          must stay unforgeable for the device&apos;s whole life. Three families are standardised
+          must stay unforgeable for the device&apos;s whole life. Three families are standardized
           for it:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Callout title="LMS / HSS (RFC 8554, SP 800-208)">
             <p>
               {n(lms.publicKeyBytes)} B public key, {n(lms.outputBytes)} B signature (H10/W4 as HSS
-              L = 1). Stateful: each one-time key may sign once, so the signer&apos;s counter must
-              never roll back — keep it in an HSM.
+              L = 1; as plain LMS, {n(lms.publicKeyBytes - 4)} B and {n(lms.outputBytes - 4)} B).
+              Stateful: each one-time key may sign once, so the signer&apos;s counter must never
+              roll back — keep it in an HSM.
             </p>
           </Callout>
           <Callout title="XMSS (RFC 8391, SP 800-208)">
@@ -318,9 +320,10 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
               {r.name} {r.mcycles} M
             </span>
           ))}{' '}
-          cycles. LMS is not the fastest verifier; its case is the tiny key and hash-only security
-          assumption. The LMS-vs-XMSS gap ({F.xmssOverLms}× in that benchmark) comes from the
-          reference code, as its authors note.
+          cycles. LMS is not the fastest verifier in these benchmarks, where it is measured on
+          reference C code and the others on optimized builds; its case is the tiny key and
+          hash-only security assumption. The LMS-vs-XMSS gap ({F.xmssOverLms}× in that benchmark)
+          comes from the reference code, as its authors note.
         </p>
         <Callout title="CNSA 2.0 (national security systems only)">
           <p>
@@ -331,11 +334,12 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             and CNSA 2.0 algorithms are mandated by 31 December {CNSA_2_0_BY_CLASS[2].year} unless
             otherwise noted. For firmware and software signing NSA allows LMS or XMSS (not HSS or
             XMSS^MT) or ML-DSA-87, and not SLH-DSA. It singles firmware out as more urgent because
-            the verification algorithm is often locked in for the life of the product, so firmware
-            must be quantum-resistant at the time of acquisition. NSA encourages CNSA 2.0 adoption
-            beyond NSS but says it is not an NSA requirement there. For example, sensor firmware in
-            a device bought for an NSS is in scope; the same sensor sold to a utility is not covered
-            by CNSA 2.0 unless a contract or other policy adopts it.
+            the verification algorithm is often locked in for the life of the product, so NSA urges
+            customers to make sure firmware updating is quantum-resistant at the time of purchase.
+            NSA encourages CNSA 2.0 adoption beyond NSS but says it is not an NSA requirement there.
+            For example, sensor firmware in a device bought for an NSS is in scope; the same sensor
+            sold to a utility is not covered by CNSA 2.0 unless a contract or other policy adopts
+            it.
           </p>
         </Callout>
         <p>
@@ -343,8 +347,11 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           architecture, RFC 9124 the manifest information model, and draft-ietf-suit-manifest the
           CBOR manifest format itself. The manifest carries the image digest and conditions and is
           signed with COSE: HSS-LMS is registered for COSE by RFC 8778 and ML-DSA by RFC 9964;
-          SLH-DSA and FN-DSA are still drafts. Step 2 signs a manifest with ML-DSA or LMS for real
-          and shows the COSE_Sign1 layout.
+          SLH-DSA and FN-DSA are still drafts. A valid signature does not stop someone re-installing
+          an old, signed update, so the manifest also carries a sequence number that only increases
+          (RFC 9124), and the device rejects a manifest with a lower number than it has already
+          accepted. Step 2 signs a manifest with ML-DSA or LMS for real and shows the COSE_Sign1
+          layout.
         </p>
         <p>
           Some devices cannot update the code that checks signatures. RFC 9019 recommends that
@@ -405,7 +412,9 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             it grows to about {n(F.dtlsPq.totalBytes)} B: {F.dtlsPq.datagrams} IPv6 datagrams and{' '}
             {n(F.dtlsPq.radioFrames)} IEEE 802.15.4 frames. EDHOC with credentials sent by reference
             moves {n(F.edhocClassical.totalBytes)} B classically and about {n(F.edhocPq.totalBytes)}{' '}
-            B with the same PQC algorithms — no certificate chain crosses the air.
+            B with the same PQC algorithms, because no certificate chain is sent. That last figure
+            is an illustration: the EDHOC draft defines suites for ML-KEM-512 and ML-KEM-1024, not
+            for ML-KEM-768.
           </p>
         </Callout>
         <ul className="list-disc pl-5 space-y-1 text-xs">
@@ -417,9 +426,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             <strong>Matter</strong> commissions with PASE (SPAKE2+ over P-256), checks a DAC → PAI →
             PAA attestation chain, then uses CASE (ECDH + ECDSA). A PQC Matter needs new CASE suites
             and PQC attestation certificates. Matter 1.6 does not define them yet, but a note in its
-            onboarding payload table says that PQC Phase 1 will likely soon replace the
-            AttestationCryptoInfo mechanism in the onboarding payload with an equivalent mechanism
-            using the Operational Credentials cluster.
+            onboarding payload table says that a first PQC phase will probably change how a device
+            tells the network which attestation cryptography it uses.
           </li>
           <li>
             <strong>Bluetooth Mesh</strong> provisioning exchanges P-256 keys in PB-ADV segments;
@@ -453,7 +461,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <div className="space-y-2">
             {F.chainTable.map((c) => (
               <div key={c.name}>
-                <div className="flex justify-between text-[10px] mb-0.5">
+                <div className="flex justify-between type-small mb-0.5">
                   <span className="text-muted-foreground">{c.name}</span>
                   <span className="font-mono text-foreground">
                     {n(c.sent)} B ({kib(c.sent)})
@@ -468,7 +476,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             An all-ML-DSA-65 chain is {F.chainMldsa65OverEcdsa}× the ECDSA one — larger than a Class
             1 device&apos;s whole RAM.
           </p>
@@ -498,8 +506,12 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           </Callout>
         </div>
         <p>
-          <strong>Device identity</strong> — and NIST SP 1800-36B describes birth credentials such
-          as the IDevID as permanent.
+          <strong>Device identity</strong> — a manufacturer provisions a birth credential, typically
+          an IEEE 802.1AR IDevID (a stable identity signed by the manufacturer CA), and the operator
+          later issues a locally significant LDevID for operation. NIST SP 1800-36B describes birth
+          credentials such as the IDevID as permanent. Onboarding protocols differ: EST-coaps (RFC
+          9148) enrols over CoAP, while FIDO Device Onboard (FDO) does not use TLS or DTLS for
+          client authentication.
         </p>
       </Section>
 
@@ -513,13 +525,14 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           Rotating keys on millions of devices is a scheduling problem. Devices sit in thousands of
           cells or collectors that work in parallel, but every key update passes through the same
           head-end HSM. In the step 5 default — {n(F.fleet.fleetSize)} smart meters, ML-KEM-768, an
-          illustrative {n(F.fleet.hsmOpsPerSec)} operations/s HSM — a cell finishes its radio
-          exchange in about {F.fleet.networkMinutesPerCell} minutes while the HSM needs about{' '}
-          {F.fleet.hsmHours} hours: the HSM, not the radio, sets the pace (model estimate).
+          illustrative {n(F.fleet.hsmOpsPerSec)} operations/s HSM — a cell finishes its exchanges
+          over the power line in about {F.fleet.networkMinutesPerCell} minutes while the HSM needs
+          about {F.fleet.hsmHours} hours: the HSM, not the link, sets the pace in this model (an
+          incomplete comparison that leaves out signature bytes).
         </p>
         <p>
-          Smart-meter data is a harvest-now-decrypt-later target (not sourced in the Library):
-          interval readings reveal when a home is occupied, and meters stay installed.
+          Smart-meter data is worth recording now to decrypt later: interval readings reveal when a
+          home is occupied, and meters stay installed.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Callout title="Wi-SUN FAN 1.1">
@@ -563,10 +576,11 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
             its TEGRION SLC27 security controller is Common Criteria EAL6+ certified and includes a
             cryptographic library with ML-KEM and ML-DSA, and that in January 2025 it received the
             first Common Criteria EAL6+ certificate for a security controller comprising a
-            post-quantum algorithm (ML-KEM); Samsung&apos;s S3SSE2A received an ANSSI Common
-            Criteria certificate in 2025 (its published Security Target Lite lists an optional
-            ML-DSA library among the functions included in the TOE). Check each certificate&apos;s
-            scope — it covers one target of evaluation, not &quot;PQC&quot; in general.
+            post-quantum algorithm (ML-KEM); Samsung&apos;s S3SSE2A was first certified under Common
+            Criteria by ANSSI in 2024 and certified again in 2025 (its published Security Target
+            Lite lists an optional ML-DSA library among the functions included in the TOE). Check
+            each certificate&apos;s scope — it covers one target of evaluation, not &quot;PQC&quot;
+            in general.
           </li>
           <li>
             <strong>Hash-based firmware protection is also in hardware.</strong> Infineon says two
@@ -669,7 +683,7 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           <li>
             <strong>EU Radio Equipment Directive</strong>: Delegated Regulation (EU) 2022/30 makes
             cybersecurity essential requirements apply to internet-connected radio equipment; EN
-            18031-1/-2/-3 are the harmonised standards, cited (with restrictions) by Implementing
+            18031-1/-2/-3 are the harmonized standards, cited (with restrictions) by Implementing
             Decision (EU) 2025/138.
           </li>
           <li>
@@ -690,13 +704,13 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
       </Section>
 
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg"
         >
           Try it in the Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Check algorithm fit, sign a manifest for real, compare DTLS and EDHOC, size a chain, plan
           a fleet rotation and model LPWAN airtime.

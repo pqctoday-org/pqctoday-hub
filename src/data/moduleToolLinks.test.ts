@@ -7,7 +7,7 @@ import { mobilePracticeTool, moduleIdFromToolLink, resolveModuleTool } from './m
 
 describe('mobilePracticeTool — Wave B2 mobile "Practice on your phone" shortlist', () => {
   it('excludes the 3 modules declined for mobile even though they have a real derived tool', () => {
-    for (const id of ['mls-group-messaging', 'vpn-ssh-pqc', 'confidential-computing']) {
+    for (const id of ['mls-group-messaging', 'vpn-pqc', 'confidential-computing']) {
       const manifest = MANIFEST_BY_ID[id]!
       expect(resolveModuleTool(manifest), `${id} should still have a derived tool`).toBeTruthy()
       expect(mobilePracticeTool(manifest), `${id} should be excluded from mobile`).toBeUndefined()
@@ -33,8 +33,8 @@ describe('mobilePracticeTool — Wave B2 mobile "Practice on your phone" shortli
     expect(MODULE_CATALOG[moduleId!]?.title).toBeTruthy()
   })
 
-  it('has no twin for hsm-pqc — the plan proposed it but no tool in the registry links back to it', () => {
-    expect(mobilePracticeTool(MANIFEST_BY_ID['hsm-pqc']!)).toBeUndefined()
+  it('pairs hsm-pqc with the HSM capacity tool, which links back to it since 4.250', () => {
+    expect(mobilePracticeTool(MANIFEST_BY_ID['hsm-pqc']!)).toBe('hsm-capacity')
   })
 
   it("reads a lesson only from a /learn/ link, never from a tool's own page", () => {

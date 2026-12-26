@@ -15,7 +15,7 @@ import {
   sshPositiveMpint,
   type SshHashFields,
 } from './sshExchangeHashSample'
-import fixtures from '../../VPNSSHModule/data/sshMeasuredSamples.json'
+import fixtures from '@/components/PKILearning/common/protocolHandshakes/sshMeasuredSamples.json'
 
 // Newly authored disposable test seeds, unrelated to any retained SSH session.
 const seeds = {

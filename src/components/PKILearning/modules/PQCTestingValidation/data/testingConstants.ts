@@ -207,10 +207,10 @@ export const PASSIVE_OBSERVATIONS: Record<string, TrafficObservation[]> = {
       destination: '192.168.100.5',
       algorithm: 'HMAC-SHA-256',
       keySize: 256,
-      quantumSafe: 'no',
+      quantumSafe: 'yes',
       risk: 'high',
       details:
-        'DNP3 with authentication only — no encryption, symmetric HMAC is quantum-resistant but lacks confidentiality.',
+        'DNP3 with authentication only. The symmetric HMAC is quantum-resistant. The high risk is the missing encryption, which is a problem today, not a quantum exposure.',
     },
   ],
 }
@@ -352,12 +352,12 @@ export const SCAN_RESULTS: Record<string, ScanResult> = {
     keyExchange: 'sntrup761x25519-sha512@openssh.com',
     cipherSuite: 'chacha20-poly1305@openssh.com',
     certAlgorithm: 'Ed25519 host key',
-    certKeySize: 255,
+    certKeySize: 256,
     pqcSupport: 'hybrid',
     hybridAlgorithm: 'sntrup761+X25519',
     vulnerabilities: [
       'Host key (Ed25519) quantum-vulnerable',
-      'Hybrid KEX uses NTRU (not NIST ML-KEM standard)',
+      'Hybrid KEX uses Streamlined NTRU Prime (not NIST ML-KEM standard)',
     ],
     riskScore: 35,
     recommendation:
@@ -377,7 +377,7 @@ export const SCAN_RESULTS: Record<string, ScanResult> = {
     ],
     riskScore: 68,
     recommendation:
-      'Upgrade SSH host key to ML-DSA-65. Enable hybrid ML-KEM key exchange in sshd_config.',
+      'Plan a post-quantum host key: OpenSSH 10.6 offers ssh-mldsa44-ed25519. Enable hybrid ML-KEM key exchange in sshd_config.',
   },
   t6: {
     targetId: 't6',
@@ -395,7 +395,7 @@ export const SCAN_RESULTS: Record<string, ScanResult> = {
     ],
     riskScore: 88,
     recommendation:
-      'High priority: Migrate to IKEv2 with ML-DSA authentication per draft-ietf-ipsecme-ikev2-pqc-auth, a work-in-progress Internet-Draft that covers PQC signature authentication only.',
+      'High priority: first add an ML-KEM key exchange alongside the DH group (RFC 9370 and draft-ietf-ipsecme-ikev2-mlkem, awaiting publication as an RFC), because recorded traffic can be decrypted later. Then plan ML-DSA authentication per draft-ietf-ipsecme-ikev2-pqc-auth, a work-in-progress Internet-Draft that covers PQC signature authentication only.',
   },
   t7: {
     targetId: 't7',
@@ -451,6 +451,8 @@ export interface BenchmarkResult {
 // that baseline with its 32-byte X25519 share replaced by the 1,216-byte X25519MLKEM768 client
 // share (1,184-byte ML-KEM-768 encapsulation key + 32-byte X25519 share; RFC 10024 section 4.1):
 // 320 - 32 + 1,216 = 1,504 bytes, which is above the 1,460-byte Ethernet MSS on every network.
+// Pure ML-KEM-768 sends only the 1,184-byte share: 320 - 32 + 1,184 = 1,472 bytes.
+// certSizeKb: hybrid keeps the classical ECDSA certificate, so it matches the classical value.
 export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, BenchmarkResult>> = {
   classical: {
     lan: {
@@ -486,7 +488,7 @@ export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, Benchma
       tlsHandshakeMs: 10,
       keyGenMs: 0.4,
       saSetupMs: 68,
-      certSizeKb: 4.8,
+      certSizeKb: 1.2,
       clientHelloBytes: 1504,
       fragmentation: true,
       throughputPct: 93,
@@ -495,7 +497,7 @@ export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, Benchma
       tlsHandshakeMs: 82,
       keyGenMs: 0.4,
       saSetupMs: 380,
-      certSizeKb: 4.8,
+      certSizeKb: 1.2,
       clientHelloBytes: 1504,
       fragmentation: true,
       throughputPct: 87,
@@ -504,7 +506,7 @@ export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, Benchma
       tlsHandshakeMs: 1340,
       keyGenMs: 0.4,
       saSetupMs: 7200,
-      certSizeKb: 4.8,
+      certSizeKb: 1.2,
       clientHelloBytes: 1504,
       fragmentation: true,
       throughputPct: 74,
@@ -516,7 +518,7 @@ export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, Benchma
       keyGenMs: 0.8,
       saSetupMs: 380,
       certSizeKb: 17.2,
-      clientHelloBytes: 1536,
+      clientHelloBytes: 1472,
       fragmentation: true,
       throughputPct: 88,
     },
@@ -525,7 +527,7 @@ export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, Benchma
       keyGenMs: 0.8,
       saSetupMs: 12626,
       certSizeKb: 17.2,
-      clientHelloBytes: 1536,
+      clientHelloBytes: 1472,
       fragmentation: true,
       throughputPct: 79,
     },
@@ -534,7 +536,7 @@ export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, Benchma
       keyGenMs: 0.8,
       saSetupMs: 95000,
       certSizeKb: 17.2,
-      clientHelloBytes: 1536,
+      clientHelloBytes: 1472,
       fragmentation: true,
       throughputPct: 51,
     },
@@ -628,7 +630,7 @@ export const ENVIRONMENT_SCENARIOS: Record<
   'multi-hop-proxy': {
     label: 'Multi-Hop Proxy Chain',
     description:
-      'Traffic traverses NGFW → Secure Web Gateway → DLP proxy. Each hop performs TLS decrypt/re-encrypt, tripling the PQC handshake cost.',
+      'Traffic traverses NGFW → Secure Web Gateway → DLP proxy. Each hop performs TLS decrypt/re-encrypt. Three such hops make four TLS legs; this model uses a lower factor of three for the PQC handshake cost.',
     overheadMultiplier: 3.0,
   },
 }
@@ -711,7 +713,7 @@ export interface InteropEntry {
 }
 
 export const CLIENT_CONFIGS = [
-  { id: 'oqs-openssl', label: 'OQS-OpenSSL (ML-KEM-768)' },
+  { id: 'oqs-openssl', label: 'OQS-OpenSSL (X25519MLKEM768)' },
   { id: 'chrome-hybrid', label: 'Chrome 131+ (hybrid key agreement default)' },
   { id: 'firefox-hybrid', label: 'Firefox 132+ desktop / 145+ Android (hybrid default)' },
   { id: 'classical-only', label: 'Legacy Client (ECDH only)' },
@@ -732,7 +734,7 @@ export const INTEROP_MATRIX: Record<string, Record<string, InteropEntry>> = {
       client: 'oqs-openssl',
       server: 'oqs-server',
       status: 'compatible',
-      note: 'Expected only when the selected OQS test-server port and this client use the same ML-KEM-768 profile. This exercise includes no handshake trace; check the endpoint documentation and capture the negotiated group.',
+      note: 'Expected only when the selected OQS test-server port and this client use the same X25519MLKEM768 group. This exercise includes no handshake trace; check the endpoint documentation and capture the negotiated group.',
     },
     cloudflare: {
       client: 'oqs-openssl',
@@ -787,7 +789,7 @@ export const INTEROP_MATRIX: Record<string, Record<string, InteropEntry>> = {
     'aws-pqc': {
       client: 'chrome-hybrid',
       server: 'aws-pqc',
-      status: 'compatible',
+      status: 'untested',
       note: 'AWS KMS hybrid TLS is documented for configured SDK clients; a browser-to-KMS pairing is not established by that documentation. Use a supported SDK and verify its CloudTrail keyExchange field.',
     },
   },
@@ -819,7 +821,7 @@ export const INTEROP_MATRIX: Record<string, Record<string, InteropEntry>> = {
     'aws-pqc': {
       client: 'firefox-hybrid',
       server: 'aws-pqc',
-      status: 'compatible',
+      status: 'untested',
       note: 'AWS KMS hybrid TLS is documented for configured SDK clients; a browser-to-KMS pairing is not established by that documentation. Use a supported SDK and verify its CloudTrail keyExchange field.',
     },
   },
@@ -914,7 +916,7 @@ export const TVLA_TARGETS: TVLATarget[] = [
     algorithm: 'ML-KEM-768',
     implementation: 'masked',
     description:
-      'First-order masked implementation. Resistant to single-trace attacks but may leak at higher orders.',
+      'First-order masked implementation. Counters first-order power analysis; single-trace and higher-order attacks can still work.',
   },
   {
     id: 'mldsa-unmasked',
@@ -1121,9 +1123,10 @@ export const STRATEGY_MATRIX: Record<
       {
         order: 2,
         method: 'CI/CD Pipeline Validation',
-        tools: ['pqcscan', 'cosign (ML-DSA)'],
+        tools: ['pqcscan', 'cosign (experimental ML-DSA)'],
         effort: '3-5 days',
-        gateCondition: 'Container signing migrated to ML-DSA; artifact integrity verified',
+        gateCondition:
+          'Artifacts signed and verified with ML-DSA in a test (cosign ML-DSA is experimental: sign-blob with your own key, not container image signing)',
       },
     ],
     'ot-ics': [

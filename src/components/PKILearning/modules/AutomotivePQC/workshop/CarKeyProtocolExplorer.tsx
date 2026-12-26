@@ -35,6 +35,7 @@ import type {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { formatBytes } from '@/lib/format'
+import { TagChip } from '@/components/grammar'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -242,8 +243,8 @@ export const CarKeyProtocolExplorer: React.FC = () => {
               variant="ghost"
               key={scenario}
               onClick={() => setRadio(scenario)}
-              className={`glass-panel h-auto min-w-0 w-full flex-col items-stretch whitespace-normal p-4 text-left transition-all ${
-                isSelected ? 'ring-2 ring-primary shadow-glow' : 'hover:border-primary/30'
+              className={`max-md:min-h-touch rounded-2xl border border-border bg-card h-auto min-w-0 w-full flex-col items-stretch whitespace-normal p-4 text-left transition-all ${
+                isSelected ? 'ring-2 ring-primary' : 'hover:border-primary/30'
               }`}
             >
               <div className="flex items-center gap-2 mb-2">
@@ -267,11 +268,9 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                 </div>
               </div>
               <div className="mt-2">
-                <span
-                  className={`inline-block px-2 py-0.5 rounded border text-[10px] font-medium ${feasibility.cls}`}
-                >
+                <TagChip className={`inline-block px-2 py-0.5 rounded border ${feasibility.cls}`}>
                   Sample fit: {feasibility.label}
-                </span>
+                </TagChip>
               </div>
             </Button>
           )
@@ -279,7 +278,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
       </div>
 
       {/* ── Crypto Mode Toggle ── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between">
           <span className="text-sm font-bold text-foreground">Cryptographic Mode</span>
           <div className="flex items-center gap-3">
@@ -294,15 +293,19 @@ export const CarKeyProtocolExplorer: React.FC = () => {
               aria-checked={cryptoMode === 'pqc'}
               aria-label="Toggle PQC mode"
               onClick={() => setCryptoMode((m) => (m === 'classical' ? 'pqc' : 'classical'))}
-              className={`relative w-12 h-6 rounded-full transition-colors ${
-                cryptoMode === 'pqc' ? 'bg-primary' : 'bg-muted'
-              }`}
+              className="h-auto p-0 hover:bg-transparent max-md:min-h-touch max-md:min-w-touch"
             >
               <span
-                className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-foreground transition-transform ${
-                  cryptoMode === 'pqc' ? 'translate-x-6' : ''
+                className={`relative block w-12 h-6 rounded-full transition-colors ${
+                  cryptoMode === 'pqc' ? 'bg-primary' : 'bg-muted'
                 }`}
-              />
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-foreground transition-transform ${
+                    cryptoMode === 'pqc' ? 'translate-x-6' : ''
+                  }`}
+                />
+              </span>
             </Button>
             <span
               className={`text-sm ${cryptoMode === 'pqc' ? 'text-foreground font-bold' : 'text-muted-foreground'}`}
@@ -387,34 +390,30 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                 const fragments =
                   m.transport === 'network' ? null : fragmentCount(m.transport, activeSize)
                 return (
-                  <div key={m.id} className="glass-panel p-4">
+                  <div key={m.id} className="rounded-2xl border border-border bg-card p-4">
                     <div className="flex items-start gap-3">
                       <div className="shrink-0 w-7 h-7 rounded-full bg-muted flex items-center justify-center text-sm font-bold text-foreground">
                         {flow.indexOf(m) + 1}
                       </div>
                       <div className="flex-1 space-y-2 min-w-0">
-                        <h3 className="font-semibold text-foreground text-sm">{m.label}</h3>
+                        <h3 className="type-block-title">{m.label}</h3>
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 text-foreground">
+                          <TagChip className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 text-foreground">
                             <FromIcon size={12} />
                             {ACTOR_LABELS[m.fromActor]}
-                          </span>
+                          </TagChip>
                           <ArrowRight size={14} className="text-muted-foreground" />
-                          <span className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 text-foreground">
+                          <TagChip className="flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-muted/50 text-foreground">
                             <ToIcon size={12} />
                             {ACTOR_LABELS[m.toActor]}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded border text-[10px] font-medium ${
-                              m.transport === 'network'
-                                ? 'border-status-info/40 bg-status-info/10 text-status-info'
-                                : 'border-primary/40 bg-primary/10 text-primary'
-                            }`}
+                          </TagChip>
+                          <TagChip
+                            className={`px-2 py-0.5 rounded border ${m.transport === 'network' ? 'border-status-info/40 bg-status-info/10 text-status-info' : 'border-primary/40 bg-primary/10 text-primary'}`}
                           >
                             {m.transport === 'network'
                               ? 'Carmaker network'
                               : `${TRANSPORT_LABELS[m.transport]} radio`}
-                          </span>
+                          </TagChip>
                         </div>
                         <p className="text-xs text-muted-foreground">{m.description}</p>
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
@@ -429,7 +428,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                         </div>
                         <div className="space-y-1">
                           <div>
-                            <div className="flex justify-between text-[10px] mb-0.5">
+                            <div className="flex justify-between type-small mb-0.5">
                               <span className="text-muted-foreground">Classical</span>
                               <span className="font-mono text-foreground">
                                 {formatBytes(m.classicalBytes)}
@@ -443,7 +442,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                             </div>
                           </div>
                           <div>
-                            <div className="flex justify-between text-[10px] mb-0.5">
+                            <div className="flex justify-between type-small mb-0.5">
                               <span className="text-muted-foreground">PQC</span>
                               <span className="font-mono text-foreground">
                                 {formatBytes(m.pqcBytes)}
@@ -483,8 +482,8 @@ export const CarKeyProtocolExplorer: React.FC = () => {
       </div>
 
       {/* ── Radio events and local steps, outside the totals ── */}
-      <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-2">Not counted in the totals</h3>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h3 className="type-block-title mb-2">Not counted in the totals</h3>
         <div className="space-y-2">
           {CAR_KEY_LOCAL_EVENTS.map((event) => (
             <div key={event.id} className="text-xs">
@@ -498,7 +497,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
       {/* ── Phase Summary Cards ── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {phaseSummaries.map(({ phase, count, classicalBytes, pqcBytes }) => (
-          <div key={phase} className="glass-panel p-4">
+          <div key={phase} className="rounded-2xl border border-border bg-card p-4">
             <div className="text-sm font-bold text-foreground mb-2">{PHASE_LABELS[phase]}</div>
             <div className="space-y-1 text-xs">
               <div className="flex justify-between text-muted-foreground">
@@ -525,8 +524,8 @@ export const CarKeyProtocolExplorer: React.FC = () => {
       </div>
 
       {/* ── Service-time assumptions ── */}
-      <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-1">Your timing assumptions</h3>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h3 className="type-block-title mb-1">Your timing assumptions</h3>
         <p className="text-xs text-muted-foreground mb-3">
           No elapsed time is assumed. Enter how long you think each local radio fragment and each
           carmaker network message takes to serve; the page then adds them up as one serial
@@ -570,8 +569,8 @@ export const CarKeyProtocolExplorer: React.FC = () => {
       </div>
 
       {/* ── Scenario Comparison Table ── */}
-      <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3">Radio Scenario Comparison</h3>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h3 className="type-block-title mb-3">Radio Scenario Comparison</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -610,11 +609,11 @@ export const CarKeyProtocolExplorer: React.FC = () => {
                       {row.classical.transports[row.credentialRadio]?.payloadFragments}
                     </td>
                     <td className="py-2">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded border text-[10px] font-medium ${feasibility.cls}`}
+                      <TagChip
+                        className={`inline-block px-2 py-0.5 rounded border ${feasibility.cls}`}
                       >
                         {feasibility.label}
-                      </span>
+                      </TagChip>
                     </td>
                   </tr>
                 )
@@ -622,7 +621,7 @@ export const CarKeyProtocolExplorer: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Fragments are counted per message (a payload of n bytes takes ceil(n / bound) fragments),
           so the public value and the ciphertext of a key agreement are never merged. Payload bounds
           and fit ratings describe this authored scenario, not universal NFC, BLE or UWB limits. BLE

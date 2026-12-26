@@ -66,7 +66,7 @@ export interface CloudMatrixRecommendation {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Service-model normaliser
+// Service-model normalizer
 // ─────────────────────────────────────────────────────────────────────────────
 
 function normaliseServiceModels(raw: string[]): ServiceModel[] {
@@ -299,7 +299,7 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
     owner: 'customer',
     customerActions: [
       'You run the CI runners — pick the signing tool (cosign / sigstore / SLH-DSA)',
-      'Schedule signing-key migration to ML-DSA-65 / SLH-DSA-128s',
+      'Schedule signing-key migration to ML-DSA-65 / SLH-DSA-SHA2-128s',
     ],
     providerActions: ['Provider supplies VMs only'],
     notes:
@@ -363,7 +363,7 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
     owner: 'shared',
     customerActions: [
       'Negotiate BYOK / HYOK in the SaaS master agreement',
-      'Confirm the SaaS will honour an ML-KEM-wrapped customer key',
+      'Confirm the SaaS will honor an ML-KEM-wrapped customer key',
     ],
     providerActions: ['SaaS exposes a BYOK / HYOK escrow once contractually agreed'],
     notes: 'SaaS BYOK is contract-driven; technical surface is usually escrow / HSM-as-a-service.',
@@ -632,7 +632,7 @@ function computeRecommendations(inputs: CloudMatrixInputs): string[] {
   const out: string[] = []
 
   out.push(
-    'Inventory cloud crypto assets per (asset class, service model) cell before scoping the PQC programme. Treat each cell as a separate roadmap line item — the timeline is per-cell, not per-cloud.'
+    'Inventory cloud crypto assets per (asset class, service model) cell before scoping the PQC program. Treat each cell as a separate roadmap line item — the timeline is per-cell, not per-cloud.'
   )
 
   if (
@@ -652,7 +652,7 @@ function computeRecommendations(inputs: CloudMatrixInputs): string[] {
 
   if (inputs.assetClasses.includes('Code-signing in CI')) {
     out.push(
-      'This module\u2019s advice: consider migrating code-signing keys to ML-DSA-65 or SLH-DSA-128s ahead of the cloud KMS rollout, since they can lead the PQC timeline. Who controls them depends on the service model (NIST CSWP 39: the shared responsibilities vary by service model).'
+      'This module\u2019s advice: consider migrating code-signing keys to ML-DSA-65 or SLH-DSA-SHA2-128s ahead of the cloud KMS rollout, since they can lead the PQC timeline. Who controls them depends on the service model (NIST CSWP 39: the shared responsibilities vary by service model).'
     )
   }
 
@@ -698,7 +698,7 @@ export function buildCloudResponsibilityMatrix(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 §6.4 verbatim quote (sanitised to ASCII)
+// CSWP-39 §6.4 verbatim quote (sanitized to ASCII)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const CSWP39_64_QUOTE =
@@ -713,7 +713,7 @@ const SECTIONS: ArtifactSection[] = [
     id: 'cloudPosture',
     title: 'Step 1 - Cloud posture',
     description:
-      'Tell the engine which clouds you operate in, which service models you consume, and the regulatory overlay you must honour.',
+      'Tell the engine which clouds you operate in, which service models you consume, and the regulatory overlay you must honor.',
     fields: [
       {
         id: 'cloudProviders',
@@ -1057,7 +1057,9 @@ export function renderCloudMatrixCsv(data: Record<string, Record<string, string 
 // Component
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const CloudResponsibilityMatrix: React.FC = () => {
+export const CloudResponsibilityMatrix: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
 
   // Read half of WS6's autosave: ArtifactBuilder now writes a draft on every
@@ -1097,20 +1099,20 @@ export const CloudResponsibilityMatrix: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
-        <Cloud size={20} className="text-status-info mt-0.5 shrink-0" />
-        <div>
-          <h2 className="text-base font-semibold text-foreground">
-            Cloud Shared-Responsibility Crypto Matrix
-          </h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            Architect + compliance-lead tool from NIST CSWP 39 Section 6.4 - Crypto Agility in the
-            Cloud. Builds a per-asset-class shared-responsibility matrix across IaaS / PaaS / SaaS /
-            FaaS, with PQC availability per provider and watch-outs for multi-cloud, BYOK, and
-            FedRAMP overlays.
-          </p>
+      {!hideHeader && (
+        <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
+          <Cloud size={20} className="text-status-info mt-0.5 shrink-0" />
+          <div>
+            <h2 className="type-section-title">Cloud Shared-Responsibility Crypto Matrix</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Architect + compliance-lead tool from NIST CSWP 39 Section 6.4 - Crypto Agility in the
+              Cloud. Builds a per-asset-class shared-responsibility matrix across IaaS / PaaS / SaaS
+              / FaaS, with PQC availability per provider and watch-outs for multi-cloud, BYOK, and
+              FedRAMP overlays.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div className="glass-panel p-3 flex items-start gap-2">

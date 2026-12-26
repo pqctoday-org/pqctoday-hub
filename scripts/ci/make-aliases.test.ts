@@ -17,6 +17,9 @@ const CACP =
   '<script type="module" src="/assets/index-0001.js"></script></head>' +
   '<body><div id="root"><main><h1>Lab</h1></main></div></body></html>'
 
+/** The target of the old VPN and SSH lesson's address, saved beside the other target. */
+const VPN = CACP.replace('/playground/cacp"', '/learn/vpn-pqc"')
+
 const dirs: string[] = []
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
@@ -29,6 +32,8 @@ function run(cacpPage: string | null) {
     mkdirSync(path.join(cwd, 'dist/playground/cacp'), { recursive: true })
     writeFileSync(path.join(cwd, 'dist/playground/cacp/index.html'), cacpPage)
   }
+  mkdirSync(path.join(cwd, 'dist/learn/vpn-pqc'), { recursive: true })
+  writeFileSync(path.join(cwd, 'dist/learn/vpn-pqc/index.html'), VPN)
   const r = spawnSync(process.execPath, ['--import', TSX_LOADER, CLI], {
     cwd,
     encoding: 'utf8',
@@ -41,6 +46,8 @@ function run(cacpPage: string | null) {
     out: `${r.stdout ?? ''}${r.stderr ?? ''}${r.error?.message ?? ''}`,
     dir: read('dist/playground/cacp-kmip/index.html'),
     flat: read('dist/playground/cacp-kmip.html'),
+    oldLesson: read('dist/learn/vpn-ssh-pqc/index.html'),
+    oldLessonFlat: read('dist/learn/vpn-ssh-pqc.html'),
   }
 }
 
@@ -50,6 +57,13 @@ describe('make-aliases: exit codes', () => {
     expect(r.code).toBe(0)
     expect(r.dir).toBe(CACP)
     expect(r.flat).toBe(CACP)
+  }, 60_000)
+
+  it('0 and saves the VPN lesson under the address of the old VPN and SSH lesson', () => {
+    const r = run(CACP)
+    expect(r.code).toBe(0)
+    expect(r.oldLesson).toBe(VPN)
+    expect(r.oldLessonFlat).toBe(VPN)
   }, 60_000)
 
   it('1 and writes nothing when the target page names another canonical', () => {

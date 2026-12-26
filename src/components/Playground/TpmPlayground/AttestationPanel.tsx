@@ -15,6 +15,7 @@ import { useCallback, useState } from 'react'
 import { AlertCircle, CheckCircle2, Download, Play, Shield, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Expander } from '@/components/grammar'
 import {
   executeTpmCommandLarge,
   flushAllTransient,
@@ -418,7 +419,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
         <div className="flex items-start gap-3 mb-3">
           <Shield className="text-primary h-6 w-6 shrink-0 mt-1" />
           <div>
-            <h2 className="text-xl font-bold mb-1">
+            <h2 className="type-section-title mb-1">
               ML-DSA Attestation — Quote / Certify with in-browser verify
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -440,9 +441,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
       <div className="glass-panel p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
-              Attestation Key
-            </div>
+            <div className="type-eyebrow text-muted-foreground font-mono">Attestation Key</div>
             <div className="flex gap-2 mt-2">
               {MLDSA_AK_SPECS.map((spec) => (
                 <Button
@@ -462,9 +461,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
           </div>
 
           <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
-              Operation
-            </div>
+            <div className="type-eyebrow text-muted-foreground font-mono">Operation</div>
             <div className="flex gap-2 mt-2">
               <Button
                 variant={operation === 'quote' ? 'gradient' : 'outline'}
@@ -493,7 +490,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
           <div>
             <label
               htmlFor="tpm-attest-pcr"
-              className="block text-xs uppercase tracking-wider text-muted-foreground font-mono"
+              className="type-eyebrow block text-muted-foreground font-mono"
             >
               PCR selection
             </label>
@@ -510,7 +507,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
         <div>
           <label
             htmlFor="tpm-attest-nonce"
-            className="block text-xs uppercase tracking-wider text-muted-foreground font-mono"
+            className="type-eyebrow block text-muted-foreground font-mono"
           >
             Qualifying data (nonce, hex)
           </label>
@@ -550,7 +547,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
         >
           <div className="flex items-center justify-between mb-4">
             <div>
-              <div className="text-lg font-bold">
+              <div className="type-stat">
                 {result.operation === 'quote' ? 'TPM2_Quote' : 'TPM2_Certify'} · {result.ak.label}
               </div>
               <div className="text-xs text-muted-foreground font-mono">
@@ -593,17 +590,22 @@ export function AttestationPanel({ isWasmReady }: Props) {
             />
           </div>
 
-          <details className="mt-4">
-            <summary className="cursor-pointer text-xs font-mono text-muted-foreground hover:text-foreground">
-              show bytes ({result.attest.length} + {result.signature.length} +{' '}
-              {result.pubkey.length})
-            </summary>
+          <Expander
+            compact
+            className="mt-4"
+            title={
+              <span className="font-mono">
+                show bytes ({result.attest.length} + {result.signature.length} +{' '}
+                {result.pubkey.length})
+              </span>
+            }
+          >
             <div className="mt-3 space-y-3 font-mono text-xs">
               <HexBlock label="attest" bytes={result.attest} />
               <HexBlock label="signature" bytes={result.signature} />
               <HexBlock label="AK pubkey" bytes={result.pubkey} />
             </div>
-          </details>
+          </Expander>
         </div>
       )}
     </div>

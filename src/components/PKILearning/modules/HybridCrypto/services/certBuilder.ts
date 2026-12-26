@@ -9,7 +9,7 @@
 //   4. Alt-Sig / Catalyst — ITU-T X.509 (10/2019) §7.2.2, §9.8
 //   5. Related Certificates — RFC 9763 (new Cert B references existing Cert A)
 //   6. Pure PQC KEM (ML-KEM-768) — RFC 9935, CA-issued end entity
-//   7. Composite KEM (ML-KEM-768 + X25519) — draft-ietf-lamps-pq-composite-kem-23
+//   7. Composite KEM (ML-KEM-768 + X25519) — draft-ietf-lamps-pq-composite-kem-24
 //   Historical: Chameleon — draft-bonnell-lamps-chameleon-certs-07 (EXPIRED)
 //
 // Signing is performed by async signer functions — SoftHSM PKCS#11 (C_Sign).
@@ -75,7 +75,7 @@ import {
 /** ML-DSA-65 — 2.16.840.1.101.3.4.3.18 (RFC 9881) */
 export const ML_DSA_65_OID_STR = '2.16.840.1.101.3.4.3.18'
 
-/** id-MLKEM768-X25519-SHA3-256 — 1.3.6.1.5.5.7.6.58 (draft-ietf-lamps-pq-composite-kem-23). Re-verified 2026-10-22 against the -23 text (OIDs unchanged from -21); originally checked 2026-09-30 against the -21 text (allocated block 1.3.6.1.5.5.7.6.55–.66). Not X-Wing: this is the LAMPS composite construction with its own combiner. */
+/** id-MLKEM768-X25519-SHA3-256 — 1.3.6.1.5.5.7.6.58 (draft-ietf-lamps-pq-composite-kem-24). Re-verified 2026-12-24 against the -24 text (OIDs unchanged from -21); originally checked 2026-09-30 against the -21 text (allocated block 1.3.6.1.5.5.7.6.55–.66). Not X-Wing: this is the LAMPS composite construction with its own combiner. */
 export const COMPOSITE_KEM_MLKEM768_X25519_OID_STR = '1.3.6.1.5.5.7.6.58'
 
 /** id-MLKEM768-ECDH-P256-SHA3-256 — 1.3.6.1.5.5.7.6.59 (draft-ietf-lamps-pq-composite-kem §6; unchanged -17→-19) */
@@ -488,7 +488,7 @@ export async function buildSelfSignedX509(
 }
 
 // ---------------------------------------------------------------------------
-// 1b. Composite KEM certificate — draft-ietf-lamps-pq-composite-kem-23
+// 1b. Composite KEM certificate — draft-ietf-lamps-pq-composite-kem-24
 //
 //     Subject public key: id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58)
 //     SubjectPublicKey:   mlkem768PublicKey(1184B) || x25519PublicKey(32B)
@@ -524,13 +524,13 @@ export async function buildCompositeKEMCert(
 // This builder emits `CompositeSignatureValue ::= SEQUENCE SIZE (2) OF BIT
 // STRING` with the ECDSA component first. That structure appeared only in
 // draft-ietf-lamps-pq-composite-sigs; -04 replaced it with a plain BIT
-// STRING, and from -06 onward the identifier was removed entirely in favour of
+// STRING, and from -06 onward the identifier was removed entirely in favor of
 // raw byte concatenation. No current draft specifies this layout, and a
 // composite-aware verifier rejects certificates built with it.
 //
 // It is kept ONLY as a teaching exhibit — the "before" half of the before/after
 // comparison showing why LAMPS abandoned ASN.1-wrapped composite signatures in
-// favour of fixed-length concatenation. Nothing in the workshop signing path
+// favor of fixed-length concatenation. Nothing in the workshop signing path
 // calls it.
 // ---------------------------------------------------------------------------
 
@@ -1131,6 +1131,15 @@ export async function buildCompositeMessageRepresentative(
  * @param subject           DN string `/CN=.../O=...`
  * @param ctx               Application context (≤ 255 bytes; empty by default)
  */
+export interface CompositeCertIssueOptions {
+  isCA?: boolean
+  keyUsage?: KeyUsageBit[]
+  issuer?: {
+    subject: string
+    keyId: Uint8Array
+  }
+}
+
 export async function buildCompositeCertDraft19(
   profile: CompositeProfileDraft19,
   mldsaPubKey: Uint8Array,
@@ -1138,42 +1147,49 @@ export async function buildCompositeCertDraft19(
   mldsaSign: CompositeMLDSASignerFn,
   classicalSign: SignerFn,
   subject: string,
-  ctx: Uint8Array = new Uint8Array(0)
+  ctx: Uint8Array = new Uint8Array(0),
+  issueOpts?: CompositeCertIssueOptions
 ): Promise<Uint8Array> {
   // CompositePublicKey per draft-19 §4.1: mldsaPK || tradPK (raw concat)
   const compositeKeyBytes = new Uint8Array(mldsaPubKey.length + classicalPubKey.length)
   compositeKeyBytes.set(mldsaPubKey, 0)
   compositeKeyBytes.set(classicalPubKey, mldsaPubKey.length)
 
-  return assembleCompositeCertDraft19(profile, compositeKeyBytes, subject, async (tbsDer) => {
-    // Compute M' per draft-19 §2.2 and §3.2 (TBS is the message M for a cert)
-    const mPrime = await buildCompositeMessageRepresentative(profile, tbsDer, ctx)
+  return assembleCompositeCertDraft19(
+    profile,
+    compositeKeyBytes,
+    subject,
+    async (tbsDer) => {
+      // Compute M' per draft-19 §2.2 and §3.2 (TBS is the message M for a cert)
+      const mPrime = await buildCompositeMessageRepresentative(profile, tbsDer, ctx)
 
-    // ML-DSA signs M' with ctx = signatureLabel; traditional signs raw M'
-    const mldsaCtx = new TextEncoder().encode(profile.signatureLabel)
-    const [mldsaSig, classicalSig] = await Promise.all([
-      mldsaSign(mPrime, mldsaCtx),
-      classicalSign(mPrime),
-    ])
+      // ML-DSA signs M' with ctx = signatureLabel; traditional signs raw M'
+      const mldsaCtx = new TextEncoder().encode(profile.signatureLabel)
+      const [mldsaSig, classicalSig] = await Promise.all([
+        mldsaSign(mPrime, mldsaCtx),
+        classicalSign(mPrime),
+      ])
 
-    if (mldsaSig.length !== profile.mldsaSigBytes) {
-      throw new Error(
-        `Composite signer returned ML-DSA signature of ${mldsaSig.length} B; ` +
-          `profile ${profile.label} expects ${profile.mldsaSigBytes}. ` +
-          `Check ML-DSA parameter set matches OID ${profile.mldsaOid}.`
-      )
-    }
+      if (mldsaSig.length !== profile.mldsaSigBytes) {
+        throw new Error(
+          `Composite signer returned ML-DSA signature of ${mldsaSig.length} B; ` +
+            `profile ${profile.label} expects ${profile.mldsaSigBytes}. ` +
+            `Check ML-DSA parameter set matches OID ${profile.mldsaOid}.`
+        )
+      }
 
-    // CompositeSignatureValue per draft-19 §4.3: mldsaSig || tradSig (raw concat)
-    const compositeSignature = new Uint8Array(mldsaSig.length + classicalSig.length)
-    compositeSignature.set(mldsaSig, 0)
-    compositeSignature.set(classicalSig, mldsaSig.length)
-    return compositeSignature
-  })
+      // CompositeSignatureValue per draft-19 §4.3: mldsaSig || tradSig (raw concat)
+      const compositeSignature = new Uint8Array(mldsaSig.length + classicalSig.length)
+      compositeSignature.set(mldsaSig, 0)
+      compositeSignature.set(classicalSig, mldsaSig.length)
+      return compositeSignature
+    },
+    issueOpts
+  )
 }
 
 /**
- * The same self-signed composite certificate, signed by ONE call (PKCS#11 v3.3
+ * The same composite certificate, signed by ONE call (PKCS#11 v3.3
  * working draft, CKM_COMP_SIG). The token is handed the TBS bytes (the message
  * M) and builds M' = Prefix || Label || len(ctx) || ctx || PH(M), signs both
  * halves and returns mldsaSig || tradSig itself; nothing here computes M' or
@@ -1185,18 +1201,25 @@ export async function buildCompositeCertDraft19OneCall(
   profile: CompositeProfileDraft19,
   compositePublicValue: Uint8Array,
   compositeSign: (tbsDer: Uint8Array) => Promise<Uint8Array>,
-  subject: string
+  subject: string,
+  issueOpts?: CompositeCertIssueOptions
 ): Promise<Uint8Array> {
-  return assembleCompositeCertDraft19(profile, compositePublicValue, subject, async (tbsDer) => {
-    const signature = await compositeSign(tbsDer)
-    if (signature.length <= profile.mldsaSigBytes) {
-      throw new Error(
-        `Composite signer returned ${signature.length} B; profile ${profile.label} needs the ` +
-          `${profile.mldsaSigBytes} B ML-DSA signature plus the traditional signature.`
-      )
-    }
-    return signature
-  })
+  return assembleCompositeCertDraft19(
+    profile,
+    compositePublicValue,
+    subject,
+    async (tbsDer) => {
+      const signature = await compositeSign(tbsDer)
+      if (signature.length <= profile.mldsaSigBytes) {
+        throw new Error(
+          `Composite signer returned ${signature.length} B; profile ${profile.label} needs the ` +
+            `${profile.mldsaSigBytes} B ML-DSA signature plus the traditional signature.`
+        )
+      }
+      return signature
+    },
+    issueOpts
+  )
 }
 
 /** The TBS, algorithm identifiers and wrapper shared by both signing ways. */
@@ -1204,11 +1227,16 @@ async function assembleCompositeCertDraft19(
   profile: CompositeProfileDraft19,
   compositeKeyBytes: Uint8Array,
   subject: string,
-  signTbs: (tbsDer: Uint8Array) => Promise<Uint8Array>
+  signTbs: (tbsDer: Uint8Array) => Promise<Uint8Array>,
+  issueOpts?: CompositeCertIssueOptions
 ): Promise<Uint8Array> {
   const compositeAlgId = buildAlgId(profile.compositeOid)
   const { validity } = buildValidity()
-  const name = buildName(subject)
+  const subjectName = buildName(subject)
+  const issuerName = issueOpts?.issuer ? buildName(issueOpts.issuer.subject) : subjectName
+  const isCA = issueOpts?.isCA ?? false
+  const keyUsage = issueOpts?.keyUsage ?? (isCA ? ['keyCertSign', 'cRLSign'] : ['digitalSignature'])
+  const keyId = await computeKeyIdentifier(compositeKeyBytes)
 
   const compositeSPKI = new SubjectPublicKeyInfo({
     algorithm: compositeAlgId,
@@ -1218,15 +1246,22 @@ async function assembleCompositeCertDraft19(
     ) as ArrayBuffer,
   })
 
+  const extensions = [
+    basicConstraintsExt(isCA, true),
+    keyUsageExt(keyUsage),
+    subjectKeyIdExt(keyId),
+    ...(issueOpts?.issuer ? [authorityKeyIdExt(issueOpts.issuer.keyId)] : []),
+  ]
+
   const tbs = new TBSCertificate({
     version: Version.v3,
     serialNumber: generateSerialBytes(),
     signature: compositeAlgId,
-    issuer: name,
+    issuer: issuerName,
     validity,
-    subject: name,
+    subject: subjectName,
     subjectPublicKeyInfo: compositeSPKI,
-    extensions: new Extensions([basicConstraintsExt()]),
+    extensions: new Extensions(extensions),
   })
 
   const tbsDer = serializeTBS(tbs)
@@ -1251,64 +1286,86 @@ async function assembleCompositeCertDraft19(
  * @param ecSignerFn must return a DER Ecdsa-Sig-Value (RFC 3279 §2.2.3) — the
  *                   X.509 signatureValue never carries raw PKCS#11 r||s.
  */
+export interface AltSigIssueOptions {
+  isCA?: boolean
+  keyUsage?: KeyUsageBit[]
+  issuer?: {
+    subject: string
+    keyId: Uint8Array
+    ecSignerFn: SignerFn
+    mldsaSignerFn: SignerFn
+  }
+}
+
 export async function buildAltSigCert(
   ecPubKey: Uint8Array,
   ecSignerFn: SignerFn,
   mldsaPubKey: Uint8Array,
   mldsaSignerFn: SignerFn,
-  subject: string
+  subject: string,
+  issueOpts?: AltSigIssueOptions
 ): Promise<Uint8Array> {
   const ecAlgId = buildAlgId(ECDSA_SHA256_OID_STR)
   const mldsaAlgId = buildAlgId(ML_DSA_65_OID_STR)
   const { validity } = buildValidity()
-  const name = buildName(subject)
+  const subjectName = buildName(subject)
+  const issuerName = issueOpts?.issuer ? buildName(issueOpts.issuer.subject) : subjectName
+  const isCA = issueOpts?.isCA ?? false
+  const keyUsage = issueOpts?.keyUsage ?? (isCA ? ['keyCertSign', 'cRLSign'] : ['digitalSignature'])
   const serial = generateSerialBytes()
+  const keyId = await computeKeyIdentifier(ecPubKey)
 
-  // ML-DSA-65 SPKI and AlgId for extensions
+  // ML-DSA-65 SPKI (subject's own alt key) and AlgId (issuer's alt signature algorithm) for extensions
   const mldsaSPKIDer = AsnConvert.serialize(buildSPKI(buildAlgId(ML_DSA_65_OID_STR), mldsaPubKey))
   const mldsaAlgIdDer = AsnConvert.serialize(mldsaAlgId)
 
   // Extensions 72 and 73
   const ext72 = buildExtension(ALT_SIG_PUBKEY_OID, false, mldsaSPKIDer)
   const ext73 = buildExtension(ALT_SIG_ALG_OID, false, mldsaAlgIdDer)
+  const baseExts = [
+    basicConstraintsExt(isCA, true),
+    keyUsageExt(keyUsage),
+    subjectKeyIdExt(keyId),
+    ...(issueOpts?.issuer ? [authorityKeyIdExt(issueOpts.issuer.keyId)] : []),
+  ]
 
-  // Step 1: Build TBS with ext 72+73 but WITHOUT ext 74
+  // Step 1: Build TBS with base extensions + ext 72+73, WITHOUT ext 74
   const tbsForAltSig = new TBSCertificate({
     version: Version.v3,
     serialNumber: serial,
     signature: ecAlgId,
-    issuer: name,
+    issuer: issuerName,
     validity,
-    subject: name,
+    subject: subjectName,
     subjectPublicKeyInfo: buildSPKI(buildECAlgId(), ecPubKey),
-    extensions: new Extensions([basicConstraintsExt(), ext72, ext73]),
+    extensions: new Extensions([...baseExts, ext72, ext73]),
   })
 
-  // Step 2: Sign with ML-DSA-65 → alt signature value. ITU-T X.509 (10/2019)
-  // §7.2.2: the input is the TBSCertificate with BOTH the altSignatureValue
-  // extension AND the `signature` component removed. Until 2026-09-30 this
-  // signed the TBS with `signature` still present.
-  const altSigBytes = await mldsaSignerFn(altSignatureInput(tbsForAltSig))
+  // Step 2: Sign with issuer's (or self's) ML-DSA-65 key → alt signature value.
+  // ITU-T X.509 (10/2019) §7.2.2: input is TBSCertificate minus altSignatureValue and `signature`.
+  const activeMldsaSigner = issueOpts?.issuer?.mldsaSignerFn ?? mldsaSignerFn
+  const altSigBytes = await activeMldsaSigner(altSignatureInput(tbsForAltSig))
 
   // Extension 74: BIT STRING of alt signature
   const altSigBitString = buildDERBitString(altSigBytes)
   const ext74 = buildExtension(ALT_SIG_VALUE_OID, false, altSigBitString.buffer as ArrayBuffer)
 
-  // Step 3: Rebuild TBS with all 3 extensions
+  // Step 3: Rebuild TBS with all extensions including ext 74
   const tbsFinal = new TBSCertificate({
     version: Version.v3,
     serialNumber: serial,
     signature: ecAlgId,
-    issuer: name,
+    issuer: issuerName,
     validity,
-    subject: name,
+    subject: subjectName,
     subjectPublicKeyInfo: buildSPKI(buildECAlgId(), ecPubKey),
-    extensions: new Extensions([basicConstraintsExt(), ext72, ext73, ext74]),
+    extensions: new Extensions([...baseExts, ext72, ext73, ext74]),
   })
 
-  // Step 4: Sign final TBS with ECDSA
+  // Step 4: Sign final TBS with issuer's (or self's) ECDSA key
   const tbsFinalDer = serializeTBS(tbsFinal)
-  const primarySig = await ecSignerFn(tbsFinalDer)
+  const activeEcSigner = issueOpts?.issuer?.ecSignerFn ?? ecSignerFn
+  const primarySig = await activeEcSigner(tbsFinalDer)
   return buildCertificate(tbsFinal, ecAlgId, primarySig)
 }
 
@@ -1618,6 +1675,9 @@ export async function buildChameleonCert(
   const name = buildName(subject)
   const deltaSerial = generateSerialBytes()
 
+  // Shared base extensions (identical across primary and reconstructed delta TBS)
+  const sharedChameleonExts = [basicConstraintsExt(false, true), keyUsageExt(['digitalSignature'])]
+
   // Build the delta TBSCertificate (ECDSA version) for signing
   const deltaTbs = new TBSCertificate({
     version: Version.v3,
@@ -1627,7 +1687,7 @@ export async function buildChameleonCert(
     validity,
     subject: name,
     subjectPublicKeyInfo: buildSPKI(buildECAlgId(), ecPubKey),
-    extensions: new Extensions([basicConstraintsExt()]),
+    extensions: new Extensions(sharedChameleonExts),
   })
 
   // Sign delta TBS with ECDSA
@@ -1654,7 +1714,7 @@ export async function buildChameleonCert(
     validity,
     subject: name,
     subjectPublicKeyInfo: buildSPKI(buildAlgId(ML_DSA_65_OID_STR), mldsaPubKey),
-    extensions: new Extensions([basicConstraintsExt(), deltaExt]),
+    extensions: new Extensions([...sharedChameleonExts, deltaExt]),
   })
 
   const primaryTbsDer = serializeTBS(primaryTbs)
@@ -1787,6 +1847,7 @@ export function buildParsedText(
 ): string {
   const info = parseCertificateInfo(der)
   const algLabel = oidToLabel(info.algorithmOID)
+  const pkAlgLabel = info.publicKeyOID ? oidToLabel(info.publicKeyOID) : algLabel
   const formatDate = (d: Date): string => d.toUTCString().replace('GMT', 'GMT').replace(',', '')
   const dnDisplay = subject.split('/').filter(Boolean).join(', ')
 
@@ -1900,26 +1961,31 @@ export function buildParsedText(
     }
     spkiLines.push('        -- verifier MUST validate BOTH components')
   } else if (formatHint === 'alt-sig') {
-    spkiLines.push(`        Public Key Algorithm: ${algLabel}  [primary classical key]`)
-    spkiLines.push(`            Public-Key: (${info.publicKeySizeBytes * 8} bit)`)
+    spkiLines.push(`        Public Key Algorithm: ${pkAlgLabel}  [primary classical key]`)
+    spkiLines.push(`            Public-Key: ${info.publicKeySizeBytes} B`)
     spkiLines.push('        [SubjectAltPublicKeyInfo extension OID 2.5.29.72]')
     spkiLines.push('            Public Key Algorithm: ML-DSA-65  [PQC key in extension]')
     spkiLines.push('            Public-Key: 1952 B')
   } else if (formatHint === 'chameleon') {
-    spkiLines.push(`        Public Key Algorithm: ${algLabel}  [primary PQC key]`)
-    spkiLines.push(`            Public-Key: (${info.publicKeySizeBytes * 8} bit)`)
+    spkiLines.push(`        Public Key Algorithm: ${pkAlgLabel}  [primary PQC key]`)
+    spkiLines.push(`            Public-Key: ${info.publicKeySizeBytes} B`)
     spkiLines.push('        [DeltaCertificateDescriptor extension]')
     spkiLines.push('            Delta key: EC P-256  — 65 B  (classical, in extension)')
   } else {
-    spkiLines.push(`        Public Key Algorithm: ${algLabel}`)
-    spkiLines.push(`            Public-Key: (${info.publicKeySizeBytes * 8} bit)`)
+    spkiLines.push(`        Public Key Algorithm: ${pkAlgLabel}`)
+    spkiLines.push(`            Public-Key: ${info.publicKeySizeBytes} B`)
   }
+
+  const serialHex =
+    Array.from(new Uint8Array(tbs.serialNumber))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join(':') || '00'
 
   return [
     'Certificate:',
     '    Data:',
     '        Version: 3 (0x2)',
-    `        Serial Number: (random 16 B)`,
+    `        Serial Number: ${serialHex}`,
     `        Signature Algorithm: ${algLabel}`,
     `    Issuer: ${issuerDisplay}`,
     '    Validity',

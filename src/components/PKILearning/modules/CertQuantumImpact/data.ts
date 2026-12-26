@@ -16,17 +16,17 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'fips-140-2-historical-cmvp-queue',
       title: 'FIPS 140-2 Historical List Transition & CMVP Queue Pressure',
       description:
-        'Active FIPS 140-2 certificates transitioned to the CMVP Historical List on 21 September 2026. Adding PQC algorithms to legacy modules requires FIPS 140-3 submissions through a congested Modules in Process (MIP) queue, making submission-route planning (new validation vs. 1SUB/3SUB/5SUB) critical.',
+        'Active FIPS 140-2 certificates transitioned to the CMVP Historical List on 21 September 2026. Adding PQC algorithms to legacy modules requires FIPS 140-3 submissions through the Modules in Process (MIP) queue, so plan the submission route early. The Update (UPDT) route is for security-relevant changes under 30%.',
       severity: 'critical',
       timeframe: 'Active now (Sept 2026 sunset)',
       exampleScenario:
-        'A product team assumes an existing FIPS 140-2 Level 3 HSM certificate can be patched with ML-KEM-768 in six weeks. In reality, the FIPS 140-2 certificate is Historical, federal procurements require FIPS 140-3, and a new CMVP submission plus CSTL testing requires multi-quarter lead time.',
+        'A product team assumes an existing FIPS 140-2 Level 3 HSM certificate can be patched with ML-KEM-768 in six weeks. In reality, the FIPS 140-2 certificate is Historical, historical modules remain purchasable for existing systems but cannot take new PQC algorithms without a FIPS 140-3 validation, and a new CMVP submission plus CSTL testing takes far longer than six weeks to plan and complete.',
     },
     {
       id: 'acvp-aft-cast-pct',
       title: 'ACVP Seed-Driven AFT keyGen & CAST/PCT (IG 10.3.A)',
       description:
-        'PQC algorithm validation introduces deterministic seed-driven Algorithm Functional Tests (AFT) for keyGen alongside encapsulation/decapsulation and signing/verification vectors. Inside the module, FIPS 140-3 IG 10.3.A requires pre-operational Cryptographic Algorithm Self-Tests (CASTs) and conditional Pairwise Consistency Tests (PCTs) for ML-KEM, ML-DSA, and SLH-DSA.',
+        'PQC algorithm validation adds key-generation tests (AFT) that start from a given seed, alongside encapsulation/decapsulation and signing/verification vectors. Inside the module, FIPS 140-3 IG 10.3.A requires conditional Cryptographic Algorithm Self-Tests (CASTs, run before first operational use) and conditional Pairwise Consistency Tests (PCTs) for ML-KEM, ML-DSA, and SLH-DSA.',
       severity: 'critical',
       timeframe: 'Immediate lab & firmware impact',
       exampleScenario:
@@ -36,9 +36,9 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'esv-entropy-validation',
       title: 'Entropy Source Validation (ESV / SP 800-90B / SP 800-90C)',
       description:
-        'FIPS 140-3 modules require validated entropy sources under NIST SP 800-90B via the CMVP Entropy Source Validation (ESV) program, and RBG constructions must align with NIST SP 800-90C (finalized September 2025). PQC key generation (especially ML-KEM and ML-DSA seed material) depends on full-entropy seeding and documented health tests.',
+        'FIPS 140-3 modules claiming entropy from a source inside their TOEPP (tested operational environment’s physical perimeter) need that source validated under NIST SP 800-90B through the CMVP Entropy Source Validation (ESV) program. NIST SP 800-90C (final, September 2025) covers random bit generator (RBG) constructions; CMVP does not require evidence of 90C compliance until 20 May 2028, after which new submissions reference an RBG certificate. PQC key generation (especially ML-KEM and ML-DSA seed material) needs an approved random bit generator with enough security strength for the parameter set.',
       severity: 'high',
-      timeframe: 'Mandatory for FIPS 140-3 submissions',
+      timeframe: 'ESV now where entropy is in the TOEPP; 90C from 20 May 2028',
       exampleScenario:
         'An HSM firmware team integrates ML-KEM-768 and ML-DSA-65 using a new hardware noise source, but forgets to schedule an independent ESV submission. CMVP rejects the module package until an active ESV certificate is linked to the exact OE and conditioning component.',
     },
@@ -46,7 +46,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'eucc-niap-policy-33',
       title: 'EUCC (CIR (EU) 2024/482) & NIAP Policy #33 CNSA 2.0 Cut-Offs',
       description:
-        'Common Criteria evaluations now split across regional schemes with distinct PQC rules: the EUCC scheme under CIR (EU) 2024/482 references the EUCC Agreed Cryptographic Mechanisms (ACM v2) for PQC parameter guidance, while US NIAP CCEVS Policy Letter #33 enforces CNSA 2.0 algorithm cut-offs for National Security System Protection Profiles.',
+        'Common Criteria evaluations now split across regional schemes with distinct PQC rules: the EUCC scheme under CIR (EU) 2024/482 is supported by the ECCG Agreed Cryptographic Mechanisms (ACM v3, 3 December 2026), guidelines that recommend ML-KEM-768/1024 and ML-DSA-65/87 only in hybrid with a classical mechanism and allow SLH-DSA (security levels 3 and 5) on its own. CNSA 2.0 specifies ML-KEM-1024 and ML-DSA-87. US NIAP CCEVS Policy Letter #33 sets algorithm cut-offs for products evaluated for National Security Systems. Below CNSA 1.0: no new evaluations from 1 January 2027 and no PCL (Product Compliant List) posting from 1 July 2027. Below CNSA 2.0: 1 January 2028 and 1 January 2029.',
       severity: 'high',
       timeframe: '2026–2031 scheme milestones',
       exampleScenario:
@@ -56,11 +56,11 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'pci-pts-vs-dss-boundaries',
       title: 'PCI PTS HSM v5.0 vs. PCI DSS v4.0.1 Scope Boundaries',
       description:
-        'Payment security separates device approval (PCI PTS HSM v5.0) from operational environment compliance (PCI DSS v4.0.1, PIN Security v3.1, P2PE, KMO v1.0). PCI SSC has published PQC preparation guidance but has not yet mandated PQC algorithms in PTS HSM v5.0 — conflating PCI DSS cryptographic inventory duties with HSM device-approval rules creates costly scoping errors.',
+        'Payment security separates device approval (PCI PTS HSM v5.0) from operational environment compliance (PCI DSS v4.0.1, PIN Security v3.1, P2PE, KMO v1.0). PCI SSC says PTS HSM v5.0 adds post-quantum considerations; check the requirements document for any algorithm obligation. Conflating PCI DSS cryptographic inventory duties with HSM device-approval rules creates costly scoping errors.',
       severity: 'medium',
       timeframe: '2026–2030 planning horizon',
       exampleScenario:
-        'An acquiring bank’s audit team demands a "PCI PTS PQC-certified HSM" for a 2027 PCI DSS v4.0.1 assessment. A certification engineer must clarify that PCI DSS v4.0.1 requires cryptographic inventory and strong-cryptography governance, while PTS HSM v5.0 device approvals are listed separately by PCI SSC without a current PQC mandate.',
+        'An acquiring bank’s audit team demands a "PCI PTS PQC-certified HSM" for a 2027 PCI DSS v4.0.1 assessment. A certification engineer must clarify that PCI DSS v4.0.1 requires cryptographic inventory and strong-cryptography governance, while PTS HSM v5.0 device approvals are listed separately by PCI SSC, and a listing is not by itself proof of PQC support.',
     },
     {
       id: 'acvp-cmvp-claim-conflation',
@@ -90,13 +90,13 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
     {
       id: 'cast-pct-ig103a',
       label:
-        'We have not yet verified pre-operational CAST and conditional PCT coverage for PQC algorithms against FIPS 140-3 IG 10.3.A',
+        'We have not yet verified conditional CAST (run before first operational use) and conditional PCT coverage for PQC algorithms against FIPS 140-3 IG 10.3.A',
       weight: 12,
     },
     {
       id: 'esv-entropy-cert',
       label:
-        'Our target FIPS 140-3 module lacks a linked, active CMVP ESV certificate or SP 800-90C RBG documentation for its target OE',
+        'Our target FIPS 140-3 module has its entropy source inside the TOEPP but lacks a linked, active CMVP ESV certificate for its target OE',
       weight: 12,
     },
     {
@@ -178,9 +178,9 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
     {
       id: 'cc-eucc-niap',
       category: 'Common Criteria & EUCC',
-      skill: 'EUCC (CIR (EU) 2024/482), ACM v2 & NIAP Policy #33',
+      skill: 'EUCC (CIR (EU) 2024/482), ACM v3 & NIAP Policy #33',
       description:
-        'Navigating Protection Profiles, Assurance Continuity, EUCC ACM v2 PQC recommendations, and NIAP CNSA 2.0 cut-offs.',
+        'Navigating Protection Profiles, Assurance Continuity, EUCC ACM v3 PQC recommendations, and NIAP CNSA 2.0 cut-offs.',
       targetLevel: 'intermediate',
       linkedModules: [{ id: 'cc-eucc-certification', label: 'Common Criteria & EUCC' }],
     },
@@ -228,7 +228,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
     {
       name: 'Common Criteria, EUCC & NIAP',
       description:
-        'Navigate Protection Profiles, EUCC ACM v2 PQC guidance, eIDAS QSCD chains, and NIAP Policy #33.',
+        'Navigate Protection Profiles, EUCC ACM v3 PQC guidance, eIDAS QSCD chains, and NIAP Policy #33.',
       modules: [{ id: 'cc-eucc-certification', label: 'Common Criteria & EUCC' }],
     },
     {
@@ -276,7 +276,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
         'Confirm your module or test lab harness can execute PQC ACVP vector sets and FIPS 140-3 self-tests.',
       checklist: [
         'Verify deterministic seed-driven AFT keyGen harness support for ML-KEM, ML-DSA, and SLH-DSA',
-        'Map pre-operational CASTs and conditional PCTs against current FIPS 140-3 IG 10.3.A',
+        'Map conditional CASTs and conditional PCTs against current FIPS 140-3 IG 10.3.A',
         'Confirm operating environment (OE) equivalence and compiler/ABI flags match the Security Policy',
       ],
     },
@@ -287,8 +287,8 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       description:
         'Close entropy and cross-scheme evidence gaps before locking CSTL or ITSEF evaluation contracts.',
       checklist: [
-        'Verify active CMVP ESV certificate coverage (SP 800-90B) and SP 800-90C RBG documentation',
-        'Select CMVP submission route (new validation vs. 1SUB/3SUB/5SUB) and align with MIP queue lead times',
+        'Verify ESV certificate coverage (SP 800-90B) where IG 9.3.A requires it, and plan the SP 800-90C RBG certificate needed for new submissions after 20 May 2028',
+        'Select the CMVP submission route (Full Submission vs. Update) and align with MIP queue lead times',
         'Reconcile FIPS 140-3 boundary documentation with EUCC Security Target / Protection Profile claims',
       ],
     },
@@ -317,7 +317,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'qw-esv-check',
       label: 'Confirm ESV certificate linkage',
       description:
-        'Verify that every target FIPS 140-3 module references an active ESV certificate covering its actual operating environment.',
+        'Verify that every target FIPS 140-3 module with an entropy source inside its TOEPP references an active ESV certificate covering its actual operating environment.',
     },
     {
       id: 'qw-scheme-map',
@@ -348,9 +348,9 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
     },
     {
       label: 'ESV Entropy Certificate Coverage',
-      target: 'Example: 100% of FIPS 140-3 submissions',
+      target: 'Example: 100% of submissions that need one',
       description:
-        'Percentage of planned FIPS 140-3 module submissions backed by an active SP 800-90B ESV certificate.',
+        'Percentage of planned FIPS 140-3 submissions with an entropy source inside the TOEPP that are backed by an active SP 800-90B ESV certificate.',
     },
     {
       label: 'Unverified Vendor Claims (Unknown)',

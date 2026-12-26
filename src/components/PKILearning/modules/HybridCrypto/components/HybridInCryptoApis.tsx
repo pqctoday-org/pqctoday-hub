@@ -18,7 +18,7 @@ interface Src {
 const lib = (refId: string) => `/library?ref=${encodeURIComponent(refId)}`
 
 const Sources: React.FC<{ sources: Src[] }> = ({ sources }) => (
-  <span className="text-[10px] text-muted-foreground">
+  <span className="type-small text-muted-foreground">
     {sources.map((s, i) => (
       <React.Fragment key={s.refId}>
         {i > 0 && ' · '}
@@ -114,14 +114,15 @@ const MATRIX: MatrixRow[] = [
     ],
   },
   {
-    name: 'Bouncy Castle Java 1.86',
+    name: 'Bouncy Castle Java 1.87',
     pure: 'ML-KEM, ML-DSA, SLH-DSA and more',
     tls: 'All three groups in the BCJSSE default list',
-    kemApi: 'Composite ML-KEM (experimental); X-Wing in the lightweight API',
+    kemApi:
+      'Composite ML-KEM and X-Wing in the BC provider, both from Internet-Drafts (KEM services on Java 21 and later)',
     sigApi: 'Composite ML-DSA (18 combinations)',
     sources: [
       { label: 'release notes', refId: 'BouncyCastle-Java-Release-Notes' },
-      { label: '1.86', refId: 'BouncyCastle-Java-1-86-Release' },
+      { label: '1.87', refId: 'BouncyCastle-Java-1-87-Release' },
       { label: 'specifications', refId: 'BouncyCastle-Java-Specifications' },
     ],
   },
@@ -129,8 +130,8 @@ const MATRIX: MatrixRow[] = [
     name: 'Windows CNG and SChannel (Windows 11 24H2/25H2, Server 2025)',
     pure: 'ML-KEM, ML-DSA (GA November 2025)',
     tls: 'All three groups, not enabled by default',
-    kemApi: 'Composite-ML-KEM (GA July 2026)',
-    sigApi: 'Composite-ML-DSA, four ECDSA sets (GA July 2026)',
+    kemApi: 'Composite-ML-KEM (available since July 2026)',
+    sigApi: 'Composite-ML-DSA, four ECDSA sets (available since July 2026)',
     sources: [
       { label: 'PQC APIs GA', refId: 'Microsoft-PQC-APIs-GA-2025' },
       { label: 'composites', refId: 'Microsoft-Windows-PQ-Composite-Features-2026' },
@@ -162,10 +163,10 @@ const MATRIX: MatrixRow[] = [
     name: 'OpenSSL 3.5 LTS to 4.1',
     pure: 'ML-KEM, ML-DSA, SLH-DSA',
     tls: 'X25519MLKEM768 default; 4.x also defaults SecP256r1MLKEM768; SecP384r1MLKEM1024 available',
-    kemApi: NOT_OFFERED,
+    kemApi: 'X25519MLKEM768 and others as EVP KEMs, documented for TLS 1.3 only',
     sigApi: NOT_OFFERED,
     sources: [
-      { label: '4.1.0', refId: 'OpenSSL-4-1-0-Release' },
+      { label: '4.1.1', refId: 'OpenSSL-4-1-1-Release' },
       { label: '3.5 groups', refId: 'OpenSSL-SSL-CTX-set1-curves-3-5' },
       { label: '3.6', refId: 'OpenSSL-3-6-Release-Notes' },
     ],
@@ -202,10 +203,11 @@ const MATRIX: MatrixRow[] = [
   {
     name: 'rustls 0.23 (aws-lc-rs provider)',
     pure: 'ML-KEM groups; ML-DSA certificates',
-    tls: 'X25519MLKEM768 preferred by default; SecP256r1MLKEM768 opt-in',
+    tls: 'X25519MLKEM768 preferred by default; SecP256r1MLKEM768 and, since 0.23.49, SecP384r1MLKEM1024 opt-in',
     kemApi: NOT_OFFERED,
     sigApi: NOT_OFFERED,
     sources: [
+      { label: '0.23.49', refId: 'rustls-0-23-49-Release' },
       { label: '0.23.46', refId: 'rustls-0-23-46-Release' },
       { label: '0.23.27', refId: 'rustls-0-23-27-Release' },
     ],
@@ -231,13 +233,14 @@ const MATRIX: MatrixRow[] = [
     sources: [{ label: '5.9.4', refId: 'wolfSSL-5-9-4-Release' }],
   },
   {
-    name: 'liboqs 0.16 / oqs-provider 0.12',
+    name: 'liboqs 0.17 / oqs-provider 0.12',
     pure: 'ML-KEM, ML-DSA, SLH-DSA and more',
-    tls: 'Hybrid groups offered; on OpenSSL 3.5+ OpenSSL’s own are used',
+    tls: 'Hybrid groups offered; on OpenSSL 3.5+ OpenSSL’s own are used. Supports OpenSSL 4.0.3 or lower',
     kemApi: NOT_OFFERED,
-    sigApi: 'Not offered: the experimental composite integration was removed',
+    sigApi:
+      'Its own hybrid signature algorithms (classical prefix, such as p256_); the experimental composite integration was removed',
     sources: [
-      { label: 'liboqs 0.16.0', refId: 'liboqs-0-16-0-Release' },
+      { label: 'liboqs 0.17.0', refId: 'liboqs-0-17-0-Release' },
       { label: 'oqs-provider 0.12.0', refId: 'oqs-provider-0-12-0-Release' },
     ],
   },
@@ -249,7 +252,7 @@ export const HybridInCryptoApis: React.FC = () => (
       <div className="p-2 rounded-lg bg-primary/10">
         <Code2 size={24} className="text-primary" />
       </div>
-      <h2 className="text-xl font-bold text-gradient">Hybrid in Crypto APIs and HSMs</h2>
+      <h2 className="type-section-title">Hybrid in Crypto APIs and HSMs</h2>
     </div>
     <div className="space-y-4 text-sm text-foreground/80">
       <p>
@@ -262,7 +265,7 @@ export const HybridInCryptoApis: React.FC = () => (
       </p>
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Code2 size={16} className="text-primary" />
           How applications compose a hybrid today
         </h3>
@@ -305,7 +308,7 @@ export const HybridInCryptoApis: React.FC = () => (
       </div>
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <ShieldAlert size={16} className="text-primary" />
           Limits of composing it yourself, especially with an HSM
         </h3>
@@ -321,7 +324,7 @@ export const HybridInCryptoApis: React.FC = () => (
       </div>
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Boxes size={16} className="text-primary" />
           What a single hybrid mechanism changes: PKCS#11 v3.3
         </h3>
@@ -370,9 +373,9 @@ export const HybridInCryptoApis: React.FC = () => (
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Table2 size={16} className="text-primary" />
-          Which libraries and APIs offer what (1 November 2026)
+          Which libraries and APIs offer what (19 December 2026)
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs" data-testid="crypto-api-matrix">
@@ -408,9 +411,9 @@ export const HybridInCryptoApis: React.FC = () => (
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground italic">
+        <p className="type-small text-muted-foreground italic">
           &ldquo;Not offered&rdquo; means the project&apos;s release notes and documentation list no
-          such algorithm as of 1 November 2026. The TLS groups are those of RFC 10024:
+          such algorithm as of 19 December 2026. The TLS groups are those of RFC 10024:
           X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024. The Migrate catalog shows the
           same information per product.
         </p>

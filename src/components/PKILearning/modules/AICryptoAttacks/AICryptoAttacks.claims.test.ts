@@ -5,9 +5,10 @@ import { content } from './content'
 import { SOURCE_CLAIMS, type SourceClaim } from './data/sourceClaims'
 import { BINANCE_AI_BRANCHES } from './data/binanceAiBranches'
 import { CLAIM_SORTER_ITEMS } from './data/claimSorterData'
-import { DEFENCE_OPTIONS } from './data/defencePlannerData'
+import { DEFENCE_OPTIONS, SYSTEM_PROFILES } from './data/defencePlannerData'
 import { KEY_POLICY_TEMPLATES } from './data/keyPolicyData'
 import { SAMPLE_REPO_FILES } from './data/secretHuntData'
+import { generateSyntheticTraceComparison } from './data/traceLearningData'
 
 const SOURCES = import.meta.glob(
   ['./components/*.tsx', './workshop/*.tsx', './data/*.ts', '!./data/sourceClaims.ts'],
@@ -30,7 +31,7 @@ describe('AICryptoAttacks source claims and capability rubric', () => {
       expect(claim.id, key).toBe(key)
       expect(claim.text.length, key).toBeGreaterThan(20)
       expect(['demonstrated', 'reported', 'hypothesised']).toContain(claim.claimStatus)
-      expect(claim.asOfDate, `${key} asOfDate`).toBe('2026-11-21')
+      expect(claim.asOfDate, `${key} asOfDate`).toBe('2026-12-05')
 
       if (claim.recordType === 'PRIMARY') {
         expect(claim.sourceId, `${key} primary sourceId`).toBeTruthy()
@@ -48,7 +49,7 @@ describe('AICryptoAttacks source claims and capability rubric', () => {
       }
 
       if (claim.claimStatus === 'hypothesised') {
-        expect(claim.premiseIds.length, `${key} hypothesised premiseIds`).toBeGreaterThan(0)
+        expect(claim.premiseIds.length, `${key} hypothesized premiseIds`).toBeGreaterThan(0)
       }
 
       for (const field of [
@@ -69,6 +70,43 @@ describe('AICryptoAttacks source claims and capability rubric', () => {
         expect(field.trim().length, `${key} rubric field non-empty`).toBeGreaterThan(0)
       }
     }
+  })
+
+  it('carries the 5 Dec 2026 refresh claims with resolvable Library sources and bounded labels', () => {
+    const fresh = {
+      'AI-1.2': 'demonstrated',
+      'AI-1.3': 'demonstrated',
+      'AI-2.7': 'reported',
+      'AI-2.8': 'reported',
+      'AI-3.5': 'reported',
+      'AI-6.8': 'demonstrated',
+      'AI-6.9': 'reported',
+      'AI-7.7': 'demonstrated',
+      'AI-7.8': 'demonstrated',
+      'AI-7.9': 'hypothesised',
+    } as const
+    const claims = SOURCE_CLAIMS as Record<string, SourceClaim>
+    for (const [id, status] of Object.entries(fresh)) {
+      const claim = claims[id]
+      expect(claim, id).toBeDefined()
+      expect(claim.claimStatus, id).toBe(status)
+      for (const src of [claim.sourceId, ...(claim.extraSourceIds ?? [])].filter(Boolean)) {
+        expect(() => getStandard(src as string), `${id} -> ${src}`).not.toThrow()
+      }
+    }
+    // The quantum lattice algorithm is asymptotic: conceptual scope, never a practical break.
+    expect(claims['AI-6.8'].scopeLevel).toBe('conceptual')
+    expect(claims['AI-6.8'].text).toMatch(/impractical/)
+    // The 5 Dec statement names no algorithm and gives the AI no stated causal role.
+    expect(claims['AI-6.9'].causalRole).toBe('not stated')
+    expect(claims['AI-6.9'].text).toMatch(/do not affect NIST.s post-quantum standards/)
+    // The bounded negative finding accounts for both late-2026 disclosures.
+    expect(claims['AI-6.4'].premiseIds).toEqual(expect.arrayContaining(['AI-6.8', 'AI-6.9']))
+    // Corrected facts stay corrected.
+    expect(claims['AI-7.6'].text).toContain('31 Dec 2031')
+    expect(claims['AI-6.3'].text).toContain('Decision-LWE')
+    expect(claims['AI-2.6b'].text).toContain('within the AI-assisted group')
+    expect(claims['AI-5.3'].text).toContain('Azure Cloud HSM')
   })
 
   it('renders every claim somewhere in components, workshop, or data (zero unused claims)', () => {
@@ -148,5 +186,40 @@ describe('AICryptoAttacks source claims and capability rubric', () => {
       expect(claim.text, key).not.toMatch(/^OPTIONAL/)
       expect(claim.text, key).not.toMatch(/tightening|ledger|reviewer|local-evidence|pipeline/i)
     }
+  })
+})
+
+describe('AICryptoAttacks claims stay within their sources', () => {
+  it('keeps each figure and event at the scope its source gives it', () => {
+    expect(SOURCE_CLAIMS['AI-3.3'].text).toContain(
+      'gained coverage in 272 C/C++ projects and found 26 new vulnerabilities'
+    )
+    expect(SOURCE_CLAIMS['AI-2.6b'].text).toContain('on the ECDSA signing task (Q2), 48%')
+    const sorter = CLAIM_SORTER_ITEMS.find((i) => i.id === 'sort-quietvault')!
+    for (const text of [SOURCE_CLAIMS['AI-2.5'].text, sorter.statement]) {
+      expect(text).not.toMatch(/before (QUIETVAULT stole|stealing)/)
+    }
+  })
+
+  it('does not apply masking to signature verification', () => {
+    const profile = SYSTEM_PROFILES.find((p) => p.id === 'firmware-signer')!
+    expect(profile.summary).toContain('verify ML-DSA firmware signatures')
+    expect(profile.summary).toContain('masked ML-KEM decapsulation')
+    expect(profile.summary).not.toMatch(/masked[^,]*firmware verification/)
+  })
+
+  it('states the masking effect in the trace step as a property of the toy model only', () => {
+    const { interpretation } = generateSyntheticTraceComparison({
+      jitter: 0,
+      maskingOrder: 2,
+      traceCount: 1000,
+    })
+    expect(interpretation).toMatch(/^In this toy model, a higher masking order divides/)
+    expect(interpretation).not.toContain('inverse proportion')
+  })
+
+  it('places CKA_WRAP_TEMPLATE on the wrapping key, not the signing key', () => {
+    const template = KEY_POLICY_TEMPLATES.find((t) => t.id === 'extractable-signing-key')!
+    expect(template.explanation).toContain('CKA_WRAP_TEMPLATE on a permitted wrapping key')
   })
 })

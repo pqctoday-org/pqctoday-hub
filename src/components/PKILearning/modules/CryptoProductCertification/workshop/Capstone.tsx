@@ -11,16 +11,8 @@
  * The rubric's minimum pass conditions are enforced as explicit checks.
  */
 import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  CircleDashed,
-  Download,
-  Timer,
-  XCircle,
-} from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CircleDashed, Download, Timer, XCircle } from 'lucide-react'
+import { ClosedSection, RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea, type TextareaProps } from '@/components/ui/textarea'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
@@ -121,15 +113,15 @@ function Choice<T extends string>({
       <p className="text-xs font-semibold text-foreground">{label}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
         {options.map((o) => (
-          <Button
+          <RoleButton
+            emphasis="primary"
             key={o.id}
-            size="sm"
-            variant={value === o.id ? 'gradient' : 'outline'}
+            dense
             aria-pressed={value === o.id}
             onClick={() => onChange(o.id)}
           >
             {o.label}
-          </Button>
+          </RoleButton>
         ))}
       </div>
     </div>
@@ -149,9 +141,13 @@ const Artifact = ({
   minutes?: number
   children: ReactNode
 }) => (
-  <section id={id} className="glass-panel space-y-4 p-5 scroll-mt-24" aria-labelledby={`${id}-h`}>
+  <section
+    id={id}
+    className="rounded-2xl border border-border bg-card space-y-4 p-5 scroll-mt-24"
+    aria-labelledby={`${id}-h`}
+  >
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h4 id={`${id}-h`} className="font-semibold text-foreground">
+      <h4 id={`${id}-h`} className="type-block-title">
         Artifact {n} — {title}
       </h4>
       {minutes ? (
@@ -258,19 +254,19 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel space-y-3 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-3 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg font-semibold text-foreground">One product, four markets</h3>
+          <h3 className="type-section-title">One product, four markets</h3>
           <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
             <Timer size={12} aria-hidden="true" /> Timed: 20 min
           </span>
         </div>
         <p className="text-sm text-muted-foreground">
-          A vendor is adding ML-KEM and ML-DSA to the {ANCHOR_SCENARIO.name}
-          <FictionalBadge />, a network-attached HSM sold as an appliance and as a multi-tenant
-          cloud service. Its customers: {ANCHOR_SCENARIO.customers.map((c) => c.label).join('; ')}.
-          You are the vendor’s product-assurance lead. Work your chosen scheme at full depth and the
-          other three schemes at applicability level.
+          A vendor is adding ML-KEM and ML-DSA to the {ANCHOR_SCENARIO.name} <FictionalBadge />, a
+          network-attached HSM sold as an appliance and as a multi-tenant cloud service. Its
+          customers: {ANCHOR_SCENARIO.customers.map((c) => c.label).join('; ')}. You are the
+          vendor’s product-assurance lead. Work your chosen scheme at full depth and the other three
+          schemes at applicability level.
         </p>
         <Choice<CertPathId>
           label="Chosen scheme"
@@ -278,13 +274,6 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
           options={PATH_IDS.map((id) => ({ id, label: PATH_LABEL[id] }))}
           onChange={(path) => update({ path })}
         />
-        <Callout tone="info">
-          <p>
-            Practitioner orientation — not laboratory training. The checks below are limited
-            heuristics for this fictional product and its versions. Compare your reasoning with the
-            cited references; the automated checks do not grade every answer for correctness.
-          </p>
-        </Callout>
         {focus ? (
           <Callout tone="success">
             <p>
@@ -312,26 +301,26 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
               (f) => f.severity === 'error'
             )
             return (
-              <div key={l.id} className="rounded-lg border border-border p-3">
+              <div key={l.id} className="p-3">
                 <p className="text-xs font-semibold text-foreground">{l.label}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={l.label}>
                   {ANCHOR_SCENARIO.components.map((c) => {
                     const on = s.boundaries[l.id].includes(c.id)
                     return (
-                      <Button
+                      <RoleButton
+                        emphasis="primary"
                         key={c.id}
-                        size="sm"
-                        variant={on ? 'gradient' : 'outline'}
+                        dense
                         aria-pressed={on}
                         onClick={() => toggleBoundary(l.id, c.id)}
                       >
                         {c.label}
-                      </Button>
+                      </RoleButton>
                     )
                   })}
                 </div>
                 {s.boundaries[l.id].length > 0 && errors.length > 0 ? (
-                  <p className="mt-2 text-[11px] text-status-error">
+                  <p className="mt-2 type-small text-status-error">
                     {errors.map((e) => `${componentLabel(e.component)}: ${e.text}`).join(' ')}
                   </p>
                 ) : null}
@@ -513,7 +502,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
             />
             <TextField
               id="capstone-field-5"
-              label={<>Notes (QSCD cycle, ACM v2 hybridisation, PP version)</>}
+              label={<>Notes (QSCD cycle, ACM v3 hybridisation, PP version)</>}
 
               rows={3}
               value={s.eidas.notes}
@@ -549,10 +538,10 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                 {PCI_CLOUD_MODULES.map((m) => {
                   const on = s.pci.cloudModules.includes(m)
                   return (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={m}
-                      size="sm"
-                      variant={on ? 'gradient' : 'outline'}
+                      dense
                       aria-pressed={on}
                       onClick={() =>
                         update({
@@ -566,7 +555,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                       }
                     >
                       {m}
-                    </Button>
+                    </RoleButton>
                   )
                 })}
               </div>
@@ -579,10 +568,10 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                 {PCI_ENTITY_ASSESSMENTS.map((m) => {
                   const on = s.pci.entity.includes(m)
                   return (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={m}
-                      size="sm"
-                      variant={on ? 'gradient' : 'outline'}
+                      dense
                       aria-pressed={on}
                       onClick={() =>
                         update({
@@ -594,7 +583,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                       }
                     >
                       {m}
-                    </Button>
+                    </RoleButton>
                   )
                 })}
               </div>
@@ -673,7 +662,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
         title="Certified baseline versus PQC candidate"
         minutes={minutesFor('a12')}
       >
-        <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
+        <div className="border-b border-border pb-3 text-xs">
           <p className="font-semibold text-foreground">
             Market deadlines for the anchor customers (read from the Hub timeline)
           </p>
@@ -695,7 +684,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
             {ANCHOR_CUSTOMER_PROFILES['payment-processor'].deadlineNote}
           </p>
         </div>
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {RELEASE_SCHEMES.map((r) => {
             const row = s.release[r.id]
             const setRow = (patch: Partial<typeof row>) =>
@@ -705,7 +694,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
               label: COVERAGE_LABEL[c],
             }))
             return (
-              <div key={r.id} className="space-y-2 rounded-lg border border-border p-3">
+              <div key={r.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
                 <p className="text-sm font-semibold text-foreground">{r.label}</p>
                 <Choice
                   label={`Baseline — firmware ${baseline?.firmware}`}
@@ -734,48 +723,41 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
       </Artifact>
 
       {/* Extended (optional) */}
-      <section className="glass-panel p-5">
-        <Button
-          variant="ghost"
-          onClick={() => setShowExtended((v) => !v)}
-          aria-expanded={showExtended}
-          className="w-full justify-between"
-        >
-          <span>Extended capstone — the full 13 artifacts (optional, not timed)</span>
-          {showExtended ? (
-            <ChevronUp size={16} aria-hidden="true" />
-          ) : (
-            <ChevronDown size={16} aria-hidden="true" />
-          )}
-        </Button>
-        {showExtended ? (
-          <div className="mt-4 space-y-3">
-            <p className="text-xs text-muted-foreground">
-              Artifacts 3–6 for the other three schemes are written at applicability depth; 7, 8, 9,
-              11 and 13 complete the dossier. Everything you write here is included in the export.
-            </p>
-            {EXTENDED_ARTIFACTS.filter((a) => a.n !== pathArtifact.n).map((a) => (
-              <TextField
-                key={a.key}
-                id={`capstone-ext-${a.key}`}
-                label={
-                  <>
-                    Artifact {a.n} — {a.title}
-                  </>
-                }
+      <ClosedSection
+        id="capstone-extended"
+        title="Extended capstone — the full 13 artifacts (optional, not timed)"
+        open={showExtended}
+        onOpenChange={setShowExtended}
+      >
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">
+            Artifacts 3–6 for the other three schemes are written at applicability depth; 7, 8, 9,
+            11 and 13 complete the dossier. Everything you write here is included in the export.
+          </p>
+          {EXTENDED_ARTIFACTS.filter((a) => a.n !== pathArtifact.n).map((a) => (
+            <TextField
+              key={a.key}
+              id={`capstone-ext-${a.key}`}
+              label={
+                <>
+                  Artifact {a.n} — {a.title}
+                </>
+              }
 
-                rows={3}
-                value={s.extended[a.key] ?? ''}
-                onChange={(e) => update({ extended: { ...s.extended, [a.key]: e.target.value } })}
-              />
-            ))}
-          </div>
-        ) : null}
-      </section>
+              rows={3}
+              value={s.extended[a.key] ?? ''}
+              onChange={(e) => update({ extended: { ...s.extended, [a.key]: e.target.value } })}
+            />
+          ))}
+        </div>
+      </ClosedSection>
 
       {/* Checks and rubric */}
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="capstone-checks">
-        <h4 id="capstone-checks" className="font-semibold text-foreground">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="capstone-checks"
+      >
+        <h4 id="capstone-checks" className="type-block-title">
           Advisory checks and rubric
         </h4>
         <p className="text-xs text-muted-foreground">{ADVISORY_CHECK_NOTICE}</p>
@@ -884,7 +866,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
             <Download size={14} className="mr-1.5" aria-hidden="true" /> .json
           </Button>
           <pre
-            className="max-h-64 overflow-auto rounded-lg border border-border bg-muted p-3 text-[11px] text-foreground"
+            className="max-h-64 overflow-auto rounded-lg border border-border bg-muted p-3 type-small text-foreground"
             data-testid="capstone-preview"
           >
             {markdown}

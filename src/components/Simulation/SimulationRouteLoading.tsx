@@ -9,7 +9,7 @@ export function SimulationRouteLoading() {
     <>
       <SimulationStartBar />
       <main className="space-y-4 p-4">
-        <PageHeader eyebrow="Simulation" title="Mission Control" titleClassName="page-title" />
+        <PageHeader title="Run a quantum-safe migration" titleClassName="page-title" />
         <BlockFrame
           title="Decide"
           status="loading"

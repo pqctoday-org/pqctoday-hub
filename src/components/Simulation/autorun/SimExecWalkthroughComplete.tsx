@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { CheckCircle2, LayoutDashboard, CalendarClock, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { buttonVariants } from '@/components/ui/button-variants'
+import { LearningFrame, roleButtonClass } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 
@@ -49,7 +49,7 @@ export function SimExecWalkthroughComplete({
           variant="ghost"
           size="icon"
           onClick={onClose}
-          className="absolute right-2 top-2 h-7 w-7 text-muted-foreground hover:text-foreground"
+          className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
           aria-label="Close"
         >
           <X size={18} />
@@ -59,10 +59,7 @@ export function SimExecWalkthroughComplete({
             <CheckCircle2 className="text-primary" size={24} aria-hidden="true" />
           </div>
           <div>
-            <h2
-              id="sim-exec-walkthrough-complete-heading"
-              className="text-lg font-semibold text-foreground"
-            >
+            <h2 id="sim-exec-walkthrough-complete-heading" className="type-section-title">
               {intro
                 ? 'Short introduction complete'
                 : brief
@@ -83,7 +80,7 @@ export function SimExecWalkthroughComplete({
             <>You followed the phone brief. Use the desktop overview for full resource pages. </>
           )}
           {intro
-            ? 'Continue with the Executive Overview or use the board to practise sample decisions. '
+            ? 'Continue with the Executive Overview or use the board to practice sample decisions. '
             : 'You’ve explored the migration decisions, from the initial mandate to future verification and handover. '}
           {!intro && !brief && (
             <>
@@ -94,11 +91,21 @@ export function SimExecWalkthroughComplete({
           Use what you learned to question assumptions, identify the capabilities your production
           tools need, and plan how your team will demonstrate them.
         </p>
+        <LearningFrame
+          className="mb-5"
+          shows={
+            intro
+              ? 'How the threat horizon, asset sensitivity, and early governance choices frame a PQC migration program.'
+              : 'An end-to-end sample walkthrough of PQC migration decisions, artifacts, and gates from scoping to closure.'
+          }
+          limits="Fictional sample organization and pre-filled walkthrough artifacts — completing this overview does not verify or certify your live estate."
+          withYourTools="Map each phase gate to your organization's own discovery scanners, PKI/HSM inventory, vendor contracts, and governance sign-off process."
+        />
         <div className="flex flex-wrap gap-2">
           <Link
             to="/business"
             onClick={onClose}
-            className={cn(buttonVariants({ variant: 'gradient', size: 'sm' }), 'gap-1.5')}
+            className={cn(roleButtonClass('primary', true), 'gap-1.5')}
           >
             <LayoutDashboard size={14} aria-hidden="true" />
             Open the Command Center
@@ -106,7 +113,7 @@ export function SimExecWalkthroughComplete({
           <Link
             to="/compliance"
             onClick={onClose}
-            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5')}
+            className={cn(roleButtonClass('secondary', true), 'gap-1.5')}
           >
             <CalendarClock size={14} aria-hidden="true" />
             Review requirements

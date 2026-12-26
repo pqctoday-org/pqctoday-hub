@@ -2,12 +2,12 @@
 import { TLSSimulatorCapabilities } from './components/TLSSimulatorCapabilities'
 import { parseTLSSimulationResult } from './utils/parseTLSSimulationResult'
 import { requireSampleTrustInputs } from './utils/sampleTrust'
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Play, Loader2, Settings, Table, KeyRound, ShieldAlert } from 'lucide-react'
 import { useTLSStore } from '@/store/tls-learning.store'
 import { useModuleStore } from '@/store/useModuleStore'
 import { ModuleVisualTab } from '@/components/PKILearning/common/ModuleVisualTab'
-import { ModuleShell } from '@/components/PKILearning/common/ModuleShell'
+import { ModuleShell, type WorkshopFrame } from '@/components/PKILearning/common/ModuleShell'
 import { workshopPartsFromManifest } from '@/components/PKILearning/common/workshopParts'
 import { TLSClientPanel } from './TLSClientPanel'
 import { TLSServerPanel } from './TLSServerPanel'
@@ -33,7 +33,6 @@ import {
   certificateVerifyHex,
   verifyCapturedBytes,
 } from './utils/certificateVerifySample'
-import { Button } from '@/components/ui/button'
 
 const TLS_HSM_OPERATIONS = [
   'C_CreateObject',
@@ -45,10 +44,55 @@ const TLS_HSM_OPERATIONS = [
 
 import { useSampleTrustDefaults } from './utils/useSampleTrustDefaults'
 import manifest from './manifest'
+import { Expander, RoleButton, WorkshopSchematicView } from '@/components/grammar'
 
 const MODULE_ID = 'tls-basics'
 /** The Workshop step that holds the downgrade scenario (the last one in the manifest). */
 const DOWNGRADE_STEP_INDEX = (manifest.workshopSteps ?? []).findIndex((s) => s.id === 'downgrade')
+
+/** R-Frame text per workshop step. */
+const TLS_FRAMES: Readonly<Record<string, WorkshopFrame>> = {
+  simulate: {
+    shows:
+      'A real TLS 1.3 handshake between a client and a server, both running in the OpenSSL WASM engine, with the messages, the negotiated group, the signature algorithm and the handshake bytes.',
+    limits:
+      'Both ends run inside your browser tab on bundled sample certificates, so there is no network, no real certificate authority and no timing from a real path. It does not test any server you operate.',
+    withYourTools:
+      'Run openssl s_client -connect host:443 -groups X25519MLKEM768 against a test server and read the negotiated group in the output.',
+  },
+  config: {
+    shows:
+      'How the client and server settings, such as key exchange groups, signature schemes, cipher suites and client authentication, change what the two ends negotiate.',
+    limits:
+      'Only the groups and algorithms the simulator supports can be chosen, with its 11 sample RSA-2048/3072/4096, RSA-PSS 2048, ECDSA P-256/P-384/P-521, Ed25519 and ML-DSA-44/65/87 identities (in 3-tier or 2-tier chains) or your own PEM files and OpenSSL settings. Composite certificates, session resumption and 0-RTT are not exercised here.',
+    withYourTools:
+      'Set the key exchange group preference on a test server, for example ssl_ecdh_curve X25519MLKEM768:X25519 in nginx, then reconnect and check what was negotiated.',
+  },
+  comparison: {
+    shows:
+      'The handshake size and the algorithms of each run you made in this session, side by side, with the change against a baseline run.',
+    limits:
+      'Only your own runs appear, measured in this simulator with its sample certificates, so a table with one run has nothing to compare. Real sizes also depend on your certificate chain and extensions.',
+    withYourTools:
+      'Capture a handshake with a classical group and one with a hybrid group on your own server, and compare the total bytes in the two captures.',
+  },
+  'hsm-demo': {
+    shows:
+      'A retained TLS 1.3 server CertificateVerify rebuilt from its transcript hash and verified with the ML-DSA-65 public key from the leaf certificate, plus changed-transcript, wrong-role and wrong-key cases.',
+    limits:
+      'It verifies one captured sample signature in SoftHSM3 WASM and opens no connection. It does not check certificate chain trust, hostname, expiry or policy, nor that the engine implements all of RFC 9846.',
+    withYourTools:
+      'Run openssl s_client -connect host:443 -showcerts, then openssl x509 -noout -text on the leaf, and note which signature algorithm the key and the certificate use.',
+  },
+  downgrade: {
+    shows:
+      'Three scripted connections, normal, attacked and defended, showing how an attacker can block a hybrid handshake to force a classical retry, and how a client policy stops that.',
+    limits:
+      'The steps are written text shown for the mode you pick, with no cryptography or network behind them. The defense shown is a client that refuses a classical retry; the certificate protections mentioned are proposals or plans.',
+    withYourTools:
+      'Point a client that offers only a classical group at your server with openssl s_client -connect host:443 -groups X25519, and check whether your policy accepts it.',
+  },
+}
 
 /** One part per workshop step: the step's name comes from the manifest. */
 const TLS_PARTS = workshopPartsFromManifest(
@@ -60,11 +104,12 @@ const TLS_PARTS = workshopPartsFromManifest(
     'hsm-demo': KeyRound,
     downgrade: ShieldAlert,
   },
-  Play
+  Play,
+  TLS_FRAMES
 )
 
 export const TLSBasicsModule: React.FC = () => {
-  const { updateModuleProgress, markStepComplete } = useModuleStore()
+  const { markStepComplete } = useModuleStore()
 
   /* The TLS simulator's HSM mode (live softhsm keygen + cert-mint at session
    * start, with CertificateVerify signing through pkcs11-provider) was
@@ -85,6 +130,7 @@ export const TLSBasicsModule: React.FC = () => {
     results,
     setResults,
     commands,
+    runHistory,
     clearSession,
     clientMessage,
     serverMessage,
@@ -96,6 +142,20 @@ export const TLSBasicsModule: React.FC = () => {
   }, [clearSession])
 
   useSampleTrustDefaults()
+
+  const completedSimulatorRuns = useMemo(
+    () =>
+      (runHistory ?? []).filter(
+        (run) => run.success && run.handshakeBytes > 0 && Boolean(run.inputs)
+      ).length,
+    [runHistory]
+  )
+
+  useEffect(() => {
+    if (completedSimulatorRuns >= 2) {
+      markStepComplete(MODULE_ID, 'comparison')
+    }
+  }, [completedSimulatorRuns, markStepComplete])
 
   // --- Simulation ---
   const triggerSimulation = useCallback(async () => {
@@ -142,13 +202,6 @@ export const TLSBasicsModule: React.FC = () => {
       const clientCfg = generateOpenSSLConfig(clientConfig, 'client')
       const serverCfg = generateOpenSSLConfig(serverConfig, 'server')
 
-      console.log('[TLS Debug] Client Config:', clientCfg)
-      console.log('[TLS Debug] Server Config:', serverCfg)
-      console.log(
-        '[TLS Debug] Server CA PEM:',
-        serverCaPem ? serverCaPem.substring(0, 50) + '...' : 'None'
-      )
-
       const resultStr = await openSSLService.simulateTLS(
         clientCfg,
         serverCfg,
@@ -160,7 +213,6 @@ export const TLSBasicsModule: React.FC = () => {
       setResults(result)
       if (result.status === 'success') {
         markStepComplete(MODULE_ID, 'simulate')
-        markStepComplete(MODULE_ID, 'comparison')
       } else {
         console.error('[TLS Debug] Simulation Failed:', result.error)
       }
@@ -309,22 +361,22 @@ export const TLSBasicsModule: React.FC = () => {
   const runControls = (
     <div className="flex justify-end gap-3">
       {results && (
-        <Button
-          variant="ghost"
+        <RoleButton
+          emphasis="secondary"
           onClick={() => {
             setResults(null)
             clearSession()
           }}
-          className="btn btn-secondary flex items-center gap-2 px-4 py-3"
+          className="flex items-center gap-2 px-4 py-3 max-md:min-h-touch"
         >
           Reset
-        </Button>
+        </RoleButton>
       )}
-      <Button
-        variant="ghost"
+      <RoleButton
+        emphasis="primary"
         onClick={triggerSimulation}
         disabled={isSimulating}
-        className="btn btn-primary flex items-center gap-2 px-6 py-3 text-lg"
+        className="flex items-center gap-2 px-6 py-3 text-lg max-md:min-h-touch"
       >
         {isSimulating ? (
           <span className="loading loading-spinner loading-sm" />
@@ -332,7 +384,7 @@ export const TLSBasicsModule: React.FC = () => {
           <Play size={20} fill="currentColor" />
         )}
         {results ? 'Run Again' : 'Start Full Interaction'}
-      </Button>
+      </RoleButton>
     </div>
   )
 
@@ -349,24 +401,11 @@ export const TLSBasicsModule: React.FC = () => {
 
       {/* Detailed Results */}
       <TLSNegotiationResults />
-
-      {/* Complete Module — shown after a successful simulation */}
-      {results?.status === 'success' && (
-        <div className="flex justify-end">
-          <Button
-            variant="gradient"
-            onClick={() => {
-              markStepComplete(MODULE_ID, 'simulate')
-              updateModuleProgress(MODULE_ID, { status: 'completed' })
-            }}
-            className="px-6 py-3 min-h-touch font-bold rounded-lg transition-colors"
-          >
-            Complete Module
-          </Button>
-        </div>
-      )}
     </>
   )
+
+  const clientGroupsLabel = (clientConfig?.groups ?? []).join(', ') || 'Default'
+  const serverGroupsLabel = (serverConfig?.groups ?? []).join(', ') || 'Default'
 
   const renderWorkshopStep = (index: number, configKey: number) => {
     const stepId = TLS_PARTS[index]?.id
@@ -374,6 +413,75 @@ export const TLSBasicsModule: React.FC = () => {
       case 'simulate':
         return (
           <div className="space-y-6" data-workshop-step="simulate" key={`simulate-${configKey}`}>
+            <WorkshopSchematicView
+              testId="tls-handshake-schematic-view"
+              label="TLS 1.3 handshake workshop view"
+              steps={[
+                {
+                  id: 'ch',
+                  label: 'ClientHello + KeyShare',
+                  standard: 'RFC 9846 · RFC 10024 (0x11EC)',
+                  state: results ? 'done' : 'current',
+                  detail: `Client offers ${clientGroupsLabel} (X25519MLKEM768 key_share = 1,216 B)`,
+                },
+                {
+                  id: 'sh',
+                  label: 'ServerHello + Encapsulation',
+                  standard: 'TLS 1.3 Key Schedule',
+                  state: results ? 'done' : 'next',
+                  detail: `Server selects shared group from ${serverGroupsLabel} and returns ciphertext`,
+                },
+                {
+                  id: 'cv',
+                  label: 'Certificate + CertificateVerify + Finished',
+                  standard: 'RFC 9846 §4.5.2',
+                  state: results?.status === 'success' ? 'done' : results ? 'current' : 'next',
+                  detail: 'Authenticates server leaf key over handshake transcript hash',
+                },
+              ]}
+              terms={[
+                {
+                  plain: 'Opening greeting',
+                  engineering: 'ClientHello + key_share ext',
+                  note: 'Carries ML-KEM-768 + X25519 public key (1,216 B)',
+                },
+                {
+                  plain: 'Agreed cipher & group',
+                  engineering: 'ServerHello negotiated group',
+                  note: 'Both sides derive the same TLS 1.3 traffic keys',
+                },
+                {
+                  plain: 'Server identity proof',
+                  engineering: 'CertificateVerify signature',
+                  note: 'Signs the transcript hash with ECDSA, RSA, or ML-DSA',
+                },
+              ]}
+            />
+            <div className="rounded-[6px] border border-border bg-card p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>
+                  <strong className="text-foreground">Client groups:</strong>{' '}
+                  <code className="font-mono">{clientGroupsLabel}</code>
+                </span>
+                <span>
+                  <strong className="text-foreground">Server groups:</strong>{' '}
+                  <code className="font-mono">{serverGroupsLabel}</code>
+                </span>
+                <span>
+                  <strong className="text-foreground">mTLS:</strong>{' '}
+                  {serverConfig?.verifyClient ? 'Required' : 'Off'}
+                </span>
+              </div>
+              <Expander
+                title="Configure Client & Server Parameters (Groups, Certificates & Ciphers)"
+                compact
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-3">
+                  <TLSClientPanel />
+                  <TLSServerPanel />
+                </div>
+              </Expander>
+            </div>
             {runControls}
             {runResults}
           </div>
@@ -401,16 +509,17 @@ export const TLSBasicsModule: React.FC = () => {
           <div className="space-y-6" data-workshop-step="hsm-demo" key={`hsm-demo-${configKey}`}>
             {/* HSM-Backed Server — Live PKCS#11 Demo */}
             <div className="space-y-3">
-              <h3 className="text-base font-semibold text-foreground">
+              <h3 className="type-block-title">
                 Captured TLS CertificateVerify — construct and verify
               </h3>
               <p className="text-xs text-muted-foreground">
                 Reconstruct the server signed input from the retained TLS 1.3 / SHA-256 / ML-DSA-65
                 sample, then verify its actual signature with the public key from its leaf
                 certificate. Check changed transcript, role context, signature and key cases. This
-                offline captured example is separate from the configurable live handshake above.
-                CertificateVerify authenticates the transcript under the leaf key; it does not
-                establish CA trust, hostname, expiry or certificate policy.
+                offline captured example is separate from the configurable live handshake on the
+                Configure TLS Parameters step. CertificateVerify authenticates the transcript under
+                the leaf key; it does not establish CA trust, hostname, expiry or certificate
+                policy.
               </p>
 
               <p className="text-xs text-muted-foreground">
@@ -439,13 +548,13 @@ export const TLSBasicsModule: React.FC = () => {
               <KeyEncodingSizingExercise />
 
               {hsm.isReady && (
-                <div className="glass-panel p-4 space-y-3">
+                <div className="rounded-xl border border-border bg-card p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-semibold">
                       Verify the retained server CertificateVerify
                     </p>
-                    <Button
-                      variant="gradient"
+                    <RoleButton
+                      emphasis="primary"
                       onClick={runHsmServerDemo}
                       disabled={hsmRunning}
                       className="flex max-w-full h-auto whitespace-normal items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded transition-colors disabled:opacity-50"
@@ -457,7 +566,7 @@ export const TLSBasicsModule: React.FC = () => {
                       ) : (
                         'Verify captured CertificateVerify (live WASM)'
                       )}
-                    </Button>
+                    </RoleButton>
                   </div>
 
                   {hsmError && (
@@ -476,7 +585,7 @@ export const TLSBasicsModule: React.FC = () => {
                           {line}
                         </p>
                       ))}
-                      <p className="text-[10px] text-muted-foreground pt-1 border-t border-border/30">
+                      <p className="type-small text-muted-foreground pt-1 border-t border-border/30">
                         Real output from SoftHSM3 WASM · PKCS#11 v3.2
                       </p>
                     </div>
@@ -530,22 +639,20 @@ export const TLSBasicsModule: React.FC = () => {
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
             The quantum downgrade attack scenario is now the last step of the Workshop.{' '}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-sm text-primary"
+            <RoleButton
+              emphasis="quiet"
+              dense
               onClick={() => api.goToWorkshop(DOWNGRADE_STEP_INDEX)}
             >
               Open the downgrade attack scenario
-            </Button>
+            </RoleButton>
           </p>
           <ModuleVisualTab moduleId={MODULE_ID} />
         </div>
       )}
       exercises={(api) => (
         <>
-          <TLSExercises onNavigateToSimulate={() => api.goToWorkshop()} />
+          <TLSExercises onNavigateToSimulate={() => api.goToWorkshop(0)} />
           <div className="mt-6">
             <TLSConfigGenerator />
           </div>
@@ -553,6 +660,7 @@ export const TLSBasicsModule: React.FC = () => {
       )}
       workshopParts={TLS_PARTS}
       renderWorkshopStep={renderWorkshopStep}
+      canAutoCompleteStep={(stepId) => stepId !== 'comparison' || completedSimulatorRuns >= 2}
       onReset={resetWorkshopState}
     />
   )

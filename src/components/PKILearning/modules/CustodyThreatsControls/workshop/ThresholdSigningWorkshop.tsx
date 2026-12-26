@@ -53,7 +53,9 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
         const hSession = hsm.hSessionRef.current
         const keys = [0, 1, 2].map(() => hsm_generateMLDSAKeyPair(M, hSession, 65, false))
         setPartyAuthKeys(keys)
-        hsm.addStepLog('Generated 3× ML-DSA-65 party auth keys + completed 3-round FROST DKG')
+        hsm.addStepLog(
+          'Generated 3× ML-DSA-65 demonstration party keys + completed 3-round FROST DKG'
+        )
       }
     } catch (e) {
       setErrMsg(e instanceof Error ? e.message : 'DKG failed')
@@ -99,7 +101,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
         setHsmAuthResults(authChecks)
         hsm.addStepLog(
           res.success
-            ? `FROST 2-of-3 succeeded (${res.approvingCount}/3 approved) + HSM ML-DSA-65 auth verified`
+            ? `FROST 2-of-3 succeeded (${res.approvingCount}/3 approved); ML-DSA-65 demonstration signatures checked (they do not gate signing)`
             : `FROST blocked (${res.approvingCount}/3 approved < threshold 2)`
         )
       }
@@ -117,14 +119,6 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
 
   return (
     <div className="space-y-6">
-      <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/30 text-xs text-muted-foreground">
-        <strong className="text-foreground">On-Screen Scope Disclaimer:</strong> The RFC 9591
-        secp256k1_FROST threshold protocol runs in page JavaScript, and the browser SoftHSMv3
-        emulator is not a FIPS 140-3 validated module. HSM ML-DSA-65 keys authenticate each
-        party&rsquo;s Round 1 commitment and policy approval (teaching quorum control, not chain
-        migration).
-      </div>
-
       <LiveHSMToggle
         hsm={hsm}
         operations={[
@@ -136,20 +130,21 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
       <ScopeTransparencyBanner
         realOps={[
           'Real 3-round Pedersen DKG and 2-of-3 RFC 9591 FROST (secp256k1_FROST) in page JavaScript via @noble/curves',
-          'Real SoftHSMv3 ML-DSA-65 signing & verification of each approving party’s Round 1 commitment',
+          'Real SoftHSMv3 ML-DSA-65 demonstration signature over each approving party’s Round 1 hiding commitment; it does not gate signing',
+          'The DKG is an addition: RFC 9591 leaves key generation out of scope (its appendix describes a trusted dealer)',
         ]}
         simulatedOps={[
           'Separate MPC party trust domains (executed in one browser session rather than isolated hosts)',
-          '§5b "Share inside the HSM" mode (conceptual architectural diagram only — PKCS#11 v3.2 has no MPC mechanism)',
+          '"Share inside the HSM" mode (conceptual architectural diagram only — PKCS#11 v3.2 has no MPC mechanism)',
         ]}
       />
 
       {/* §5b Toggle */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Cpu size={16} className="text-primary" aria-hidden="true" />
-            §5b Architecture Toggle: Where Does the MPC Share Execute?
+            Where Does the MPC Share Execute?
           </h3>
           <div className="flex flex-wrap gap-2" role="group" aria-label="MPC share execution mode">
             <Button
@@ -277,19 +272,19 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
               </text>
             </svg>
             <p className="text-xs text-muted-foreground">
-              Even when code executes inside the physical enclosure, check whether the custom
-              extension is an <strong>Excluded Component</strong> (FIPS 140-3 IG 2.3.D) outside the
-              validated cryptographic boundary and how Software/Firmware Loading (IG 10.3.F) is
-              authorized.
+              Even when code executes inside the physical enclosure, check that the module&rsquo;s
+              certificate covers the custom extension: code loaded after validation must itself be
+              validated before loading (FIPS 140-3 IG 10.3.F). The Excluded Component rule (IG
+              2.3.D) does not fit code that holds a key share and decides whether to sign.
             </p>
           </div>
         )}
       </div>
 
       {/* DKG + Per-Party Policy Controls */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <KeyRound size={16} className="text-primary" aria-hidden="true" />
             Live 2-of-3 RFC 9591 FROST DKG &amp; Independent Party Policy Check
           </h3>
@@ -304,13 +299,13 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
           </p>
         ) : null}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 divide-y md:divide-y-0 md:divide-x divide-border">
           {policies.map((p, idx) => (
             <div
               key={p.partyId}
-              className="p-3 rounded-lg bg-muted/30 border border-border space-y-2"
+              className="space-y-2 pt-3 first:pt-0 md:pt-0 md:pl-3 md:first:pl-0"
             >
-              <p className="text-xs font-bold text-foreground">{p.label}</p>
+              <p className="type-block-title text-foreground">{p.label}</p>
               <label
                 htmlFor={`frost-cap-${p.partyId}`}
                 className="block text-xs text-muted-foreground"
@@ -324,7 +319,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
                 max={200}
                 value={p.maxAmountEth}
                 onChange={(e) => updateCap(idx, Math.max(5, Number(e.target.value) || 5))}
-                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground"
+                className="w-full rounded border border-border bg-background px-2.5 py-1 text-xs text-foreground max-md:min-h-touch"
               />
             </div>
           ))}
@@ -348,7 +343,7 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
                 setTxAmountEth(Math.max(1, Number(e.target.value) || 1))
                 setRunResult(null)
               }}
-              className="w-36 rounded border border-border bg-background px-3 py-1.5 text-sm text-foreground"
+              className="w-36 rounded border border-border bg-background px-3 py-1.5 text-sm text-foreground max-md:min-h-touch"
             />
           </div>
           <Button size="sm" onClick={handleSignFrost}>
@@ -394,18 +389,18 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
             ) : (
               <ShieldAlert size={18} className="text-status-error" aria-hidden="true" />
             )}
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="type-block-title">
               {runResult.success
                 ? `Aggregated 2-of-3 Schnorr Signature Valid (${runResult.approvingCount}/3 parties signed)`
                 : runResult.error}
             </h4>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs divide-y md:divide-y-0 md:divide-x divide-border">
             {runResult.partyOutcomes.map((po, idx) => (
               <div
                 key={po.partyId}
-                className="p-3 rounded-lg bg-card border border-border space-y-1"
+                className="space-y-1 pt-3 first:pt-0 md:pt-0 md:pl-3 md:first:pl-0"
               >
                 <p className="font-bold text-foreground">{po.label}</p>
                 <p
@@ -419,18 +414,18 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
                 </p>
                 <p className="text-muted-foreground">{po.reason}</p>
                 {po.hidingCommitmentHex ? (
-                  <p className="font-mono text-[10px] text-muted-foreground break-all">
+                  <p className="font-mono type-code text-muted-foreground break-all">
                     D_i: {po.hidingCommitmentHex.slice(0, 22)}...
                   </p>
                 ) : null}
                 {po.signatureShareHex ? (
-                  <p className="font-mono text-[10px] text-muted-foreground break-all">
+                  <p className="font-mono type-code text-muted-foreground break-all">
                     z_i: {po.signatureShareHex.slice(0, 22)}... (verifyShare:{' '}
                     {po.shareVerified ? 'true' : 'false'})
                   </p>
                 ) : null}
                 {activeHsmAuthResults.length === 3 && po.approved ? (
-                  <p className="text-[10px] text-primary font-semibold">
+                  <p className="type-small text-primary font-semibold">
                     HSM ML-DSA-65 Auth: {activeHsmAuthResults[idx] ? 'VERIFIED' : 'FAILED'}
                   </p>
                 ) : null}

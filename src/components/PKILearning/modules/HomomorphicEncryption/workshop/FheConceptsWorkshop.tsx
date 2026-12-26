@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { CkksAccuracyCheck } from './CkksAccuracyCheck'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import {
-  ChevronDown,
-  ChevronUp,
-  CheckCircle2,
   BatteryMedium,
   Ruler,
   GitBranch,
@@ -18,6 +14,7 @@ import {
 } from 'lucide-react'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { Button } from '@/components/ui/button'
+import { ClosedSection, TagChip } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { EvidenceCite } from '../components/FheEvidenceCite'
 import {
@@ -48,8 +45,6 @@ interface ConceptSectionProps {
   id: CardId
   title: string
   subtitle: string
-  borderColor: string
-  icon: React.ElementType
   isExpanded: boolean
   onToggle: () => void
   isCompleted: boolean
@@ -60,62 +55,21 @@ const ConceptSection: React.FC<ConceptSectionProps> = ({
   id,
   title,
   subtitle,
-  borderColor,
-  icon: Icon,
   isExpanded,
   onToggle,
   isCompleted,
   children,
-}) => {
-  const reduced = usePrefersReducedMotion()
-  return (
-    <div className={`glass-panel border-l-4 ${borderColor} overflow-hidden`}>
-      <Button
-        variant="ghost"
-        onClick={onToggle}
-        className="w-full h-auto flex items-center justify-between gap-3 p-5 text-left whitespace-normal hover:bg-muted/30 transition-colors"
-        aria-expanded={isExpanded}
-        aria-controls={`fhe-concept-${id}`}
-      >
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="w-10 h-10 shrink-0 rounded-full border-2 border-border flex items-center justify-center bg-background">
-            <Icon size={18} className="text-foreground" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-              {title}
-              {isCompleted && (
-                <motion.span initial={{ scale: reduced ? 1 : 0 }} animate={{ scale: 1 }}>
-                  <CheckCircle2 size={18} className="text-success" aria-label="explored" />
-                </motion.span>
-              )}
-            </h3>
-            <p className="text-sm text-muted-foreground">{subtitle}</p>
-          </div>
-        </div>
-        {isExpanded ? (
-          <ChevronUp size={20} className="shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronDown size={20} className="shrink-0 text-muted-foreground" />
-        )}
-      </Button>
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            id={`fhe-concept-${id}`}
-            initial={{ height: reduced ? 'auto' : 0, opacity: reduced ? 1 : 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: reduced ? 'auto' : 0, opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="px-4 sm:px-5 pb-5 space-y-4">{children}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
+}) => (
+  <ClosedSection
+    id={`fhe-concept-${id}`}
+    title={title}
+    summary={isCompleted ? `${subtitle} · explored` : subtitle}
+    open={isExpanded}
+    onOpenChange={() => onToggle()}
+  >
+    <div className="space-y-4">{children}</div>
+  </ClosedSection>
+)
 
 const WhatYouSee: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p className="text-sm text-muted-foreground leading-relaxed">
@@ -125,7 +79,7 @@ const WhatYouSee: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 )
 
 const IllustrationLabel: React.FC = () => (
-  <p className="inline-block rounded-full border border-warning/50 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+  <p className="type-chip inline-block rounded-[6px] border border-warning/50 bg-warning/10 px-2 py-0.5 text-warning">
     Illustration (simplified, not real encryption)
   </p>
 )
@@ -146,7 +100,6 @@ const Bar: React.FC<{ pct: number; tone: 'ok' | 'warn' | 'bad'; label: string }>
   tone,
   label,
 }) => {
-  const reduced = usePrefersReducedMotion()
   const color = tone === 'ok' ? 'bg-success' : tone === 'warn' ? 'bg-warning' : 'bg-destructive'
   return (
     <div
@@ -157,12 +110,7 @@ const Bar: React.FC<{ pct: number; tone: 'ok' | 'warn' | 'bad'; label: string }>
       aria-valuemax={100}
       aria-valuenow={Math.round(pct)}
     >
-      <motion.div
-        className={`h-full ${color}`}
-        initial={false}
-        animate={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
-        transition={{ duration: reduced ? 0 : 0.3 }}
-      />
+      <div className={`h-full ${color}`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
     </div>
   )
 }
@@ -273,13 +221,13 @@ const NoiseBudgetDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) =
         <Button size="sm" onClick={doBootstrap}>
           Bootstrap
         </Button>
-        <Button size="sm" variant="ghost" onClick={doReset}>
+        <Button className="max-md:min-h-touch" size="sm" variant="ghost" onClick={doReset}>
           <RotateCcw size={14} className="mr-1" />
           Reset
         </Button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="glass-panel p-3 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-3 space-y-2">
           <p className="text-sm font-semibold text-foreground">CKKS: levels left</p>
           <Bar
             pct={levelPct}
@@ -304,7 +252,7 @@ const NoiseBudgetDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) =
             ))}
           </ul>
         </div>
-        <div className="glass-panel p-3 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-3 space-y-2">
           <p className="text-sm font-semibold text-foreground">TFHE: noise</p>
           <Bar
             pct={noise}
@@ -328,7 +276,7 @@ const NoiseBudgetDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) =
           </ul>
         </div>
       </div>
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
         <p>
           <strong className="text-foreground">Measured:</strong> one CKKS bootstrap at N = 2¹⁶ took{' '}
           {BOOTSTRAP_MEASURED.map((b, i) => (
@@ -389,7 +337,7 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
   const bits = Array.from({ length: TOY_BITS }, (_, i) => (word >> (TOY_BITS - 1 - i)) & 1)
   const regionOf = (i: number) => (i === 0 ? 'padding' : i <= 4 ? 'message' : 'noise')
   return (
-    <div className="glass-panel p-3 space-y-3">
+    <div className="rounded-2xl border border-border bg-card p-3 space-y-3">
       <p className="text-sm font-semibold text-foreground">TFHE: message in the top bits</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="text-xs text-muted-foreground space-y-1">
@@ -405,7 +353,7 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
               setMsg(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="TFHE 4-bit message"
           />
         </label>
@@ -422,7 +370,7 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
               setErr(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="TFHE noise"
           />
         </label>
@@ -440,7 +388,6 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
             <span
               key={i}
               className={`w-6 h-7 rounded border text-xs font-mono flex items-center justify-center text-foreground ${cls}`}
-              title={r}
             >
               {b}
             </span>
@@ -527,7 +474,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
               setLogDelta(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="Scale Delta exponent"
           />
         </label>
@@ -542,7 +489,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
               setNoiseBits(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="Illustrative noise exponent"
           />
         </label>
@@ -557,7 +504,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
               setPrecision(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="Release precision bits"
           />
         </label>
@@ -604,7 +551,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
         alone does not establish confidentiality. Our HSM decryption policy v2 releases this rounded
         integer to the data owner.
       </p>
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground">
         <strong className="text-foreground">Measured:</strong> our HSM owner releases at
         precisionBits 20 kept{' '}
         {RELEASE_PRECISION_MEASURED.map((m, i) => (
@@ -676,7 +623,7 @@ const CircuitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
           { title: 'TFHE (data-oblivious)', code: p.tfhe },
           { title: 'CKKS (add and multiply only)', code: p.ckks },
         ].map((c) => (
-          <div key={c.title} className="glass-panel p-3 min-w-0">
+          <div key={c.title} className="rounded-2xl border border-border bg-card p-3 min-w-0">
             <p className="text-sm font-semibold text-foreground mb-2">{c.title}</p>
             <pre className="text-xs font-mono text-foreground bg-muted rounded p-2 overflow-x-auto whitespace-pre">
               {c.code}
@@ -685,7 +632,7 @@ const CircuitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         ))}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <div className="glass-panel p-3 space-y-1">
+        <div className="rounded-2xl border border-border bg-card p-3 space-y-1">
           <p className="text-sm font-semibold text-foreground">TFHE</p>
           <p className="text-muted-foreground">
             Operations: <span className="text-foreground">{p.tfheOps}</span>
@@ -699,7 +646,7 @@ const CircuitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
           )}
           <p className="text-muted-foreground">{p.tfheNote}</p>
         </div>
-        <div className="glass-panel p-3 space-y-1">
+        <div className="rounded-2xl border border-border bg-card p-3 space-y-1">
           <p className="text-sm font-semibold text-foreground">CKKS</p>
           <p className="text-muted-foreground">
             Operations: <span className="text-foreground">{p.ckksOps}</span>
@@ -711,7 +658,7 @@ const CircuitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         </div>
       </div>
       <CkksAccuracyCheck onComplete={onInteract} />
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground">
         TFHE-rs CPU benchmark, FheUint64 (vendor figures, AWS hpc8a.96xlarge): add{' '}
         {TFHE_RS_U64_MS.add} ms, compare {TFHE_RS_U64_MS.compare} ms, select {TFHE_RS_U64_MS.select}{' '}
         ms, multiply {TFHE_RS_U64_MS.mul} ms, divide {(TFHE_RS_U64_MS.div / 1000).toFixed(2)} s.
@@ -842,7 +789,7 @@ const StreamDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         </div>
       </div>
 
-      <div className="glass-panel p-3 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-3 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <p className="text-sm font-semibold text-foreground">
             Token → network → FHE server, {fmtInt(calls)} calls of {limbs} limb
@@ -878,7 +825,10 @@ const StreamDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         </p>
       </div>
 
-      <div className="glass-panel p-3 space-y-1 text-sm" aria-live="polite">
+      <div
+        className="rounded-2xl border border-border bg-card p-3 space-y-1 text-sm"
+        aria-live="polite"
+      >
         <p className="font-semibold text-foreground">
           {dev.label}, {limbs} limb{limbs > 1 ? 's' : ''} per call
         </p>
@@ -919,7 +869,7 @@ const StreamDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         )}
       </div>
 
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
         <p>
           <strong className="text-foreground">Trade-off:</strong> smaller chunks need less token
           memory but more calls. In the first version every call paid a fixed cost (the token
@@ -963,7 +913,6 @@ export const FheConceptsWorkshop: React.FC<{
   /** Open this card first (a link from the Learn tab); default is the noise card. */
   initialCard?: CardId
 }> = ({ onComplete, initialCard }) => {
-  const reduced = usePrefersReducedMotion()
   const activePath = useActiveLearnPathId('homomorphic-encryption')
   const advanced = activePath === 'hsm-custody'
   const visibleCardIds = advanced ? CARD_IDS : CORE_CARD_IDS
@@ -1053,7 +1002,7 @@ export const FheConceptsWorkshop: React.FC<{
   const cards = allCards.filter((card) => visibleCardIds.includes(card.id))
 
   return (
-    <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
+    <>
       <div className="space-y-5">
         <p className="text-muted-foreground leading-relaxed">
           Start with three hands-on views of what makes FHE different from ordinary encryption:
@@ -1071,17 +1020,13 @@ export const FheConceptsWorkshop: React.FC<{
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>Progress:</span>
           {cards.map((c) => (
-            <span
+            <TagChip
               key={c.id}
-              className={`px-2 py-0.5 rounded-full border text-xs ${
-                done.has(c.id)
-                  ? 'border-success text-success bg-success/10'
-                  : 'border-border text-muted-foreground'
-              }`}
+              className={`px-2 py-0.5 border ${done.has(c.id) ? 'border-success text-success bg-success/10' : 'border-border text-muted-foreground'}`}
             >
               {c.short}
               {done.has(c.id) && ' ✓'}
-            </span>
+            </TagChip>
           ))}
         </div>
         {cards.map((c) => (
@@ -1090,8 +1035,6 @@ export const FheConceptsWorkshop: React.FC<{
             id={c.id}
             title={c.title}
             subtitle={c.subtitle}
-            borderColor={c.border}
-            icon={c.icon}
             isExpanded={expanded === c.id}
             onToggle={() => toggle(c.id)}
             isCompleted={done.has(c.id)}
@@ -1100,6 +1043,6 @@ export const FheConceptsWorkshop: React.FC<{
           </ConceptSection>
         ))}
       </div>
-    </MotionConfig>
+    </>
   )
 }

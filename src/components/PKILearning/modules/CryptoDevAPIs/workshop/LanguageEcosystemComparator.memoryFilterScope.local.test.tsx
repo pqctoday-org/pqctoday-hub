@@ -22,20 +22,26 @@ describe('Recorded language memory-model filters', () => {
       screen.queryByRole('option', { name: /Python|Reference counted/ })
     ).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('option', { name: 'Garbage collected' }))
-    expect(screen.getByRole('button', { name: 'Expand Python' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Expand Rust' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Expand Python' }))
+    expect(screen.getByRole('button', { name: 'Python details' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Rust details' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Python details' }))
     fireEvent.click(screen.getByRole('button', { name: 'Compare Mode' }))
     filter('Ownership')
-    expect(screen.getByRole('button', { name: 'Expand Rust' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Rust details' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Compare (0/3)' })).toBeInTheDocument()
     filter('Manual')
-    expect(screen.getByRole('button', { name: 'Expand C++' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'C++ details' })).toBeInTheDocument()
     filter('Compile-time')
-    expect(screen.getByRole('button', { name: 'Expand Zig' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Zig details' })).toBeInTheDocument()
     filter('All')
-    expect(screen.getByRole('button', { name: 'Collapse Python' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Expand Rust' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Python details' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
+    expect(screen.getByRole('button', { name: 'Rust details' })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    )
     expect(screen.getByText(/category recorded for each catalogue entry/)).toBeInTheDocument()
   })
 })

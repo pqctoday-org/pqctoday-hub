@@ -2,4 +2,4 @@ Modern cars aren't just engines and wheels anymore; they are essentially giant c
 
 Since cars stay on the road for 15 to 20 years, the security math originally programmed into them could outlive its usefulness if a quantum computer arrives during the car's life. Hackers with access to a powerful quantum computer could forge these digital signatures. This means a hacker could trick the vehicle into downloading a malicious update containing a virus, directly taking over the car's most critical safety systems.
 
-To stop this from happening, automakers are racing to install new Post-Quantum security directly into the physical computer chips of the vehicles _today_. Automakers should plan for post-quantum signatures when designing secure boot, because the root key often cannot be changed later.
+To stop this from happening, automakers need to plan now; most vehicle standards do not yet include post-quantum algorithms. Automakers should plan for post-quantum signatures when designing secure boot, because the root key often cannot be changed later.

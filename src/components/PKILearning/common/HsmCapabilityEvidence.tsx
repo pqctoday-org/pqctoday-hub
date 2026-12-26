@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { Expander } from '@/components/grammar'
 import { getHsmFactsForSoftware } from '@/data/hsmCapabilityXrefData'
 
 export function HsmCapabilityEvidence({ softwareName }: { softwareName?: string }) {
   const facts = getHsmFactsForSoftware(softwareName)
   return (
     <section aria-label="HSM algorithm evidence" className="space-y-3 text-sm">
-      <h5 className="font-bold text-foreground">Algorithm availability and validation evidence</h5>
+      <h4 className="type-block-title">Algorithm availability and validation evidence</h4>
       <p className="text-muted-foreground">
         Availability does not establish certification. These family-level records do not establish
         support for every parameter set, firmware or operating environment. Check the source for the
@@ -18,13 +19,11 @@ export function HsmCapabilityEvidence({ softwareName }: { softwareName?: string 
         </p>
       )}
       {facts.map((fact) => (
-        <details
+        <Expander
           key={`${fact.productId}:${fact.algorithm}`}
-          className="rounded border border-border p-2"
+          title={`${fact.algorithm}: ${fact.available} · Review: ${fact.verificationStatus}`}
+          className="rounded border border-border px-3"
         >
-          <summary className="cursor-pointer text-foreground">
-            {fact.algorithm}: {fact.available} · Review: {fact.verificationStatus}
-          </summary>
           <dl className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-muted-foreground [&>div]:min-w-0 [&_dd]:[overflow-wrap:anywhere]">
             <div>
               <dt>PKCS#11 mechanism</dt>
@@ -68,7 +67,7 @@ export function HsmCapabilityEvidence({ softwareName }: { softwareName?: string 
               {fact.note}
             </p>
           )}
-        </details>
+        </Expander>
       ))}
     </section>
   )

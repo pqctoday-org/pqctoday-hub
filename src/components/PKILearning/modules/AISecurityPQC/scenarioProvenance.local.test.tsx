@@ -51,6 +51,17 @@ function row(label: string) {
   return within(match!)
 }
 
+// A StatTiles tile is a list item: its label is a span, its value another.
+const statTile = (name: string) => {
+  const want = name.toLowerCase()
+  const span = screen.getAllByText(
+    (_text, el) =>
+      el?.matches('li[data-stat-tile] span') === true &&
+      el.textContent?.trim().toLowerCase() === want
+  )[0]
+  return span.closest('li') as HTMLElement
+}
+
 describe('Authored AI scenario calculations and evidence boundaries', () => {
   it('calculates faster, equal and slower changes and keeps a zero baseline undefined', () => {
     expect(relativeChangePercent(0.5, 0.1)).toBe(-80)
@@ -138,22 +149,16 @@ describe('Authored AI scenario calculations and evidence boundaries', () => {
     ])
       fireEvent.change(screen.getByRole('spinbutton', { name }), { target: { value } })
     expect(
-      within(screen.getByRole('group', { name: 'Modeled KMS operations per day' })).getByText(
-        '10,001,502'
-      )
+      within(statTile('Modeled KMS operations per day')).getByText('10,001,502')
     ).toBeInTheDocument()
     expect(
-      within(screen.getByRole('group', { name: 'Illustrative retention window' })).getByText(
-        'Medium'
-      )
+      within(statTile('Illustrative retention window')).getByText('Medium')
     ).toBeInTheDocument()
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Model Count' }), {
       target: { value: '100' },
     })
     expect(
-      within(screen.getByRole('group', { name: 'Modeled KMS operations per day' })).getByText(
-        '10,001,510'
-      )
+      within(statTile('Modeled KMS operations per day')).getByText('10,001,510')
     ).toBeInTheDocument()
     expect(basis).toHaveTextContent('3 + 6 + 6 + 12 = 27 months')
   })

@@ -36,19 +36,19 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
 
   return (
     <div className="space-y-1">
-      <div className="flex items-end gap-1 h-[60px] px-1">
+      <div className="flex items-end gap-1 h-[76px] pt-4 px-1">
         {bins.map((count, i) => {
           const heightPct = (count / maxCount) * 100
           return (
-            <div
-              key={i}
-              className="flex-1 flex flex-col items-center justify-end h-full"
-              title={`${binLabel(i)}: ${count} B`}
-            >
+            <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
               <div
-                className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
+                className="relative w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
                 style={{ height: `${Math.max(heightPct, 3)}%` }}
-              />
+              >
+                <span className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground whitespace-nowrap">
+                  {count}
+                </span>
+              </div>
               <div className="bg-muted/30 w-full h-[1px]" />
             </div>
           )
@@ -58,7 +58,7 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
         {bins.map((_, i) => (
           <div
             key={i}
-            className="flex-1 text-center text-[9px] text-muted-foreground leading-tight"
+            className="flex-1 text-center type-small text-muted-foreground leading-tight"
           >
             {i % 4 === 0 ? binLabel(i).split('-')[0] : ''}
           </div>
@@ -74,9 +74,9 @@ const PassFailIcon: React.FC<{ result: TestResult }> = ({ result }) => {
     ? TEST_GROUP_STATUS[result.group].ok
     : TEST_GROUP_STATUS[result.group].bad
   return (
-    <span title={label} className="inline-flex">
+    <span className="inline-flex flex-col items-center">
       <Verdict word={result.passed ? 'Pass' : 'Fail'} />
-      <span className="sr-only">{label}</span>
+      <span className="type-small text-muted-foreground">{label}</span>
     </span>
   )
 }
@@ -245,7 +245,7 @@ export const QRNGDemo: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Simulation Disclaimer — prominently first */}
-      <div className="glass-panel p-3 flex gap-3 items-start border border-status-info/20 bg-status-info/5">
+      <div className="rounded-xl border border-border bg-card p-3 flex gap-3 items-start border border-status-info/20 bg-status-info/5">
         <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-full bg-status-info/15 p-1">
           <Atom size={14} className="text-status-info" />
         </span>
@@ -262,7 +262,7 @@ export const QRNGDemo: React.FC = () => {
       </div>
 
       {/* Explanation Header */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <p className="text-sm text-foreground leading-relaxed">
           This tool compares three samples side by side: a simulated &ldquo;QRNG&rdquo; sample, a
           fresh sample from your browser&apos;s CSPRNG (Web Crypto API), and a deliberately broken
@@ -275,7 +275,7 @@ export const QRNGDemo: React.FC = () => {
       {/* What this demo proves / does not prove */}
       <div
         data-testid="qrng-proves-panel"
-        className="glass-panel p-4 grid grid-cols-1 md:grid-cols-2 gap-4"
+        className="rounded-xl border border-border bg-card p-4 grid grid-cols-1 md:grid-cols-2 gap-4"
       >
         <div>
           <p className="text-xs font-semibold text-foreground mb-1">What this demo shows</p>
@@ -302,8 +302,8 @@ export const QRNGDemo: React.FC = () => {
       <WhyThisMatters title="Statistical Tests vs. the Noise Source" variant="info">
         <p>
           A working CSPRNG and a working QRNG both produce output that passes standard statistical
-          tests, so tests on output <strong>cannot tell them apart</strong>. Passing is the floor,
-          not the differentiator.
+          tests, so tests on output <strong>cannot tell them apart</strong>. Passing is the minimum;
+          it does not show which source is better.
         </p>
         <p>
           The difference is the <strong>noise source</strong>, which SP 800-90B calls &ldquo;the
@@ -317,9 +317,10 @@ export const QRNGDemo: React.FC = () => {
           SP 800-90B specifies the requirements and validation tests for entropy sources; it does
           not certify anything. CMVP issues Entropy Validation Certificates after an accredited
           testing lab submits the source&apos;s SP 800-90B conformance justification. Statistical
-          tests on output are not that evidence. Similarly, BSI AIS 20/31 and ANSSI guidance treat a
-          QRNG as a physical noise source (PTRNG) whose raw output must still be conditioned and fed
-          into a validated DRBG or hybrid construction rather than replacing DRBG post-processing.
+          tests on output are not that evidence. Germany&apos;s BSI (AIS 20/31) likewise counts a
+          QRNG as a physical noise source (PTRNG), judged by a stochastic model and online tests.
+          France&apos;s ANSSI (PG-083) does not single out quantum sources: any physical generator
+          needs algorithmic post-processing.
         </p>
       </WhyThisMatters>
 
@@ -351,17 +352,17 @@ export const QRNGDemo: React.FC = () => {
       {/* Side-by-side Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* QRNG Card */}
-        <div className="min-w-0 glass-panel p-4 space-y-3 relative">
+        <div className="min-w-0 rounded-xl border border-border bg-card p-4 space-y-3 relative">
           <div className="absolute top-4 right-4 flex items-center">
-            <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider bg-warning/10 text-warning border border-warning/20 px-2 py-0.5 rounded">
+            <span className="text-xs font-semibold tracking-wide inline-flex items-center bg-warning/10 text-warning border border-warning/20 px-2 py-0.5 rounded">
               Simulated
             </span>
           </div>
           <div className="flex items-center gap-2 pr-20">
             <Atom size={18} className="text-primary" />
-            <h2 className="text-sm font-semibold text-foreground">Simulated QRNG</h2>
+            <h2 className="type-block-title">Simulated QRNG</h2>
           </div>
-          <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
+          <span className="text-xs font-semibold tracking-wide inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             crypto.getRandomValues() stand-in
           </span>
           <ValueCard
@@ -373,12 +374,12 @@ export const QRNGDemo: React.FC = () => {
         </div>
 
         {/* CSPRNG Card */}
-        <div className="min-w-0 glass-panel p-4 space-y-3">
+        <div className="min-w-0 rounded-xl border border-border bg-card p-4 space-y-3">
           <div className="flex items-center gap-2">
             <Cpu size={18} className="text-primary" />
-            <h2 className="text-sm font-semibold text-foreground">CSPRNG (OS Entropy)</h2>
+            <h2 className="type-block-title">CSPRNG (OS Entropy)</h2>
           </div>
-          <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
+          <span className="text-xs font-semibold tracking-wide inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Browser Web Crypto API
           </span>
           {trngData ? (
@@ -398,17 +399,17 @@ export const QRNGDemo: React.FC = () => {
         </div>
 
         {/* Weak PRNG Card — pedagogical contrast (visibly bad source) */}
-        <div className="min-w-0 glass-panel p-4 space-y-3 relative border border-status-error/30">
+        <div className="min-w-0 rounded-xl border border-border bg-card p-4 space-y-3 relative border border-status-error/30">
           <div className="absolute top-4 right-4 flex items-center">
-            <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider bg-status-error/10 text-status-error border border-status-error/20 px-2 py-0.5 rounded">
+            <span className="text-xs font-semibold tracking-wide inline-flex items-center bg-status-error/10 text-status-error border border-status-error/20 px-2 py-0.5 rounded">
               Broken
             </span>
           </div>
           <div className="flex items-center gap-2 pr-20">
             <Cpu size={18} className="text-status-error" />
-            <h2 className="text-sm font-semibold text-foreground">Weak PRNG</h2>
+            <h2 className="type-block-title">Weak PRNG</h2>
           </div>
-          <span className="inline-flex items-center text-xs text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
+          <span className="text-xs font-semibold tracking-wide inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Math.random() &amp; 0x0F · high nibble forced to 0
           </span>
           <ValueCard
@@ -423,15 +424,15 @@ export const QRNGDemo: React.FC = () => {
       {/* Bit Structure Comparison */}
       {trngData && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="min-w-0 glass-panel p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-foreground mb-2">Simulated QRNG Bit Structure</p>
             <BitMatrixGrid data={qrngSample} compact />
           </div>
-          <div className="min-w-0 glass-panel p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-foreground mb-2">CSPRNG Bit Structure</p>
             <BitMatrixGrid data={trngData} compact />
           </div>
-          <div className="min-w-0 glass-panel p-4 border border-status-error/30">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4 border border-status-error/30">
             <p className="text-xs font-medium text-foreground mb-2">Weak PRNG Bit Structure</p>
             <BitMatrixGrid data={weakSample} compact />
           </div>
@@ -441,17 +442,17 @@ export const QRNGDemo: React.FC = () => {
       {/* Lag Plot Comparison */}
       {trngData && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="min-w-0 glass-panel p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-foreground mb-2">
               Simulated QRNG Autocorrelation
             </p>
             <LagPlot data={qrngSample} size={180} />
           </div>
-          <div className="min-w-0 glass-panel p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-foreground mb-2">CSPRNG Autocorrelation</p>
             <LagPlot data={trngData} size={180} />
           </div>
-          <div className="min-w-0 glass-panel p-4 border border-status-error/30">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4 border border-status-error/30">
             <p className="text-xs font-medium text-foreground mb-2">Weak PRNG Autocorrelation</p>
             <LagPlot data={weakSample} size={180} />
           </div>
@@ -495,8 +496,8 @@ export const QRNGDemo: React.FC = () => {
         firstVerb={trngData ? 'Run the checks on all three samples' : 'Generate CSPRNG'}
         grid={
           hasComparison && (
-            <div className="glass-panel p-4 space-y-3">
-              <h2 className="text-sm font-semibold text-foreground">Comparison Results</h2>
+            <div className="rounded-lg border border-border bg-card p-4 space-y-3">
+              <h2 className="type-block-title">Comparison Results</h2>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Read each group on its own. Visual checks describe these bytes and give no security
                 verdict. The health tests are defined on raw noise-source samples before
@@ -535,7 +536,7 @@ export const QRNGDemo: React.FC = () => {
                         <th
                           colSpan={7}
                           scope="colgroup"
-                          className="text-left py-2 px-2 text-xs font-bold text-muted-foreground uppercase tracking-wider"
+                          className="type-eyebrow text-left py-2 px-2 text-muted-foreground"
                         >
                           {g.label}
                         </th>
@@ -549,7 +550,7 @@ export const QRNGDemo: React.FC = () => {
                             <td className="py-2 pr-4">
                               <div className="font-medium text-foreground">{qr.name}</div>
                               <div className="text-xs text-muted-foreground">{qr.description}</div>
-                              <div className="text-[10px] text-muted-foreground/80 font-mono">
+                              <div className="type-code text-muted-foreground/80 font-mono">
                                 {qr.detail}
                               </div>
                             </td>
@@ -617,7 +618,7 @@ export const QRNGDemo: React.FC = () => {
 
       {/* Educational Callout */}
       {hasComparison && (
-        <div className="glass-panel p-4 space-y-3 border-l-4 border-l-primary bg-primary/5">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3 border-l-4 border-l-primary bg-primary/5">
           {/* Products marketed as quantum entropy sources, with public CMVP entropy certificates */}
           <div className="pt-1 border-t border-border/50">
             <p className="text-xs font-medium text-foreground mb-2">
@@ -648,7 +649,7 @@ export const QRNGDemo: React.FC = () => {
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Checked on the CMVP entropy-validation search on {QRNG_ESV_CHECKED_ON}. A certificate
               covers the implementation and versions it lists, not a vendor&apos;s whole product
               line. The classification is the certificate&apos;s own: a Non-Physical noise source

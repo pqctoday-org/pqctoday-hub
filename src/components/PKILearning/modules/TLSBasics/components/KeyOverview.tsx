@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { clsx } from 'clsx'
-import { Key, Shield, Lock, HelpCircle, Eye } from 'lucide-react'
+import { Key, Shield, Lock, Eye } from 'lucide-react'
 import type { TraceEvent } from './CryptoLogDisplay'
 import type { TLSConfig } from '@/store/tls-learning.store'
 import { Button } from '@/components/ui/button'
+import { getCaTypeFromPem } from '../utils/caKeyType'
 
 interface KeyColumnProps {
   title: string
@@ -14,12 +15,18 @@ interface KeyColumnProps {
   color: 'blue' | 'purple'
 }
 
+// Resolve the Root CA display label from the certificate's SubjectPublicKeyInfo OID.
+const describeRootCaLabel = (caPem: string): string => {
+  const caType = getCaTypeFromPem(caPem)
+  return caType === 'Unknown' || caType === 'N/A' ? 'Root CA' : `${caType} Root CA`
+}
+
 const SECRET_DESCRIPTIONS: Record<string, string> = {
   CLIENT_HANDSHAKE_TRAFFIC_SECRET: 'Encrypts handshake messages sent by the client',
   SERVER_HANDSHAKE_TRAFFIC_SECRET: 'Encrypts handshake messages sent by the server',
   CLIENT_TRAFFIC_SECRET_0: 'Encrypts application data sent by the client',
   SERVER_TRAFFIC_SECRET_0: 'Encrypts application data sent by the server',
-  EXPORTER_SECRET: 'Derived master secret for exporting key material (RFC 9846 Section 7.5)',
+  EXPORTER_SECRET: 'Derived from the main secret for exporting key material (RFC 9846 Section 7.5)',
 }
 
 // Helper to categorize key exchange algorithm
@@ -55,16 +62,17 @@ const KeyExchangeBadge: React.FC<{ algorithm: string }> = ({ algorithm }) => {
   return (
     <div className="flex items-center gap-2">
       {/* eslint-disable-next-line security/detect-object-injection -- type is a fixed union from getKeyExchangeType() */}
-      <span className={clsx('text-xs px-2 py-0.5 rounded border font-bold', colors[type])}>
+      <TagChip className={clsx('px-2 py-0.5 rounded border', colors[type])}>
         {/* eslint-disable-next-line security/detect-object-injection -- type is a fixed union from getKeyExchangeType() */}
         {labels[type]}
-      </span>
+      </TagChip>
       <span className="font-mono text-xs text-foreground">{algorithm}</span>
     </div>
   )
 }
 
 import { CertificateInspector } from './CertificateInspector'
+import { TagChip } from '@/components/grammar'
 
 // ... (existing helper functions) ...
 
@@ -113,12 +121,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
         <div
           className={clsx('p-3 border-b flex items-center justify-between', borderColor, bgColor)}
         >
-          <h3
-            className={clsx(
-              'font-bold uppercase tracking-wider text-sm flex items-center gap-2',
-              textColor
-            )}
-          >
+          <h3 className={clsx('type-eyebrow flex items-center gap-2', textColor)}>
             <Key size={16} /> {title}
           </h3>
         </div>
@@ -127,10 +130,10 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
           {/* Key Exchange Info */}
           {keyExchangeAlgorithm && (
             <div>
-              <h4 className="text-xs font-bold text-muted-foreground uppercase mb-2 flex items-center gap-1">
+              <h4 className="type-eyebrow text-muted-foreground mb-2 flex items-center gap-1">
                 <Eye size={12} /> Key Exchange (Ephemeral)
               </h4>
-              <div className="bg-muted/50 rounded border border-border p-2">
+              <div>
                 <KeyExchangeBadge algorithm={keyExchangeAlgorithm} />
               </div>
             </div>
@@ -138,16 +141,14 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
 
           {/* Static Keys Section */}
           <div>
-            <h4 className="text-xs font-bold text-muted-foreground uppercase mb-2 flex items-center gap-1">
+            <h4 className="type-eyebrow text-muted-foreground mb-2 flex items-center gap-1">
               <Shield size={12} /> Static Keys & Identity
             </h4>
-            <div className="space-y-2">
+            <div className="divide-y divide-border">
               {/* Certificate */}
-              <div className="bg-muted/50 rounded border border-border p-2">
+              <div className="py-2 first:pt-0 last:pb-0">
                 <div className="flex items-center justify-between mb-1">
-                  <div className="text-[10px] text-muted-foreground uppercase font-bold">
-                    Certificate (Public Key)
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground">Certificate (Public Key)</div>
                   {config.certificates.certPem && (
                     <Button
                       variant="ghost"
@@ -157,15 +158,14 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                           title: `${side === 'client' ? 'Client' : 'Server'} Identity Certificate`,
                         })
                       }
-                      className="text-[10px] flex items-center gap-1 text-primary/70 hover:text-primary transition-colors uppercase font-bold"
-                      title="View Certificate Details"
+                      className="type-eyebrow flex items-center gap-1 text-primary/70 hover:text-primary transition-colors max-md:min-h-touch"
                     >
                       <Eye size={12} />
                       Inspect
                     </Button>
                   )}
                 </div>
-                <div className="font-mono text-[10px] text-foreground break-all px-1">
+                <div className="font-mono type-code text-foreground break-all px-1">
                   {config.certificates.certPem ? (
                     config.certificates.certPem.split('\n').slice(1, 2)[0] + '...'
                   ) : (
@@ -175,11 +175,9 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
               </div>
 
               {/* Private Key */}
-              <div className="bg-muted/50 rounded border border-border p-2">
-                <div className="text-[10px] text-muted-foreground uppercase font-bold mb-1">
-                  Private Key
-                </div>
-                <div className="font-mono text-[10px] text-foreground break-all px-1">
+              <div className="py-2 first:pt-0 last:pb-0">
+                <div className="type-eyebrow text-muted-foreground mb-1">Private Key</div>
+                <div className="font-mono type-code text-foreground break-all px-1">
                   {config.certificates.keyPem ? (
                     'Present (Hidden)'
                   ) : (
@@ -190,11 +188,9 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
 
               {/* CA Certificate (New Section) */}
               {config.certificates.caPem && (
-                <div className="bg-muted/50 rounded border border-border p-2 mt-2">
+                <div className="py-2 first:pt-0 last:pb-0">
                   <div className="flex items-center justify-between mb-1">
-                    <div className="text-[10px] text-muted-foreground uppercase font-bold">
-                      Root CA (Trust Anchor)
-                    </div>
+                    <div className="type-eyebrow text-muted-foreground">Root CA (Trust Anchor)</div>
                     <Button
                       variant="ghost"
                       onClick={() =>
@@ -203,17 +199,14 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                           title: `${side === 'client' ? 'Client' : 'Server'} Root CA`,
                         })
                       }
-                      className="text-[10px] flex items-center gap-1 text-primary/70 hover:text-primary transition-colors uppercase font-bold"
-                      title="View Root CA Details"
+                      className="type-eyebrow flex items-center gap-1 text-primary/70 hover:text-primary transition-colors max-md:min-h-touch"
                     >
                       <Eye size={12} />
                       Inspect
                     </Button>
                   </div>
-                  <div className="font-mono text-[10px] text-foreground break-all px-1">
-                    {config.certificates.caPem.includes('ML-DSA')
-                      ? 'ML-DSA Root CA'
-                      : 'RSA Root CA'}
+                  <div className="font-mono type-code text-foreground break-all px-1">
+                    {describeRootCaLabel(config.certificates.caPem)}
                   </div>
                 </div>
               )}
@@ -222,7 +215,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
 
           {/* Dynamic Keys Section */}
           <div>
-            <h4 className="text-xs font-bold text-muted-foreground uppercase mb-2 flex items-center gap-1">
+            <h4 className="type-eyebrow text-muted-foreground mb-2 flex items-center gap-1">
               <Lock size={12} /> Derived Session Secrets (HKDF)
             </h4>
             {filteredSecrets.length === 0 ? (
@@ -230,27 +223,21 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                 No secrets established yet.
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="divide-y divide-border">
                 {filteredSecrets.map((s, i) => (
-                  <div
-                    key={i}
-                    className="bg-muted/50 rounded border border-border p-2 group hover:border-border/80 transition-colors"
-                  >
+                  <div key={i} className="py-2 first:pt-0 last:pb-0">
                     <div className="flex justify-between items-center mb-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[10px] font-bold text-warning truncate">
+                        <span className="type-small font-bold text-warning truncate">
                           {s.label}
                         </span>
-                        <div title={SECRET_DESCRIPTIONS[s.label] || 'TLS 1.3 Session Secret'}>
-                          <HelpCircle
-                            size={10}
-                            className="text-muted-foreground hover:text-foreground cursor-help"
-                          />
-                        </div>
                       </div>
                       <CopyButton text={s.secret} />
                     </div>
-                    <div className="font-mono text-[10px] text-foreground break-all bg-background/50 p-1.5 rounded border border-border select-all">
+                    <p className="type-small text-muted-foreground mb-1">
+                      {SECRET_DESCRIPTIONS[s.label] || 'TLS 1.3 Session Secret'}
+                    </p>
+                    <div className="font-mono type-code text-foreground break-all bg-background/50 p-1.5 rounded border border-border select-all">
                       {s.secret}
                     </div>
                   </div>
@@ -282,7 +269,7 @@ const CopyButton = ({ text }: { text: string }) => {
         setCopied(true)
         setTimeout(() => setCopied(false), 2000)
       }}
-      className="text-[9px] hover:text-foreground text-muted-foreground transition-colors uppercase font-bold tracking-wider"
+      className="type-eyebrow hover:text-foreground text-muted-foreground transition-colors max-md:min-h-touch"
     >
       {copied ? 'Copied' : 'Copy'}
     </Button>

@@ -4,7 +4,7 @@
  * stacked pairs that used to close together on a single press:
  *   RevisionDrilldownPanel over the framework record viewer,
  *   FrameworkConceptGraphModal over the framework record viewer,
- *   LeaderDetailPopover over the Library record viewer,
+ *   a person's record viewer over the Library record viewer,
  *   and a global modal (the ⌘K CommandPalette) over the framework record viewer.
  * Each nested overlay is opened through its parent's own UI.
  */
@@ -100,12 +100,17 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     )
     const viewer = screen.getByRole('complementary', { name: /^Record:/ })
     fireEvent.click(within(viewer).getByRole('button', { name: /Reviewed/ }))
-    expect(screen.getByRole('dialog', { name: /Revision history/ })).toBeInTheDocument()
-    // The viewer is a drawer beside the page: only the revision history locks the page.
-    expect(bodyScrollLockCount()).toBe(1)
+    // The history opens in a second record viewer, beside the page like the first: nothing locks it.
+    // Both viewers carry the framework's name; the history is the one that says so.
+    const history = screen
+      .getAllByRole('complementary', { name: `Record: ${drawerFw.label}` })
+      .find((el) => el.textContent?.includes('Revision history'))!
+    expect(history).toBeDefined()
+    expect(viewer.contains(history)).toBe(false)
+    expect(bodyScrollLockCount()).toBe(0)
 
     esc()
-    expect(screen.queryByRole('dialog', { name: /Revision history/ })).toBeNull()
+    expect(screen.queryByText('Revision history')).toBeNull()
     expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
     expect(document.body.style.overflow).toBe('')
 
@@ -114,7 +119,7 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('FrameworkConceptGraphModal over the framework record viewer', () => {
+  it('FrameworkConceptGraphModal inside the framework record viewer', () => {
     const fw = complianceFrameworks.find((f) => {
       const id = conceptIdForFramework(f)
       return id !== undefined && hasGraphEdges(id)
@@ -136,13 +141,11 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
       </MemoryRouter>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Open concept graph' }))
-    const graph = screen.getByRole('dialog')
-    expect(within(graph).queryByRole('button', { name: 'Open concept graph' })).toBeNull()
-    expect(document.body.style.overflow).toBe('hidden')
-
-    esc()
-    expect(graph).not.toBeInTheDocument()
-    expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
+    // The graph opens inside the record viewer, not over it: it is not an overlay, so Esc closes the viewer.
+    expect(
+      screen.getByRole('button', { name: /Concept Graph \(IR 8477 xwalk\)/ })
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(document.body.style.overflow).toBe('')
 
     esc()
@@ -168,11 +171,15 @@ describe('Stacked overlays — one Escape closes only the top one', () => {
     const viewer = await screen.findByRole('complementary', { name: /^Record:/ })
     fireEvent.click(within(viewer).getByRole('button', { name: /Document Analysis/ }))
     fireEvent.click(within(viewer).getByRole('button', { name: new RegExp(escapeRe(leader.name)) }))
-    const leaderName = new RegExp(escapeRe(leader.name))
-    expect(screen.getByRole('dialog', { name: leaderName })).toBeInTheDocument()
+    // The person opens in a second record viewer over the Library's (the test reader titles a
+    // record with its tag's id).
+    const leaderViewer = await screen.findByRole('complementary', {
+      name: `Record: ${leader.leaderId}`,
+    })
+    expect(leaderViewer).toBeInTheDocument()
 
     esc()
-    expect(screen.queryByRole('dialog', { name: leaderName })).toBeNull()
+    expect(screen.queryByRole('complementary', { name: `Record: ${leader.leaderId}` })).toBeNull()
     expect(screen.getByRole('complementary', { name: /^Record:/ })).toBeInTheDocument()
 
     esc()

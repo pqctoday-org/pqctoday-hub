@@ -11,7 +11,7 @@ import {
   certificateVerifyHex,
   verifyCapturedBytes,
 } from './certificateVerifySample'
-import fixtures from '../../VPNSSHModule/data/tlsMeasuredSamples.json'
+import fixtures from '@/components/PKILearning/common/protocolHandshakes/tlsMeasuredSamples.json'
 import * as S from '@/wasm/softhsm'
 
 const require_ = createRequire(import.meta.url)

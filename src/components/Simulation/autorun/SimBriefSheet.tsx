@@ -20,6 +20,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { QuizGateModal } from '../QuizGateModal'
 import type { QuizQuestion } from '@/components/PKILearning/modules/Quiz/types'
@@ -79,10 +80,8 @@ export function SimBriefSheet({
           {/* Not truncated to one line — this line carries the "on a laptop
               you'd build this in the {tool} tool" honesty note, which reads
               as broken with the tool name silently cut off. */}
-          <p className="text-[10.5px] font-bold uppercase leading-snug tracking-wide text-primary">
-            {kicker}
-          </p>
-          <h2 id="sim-brief-sheet-heading" className="truncate text-sm font-bold text-foreground">
+          <p className="type-eyebrow font-bold leading-snug text-primary">{kicker}</p>
+          <h2 id="sim-brief-sheet-heading" className="type-section-title truncate">
             {title}
           </h2>
         </div>
@@ -92,7 +91,7 @@ export function SimBriefSheet({
           size="icon"
           onClick={onClose}
           aria-label="Close"
-          className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+          className="shrink-0 text-muted-foreground hover:text-foreground"
         >
           <X size={18} />
         </Button>
@@ -100,18 +99,18 @@ export function SimBriefSheet({
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-3">{children}</div>
       <div className="shrink-0 border-t border-border bg-card p-4">
         {question ? (
-          <Button
+          <RoleButton
             type="button"
-            variant="gradient"
+            emphasis="primary"
             className="w-full"
             onClick={() => setChecking(true)}
           >
             Take the check to file this
-          </Button>
+          </RoleButton>
         ) : (
-          <Button type="button" variant="gradient" className="w-full" onClick={onFile}>
+          <RoleButton type="button" emphasis="primary" className="w-full" onClick={onFile}>
             {fileLabel}
-          </Button>
+          </RoleButton>
         )}
       </div>
       {checking && question && (

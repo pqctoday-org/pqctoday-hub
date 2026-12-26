@@ -12,7 +12,7 @@ import {
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ToolOutput } from '@/components/grammar'
+import { Expander, ToolOutput } from '@/components/grammar'
 import { CopyableOutput } from '@/components/ui/CopyableOutput'
 import {
   WorkshopOperationLog,
@@ -188,7 +188,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
               variant="ghost"
               onClick={handleResetCA}
               disabled={phase === 'ca' || phase === 'sending'}
-              className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+              className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch"
             >
               <RefreshCw size={12} /> Regenerate CA
             </Button>
@@ -202,6 +202,18 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
           <span>
             Complete <strong>Step 1: Generate End-Entity Key</strong> first — CMP IR enrolls a key
             that must already exist.
+          </span>
+        </div>
+      )}
+
+      {eeKeyAlgorithm?.startsWith('ML-KEM-') && (
+        <div className="rounded border border-status-warning/30 bg-status-warning/10 p-3 text-sm text-status-warning flex items-start gap-2">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+          <span>
+            With an ML-KEM key, this sample sends <code>raVerified</code> from the requester and
+            checks no proof of possession. RFC 9810 forbids an end entity to use{' '}
+            <code>raVerified</code>. A real request uses <code>POPOPrivKey</code> with{' '}
+            <code>encrCert</code> or <code>challengeResp</code>.
           </span>
         </div>
       )}
@@ -244,7 +256,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
 
       <div className="flex flex-wrap items-center gap-3">
         <Button
-          variant="gradient"
+          variant="default"
           onClick={handleSend}
           disabled={phase === 'sending' || phase === 'ca' || !eeKeyPem}
           className="flex items-center gap-2"
@@ -274,25 +286,31 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
           <div className="flex items-center gap-2 text-status-success text-sm">
             <CheckCircle2 size={16} />
             <span>
-              <strong>Certificate issued</strong> by the in-process CMP server, chain-validated
-              against the mock CA root.
+              <strong>Certificate issued</strong> by the in-process CMP server under the mock CA
+              root. Chain verification happens in Step 6.
             </span>
           </div>
 
-          <details open className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground flex items-center gap-2">
-              <FileText size={14} /> Decoded certificate (openssl x509 -text)
-            </summary>
+          <Expander
+            title={
+              <span className="inline-flex items-center gap-2">
+                <FileText size={14} /> Decoded certificate (openssl x509 -text)
+              </span>
+            }
+            defaultOpen
+            className="border-t border-border"
+          >
             <div className="mt-2">
-              <CopyableOutput value={result.certText} rows={8} className="text-[10px]" />
+              <CopyableOutput value={result.certText} rows={8} className="type-small" />
             </div>
-          </details>
+          </Expander>
 
-          <details open className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">
-              CMP exchange transcript ({result.transcript.length} events)
-            </summary>
-            <ul className="mt-2 space-y-1 font-mono text-[11px]">
+          <Expander
+            title={`CMP exchange transcript (${result.transcript.length} events)`}
+            defaultOpen
+            className="border-t border-border"
+          >
+            <ul className="mt-2 space-y-1 font-mono type-code">
               {result.transcript.map((t, i) => (
                 <li key={i} className="flex gap-2">
                   <span className={t.side === 'server' ? 'text-primary' : 'text-status-info'}>
@@ -303,22 +321,19 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
                 </li>
               ))}
             </ul>
-          </details>
+          </Expander>
 
-          <details className="rounded border border-border bg-muted/30 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">
-              Issued cert (PEM)
-            </summary>
+          <Expander title="Issued cert (PEM)" className="border-t border-border">
             <div className="mt-2">
               <CopyableOutput
                 value={result.certPem}
                 label="Issued Certificate PEM"
                 rows={5}
                 downloadFilename="issued-cert.pem"
-                className="text-[10px]"
+                className="type-small"
               />
             </div>
-          </details>
+          </Expander>
         </div>
       )}
     </div>

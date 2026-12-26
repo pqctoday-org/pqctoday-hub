@@ -34,7 +34,7 @@ function consequenceText(threat: ThreatData): string {
 /** Explain the existing editorial label without inventing a likelihood score. */
 export function sitePriorityRationale(threat: ThreatData): string {
   const type = getThreatRecordType(threat)
-  return `${threat.criticality} is a PQC Today editorial triage label for ${PRIORITY_FOCUS[type]} involving ${consequenceText(threat)}. It does not measure likelihood, regulatory applicability, or your organisation’s risk.`
+  return `${threat.criticality} is a PQC Today editorial triage label for ${PRIORITY_FOCUS[type]} involving ${consequenceText(threat)}. It does not measure likelihood, regulatory applicability, or your organization’s risk.`
 }
 
 /**

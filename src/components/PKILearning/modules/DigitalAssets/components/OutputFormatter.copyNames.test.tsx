@@ -7,7 +7,7 @@ import { OutputFormatter } from './OutputFormatter'
 const HEX = 'a1'.repeat(32)
 
 describe('OutputFormatter copy buttons are named for their value', () => {
-  it('each labelled hex value gets its own named button', () => {
+  it('each labeled hex value gets its own named button', () => {
     render(<OutputFormatter output={`enc: ${HEX}\nnonce: ${'b2'.repeat(20)}`} />)
     expect(screen.getByRole('button', { name: 'Copy enc' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copy nonce' })).toBeInTheDocument()

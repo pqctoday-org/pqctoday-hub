@@ -21,27 +21,19 @@ for (const width of [1280, 390]) {
   test.describe(`sample recovery at ${width}px`, () => {
     test.use({ viewport: { width, height: 844 } })
 
-    test('signature control, mutation and restoration execute in the workshop', async ({
+    test('no lesson repeats a generic one-byte exercise under its own workshop', async ({
       page,
     }) => {
-      await page.goto('/learn/crypto-agility?tab=workshop&step=0')
-      // This step mounts the same "Predict a one-byte change" exercise twice (once in the
-      // sample-checks region, once after the step body), each lazily. A `.last()` locator
-      // re-resolves between the click and the assertion, so the click and the read can
-      // land on different instances. Scope to one named instance instead.
-      const sample = page
-        .getByRole('region', { name: 'Crypto Agility sample checks' })
-        .locator('section')
-        .filter({ has: page.getByRole('heading', { name: 'Predict a one-byte change' }) })
-      await sample.getByRole('button', { name: 'Run tamper test' }).click()
-      // The tamper test shows three rows: the original, the changed copy and the restored copy.
-      const rows = sample.getByRole('list', { name: 'Tamper test' }).getByRole('listitem')
-      await expect(rows).toHaveCount(3)
-      await expect(rows.nth(0)).toContainText('Valid')
-      await expect(rows.nth(1)).toContainText('Rejected as expected')
-      await expect(rows.nth(1)).toContainText('Changed byte 0 of the signature')
-      await expect(rows.nth(1)).toContainText('ML-DSA-65')
-      await expect(rows.nth(2)).toContainText('Valid')
+      for (const lesson of ['crypto-agility', 'entropy-randomness', 'pqc-grc']) {
+        await page.goto(`/learn/${lesson}?tab=workshop&step=0`)
+        // The practice box below the steps loads last, so its presence means the page has settled.
+        await expect(
+          page
+            .getByText('Practice: policy scope, algorithm use and retention risk', { exact: true })
+            .first()
+        ).toBeVisible({ timeout: 30_000 })
+        await expect(page.getByText('Predict a one-byte change')).toHaveCount(0)
+      }
     })
 
     test('secret-envelope recovery and rejection results match the downloadable object', async ({
@@ -85,14 +77,14 @@ for (const width of [1280, 390]) {
       // The practice box lives in the Learn module; the Business tool page no longer carries it.
       await page.goto('/learn/secrets-management-pqc?tab=workshop&step=1')
       const sample = page
-        .locator('details')
+        .locator('[data-fixed-line="expander"]')
         .filter({
           has: page.getByText('Practice: policy scope, algorithm use and retention risk', {
             exact: true,
           }),
         })
         .last()
-      await sample.locator('summary').first().click()
+      await sample.locator(':scope > button[aria-expanded]').first().click()
       await sample.getByLabel('Migration completion year').fill('')
       await sample.getByRole('button', { name: 'Evaluate the fictional scenario' }).click()
       await expect(sample.getByRole('alert')).toContainText('whole completion year')
@@ -135,9 +127,9 @@ for (const width of [1280, 390]) {
     }) => {
       await page.goto('/learn/cc-eucc-certification?tab=workshop&step=0')
       const sample = page
-        .locator('details')
+        .locator('[data-fixed-line="expander"]')
         .filter({ has: page.getByText('Read the exact Security Target scope', { exact: true }) })
-      await sample.locator('summary').click()
+      await sample.locator(':scope > button[aria-expanded]').click()
       await sample.getByLabel('Supported', { exact: true }).check()
       await sample.getByRole('button', { name: 'Check interpretation' }).click()
       await expect(sample.getByRole('status')).toContainText('Review the scope.')
@@ -184,10 +176,10 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 850 })
     await page.goto('/learn/cc-eucc-certification?tab=workshop&step=0')
     const sample = page
-      .locator('details')
+      .locator('[data-fixed-line="expander"]')
       .filter({ has: page.getByText('Read the exact Security Target scope', { exact: true }) })
-    await sample.locator('summary').click()
-    await sample.getByRole('button', { name: 'Example 12' }).click()
+    await sample.locator(':scope > button[aria-expanded]').click()
+    await sample.getByRole('button', { name: 'Example 10' }).click()
     await expect(sample).toContainText('15.25.19744.00')
     await sample.getByLabel('Not established by the reviewed evidence').check()
     await sample.getByRole('button', { name: 'Check interpretation' }).click()

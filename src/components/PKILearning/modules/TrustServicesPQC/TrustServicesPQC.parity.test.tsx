@@ -50,9 +50,19 @@ describe('TrustServicesPQC', () => {
       expect(p.newer.date, p.family).toBeTruthy()
     }
     const suites = SUPERSESSION_PAIRS.find((p) => p.family.includes('119 312'))
-    expect(suites?.newer.label).toBe('V2.1.1')
+    expect(suites?.newer.label).toBe('V2.2.1')
     expect(suites?.newer.algorithms).toMatch(/ML-DSA/)
     expect(suites?.older.label).toBe('V1.5.1')
+  })
+
+  it('uses the use cases of TS 119 312 V2.2.1 Table 3.3', () => {
+    const useCaseOf = (classical: string, pqc: string) =>
+      HYBRID_SUITES.find((h) => h.classical === classical && h.pqc.startsWith(pqc))?.useCase
+    expect(useCaseOf('ECDSA or EdDSA', 'SLH-DSA')).toBe('Time-stamps, firmware signing')
+    expect(useCaseOf('ECDSA (P-256/P-384)', 'ML-DSA-65')).toBe('CAdES/XAdES/PAdES')
+    expect(useCaseOf('EdDSA (Ed25519)', 'ML-DSA-65')).toBe('General purpose')
+    expect(useCaseOf('EdDSA (Ed448)', 'ML-DSA-87')).toBe('High-security')
+    expect(useCaseOf('ECDSA (P-256)', 'ML-DSA-44')).toMatch(/Constrained environments/)
   })
 
   it('pairs every hybrid suite with a post-quantum component', () => {

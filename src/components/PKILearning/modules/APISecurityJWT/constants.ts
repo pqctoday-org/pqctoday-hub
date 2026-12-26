@@ -3,8 +3,8 @@
 //
 // PQC `alg` codes follow RFC 9964 (ML-DSA for JOSE and COSE, May 2026).
 // SLH-DSA codes follow draft-ietf-cose-sphincs-plus-10 and the composite family
-// draft-ietf-jose-pq-composite-sigs-06. PQC sizes match FIPS 203/204/205; composite
-// sizes use -04's uncompressed ECDSA keys and the maximum DER ECDSA signature.
+// draft-ietf-jose-pq-composite-sigs-07. PQC sizes match FIPS 203/204/205; composite
+// sizes use uncompressed ECDSA keys and the maximum DER ECDSA signature.
 
 export interface JOSEAlgorithm {
   name: string
@@ -111,7 +111,7 @@ export const JOSE_SIGNING_ALGORITHMS: JOSEAlgorithm[] = [
     sigBytes: 2492, // 2420 + up to 72 (DER Ecdsa-Sig-Value)
     broken: false,
     nistLevel: 2,
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 (Table 4)',
+    spec: 'draft-ietf-jose-pq-composite-sigs-07 (Table 4)',
   },
   {
     name: 'ML-DSA-65 + ECDSA P-256 (composite)',
@@ -122,7 +122,7 @@ export const JOSE_SIGNING_ALGORITHMS: JOSEAlgorithm[] = [
     sigBytes: 3381, // 3309 + up to 72
     broken: false,
     nistLevel: 3,
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 (Table 4)',
+    spec: 'draft-ietf-jose-pq-composite-sigs-07 (Table 4)',
   },
   {
     name: 'ML-DSA-65 + ECDSA P-384 (composite)',
@@ -133,7 +133,7 @@ export const JOSE_SIGNING_ALGORITHMS: JOSEAlgorithm[] = [
     sigBytes: 3413, // 3309 + up to 104 (DER Ecdsa-Sig-Value)
     broken: false,
     nistLevel: 3,
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 (Table 4)',
+    spec: 'draft-ietf-jose-pq-composite-sigs-07 (Table 4)',
   },
   {
     name: 'ML-DSA-87 + ECDSA P-384 (composite)',
@@ -144,7 +144,7 @@ export const JOSE_SIGNING_ALGORITHMS: JOSEAlgorithm[] = [
     sigBytes: 4731, // 4627 + up to 104
     broken: false,
     nistLevel: 5,
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 (Table 4)',
+    spec: 'draft-ietf-jose-pq-composite-sigs-07 (Table 4)',
   },
   {
     name: 'ML-DSA-44 + Ed25519 (composite)',
@@ -155,29 +155,7 @@ export const JOSE_SIGNING_ALGORITHMS: JOSEAlgorithm[] = [
     sigBytes: 2484, // 2420 + 64
     broken: false,
     nistLevel: 2,
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 (Table 4)',
-  },
-  {
-    name: 'ML-DSA-65 + Ed25519 (composite)',
-    jose: 'ML-DSA-65-Ed25519',
-    type: 'composite',
-    category: 'signing',
-    keyBytes: 1984, // 1952 + 32
-    sigBytes: 3373, // 3309 + 64
-    broken: false,
-    nistLevel: 3,
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 (Table 4)',
-  },
-  {
-    name: 'ML-DSA-87 + Ed448 (composite)',
-    jose: 'ML-DSA-87-Ed448',
-    type: 'composite',
-    category: 'signing',
-    keyBytes: 2649, // 2592 + 57
-    sigBytes: 4741, // 4627 + 114
-    broken: false,
-    nistLevel: 5,
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 (Table 4)',
+    spec: 'draft-ietf-jose-pq-composite-sigs-07 (Table 4)',
   },
 ]
 
@@ -255,9 +233,16 @@ import joseKat from '@/data/acvp/cose-dilithium-11-jose-kat.json'
 const kat = (joseKat as { vectors: { alg: string; jws: string }[] }).vectors
 const findJws = (alg: string): string => kat.find((v) => v.alg === alg)?.jws ?? ''
 
+export const SAMPLE_ES256_PUBLIC_JWK: JsonWebKey = {
+  kty: 'EC',
+  crv: 'P-256',
+  x: '_hiu44acjC9fAsCWRIgmPV2Bx5Y-P_SH6GOPwXXiItk',
+  y: 'xW79_-gM04zYFRbexo0qO1cbJeY1WtrLsBrdBq7B-9I',
+}
+
 export const SAMPLE_JWTS: Record<string, string> = {
   ES256:
-    'eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsaWNlIEVuZ2luZWVyIiwiaWF0IjoxNzM1Njg5NjAwLCJleHAiOjE3MzU3NzYwMDAsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUuY29tIiwicm9sZXMiOlsiZGV2ZWxvcGVyIiwiYWRtaW4iXX0.MEUCIQDKZokqnCjrRtw0tni8BHPtBrGJ3WEZVaRAwJk8tJbOzAIgK2DZ8f3sCGPBHH-5qUY-NfQaJ7x',
+    'eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsaWNlIEVuZ2luZWVyIiwiaWF0IjoxNzM1Njg5NjAwLCJleHAiOjE3MzU3NzYwMDAsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUuY29tIiwicm9sZXMiOlsiZGV2ZWxvcGVyIiwiYWRtaW4iXX0.cIIJErQBjyV327e5UYy-mFPzaLzL_nUwtbg4zBB5zSIzRe-nKwuziJc85KKDr6RxvY6cUO1jb8iUyccD1Uwf6Q',
   'ML-DSA-44': findJws('ML-DSA-44'),
   'ML-DSA-65': findJws('ML-DSA-65'),
   'ML-DSA-87': findJws('ML-DSA-87'),
@@ -327,7 +312,8 @@ export const VULNERABILITY_TABLE: VulnerabilityEntry[] = [
     type: 'Signing',
     attack: "Shor's algorithm",
     broken: true,
-    notes: 'Same ECDLP vulnerability as ECDSA',
+    notes:
+      'Same ECDLP vulnerability as ECDSA. RFC 9864 deprecates the JOSE name EdDSA; use Ed25519',
   },
   {
     algorithm: 'ECDH-ES (P-256)',
@@ -346,8 +332,8 @@ export const VULNERABILITY_TABLE: VulnerabilityEntry[] = [
     notes: 'NIST Level 3, lattice-based (FIPS 204)',
   },
   {
-    algorithm: 'ML-KEM-768',
-    jose: 'ML-KEM-768',
+    algorithm: 'ML-KEM-768 (HPKE)',
+    jose: 'HPKE-12',
     type: 'Key Agreement',
     attack: 'None known',
     broken: false,
@@ -369,7 +355,7 @@ export const OAUTH_MIGRATION_ITEMS: OAuthMigrationItem[] = [
     component: 'Access Tokens (JWS)',
     description: 'Bearer tokens signed by the authorization server',
     impact:
-      'ML-DSA-65 signatures increase token size from ~800 B to ~5 KB. May exceed a configured HTTP header limit: defaults differ by server (Apache httpd 8190 B per header field, nginx 8 KB per header buffer, Tomcat 8 KiB, Node.js 16 KiB) and proxies set their own.',
+      "ML-DSA-65 signatures increase the module's sample token from 355 B (ES256) to 4,687 B (about 4.7 KB). May exceed a configured HTTP header limit: defaults differ by server (Apache httpd 8190 B per header field, nginx 8 KB per header buffer, Tomcat 8 KiB, Node.js 16 KiB) and proxies set their own.",
     priority: 'high',
   },
   {
@@ -383,14 +369,14 @@ export const OAUTH_MIGRATION_ITEMS: OAuthMigrationItem[] = [
     component: 'DPoP Proofs (JWS)',
     description: 'Proof of possession for sender-constrained tokens (RFC 9449)',
     impact:
-      'A DPoP-protected resource request carries the access token and a separately signed proof. The public JWK is inside the proof header: its base64url public key is included in JSON, and that complete header is base64url-encoded again. Use the worked full-proof measurement above for the actual serialized proof and both HTTP field lines; the 3,309 B signature alone is not the proof size.',
+      'A DPoP-protected resource request carries the access token and a separately signed proof. The public JWK is inside the proof header: its base64url public key is included in JSON, and then the whole header is base64url-encoded, so the key is encoded twice. Use the worked full-proof measurement above for the actual serialized proof and both HTTP field lines; the 3,309 B signature alone is not the proof size.',
     priority: 'medium',
   },
   {
     component: 'JWKS Endpoints',
     description: 'JSON Web Key Sets published by the authorization server',
     impact:
-      'ML-DSA public keys are 1,312–2,592 B (about 1.7–3.5 KB as base64url in an AKP JWK) vs 32–65 B for EdDSA/EC keys. JWKS payloads grow significantly during key rotation, when old and new keys are both published.',
+      'ML-DSA public keys are 1,312–2,592 B (about 1.7–3.5 KB as base64url in an AKP JWK) vs 32–65 B for Ed25519 and P-256 keys. JWKS payloads grow significantly during key rotation, when old and new keys are both published.',
     priority: 'medium',
   },
   {

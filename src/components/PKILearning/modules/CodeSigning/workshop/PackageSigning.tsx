@@ -3,6 +3,7 @@ import React, { useState, useCallback } from 'react'
 import { Package, FileText, Loader2, CheckCircle, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { MOCK_RPM_PACKAGE, SIGNING_MODES, type SigningMode } from '../constants'
+import { RoleButton } from '@/components/grammar'
 
 type SigningModeId = 'classical' | 'pqc' | 'hybrid'
 
@@ -23,6 +24,39 @@ function generateHex(bytes: number): string {
   return result
 }
 
+/** Red Hat's ML-DSA-87+Ed448 RPM signatures use SHA-512; the RSA example keeps SHA-256. */
+function signatureHash(mode: SigningModeId): string {
+  return mode === 'classical' ? 'SHA-256' : 'SHA-512'
+}
+
+function signingSteps(mode: SigningModeId): string[] {
+  const digest = `Computing ${signatureHash(mode)} digest of RPM payload...`
+  if (mode === 'hybrid') {
+    return [
+      digest,
+      'Generating ML-DSA-87 signature over digest...',
+      'Generating Ed448 signature over digest...',
+      'Building composite signature header...',
+      'Attaching OpenPGP v6 signature tags...',
+      'Writing signed RPM header...',
+    ]
+  }
+  if (mode === 'pqc') {
+    return [
+      digest,
+      'Generating ML-DSA-87 signature over digest...',
+      'Attaching OpenPGP v6 signature tag...',
+      'Writing signed RPM header...',
+    ]
+  }
+  return [
+    digest,
+    'Generating RSA-4096 signature over digest...',
+    'Attaching RPM signature tag (RPMSIGTAG_RSA)...',
+    'Writing signed RPM header...',
+  ]
+}
+
 export const PackageSigning: React.FC = () => {
   const [selectedMode, setSelectedMode] = useState<SigningModeId>('hybrid')
   const [signingResult, setSigningResult] = useState<SigningResult | null>(null)
@@ -36,29 +70,7 @@ export const PackageSigning: React.FC = () => {
     setSigningResult(null)
     setCurrentStep(0)
 
-    const steps =
-      selectedMode === 'hybrid'
-        ? [
-            'Computing SHA-256 digest of RPM payload...',
-            'Generating ML-DSA-87 signature over digest...',
-            'Generating Ed448 signature over digest...',
-            'Building composite signature header...',
-            'Attaching RPM signature tags (RPMSIGTAG_PQC)...',
-            'Writing signed RPM header...',
-          ]
-        : selectedMode === 'pqc'
-          ? [
-              'Computing SHA-256 digest of RPM payload...',
-              'Generating ML-DSA-87 signature over digest...',
-              'Attaching RPM signature tag (RPMSIGTAG_PQC)...',
-              'Writing signed RPM header...',
-            ]
-          : [
-              'Computing SHA-256 digest of RPM payload...',
-              'Generating RSA-4096 signature over digest...',
-              'Attaching RPM signature tag (RPMSIGTAG_RSA)...',
-              'Writing signed RPM header...',
-            ]
+    const steps = signingSteps(selectedMode)
 
     // Animate through steps
     for (let i = 0; i < steps.length; i++) {
@@ -79,7 +91,7 @@ export const PackageSigning: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">RPM Package Signing Simulation</h3>
+        <h3 className="type-section-title mb-2">RPM Package Signing Simulation</h3>
         <p className="text-sm text-muted-foreground">
           Simulate signing an RPM package with classical, PQC, or hybrid algorithms. Compare
           signature sizes and compatibility across signing modes.
@@ -87,40 +99,40 @@ export const PackageSigning: React.FC = () => {
       </div>
 
       {/* Mock Package Info */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Package size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Package Details</h4>
+          <h4 className="type-block-title">Package Details</h4>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Name</div>
+            <div className="type-small text-muted-foreground">Name</div>
             <div className="text-sm font-mono text-foreground">{MOCK_RPM_PACKAGE.name}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Version</div>
+            <div className="type-small text-muted-foreground">Version</div>
             <div className="text-sm font-mono text-foreground">
               {MOCK_RPM_PACKAGE.version}-{MOCK_RPM_PACKAGE.release}
             </div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Architecture</div>
+            <div className="type-small text-muted-foreground">Architecture</div>
             <div className="text-sm font-mono text-foreground">{MOCK_RPM_PACKAGE.arch}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-2 border border-border">
-            <div className="text-[10px] text-muted-foreground">Size</div>
+            <div className="type-small text-muted-foreground">Size</div>
             <div className="text-sm font-mono text-foreground">
               {MOCK_RPM_PACKAGE.sizeKB.toLocaleString()} KB
             </div>
           </div>
         </div>
         <div className="mt-3">
-          <div className="text-[10px] font-bold text-muted-foreground mb-1">Files</div>
+          <div className="type-small font-bold text-muted-foreground mb-1">Files</div>
           <div className="bg-background rounded p-2 border border-border">
             {MOCK_RPM_PACKAGE.files.map((file) => (
               <div key={file} className="flex items-center gap-2 py-0.5">
                 <FileText size={10} className="text-muted-foreground shrink-0" />
-                <span className="font-mono text-[11px] text-foreground">{file}</span>
+                <span className="font-mono type-code text-foreground">{file}</span>
               </div>
             ))}
           </div>
@@ -128,8 +140,8 @@ export const PackageSigning: React.FC = () => {
       </div>
 
       {/* Signing Mode Selection */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Select Signing Mode</h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-3">Select Signing Mode</h4>
         <div className="flex flex-wrap gap-2">
           {SIGNING_MODES.map((mode) => (
             <Button
@@ -139,7 +151,7 @@ export const PackageSigning: React.FC = () => {
                 setSelectedMode(mode.id as SigningModeId)
                 setSigningResult(null)
               }}
-              className={`h-auto whitespace-normal px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`max-md:min-h-touch h-auto whitespace-normal px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 selectedMode === mode.id
                   ? mode.id === 'classical'
                     ? 'bg-warning/20 text-warning border border-warning/50'
@@ -150,21 +162,21 @@ export const PackageSigning: React.FC = () => {
               }`}
             >
               <div>{mode.label}</div>
-              <div className="text-[10px]">{mode.algorithm}</div>
+              <div className="type-small">{mode.algorithm}</div>
             </Button>
           ))}
         </div>
         <div className="mt-3 text-xs text-muted-foreground">
           Signature size: <span className="font-mono">{activeMode.sigSize.toLocaleString()}</span> B
-          &middot; Verification: {activeMode.verifyTime} &middot; Compatibility:{' '}
+          &middot; Verification: {activeMode.verifyTime} (indicative) &middot; Compatibility:{' '}
           {activeMode.compatible}
         </div>
       </div>
 
       {/* Sign Button */}
       <div className="flex justify-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={handleSignPackage}
           disabled={isSigning}
           className="text-sm px-6"
@@ -178,37 +190,15 @@ export const PackageSigning: React.FC = () => {
               <Shield size={14} className="mr-2" /> Sign Package
             </>
           )}
-        </Button>
+        </RoleButton>
       </div>
 
       {/* Signing Steps Animation */}
       {isSigning && (
-        <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Signing Progress</h4>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <h4 className="type-block-title mb-3">Signing Progress</h4>
           <div className="space-y-2">
-            {(selectedMode === 'hybrid'
-              ? [
-                  'Computing SHA-256 digest of RPM payload...',
-                  'Generating ML-DSA-87 signature over digest...',
-                  'Generating Ed448 signature over digest...',
-                  'Building composite signature header...',
-                  'Attaching RPM signature tags (RPMSIGTAG_PQC)...',
-                  'Writing signed RPM header...',
-                ]
-              : selectedMode === 'pqc'
-                ? [
-                    'Computing SHA-256 digest of RPM payload...',
-                    'Generating ML-DSA-87 signature over digest...',
-                    'Attaching RPM signature tag (RPMSIGTAG_PQC)...',
-                    'Writing signed RPM header...',
-                  ]
-                : [
-                    'Computing SHA-256 digest of RPM payload...',
-                    'Generating RSA-4096 signature over digest...',
-                    'Attaching RPM signature tag (RPMSIGTAG_RSA)...',
-                    'Writing signed RPM header...',
-                  ]
-            ).map((step, idx) => (
+            {signingSteps(selectedMode).map((step, idx) => (
               <div
                 key={idx}
                 className={`flex items-center gap-2 text-sm transition-opacity ${
@@ -235,12 +225,12 @@ export const PackageSigning: React.FC = () => {
 
       {/* Signing Result */}
       {signingResult && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="space-y-4">
           {/* Signature Header */}
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-success" />
-              <h4 className="text-sm font-bold text-foreground">Package Signed Successfully</h4>
+              <h4 className="type-block-title">Package Signed Successfully</h4>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
               <div className="text-xs">
@@ -264,24 +254,24 @@ export const PackageSigning: React.FC = () => {
               <div className="text-xs font-bold text-foreground mb-2">
                 RPM Signature Header Structure
               </div>
-              <div className="bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground space-y-1">
+              <div className="bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground space-y-1">
                 <div className="text-muted-foreground">
-                  # rpm --query --qf &apos;%&#123;SIGPGP&#125;\n&apos;
+                  # rpm --query --qf &apos;%&#123;OPENPGP&#125;\n&apos;
                 </div>
                 <div>
-                  <span className="text-primary">Header Tag:</span> RPMSIGTAG_
-                  {selectedMode === 'classical' ? 'RSA' : 'PQC'}
+                  <span className="text-primary">Header Tag:</span>{' '}
+                  {selectedMode === 'classical' ? 'RPMSIGTAG_RSA' : 'OpenPGP v6 signature tag'}
                 </div>
                 <div>
                   <span className="text-primary">Algorithm:</span> {signingResult.mode.algorithm}
                 </div>
                 <div>
-                  <span className="text-primary">Hash:</span> SHA-256
+                  <span className="text-primary">Hash:</span> {signatureHash(selectedMode)}
                 </div>
                 <div>
                   <span className="text-primary">Signature:</span>
                 </div>
-                <div className="ml-4 text-[10px] text-muted-foreground break-all">
+                <div className="ml-4 type-code text-muted-foreground break-all">
                   {signingResult.headerHex.slice(0, 128)}...
                 </div>
                 {selectedMode === 'hybrid' && (
@@ -307,7 +297,7 @@ export const PackageSigning: React.FC = () => {
               <CheckCircle size={16} className="text-success" />
               <span className="text-sm font-bold text-success">Verification Passed</span>
             </div>
-            <div className="font-mono text-[11px] text-foreground space-y-1">
+            <div className="font-mono type-code text-foreground space-y-1">
               <div className="text-muted-foreground">
                 $ rpm --checksig {MOCK_RPM_PACKAGE.name}-{MOCK_RPM_PACKAGE.version}-
                 {MOCK_RPM_PACKAGE.release}.{MOCK_RPM_PACKAGE.arch}.rpm
@@ -322,8 +312,8 @@ export const PackageSigning: React.FC = () => {
       )}
 
       {/* Comparison Table */}
-      <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Signing Mode Comparison</h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-3">Signing Mode Comparison</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -331,7 +321,9 @@ export const PackageSigning: React.FC = () => {
                 <th className="text-left p-2 text-muted-foreground font-medium">Mode</th>
                 <th className="text-left p-2 text-muted-foreground font-medium">Algorithm</th>
                 <th className="text-right p-2 text-muted-foreground font-medium">Sig Size</th>
-                <th className="text-right p-2 text-muted-foreground font-medium">Verify Time</th>
+                <th className="text-right p-2 text-muted-foreground font-medium">
+                  Verify Time (indicative)
+                </th>
                 <th className="text-left p-2 text-muted-foreground font-medium">Compatibility</th>
               </tr>
             </thead>
@@ -344,7 +336,7 @@ export const PackageSigning: React.FC = () => {
                   <td className="p-2 font-medium text-foreground">
                     {mode.label}
                     {mode.id === selectedMode && (
-                      <span className="ml-2 text-[10px] text-primary font-bold">(selected)</span>
+                      <span className="ml-2 type-small text-primary font-bold">(selected)</span>
                     )}
                   </td>
                   <td className="p-2 font-mono text-xs text-foreground">{mode.algorithm}</td>
@@ -369,8 +361,10 @@ export const PackageSigning: React.FC = () => {
           realistic signature sizes. Red Hat signs RPM packages in RHEL 10.1 with a hybrid
           ML-DSA-87+Ed448 key and keeps the RSA signature in the package: systems that understand
           the RPM 6 header format verify both, and older systems validate only the RSA signature.
-          Red Hat describes RHEL as the first and currently only major Linux distribution to achieve
-          this.
+          Signing your own packages this way with Sequoia PGP is a Technology Preview in RHEL, which
+          Red Hat does not intend for production use. Red Hat describes RHEL as the first and
+          currently only major Linux distribution to sign its packages with hybrid post-quantum
+          keys.
         </p>
       </div>
     </div>

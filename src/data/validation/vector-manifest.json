@@ -6361,26 +6361,26 @@
       "publishabilityGaps": []
     },
     {
-      "id": "composite-sigs-06-jose-examples",
-      "path": "src/data/acvp/composite-sigs-06-jose-examples.json",
-      "sha256": "8487123a842fee3495124acf3912a77b1b2f3534fb96ac75a585b1483a538e83",
+      "id": "composite-sigs-07-jose-examples",
+      "path": "src/data/acvp/composite-sigs-07-jose-examples.json",
+      "sha256": "0b32c318b102897e49d47725fc1e1818e3cf37eacf7f6a2019e092448bd78ac4",
       "status": "quarantined",
       "evidenceClass": "published-standard-kat",
       "source": {
         "kind": "published-document",
         "documentStatus": "internet-draft",
-        "citation": "draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 (JOSE examples, all seven composite algorithms) — an Internet-Draft (work in progress), not an RFC",
-        "url": "https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-06.txt",
-        "revision": "draft-ietf-jose-pq-composite-sigs-06",
+        "citation": "draft-ietf-jose-pq-composite-sigs-07 Appendix A.1 (JOSE examples, all five composite algorithms) — an Internet-Draft (work in progress), not an RFC",
+        "url": "https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-07.txt",
+        "revision": "draft-ietf-jose-pq-composite-sigs-07",
         "verification": {
-          "date": "2026-10-22",
-          "method": "Fetched 2026-10-22 from the IETF archive; the archived text is hashed below. Mechanical RFC 8792 line-unwrapping of Appendix A.1 from the archived draft text. Each example then checked for internal consistency: the JWS signature segment equals raw_composite_signature, jwk.pub equals raw_composite_public_key, raw_to_be_signed equals the JWS signing input. The ML-DSA and traditional public keys re-derive from the printed seeds.",
+          "date": "2026-12-18",
+          "method": "Fetched 2026-12-18 from the IETF archive; the archived text is hashed below. Mechanical RFC 8792 line-unwrapping of Appendix A.1 from the archived draft text. Each example then checked for internal consistency: the JWS signature segment equals raw_composite_signature, jwk.pub equals raw_composite_public_key, raw_to_be_signed equals the JWS signing input. The ML-DSA and traditional public keys re-derive from the printed seeds.",
           "result": "match",
           "evidence": [
             {
-              "title": "draft-ietf-jose-pq-composite-sigs-06",
-              "url": "https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-06.txt",
-              "sha256": "ca22076b1e405ef97a0301169eb2f03f1f3fa856dae1adbea227802f2718a8f2"
+              "title": "draft-ietf-jose-pq-composite-sigs-07",
+              "url": "https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-07.txt",
+              "sha256": "a107fdac2cd2bf4e819daaa37604ed5ef418c29663b20059e74e2441a837d563"
             }
           ]
         }
@@ -6397,11 +6397,11 @@
       ],
       "cases": [
         {
-          "caseId": "composite-sigs-06-jose-examples#/vectors/0",
+          "caseId": "composite-sigs-07-jose-examples#/vectors/0",
           "pointer": "/vectors/0",
           "algorithm": {
             "name": "Composite ML-DSA JWS",
-            "revision": "draft-ietf-jose-pq-composite-sigs-06"
+            "revision": "draft-ietf-jose-pq-composite-sigs-07"
           },
           "operation": "jws-verify",
           "parameters": {
@@ -6410,16 +6410,16 @@
           "testType": "published-example",
           "expectation": "positive",
           "upstream": {
-            "label": "draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 ML-DSA-44-ES256 JOSE example"
+            "label": "draft-ietf-jose-pq-composite-sigs-07 Appendix A.1 ML-DSA-44-ES256 JOSE example"
           },
-          "lineage": ["composite-sigs-06-jose-examples-1"]
+          "lineage": ["composite-sigs-07-jose-examples-1"]
         },
         {
-          "caseId": "composite-sigs-06-jose-examples#/vectors/1",
+          "caseId": "composite-sigs-07-jose-examples#/vectors/1",
           "pointer": "/vectors/1",
           "algorithm": {
             "name": "Composite ML-DSA JWS",
-            "revision": "draft-ietf-jose-pq-composite-sigs-06"
+            "revision": "draft-ietf-jose-pq-composite-sigs-07"
           },
           "operation": "jws-verify",
           "parameters": {
@@ -6428,16 +6428,16 @@
           "testType": "published-example",
           "expectation": "positive",
           "upstream": {
-            "label": "draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 ML-DSA-44-Ed25519 JOSE example"
+            "label": "draft-ietf-jose-pq-composite-sigs-07 Appendix A.1 ML-DSA-44-Ed25519 JOSE example"
           },
-          "lineage": ["composite-sigs-06-jose-examples-1"]
+          "lineage": ["composite-sigs-07-jose-examples-1"]
         },
         {
-          "caseId": "composite-sigs-06-jose-examples#/vectors/2",
+          "caseId": "composite-sigs-07-jose-examples#/vectors/2",
           "pointer": "/vectors/2",
           "algorithm": {
             "name": "Composite ML-DSA JWS",
-            "revision": "draft-ietf-jose-pq-composite-sigs-06"
+            "revision": "draft-ietf-jose-pq-composite-sigs-07"
           },
           "operation": "jws-verify",
           "parameters": {
@@ -6446,16 +6446,16 @@
           "testType": "published-example",
           "expectation": "positive",
           "upstream": {
-            "label": "draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 ML-DSA-65-ES256 JOSE example"
+            "label": "draft-ietf-jose-pq-composite-sigs-07 Appendix A.1 ML-DSA-65-ES256 JOSE example"
           },
-          "lineage": ["composite-sigs-06-jose-examples-1"]
+          "lineage": ["composite-sigs-07-jose-examples-1"]
         },
         {
-          "caseId": "composite-sigs-06-jose-examples#/vectors/3",
+          "caseId": "composite-sigs-07-jose-examples#/vectors/3",
           "pointer": "/vectors/3",
           "algorithm": {
             "name": "Composite ML-DSA JWS",
-            "revision": "draft-ietf-jose-pq-composite-sigs-06"
+            "revision": "draft-ietf-jose-pq-composite-sigs-07"
           },
           "operation": "jws-verify",
           "parameters": {
@@ -6464,34 +6464,16 @@
           "testType": "published-example",
           "expectation": "positive",
           "upstream": {
-            "label": "draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 ML-DSA-65-ES384 JOSE example"
+            "label": "draft-ietf-jose-pq-composite-sigs-07 Appendix A.1 ML-DSA-65-ES384 JOSE example"
           },
-          "lineage": ["composite-sigs-06-jose-examples-1"]
+          "lineage": ["composite-sigs-07-jose-examples-1"]
         },
         {
-          "caseId": "composite-sigs-06-jose-examples#/vectors/4",
+          "caseId": "composite-sigs-07-jose-examples#/vectors/4",
           "pointer": "/vectors/4",
           "algorithm": {
             "name": "Composite ML-DSA JWS",
-            "revision": "draft-ietf-jose-pq-composite-sigs-06"
-          },
-          "operation": "jws-verify",
-          "parameters": {
-            "alg": "ML-DSA-65-Ed25519"
-          },
-          "testType": "published-example",
-          "expectation": "positive",
-          "upstream": {
-            "label": "draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 ML-DSA-65-Ed25519 JOSE example"
-          },
-          "lineage": ["composite-sigs-06-jose-examples-1"]
-        },
-        {
-          "caseId": "composite-sigs-06-jose-examples#/vectors/5",
-          "pointer": "/vectors/5",
-          "algorithm": {
-            "name": "Composite ML-DSA JWS",
-            "revision": "draft-ietf-jose-pq-composite-sigs-06"
+            "revision": "draft-ietf-jose-pq-composite-sigs-07"
           },
           "operation": "jws-verify",
           "parameters": {
@@ -6500,40 +6482,20 @@
           "testType": "published-example",
           "expectation": "positive",
           "upstream": {
-            "label": "draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 ML-DSA-87-ES384 JOSE example"
+            "label": "draft-ietf-jose-pq-composite-sigs-07 Appendix A.1 ML-DSA-87-ES384 JOSE example"
           },
-          "lineage": ["composite-sigs-06-jose-examples-1"]
-        },
-        {
-          "caseId": "composite-sigs-06-jose-examples#/vectors/6",
-          "pointer": "/vectors/6",
-          "algorithm": {
-            "name": "Composite ML-DSA JWS",
-            "revision": "draft-ietf-jose-pq-composite-sigs-06"
-          },
-          "operation": "jws-verify",
-          "parameters": {
-            "alg": "ML-DSA-87-Ed448"
-          },
-          "testType": "published-example",
-          "expectation": "positive",
-          "upstream": {
-            "label": "draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 ML-DSA-87-Ed448 JOSE example"
-          },
-          "lineage": ["composite-sigs-06-jose-examples-1"]
+          "lineage": ["composite-sigs-07-jose-examples-1"]
         }
       ],
       "lineage": [
         {
-          "id": "composite-sigs-06-jose-examples-1",
+          "id": "composite-sigs-07-jose-examples-1",
           "appliesTo": [
-            "composite-sigs-06-jose-examples#/vectors/0",
-            "composite-sigs-06-jose-examples#/vectors/1",
-            "composite-sigs-06-jose-examples#/vectors/2",
-            "composite-sigs-06-jose-examples#/vectors/3",
-            "composite-sigs-06-jose-examples#/vectors/4",
-            "composite-sigs-06-jose-examples#/vectors/5",
-            "composite-sigs-06-jose-examples#/vectors/6"
+            "composite-sigs-07-jose-examples#/vectors/0",
+            "composite-sigs-07-jose-examples#/vectors/1",
+            "composite-sigs-07-jose-examples#/vectors/2",
+            "composite-sigs-07-jose-examples#/vectors/3",
+            "composite-sigs-07-jose-examples#/vectors/4"
           ],
           "upstreamOperation": "JWS example produced by the draft authors (ML-DSA seed of 32 zero bytes; ECDSA d = 1 or the RFC 8032 EdDSA seed printed with each example)",
           "localOperation": "jws-verify (verifyJWS on the published token under the published AKP public key), plus re-derivation of the public key from the seeds and byte-comparison of the deterministic signature parts (compositeKat.test.ts)",
@@ -6547,13 +6509,13 @@
       ],
       "copies": [],
       "publishabilityGaps": [],
-      "notes": "Added 2026-10-22 when the JOSE workshop moved to -06 (owner: \"fix the gaps\"). -06 defers the composite process to draft-ietf-lamps-pq-composite-sigs with an empty JOSE context (same M' as -04) and adds ML-DSA-65-ES384. Replaces composite-sigs-04-jose-examples (deleted, in git history), as the -04 move replaced its predecessor.",
+      "notes": "Added 2026-12-18 when the JOSE workshop moved to -07. -07 changes no byte of the construction (its five Appendix A.1 examples equal -06's) and drops ML-DSA-65-Ed25519 and ML-DSA-87-Ed448. Replaces composite-sigs-06-jose-examples (deleted, in git history).",
       "statusReason": "Contributed 2026-10-01; awaiting the WS-I two-person vector-source review before promotion to active."
     },
     {
       "id": "cose-sphincs-plus-10-examples",
       "path": "src/data/acvp/cose-sphincs-plus-10-examples.json",
-      "sha256": "2095ee39d99e30aa4343b1a2c9317148bbe8140d3df89056f2ac8bed09dbe560",
+      "sha256": "b45cea59bb44133f6153c8e7930830516cb2ca800979dc4fea652a45d821ad02",
       "status": "quarantined",
       "statusReason": "Contributed 2026-10-01; awaiting the WS-I two-person vector-source review before promotion to active.",
       "evidenceClass": "published-standard-kat",
@@ -6565,7 +6527,7 @@
         "revision": "draft-ietf-cose-sphincs-plus-10",
         "verification": {
           "date": "2026-10-01",
-          "method": "Fetched 2026-10-01 with pqctoday-priv/scripts/fetch_resilient.py (fetch_bytes_resilient); the archived text is hashed below. Appendix B unwrapped per RFC 8792; the AKP public key re-derives from the private key with FIPS 205 keygen, and each COSE_Sign1 signature verifies under it.",
+          "method": "Hub evidence fetch, 2026-10-01; the archived text is hashed below. Appendix B unwrapped per RFC 8792; the AKP public key re-derives from the private key with FIPS 205 keygen, and each COSE_Sign1 signature verifies under it.",
           "result": "match",
           "evidence": [
             {
@@ -6650,7 +6612,7 @@
     {
       "id": "rfc7515-a3-es256-jws",
       "path": "src/data/acvp/rfc7515-a3-es256-jws.json",
-      "sha256": "b2788486dbebce0fd5d28a7c0cd1f2d3d36d9d689ab1b89db380074ebf559464",
+      "sha256": "4ae85faef36c92a07e061251c6123668a28b6c16741b260e114cc9126610ed60",
       "status": "quarantined",
       "statusReason": "Contributed 2026-10-01; awaiting the WS-I two-person vector-source review before promotion to active.",
       "evidenceClass": "published-standard-kat",
@@ -6662,7 +6624,7 @@
         "revision": "RFC 7515",
         "verification": {
           "date": "2026-10-01",
-          "method": "Fetched 2026-10-01 with pqctoday-priv/scripts/fetch_resilient.py (fetch_bytes_resilient); the archived text is hashed below. The JWK x, y, d and the three compact-serialization segments were each found verbatim in the RFC text.",
+          "method": "Hub evidence fetch, 2026-10-01; the archived text is hashed below. The JWK x, y, d and the three compact-serialization segments were each found verbatim in the RFC text.",
           "result": "match",
           "evidence": [
             {
@@ -19193,7 +19155,7 @@
         "revision": "draft-irtf-cfrg-concrete-hybrid-kems (repository commit e76e1939)",
         "verification": {
           "date": "2026-10-01",
-          "method": "Fetched 2026-10-01 with pqctoday-priv/scripts/fetch_resilient.py from github.com/cfrg/draft-irtf-cfrg-concrete-hybrid-kems at commit e76e1939fb5bec71d3d6c206de20ca2c008f1f80. Byte-identical to pqctoday-hsm rust/kat/hpke/cfrg-concrete-hybrid-kems-test-vectors.json (rust/kat/hpke/PROVENANCE.md). An independent Node reference model (noble hybrids) reproduced all 30 vectors before any engine code existed.",
+          "method": "Hub evidence fetch, 2026-10-01 from github.com/cfrg/draft-irtf-cfrg-concrete-hybrid-kems at commit e76e1939fb5bec71d3d6c206de20ca2c008f1f80. Byte-identical to pqctoday-hsm rust/kat/hpke/cfrg-concrete-hybrid-kems-test-vectors.json (rust/kat/hpke/PROVENANCE.md). An independent Node reference model (noble hybrids) reproduced all 30 vectors before any engine code existed.",
           "result": "match",
           "evidence": [
             {

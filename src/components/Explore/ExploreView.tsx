@@ -49,13 +49,6 @@ export function ExploreView({
     // eslint-disable-next-line security/detect-object-injection
     PERSONA_RECOMMENDED_PATHS[selectedPersona].includes(tile.path)
 
-  // Surface each viewer's own recommended tiles first (stable sort preserves the
-  // authored order within each group). For curious / no-persona users nothing is
-  // recommended, so the display order is unchanged.
-  const orderedTiles = [...TILES].sort(
-    (a, b) => Number(isTileRecommended(b)) - Number(isTileRecommended(a))
-  )
-
   // '/learn' is the one tile whose time is a real figure rather than an
   // estimate: every persona carries `essentialsMinutes` for its own essentials
   // track. Quoting the authored 2 minutes next to a page that opens on a
@@ -72,6 +65,11 @@ export function ExploreView({
   const tileMinutesLabel = (tile: ExploreTile): string =>
     tile.path === '/learn' && selectedPersona ? 'for your essentials track' : 'for a first look'
 
+  const tileDurationCopy = (tile: ExploreTile): string =>
+    tile.path === '/assess'
+      ? '~3 min Fast track · ~5 min Full track'
+      : `~${tileMinutes(tile)} min ${tileMinutesLabel(tile)}`
+
   const tasks = [
     ...(!isGated
       ? [{ to: PYTHON_SIGNATURE_EXERCISE_PATH, label: 'Edit and run a Python signature check' }]
@@ -80,12 +78,31 @@ export function ExploreView({
     { to: '/compliance?tab=requirements', label: 'Look up a requirement and its source' },
   ]
 
+  const INTENT_GROUPS: readonly { title: string; aside: string; paths: readonly string[] }[] = [
+    {
+      title: 'Understand',
+      aside: 'Learn the fundamentals, threats, and timelines',
+      paths: ['/learn', '/threats', '/timeline'],
+    },
+    {
+      title: 'Plan',
+      aside: 'Assess exposure, compliance, migration, and governance',
+      paths: ['/assess', '/compliance', '/migrate', '/business'],
+    },
+    {
+      title: 'Investigate',
+      aside: 'Compare algorithms, run tools, and check primary sources',
+      paths: ['/algorithms', '/playground', '/library'],
+    },
+  ]
+
   const cardOf = (tile: ExploreTile): GridCard => {
     const destination = roleLinkTo(
       isGated && tile.gatedPath ? tile.gatedPath : tile.path,
       selectedPersona
     )
     const Icon = tile.icon
+    const recommended = isTileRecommended(tile)
     return {
       id: tile.path,
       title: tile.title,
@@ -94,7 +111,10 @@ export function ExploreView({
         <>
           <p>{tile.description}</p>
           <p className="type-small mt-2 text-muted-foreground">
-            ~{tileMinutes(tile)} min {tileMinutesLabel(tile)}
+            {tileDurationCopy(tile)}
+            {recommended && (
+              <span className="ml-2 font-semibold text-primary">· Recommended for your role</span>
+            )}
           </p>
           {simEmbed && (
             <p className="type-small text-muted-foreground">
@@ -114,8 +134,13 @@ export function ExploreView({
       },
     }
   }
-  const forYouTiles = orderedTiles.filter(isTileRecommended)
-  const otherTiles = orderedTiles.filter((t) => !isTileRecommended(t))
+  const groupedTopics = INTENT_GROUPS.map((group) => ({
+    ...group,
+    tiles: group.paths
+      .map((p) => TILES.find((t) => t.path === p))
+      .filter((t): t is ExploreTile => Boolean(t))
+      .sort((a, b) => Number(isTileRecommended(b)) - Number(isTileRecommended(a))),
+  }))
 
   // The notice band: inside the simulation it says each topic leaves it; a curious reader who has not
   // unlocked the advanced controls is offered them here (the same text and button as before).
@@ -187,7 +212,7 @@ export function ExploreView({
   }
 
   return (
-    <div className={cn(phoneGutter)}>
+    <div className={cn(phoneGutter, 'pb-24 md:pb-6')}>
       <ListPage
         header={
           simEmbed ? null : (
@@ -210,18 +235,14 @@ export function ExploreView({
         notice={notice}
         main={
           <>
-            {/* The topic cards: one action each. The role's own topics first, under their own heading. */}
-            {forYouTiles.length > 0 && (
+            {groupedTopics.map((group) => (
               <CardGrid
-                title="For you"
-                aside="topics that match your role"
-                cards={forYouTiles.map(cardOf)}
+                key={group.title}
+                title={group.title}
+                aside={group.aside}
+                cards={group.tiles.map(cardOf)}
               />
-            )}
-            <CardGrid
-              title={forYouTiles.length > 0 ? 'Everything else' : 'All topics'}
-              cards={otherTiles.map(cardOf)}
-            />
+            ))}
           </>
         }
         sections={sections}

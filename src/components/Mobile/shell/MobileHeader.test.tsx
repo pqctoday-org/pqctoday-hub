@@ -118,6 +118,15 @@ describe('MobileHeader: the title is plain text, not a heading', () => {
   it.each([
     ['/', 'PQC Today'],
     ['/timeline', 'Timeline'],
+    ['/learn/pqc-101', 'Learn'],
+    ['/learn/cc-eucc-certification', 'Learn'],
+    ['/business/tools/roi-calculator', 'Business Tools'],
+    ['/playground/tls-simulator', 'Playground'],
+    ['/playground/interactive', 'Playground'],
+    ['/openssl', 'OpenSSL Studio'],
+    ['/changelog', 'Changelog'],
+    ['/faq', 'FAQ'],
+    ['/terms', 'Terms'],
     ['/some-route-with-no-title', 'PQC Today'],
   ])('on %s the title is text, and the header has no heading', (path, text) => {
     renderHeader(path)

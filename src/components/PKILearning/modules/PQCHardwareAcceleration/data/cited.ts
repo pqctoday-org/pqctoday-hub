@@ -61,7 +61,7 @@ export const SOURCES: Record<string, CitedSource> = {
   },
   dilithiumAvx2: {
     id: 'dilithiumAvx2',
-    label: 'Ducas et al. — CRYSTALS-Dilithium, TCHES 2018 (AVX2 results)',
+    label: 'Ducas et al. — CRYSTALS-Dilithium, ePrint version (AVX2 results)',
     url: 'https://eprint.iacr.org/2017/633.pdf',
   },
   sphincsAvx2: {
@@ -279,7 +279,7 @@ export const ISA_MATRIX: IsaRow[] = [
     sources: ['armFeatures', 'llvmAarch64', 'llvmX86'],
     feature: 'SHA-512',
     what: 'SHA-512 rounds in hardware',
-    arm: 'FEAT_SHA512 (Armv8.2 extension) — NOT on A53/A55; on Apple M4',
+    arm: 'FEAT_SHA512 (optional from Armv8.1) — NOT on A53/A55; on Apple M4',
     x86: 'VSHA512* — only Arrow Lake-S / Lunar Lake and later',
     pqcUse: 'SLH-DSA-SHA2 categories 3 and 5 (H_msg, PRF_msg, H, T)',
   },
@@ -287,7 +287,7 @@ export const ISA_MATRIX: IsaRow[] = [
     sources: ['armFeatures', 'armKeccak', 'llvmX86'],
     feature: 'SHA-3 / Keccak',
     what: 'EOR3, RAX1, XAR, BCAX fuse Keccak’s θ, ρ and χ steps',
-    arm: 'FEAT_SHA3 (Armv8.2 extension) — NOT on A53/A55; on Apple M4',
+    arm: 'FEAT_SHA3 (optional from Armv8.1) — NOT on A53/A55; on Apple M4',
     x86: 'None — no SHA-3 or Keccak instruction exists; SIMD runs 4–8 Keccak states in parallel',
     pqcUse: 'Every SHAKE call: ML-KEM, ML-DSA sampling, SLH-DSA-SHAKE',
   },
@@ -303,7 +303,7 @@ export const ISA_MATRIX: IsaRow[] = [
 
 export const CITED_FACTS = {
   dilithiumAvx2:
-    'Reference C vs AVX2 on Skylake: ML-DSA’s NTT-based polynomial multiplication is about 4.5× faster, and a whole signature about 3.4× faster (1,157,783 vs 344,174 cycles, median).',
+    'Reference C vs AVX2: the NTT-based polynomial multiplication is about 4.5× faster (Haswell), and a whole signature about 3.4× faster on Skylake (1,157,783 vs 344,174 median cycles, the paper’s “medium” parameter set, which predates ML-DSA).',
   sphincsAvx2:
     'The SPHINCS+ AVX2 code computes 8 SHA-256 or 4 Keccak (SHAKE) hashes in parallel, filling the vector register with independent tree nodes.',
   keccakArm:
@@ -311,11 +311,11 @@ export const CITED_FACTS = {
   adamsBridge:
     'The Adams Bridge accelerator in Caliptra (ML-DSA from 2.0, ML-KEM added in 2.1) has a hardware NTT, a Keccak (SHAKE128/256) core, samplers and side-channel masking — and its documentation says it supports the ML-DSA-87 and ML-KEM-1024 parameter sets only.',
   tesseraAccelerator:
-    'Tessera’s accelerator comes from an open hardware design, with no silicon or product in the sources read: its hardware repository’s parameter package says the core implements every ML-DSA and ML-KEM parameter set, selected at run time (ML-DSA-44/65/87 and ML-KEM-512/768/1024), where Adams Bridge’s documentation lists ML-DSA-87 and ML-KEM-1024 only. The package uses Adams Bridge’s abr naming and the repository does not say how the two relate; reading them as separate designs is our inference, so do not read them as the same engine. The Tessera Chip Requirements say Tessera “MUST have a Caliptra 2.2 subsystem root of trust”, while the Adams Bridge figures on this page come from the Caliptra 2.1 documentation; Microsoft’s 13 October 2026 post says Caliptra 2.2, “scheduled for release in December”, adds “a smaller, fully masked Adams Bridge post-quantum cryptography accelerator”.',
+    'Tessera’s accelerator is an open hardware design; the sources read show no silicon or product. Its parameter package says the core implements every ML-DSA and ML-KEM parameter set, selected at run time (ML-DSA-44/65/87 and ML-KEM-512/768/1024), while Adams Bridge’s documentation lists ML-DSA-87 and ML-KEM-1024 only. The package uses Adams Bridge’s abr naming, but the repository does not say how the two relate; treating them as separate designs is our inference. The Tessera Chip Requirements say Tessera “MUST have a Caliptra 2.2 subsystem root of trust”. The Adams Bridge figures on this page come from the Caliptra 2.1 documentation. Caliptra RTL v2.2.0, released on 15 December 2026, lists “Update Adams-Bridge submodule to v3.0.0” in its release notes; in October, Microsoft had described it as adding “a smaller, fully masked Adams Bridge post-quantum cryptography accelerator”.',
   openTitan:
-    'OpenTitan (Earl Grey) verifies boot images with ECDSA-P256 plus SLH-DSA-SHA2-128s running on its SHA-256/HMAC block; its separate KMAC block implements SHA-3, SHAKE and cSHAKE with masking.',
+    'OpenTitan (Earl Gray) verifies boot images with ECDSA-P256 plus SLH-DSA-SHA2-128s running on its SHA-256/HMAC block; its separate KMAC block implements SHA-3, SHAKE and cSHAKE with masking.',
   cupqc:
-    'cuPQC supports ML-KEM and ML-DSA (all parameter sets) plus SHA-2/SHA-3/SHAKE hashing. NVIDIA lists compute capabilities 8.0, 8.6, 8.7, 8.9 and 9.0 on x86_64 or Arm64 hosts (CUDA 12.8+) — i.e. Ampere data-centre and desktop GPUs (A100, RTX 30-series), the Ampere-based Jetson Orin family (8.7), Ada and Hopper. So it is not only a data-centre library: it runs on an embedded Jetson Orin module too. Its launch figures — 13.5 M ML-KEM-768 key generations/s, 175×/120×/135× over one AMD EPYC 7313P core for keygen/encaps/decaps — were measured on an H100 (Hopper). It ships as closed-source static libraries.',
+    'cuPQC supports ML-KEM and ML-DSA (all parameter sets) plus SHA-2/SHA-3/SHAKE hashing. NVIDIA lists compute capabilities from 8.0 to 12.1 on x86_64 or Arm64 hosts (CUDA 13.3 or newer). That includes Ampere data-center and desktop GPUs (A100, RTX 30-series), the Ampere-based Jetson Orin family (8.7), Ada and Hopper. So it is not only a data-center library: it runs on an embedded Jetson Orin module too. Its product-page figures — 13.5 M ML-KEM-768 key generations/s, 175×/120×/135× over one AMD EPYC 7313P core for keygen/encaps/decaps — were measured on an H100 (Hopper). It ships as closed-source static libraries.',
   imx95Npu:
     'The i.MX 95 integrates an eIQ Neutron N3-1024S NPU rated at 2.0 TOPS for 8-bit neural-network inference.',
   appleCores:
@@ -361,9 +361,9 @@ export const MULTI_ACCEL: MultiAccelRow[] = [
     source: 'kriaAppsDocs',
   },
   {
-    approach: 'Cloud shells (AWS F1)',
+    approach: 'Cloud shells (AWS F2)',
     how: 'AWS supplies a fixed shell (PCIe, memory, DMA); the customer’s logic is combined with it into a loadable Amazon FPGA Image.',
-    onK26: 'No — data-centre cards',
+    onK26: 'No — data-center cards',
     source: 'awsFpga',
   },
   {
@@ -375,7 +375,7 @@ export const MULTI_ACCEL: MultiAccelRow[] = [
   {
     approach: 'FPGA operating-system shell: Coyote (ETH Zurich)',
     how: 'An OS-like shell that gives several applications their own virtual FPGA, with shared memory and network services.',
-    onK26: 'Published targets are Alveo data-centre cards',
+    onK26: 'Published targets are Alveo data-center cards',
     source: 'coyote',
   },
   {
@@ -441,7 +441,7 @@ export const FPGA_LADDER: FpgaPart[] = [
     memory: '5.1 Mb BRAM + 64 × 288 Kb URAM; 1,248 DSP',
     pkg: 'module 77 × 60 mm',
     power: 'no typical figure; sized with AMD’s power tool (5 V rail up to 4 A)',
-    url: 'https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/1512/SM-K26-XCL2GI.pdf',
+    url: 'https://docs.amd.com/r/en-US/ds987-k26-som',
   },
   {
     part: 'AMD Virtex UltraScale+ VU19P',
@@ -524,7 +524,7 @@ export const ASIC_AGILITY: AsicAgilityStep[] = [
     plain: 'A small processor with its own instruction set; the host loads a new program.',
     canChange: 'the software — RSA, ECC, even a PQC NTT',
     cannotChange:
-      'its instructions and memory size — fast PQC needed new instructions and 8× more memory (a new chip)',
+      'its instructions and memory size — fast PQC needed new instructions and 8× more data memory (a new chip)',
     url: 'https://opentitan.org/book/hw/ip/otbn/',
   },
   {
@@ -575,7 +575,7 @@ export const IP_VENDORS: IpVendor[] = [
     size: 'not published',
     perf: 'not published',
     sca: 'configurable DPA / timing / fault countermeasures; primitives in hardware, algorithms in firmware',
-    url: 'https://www.synopsys.com/designware-ip/security-ip/security-ip-accelerators/agile-pqc-pka.html',
+    url: 'https://www.synopsys.com/designware-ip/security-ip/cryptography-ip/public-key-accelerators/agile-pqc-pka.html',
   },
   {
     vendor: 'PQSecure',
@@ -668,7 +668,7 @@ export const MASKING_COSTS: MaskingCost[] = [
   {
     impl: 'Caliptra Adams Bridge, ML-KEM-1024 / ML-DSA-87 (security presentation, version not stated)',
     protection: 'Masking + shuffling',
-    cost: '6× area; 37% more latency for ML-DSA signing; 10% more for ML-KEM. The same presentation later describes a masking optimisation “with 2.1 Version”, so the figures can differ between versions',
+    cost: '6× area; 37% more latency for ML-DSA signing; 10% more for ML-KEM. The same presentation later describes a masking optimization “with 2.1 Version”, so the figures can differ between versions',
     platform: 'ASIC design; presentation figures, not silicon measurements',
     url: 'https://chipsalliance.github.io/caliptra-web/docs/adamsbridge-sca-presentation.pdf',
   },
@@ -696,14 +696,14 @@ export const MASKING_COSTS: MaskingCost[] = [
   {
     impl: 'Kyber768 (Bos et al.)',
     protection: 'First, second, third order',
-    cost: 'First order 3.5× the cycles of the optimised unprotected code (3.1M vs 0.88M); second order 44.3M cycles; third order 115.5M',
+    cost: 'First order 3.5× the cycles of the optimized unprotected code (3.1M vs 0.88M); second order 44.3M cycles; third order 115.5M',
     platform: 'Arm Cortex-M4F',
     url: 'https://eprint.iacr.org/2021/483',
   },
   {
     impl: 'Dilithium3 signing (Azouaoui et al.)',
     protection: '2 shares (first order)',
-    cost: '4.3× slower (randomised signing), 7.32× slower (deterministic)',
+    cost: '4.3× slower (randomized signing), 7.32× slower (deterministic)',
     platform: 'Arm Cortex-M4',
     url: 'https://eprint.iacr.org/2022/1406',
   },

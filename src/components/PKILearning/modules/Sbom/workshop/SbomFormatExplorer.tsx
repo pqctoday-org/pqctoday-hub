@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { FileJson, Check, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { FileJson, Check } from 'lucide-react'
+import { RoleButton } from '@/components/grammar'
 import {
   SAMPLE_COMPONENTS,
   SBOM_DOCUMENT_META,
@@ -39,21 +39,23 @@ function spdx(c: SampleComponent) {
     versionInfo: c.version,
     supplier: `Organization: ${c.supplier}`,
     licenseDeclared: c.license,
-    externalRefs: [{ referenceType: 'purl', referenceLocator: c.purl }],
+    externalRefs: [
+      { referenceCategory: 'PACKAGE-MANAGER', referenceType: 'purl', referenceLocator: c.purl },
+    ],
     checksums: [{ algorithm: 'SHA256', checksumValue: c.hash.replace('sha256:', '') }],
   }
 }
 
 const ELEMENT_MAP: { element: string; cdx: string; spdx: string; addedIn2026?: boolean }[] = [
-  { element: 'Supplier Name', cdx: 'component.supplier.name', spdx: 'PackageSupplier' },
-  { element: 'Component Name', cdx: 'component.name', spdx: 'PackageName' },
-  { element: 'Version of the Component', cdx: 'component.version', spdx: 'PackageVersionInfo' },
-  { element: 'Other Unique Identifiers', cdx: 'component.purl', spdx: 'ExternalRef (purl)' },
-  { element: 'Dependency Relationship', cdx: 'dependencies[]', spdx: 'Relationship' },
-  { element: 'Author of SBOM Data', cdx: 'metadata.authors[]', spdx: 'CreationInfo.Creator' },
-  { element: 'Timestamp', cdx: 'metadata.timestamp', spdx: 'CreationInfo.Created' },
+  { element: 'Supplier Name', cdx: 'component.supplier.name', spdx: 'supplier' },
+  { element: 'Component Name', cdx: 'component.name', spdx: 'name' },
+  { element: 'Version of the Component', cdx: 'component.version', spdx: 'versionInfo' },
+  { element: 'Other Unique Identifiers', cdx: 'component.purl', spdx: 'externalRefs[] (purl)' },
+  { element: 'Dependency Relationship', cdx: 'dependencies[]', spdx: 'relationships[]' },
+  { element: 'Author of SBOM Data', cdx: 'metadata.authors[]', spdx: 'creationInfo.creators' },
+  { element: 'Timestamp', cdx: 'metadata.timestamp', spdx: 'creationInfo.created' },
   {
-    element: 'Component Hash',
+    element: 'Component Hash (algorithm + value)',
     cdx: 'component.hashes[]',
     spdx: 'checksums[]',
     addedIn2026: true,
@@ -72,54 +74,55 @@ export function SbomFormatExplorer() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <FileJson size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">
-            SPDX vs CycloneDX for a generic component
-          </h3>
+          <h3 className="type-block-title">SPDX vs CycloneDX for a generic component</h3>
         </div>
         <p className="text-sm text-muted-foreground">
-          Same package, both formats. Neither expresses cryptographic properties — that&apos;s the
-          CBOM module&apos;s job, one layer up. These are illustrative excerpts: dependency
-          relationships are represented elsewhere in a complete BOM document.
+          Same package, both formats. Neither of these two component entries describes cryptographic
+          properties — that&apos;s the CBOM module&apos;s job, one layer up. These are illustrative
+          excerpts: dependency relationships are represented elsewhere in a complete BOM document.
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {SAMPLE_COMPONENTS.map((c) => (
-            <Button
-              key={c.id}
-              variant="outline"
-              size="sm"
-              onClick={() => setPick(c.id)}
-              className={pick === c.id ? 'border-primary bg-primary/15 text-primary' : ''}
-            >
-              {c.name}
-            </Button>
-          ))}
+          {SAMPLE_COMPONENTS.map((c) => {
+            const selected = pick === c.id
+            return (
+              <RoleButton
+                key={c.id}
+                dense
+                emphasis={selected ? 'primary' : 'secondary'}
+                aria-pressed={selected}
+                onClick={() => setPick(c.id)}
+              >
+                {c.name}
+              </RoleButton>
+            )
+          })}
         </div>
       </div>
 
       <div className="grid gap-2 lg:grid-cols-2">
-        <div className="glass-panel p-3">
+        <div className="rounded-2xl border border-border bg-card p-3">
           <div className="mb-2 text-xs font-semibold text-status-success">
             CycloneDX component entry
           </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(cycloneDX(component), null, 2)}
           </pre>
         </div>
-        <div className="glass-panel p-3">
-          <div className="mb-2 text-xs font-semibold text-status-info">SPDX package entry</div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+        <div className="rounded-2xl border border-border bg-card p-3">
+          <div className="mb-2 text-xs font-semibold text-status-info">SPDX 2.3 package entry</div>
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(spdx(component), null, 2)}
           </pre>
         </div>
       </div>
 
-      <div className="glass-panel p-4">
-        <h4 className="mb-2 text-sm font-semibold text-foreground">
-          Example mappings for nine minimum elements
-        </h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h3 className="type-block-title mb-2">
+          Example mappings for ten minimum elements (hash algorithm and value share a row)
+        </h3>
         <div className="space-y-1">
           {ELEMENT_MAP.map((m) => (
             <div
@@ -129,7 +132,7 @@ export function SbomFormatExplorer() {
               <span className="text-foreground w-40 shrink-0 flex items-center gap-1.5">
                 {m.element}
                 {m.addedIn2026 && (
-                  <span className="rounded bg-status-info/15 px-1 py-0.5 text-[9px] font-semibold text-status-info">
+                  <span className="rounded bg-status-info/15 px-1 py-0.5 type-small font-semibold text-status-info">
                     2026
                   </span>
                 )}
@@ -148,16 +151,16 @@ export function SbomFormatExplorer() {
           Two elements — <strong>Author of SBOM Data</strong> and <strong>Timestamp</strong> — live
           at the document level, not per component:{' '}
           <code>
-            {SBOM_DOCUMENT_META.createdBy}, {SBOM_DOCUMENT_META.created}
+            Author: {SBOM_DOCUMENT_META.author}; Timestamp: {SBOM_DOCUMENT_META.created}
+          </code>
+          . The author is the organization or person that creates the SBOM data, not the tool. The
+          2026 update records the tool separately, as SBOM Tool Name and SBOM Tool Version:{' '}
+          <code>
+            {SBOM_DOCUMENT_META.toolName}, {SBOM_DOCUMENT_META.toolVersion}
           </code>
           . The two <span className="text-status-info">2026</span>-tagged rows show fields the 2026
-          update newly requires. The schemas provide these fields, but generators can omit values
-          when the source data is unavailable; this example does not certify complete CISA
-          conformance. The general SBOM fields shown here do not describe cryptographic assets such
-          as algorithms, key sizes or quantum-vulnerability status; CycloneDX covers cryptographic
-          assets such as algorithms and key lengths through its cryptographic-asset model (CBOM),
-          which is why a crypto inventory uses that extension.{' '}
-          <X size={12} className="inline text-status-error" />
+          update adds. Element names follow the 2021 baseline; CISA&apos;s Appendix B renames four
+          of them (see the 2026 update section).
         </p>
       </div>
     </div>

@@ -29,7 +29,11 @@ for (const route of routes) {
       const fixture = vectors.cases[0]
       const kat = page.getByTestId('drbg-kat-result')
       await expect(kat).toContainText('16/16 vectors matched byte for byte.')
-      const details = kat.getByText(`Compare output bytes for ${fixture.id}`, { exact: true })
+      // e4b5cc603: the comparison is an Expander button now, named by its title.
+      const details = kat.getByRole('button', {
+        name: `Compare output bytes for ${fixture.id}`,
+        exact: true,
+      })
       await details.click()
       await expect(kat.getByTestId('drbg-published-bytes')).toHaveText(
         fixture.returnedBits.toLowerCase()

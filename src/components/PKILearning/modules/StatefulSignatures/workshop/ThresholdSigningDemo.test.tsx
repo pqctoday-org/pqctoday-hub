@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { ThresholdSigningDemo } from './ThresholdSigningDemo'
+import { StatefulSigsIntroduction } from '../components/StatefulSigsIntroduction'
+import { EmbedProvider } from '../../../../../embed/EmbedProvider'
 
 function pageText(): string {
   render(
@@ -38,10 +40,30 @@ describe('Threshold signing demo: research basis', () => {
 
   it('states the Haystack limit as a number of signing coalitions, with the source figures', () => {
     const t = pageText()
-    expect(t).toMatch(/fewer than about 100/)
+    expect(t).toMatch(/more than 10 trustees not practical/)
     expect(t).toMatch(
       /5-of-10 threshold .* about 4,161 signatures per coalition, a 10-of-20 threshold only five/
     )
     expect(t).not.toMatch(/Practical only for small thresholds \(n ≤ 5–6\)/)
+  })
+
+  it('shows the CRV sizes the paper measured, and says what they depend on', () => {
+    const t = pageText()
+    expect(t).toContain('LMS single tree, 32,768 keys, 256-bit hash')
+    expect(t).toContain('8.5 GiB')
+    expect(t).toMatch(/not with the number of coalitions/)
+    expect(t).toContain('includes 4 B PKCS#11 HSS Nspk framing')
+    expect(t).toContain('bare RFC 8554 LMS')
+  })
+
+  it('renders ReadingCompleteButton on StatefulSigsIntroduction', () => {
+    render(
+      <EmbedProvider>
+        <MemoryRouter initialEntries={['/learn/stateful-signatures']}>
+          <StatefulSigsIntroduction onNavigateToWorkshop={() => {}} />
+        </MemoryRouter>
+      </EmbedProvider>
+    )
+    expect(screen.getByRole('button', { name: /Mark as Read/i })).toBeInTheDocument()
   })
 })

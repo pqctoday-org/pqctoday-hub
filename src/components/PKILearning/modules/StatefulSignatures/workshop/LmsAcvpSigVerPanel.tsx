@@ -50,12 +50,15 @@ export const LmsAcvpSigVerPanel: React.FC = () => {
   const bad = results.length - passed
 
   return (
-    <div className="glass-panel p-5 space-y-4 border border-border" data-testid="lms-acvp-sigver">
+    <div
+      className="rounded-xl border border-border bg-card p-5 space-y-4 border border-border"
+      data-testid="lms-acvp-sigver"
+    >
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
           <ShieldCheck size={18} className="text-primary shrink-0" aria-hidden="true" />
           <div>
-            <h3 className="font-semibold text-foreground text-sm">
+            <h3 className="type-block-title">
               LMS signature verification: NIST ACVP reference sample
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -125,7 +128,7 @@ export const LmsAcvpSigVerPanel: React.FC = () => {
         >
           <table className="w-full text-xs text-left">
             <thead>
-              <tr className="bg-muted/40 border-b border-border text-muted-foreground uppercase tracking-wider">
+              <tr className="type-eyebrow bg-muted/40 border-b border-border text-muted-foreground">
                 <th className="px-3 py-2 font-semibold">NIST case</th>
                 <th className="px-3 py-2 font-semibold">NIST label</th>
                 <th className="px-3 py-2 font-semibold">NIST expects</th>
@@ -175,7 +178,7 @@ export const LmsAcvpSigVerPanel: React.FC = () => {
         </p>
       )}
 
-      <p className="text-[10px] text-muted-foreground border-t border-border pt-3">
+      <p className="type-small text-muted-foreground border-t border-border pt-3">
         Source: public NIST ACVP-Server,{' '}
         <a
           href="https://github.com/usnistgov/ACVP-Server/tree/975de31eb83d87039ec88934fdc47d8c312b892d/gen-val/json-files/LMS-sigVer-SP800-208"

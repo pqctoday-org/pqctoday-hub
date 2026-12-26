@@ -23,16 +23,17 @@ describe('Ethereum migration gas boundaries', () => {
       )
     ).toBeVisible()
     expect(
-      screen.getByText(/~300k–500k.*unverified illustrative figures, not a measured comparison/)
+      screen.getByText(
+        /~300k–500k gas often quoted for post-quantum verification is an\s+illustration, not a measurement/
+      )
     ).toBeVisible()
     expect(
       screen.getByText(
         /transaction base cost, calldata, contract or precompile verification, account validation and bundler overhead separately/
       )
     ).toBeVisible()
-    expect(
-      screen.getByText(/~200k hash-based-signature figure is unverified and illustrative/)
-    ).toBeVisible()
+    expect(screen.getByText(/Checking a signature takes about 80,800 gas/)).toBeVisible()
+    expect(screen.queryByText(/~200k hash-based-signature figure/)).toBeNull()
     expect(screen.queryByText(/vs ~21k for ECDSA/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
     screen.getByRole('heading', { name: /Part 2: Bitcoin/ })

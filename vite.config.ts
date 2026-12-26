@@ -12,7 +12,8 @@ import topLevelAwait from 'vite-plugin-top-level-await'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import tailwindcss from '@tailwindcss/vite'
-import { injectCoiGuard } from './src/utils/crossOriginIsolation'
+import { injectCoiGuard, routeEmbedsCrossOriginVideo } from './src/utils/crossOriginIsolation'
+import { injectBootRecovery } from './src/utils/bootRecovery'
 
 /** Full git commit of the checkout being built, else GITHUB_SHA, else '' (unknown). */
 function buildCommit(): string {
@@ -251,6 +252,56 @@ function coiGuardHtml(): Plugin {
   }
 }
 
+/**
+ * Serves Cross-Origin-Embedder-Policy: require-corp on every response EXCEPT
+ * document navigations to Learn lessons that embed a youtube-nocookie.com video
+ * (`routeEmbedsCrossOriginVideo`), keeping `/playground`, `/learn/entropy-randomness`,
+ * and all other routes cross-origin isolated (including WebKit/Safari) while
+ * allowing video lessons to mount cross-origin YouTube iframes in dev and preview.
+ */
+function coiRouteHeaders(): Plugin {
+  const applyCoep = (
+    req: { url?: string; headers?: Record<string, string | string[] | undefined> },
+    res: import('node:http').ServerResponse
+  ) => {
+    const pathname = (req.url ?? '/').split(/[?#]/)[0] || '/'
+    const dest = req.headers?.['sec-fetch-dest']
+    const accept = String(req.headers?.accept ?? '')
+    const isDocumentNavigation =
+      dest === 'document' ||
+      (!dest && accept.includes('text/html') && !/\.[a-z0-9]+$/i.test(pathname))
+    if (!(isDocumentNavigation && routeEmbedsCrossOriginVideo(pathname))) {
+      res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp')
+    }
+  }
+  return {
+    name: 'coi-route-headers',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        applyCoep(req, res)
+        next()
+      })
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        applyCoep(req, res)
+        next()
+      })
+    },
+  }
+}
+
+/**
+ * Injects the boot recovery script (reset of saved files, boot check) into
+ * index.html, generated from src/utils/bootRecovery.ts.
+ */
+function bootRecoveryHtml(): Plugin {
+  return {
+    name: 'boot-recovery-html',
+    transformIndexHtml: (html) => injectBootRecovery(html),
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // Each worktree keeps its own dependency cache. Worktrees that link one
@@ -275,6 +326,8 @@ export default defineConfig({
       commit: buildCommit(),
     }),
     coiGuardHtml(),
+    coiRouteHeaders(),
+    bootRecoveryHtml(),
     buildTimestampPlugin(),
     precacheShellAllowlist(),
     react(),
@@ -385,23 +438,22 @@ export default defineConfig({
           // stay available offline. embed/manifest.json (16 KB) is left
           // alone too — not worth the risk for the bytes.
           '{algorithms,compliance,compliance-docs,crqc-watch,library,migrate-proofs,patents,product-certifications,products,protocol-matrix,threats,timeline,vendor-roadmaps,vendors}/manifest.json',
-          // Four more files of the same kind that the rule above missed because
+          // Three more files of the same kind that the rule above missed because
           // they sit in differently named folders: the compliance evidence
-          // index (0.59 MB), the trusted-sources and authoritative-sources
-          // manifests (0.54 and 0.40 MB) and the Industry Landscape evidence
-          // manifest (0.12 MB). 1.66 MB together. Nothing in src/, index.html,
-          // the service worker or e2e/ requests any of them by URL (checked
-          // 2026-10-28, including template strings and variables), so a
+          // index (0.59 MB), the trusted-sources manifest (0.54 MB) and the
+          // Industry Landscape evidence manifest (0.12 MB). Nothing in src/,
+          // index.html, the service worker or e2e/ requests any of them by URL
+          // (checked 2026-10-28, including template strings and variables), so a
           // precached copy serves no request and a reader sees the same pages
-          // offline as before. With them the install payload was 25.13 MB
-          // against the 25.00 MB ceiling (140 entries); without them it is
-          // 23.48 MB (136 entries). If a feature starts fetching one of them,
+          // offline as before. If a feature starts fetching one of them,
           // add a runtime cache route for it in src/sw.ts instead of removing
           // this line.
           'compliance/evidence.json',
           'trusted-sources/manifest.json',
-          'authoritative-sources/manifest.json',
           'industry-landscape/evidence/manifest.json',
+          // Country flags: one file per country, so the count grows with the Globe (71 on
+          // 2026-12-19, half of the 150-entry ceiling). src/sw.ts saves each one on first use.
+          'flags/*.svg',
         ],
         /**
          * Fail-safe. If the allow-list were ever empty — plugin removed, rollup
@@ -585,19 +637,18 @@ export default defineConfig({
       },
     },
     headers: {
-      // require-corp is required for Webkit/Safari. credentialless is ignored and breaks SAB.
-      'Cross-Origin-Embedder-Policy': 'require-corp',
+      // COEP:require-corp is applied per-route by coiRouteHeaders() above so SAB routes
+      // stay isolated (including WebKit/Safari) while non-SAB Learn routes can embed YouTube.
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Content-Security-Policy':
-        "default-src 'self'; frame-ancestors *; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob: https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:4000 ws://localhost:5175 http://localhost:8080 https://csrc.nist.gov https://cyber.gouv.fr https://www.bsi.bund.de https://www.commoncriteriaportal.org https://*.google-analytics.com https://*.analytics.google.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.huggingface.co https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://flagcdn.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://accounts.google.com http://localhost:4000",
+        "default-src 'self'; frame-ancestors *; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob: https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:4000 ws://localhost:5175 http://localhost:8080 https://csrc.nist.gov https://cyber.gouv.fr https://www.bsi.bund.de https://www.commoncriteriaportal.org https://*.google-analytics.com https://*.analytics.google.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.huggingface.co https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://flagcdn.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://accounts.google.com https://www.youtube-nocookie.com http://localhost:4000",
     },
   },
   preview: {
     headers: {
-      'Cross-Origin-Embedder-Policy': 'require-corp',
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Content-Security-Policy':
-        "default-src 'self'; frame-ancestors *; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob: https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:4000 ws://localhost:5175 http://localhost:8080 https://csrc.nist.gov https://cyber.gouv.fr https://www.bsi.bund.de https://www.commoncriteriaportal.org https://*.google-analytics.com https://*.analytics.google.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.huggingface.co https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://flagcdn.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://accounts.google.com http://localhost:4000",
+        "default-src 'self'; frame-ancestors *; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob: https://accounts.google.com; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:4000 ws://localhost:5175 http://localhost:8080 https://csrc.nist.gov https://cyber.gouv.fr https://www.bsi.bund.de https://www.commoncriteriaportal.org https://*.google-analytics.com https://*.analytics.google.com https://www.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://*.huggingface.co https://huggingface.co https://*.hf.co https://cdn.jsdelivr.net; img-src 'self' data: blob: https://flagcdn.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' https://accounts.google.com https://www.youtube-nocookie.com http://localhost:4000",
     },
   },
   test: {

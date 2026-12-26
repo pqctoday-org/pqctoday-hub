@@ -11,7 +11,7 @@ import {
   STANDALONE_COSIGNATURE_COUNT,
 } from '../data/mtcConstants'
 
-// Two subtree cadences, because draft-ietf-plants-merkle-tree-certs-08 §6.5 projects
+// Two subtree cadences, because draft-ietf-plants-merkle-tree-certs-09 §6.5 projects
 // two — a standalone subtree is cut every checkpoint (~3,000 certs, 12 hashes, 384 B),
 // a landmark-relative one every landmark (~5.4M certs, 23 hashes, 736 B). Driving both
 // columns from a single slider is what previously published a 736 B standalone proof,
@@ -19,14 +19,14 @@ import {
 const STANDALONE_MARKS = [
   { exp: 3, label: 'Demo (8)' },
   { exp: 8, label: 'Fast checkpoint (256)' },
-  { exp: 12, label: 'Spec: 2s checkpoint (~3K)' },
+  { exp: 12, label: 'Spec: 2s checkpoint (~3K certs, 12 levels)' },
   { exp: 16, label: 'Slow checkpoint (65K)' },
 ]
 
 const LANDMARK_MARKS = [
   { exp: 16, label: 'Frequent (65K)' },
   { exp: 20, label: 'Large CA (1M)' },
-  { exp: 23, label: 'Spec: hourly (~5.4M)' },
+  { exp: 23, label: 'Spec: hourly (~5.4M certs, 23 levels)' },
   { exp: 24, label: 'Max (16.7M)' },
 ]
 
@@ -80,19 +80,17 @@ export const SizeComparison: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          TLS Authentication Components: Traditional vs MTC
-        </h3>
+        <h3 className="type-block-title mb-2">TLS Authentication Components: Traditional vs MTC</h3>
         <p className="text-sm text-muted-foreground">
           Compare the authentication data a TLS server sends: a traditional leaf-plus-intermediate
           X.509 chain (the root is already in the client&apos;s trust store) versus a Merkle Tree
           Certificate. Every column includes the server&apos;s public key and its CertificateVerify
           signature. The two MTC columns are sized from <em>separate</em> subtrees: a standalone
-          certificate&apos;s proof reaches the latest checkpoint, a landmark certificate&apos;s
-          reaches the last landmark, and the draft projects those at ~3,000 and ~5.4M certificates
-          respectively. Adjust either to see proof size scale logarithmically. In Step 5,
-          you&apos;ll see the CA sign a real Merkle root with ML-DSA-44 — the signature that
-          replaces the per-certificate CA signatures.
+          certificate&apos;s proof reaches the latest checkpoint, a landmark-relative
+          certificate&apos;s reaches the last landmark, and the draft projects those at ~3,000 and
+          ~5.4M certificates respectively. Adjust either to see proof size scale logarithmically. In
+          Step 5, you&apos;ll see the CA sign checkpoints and subtrees with ML-DSA (ML-DSA-65 by
+          default) — the signatures that replace the per-certificate CA signatures.
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           Authored component estimates, not measured DER or complete TLS wire bytes: raw keys and
@@ -135,13 +133,13 @@ export const SizeComparison: React.FC = () => {
         ).map((cfg) => (
           <div key={cfg.key} className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-              <h4 className="text-sm font-bold text-foreground">{cfg.title}</h4>
+              <h4 className="type-block-title">{cfg.title}</h4>
               <div className="flex items-center gap-3">
                 <span className="text-sm font-mono text-foreground">
-                  {formatBatchSize(cfg.batch)} certs
+                  up to {formatBatchSize(cfg.batch)} certs
                 </span>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded border ${
+                  className={`type-small px-2 py-0.5 rounded border ${
                     cfg.accent === 'success'
                       ? 'bg-success/10 text-success border-success/30'
                       : 'bg-primary/10 text-primary border-primary/30'
@@ -159,7 +157,7 @@ export const SizeComparison: React.FC = () => {
               step={1}
               value={cfg.exponent}
               onChange={(e) => cfg.setExponent(Number(e.target.value))}
-              className={`w-full ${cfg.accent === 'success' ? 'accent-success' : 'accent-primary'}`}
+              className={`w-full ${cfg.accent === 'success' ? 'accent-success' : 'accent-primary'} max-md:min-h-touch`}
               aria-label={`${cfg.title} (logarithmic)`}
             />
 
@@ -169,11 +167,11 @@ export const SizeComparison: React.FC = () => {
                   key={mark.exp}
                   onClick={() => cfg.setExponent(mark.exp)}
                   variant="link"
-                  className={`whitespace-normal text-[9px] h-auto p-0 text-left transition-colors ${
+                  className={`whitespace-normal type-small h-auto p-0 text-left transition-colors ${
                     cfg.exponent === mark.exp
                       ? 'text-primary font-bold'
                       : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {mark.label}
                 </Button>
@@ -196,10 +194,10 @@ export const SizeComparison: React.FC = () => {
                 selectedAlgo === a.shortName
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               {a.shortName}
-              <span className="ml-1 text-[10px]">({formatBytes(a.signatureBytes)} sig)</span>
+              <span className="ml-1 type-small">({formatBytes(a.signatureBytes)} sig)</span>
             </Button>
           ))}
         </div>
@@ -209,7 +207,7 @@ export const SizeComparison: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Traditional */}
         <div className="bg-destructive/5 rounded-lg p-4 border border-destructive/20">
-          <h4 className="text-sm font-bold text-destructive mb-3">Traditional X.509 Chain</h4>
+          <h4 className="type-block-title text-destructive mb-3">Traditional X.509 Chain</h4>
           <div className="space-y-2">
             {breakdown.traditional.map((item, i) => (
               <div key={i}>
@@ -238,10 +236,10 @@ export const SizeComparison: React.FC = () => {
 
         {/* Standalone MTC */}
         <div className="bg-success/5 rounded-lg p-4 border border-success/20">
-          <h4 className="text-sm font-bold text-success mb-3">Standalone MTC</h4>
-          <p className="text-[10px] text-muted-foreground mb-2">
+          <h4 className="type-block-title text-success mb-3">Standalone MTC</h4>
+          <p className="type-small text-muted-foreground mb-2">
             Carries {STANDALONE_COSIGNATURE_COUNT} CA cosignature (the minimum; the draft leaves the
-            number to relying-party policy) — works without predistributed state.
+            number to relying-party policy) — needs no stored subtrees on the client.
           </p>
           <div className="space-y-2">
             {breakdown.mtc.map((item, i) => (
@@ -271,11 +269,11 @@ export const SizeComparison: React.FC = () => {
 
         {/* Landmark MTC */}
         <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-          <h4 className="text-sm font-bold text-primary mb-3">
+          <h4 className="type-block-title mb-3">
             Landmark MTC{' '}
-            <span className="text-[10px] font-normal text-success">(no cosignatures)</span>
+            <span className="type-small font-normal text-success">(no cosignatures)</span>
           </h4>
-          <p className="text-[10px] text-muted-foreground mb-2">
+          <p className="type-small text-muted-foreground mb-2">
             Client pre-syncs the trusted subtree, so the certificate carries no cosignatures. The
             server still sends its key and CertificateVerify signature.
           </p>
@@ -309,7 +307,7 @@ export const SizeComparison: React.FC = () => {
       {/* Reduction badges */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="text-center bg-success/10 rounded-lg p-4 border border-success/30">
-          <span className="text-3xl font-bold text-success">
+          <span className="type-stat text-success">
             {describeSizeChange(breakdown.reductionPercent).text}
           </span>
           <div className="text-sm text-muted-foreground mt-1">
@@ -317,7 +315,7 @@ export const SizeComparison: React.FC = () => {
           </div>
         </div>
         <div className="text-center bg-primary/10 rounded-lg p-4 border border-primary/30">
-          <span className="text-3xl font-bold text-primary">
+          <span className="type-stat text-primary">
             {describeSizeChange(breakdown.landmarkReductionPercent).text}
           </span>
           <div className="text-sm text-muted-foreground mt-1">Landmark MTC ({algo.shortName})</div>
@@ -326,7 +324,7 @@ export const SizeComparison: React.FC = () => {
 
       {/* All algorithms comparison chart */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h4 className="text-sm font-bold text-foreground mb-3">
+        <h4 className="type-block-title mb-3">
           <BarChart3 size={14} className="inline mr-1" />
           All Algorithms — Handshake Size Comparison
         </h4>
@@ -346,50 +344,50 @@ export const SizeComparison: React.FC = () => {
                     {a.shortName}
                   </span>
                   <div className="flex items-center gap-3">
-                    <span className="text-success font-bold text-[10px]">
+                    <span className="text-success font-bold type-small">
                       Standalone {describeSizeChange(b.reductionPercent).text}
                     </span>
-                    <span className="text-primary font-bold text-[10px]">
+                    <span className="text-primary font-bold type-small">
                       Landmark {describeSizeChange(b.landmarkReductionPercent).text}
                     </span>
                   </div>
                 </div>
                 {/* Traditional bar */}
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] text-muted-foreground w-16 shrink-0">Trad.</span>
+                  <span className="type-small text-muted-foreground w-16 shrink-0">Trad.</span>
                   <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                     <div
                       className="h-full bg-destructive/50 rounded-full transition-all duration-500"
                       style={{ width: `${(b.traditionalTotal / globalMax) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-mono text-muted-foreground w-14 text-right shrink-0">
+                  <span className="type-code font-mono text-muted-foreground w-14 text-right shrink-0">
                     {formatBytes(b.traditionalTotal)}
                   </span>
                 </div>
                 {/* Standalone MTC bar */}
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] text-muted-foreground w-16 shrink-0">MTC</span>
+                  <span className="type-small text-muted-foreground w-16 shrink-0">MTC</span>
                   <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                     <div
                       className="h-full bg-success/50 rounded-full transition-all duration-500"
                       style={{ width: `${(b.mtcTotal / globalMax) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-mono text-muted-foreground w-14 text-right shrink-0">
+                  <span className="type-code font-mono text-muted-foreground w-14 text-right shrink-0">
                     {formatBytes(b.mtcTotal)}
                   </span>
                 </div>
                 {/* Landmark MTC bar */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-muted-foreground w-16 shrink-0">Landmark</span>
+                  <span className="type-small text-muted-foreground w-16 shrink-0">Landmark</span>
                   <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                     <div
                       className="h-full bg-primary/50 rounded-full transition-all duration-500"
                       style={{ width: `${(b.mtcLandmarkTotal / globalMax) * 100}%` }}
                     />
                   </div>
-                  <span className="text-[10px] font-mono text-muted-foreground w-14 text-right shrink-0">
+                  <span className="type-code font-mono text-muted-foreground w-14 text-right shrink-0">
                     {formatBytes(b.mtcLandmarkTotal)}
                   </span>
                 </div>
@@ -406,11 +404,10 @@ export const SizeComparison: React.FC = () => {
           <div className="text-xs text-muted-foreground">
             <strong className="text-foreground">Key insight:</strong> An MTC inclusion proof grows{' '}
             <em>logarithmically</em> with subtree size &mdash; doubling the subtree adds only 32 B
-            &mdash; and depends on nothing else, least of all the signature algorithm. That is why
-            the two columns differ: {formatBytes(standaloneProof)} for a standalone proof over{' '}
+            &mdash; and does not depend on the signature algorithm. That is why the two columns
+            differ: {formatBytes(standaloneProof)} for a standalone proof over up to{' '}
             {formatBatchSize(standaloneBatch)} certs, {formatBytes(landmarkProof)} for a landmark
-            proof over {formatBatchSize(landmarkBatch)}. Charging the larger figure to both, as this
-            page once did, nearly doubles the standalone proof. The proof replaces the certificate
+            proof over up to {formatBatchSize(landmarkBatch)}. The proof replaces the certificate
             signatures, not the server&apos;s own: every handshake still carries the server&apos;s
             public key and a CertificateVerify signature. For the post-quantum algorithms that makes
             standalone MTC about {pqStandalone.min}–{pqStandalone.max}% smaller and landmark MTC
@@ -423,7 +420,7 @@ export const SizeComparison: React.FC = () => {
 
       {/* Summary table */}
       <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
-        <h4 className="text-sm font-bold text-foreground mb-3">Detailed Summary</h4>
+        <h4 className="type-block-title mb-3">Detailed Summary</h4>
         <table className="w-full text-xs">
           <thead>
             <tr className="text-muted-foreground border-b border-border">
@@ -449,7 +446,7 @@ export const SizeComparison: React.FC = () => {
                   <td className="py-2 pr-3 font-medium text-foreground">{a.shortName}</td>
                   <td className="py-2 px-2">
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded ${
+                      className={`type-small px-1.5 py-0.5 rounded ${
                         a.category === 'classical'
                           ? 'bg-primary/20 text-primary'
                           : a.category === 'pqc-lattice'

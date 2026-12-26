@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   TLS_CAPTURE_SAMPLES,
   TLS_SAMPLE_ALERT_RULES,
@@ -15,8 +16,11 @@ export function TlsObservationLab() {
   const [exitCode, setExitCode] = useState(0)
   const observation = useMemo(() => parseTlsObservation(output, exitCode), [output, exitCode])
   return (
-    <section className="glass-panel p-4 space-y-4" aria-label="TLS observation sample lab">
-      <h3 className="text-sm font-bold">Test a negotiated-group alert</h3>
+    <section
+      className="rounded-2xl border border-border bg-card p-4 space-y-4"
+      aria-label="TLS observation sample lab"
+    >
+      <h3 className="type-block-title">Test a negotiated-group alert</h3>
       <p className="text-sm text-muted-foreground">
         These two OpenSSL 3.6.3 captures use a fictional service. Their TLS cipher suite and RSA-PSS
         authentication are identical; the separately observed key-exchange group differs. This
@@ -65,7 +69,7 @@ export function TlsObservationLab() {
       <label className="block text-sm">
         OpenSSL brief output
         <textarea
-          className="w-full min-h-48 font-mono text-xs bg-muted border rounded p-2"
+          className="w-full min-h-48 font-mono text-xs bg-muted border rounded p-2 max-md:min-h-touch"
           value={output}
           onChange={(e) => setOutput(e.target.value)}
         />
@@ -75,7 +79,7 @@ export function TlsObservationLab() {
         <input
           type="number"
           value={exitCode}
-          className="ml-2 border rounded p-1 bg-muted"
+          className="ml-2 border rounded p-1 bg-muted max-md:min-h-touch"
           onChange={(e) => setExitCode(e.target.value === '' ? 1 : Number(e.target.value))}
         />
       </label>
@@ -87,16 +91,13 @@ export function TlsObservationLab() {
         Prometheus. Editing an observation immediately changes the result. A missing group never
         becomes a guess from the cipher suite.
       </p>
-      <details open>
-        <summary>Derived sample metric (schema 1)</summary>
+      <Expander title="Derived sample metric (schema 1)" defaultOpen>
         <pre className="text-xs overflow-x-auto">{tlsObservationMetric(observation)}</pre>
-      </details>
-      <details>
-        <summary>Copy sample-rules.yml</summary>
+      </Expander>
+      <Expander title="Copy sample-rules.yml">
         <pre className="text-xs overflow-x-auto">{TLS_SAMPLE_ALERT_RULES}</pre>
-      </details>
-      <details>
-        <summary>Copy sample-tests.yml and run promtool</summary>
+      </Expander>
+      <Expander title="Copy sample-tests.yml and run promtool">
         <pre className="text-xs overflow-x-auto">{JSON.stringify(TLS_PROMTOOL_TESTS, null, 2)}</pre>
         <pre className="text-xs overflow-x-auto">
           {'promtool check rules sample-rules.yml\npromtool test rules sample-tests.yml'}
@@ -107,7 +108,7 @@ export function TlsObservationLab() {
           collection. Only the first two inputs are captured connections; the other cases are
           authored tests.
         </p>
-      </details>
+      </Expander>
       <p className="text-xs text-muted-foreground">
         For your production tools, establish an exporter contract for these separate fields, verify
         peer validation and group collection, bound target labels, replace old observations on each

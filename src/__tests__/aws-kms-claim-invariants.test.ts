@@ -198,7 +198,7 @@ describe('AWS KMS claim invariants', () => {
     const summaries = read('src/data/module-topic-summaries.md')
     expect(summaries).toContain('AWS KMS ML-DSA signing keys and ML-KEM key specs')
     expect(summaries).toContain(
-      'AWS KMS offers ML-KEM keys whose Decapsulate returns the shared secret to the caller, with RSA-only import wrapping and no KMIP endpoint'
+      'AWS KMS has no KMIP endpoint and its import wrapping keys are RSA, or SM2 in the China Regions'
     )
     expect(summaries).toContain('a key spec AWS KMS has offered since June 2025')
     const dbRag = read('src/components/PKILearning/modules/DatabaseEncryptionPQC/rag-summary.md')
@@ -216,14 +216,14 @@ describe('AWS KMS claim invariants', () => {
       'lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched'
     )
     expect(intro).toContain(
-      'page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions and does not support it on AWS GovCloud (US) FIPS endpoints'
+      'page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions'
     )
     expect(intro).toContain(
       'docs.aws.amazon.com/kms/latest/developerguide/infrastructure-security.html'
     )
     const rag = read('src/components/PKILearning/modules/HybridCrypto/rag-summary.md')
     expect(rag).toContain(
-      'supports hybrid post-quantum TLS in all Regions except the China Regions and does not support it on AWS GovCloud (US) FIPS endpoints'
+      'supports hybrid post-quantum TLS in all Regions except the China Regions'
     )
   })
 

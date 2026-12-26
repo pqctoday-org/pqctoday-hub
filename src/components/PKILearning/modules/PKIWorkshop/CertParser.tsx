@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useRef, useState } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import {
   FileText,
   Search,
@@ -8,8 +9,6 @@ import {
   Download,
   ArrowRightLeft,
   Check,
-  ChevronDown,
-  ChevronRight,
   Eye,
   Code,
   ShieldCheck,
@@ -19,6 +18,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { useOpenSSLStore } from '../../../OpenSSLStudio/store'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import {
   inspectSampleIssuer,
   inspectSampleCrl,
@@ -57,6 +57,7 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
   const [selectedArtifactName, setSelectedArtifactName] = useState('')
   const [parsedOutput, setParsedOutput] = useState<string | null>(null)
   const [isParsing, setIsParsing] = useState(false)
+  const inRouter = useInRouterContext()
   const [isConverting, setIsConverting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [conversionResult, setConversionResult] = useState<{
@@ -256,35 +257,30 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     children?: React.ReactNode
     defaultOpen?: boolean
   }> = ({ label, value, children, defaultOpen = false }) => {
-    const [isOpen, setIsOpen] = useState(defaultOpen)
-    const hasChildren = !!children
-
+    if (children) {
+      return (
+        <div className="text-xs">
+          <Expander
+            compact
+            defaultOpen={defaultOpen}
+            title={
+              <>
+                <span className="text-primary font-medium">{label}:</span>
+                {value && <span className="text-foreground ml-1">{value}</span>}
+              </>
+            }
+          >
+            <div className="ml-4 border-l border-border pl-2">{children}</div>
+          </Expander>
+        </div>
+      )
+    }
     return (
       <div className="text-xs">
-        <div
-          role={hasChildren ? 'button' : undefined}
-          tabIndex={hasChildren ? 0 : undefined}
-          className={`flex items-start gap-1 py-0.5 ${hasChildren ? 'cursor-pointer hover:bg-muted/10' : ''}`}
-          onClick={() => hasChildren && setIsOpen(!isOpen)}
-          onKeyDown={(e) => {
-            if (hasChildren && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault()
-              setIsOpen(!isOpen)
-            }
-          }}
-        >
-          {hasChildren && (
-            <span className="text-muted-foreground mt-0.5">
-              {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            </span>
-          )}
-          {!hasChildren && <span className="w-[14px]" />}
+        <div className="flex items-start gap-1 py-0.5">
           <span className="text-primary font-medium">{label}:</span>
           {value && <span className="text-foreground">{value}</span>}
         </div>
-        {hasChildren && isOpen && (
-          <div className="ml-4 border-l border-border pl-2">{children}</div>
-        )}
       </div>
     )
   }
@@ -486,7 +482,7 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     },
     'hybrid-alt-sig.pem': {
       title: 'Alternative Signature (Alt-Sig) — ITU-T X.509 (2019) §7.2.2, §9.8',
-      note: 'A classical ECDSA certificate carrying a PQC key and signature in extensions 2.5.29.72/73/74. Classical verifiers ignore the extensions; PQC-aware verifiers can also check the alternative signature, which covers the TBSCertificate without its signature field and without the AltSignatureValue extension. OpenSSL shows the extensions as unrecognised.',
+      note: 'A classical ECDSA certificate carrying a PQC key and signature in extensions 2.5.29.72/73/74. Classical verifiers ignore the extensions; PQC-aware verifiers can also check the alternative signature, which covers the TBSCertificate without its signature field and without the AltSignatureValue extension. OpenSSL shows the extensions as unrecognized.',
     },
     'hybrid-related-certs-cert-a.pem': {
       title: 'Related Certificates — existing Cert A (RFC 9763)',
@@ -498,11 +494,11 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     },
     'hybrid-pure-pqc-kem.pem': {
       title: 'ML-KEM-768 end entity (RFC 9935)',
-      note: 'The subject key is ML-KEM-768 (1,184 B); it encapsulates and decapsulates but cannot sign, so the ML-DSA-65 workshop CA signs the certificate. Critical keyUsage keyEncipherment only (not sourced in the Library).',
+      note: 'The subject key is ML-KEM-768 (1,184 B); it encapsulates and decapsulates but cannot sign, so the ML-DSA-65 workshop CA signs the certificate. Critical keyUsage keyEncipherment only.',
     },
     'hybrid-composite-kem.pem': {
-      title: 'Composite ML-KEM (draft-ietf-lamps-pq-composite-kem-23)',
-      note: 'An ML-KEM-768 + X25519 composite public key under id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58), ML-KEM component first, issued by the ML-DSA-65 workshop CA. Encoding only — no encapsulation is performed. OpenSSL 3.6.3 cannot parse the composite key.',
+      title: 'Composite ML-KEM (draft-ietf-lamps-pq-composite-kem)',
+      note: 'An ML-KEM-768 + X25519 composite public key under id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58), ML-KEM component first, issued by the ML-DSA-65 workshop CA. Encoding only — no encapsulation is performed. The sample follows draft -23; revision -24 (4 December 2026, in the RFC Editor queue) keeps this identifier. OpenSSL 3.6.3 cannot parse the composite key.',
     },
     'hybrid-chameleon.pem': {
       title: 'Chameleon Certificate — historical (expired draft-bonnell-lamps-chameleon-certs-07)',
@@ -587,19 +583,23 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
 
       if (format === 'DER') {
         // Preserve base name if possible
-        const baseName = inputName.replace(/\.(pem|crt|csr|key)$/, '')
+        const baseName = inputName.replace(/\.(pem|crt|csr|crl|key)$/, '')
         outputName = `${baseName}.der`
 
         command = isCsr
           ? `openssl req -in "${inputName}" -outform DER -out "${outputName}"`
-          : `openssl x509 -in "${inputName}" -outform DER -out "${outputName}"`
+          : isCrl
+            ? `openssl crl -in "${inputName}" -outform DER -out "${outputName}"`
+            : `openssl x509 -in "${inputName}" -outform DER -out "${outputName}"`
       } else if (format === 'P7B') {
         if (isCsr) throw new Error('CSRs cannot be converted to P7B.')
-        const baseName = inputName.replace(/\.(pem|crt|csr|key)$/, '')
+        const baseName = inputName.replace(/\.(pem|crt|csr|crl|key)$/, '')
         outputName = `${baseName}.p7b`
 
-        // P7B (PKCS#7) usually requires crl2pkcs7 in OpenSSL CLI for simple conversion
-        command = `openssl crl2pkcs7 -nocrl -certfile "${inputName}" -out "${outputName}"`
+        // P7B (PKCS#7) uses crl2pkcs7 in OpenSSL CLI (-in for CRL, -nocrl -certfile for cert)
+        command = isCrl
+          ? `openssl crl2pkcs7 -in "${inputName}" -out "${outputName}"`
+          : `openssl crl2pkcs7 -nocrl -certfile "${inputName}" -out "${outputName}"`
       }
 
       const result = await openSSLService.execute(command, [inputFile])
@@ -640,23 +640,26 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
   }
 
   const loadExampleCert = () => {
-    // Real self-signed certificate (RSA-2048, SHA-256, CN=example.com) — parses successfully with openssl x509
+    // Self-signed X.509 v3 sample CA certificate (RSA-2048, SHA-256, C=US, O=PQC Demo, CN=exampleCA, valid 2026-12-17 to 2036-12-14)
     const example = `-----BEGIN CERTIFICATE-----
-MIICpDCCAYwCCQDU+pQ4pHgSpDANBgkqhkiG9w0BAQsFADAUMRIwEAYDVQQDDAle
-eGFtcGxlQ0EwHhcNMjMwMTAxMDAwMDAwWhcNMjQwMTAxMDAwMDAwWjAUMRIwEAYD
-VQQDDAlleGFtcGxlQ0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC7
-o4qne60TB3wolVMDnnq3D6B3tWLvWdqKuOEckWF6VjVbWRidPM7EJcvxLmf/TBZV
-IH4xDsGS3BalU/yj5MCsqkfEjWEFl5uSNE3wSAT1JTiCFBs3g7JGaT/OcfnFkSDy
-wPHQdPvfbKQXH7BQJX3iVX1oQCRJBPhqt8nKlY7XjQKCTEcBQlKaKN0GPlhY3oa2
-xSSb7mCKhVBs6VJTiHSSaqmkrz0YVRG0LsNDrBoQLt8GhGvM8sqhq0dkKV2XTUNR
-8c5fACBX4L/uyarphLHfMWU1sUaxv/WkVsMsujqfbq/djSX9Kx6kpNvvLUDHKrJk
-VZi0yUxPBMSSyS8vAgMBAAEwDQYJKoZIhvcNAQELBQADggEBAAt0Qdp1g7TS3hTU
-v2mSdUMb3dYlnW5YPXKX4jRn5OJh2OkQ1Gj4ZUsevfwmJB4LOqGeMkjf7RNIDW3
-WQWB5LFfMAlBGSGQMNK0SV7K5l1pHagXBkJpbqUiYJCJT4ByMJq8aCCSwYi1VwRd
-MtVq3i6UFKxK3I36AVFD1LmB6SXy0mPHt3GQXJ0ZEBRlHxjN0AXZvANHaFD+4t3M
-rJFaZ0HBgajCN5cLxnj5oJzgEfIW6kJV2mCsYmHVLaEyGQTYH5LkQh1pAHEbMZ5x
-8CjRRMsDkzLT2z6C4cMWlF8hbAaD0N5P2JkdmZuKxLsJVNLv7dTn7JT7jy7aFlvM
-S8Y=
+MIIDXDCCAkSgAwIBAgIUGa0/UlDx7lCXffuuUCo1bBSAGjwwDQYJKoZIhvcNAQEL
+BQAwNDELMAkGA1UEBhMCVVMxETAPBgNVBAoMCFBRQyBEZW1vMRIwEAYDVQQDDAll
+eGFtcGxlQ0EwHhcNMjYxMjE3MDAwNzE4WhcNMzYxMjE0MDAwNzE4WjA0MQswCQYD
+VQQGEwJVUzERMA8GA1UECgwIUFFDIERlbW8xEjAQBgNVBAMMCWV4YW1wbGVDQTCC
+ASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALT3kbCChrzup/kAT0rNrRGk
+aiTIaxWNXv9EKje8xhNH77B1NQkMftt9Y03oyBiHyinbaimD9jnWD0qQ3oR0Vwu1
+KmYc4UvAqr5+BEDhOjrzncqVSrFk3/foOgj9dRY5PPJ4rifkZxPbYT61YW9K9iwt
+D4zWK2bSCL9bP/MJB0iHcEaQaEyJM3yMDtrADAa1fbBSfWQo90m7rX1bigi2hY/D
+92H5gK717XTivYN05H5nl1Gxxx5VslJgLPUzzmr9gGZZk8maxk1qJKovG+XvKJ+p
+snE4fUOZAmRTsRQSFbm6i+XruGwu5J7/9tfecY1f9pKjvw+Pbh2NO4gVAC3dV8EC
+AwEAAaNmMGQwEgYDVR0TAQH/BAgwBgEB/wIBADAOBgNVHQ8BAf8EBAMCAQYwHQYD
+VR0OBBYEFHCYKkcN7CtydCKVr6B1pPcq5YjLMB8GA1UdIwQYMBaAFHCYKkcN7Cty
+dCKVr6B1pPcq5YjLMA0GCSqGSIb3DQEBCwUAA4IBAQAkS2vs0O/qH4AJSZv/vB3V
+9B/3svZXpJ0PxjB5SF+YzALU+yFK+D0kzlfWKPW2mJhX5VM5c8Y5LZSDZxpqjGl3
+FyyCbJO8KmPgv7EtMthm8zBziqqgghH2Yjv1IYgODvZQ2e+rDI8+cN9nnfKtc919
+xLrnfUyKCulA35OcPL9wWjDxzrNjVLjM65JVI1dn7B9GL0kLmbvqfwjoAjYprQVA
+lgcGtRz2pv3EgpJPrdqwB+fMaQLnw6FUhedgCgaLkEW6y3ts+aNSa949gnl7zTUc
+d7GcfwCsBbg9jA4hv3kzM6NO9As3wqXyPKjWLBV7cGUO+vvAqg2aqHax4ZY9q2W1
 -----END CERTIFICATE-----`
     setCertInput(example)
     setSelectedArtifactId('')
@@ -688,8 +691,8 @@ S8Y=
         }}
       />
       {/* Artifact Selection */}
-      <div className="bg-card/80 border border-border rounded-2xl p-5">
-        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+      <div>
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Search className="text-primary" size={20} />
           Inspect Generated Artifacts
         </h3>
@@ -724,7 +727,7 @@ S8Y=
               disabled={isMeasuringChain}
               variant="ghost"
               onClick={loadExampleCert}
-              className="text-sm text-primary hover:text-primary/80 underline mb-2"
+              className="text-sm text-primary hover:text-primary-hover underline mb-2 max-md:min-h-touch"
             >
               Or load example certificate
             </Button>
@@ -758,20 +761,33 @@ S8Y=
 
         {hybridCertFiles.length === 0 && (
           <p className="mt-3 text-xs text-muted-foreground">
-            Hybrid/PQC certificates are optional — this workshop focuses on classical PKI. To
-            explore the hybrid formats (Pure PQC, Composite, Alt-Sig, Related Certs, KEM
-            certificates), generate them in{' '}
-            <span className="text-primary font-medium">Playground → Hybrid Certs</span>, then return
-            here to parse and compare their X.509 structures.
+            Hybrid/PQC certificates are optional. To explore the hybrid formats (Pure PQC,
+            Composite, Alt-Sig, Related Certs, KEM certificates), generate them in{' '}
+            {inRouter ? (
+              <Link
+                to="/playground/hybrid-certs"
+                className="text-primary font-medium hover:underline"
+              >
+                Playground → Hybrid Certs
+              </Link>
+            ) : (
+              <a
+                href="/playground/hybrid-certs"
+                className="text-primary font-medium hover:underline"
+              >
+                Playground → Hybrid Certs
+              </a>
+            )}
+            , then return here to parse and compare their X.509 structures.
           </p>
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 border-t border-border pt-6">
         {/* Input Section */}
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold text-foreground">Input Content (PEM)</h3>
+            <h3 className="type-block-title">Input Content (PEM)</h3>
           </div>
 
           <textarea
@@ -783,13 +799,13 @@ S8Y=
               setSelectedArtifactId('') // Clear selection on manual edit
               setSelectedArtifactName('')
             }}
-            className="w-full h-64 bg-muted/30 border border-border rounded p-3 text-foreground font-mono text-xs resize-none focus:border-primary/50 outline-none"
+            className="w-full h-64 bg-muted/30 border border-border rounded p-3 text-foreground font-mono text-xs resize-none focus:border-primary/50 outline-none max-md:min-h-touch"
             placeholder="Paste PEM content here..."
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Button
-              variant="gradient"
+              variant="default"
               onClick={handleParse}
               disabled={isMeasuringChain || isParsing || !certInput}
               className="flex items-center justify-center gap-2 px-4 py-2 font-bold rounded transition-colors disabled:opacity-50"
@@ -798,59 +814,67 @@ S8Y=
               {isCrlInput ? 'Parse CRL' : 'Parse Details'}
             </Button>
 
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => handleConvert('DER')}
-                disabled={isMeasuringChain || isConverting || !certInput || isCrlInput}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-xs"
-              >
-                {isConverting ? (
-                  <Loader2 className="animate-spin" size={14} />
-                ) : (
-                  <ArrowRightLeft size={14} />
-                )}
-                To DER
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => handleConvert('P7B')}
-                disabled={
-                  isMeasuringChain ||
-                  isConverting ||
-                  !certInput ||
-                  certInput.includes('REQUEST') ||
-                  isCrlInput
-                }
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-xs"
-                title="CSRs and CRLs cannot be converted to P7B"
-              >
-                {isConverting ? (
-                  <Loader2 className="animate-spin" size={14} />
-                ) : (
-                  <ArrowRightLeft size={14} />
-                )}
-                To P7B
-              </Button>
+            <div className="space-y-1">
+              <div className="flex gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => handleConvert('DER')}
+                  disabled={isMeasuringChain || isConverting || !certInput}
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-xs max-md:min-h-touch"
+                >
+                  {isConverting ? (
+                    <Loader2 className="animate-spin" size={14} />
+                  ) : (
+                    <ArrowRightLeft size={14} />
+                  )}
+                  To DER
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => handleConvert('P7B')}
+                  disabled={
+                    isMeasuringChain ||
+                    isConverting ||
+                    !certInput ||
+                    certInput.includes('REQUEST') ||
+                    isCrlInput
+                  }
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-xs max-md:min-h-touch"
+                >
+                  {isConverting ? (
+                    <Loader2 className="animate-spin" size={14} />
+                  ) : (
+                    <ArrowRightLeft size={14} />
+                  )}
+                  To P7B
+                </Button>
+              </div>
+              <p className="type-small text-muted-foreground">
+                CSRs and CRLs cannot be converted to P7B.
+              </p>
             </div>
           </div>
 
           {/* Fingerprint button — shown for X.509 certificates */}
           {isCertInput && certInput && (
-            <Button
-              variant="ghost"
-              onClick={handleGetFingerprint}
-              disabled={isMeasuringChain || isFingerprintLoading}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Compute the SHA-256 fingerprint of this certificate"
-            >
-              {isFingerprintLoading ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                <FileText size={16} />
-              )}
-              Get SHA-256 Fingerprint
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={handleGetFingerprint}
+                disabled={isMeasuringChain || isFingerprintLoading}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
+              >
+                {isFingerprintLoading ? (
+                  <Loader2 className="animate-spin" size={16} />
+                ) : (
+                  <FileText size={16} />
+                )}
+                Get SHA-256 Fingerprint
+              </Button>
+              <p className="type-small text-muted-foreground">
+                Compute the SHA-256 fingerprint of this certificate.
+              </p>
+            </>
           )}
 
           {fingerprint && (
@@ -862,20 +886,24 @@ S8Y=
 
           {/* CSR self-signature verify — shown when input is a CSR */}
           {isCsrInput && certInput && (
-            <Button
-              variant="ghost"
-              onClick={handleVerifyCsr}
-              disabled={isMeasuringChain || isVerifyingCsr}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Verify the CSR's self-signature to confirm the requester holds the private key"
-            >
-              {isVerifyingCsr ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                <ShieldCheck size={16} />
-              )}
-              Verify CSR Signature
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={handleVerifyCsr}
+                disabled={isMeasuringChain || isVerifyingCsr}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
+              >
+                {isVerifyingCsr ? (
+                  <Loader2 className="animate-spin" size={16} />
+                ) : (
+                  <ShieldCheck size={16} />
+                )}
+                Verify CSR Signature
+              </Button>
+              <p className="type-small text-muted-foreground">
+                Verify the CSR's self-signature (proves key possession).
+              </p>
+            </>
           )}
 
           {csrVerifyResult && (
@@ -896,10 +924,7 @@ S8Y=
           )}
 
           {selectedIsEndEntity && rootCAs.length > 0 && (
-            <fieldset
-              disabled={isMeasuringChain || verificationBusy}
-              className="min-w-0 space-y-3 rounded border border-border p-3"
-            >
+            <fieldset disabled={isMeasuringChain || verificationBusy} className="min-w-0 space-y-3">
               <p className="text-xs text-muted-foreground">
                 Choose the sample issuer explicitly. Menu suffixes hash input bytes; they are not
                 certificate fingerprints. This bounded checker compares encoded issuer names and
@@ -950,20 +975,24 @@ S8Y=
           )}
 
           {canVerifyChain && (
-            <Button
-              variant="ghost"
-              onClick={handleVerifyChain}
-              disabled={isMeasuringChain || verificationBusy}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Verify this certificate's trust chain against the Root CA"
-            >
-              {isVerifying ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                <ShieldCheck size={16} />
-              )}
-              Verify Chain Against Root CA
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={handleVerifyChain}
+                disabled={isMeasuringChain || verificationBusy}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
+              >
+                {isVerifying ? (
+                  <Loader2 className="animate-spin" size={16} />
+                ) : (
+                  <ShieldCheck size={16} />
+                )}
+                Verify Chain Against Root CA
+              </Button>
+              <p className="type-small text-muted-foreground">
+                Verify this certificate's trust chain against the Root CA.
+              </p>
+            </>
           )}
 
           {visibleVerifyResult && (
@@ -981,12 +1010,11 @@ S8Y=
               )}
               <div className="min-w-0">
                 <p className="whitespace-pre-line break-words">{visibleVerifyResult.message}</p>
-                <details className="mt-2">
-                  <summary>Original verification diagnostic</summary>
+                <Expander title="Original verification diagnostic" compact className="mt-2">
                   <pre className="whitespace-pre-wrap break-all text-xs">
                     {visibleVerifyResult.diagnostic}
                   </pre>
-                </details>
+                </Expander>
               </div>
             </div>
           )}
@@ -999,20 +1027,24 @@ S8Y=
           )}
 
           {canVerifyCrl && (
-            <Button
-              variant="ghost"
-              onClick={handleVerifyCrl}
-              disabled={isMeasuringChain || verificationBusy}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm"
-              title="Run the configured check with the explicitly selected sample issuer and CRL"
-            >
-              {isVerifyingCrl ? (
-                <Loader2 className="animate-spin" size={16} />
-              ) : (
-                <ShieldCheck size={16} />
-              )}
-              Check Revocation Status (CRL)
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={handleVerifyCrl}
+                disabled={isMeasuringChain || verificationBusy}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-medium rounded hover:bg-secondary/90 transition-colors disabled:opacity-50 text-sm max-md:min-h-touch"
+              >
+                {isVerifyingCrl ? (
+                  <Loader2 className="animate-spin" size={16} />
+                ) : (
+                  <ShieldCheck size={16} />
+                )}
+                Check Revocation Status (CRL)
+              </Button>
+              <p className="type-small text-muted-foreground">
+                Check revocation with the selected sample issuer and CRL.
+              </p>
+            </>
           )}
 
           {visibleCrlResult && (
@@ -1030,12 +1062,11 @@ S8Y=
               )}
               <div className="min-w-0">
                 <p className="whitespace-pre-line break-words">{visibleCrlResult.message}</p>
-                <details className="mt-2">
-                  <summary>Original verification diagnostic</summary>
+                <Expander title="Original verification diagnostic" compact className="mt-2">
                   <pre className="whitespace-pre-wrap break-all text-xs">
                     {visibleCrlResult.diagnostic}
                   </pre>
-                </details>
+                </Expander>
               </div>
             </div>
           )}
@@ -1081,14 +1112,14 @@ S8Y=
         {/* Output Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">Parsed Output</h3>
+            <h3 className="type-block-title">Parsed Output</h3>
             {parsedOutput && (
               <div className="flex gap-2">
                 <Button
                   disabled={isMeasuringChain}
                   variant="ghost"
                   onClick={() => setViewMode('tree')}
-                  className={`flex items-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
+                  className={`max-md:min-h-touch flex items-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
                     viewMode === 'tree'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary text-secondary-foreground hover:text-secondary-foreground hover:bg-secondary/90'
@@ -1101,7 +1132,7 @@ S8Y=
                   disabled={isMeasuringChain}
                   variant="ghost"
                   onClick={() => setViewMode('raw')}
-                  className={`flex items-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
+                  className={`max-md:min-h-touch flex items-center gap-1 px-3 py-1 rounded text-xs font-medium transition-colors ${
                     viewMode === 'raw'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary text-secondary-foreground hover:text-secondary-foreground hover:bg-secondary/90'

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { openSection } from './fixtures/learnSection'
 
 for (const width of [1280, 390]) {
   test(`find the exact Learn workshop, return to its search and recover from a miss at ${width}px`, async ({
@@ -40,6 +41,8 @@ for (const width of [1280, 390]) {
     await search.fill('hybrid formats')
     await results.getByRole('link', { name: /^Hybrid Formats/ }).click()
     await expect(page).toHaveURL((url) => url.searchParams.get('sv') === '2')
+    // b540171a0 (4.234): the exercise sits in a closed section on the step.
+    await page.getByRole('button', { name: /^Certificate-to-TLS exercise \(compare/ }).click()
     await expect(page.getByRole('region', { name: 'Certificate-to-TLS exercise' })).toBeVisible()
     await back.click()
     await expect(search).toHaveValue('hybrid formats')
@@ -74,10 +77,12 @@ for (const width of [1280, 390]) {
     ).toBeVisible()
     // The role guidance is the header's closed "For you" line, which names the role.
     const roleGuidance = page
-      .locator('details[data-for-you]')
+      .locator('[data-for-you]')
       .filter({ hasText: 'For you, Developer / Engineer:' })
-    await roleGuidance.locator('summary').click()
+    await roleGuidance.getByRole('button', { name: /what this means/ }).click()
     await expect(roleGuidance.getByTestId('persona-block')).toContainText('Source Coverage Mapper')
+    // The lesson opens on its Visual tab; its text and its Try it list are on Learn.
+    await page.getByRole('tab', { name: 'Learn', exact: true }).click()
     if (width === 390) {
       // The lesson's Try it list opens a workshop step directly.
       await page
@@ -85,6 +90,8 @@ for (const width of [1280, 390]) {
         .getByRole('button', { name: 'Try it here, step 1', exact: true })
         .click()
     } else {
+      // The link to the workshop sits in the closed section on layered discovery.
+      await openSection(page, 'Find all the crypto')
       await page.getByRole('button', { name: /Try the Source Coverage Mapper/i }).click()
     }
     await expect(

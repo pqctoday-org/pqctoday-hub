@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Link } from 'react-router'
 import { ExternalLink, FlaskConical, Library, BookOpen } from 'lucide-react'
-import { authoritativeSources } from '@/data/authoritativeSourcesData'
+import { trustedSources } from '@/data/trustedSourcesData'
 import { CSWP39_RESOURCE_MAP } from '../lib/cswp39ResourceMap'
 import type { CSWP39StepId } from '../lib/cswp39Tier'
 
@@ -17,13 +17,13 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
   if (!resources) return null
 
   const filteredAuthSources = resources.authoritativeSourceFilter
-    ? authoritativeSources.filter(resources.authoritativeSourceFilter).slice(0, 6)
+    ? trustedSources.filter(resources.authoritativeSourceFilter).slice(0, 6)
     : []
 
   return (
     <div className={bare ? 'space-y-4' : 'space-y-4 mt-3 pt-3 border-t border-border'}>
       {!bare && (
-        <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+        <div className="type-eyebrow font-semibold text-muted-foreground">
           Recommended resources
         </div>
       )}
@@ -31,7 +31,7 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
       {/* In-app deep-links */}
       {resources.inApp.length > 0 && (
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-foreground mb-1.5">
+          <div className="flex items-center gap-1.5 type-small font-medium text-foreground mb-1.5">
             <Library size={12} className="text-primary" />
             Examples in this app
           </div>
@@ -57,7 +57,7 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
       {/* External authoritative references */}
       {(resources.external.length > 0 || filteredAuthSources.length > 0) && (
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-foreground mb-1.5">
+          <div className="flex items-center gap-1.5 type-small font-medium text-foreground mb-1.5">
             <BookOpen size={12} className="text-primary" />
             External authoritative references
           </div>
@@ -77,7 +77,7 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
               </li>
             ))}
             {filteredAuthSources.map((src) => (
-              <li key={src.sourceName}>
+              <li key={src.sourceId}>
                 <a
                   href={src.primaryUrl}
                   target="_blank"
@@ -85,7 +85,8 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
                   className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                   title={src.description}
                 >
-                  {src.sourceName} ({src.region})
+                  {src.sourceName}
+                  {src.region ? ` (${src.region.replace(/_/g, ' ')})` : ''}
                   <ExternalLink size={10} />
                 </a>
               </li>
@@ -97,7 +98,7 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
       {/* Playground row — horizontal scrollable strip */}
       {resources.playground.length > 0 && (
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-foreground mb-1.5">
+          <div className="flex items-center gap-1.5 type-small font-medium text-foreground mb-1.5">
             <FlaskConical size={12} className="text-primary" />
             Try it in the Playground
           </div>

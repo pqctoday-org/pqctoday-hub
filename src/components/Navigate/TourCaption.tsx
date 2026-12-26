@@ -27,7 +27,7 @@ export function TourCaption({ node, panelOpen }: TourCaptionProps) {
         role="status"
         aria-live="polite"
       >
-        <div className="flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="type-eyebrow flex items-center justify-center gap-1.5 font-semibold text-muted-foreground">
           <span
             className="inline-block h-2 w-2 shrink-0 rounded-full"
             style={{ backgroundColor: `hsl(var(${token.varName}))` }}

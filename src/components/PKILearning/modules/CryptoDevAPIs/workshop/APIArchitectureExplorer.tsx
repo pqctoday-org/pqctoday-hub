@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { ChevronDown, ChevronUp, CheckSquare, Square } from 'lucide-react'
+import { CheckSquare, Square } from 'lucide-react'
+import { Expander, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   CRYPTO_APIS,
@@ -61,21 +62,19 @@ const APICard: React.FC<APICardProps> = ({
   }
   return (
     <div
-      className={`glass-panel overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
+      className={`rounded-2xl border border-border bg-card overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
     >
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-bold text-foreground">{api.name}</h3>
-              <span
-                className={`text-xs px-2 py-0.5 rounded-full border ${levelColors[api.abstractionLevel]}`}
-              >
+              <h3 className="type-block-title">{api.name}</h3>
+              <TagChip className={`px-2 py-0.5 border ${levelColors[api.abstractionLevel]}`}>
                 {api.abstractionLevel}-level
-              </span>
-              <span className="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground">
+              </TagChip>
+              <TagChip className="px-2 py-0.5 border border-border text-muted-foreground">
                 {api.platform}
-              </span>
+              </TagChip>
             </div>
             <p className="text-sm text-muted-foreground mt-1">{api.description.slice(0, 100)}…</p>
           </div>
@@ -84,8 +83,9 @@ const APICard: React.FC<APICardProps> = ({
               <Button
                 variant="ghost"
                 onClick={onToggleSelect}
-                className="text-muted-foreground hover:text-primary transition-colors"
-                title={isSelected ? 'Remove from comparison' : 'Add to comparison'}
+                className="text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
+                aria-label={isSelected ? 'Remove from comparison' : 'Add to comparison'}
+                aria-pressed={isSelected}
               >
                 {isSelected ? (
                   <CheckSquare size={20} className="text-primary" />
@@ -94,83 +94,81 @@ const APICard: React.FC<APICardProps> = ({
                 )}
               </Button>
             )}
-            <Button
-              variant="ghost"
-              onClick={onToggleExpand}
-              aria-label={isExpanded ? `Collapse ${api.name}` : `Expand ${api.name}`}
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              {isExpanded ? (
-                <ChevronUp size={20} aria-hidden="true" />
-              ) : (
-                <ChevronDown size={20} aria-hidden="true" />
-              )}
-            </Button>
           </div>
         </div>
       </div>
 
-      {isExpanded && (
-        <div className="border-t border-border p-4 space-y-4">
-          <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Architecture</h4>
-            <p className="text-sm text-muted-foreground">{api.architectureSummary}</p>
-          </div>
-          <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Provider Pattern</h4>
-            <p className="text-sm text-muted-foreground">{api.providerPattern}</p>
-          </div>
-          <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Key Objects</h4>
-            <ul className="space-y-1">
-              {api.keyObjects.map((obj) => (
-                <li key={obj.name} className="text-sm">
-                  <span className="font-mono text-primary">{obj.name}</span>
-                  <span className="text-muted-foreground"> — {obj.description}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <h4 className="font-semibold text-sm text-foreground mb-1">Session Model</h4>
-              <p className="text-sm text-muted-foreground">{api.sessionModel}</p>
+      <div className="border-t border-border px-4">
+        <Expander
+          title={`${api.name} details`}
+          open={isExpanded}
+          onOpenChange={() => onToggleExpand()}
+          className="border-b-0"
+        >
+          {isExpanded && (
+            <div className="space-y-4 pb-4">
+              <div>
+                <h4 className="type-eyebrow mb-1">Architecture</h4>
+                <p className="text-sm text-muted-foreground">{api.architectureSummary}</p>
+              </div>
+              <div>
+                <h4 className="type-eyebrow mb-1">Provider Pattern</h4>
+                <p className="text-sm text-muted-foreground">{api.providerPattern}</p>
+              </div>
+              <div>
+                <h4 className="type-eyebrow mb-1">Key Objects</h4>
+                <ul className="space-y-1">
+                  {api.keyObjects.map((obj) => (
+                    <li key={obj.name} className="text-sm">
+                      <span className="font-mono text-primary">{obj.name}</span>
+                      <span className="text-muted-foreground"> — {obj.description}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <h4 className="type-eyebrow mb-1">Session Model</h4>
+                  <p className="text-sm text-muted-foreground">{api.sessionModel}</p>
+                </div>
+                <div>
+                  <h4 className="type-eyebrow mb-1">PQC Status</h4>
+                  <p className="text-sm text-muted-foreground">{api.pqcStatus}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <h4 className="type-eyebrow text-status-success mb-1">Strengths</h4>
+                  <ul className="space-y-0.5">
+                    {api.strengths.map((s, i) => (
+                      <li key={i} className="text-sm text-muted-foreground">
+                        • {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="type-eyebrow text-status-error mb-1">Limitations</h4>
+                  <ul className="space-y-0.5">
+                    {api.limitations.map((s, i) => (
+                      <li key={i} className="text-sm text-muted-foreground">
+                        • {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div>
+                <h4 className="type-eyebrow mb-1">Origin &amp; Year</h4>
+                <p className="text-sm text-muted-foreground">
+                  {api.origin}
+                  {api.yearIntroduced ? ` (${api.yearIntroduced})` : ''}
+                </p>
+              </div>
             </div>
-            <div>
-              <h4 className="font-semibold text-sm text-foreground mb-1">PQC Status</h4>
-              <p className="text-sm text-muted-foreground">{api.pqcStatus}</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <h4 className="font-semibold text-sm text-status-success mb-1">Strengths</h4>
-              <ul className="space-y-0.5">
-                {api.strengths.map((s, i) => (
-                  <li key={i} className="text-sm text-muted-foreground">
-                    • {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-sm text-status-error mb-1">Limitations</h4>
-              <ul className="space-y-0.5">
-                {api.limitations.map((s, i) => (
-                  <li key={i} className="text-sm text-muted-foreground">
-                    • {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Origin &amp; Year</h4>
-            <p className="text-sm text-muted-foreground">
-              {api.origin} ({api.yearIntroduced})
-            </p>
-          </div>
-        </div>
-      )}
+          )}
+        </Expander>
+      </div>
     </div>
   )
 }
@@ -286,7 +284,7 @@ export const APIArchitectureExplorer: React.FC = () => {
             setCompareMode((v) => !v)
             if (compareMode) setSelectedIds(new Set())
           }}
-          className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
             compareMode
               ? 'border-primary text-primary bg-primary/10'
               : 'border-border text-muted-foreground hover:border-primary hover:text-primary'
@@ -298,13 +296,13 @@ export const APIArchitectureExplorer: React.FC = () => {
 
       {/* Compare table */}
       {compareMode && compareApis.length >= 2 && (
-        <div className="glass-panel p-4">
-          <h3 className="font-bold text-foreground mb-4">Side-by-Side Comparison</h3>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <h3 className="type-block-title mb-4">Side-by-Side Comparison</h3>
           <CompareView apis={compareApis} />
         </div>
       )}
       {compareMode && compareApis.length < 2 && (
-        <div className="glass-panel p-4 text-center text-muted-foreground text-sm">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center text-muted-foreground text-sm">
           Select 2–3 APIs using the checkboxes on their cards to compare them side-by-side.
         </div>
       )}
@@ -325,7 +323,7 @@ export const APIArchitectureExplorer: React.FC = () => {
       </div>
 
       {filtered.length === 0 && (
-        <div className="glass-panel p-8 text-center text-muted-foreground">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
           No APIs match the current filters.
         </div>
       )}

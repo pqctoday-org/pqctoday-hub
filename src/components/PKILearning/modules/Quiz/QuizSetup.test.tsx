@@ -45,7 +45,7 @@ describe('Quiz setup: one panel, one question at a time (block 9)', () => {
     expect(line).not.toBeNull()
     const visibleLine = line?.querySelector('p')
     expect(visibleLine).toHaveTextContent(
-      `About this content: questions from pqcquiz · updated ${formatDate(quizMetadata!.lastUpdate, 'day')}.`
+      `About this content: questions from PQC Today Quiz Bank · updated ${formatDate(quizMetadata!.lastUpdate, 'day')}.`
     )
     expect(visibleLine?.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}|\.csv/)
     fireEvent.click(screen.getByRole('button', { name: /^More/ }))
@@ -129,10 +129,29 @@ describe('Quiz setup: one panel, one question at a time (block 9)', () => {
     expect(screen.getByText('1 topic selected')).toBeInTheDocument()
   })
 
+  it('shows a focused module quiz card with an immediate Start button when opened with ?category=', () => {
+    const smallestMeta = QUIZ_CATEGORIES.find((c) => c.id === smallest.id)!
+    renderQuiz(`/learn/quiz?category=${smallest.id}`)
+    expect(screen.getByRole('heading', { name: 'Module quiz' })).toBeInTheDocument()
+    expect(screen.getByText(smallestMeta.label)).toBeInTheDocument()
+    expect(screen.getByText(`${smallest.n} questions`)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Steps' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Add topic: / })).not.toBeInTheDocument()
+
+    // Clicking "Customize quiz options" expands the full setup with the topic still selected
+    fireEvent.click(screen.getByRole('button', { name: 'Customize quiz options' }))
+    expect(screen.getByRole('group', { name: 'Steps' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Add topic: / }).length).toBe(
+      QUIZ_CATEGORIES.length
+    )
+    const card = screen.getByRole('button', { name: `Add topic: ${smallestMeta.label}` })
+    expect(card).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('runs the quiz one question at a time in Check yourself, then shows the results', () => {
     renderQuiz(`/learn/quiz?category=${smallest.id}`)
-    goOn()
-    goOn()
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     for (let n = 1; n <= smallest.n; n++) {
       expect(screen.getAllByLabelText('Check yourself')).toHaveLength(1)

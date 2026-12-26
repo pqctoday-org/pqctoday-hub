@@ -9,6 +9,8 @@ import { useEffect, useRef } from 'react'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SimIntroFooter } from './SimIntroFooter'
+import { Expander } from '@/components/grammar'
 import { FRAMEWORK_PHASE_INTROS } from '@/data/frameworkPhaseIntros.generated'
 import type { PhaseId } from '@/data/frameworkPhases'
 
@@ -65,53 +67,49 @@ export function SimPhaseIntroModal({
           <Button
             type="button"
             variant="ghost"
+            size="icon"
             onClick={onDismiss}
             aria-label="Close and pause"
-            title="Close and pause — Resume or Stop from the play bar"
-            className="absolute right-3 top-3 h-auto rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="absolute right-2 top-2 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X size={16} aria-hidden="true" />
           </Button>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+          <div className="type-eyebrow font-mono font-bold text-primary">
             Up next · what to expect
           </div>
-          <h2 id="sim-phase-intro-heading" className="mt-1 text-lg font-extrabold text-foreground">
+          <h2 id="sim-phase-intro-heading" className="type-section-title mt-1">
             {intro.name}
           </h2>
         </div>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
           {executiveSummary && (
-            <div className="font-mono text-[11px] font-bold uppercase tracking-wide text-primary">
-              Executive decision
-            </div>
+            <div className="type-eyebrow font-mono font-bold text-primary">Executive decision</div>
           )}
-          <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+          <p className="type-body leading-relaxed text-muted-foreground">
             {executiveSummary ?? intro.summary}
           </p>
 
           {executiveSummary && (
-            <details className="rounded-lg border border-border p-3 text-[12.5px] text-muted-foreground">
-              <summary className="cursor-pointer font-semibold">
-                Framework context and exit gate
-              </summary>
-              <p className="mt-2">{intro.summary}</p>
+            <Expander
+              className="rounded-lg border border-border px-3 type-small text-muted-foreground"
+              title="Framework context and exit gate"
+            >
+              <p className="mt-1">{intro.summary}</p>
               {intro.gate && <p className="mt-2">{intro.gate}</p>}
-            </details>
+            </Expander>
           )}
 
           {!executiveSummary && intro.gate && (
             <div className="rounded-lg border border-border bg-muted/40 p-3">
-              <div className="font-mono text-[11px] font-bold uppercase tracking-wide text-primary">
-                Exit gate
-              </div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-foreground">{intro.gate}</p>
+              <div className="type-eyebrow font-mono font-bold text-primary">Exit gate</div>
+              <p className="mt-1 type-small leading-relaxed text-foreground">{intro.gate}</p>
             </div>
           )}
 
           {!executiveSummary && intro.activities.length > 0 && (
             <div>
-              <div className="font-mono text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+              <div className="type-eyebrow font-mono font-bold text-muted-foreground">
                 You&rsquo;ll work through ({intro.activities.length})
               </div>
               <ul className="mt-2 space-y-2">
@@ -120,14 +118,14 @@ export function SimPhaseIntroModal({
                     key={a.title}
                     className="rounded-lg border border-border bg-background/50 p-2.5"
                   >
-                    <div className="text-[13px] font-bold text-foreground">{a.title}</div>
+                    <div className="type-body font-bold text-foreground">{a.title}</div>
                     {a.do && (
-                      <div className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
+                      <div className="mt-0.5 type-small leading-relaxed text-muted-foreground">
                         {a.do}
                       </div>
                     )}
                     {a.output && (
-                      <div className="mt-1 font-mono text-[11px] text-primary">
+                      <div className="mt-1 font-mono type-code text-primary">
                         → produces: {a.output}
                       </div>
                     )}
@@ -138,36 +136,12 @@ export function SimPhaseIntroModal({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-6 py-3">
-          <span className="font-mono text-[11px] text-muted-foreground">
-            Applied Quantum PQC Migration Framework v2.1 by Marin Ivezić ·{' '}
-            <a
-              href="https://creativecommons.org/licenses/by/4.0/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-foreground"
-            >
-              CC BY 4.0
-            </a>
-          </span>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onStop}
-              className="h-auto rounded-lg px-3 py-2 text-[12.5px] font-bold text-foreground"
-            >
-              Stop play
-            </Button>
-            <Button
-              ref={beginRef}
-              onClick={onBegin}
-              className="h-auto rounded-lg bg-primary px-5 py-2 text-[13px] font-extrabold text-background hover:opacity-90"
-            >
-              Begin this phase →
-            </Button>
-          </div>
-        </div>
+        <SimIntroFooter
+          beginLabel="Begin this phase →"
+          beginRef={beginRef}
+          onBegin={onBegin}
+          onStop={onStop}
+        />
       </div>
     </div>
   )

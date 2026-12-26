@@ -167,6 +167,21 @@ describe('PID sample issuance failure recovery', () => {
     expect(state.generate).toHaveBeenCalledTimes(2)
     expect(state.provider).toHaveBeenCalledTimes(1)
   })
+  it('issues the mandatory PID attributes, including place of birth and nationality', async () => {
+    show()
+    start()
+    await finish()
+    const names = (state.mdoc.mock.calls[0][0] as { name: string }[]).map((a) => a.name)
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'family_name',
+        'given_name',
+        'birth_date',
+        'birth_place',
+        'nationality',
+      ])
+    )
+  })
   it('does not commit an unrepresentable credential result', async () => {
     const cyclic: Record<string, unknown> = {}
     cyclic.self = cyclic

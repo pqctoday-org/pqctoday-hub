@@ -7,6 +7,7 @@ import { CANDIDATES, getCandidate } from '../data/candidates'
 import { LIFECYCLE_EVENTS } from '../data/rounds'
 import { FAMILIES } from '../data/families'
 import { LifecycleOutcomeExamples } from '../components/LifecycleOutcomeExamples'
+import { RoleButton } from '@/components/grammar'
 
 interface StandardizationLifecycleProps {
   initialCandidateId?: string
@@ -15,14 +16,16 @@ interface StandardizationLifecycleProps {
 const ROUNDS = [
   {
     id: 'round-1',
+    stageBadge: 'Round 1',
     label: 'Round 1 — Initial submission',
     description:
-      '40 schemes submitted. Public cryptanalysis period opens. NIST checks each submission against the evaluation criteria and runs preliminary benchmarks.',
-    rangeStart: '2023-09-01',
+      '50 schemes submitted, 40 accepted as first-round candidates. Public cryptanalysis period opens. NIST checks each submission against the evaluation criteria and runs preliminary benchmarks.',
+    rangeStart: '2023-07-01',
     rangeEnd: '2024-10-23',
   },
   {
     id: 'round-2',
+    stageBadge: 'Round 2',
     label: 'Round 2 — Refinement and cryptanalysis',
     description:
       '14 schemes advance per NIST IR 8528 (Oct 2024). New cryptanalysis emerges (Ran wedge, Furue–Ikematsu). Teams revise parameters. Candidates that cannot recover are dropped.',
@@ -31,17 +34,19 @@ const ROUNDS = [
   },
   {
     id: 'round-3',
+    stageBadge: 'Round 3',
     label: 'Round 3 — Down-selection',
     description:
-      'Nine schemes advance (14 May 2026): FAEST, MQOM, SDitH, UOV, MAYO, QR-UOV, SNOVA, SQIsign, HAWK. HAWK is withdrawn in July 2026, leaving eight. NIST has set no end date for this round; the bar assumes about two years, an illustrative figure.',
+      'Nine schemes advance (14 May 2026): FAEST, MQOM, SDitH, UOV, MAYO, QR-UOV, SNOVA, SQIsign, HAWK. HAWK is withdrawn in July 2026, leaving eight. Teams could submit changes until 14 August 2026, and the Round 3 specifications revise several parameter sets. NIST has set no end date for this round; this lesson assumes about two years, an illustrative figure.',
     rangeStart: '2026-05-14',
     rangeEnd: '2028-05-14',
   },
   {
-    id: 'standardisation',
-    label: 'Standardisation — Draft FIPS',
+    id: 'standardization',
+    stageBadge: 'Draft FIPS',
+    label: 'Draft FIPS / Standardization',
     description:
-      'Selected schemes move to draft FIPS publications, on dates NIST has not set. Public comment period. Errata cycle. ISO/IEC SC 27 begins adoption. KpqC concluded its competition on 16 January 2025; we found no later Korean standardisation date in the documents we hold.',
+      'Selected schemes move to draft FIPS publications, on dates NIST has not set. Public comment period. Errata cycle. ISO/IEC SC 27 begins adoption. KpqC concluded its competition on 16 January 2025, and in its 22 April 2026 notice reported that Korean Standard (KS) proposals had been submitted for the two KEMs while proposals for the two signatures remained under review, with no final KS publication date set.',
     rangeStart: '2028-05-14',
     rangeEnd: '2029-12-31',
   },
@@ -77,7 +82,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
   return (
     <div className="space-y-6">
       {/* Candidate picker */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <span className="text-sm font-semibold text-foreground">Pick a candidate to follow</span>
           <FilterDropdown
@@ -91,8 +96,8 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
         {candidate && family && (
           <div className={`rounded-md border ${family.borderClass} ${family.bgClass} p-3`}>
             <div className="flex items-baseline justify-between gap-3 flex-wrap">
-              <h3 className={`text-base font-bold ${family.colorClass}`}>{candidate.name}</h3>
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">
+              <h3 className={`type-block-title ${family.colorClass}`}>{candidate.name}</h3>
+              <span className="type-eyebrow text-muted-foreground font-mono">
                 {family.label} · {candidate.hardness}
               </span>
             </div>
@@ -102,11 +107,11 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       </div>
 
       {/* Round timeline */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-base font-bold text-foreground">Standardisation rounds</h3>
+          <h3 className="type-block-title">Standardization lifecycle</h3>
           <span className="text-xs text-muted-foreground">
-            Round {roundIdx + 1} of {ROUNDS.length}
+            {round?.stageBadge} · Stage {roundIdx + 1} of {ROUNDS.length}
           </span>
         </div>
         <div className="grid grid-cols-4 gap-2">
@@ -114,8 +119,9 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
             <Button
               key={r.id}
               variant="ghost"
+              aria-pressed={idx === roundIdx}
               onClick={() => setRoundIdx(idx)}
-              className={`rounded-md border p-2 text-left transition-colors h-auto block ${
+              className={`max-md:min-h-touch rounded-md border p-2 text-left transition-colors h-auto block ${
                 idx === roundIdx
                   ? 'border-primary bg-primary/10'
                   : idx < roundIdx
@@ -124,7 +130,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
               }`}
             >
               <div
-                className={`text-[10px] uppercase tracking-wider font-bold ${
+                className={`type-eyebrow ${
                   idx === roundIdx
                     ? 'text-primary'
                     : idx < roundIdx
@@ -132,7 +138,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
                       : 'text-muted-foreground'
                 }`}
               >
-                Round {idx + 1}
+                {r.stageBadge}
               </div>
               <div className="text-xs font-semibold text-foreground mt-1 leading-tight">
                 {r.label.split('—')[1]?.trim() ?? r.label}
@@ -144,9 +150,9 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
 
       {/* Current round detail */}
       {round && (
-        <div className="glass-panel p-4 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
           <div>
-            <h3 className="text-lg font-bold text-foreground">{round.label}</h3>
+            <h3 className="type-block-title">{round.label}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed mt-1">
               {round.description}
             </p>
@@ -158,16 +164,13 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
                 <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <div className="text-sm font-bold text-status-error mb-1">
-                    {candidate?.name} is affected by cryptanalysis in this round
+                    {candidate?.name} has catalogued events in this round
                   </div>
                   <div className="space-y-2 mt-2">
                     {affectingEvents.map((evt) => (
-                      <div
-                        key={evt.id}
-                        className="rounded border border-status-error/30 bg-card/50 p-2"
-                      >
+                      <div key={evt.id} className="rounded border border-status-error/30 p-2">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[10px] font-mono text-muted-foreground">
+                          <span className="type-code font-mono text-muted-foreground">
                             {evt.date}
                           </span>
                           <span className="text-xs font-semibold text-status-error">
@@ -187,7 +190,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
 
           {eventsInRound.length > 0 && (
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+              <div className="type-eyebrow text-muted-foreground mb-2">
                 All events in this round
               </div>
               <div className="space-y-2">
@@ -208,17 +211,19 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
               <div className="flex items-center gap-2">
                 <CheckCircle size={16} className="text-status-success" />
                 <span className="text-sm text-status-success">
-                  {candidate?.name} is unaffected by cryptanalysis in this round.
+                  No attack on {candidate?.name} is catalogued in this lesson for this round.
                 </span>
               </div>
             </div>
           )}
 
           {eventsInRound.length === 0 && (
-            <div className="rounded-lg border border-border bg-card/40 p-3 flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <Info size={16} className="text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
-                No public events catalogued in this round window yet.
+                {candidate?.status === 'withdrawn'
+                  ? `${candidate.name} was withdrawn in Round 3, so it does not continue into this round. No public events are catalogued in this round window yet.`
+                  : 'No public events catalogued in this round window yet.'}
               </span>
             </div>
           )}
@@ -226,28 +231,28 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       )}
 
       {/* Worked examples: two real outcomes */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <LifecycleOutcomeExamples />
       </div>
 
       {/* Round navigation */}
       <div className="flex justify-between gap-3">
-        <Button
-          variant="ghost"
+        <RoleButton
+          emphasis="secondary"
           onClick={() => setRoundIdx(Math.max(0, roundIdx - 1))}
           disabled={roundIdx === 0}
           className="gap-2"
         >
-          <ChevronLeft size={14} /> Previous round
-        </Button>
-        <Button
-          variant="gradient"
+          <ChevronLeft size={14} /> Previous stage
+        </RoleButton>
+        <RoleButton
+          emphasis="primary"
           onClick={() => setRoundIdx(Math.min(ROUNDS.length - 1, roundIdx + 1))}
           disabled={roundIdx === ROUNDS.length - 1}
           className="gap-2"
         >
-          Next round <ChevronRight size={14} />
-        </Button>
+          Next stage <ChevronRight size={14} />
+        </RoleButton>
       </div>
     </div>
   )

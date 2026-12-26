@@ -122,7 +122,7 @@ export function classifySampleVerify(
     code: Number(m[1]),
     depth: Number(m[2]),
   }))
-  // Observed OpenSSL 3.6 verify revoked-certificate outcome: error 23 at leaf
+  // Observed OpenSSL 3.6.3 verify (re-observed unchanged on 4.1.1) revoked-certificate outcome: error 23 at leaf
   // depth 0, exit status 2. Other errors (including other codes plus 23) do not
   // establish a completed revocation check.
   if (

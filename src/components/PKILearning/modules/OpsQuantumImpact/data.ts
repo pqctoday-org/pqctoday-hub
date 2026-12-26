@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { RoleGuideData } from '../../common/roleGuide/types'
-import { MEASURED_HANDSHAKE_FACTS, formatBytes } from '../VPNSSHModule/data/measuredHandshakeFacts'
+import {
+  MEASURED_HANDSHAKE_FACTS,
+  formatBytes,
+} from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 
 export const OPS_GUIDE_DATA: RoleGuideData = {
   roleId: 'ops',
@@ -30,7 +33,7 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: 'Planning window 2025-2030 (editorial estimate, not a regulatory date)',
       exampleScenario:
-        'Your organization has 2,000 remote workers using IPsec VPN with ECDH key exchange. The security team mandates ML-KEM migration, but 30% of your VPN concentrators don\u2019t support the new protocol version. You face a fleet-wide hardware refresh.',
+        'Your organization has 2,000 remote workers using IPsec VPN with ECDH key exchange. The security team mandates ML-KEM migration, but 30% of your VPN concentrators don\u2019t support the new key exchange. You face a fleet-wide hardware refresh.',
     },
     {
       id: 'monitoring-thresholds',
@@ -39,7 +42,7 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
         'PQC operations have different performance profiles. Existing monitoring baselines, alerts, and SLAs need recalibration.',
       severity: 'high',
       timeframe: 'Planning window 2025-2028 (editorial estimate, not a regulatory date)',
-      exampleScenario: `In this module's illustration, your TLS handshake alerts were tuned for classical handshakes. Hybrid ML-KEM key exchange makes handshake messages larger (in the Hub's sample capture, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.clientHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.clientHelloBytes)} B more in the ClientHello for X25519MLKEM768 and ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.serverHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.serverHelloBytes)} B more in the ServerHello), and for IKEv2 VPNs adds an extra IKE_INTERMEDIATE round trip. After PQC migration, size- and latency-based alerts fire false positives until thresholds are re-baselined from your own measurements. Meanwhile, real performance issues are lost in the noise.`,
+      exampleScenario: `In this example, your TLS handshake alerts were tuned for classical handshakes. Hybrid ML-KEM key exchange makes handshake messages larger (in the Hub's sample capture, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.clientHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.clientHelloBytes)} B more in the ClientHello for X25519MLKEM768 and ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.serverHelloBytes - MEASURED_HANDSHAKE_FACTS.classical.serverHelloBytes)} B more in the ServerHello), and for IKEv2 VPNs adds an extra IKE_INTERMEDIATE round trip. After PQC migration, size- and latency-based alerts may fire for the wrong reason until thresholds are re-baselined from your own measurements. Real performance issues can then be lost in the noise.`,
     },
     {
       id: 'deployment-pipelines',
@@ -131,7 +134,8 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       id: 'tls-config',
       category: 'Certificate Operations',
       skill: 'PQC TLS Configuration',
-      description: 'Configuring servers, load balancers, and proxies for PQC TLS cipher suites.',
+      description:
+        'Configuring servers, load balancers, and proxies for PQC TLS named groups and signature schemes.',
       targetLevel: 'advanced',
       linkedModules: [
         { id: 'tls-basics', label: 'TLS Basics' },
@@ -146,7 +150,8 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
         'Configuring IPsec IKEv2 with ML-KEM and SSH with PQC key exchange across device fleets.',
       targetLevel: 'intermediate',
       linkedModules: [
-        { id: 'vpn-ssh-pqc', label: 'VPN/SSH PQC' },
+        { id: 'vpn-pqc', label: 'VPN PQC' },
+        { id: 'ssh-pqc', label: 'SSH PQC' },
         { id: 'network-security-pqc', label: 'Network Security' },
       ],
     },
@@ -216,7 +221,8 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       name: 'Network Protocol Migration',
       description: 'Configure VPN, SSH, and web gateways for PQC key exchange.',
       modules: [
-        { id: 'vpn-ssh-pqc', label: 'VPN/SSH PQC' },
+        { id: 'vpn-pqc', label: 'VPN PQC' },
+        { id: 'ssh-pqc', label: 'SSH PQC' },
         { id: 'web-gateway-pqc', label: 'Web Gateways' },
       ],
     },
@@ -304,12 +310,13 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       id: 'qw-ssh-check',
       label: 'Check your OpenSSH version',
       description:
-        'OpenSSH 8.5 added sntrup761x25519-sha512 (default from 9.0); OpenSSH 9.9 added mlkem768x25519-sha256, which is the default from 10.0. Run `ssh -V` on your servers.',
+        'OpenSSH 8.5 added sntrup761x25519-sha512@openssh.com (default from 9.0; 9.9 also accepts the name without the suffix); OpenSSH 9.9 added mlkem768x25519-sha256, which is the default from 10.0. Run `ssh -V` on your servers.',
     },
     {
       id: 'qw-vpn-vendor',
       label: 'Check your VPN vendor\u2019s PQC roadmap',
-      description: 'Cisco, Palo Alto, and Fortinet have published PQC support timelines.',
+      description:
+        'Cisco has published a Secure Firewall PQC roadmap; Fortinet and Palo Alto Networks document PQC features. Check your own product and version.',
     },
   ],
 

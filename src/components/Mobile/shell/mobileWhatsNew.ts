@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useVersionStore } from '@/store/useVersionStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
-import { getUnseenChangelogSections } from '@/components/ui/WhatsNewModal'
+import { getUnseenChangelogSections } from '@/utils/unseenChangelog'
 
 export interface MobileWhatsNewStatus {
   hasUnread: boolean

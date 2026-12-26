@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { ChevronDown, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import clsx from 'clsx'
 import { useNavigate } from 'react-router'
 import { Button } from '../ui/button'
+import { Expander } from '@/components/grammar'
 import type { LibraryEnrichment } from '../../data/libraryEnrichmentData'
 import type { Leader } from '../../data/leadersData'
 import { LeaderDetailPopover } from '../Leaders/LeaderDetailPopover'
@@ -53,7 +54,8 @@ const FEATURE_ROUTES_RAW: Record<string, string> = {
   'hybrid-crypto': '/learn/hybrid-crypto',
   'crypto-agility': '/learn/crypto-agility',
   'tls-basics': '/learn/tls-basics',
-  'vpn-ssh-pqc': '/learn/vpn-ssh-pqc',
+  'vpn-pqc': '/learn/vpn-pqc',
+  'ssh-pqc': '/learn/ssh-pqc',
   'email-signing': '/learn/email-signing',
   'pki-workshop': '/learn/pki-workshop',
   'kms-pqc': '/learn/kms-pqc',
@@ -120,9 +122,7 @@ function DimensionLeaders({
 }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        Leaders in PQC Today
-      </h5>
+      <h5 className="type-eyebrow mb-1">Leaders in PQC Today</h5>
       <div className="flex flex-wrap gap-2 mt-1">
         {leaders.map((leader) => (
           <Button
@@ -155,9 +155,7 @@ function DimensionLeaders({
 function DimensionText({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {label}
-      </h5>
+      <h5 className="type-eyebrow mb-1">{label}</h5>
       <p className="text-sm text-foreground leading-relaxed">{value}</p>
     </div>
   )
@@ -174,9 +172,7 @@ function DimensionTags({
 }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {label}
-      </h5>
+      <h5 className="type-eyebrow mb-1">{label}</h5>
       <div className="flex flex-wrap gap-1">
         {items.map((item) => (
           <span
@@ -197,9 +193,7 @@ function DimensionTags({
 function DimensionBullets({ label, items }: { label: string; items: string[] }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {label}
-      </h5>
+      <h5 className="type-eyebrow mb-1">{label}</h5>
       <ul className="space-y-1 pl-4">
         {items.map((item, i) => (
           <li key={i} className="text-sm text-foreground leading-relaxed list-disc">
@@ -222,9 +216,7 @@ function DimensionLinks({
 }) {
   return (
     <div>
-      <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {label}
-      </h5>
+      <h5 className="type-eyebrow mb-1">{label}</h5>
       <div className="flex flex-wrap gap-1">
         {items.map((item) => {
           const route = resolveFeatureRoute(item)
@@ -272,9 +264,7 @@ function DimensionSection({
 }) {
   return (
     <div className={clsx(!isFirst && 'border-t border-border/30 pt-3')}>
-      <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">
-        {title}
-      </h4>
+      <h4 className="type-eyebrow text-muted-foreground mb-2">{title}</h4>
       <div className="space-y-3">{children}</div>
     </div>
   )
@@ -344,34 +334,25 @@ export const DocumentAnalysis = ({ enrichment, relatedLeaders }: DocumentAnalysi
   if (!hasAnyDimension) return null
 
   return (
-    <div className="glass-panel rounded-2xl p-3">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full h-auto min-h-touch md:min-h-0 items-center justify-between px-1 py-1.5"
-        aria-expanded={open}
-      >
-        <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
-          <Sparkles size={16} className="text-primary" />
-          Document Analysis
-        </div>
-        <ChevronDown
-          size={16}
-          className={clsx(
-            'text-muted-foreground transition-transform duration-200',
-            open && 'rotate-180'
-          )}
-        />
-      </Button>
-
+    <div className="glass-panel rounded-2xl px-3 py-1">
       <LeaderDetailPopover
         isOpen={selectedLeader !== null}
         onClose={() => setSelectedLeader(null)}
         leader={selectedLeader}
       />
 
-      {open && (
-        <div className="mt-3 space-y-4 pl-1">
+      <Expander
+        open={open}
+        onOpenChange={setOpen}
+        className="border-b-0"
+        title={
+          <span className="inline-flex items-center gap-2 font-semibold text-foreground text-sm">
+            <Sparkles size={16} className="text-primary" aria-hidden="true" />
+            Document Analysis
+          </span>
+        }
+      >
+        <div className="mt-2 space-y-4 pl-1">
           {hasCoreAnalysis && (
             <DimensionSection title="Core Analysis" isFirst>
               {enrichment.mainTopic && (
@@ -465,9 +446,7 @@ export const DocumentAnalysis = ({ enrichment, relatedLeaders }: DocumentAnalysi
 
               {enrichment.regionsAndBodies && (
                 <div>
-                  <h5 className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-                    Regions & Bodies
-                  </h5>
+                  <h5 className="type-eyebrow mb-1">Regions & Bodies</h5>
                   <div className="space-y-1.5">
                     {enrichment.regionsAndBodies.regions.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1">
@@ -654,7 +633,7 @@ export const DocumentAnalysis = ({ enrichment, relatedLeaders }: DocumentAnalysi
             </DimensionSection>
           )}
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

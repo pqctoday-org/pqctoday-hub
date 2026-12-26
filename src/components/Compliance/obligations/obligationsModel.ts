@@ -123,6 +123,22 @@ export function buildRegister(
   profile: UserProfile,
   frameworks: ComplianceFramework[] = complianceFrameworks
 ): ObligationRow[] {
+  if (profile.country && profile.country.includes(',')) {
+    const countries = profile.country
+      .split(',')
+      .map((c) => c.trim())
+      .filter(Boolean)
+    const byId = new Map<string, ObligationRow>()
+    for (const c of countries) {
+      for (const row of buildObligations({ ...profile, country: c }, frameworks)) {
+        const existing = byId.get(row.framework.id)
+        if (!existing || TIER_ORDER.indexOf(row.tier) < TIER_ORDER.indexOf(existing.tier)) {
+          byId.set(row.framework.id, row)
+        }
+      }
+    }
+    return Array.from(byId.values())
+  }
   if (profile.country || profile.industry) return buildObligations(profile, frameworks)
   return frameworks.map((framework) => {
     const { count, sources } = resolveRequirements(framework)

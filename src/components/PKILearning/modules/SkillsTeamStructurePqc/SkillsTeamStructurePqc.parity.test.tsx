@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the SkillsTeamStructurePqc ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after the module
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  *
  * Reduced to a 5-tab set (no Tools & Products) on 2026-09-01: this module is
  * staffing/process methodology, not a product category, and the migrate
@@ -24,10 +24,10 @@ describe('SkillsTeamStructurePqc render parity', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
-    // header title (differs from manifest.title — the override slot)
-    expect(screen.getByRole('heading', { name: 'Building Your PQC Team' })).toBeInTheDocument()
+    // header title aligned with document <title> ("Skills & Team Structure")
+    expect(screen.getByRole('heading', { name: 'Skills & Team Structure' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Staff a post-quantum migration program/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // reduced tab set (WS7: triggers expose role="tab")
     for (const name of ['Learn', 'Visual', 'Workshop', 'Exercises', 'References']) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()

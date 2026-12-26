@@ -190,7 +190,9 @@ const ALIGN_BADGE: Record<RefreshAlignment, { label: string; cls: string }> = {
   unknown: { label: 'Timing unknown', cls: 'border-border bg-muted text-muted-foreground' },
 }
 
-export const RefreshCycleAlignment: React.FC = () => {
+export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<SavedRefreshInputs>('refresh-cycle-alignment')
   const cswp39Ref = getCswp39RefForArtifactType('refresh-cycle-alignment')
@@ -213,16 +215,47 @@ export const RefreshCycleAlignment: React.FC = () => {
     }
   })
 
-  const loadSample = () =>
+  const loadSample = () => {
+    const baseYear = new Date().getFullYear()
+    const sampleData: Array<{
+      nextRefreshYear: string
+      pqcTaskToEmbed: string
+      taskTargetYear?: string
+      interimAction?: string
+    }> = [
+      {
+        nextRefreshYear: String(baseYear + 1),
+        pqcTaskToEmbed: 'Enable TLS 1.3 X25519MLKEM768 hybrid key exchange on public edge',
+        taskTargetYear: String(baseYear + 2),
+      },
+      {
+        nextRefreshYear: String(baseYear + 2),
+        pqcTaskToEmbed: 'Upgrade HSM firmware to FIPS 140-3 PQC-capable release',
+        taskTargetYear: String(baseYear + 3),
+      },
+      {
+        nextRefreshYear: String(baseYear + 5),
+        pqcTaskToEmbed: 'Migrate legacy VPN concentrators to ML-KEM hybrid IKEv2 (RFC 9370)',
+        taskTargetYear: String(baseYear + 3),
+        interimAction:
+          'Deploy crypto-agile gateway in front of legacy concentrators until hardware refresh',
+      },
+    ]
     setState({
       planningHorizonYears: '3',
-      rows: SEED_PROGRAM_NAMES.map((programName) => ({
+      rows: SEED_PROGRAM_NAMES.map((programName, idx) => ({
         id: newId(),
         programName,
-        nextRefreshYear: '',
-        pqcTaskToEmbed: '',
+        nextRefreshYear: sampleData[idx]?.nextRefreshYear ?? String(baseYear + 2),
+        pqcTaskToEmbed:
+          sampleData[idx]?.pqcTaskToEmbed ?? 'Include PQC algorithm & CBOM requirement in RFP',
+        ...(sampleData[idx]?.taskTargetYear
+          ? { taskTargetYear: sampleData[idx].taskTargetYear }
+          : {}),
+        ...(sampleData[idx]?.interimAction ? { interimAction: sampleData[idx].interimAction } : {}),
       })),
     })
+  }
 
   const set = <K extends keyof RefreshState>(key: K, value: RefreshState[K]) =>
     setState((prev) => ({ ...prev, [key]: value }))
@@ -302,12 +335,14 @@ export const RefreshCycleAlignment: React.FC = () => {
           },
         ]}
       />
+
       <header className="flex items-start gap-3">
-        <CalendarClock size={24} className="text-primary shrink-0 mt-0.5" />
+        <CalendarClock
+          size={24}
+          className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'}
+        />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
-            Refresh-Cycle Alignment
-          </h2>
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>Refresh-Cycle Alignment</h2>
           <p className="text-sm text-muted-foreground">
             Phase 4 — Roadmap &amp; Governance (Activity 4.3)
             {cswp39Ref && (
@@ -324,10 +359,10 @@ export const RefreshCycleAlignment: React.FC = () => {
             separately.
           </p>
           {/* The strategy had no citation at all, though the standard states it
-              directly. Cycle LENGTHS are deliberately not asserted anywhere in
-              this tool — every refresh year below is user-entered, because we
-              have no citable source for typical cycle lengths and inventing
-              plausible ones would be worse than asking. (Audit 2026-08-10, W5.) */}
+                directly. Cycle LENGTHS are deliberately not asserted anywhere in
+                this tool — every refresh year below is user-entered, because we
+                have no citable source for typical cycle lengths and inventing
+                plausible ones would be worse than asking. (Audit 2026-08-10, W5.) */}
           <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
             NIST CSWP 39-upd1 §5 names this directly, listing among a crypto-agility strategic
             plan&apos;s key activities the &ldquo;time, cost, and ease to migrate and mitigate in
@@ -349,8 +384,8 @@ export const RefreshCycleAlignment: React.FC = () => {
         </div>
       </header>
 
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Planning horizon</h3>
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Planning horizon</h3>
         <div className="block">
           <label htmlFor="refresh-horizon" className="text-xs font-medium text-muted-foreground">
             Planning horizon (years) — end:{' '}
@@ -387,8 +422,8 @@ export const RefreshCycleAlignment: React.FC = () => {
         )}
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">
           Refresh programs · {rowCount} program{rowCount === 1 ? '' : 's'}
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -471,7 +506,7 @@ export const RefreshCycleAlignment: React.FC = () => {
                     placeholder="e.g. 2027"
                   />
                   <span
-                    className={`mt-1 inline-block rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${badge.cls}`}
+                    className={`mt-1 inline-block rounded-full border px-1.5 py-0.5 type-small font-semibold ${badge.cls}`}
                   >
                     {badge.label}
                   </span>

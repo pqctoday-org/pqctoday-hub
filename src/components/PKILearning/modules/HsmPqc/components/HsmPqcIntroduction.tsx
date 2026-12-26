@@ -28,12 +28,12 @@ import {
   KEY_SIZE_COMPARISONS,
 } from '../data/hsmConstants'
 import { HSM_VENDORS, STATUS_LABELS, getVendorPqcSupportStatus } from '../data/hsmVendorData'
-import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { HARDWARE_MAINTENANCE_SECTION } from '../data/hardwareMaintenanceSection'
+import { RoleButton } from '@/components/grammar'
 
 interface HsmPqcIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -45,7 +45,7 @@ const VendorStatusBadge: React.FC<{ vendorId: string }> = ({ vendorId }) => {
   if (!vendor) return null
   const status = STATUS_LABELS[getVendorPqcSupportStatus(vendor)]
   return (
-    <span className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}>
+    <span className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}>
       {status.label}
     </span>
   )
@@ -58,13 +58,13 @@ const LabQuote: React.FC<{ source: string; children: React.ReactNode }> = ({
 }) => (
   <blockquote className="border-l-2 border-primary/30 pl-3 text-xs text-foreground/80">
     &ldquo;{children}&rdquo;{' '}
-    <cite className="text-[10px] not-italic text-muted-foreground">({source})</cite>
+    <cite className="type-small not-italic text-muted-foreground">({source})</cite>
   </blockquote>
 )
 
 /** Links to the Library rows a card's statements come from. */
 const LibLinks: React.FC<{ refs: { id: string; label: string }[] }> = ({ refs }) => (
-  <p className="text-[11px]">
+  <p className="type-small">
     Library:{' '}
     {refs.map((r, i) => (
       <React.Fragment key={r.id}>
@@ -115,7 +115,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               },
               {
                 level: 'Level 2',
-                desc: 'Tamper-evidence (seals, coatings). Role-based authentication. Minimum OS requirements.',
+                desc: 'Tamper-evidence (seals, coatings). Role-based authentication.',
               },
               {
                 level: 'Level 3',
@@ -135,7 +135,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           {/* Architecture Diagram */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-3">HSM Integration Architecture</h3>
+            <h3 className="type-block-title mb-3">HSM Integration Architecture</h3>
             <div className="flex flex-col items-center gap-2 text-xs font-mono text-foreground">
               <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                 Application (TLS Server, CA, Key Manager)
@@ -160,7 +160,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           </div>
 
           {/* On-prem vs Cloud side by side */}
-          <h3 className="text-sm font-bold text-foreground">On-Prem vs Cloud HSM</h3>
+          <h3 className="type-block-title">On-Prem vs Cloud HSM</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center gap-2 mb-2">
@@ -223,8 +223,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           </p>
 
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
-            <h3 className="text-sm font-bold text-foreground mb-2">New PQC Key Types</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <h3 className="type-block-title mb-2">New PQC Key Types</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="font-mono text-primary">CKK_ML_KEM</span>
                 <p className="text-muted-foreground mt-1">
@@ -243,13 +243,29 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   overflow.
                 </p>
               </div>
+              <div>
+                <span className="font-mono text-primary">CKK_SLH_DSA (0x0000004b)</span>
+                <p className="text-muted-foreground mt-1">
+                  Key type for SLH-DSA (FIPS 205) stateless hash-based signatures in PKCS#11 v3.2.
+                  Public keys stay compact (32–64 B), while signatures range from 7,856 B
+                  (SLH-DSA-128s) to 49,856 B (SLH-DSA-256f), making dynamic null-buffer output
+                  sizing essential.
+                </p>
+              </div>
             </div>
+            <p className="text-xs text-muted-foreground mt-3">
+              Practice live PKCS#11 v3.2 key generation, encapsulation and signing calls in the{' '}
+              <Link to="/playground/hsm" className="text-primary underline hover:text-foreground">
+                SoftHSMv3 PKCS#11 Playground
+              </Link>
+              .
+            </p>
           </div>
 
           {/* Classical Mechanisms Table */}
-          <h3 className="text-sm font-bold text-foreground">Classical Mechanisms (v2.40+)</h3>
+          <h3 className="type-block-title">Classical Mechanisms</h3>
           <ResponsiveTable
-            caption="Classical PKCS#11 mechanisms from v2.40"
+            caption="Classical PKCS#11 mechanisms"
             testId="hsm-classical-mechanisms"
             head={['Mechanism', 'Code', 'Description', 'Key Size']}
             rows={classicalMechanisms.map((m) => [
@@ -269,7 +285,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           />
 
           {/* PQC Mechanisms Table */}
-          <h3 className="text-sm font-bold text-foreground">PQC Mechanisms (v3.2)</h3>
+          <h3 className="type-block-title">PQC Mechanisms (v3.2)</h3>
           <ResponsiveTable
             caption="Post-quantum PKCS#11 mechanisms in v3.2"
             testId="hsm-pqc-mechanisms"
@@ -299,7 +315,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             signature. Measure the actual API output before sizing a buffer for a certificate or
             exported key.
           </p>
-          <h3 className="text-sm font-bold text-foreground">Buffer Size Impact</h3>
+          <h3 className="type-block-title">Buffer Size Impact</h3>
           <ResponsiveTable
             caption="Key, signature and ciphertext sizes by algorithm"
             testId="hsm-buffer-sizes"
@@ -347,17 +363,17 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           {['Thales Luna HSM', 'Entrust nShield', 'Utimaco uTrust HSM'].map((name) => (
             <div key={name} className="rounded border border-border p-3">
-              <h3 className="font-bold">{name}</h3>
+              <h3 className="type-block-title">{name}</h3>
               <HsmCapabilityEvidence softwareName={name} />
             </div>
           ))}
-          <h3 className="font-bold">Version-specific documentation examples</h3>
+          <h3 className="type-block-title">Version-specific documentation examples</h3>
           <p>These examples do not establish the current certification scope of another version.</p>
           <div className="grid grid-cols-1 gap-4">
             {/* Thales Luna */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Thales Luna Network HSM 7</h3>
+                <h3 className="type-block-title">Thales Luna Network HSM 7</h3>
                 <VendorStatusBadge vendorId="thales-luna" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -383,7 +399,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               <div className="mt-3 space-y-1 text-xs text-muted-foreground">
                 <p>
                   <strong>Upgrade Path:</strong> In-place firmware upgrade from v7.8.x. Existing
-                  keys preserved. Luna Client must be upgraded to 10.9.2+.
+                  keys preserved. Luna Client must be upgraded to 10.9.0 or newer.
                 </p>
                 <p>
                   <strong>Unique Features:</strong> PQC integrated into core firmware (no external
@@ -396,7 +412,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Entrust nShield */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Entrust nShield 5</h3>
+                <h3 className="type-block-title">Entrust nShield 5</h3>
                 <VendorStatusBadge vendorId="entrust-nshield" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -454,7 +470,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Utimaco */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">
+                <h3 className="type-block-title">
                   Utimaco u.trust GP HSM Se-Series (Quantum Protect)
                 </h3>
                 <VendorStatusBadge vendorId="utimaco" />
@@ -506,10 +522,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Securosys (on-prem appliance) */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">
-                  Securosys Primus HSM CyberVault
-                </h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
+                <h3 className="type-block-title">Securosys Primus HSM CyberVault</h3>
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
                   PQC LISTED
                 </span>
               </div>
@@ -629,12 +643,12 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           {['AWS CloudHSM', 'Google Cloud HSM', 'Azure Dedicated HSM (Thales Luna 7)'].map(
             (name) => (
               <div key={name} className="rounded border border-border p-3">
-                <h3 className="font-bold">{name}</h3>
+                <h3 className="type-block-title">{name}</h3>
                 <HsmCapabilityEvidence softwareName={name} />
               </div>
             )
           )}
-          <h3 className="font-bold">Version-specific documentation examples</h3>
+          <h3 className="type-block-title">Version-specific documentation examples</h3>
           <p>
             Read the source dates and product identities separately. A provider's service statement
             and a module certificate can describe different scopes.
@@ -660,10 +674,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 generates and uses ML-DSA keys inside the HSM through vendor-defined PKCS#11
                 mechanisms. AWS documents ML-DSA as available in FIPS mode on hsm2m.medium clusters
                 from 1 September 2026, while the NIST Security Policy for the same module (CMVP
-                #4703) lists ML-DSA and ML-KEM as non-approved services and the certificate lists no
-                PQC algorithm among its approved ones; we have not found a document that reconciles
-                the two (see the AWS CloudHSM card). Azure Dedicated HSM is a Thales Luna 7
-                appliance: Azure lists no PQC algorithm, and ML-KEM and ML-DSA come with Luna
+                #4703) lists ML-DSA and ML-KEM as non-approved algorithms and the certificate lists
+                no PQC algorithm among its approved ones; we have not found a document that
+                reconciles the two (see the AWS CloudHSM card). Azure Dedicated HSM is a Thales Luna
+                7 appliance: Azure lists no PQC algorithm, and ML-KEM and ML-DSA come with Luna
                 firmware 7.9 if the customer upgrades, after consulting Thales Support (the service
                 is retiring &mdash; no new customer onboardings); Google Cloud KMS lists its PQC
                 algorithms at the software protection level only, with none for HSM keys (AWS and
@@ -676,8 +690,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* AWS CloudHSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">AWS CloudHSM</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
+                <h3 className="type-block-title">AWS CloudHSM</h3>
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/20">
                   LIMITED
                 </span>
               </div>
@@ -691,8 +705,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 <div>
                   <span className="text-muted-foreground">FIPS:</span>{' '}
                   <span className="text-foreground">
-                    hsm2m.medium: FIPS 140-3 Level 3, CMVP #4703 (Marvell LS2 HSM Family); the
-                    certificate lists no PQC algorithm among its approved ones
+                    hsm2m.medium: AWS cites FIPS 140-3 Level 3 CMVP #4703 (Marvell LS2 HSM Family,
+                    updated 12 Nov 2026; no PQC approved); Marvell&apos;s separate CMVP #5588 (LS2
+                    HSM Family module, 16 Nov 2026) approves ML-KEM and ML-DSA
                   </span>
                 </div>
               </div>
@@ -702,20 +717,27 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   PKCS#11 mechanisms (CKM_CLOUDHSM_ML_DSA_KEY_PAIR_GEN, CKM_CLOUDHSM_ML_DSA and
                   CKM_CLOUDHSM_EXT_MU_ML_DSA), not the standard v3.2 CKM_ML_DSA; AWS&apos;s PKCS#11
                   library is documented as compliant with PKCS#11 version 2.40. AWS-LC has its own
-                  CMVP certificates as a Level 1 software module (AWS-LC 3, #5298/#5314, approve
-                  ML-KEM but not ML-DSA); they do not change the HSM&apos;s Level 3 certificate.
-                  Checked 23 Oct 2026.
+                  CMVP certificates as a Level 1 software module (AWS-LC 3 #5298/#5314 approve
+                  ML-KEM; AWS-LC 4 #5595/#5596, validated 19 Nov 2026, approve ML-KEM and ML-DSA);
+                  they do not change the HSM&apos;s Level 3 certificate. Checked 18 Dec 2026.
                 </p>
                 <div className="bg-warning/10 rounded-lg p-3 border border-warning/20 space-y-2">
-                  <h4 className="text-xs font-bold text-foreground">
-                    ML-DSA and FIPS: two statements we could not reconcile
+                  <h4 className="type-block-title">
+                    ML-DSA and FIPS: CMVP #4703 vs. Marvell CMVP #5588 and exact firmware builds
                   </h4>
                   <p>
                     &ldquo;Available in FIPS mode&rdquo; and &ldquo;listed on the certificate&rdquo;
                     are different claims. FIPS mode is an AWS cluster setting; the certificate and
                     its Security Policy are NIST CMVP documents, which speak of an &ldquo;approved
-                    mode of operation&rdquo;. The AWS pages we read do not say the two are the same.
-                    We show both statements and prefer neither.
+                    mode of operation&rdquo;. Even when the hardware vendor receives a new PQC
+                    certificate for the module family — Marvell&apos;s <strong>CMVP #5588</strong> (
+                    <em>LS2 HSM Family module</em>, FIPS 140-3 Level 3, validated 16 Nov 2026) now
+                    lists <strong>ML-KEM and ML-DSA</strong> among its approved algorithms — you
+                    cannot assume module-family equivalence for a cloud HSM service until you verify
+                    that the cloud provider&apos;s deployed appliance and firmware build match the
+                    exact validated firmware version on #5588 rather than classical-only #4703.
+                    Where AWS documentation and #4703 conflict, we show both statements and prefer
+                    neither.
                   </p>
                   <p className="font-medium text-foreground">AWS documentation says:</p>
                   <LabQuote source="AWS CloudHSM User Guide, CloudHSM CLI, key generate-asymmetric-pair ml-dsa; read 23 Oct 2026">
@@ -727,9 +749,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                     and algorithms can be used.
                   </LabQuote>
                   <p className="font-medium text-foreground">
-                    The NIST Security Policy for the same module says (CMVP #4703, Marvell LS2 HSM
-                    Family, policy dated January 29, 2026; NIST&apos;s certificate page shows its
-                    latest update on 26 February 2026):
+                    The NIST Security Policy for CMVP #4703 says (Marvell LS2 HSM Family, policy
+                    dated January 29, 2026; latest certificate update 12 November 2026, still with
+                    no PQC algorithm in the approved list):
                   </p>
                   <p>
                     Table 6, &ldquo;Non-Approved Algorithms Not Allowed in the Approved Mode of
@@ -748,9 +770,12 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   </LabQuote>
                   <p>
                     <strong>What to do with it:</strong> for a procurement or an audit, ask AWS in
-                    writing which statement applies to your cluster, and which CMVP certificate or
-                    update covers ML-DSA. Until then treat ML-DSA on CloudHSM as available but not
-                    shown to be on the certificate.
+                    writing whether your <code className="font-mono">hsm2m.medium</code> cluster
+                    runs the exact validated firmware version covered by Marvell{' '}
+                    <strong>CMVP #5588</strong> (which approves ML-KEM and ML-DSA) or a firmware
+                    build covered only by <strong>CMVP #4703</strong> (which lists no PQC
+                    algorithm). Never infer FIPS-approved PQC coverage from shared{' '}
+                    <em>LS2 HSM Family</em> hardware naming alone.
                   </p>
                 </div>
                 <p>
@@ -765,8 +790,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Azure Cloud HSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Azure Cloud HSM</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
+                <h3 className="type-block-title">Azure Cloud HSM</h3>
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NONE LISTED
                 </span>
               </div>
@@ -823,8 +848,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Azure Managed HSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Azure Managed HSM</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
+                <h3 className="type-block-title">Azure Managed HSM</h3>
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NONE LISTED
                 </span>
               </div>
@@ -892,7 +917,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Azure Dedicated HSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Azure Dedicated HSM</h3>
+                <h3 className="type-block-title">Azure Dedicated HSM</h3>
                 <VendorStatusBadge vendorId="azure-dhsm" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -907,7 +932,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   <span className="text-muted-foreground">FIPS:</span>{' '}
                   <span className="text-foreground">
                     FIPS 140-2 Level 3 (Azure documents client software 7.2 and validated firmware
-                    7.0.3)
+                    7.0.3). FIPS 140-2 certificates have been Historical since September 2026.
                   </span>
                 </div>
               </div>
@@ -930,8 +955,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Google Cloud HSM */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-foreground">Google Cloud HSM</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
+                <h3 className="type-block-title">Google Cloud HSM</h3>
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NOT IN HSM
                 </span>
               </div>
@@ -945,7 +970,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 </div>
                 <div>
                   <span className="text-muted-foreground">FIPS:</span>{' '}
-                  <span className="text-foreground">FIPS 140-2 Level 3</span>
+                  <span className="text-foreground">
+                    Google states FIPS 140-3 Level 3 or FIPS 140-2 Level 3 hardware
+                  </span>
                 </div>
               </div>
               <div className="mt-3 text-xs text-muted-foreground space-y-1">
@@ -957,9 +984,11 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   single-tenant HSM protection levels list none (page read 23 Oct 2026).
                 </p>
                 <p>
-                  <strong>Hardware:</strong> Google&apos;s Cloud HSM architecture page says Cloud
-                  HSM uses Marvell LiquidSecurity HSMs (certificate #4399) in FIPS 140-2 Level 3
-                  certified hardware security modules.
+                  <strong>Hardware:</strong> Google&apos;s Cloud HSM architecture page (updated 16
+                  Dec 2026) says Cloud HSM uses Marvell LiquidSecurity HSMs and cites certificate
+                  #4700 (firmware 2.09; FIPS 140-3, Active) and certificate #4399 (firmware 3.4;
+                  FIPS 140-2, now Historical). Neither lists ML-KEM or ML-DSA, and both name the
+                  Marvell module, not Cloud HSM.
                 </p>
               </div>
             </div>
@@ -967,10 +996,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             {/* Tessera: specification stage */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h3 className="text-sm font-bold text-foreground">
-                  Tessera (specification and open designs)
-                </h3>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
+                <h3 className="type-block-title">Tessera (specification and open designs)</h3>
+                <span className="type-small px-2 py-0.5 rounded border font-bold bg-muted/50 text-muted-foreground border-border">
                   NO PRODUCT OR CERTIFICATE YET
                 </span>
               </div>
@@ -986,10 +1013,11 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   Tessera. Tessera&apos;s Chip Requirements say it &ldquo;MUST have a Caliptra 2.2
                   subsystem root of trust&rdquo;; the Caliptra specifications and figures in this
                   module and in PQC Hardware Acceleration come from the Caliptra 2.1 documentation,
-                  and Microsoft&apos;s 13 October 2026 post says Caliptra 2.2 is &ldquo;scheduled
-                  for release in December&rdquo;. (Tessera Definition and Chip Requirements
-                  specifications v0.5.0, the DARC specification, the SDK README and Microsoft&apos;s
-                  Project Tessera announcement, read 8 Nov 2026.){' '}
+                  and Microsoft&apos;s 13 October 2026 post said Caliptra 2.2 was &ldquo;scheduled
+                  for release in December&rdquo;; the CHIPS Alliance published &ldquo;Caliptra RTL
+                  v2.2.0 Release&rdquo; on 15 December 2026. (Tessera Definition and Chip
+                  Requirements specifications v0.5.0, the DARC specification, the SDK README and
+                  Microsoft&apos;s Project Tessera announcement, read 8 Nov 2026.){' '}
                   <Link
                     to="/learn/arch-quantum-impact?tab=workshop&step=5"
                     className="text-primary hover:underline"
@@ -1023,6 +1051,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                     {
                       id: 'Advancing-hardware-security-through-open-source-collaboratio',
                       label: 'Microsoft OCP 2026 post (Caliptra 2.2)',
+                    },
+                    {
+                      id: 'Caliptra-RTL-v2.2.0',
+                      label: 'Caliptra RTL v2.2.0 release (CHIPS Alliance)',
                     },
                   ]}
                 />
@@ -1065,7 +1097,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               If a vendor has publicly documented that a module mitigates a specific attack, FIPS
               140-3 IG 12.A makes the lab address that claim:
             </p>
-            <LabQuote source="FIPS 140-3 IG 12.A, Resolution, p. 132">
+            <LabQuote source="FIPS 140-3 IG 12.A, Resolution, p. 136">
               If a cryptographic module has been purposely designed, built and publicly documented
               to mitigate one or more specific attacks, this section is applicable and AS12.01
               through AS12.04 (as applicable) shall be addressed regardless if the vendor of the
@@ -1093,10 +1125,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                               : 'text-muted-foreground'
                         }
                       />
-                      <h3 className="text-sm font-bold text-foreground">{vector.name}</h3>
+                      <h3 className="type-block-title">{vector.name}</h3>
                     </div>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${
+                      className={`type-small px-2 py-0.5 rounded border font-bold shrink-0 ${
                         vector.hsmRelevance === 'high'
                           ? 'bg-destructive/10 text-status-error border-destructive/20'
                           : vector.hsmRelevance === 'medium'
@@ -1112,7 +1144,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                     {vector.affectedAlgorithms.map((alg) => (
                       <span
                         key={alg}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                        className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
                       >
                         {alg}
                       </span>
@@ -1136,7 +1168,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="flex items-start gap-2">
               <Shield size={16} className="text-primary shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
+                <h3 className="type-block-title mb-1">
                   ML-DSA Hedged Signing (FIPS 204 &sect;3.4)
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -1194,7 +1226,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </span>,
               <span
                 key="c"
-                className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                className={`type-small px-2 py-0.5 rounded border font-bold ${
                   path.upgradeComplexity === 'low'
                     ? 'bg-success/10 text-success border-success/20'
                     : path.upgradeComplexity === 'medium'
@@ -1222,7 +1254,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           {/* What the lab tests: validation of a PQC-capable HSM. Every quotation is verbatim from the named document. */}
           <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-            <h3 className="text-sm font-bold text-foreground">What the lab tests</h3>
+            <h3 className="type-block-title">What the lab tests</h3>
             <p className="text-xs text-muted-foreground">
               A PQC-capable HSM is checked in four separate places, and the entry in the FIPS
               certificate column above speaks only to the module certificate. <strong>CAVP</strong>{' '}
@@ -1238,14 +1270,14 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               footnote and reference-number markers left out.
             </p>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-              <h4 className="text-xs font-bold text-foreground">
+            <div className="border-t border-border pt-3 space-y-2">
+              <h4 className="type-block-title">
                 1. Algorithm certificates (CAVP, run through ACVP)
               </h4>
               <p className="text-xs text-muted-foreground">
-                NIST&apos;s ACVP specification drafts (all dated 2 October 2026) cover ML-KEM
-                (keyGen and encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen,
-                sigVer) and LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a
+                NIST&apos;s ACVP specifications (all dated 16 December 2026) cover ML-KEM (keyGen
+                and encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen, sigVer)
+                and LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a
                 certificate is for, and how it is tested:
               </p>
               <LabQuote source="CAVP overview page, read 23 Oct 2026">
@@ -1257,7 +1289,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 never provided to NIST or the CAVP in order to receive a validation certificate.
               </LabQuote>
               <p className="text-xs text-muted-foreground">
-                For ML-KEM the ACVP draft includes checks that an HSM rejects bad keys:
+                For ML-KEM the ACVP specification includes checks that an HSM rejects bad keys:
               </p>
               <LabQuote source="ACVP draft-celi-acvp-ml-kem-01, section 6.1">
                 For the encapsulation key check, the server will generate a potentially valid or
@@ -1282,14 +1314,14 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 XMSS, XMSS^MT or HSS (NIST&apos;s ACVP specification list, October 2026). The FIPS
                 140-3 Implementation Guidance (IG) C.N, last modified September 2024, says the same:
               </p>
-              <LabQuote source="IG C.N, Background, p. 169">
+              <LabQuote source="IG C.N, Background, p. 173">
                 CAVP tests are undergoing development with testing available for LMS but not yet for
                 XMSS, HSS, or XMSSMT.
               </LabQuote>
             </div>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-              <h4 className="text-xs font-bold text-foreground">
+            <div className="border-t border-border pt-3 space-y-2">
+              <h4 className="type-block-title">
                 2. The module certificate (CMVP) and its Security Policy
               </h4>
               <p className="text-xs text-muted-foreground">
@@ -1325,19 +1357,20 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </p>
             </div>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-              <h4 className="text-xs font-bold text-foreground">
+            <div className="border-t border-border pt-3 space-y-2">
+              <h4 className="type-block-title">
                 3. Self-tests inside the module (FIPS 140-3 IG 10.3.A)
               </h4>
               <p className="text-xs text-muted-foreground">
-                IG 10.3.A (last modified 19 August 2026) sets when the self-tests run and what they
-                must cover. Timing, and what happens outside the approved mode:
+                IG 10.3.A (last modified 20 November 2026 in the 3 December 2026 IG) sets when the
+                self-tests run and what they must cover. Timing, and what happens outside the
+                approved mode:
               </p>
-              <LabQuote source="IG 10.3.A, p. 103">
+              <LabQuote source="IG 10.3.A, p. 107">
                 The requirements of this IG apply prior to the first operational use of the
                 cryptographic algorithm.
               </LabQuote>
-              <LabQuote source="IG 10.3.A, General Notes, p. 115">
+              <LabQuote source="IG 10.3.A, General Notes, p. 119">
                 GeneralNote8: For all algorithms that require a CAST (e.g., approved algorithms,
                 allowed algorithms with a claim of security as permitted by an IG, and legacy
                 algorithms per IG C.M), a CAST shall be performed prior to first time algorithm
@@ -1348,11 +1381,11 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 So firmware that runs ML-KEM or ML-DSA in a non-approved mode need not carry the
                 CASTs that a validated approved mode needs. For ML-KEM:
               </p>
-              <LabQuote source="IG 10.3.A, item 14, p. 110">
+              <LabQuote source="IG 10.3.A, item 14, p. 114">
                 if the module implements ML-KEM encapsulation, the module shall have a CAST for the
                 ML-KEM encapsulation mechanism.
               </LabQuote>
-              <LabQuote source="IG 10.3.A, item 14, Note21, p. 111">
+              <LabQuote source="IG 10.3.A, item 14, Note21, p. 115">
                 The ML-KEM decapsulation CASTs shall cover both the implicit rejection and (unnamed)
                 non-rejection paths.
               </LabQuote>
@@ -1360,13 +1393,13 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 For ML-DSA signing, the CAST may use either variant from the hedged-signing section
                 above:
               </p>
-              <LabQuote source="IG 10.3.A, item 15, p. 111">
+              <LabQuote source="IG 10.3.A, item 15, p. 115">
                 if the module implements digital signature generation, the module shall have an
                 ML-DSA digital signature generation CAST for either the &lsquo;hedged&rsquo; or
                 &lsquo;deterministic&rsquo; algorithm (per FIPS 204 Section 5.2).
               </LabQuote>
               <p className="text-xs text-muted-foreground">For LMS:</p>
-              <LabQuote source="IG 10.3.A, item 5, p. 106">
+              <LabQuote source="IG 10.3.A, item 5, p. 110">
                 If the module implements LMS signature generation then it shall also implement key
                 generation and shall have CASTs for both LMS signature generation and key
                 generation.
@@ -1374,12 +1407,12 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               <p className="text-xs text-muted-foreground">
                 A key pair the HSM generates is also tested once, by a PCT, which is not a CAST:
               </p>
-              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 115">
+              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 119">
                 Though not a CAST, a pairwise consistency test (PCT) shall be conducted for every
                 generated public and private key pair for the applicable approved algorithm (per
                 ISO/IEC 19790:2012 Section 7.10.3.3).
               </LabQuote>
-              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 116">
+              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 120">
                 For key pairs generated for use with approved KEMs in FIPS 203, the PCT (described
                 by the tester in TE10.35.01) shall consist of applying the encapsulation key ek to
                 encapsulate a shared secret K leading to ciphertext c, and then applying
@@ -1390,17 +1423,17 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 An HSM that stores a seed and rebuilds the key pair from it later is covered by a
                 separate sentence:
               </p>
-              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 116">
+              <LabQuote source="IG 10.3.A, Additional Comments 1, p. 120">
                 For key pairs generated from stored seeds per FIPS 203 (section 3.3) or FIPS 204
                 (section 3.6.3), a PCT is only required to be performed on the key pair prior to the
                 first exportation of the seed or key pair or prior to the first operational use of
                 the key pair after the seed has been generated within the module.
               </LabQuote>
               <p className="text-xs text-muted-foreground">
-                For an approved ML-KEM, IG D.S (last modified 9 April 2026) ties the algorithm
+                For an approved ML-KEM, IG D.S (last modified 20 November 2026) ties the algorithm
                 certificate to the module checks:
               </p>
-              <LabQuote source="IG D.S, CAVP testing, Scenario 1, p. 225">
+              <LabQuote source="IG D.S, CAVP testing, Scenario 1, p. 229">
                 ML-KEM shall be CAVP tested via &lsquo;ML-KEM EncapDecap&rsquo; for all implemented
                 parameter sets (ML-KEM-1024, ML-KEM-512, ML-KEM-768) and functions (Decapsulation,
                 Encapsulation). The module shall implement the encapsulation and decapsulation key
@@ -1408,17 +1441,17 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </LabQuote>
             </div>
 
-            <div className="bg-background rounded-lg p-3 border border-border space-y-2">
-              <h4 className="text-xs font-bold text-foreground">
+            <div className="border-t border-border pt-3 space-y-2">
+              <h4 className="type-block-title">
                 4. Adding PQC to a validated HSM: which submission?
               </h4>
               <p className="text-xs text-muted-foreground">
-                The FIPS 140-3 CMVP Management Manual (version 2.7, 9 April 2026) decides how a
-                changed module is submitted. It lists twelve submission scenarios (section 7.1),
-                among them the full submission (FS) and several revalidation routes. The starting
-                point:
+                The FIPS 140-3 CMVP Management Manual (version 2.8, 20 November 2026) decides how a
+                changed module is submitted. It lists thirteen submission scenarios (section 7.1,
+                adding Minor Administrative Correction, EDIT, at 7.1.14), among them the full
+                submission (FS) and several revalidation routes. The starting point:
               </p>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1, p. 50">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1, p. 50">
                 An updated version of a previously validated cryptographic module can be considered
                 for a revalidation rather than a full validation depending on the extent of the
                 modifications from the previously validated version of the module.
@@ -1426,7 +1459,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               <p className="text-xs text-muted-foreground">
                 If no revalidation scenario fits, the module is treated as new:
               </p>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.2, p. 52">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.2, p. 52">
                 If modifications are made to hardware, software, or firmware components that do not
                 meet any of the below revalidation criteria, then the cryptographic module shall be
                 considered a new module and shall undergo a full validation testing by a CSTL and
@@ -1437,28 +1470,28 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 for algorithms that became CAVP-testable after validation, and Common
                 Vulnerabilities and Exposures (CVE) is for security fixes:
               </p>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.6, p. 55">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.6, p. 55">
                 Code or configuration changes are not permitted under this revalidation scenario.
               </LabQuote>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.11, p. 60">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.11, p. 60">
                 Changes shall not introduce new features or cryptography
               </LabQuote>
               <p className="text-xs text-muted-foreground">
                 The scenario that allows security-relevant changes is Update (UPDT), up to a limit:
               </p>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.10, pp. 58-59">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.10, pp. 58-59">
                 An updated cryptographic module can be considered in this scenario if less than a
                 30% of security changes were made to the module. Security changes include impacts
                 to: approved / allowed security functions/algorithms, SSPs, approved security
                 services, self-tests, and security states within the FSM. None of these, assessed
                 individually, can exceed 30% of changes.
               </LabQuote>
-              <LabQuote source="CMVP Management Manual 2.7, section 7.1.10, p. 59">
+              <LabQuote source="CMVP Management Manual 2.8, section 7.1.10, p. 59">
                 The CMVP upon review, may determine that the changes are &gt;30% and shall be
                 submitted as an FS.
               </LabQuote>
               <p className="text-xs text-muted-foreground">
-                The Manual&apos;s summary table (section 7.1.14, p. 65) gives UPDT a new certificate
+                The Manual&apos;s summary table (section 7.1.15, p. 66) gives UPDT a new certificate
                 and a new sunset date, requires the latest guidance, and requires CAVP testing and,
                 where IG 9.3.A applies, entropy source validation (ESV) testing (not sourced in the
                 Library). Adding ML-KEM, ML-DSA or SLH-DSA changes the approved algorithms, the
@@ -1506,9 +1539,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-destructive shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  Critical: State Persistence Requirement
-                </h3>
+                <h3 className="type-block-title mb-1">Critical: State Persistence Requirement</h3>
                 <p className="text-xs text-muted-foreground">
                   For every signing request, the HSM must write the updated state counter to NVRAM
                   before the signature leaves the module. A power failure around this write can
@@ -1528,12 +1559,14 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2">
+              <h3 className="type-block-title mb-2">
                 <Layers size={14} className="inline-block mr-1" />
                 NVRAM State Management
               </h3>
               <ul className="text-xs text-muted-foreground space-y-1">
-                <li>&bull; Atomic state counter update after each signature</li>
+                <li>
+                  &bull; Atomic state counter update persisted before each signature is released
+                </li>
                 <li>&bull; Write-ahead logging prevents partial state corruption</li>
                 <li>&bull; Pre-reservation of signature indices (batch allocation)</li>
                 <li>&bull; Hardware watchdog timer detects stalled writes</li>
@@ -1541,7 +1574,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </ul>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2">
+              <h3 className="type-block-title mb-2">
                 <Shield size={14} className="inline-block mr-1" />
                 CNSA 2.0 Requirements
               </h3>
@@ -1556,7 +1589,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   (exceptions possible)
                 </li>
                 <li>&bull; CNSA 2.0 mandated for National Security Systems by 31 Dec 2031</li>
-                <li>&bull; NSM-10 goal: quantum-resistant NSS by 2035</li>
+                <li>&bull; NSM-10 goal: mitigate as much quantum risk as feasible by 2035</li>
                 <li>&bull; Tree height H=20 provides ~1M signatures per key</li>
                 <li>
                   &bull; HSS (multi-tree) extends the signature count, for commercial (non-NSS) use
@@ -1571,8 +1604,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               <strong>Power failure recovery:</strong> the standard fixes the order of operations,
               not the recovery procedure. How a particular product behaves when it finds incomplete
               state after a power loss, for example whether it refuses to sign with that key until
-              an operator checks it, is product behaviour: read its Security Policy and
-              administrator guide. NIST SP 800-208 section 8.1 says:
+              an operator checks it, is product behavior: read its Security Policy and administrator
+              guide. NIST SP 800-208 section 8.1 says:
             </p>
             <LabQuote source="NIST SP 800-208, section 8.1, p. 28">
               In order to prevent the possible reuse of an OTS key, when the cryptographic module
@@ -1603,15 +1636,26 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Ready to explore HSM operations?</h3>
+            <h3 className="type-block-title">Ready to explore HSM operations?</h3>
             <p className="text-sm text-muted-foreground">
               Step through PKCS#11 PQC operations, compare vendors, and plan firmware migrations in
-              the interactive workshop.
+              the interactive workshop — or size workloads directly in the{' '}
+              <Link
+                to="/playground/hsm-capacity"
+                className="text-primary underline hover:text-foreground"
+              >
+                HSM Capacity Calculator
+              </Link>{' '}
+              and review vendor PQC readiness in the{' '}
+              <Link to="/migrate" className="text-primary underline hover:text-foreground">
+                Migrate Product Catalog
+              </Link>
+              .
             </p>
           </div>
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="shrink-0">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">
             Open Workshop <ArrowRight size={14} className="ml-1" />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

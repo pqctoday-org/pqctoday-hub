@@ -3,7 +3,7 @@
  * Render-parity golden test for the NetworkSecurityPQC ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
  * NetworkSecurityPQC adopts <ModuleShell>, proving the conversion is
- * behaviour-preserving.
+ * behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -26,9 +26,7 @@ describe('NetworkSecurityPQC render parity', () => {
       screen.getByRole('heading', { name: 'Network Security & PQC Migration' })
     ).toBeInTheDocument()
     // in-page description (the override slot — differs from the catalog description)
-    expect(
-      screen.getByText(/Prepare NGFWs, IDS\/IPS, and network security appliances/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

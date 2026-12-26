@@ -97,7 +97,7 @@ ${OPENSSL_CONFIG_PROBE}
       { name: 'ECDHE-RSA-AES256-GCM-SHA384', quantumSafe: false, enabled: true, note: 'TLS 1.2' },
       { name: 'ECDHE-ECDSA-AES256-GCM-SHA384', quantumSafe: false, enabled: true, note: 'TLS 1.2' },
       {
-        name: 'x25519 (default KEM group)',
+        name: 'x25519 (classical group)',
         quantumSafe: false,
         enabled: true,
         note: 'TLS 1.3 group',
@@ -290,28 +290,28 @@ export const SystemTLSConfigurator: React.FC = () => {
 
       {/* Current vs PQC policy */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="glass-panel p-4">
-          <div className="text-xs font-bold text-muted-foreground uppercase mb-2">
-            Current Policy
-          </div>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="type-eyebrow text-muted-foreground mb-2">Current Policy</div>
           <div className="text-sm font-bold text-foreground">{config.currentPolicy}</div>
           <div className="text-xs text-muted-foreground mt-1">Config: {config.configFile}</div>
         </div>
-        <div className="glass-panel p-4 border-primary/20">
-          <div className="text-xs font-bold text-primary uppercase mb-2">PQC Target Policy</div>
+        <div className="rounded-2xl border border-border bg-card p-4 border-primary/20">
+          <div className="type-eyebrow text-primary mb-2">PQC Target Policy</div>
           <div className="text-sm font-bold text-foreground">{config.pqcPolicy}</div>
           <div className="text-xs text-muted-foreground mt-1">Config: {config.configFile}</div>
         </div>
       </div>
 
       {/* Cipher/KEM group comparison */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">
           TLS Cipher &amp; KEM Group Priority List
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <div className="text-xs font-bold text-muted-foreground mb-2">Current (Classical)</div>
+            <div className="text-xs font-bold text-muted-foreground mb-2">
+              Before (older release or pinned config)
+            </div>
             <div className="space-y-1">
               {config.currentCiphers.map((cipher) => (
                 <div
@@ -325,9 +325,7 @@ export const SystemTLSConfigurator: React.FC = () => {
                   )}
                   <span className="font-mono text-foreground truncate">{cipher.name}</span>
                   {cipher.note && (
-                    <span className="text-[10px] text-muted-foreground shrink-0">
-                      {cipher.note}
-                    </span>
+                    <span className="type-small text-muted-foreground shrink-0">{cipher.note}</span>
                   )}
                 </div>
               ))}
@@ -362,9 +360,7 @@ export const SystemTLSConfigurator: React.FC = () => {
                     {cipher.name}
                   </span>
                   {cipher.note && (
-                    <span className="text-[10px] text-muted-foreground shrink-0">
-                      {cipher.note}
-                    </span>
+                    <span className="type-small text-muted-foreground shrink-0">{cipher.note}</span>
                   )}
                 </div>
               ))}
@@ -374,11 +370,11 @@ export const SystemTLSConfigurator: React.FC = () => {
       </div>
 
       {/* Before / After config toggle */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <Button
           variant="ghost"
           onClick={() => setShowAfter((prev) => !prev)}
-          className="h-auto whitespace-normal flex items-center justify-between w-full text-left"
+          className="h-auto whitespace-normal flex items-center justify-between w-full text-left max-md:min-h-touch"
         >
           <span className="text-sm font-bold text-foreground">
             {showAfter ? 'After: PQC Configuration' : 'Before: Current Configuration'}
@@ -394,7 +390,7 @@ export const SystemTLSConfigurator: React.FC = () => {
         </Button>
         <pre
           aria-label="TLS configuration commands"
-          className="mt-3 text-[11px] bg-background p-4 rounded border border-border overflow-x-auto font-mono whitespace-pre leading-relaxed text-foreground"
+          className="mt-3 type-code bg-background p-4 rounded border border-border overflow-x-auto font-mono whitespace-pre leading-relaxed text-foreground"
         >
           {showAfter ? config.afterConfig : config.beforeConfig}
         </pre>

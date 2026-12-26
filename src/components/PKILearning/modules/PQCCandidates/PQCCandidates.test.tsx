@@ -19,18 +19,20 @@ vi.mock('../../../../store/useModuleStore', () => ({
   ),
 }))
 
-const renderModule = () =>
-  render(
+const renderModule = () => {
+  window.history.replaceState(null, '', '/?tab=learn')
+  return render(
     <MemoryRouter>
       <PQCCandidatesModule />
     </MemoryRouter>
   )
+}
 
 describe('PQCCandidatesModule', () => {
   it('renders the module title', () => {
     renderModule()
     expect(
-      screen.getByRole('heading', { name: /PQC Candidates & Standardisation Lifecycle/i })
+      screen.getByRole('heading', { name: /PQC Candidates & Standardization Lifecycle/i })
     ).toBeInTheDocument()
   })
 
@@ -46,7 +48,7 @@ describe('PQCCandidatesModule', () => {
   it('renders Learn-tab section headings', () => {
     renderModule()
     expect(
-      screen.getByRole('heading', { name: /Standardisation is a rolling process/i })
+      screen.getByRole('heading', { name: /Standardization is a rolling process/i })
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: /How candidates are validated/i })
@@ -81,18 +83,18 @@ describe('candidates.ts data integrity', () => {
     expect(getCandidate('not-a-candidate')).toBeUndefined()
   })
 
-  it('SQIsign sizes match Round-2 v2.0 spec Table 1 (NIST-I)', () => {
+  it('SQIsign sizes match the Round 3 v3.0 spec Table 1 (NIST-I)', () => {
     const sqi = getCandidate('sqisign')
     expect(sqi).toBeDefined()
-    expect(sqi!.publicKeyBytes).toBe(65)
-    expect(sqi!.privateKeyBytes).toBe(353)
-    expect(sqi!.signatureBytes).toBe(148)
+    expect(sqi!.publicKeyBytes).toBe(83)
+    expect(sqi!.privateKeyBytes).toBe(270)
+    expect(sqi!.signatureBytes).toBe(200)
   })
 
-  it('UOV uses NIST-Ip sizes (raw pk ~66KB, sk ~237KB, sig 96B)', () => {
+  it('UOV uses uov-Is compressed sizes (pk 66,576 B, csk 32 B, sig 96 B)', () => {
     const uov = getCandidate('uov')
-    expect(uov!.publicKeyBytes).toBe(66000)
-    expect(uov!.privateKeyBytes).toBe(237000)
+    expect(uov!.publicKeyBytes).toBe(66576)
+    expect(uov!.privateKeyBytes).toBe(32)
     expect(uov!.signatureBytes).toBe(96)
   })
 })

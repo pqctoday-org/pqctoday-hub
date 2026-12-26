@@ -13,10 +13,15 @@ const FOCUSABLE_SELECTOR = [
 /**
  * Traps focus within a container element while active.
  * Restores focus to the previously focused element on cleanup.
+ * When `onEscape` is given, the Escape key calls it (for example to close the dialog).
  */
-export function useFocusTrap(isActive: boolean) {
+export function useFocusTrap(isActive: boolean, onEscape?: () => void) {
   const containerRef = useRef<HTMLDivElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
+  const onEscapeRef = useRef(onEscape)
+  useEffect(() => {
+    onEscapeRef.current = onEscape
+  }, [onEscape])
 
   useEffect(() => {
     if (!isActive) return
@@ -36,6 +41,10 @@ export function useFocusTrap(isActive: boolean) {
     }, 50)
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && onEscapeRef.current) {
+        onEscapeRef.current()
+        return
+      }
       if (e.key !== 'Tab') return
 
       const focusable = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)

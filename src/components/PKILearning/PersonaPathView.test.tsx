@@ -41,9 +41,11 @@ describe('PersonaPathView — phase partitioning (P0-4)', () => {
     renderView('executive')
     // Plan: executive has 5 checkpoints → 6 phases (5 named + wrap-up)
     const expected = checkpointCount('executive') + 1
-    const summaries = screen.getAllByRole('group')
-    // <details> elements expose role=group — sanity check we have at least the expected count
-    expect(summaries.length).toBeGreaterThanOrEqual(expected)
+    const expanders = screen
+      .getAllByRole('button')
+      .filter((btn) => btn.hasAttribute('aria-expanded'))
+    // Each phase renders an Expander toggle button — sanity check we have at least the expected count
+    expect(expanders.length).toBeGreaterThanOrEqual(expected)
     expect(screen.getByText(/Wrap-up: Take the quiz/i)).toBeInTheDocument()
   })
 

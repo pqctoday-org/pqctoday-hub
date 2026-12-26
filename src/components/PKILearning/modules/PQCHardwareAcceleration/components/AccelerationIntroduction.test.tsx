@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../../embed/EmbedProvider'
+import { sectionText } from '../../../sectionTestUtils'
 import { AccelerationIntroduction } from './AccelerationIntroduction'
+import manifest from '../manifest'
 
 function pageText(): string {
   render(
@@ -26,7 +28,7 @@ describe('Hardware acceleration introduction: masking and ASIC agility', () => {
     expect(t).toContain('did not select or prototype PQC NPU offload')
     expect(t).toContain('recompose the exact 23-bit example')
     expect(t).not.toMatch(
-      /no multiply-accumulate array can express|quantisation is lossy|only when thousands/
+      /no multiply-accumulate array can express|quantization is lossy|only when thousands/
     )
   })
 
@@ -38,7 +40,7 @@ describe('Hardware acceleration introduction: masking and ASIC agility', () => {
       /designed to reduce the leakage that power and electromagnetic analysis can use/
     )
     expect(t).toMatch(
-      /depends on the masking order .* and on the leakage model and assumptions the design was analysed and tested under/
+      /depends on the masking order .* and on the leakage model and assumptions the design was analyzed and tested under/
     )
     expect(t).toMatch(/not a blanket guarantee/)
     expect(t).toMatch(
@@ -61,5 +63,19 @@ describe('Hardware acceleration introduction: masking and ASIC agility', () => {
     const t = pageText()
     expect(t).not.toMatch(/A complete, side-channel-protected ML-DSA \+ ML-KEM engine/)
     expect(t).toMatch(/leaves out part of the final side-channel protection/)
+  })
+
+  it('renders ReadingCompleteButton and LearnSection anchors matching manifest learnSections', () => {
+    render(
+      <EmbedProvider>
+        <MemoryRouter initialEntries={['/learn/pqc-hw-acceleration']}>
+          <AccelerationIntroduction onNavigateToWorkshop={() => {}} />
+        </MemoryRouter>
+      </EmbedProvider>
+    )
+    expect(screen.getByRole('button', { name: /Mark as Read/i })).toBeInTheDocument()
+    for (const sec of manifest.learnSections ?? []) {
+      expect(sectionText(sec.id).length).toBeGreaterThan(0)
+    }
   })
 })

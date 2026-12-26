@@ -30,7 +30,7 @@ export function AlgorithmCompareBar({
 
   return (
     <div
-      className={`${isEmbedded ? 'absolute' : 'fixed'} bottom-0 left-0 right-0 z-[var(--z-index-panel)] bg-card border-t-2 border-ink pb-[env(safe-area-inset-bottom)]`}
+      className={`${isEmbedded ? 'absolute' : 'fixed'} bottom-0 left-0 right-0 z-[var(--z-index-panel)] bg-card border-t border-border pb-[env(safe-area-inset-bottom)]`}
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 overflow-x-auto hide-scrollbar">
         <div className="flex items-center gap-2 shrink-0 max-md:min-w-0 max-md:shrink max-md:overflow-x-auto max-md:no-scrollbar">
@@ -43,7 +43,7 @@ export function AlgorithmCompareBar({
 
           {/* Locked function type — set by the first pick */}
           {compareType && (
-            <span className="hidden sm:flex items-center gap-1 text-[10px] sm:text-xs bg-primary/10 text-primary border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
+            <span className="hidden sm:flex items-center gap-1 type-small sm:text-xs bg-primary/10 text-primary border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
               <Lock size={10} aria-hidden="true" />
               <span className="font-semibold">{compareType} only</span>
             </span>
@@ -51,7 +51,7 @@ export function AlgorithmCompareBar({
 
           {/* Baseline chip (locked) */}
           {baselineName && (
-            <span className="flex items-center gap-1 text-[10px] sm:text-xs bg-muted text-foreground border border-primary/50 rounded-full px-2 sm:px-2.5 py-0.5 whitespace-nowrap">
+            <span className="flex items-center gap-1 type-small sm:text-xs bg-muted text-foreground border border-primary/50 rounded-full px-2 sm:px-2.5 py-0.5 whitespace-nowrap">
               <span className="font-semibold text-primary uppercase hidden sm:inline">
                 Baseline
               </span>
@@ -65,7 +65,7 @@ export function AlgorithmCompareBar({
             {compareKeys.map((name) => (
               <span
                 key={name}
-                className="flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs bg-secondary/10 text-foreground border border-secondary/20 rounded-full pl-2 pr-1 py-0.5 whitespace-nowrap"
+                className="flex items-center gap-0.5 sm:gap-1 type-small sm:text-xs bg-secondary/10 text-foreground border border-secondary/20 rounded-full pl-2 pr-1 py-0.5 whitespace-nowrap"
               >
                 <span className="truncate max-w-[70px] sm:max-w-[120px]">{name}</span>
                 <Button
@@ -82,7 +82,7 @@ export function AlgorithmCompareBar({
             {Array.from({ length: emptySlots }).map((_, i) => (
               <span
                 key={`slot-${i}`}
-                className="text-[10px] sm:text-xs text-muted-foreground border border-dashed border-border rounded-full px-2 sm:px-3 py-0.5 select-none whitespace-nowrap"
+                className="type-small sm:text-xs text-muted-foreground border border-dashed border-border rounded-full px-2 sm:px-3 py-0.5 select-none whitespace-nowrap"
               >
                 + add
               </span>
@@ -95,7 +95,7 @@ export function AlgorithmCompareBar({
             variant="ghost"
             size="sm"
             onClick={onClearAll}
-            className="text-muted-foreground h-7 sm:h-8 px-2 sm:px-3 text-[10px] sm:text-xs"
+            className="text-muted-foreground h-7 sm:h-8 px-2 sm:px-3 type-small sm:text-xs"
           >
             Clear
           </Button>
@@ -104,7 +104,7 @@ export function AlgorithmCompareBar({
             size="sm"
             disabled={!canCompare}
             onClick={onCompare}
-            className="gap-1.5 h-7 sm:h-8 px-2.5 sm:px-4 text-[11px] sm:text-sm font-medium"
+            className="gap-1.5 h-7 sm:h-8 px-2.5 sm:px-4 type-small sm:text-sm font-medium"
           >
             <ArrowRightLeft size={12} className="sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">Compare ({compareKeys.length})</span>

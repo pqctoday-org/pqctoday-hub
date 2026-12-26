@@ -13,7 +13,9 @@ import { useAchievementStore } from '@/store/useAchievementStore'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
-import { matchesAllWords, partialMatchFallback } from '@/utils/searchMatch'
+import { partialMatchFallback } from '@/utils/searchMatch'
+import { matchesGlossaryQuery, rankGlossaryTerms, sortGlossaryDefault } from '@/utils/searchRanking'
+import { usePersonaStore } from '@/store/usePersonaStore'
 
 const categoryColors = {
   algorithm: 'text-primary',
@@ -27,8 +29,8 @@ const TermCard = ({ term }: { term: GlossaryTerm }) => (
   <div className="glass-panel glass-panel-row p-4 hover:border-primary/30 transition-colors min-w-0">
     <div className="flex items-start justify-between gap-2 mb-2">
       <div className="flex items-center gap-2 flex-wrap">
-        <h3 className="font-semibold text-foreground">{term.term}</h3>
-        {term.acronym && (
+        <h3 className="type-block-title">{term.term}</h3>
+        {term.acronym && term.acronym.trim().toLowerCase() !== term.term.trim().toLowerCase() && (
           <span className="text-xs font-mono text-muted-foreground">({term.acronym})</span>
         )}
       </div>
@@ -36,6 +38,15 @@ const TermCard = ({ term }: { term: GlossaryTerm }) => (
         <CategoryBadge category={term.complexity} />
       </div>
     </div>
+    {term.plainIntuition && (
+      <p
+        data-glossary-intuition
+        className="mb-2 rounded-[6px] border-l-2 border-primary bg-muted/40 px-3 py-2 text-sm leading-relaxed text-foreground break-words"
+      >
+        <span className="font-semibold text-primary">In plain English: </span>
+        {term.plainIntuition}
+      </p>
+    )}
     <p className="text-sm text-muted-foreground leading-relaxed mb-2 break-words">
       {term.definition}
     </p>
@@ -78,6 +89,7 @@ export const GlossaryContent: React.FC<{
   const [activeLetter, setActiveLetter] = useState<string | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const [glossaryTerms, setGlossaryTerms] = useState<GlossaryTerm[]>([])
+  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
 
   useEffect(() => {
     if (active) {
@@ -104,41 +116,41 @@ export const GlossaryContent: React.FC<{
   const categories = ['all', 'algorithm', 'protocol', 'standard', 'concept', 'organization']
 
   const { filteredTerms, partialMissing } = useMemo(() => {
-    const base = glossaryTerms
-      .filter((t) => {
-        if (activeCategory !== 'all' && t.category !== activeCategory) return false
-        if (activeLetter && !t.term.toUpperCase().startsWith(activeLetter)) return false
-        return true
-      })
-      .sort((a, b) => a.term.localeCompare(b.term))
-    if (!search) return { filteredTerms: base, partialMissing: null }
-    const haystack = (t: GlossaryTerm) => [t.term, t.acronym, t.definition]
-    // The term the address names comes first (exact name or acronym, any case).
-    const wanted = focusTerm && search === focusTerm ? focusTerm.trim().toLowerCase() : ''
-    const exactFirst = (list: GlossaryTerm[]) =>
-      wanted
-        ? [
-            ...list.filter(
-              (t) => t.term.toLowerCase() === wanted || t.acronym?.toLowerCase() === wanted
-            ),
-            ...list.filter(
-              (t) => t.term.toLowerCase() !== wanted && t.acronym?.toLowerCase() !== wanted
-            ),
-          ]
-        : list
+    const filtered = glossaryTerms.filter((t) => {
+      if (activeCategory !== 'all' && t.category !== activeCategory) return false
+      if (activeLetter && !t.term.toUpperCase().startsWith(activeLetter)) return false
+      return true
+    })
+    if (!search.trim()) {
+      return { filteredTerms: sortGlossaryDefault(filtered, selectedPersona), partialMissing: null }
+    }
+    const base = [...filtered].sort((a, b) => a.term.localeCompare(b.term))
+    const haystack = (t: GlossaryTerm) => [
+      t.term,
+      t.acronym,
+      t.definition,
+      t.plainIntuition,
+      t.technicalNote,
+    ]
     // Every meaningful word must appear somewhere in term/acronym/definition,
-    // so "purdue model for OT" finds the Purdue Model entry.
-    const strict = base.filter((t) => matchesAllWords(haystack(t), search))
-    if (strict.length > 0) return { filteredTerms: exactFirst(strict), partialMissing: null }
+    // supporting punctuated standard IDs like "CSWP.39" -> "CSWP 39".
+    const strict = base.filter((t) => matchesGlossaryQuery(haystack(t), search))
+    if (strict.length > 0) {
+      return { filteredTerms: rankGlossaryTerms(strict, search, focusTerm), partialMissing: null }
+    }
     // Nothing has every word: for a 3+ word query, fall back to terms that match
     // all but one word and say which word(s) were not matched.
     const partial = partialMatchFallback(base, haystack, search)
     if (!partial || partial.length === 0) return { filteredTerms: strict, partialMissing: null }
     return {
-      filteredTerms: partial.map((p) => p.item),
+      filteredTerms: rankGlossaryTerms(
+        partial.map((p) => p.item),
+        search,
+        focusTerm
+      ),
       partialMissing: [...new Set(partial.flatMap((p) => p.missing))],
     }
-  }, [glossaryTerms, search, activeCategory, activeLetter, focusTerm])
+  }, [glossaryTerms, search, activeCategory, activeLetter, focusTerm, selectedPersona])
 
   const availableLetters = useMemo(() => {
     const letters = new Set(glossaryTerms.map((t) => t.term[0].toUpperCase()))
@@ -176,7 +188,7 @@ export const GlossaryContent: React.FC<{
               key={cat}
               onClick={() => setActiveCategory(cat)}
               className={clsx(
-                'px-2.5 py-1 min-h-[36px] rounded-full text-[11px] font-semibold capitalize transition-colors border',
+                'px-2.5 py-1 min-h-[36px] rounded-full type-small font-semibold capitalize transition-colors border',
                 activeCategory === cat
                   ? 'bg-primary/10 text-primary border-primary/30'
                   : 'text-muted-foreground border-border hover:border-primary/20'
@@ -267,7 +279,7 @@ export const Glossary: React.FC<{
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className={`${isEmbedded ? 'absolute' : 'fixed'} inset-0 z-overlay bg-black/60 backdrop-blur-sm`}
+              className={`${isEmbedded ? 'absolute' : 'fixed'} inset-0 z-overlay bg-scrim/60 backdrop-blur-sm`}
               onClick={onClose}
             />
 
@@ -286,7 +298,7 @@ export const Glossary: React.FC<{
               {/* Header */}
               <div className="p-4 border-b border-border shrink-0">
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-xl font-bold text-gradient flex items-center gap-2">
+                  <h2 className="type-section-title flex items-center gap-2">
                     <BookOpenText size={22} />
                     PQC Glossary
                   </h2>

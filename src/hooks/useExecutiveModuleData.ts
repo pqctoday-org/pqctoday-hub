@@ -163,7 +163,7 @@ export function useExecutiveModuleData(selectedProductKeys?: string[]): Executiv
     let readinessWeightSum = 0
 
     for (const s of filteredSoftware) {
-      const domain = classifyProductDomain(s.categoryName, s.infrastructureLayer)
+      const domain = classifyProductDomain(s.categoryName, s.infrastructureLayer, s)
       if (domain) {
         const existing = vendorsByDomain.get(domain)
         if (existing) existing.push(s)

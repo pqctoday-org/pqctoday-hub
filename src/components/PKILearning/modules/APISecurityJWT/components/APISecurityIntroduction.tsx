@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Link } from 'react-router'
 import { DPoPProofSizeExample } from './DPoPProofSizeExample'
 import {
   KeyRound,
@@ -11,9 +12,9 @@ import {
   Shield,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { RoleButton, TagChip } from '@/components/grammar'
 import { VULNERABILITY_TABLE, JOSE_HEADER_COMPARISONS, OAUTH_MIGRATION_ITEMS } from '../constants'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 
@@ -33,7 +34,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <FileCode2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">JWT/JWS/JWE Fundamentals</h2>
+          <h2 className="type-section-title">JWT/JWS/JWE Fundamentals</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -64,7 +65,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 </span>
               </div>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               The header specifies the algorithm (<code className="text-foreground/70">alg</code>)
               and token type (<code className="text-foreground/70">typ</code>). The payload carries
               claims. The signature covers both header and payload.
@@ -109,9 +110,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-destructive/10">
             <AlertTriangle size={24} className="text-destructive" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            Current JWT Algorithms &amp; Quantum Vulnerability
-          </h2>
+          <h2 className="type-section-title">Current JWT Algorithms &amp; Quantum Vulnerability</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -125,7 +124,8 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             today; they are vulnerable to a machine that does not yet exist. Key agreement with
             ECDH-ES is exposed in the same way. HMAC-based JWTs (HS256) are different: they use a
             shared secret, and Grover&apos;s algorithm only reduces their effective strength, so a
-            256-bit key remains adequate.
+            256-bit key remains adequate. The JOSE name EdDSA is deprecated: RFC 9864 replaces it
+            with names that state the curve, such as Ed25519.
           </p>
           <div
             className="overflow-x-auto"
@@ -154,15 +154,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                     <td className="p-2 text-muted-foreground">{row.type}</td>
                     <td className="p-2 text-xs text-muted-foreground">{row.attack}</td>
                     <td className="p-2">
-                      {row.broken ? (
-                        <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
-                          Vulnerable to a CRQC
-                        </span>
-                      ) : (
-                        <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
-                          Post-quantum
-                        </span>
-                      )}
+                      <TagChip>{row.broken ? 'Vulnerable to a CRQC' : 'Post-quantum'}</TagChip>
                     </td>
                   </tr>
                 ))}
@@ -178,9 +170,10 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 A signed JWT is not encrypted &mdash; anyone holding it can already read its claims,
                 so there is nothing to &quot;decrypt later&quot;. The quantum risk is{' '}
                 <strong>forgery</strong>: a CRQC could recover a signing key from its public key and
-                mint new tokens that any verifier still trusting that key accepts. What matters is
-                how long verifiers trust a key (JWKS rotation, pinned keys, signatures kept as
-                long-term evidence), not how long one token lives.
+                mint new tokens that any verifier still trusting that key accepts. The public key is
+                often published, and with ES256 it can also be calculated from a signed token. What
+                matters is how long verifiers trust a key (JWKS rotation, pinned keys, signatures
+                kept as long-term evidence), not how long one token lives.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -203,28 +196,40 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-success/10">
             <ShieldCheck size={24} className="text-success" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC JWT Signing with ML-DSA</h2>
+          <h2 className="type-section-title">PQC JWT Signing with ML-DSA</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            <strong>RFC 9964</strong> (published May 2026 by the{' '}
-            <InlineTooltip term="IETF">IETF</InlineTooltip> COSE working group) registers JOSE/COSE{' '}
-            <code className="text-foreground/70">alg</code> values for{' '}
+            <Link to="/library?ref=RFC-9964" className="font-bold text-primary hover:underline">
+              RFC 9964
+            </Link>{' '}
+            (published May 2026 by the <InlineTooltip term="IETF">IETF</InlineTooltip> COSE working
+            group) registers JOSE/COSE <code className="text-foreground/70">alg</code> values for{' '}
             <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>-44/65/87 (
             <InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>), along with a new{' '}
             <code className="text-foreground/70">kty="AKP"</code> (Algorithm Key Pair) key type that
             carries a 32 B FIPS 204 seed as the private key. ML-DSA replaces ECDSA and RSA for JWT
             signing. The rest of the JOSE PQC stack is still in draft: SLH-DSA (
-            <code className="text-foreground/70">draft-ietf-cose-sphincs-plus-10</code>, two
-            parameter sets), PQ/T composite signatures (
-            <code className="text-foreground/70">draft-ietf-jose-pq-composite-sigs-06</code>), and
-            ML-KEM encryption for JWE, which now goes through HPKE (
-            <code className="text-foreground/70">draft-ietf-jose-hpke-encrypt</code>, in the RFC
-            Editor queue and being edited, plus the PQ suites in{' '}
-            <code className="text-foreground/70">draft-ietf-jose-hpke-pq-pqt</code>, a working-group
-            draft at revision <code className="text-foreground/70">-02</code>), which the
-            workshop&apos;s JWE tab implements. An earlier direct-KEM draft for JWE was narrowed to
-            COSE in its revision <code className="text-foreground/70">-06</code>.
+            <code className="text-foreground/70">draft-ietf-cose-sphincs-plus</code>, two parameter
+            sets; approved by the IESG, not yet an RFC; current revision -13, the workshop follows
+            -10), PQ/T composite signatures (
+            <code className="text-foreground/70">draft-ietf-jose-pq-composite-sigs-07</code>, five
+            Table 4 combinations including{' '}
+            <code className="text-foreground/70">ML-DSA-65-ES384</code> and{' '}
+            <code className="text-foreground/70">ML-DSA-44-Ed25519</code>; revision -06 also listed
+            ML-DSA-65-Ed25519 and ML-DSA-87-Ed448, which -07 removed), and ML-KEM encryption for
+            JWE, which now goes through HPKE (
+            <code className="text-foreground/70">draft-ietf-jose-hpke-encrypt-22</code>, in the RFC
+            Editor queue, plus the PQ suites in{' '}
+            <code className="text-foreground/70">draft-ietf-jose-hpke-pq-pqt-02</code>, which
+            entered JOSE Working Group Last Call on 4 December 2026), which the workshop&apos;s JWE
+            tab implements. An earlier draft put ML-KEM straight into JWE; its latest revision (
+            <code className="text-foreground/70">draft-ietf-jose-pqc-kem-06</code>) covers COSE
+            only. Track live JOSE specification and library maturity in the{' '}
+            <Link to="/algorithms?tab=protocol-support" className="text-primary hover:underline">
+              PQC Protocol Support Matrix
+            </Link>
+            .
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -273,7 +278,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <KeyRound size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC JWT Key Agreement with ML-KEM</h2>
+          <h2 className="type-section-title">PQC JWT Key Agreement with ML-KEM</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -317,7 +322,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                   Concat KDF &rarr; Content Encryption Key (CEK)
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 ECDH falls to Shor&apos;s algorithm on a CRQC (discrete log on elliptic curves).
               </p>
             </div>
@@ -330,7 +335,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <div className="text-muted-foreground">&darr;</div>
                 <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
                   HPKE key schedule(shared_secret) &rarr; AEAD key + nonce
-                  <div className="text-[10px] font-normal">
+                  <div className="type-small font-normal">
                     the suite&apos;s KDF (SHAKE256 in the ML-KEM suites)
                   </div>
                 </div>
@@ -339,7 +344,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                   AES-256-GCM-Encrypt(key, payload, AAD = header) &rarr; ciphertext
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 ML-KEM is a lattice-based KEM with no known quantum attack at its standardized
                 parameters.
               </p>
@@ -354,7 +359,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-secondary/10">
             <FileCode2 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">JOSE Header Changes</h2>
+          <h2 className="type-section-title">JOSE Header Changes</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -453,7 +458,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-warning/10">
             <AlertTriangle size={24} className="text-warning" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Token Size Implications</h2>
+          <h2 className="type-section-title">Token Size Implications</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -465,25 +470,25 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">ES256 JWT (~300 B)</span>
-                <span className="font-mono text-foreground">~300 B</span>
+                <span className="text-muted-foreground">ES256 JWT (355 B)</span>
+                <span className="font-mono text-foreground">355 B</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div
                   className="bg-success/60 h-3 rounded-full transition-all"
-                  style={{ width: '4%' }}
+                  style={{ width: '4.3%' }}
                 />
               </div>
             </div>
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">ML-DSA-65 JWT (~4,700 B)</span>
-                <span className="font-mono text-foreground">~4.7 KB (4,412 + 300 B)</span>
+                <span className="text-muted-foreground">ML-DSA-65 JWT (4,687 B)</span>
+                <span className="font-mono text-foreground">~4.7 KB (4,412 + 275 B)</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div
                   className="bg-warning/60 h-3 rounded-full transition-all"
-                  style={{ width: '59%' }}
+                  style={{ width: '57%' }}
                 />
               </div>
             </div>
@@ -492,7 +497,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <span className="text-muted-foreground">
                   Example header budget (varies by server)
                 </span>
-                <span className="font-mono text-destructive">8 KB</span>
+                <span className="font-mono text-destructive">8 KiB</span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div
@@ -535,7 +540,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Globe size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">OAuth 2.0 / OIDC with PQC</h2>
+          <h2 className="type-section-title">OAuth 2.0 / OIDC with PQC</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -572,17 +577,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
               <div key={item.component} className="bg-muted/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-sm font-bold text-foreground">{item.component}</div>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
-                      item.priority === 'high'
-                        ? 'bg-destructive/20 text-destructive border-destructive/50'
-                        : item.priority === 'medium'
-                          ? 'bg-warning/20 text-warning border-warning/50'
-                          : 'bg-muted text-muted-foreground border-border'
-                    }`}
-                  >
-                    {item.priority.toUpperCase()} PRIORITY
-                  </span>
+                  <TagChip>{item.priority.toUpperCase()} PRIORITY</TagChip>
                 </div>
                 <p className="text-xs text-muted-foreground mb-1">{item.description}</p>
                 <p className="text-xs text-foreground/80">{item.impact}</p>
@@ -598,9 +593,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            JWT Validation Basics That PQC Does Not Change
-          </h2>
+          <h2 className="type-section-title">JWT Validation Basics That PQC Does Not Change</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -694,13 +687,9 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
-          onClick={onNavigateToWorkshop}
-          className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
-        >
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
           Try it in the Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Decode JWTs, sign with ML-DSA, create hybrid tokens, and analyze sizes interactively.
         </p>

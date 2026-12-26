@@ -9,13 +9,13 @@ import {
   Clock,
   Pause,
   X,
-  ChevronDown,
   Sparkles,
   List,
   Volume2,
   VolumeX,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useWorkshopStore } from '@/store/useWorkshopStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
@@ -209,14 +209,14 @@ export const WorkshopPanel: React.FC = () => {
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <GraduationCap size={18} className="text-primary" />
-          <h2 className="text-base font-semibold text-foreground">{headerTitle}</h2>
+          <h2 className="type-section-title">{headerTitle}</h2>
         </div>
         <p className="text-xs text-muted-foreground">{headerSubtitle}</p>
       </div>
 
       {manifestError && !manifest && (
         <section className="rounded-lg border border-status-warning/40 bg-card p-3 space-y-2">
-          <p className="text-sm text-foreground">Couldn&apos;t load the workshop catalogue.</p>
+          <p className="text-sm text-foreground">Couldn&apos;t load the workshop catalog.</p>
           <p className="text-xs text-muted-foreground break-all">{manifestError.message}</p>
           <Button variant="outline" size="sm" onClick={retryManifest}>
             Retry
@@ -263,7 +263,7 @@ export const WorkshopPanel: React.FC = () => {
               >
                 {entry.title}
                 {entry.isGenericFallback && (
-                  <span className="ml-1.5 text-[10px] text-muted-foreground">(fallback)</span>
+                  <span className="ml-1.5 type-small text-muted-foreground">(fallback)</span>
                 )}
               </Button>
             )
@@ -273,7 +273,7 @@ export const WorkshopPanel: React.FC = () => {
 
       {activeFlow && activeFlow.whatToExpect && activeFlow.whatToExpect.length > 0 && (
         <section className="rounded-lg border border-border bg-card p-3 space-y-2">
-          <h3 className="text-sm font-medium text-foreground">What to expect</h3>
+          <h3 className="type-block-title">What to expect</h3>
           <ul className="text-sm text-muted-foreground space-y-1.5 list-disc list-inside marker:text-primary">
             {activeFlow.whatToExpect.map((bullet, i) => (
               <li key={i}>{bullet}</li>
@@ -283,7 +283,7 @@ export const WorkshopPanel: React.FC = () => {
       )}
 
       <section className="rounded-lg border border-border bg-card p-3 space-y-2">
-        <h3 className="text-sm font-medium text-foreground">Pre-flight checklist</h3>
+        <h3 className="type-block-title">Pre-flight checklist</h3>
         <WorkshopPrereqList
           pickedRegion={pickedRegion}
           onPickRegion={setPickedRegion}
@@ -328,7 +328,7 @@ export const WorkshopPanel: React.FC = () => {
 
       {isLoading && !manifest ? (
         <section className="rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground">
-          Loading workshop catalogue…
+          Loading workshop catalog…
         </section>
       ) : flowLoading ? (
         <section
@@ -406,10 +406,8 @@ export const WorkshopPanel: React.FC = () => {
         <div className="rounded-md border border-border bg-card p-2 space-y-2">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Mode
-              </span>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="type-eyebrow font-medium text-muted-foreground">Mode</span>
+              <span className="type-small text-muted-foreground">
                 {playbackMode === 'preview'
                   ? 'Fast URL tour · captions only'
                   : 'Full module walks · clicks + tabs'}
@@ -438,10 +436,8 @@ export const WorkshopPanel: React.FC = () => {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Speed
-              </span>
-              <span className="text-[10px] text-muted-foreground tabular-nums">
+              <span className="type-eyebrow font-medium text-muted-foreground">Speed</span>
+              <span className="type-small text-muted-foreground tabular-nums">
                 {playbackMode === 'preview'
                   ? playbackSpeed === 'slow'
                     ? '20s/step'
@@ -482,10 +478,8 @@ export const WorkshopPanel: React.FC = () => {
               pulsing voice icon in the same primary color as the halo. */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Voice
-              </span>
-              <span className="text-[10px] text-muted-foreground tabular-nums">
+              <span className="type-eyebrow font-medium text-muted-foreground">Voice</span>
+              <span className="type-small text-muted-foreground tabular-nums">
                 {!ttsAvailable
                   ? 'Not supported in this browser'
                   : !ttsEnabled
@@ -673,7 +667,7 @@ const FlowAgenda: React.FC<FlowAgendaProps> = ({ flow, region }) => {
 
   return (
     <section className="rounded-lg border border-border bg-card p-3 space-y-2">
-      <h3 className="text-sm font-medium text-foreground flex items-center gap-1.5">
+      <h3 className="type-block-title flex items-center gap-1.5">
         <Clock size={14} className="text-muted-foreground" /> Agenda · {scopedMinutes} min
       </h3>
       <div className="space-y-1.5">
@@ -693,31 +687,25 @@ interface AgendaChapterSectionProps {
 const AgendaChapterSection: React.FC<AgendaChapterSectionProps> = ({ chapter, regionLabel }) => {
   const [open, setOpen] = useState(false)
   return (
-    <div className="rounded-md border border-border/70 bg-background/40">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="w-full h-auto justify-between gap-2 px-2.5 py-2 text-left rounded-md font-normal"
-      >
-        <span className="flex items-center gap-2 min-w-0">
-          <ChevronDown
-            size={14}
-            className={`text-muted-foreground shrink-0 transition-transform ${open ? '' : '-rotate-90'}`}
-          />
-          <span className="text-sm text-foreground truncate">
-            {chapter.title}
-            {regionLabel ? <span className="text-muted-foreground"> · {regionLabel}</span> : null}
+    <div className="rounded-md border border-border/70 bg-background/40 px-2.5">
+      <Expander
+        open={open}
+        onOpenChange={setOpen}
+        className="border-b-0"
+        title={
+          <span className="flex flex-wrap items-center justify-between gap-2 min-w-0 font-normal">
+            <span className="text-sm text-foreground truncate">
+              {chapter.title}
+              {regionLabel ? <span className="text-muted-foreground"> · {regionLabel}</span> : null}
+            </span>
+            <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+              {chapter.steps.length} step{chapter.steps.length === 1 ? '' : 's'} ·{' '}
+              {chapter.estMinutes} min
+            </span>
           </span>
-        </span>
-        <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-          {chapter.steps.length} step{chapter.steps.length === 1 ? '' : 's'} · {chapter.estMinutes}{' '}
-          min
-        </span>
-      </Button>
-      {open && (
-        <ol className="px-2.5 pb-2 pt-0 space-y-2">
+        }
+      >
+        <ol className="space-y-2">
           {chapter.steps.map((step, i) => (
             <li
               key={step.id}
@@ -728,7 +716,7 @@ const AgendaChapterSection: React.FC<AgendaChapterSectionProps> = ({ chapter, re
                   <span className="text-muted-foreground tabular-nums shrink-0 w-5">{i + 1}.</span>
                   <div className="min-w-0 flex-1">
                     <span className="text-foreground block font-medium">{step.title}</span>
-                    <code className="block text-[11px] text-primary/90 break-all mt-0.5 font-mono">
+                    <code className="block type-code text-primary/90 break-all mt-0.5 font-mono">
                       {buildStepUrl(step)}
                     </code>
                     <ul className="mt-1 space-y-0.5">
@@ -748,7 +736,7 @@ const AgendaChapterSection: React.FC<AgendaChapterSectionProps> = ({ chapter, re
             </li>
           ))}
         </ol>
-      )}
+      </Expander>
     </div>
   )
 }
@@ -919,13 +907,13 @@ const BrowseAllFlows: React.FC<BrowseAllFlowsProps> = ({
   if (!manifest || manifest.flows.length === 0) {
     return (
       <section className="rounded-lg border border-border bg-card p-3 text-sm text-muted-foreground">
-        No workshop flows in the catalogue yet.
+        No workshop flows in the catalog yet.
       </section>
     )
   }
   return (
     <section className="rounded-lg border border-border bg-card p-3 space-y-2">
-      <h3 className="text-sm font-medium text-foreground">All workshops</h3>
+      <h3 className="type-block-title">All workshops</h3>
       <ul className="space-y-1.5">
         {manifest.flows.map((entry) => {
           const isActive = entry.id === activeId
@@ -943,12 +931,12 @@ const BrowseAllFlows: React.FC<BrowseAllFlowsProps> = ({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-sm font-medium text-foreground">{entry.title}</span>
                     {isMatched && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary">
+                      <span className="type-eyebrow font-bold px-1.5 py-0.5 rounded bg-primary/15 text-primary">
                         Recommended
                       </span>
                     )}
                     {entry.isGenericFallback && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                      <span className="type-eyebrow font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                         Generic
                       </span>
                     )}

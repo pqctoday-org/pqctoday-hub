@@ -14,10 +14,10 @@ import {
   Plane,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { EstimateNote } from '@/components/ui/EstimateNote'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 // -- Local CollapsibleSection ------------------------------------------------
 
@@ -55,7 +55,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Plane size={16} className="text-status-success" /> Ground Segment
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -65,7 +65,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Plane size={16} className="text-status-warning" /> Airborne Segment
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -81,13 +81,14 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </p>
             </div>
             <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Satellite size={16} className="text-status-error" /> Space Segment
               </h3>
               <p className="text-xs text-muted-foreground">
-                Command/telemetry encrypted with AES + RSA/ECDH key exchange. Satellites{' '}
-                <strong>cannot be physically accessed</strong> post-launch. Crypto must be
-                provisioned pre-launch for 15&ndash;20 year GEO missions.
+                Many missions protect the space link with pre-loaded symmetric keys (CCSDS). Where
+                RSA or ECDH key exchange is used on the link, recorded traffic is exposed to later
+                decryption. Satellites <strong>cannot be physically accessed</strong> post-launch.
+                Crypto must be provisioned pre-launch for 15&ndash;20 year GEO missions.
               </p>
             </div>
           </div>
@@ -96,17 +97,14 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  HNDL: Satellite Command &amp; Telemetry
-                </h3>
+                <h3 className="type-block-title mb-1">HNDL: Satellite Command &amp; Telemetry</h3>
                 <p className="text-xs text-muted-foreground">
                   Adversaries can intercept encrypted satellite command uplinks and telemetry
                   downlinks today. With a future <InlineTooltip term="CRQC">CRQC</InlineTooltip>,
-                  they could decrypt command sequences and forge authenticated commands &mdash;
-                  potentially taking control of communications satellites, GPS constellations, or
-                  military reconnaissance platforms. A GEO satellite launched in 2028 with RSA-2048
-                  key exchange will still be operating in 2043, which may be after a
-                  cryptographically relevant quantum computer exists.
+                  they could decrypt them. Separately, a CRQC could forge commands to a satellite
+                  that still trusts an RSA or ECDSA key, and so take control of it. A GEO satellite
+                  launched in 2028 with RSA-2048 key exchange will still be operating in 2043, which
+                  may be after a cryptographically relevant quantum computer exists.
                 </p>
               </div>
             </div>
@@ -123,8 +121,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Aviation communication protocols were designed with classical cryptography &mdash; or no
-            cryptography at all. PQC signatures and key exchanges are 10&ndash;50x larger than their
-            classical counterparts, creating fundamental compatibility problems:
+            cryptography at all. PQC signatures and key exchanges are tens of times larger than
+            their classical counterparts, creating fundamental compatibility problems:
           </p>
 
           <div className="overflow-x-auto">
@@ -188,9 +186,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
-                  <td className="py-2 px-3 font-medium text-foreground">
-                    <InlineTooltip term="ARINC 653">ARINC 664</InlineTooltip> / AFDX
-                  </td>
+                  <td className="py-2 px-3 font-medium text-foreground">ARINC 664 / AFDX</td>
                   <td className="text-right py-2 px-3">Ethernet-class frames</td>
                   <td className="text-right py-2 px-3">3,309 B</td>
                   <td className="text-right py-2 px-3">3</td>
@@ -212,19 +208,21 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </div>
 
           <p>
-            Only <strong>ARINC 664/AFDX</strong> (modern Ethernet-based avionics bus in A350, B787)
-            can accommodate PQC overhead. Legacy protocols require{' '}
-            <strong>gateway-mediated PQC</strong>: a quantum-safe appliance terminates the legacy
-            session and re-wraps traffic in <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>
-            -protected channels.
+            Of these, only <strong>ARINC 664/AFDX</strong> (modern Ethernet-based avionics bus in
+            A350, B787) comfortably accommodates PQC overhead; CPDLC is marginal. Legacy protocols
+            require <strong>gateway-mediated PQC</strong>: a quantum-safe appliance terminates the
+            legacy session and sends the traffic on through{' '}
+            <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>
+            -protected channels. The link from the unchanged equipment to the gateway stays as it
+            was.
           </p>
 
           <p>
             Algorithm selection matters enormously: <strong>LMS (H10/W4)</strong> signatures (2,512
-            B, RFC 8554) are 24% smaller than ML-DSA-65 (3,309 B): 2,512 ÷ 3,309 = 0.76. For
-            bandwidth-constrained aviation links, hash-based stateful signatures may be the only
-            viable PQC option &mdash; but they require secure monotonic counters to prevent state
-            reuse.
+            B, RFC 8554) are 24% smaller than ML-DSA-65 (3,309 B): 2,512 ÷ 3,309 = 0.76, though
+            ML-DSA-44 (2,420 B) is smaller still. On bandwidth-constrained aviation links every PQC
+            signature is large, and stateful hash-based signatures also require secure monotonic
+            counters to prevent state reuse.
           </p>
 
           <p>
@@ -270,7 +268,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
+                <h3 className="type-block-title mb-1">
                   What a Bit Flip Does Depends on the Field and the Protection
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -281,20 +279,19 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                   <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> signing, for example, the
                   private-key seed K only feeds the signature&apos;s masking randomness (FIPS 204,
                   Algorithm 7), so a flip there need not invalidate signatures, whereas a flip in
-                  the other private-key components would be expected to make signatures fail
-                  verification (FIPS 204, Algorithm 8). A signer can catch the second case by
-                  verifying its own output before releasing it.
+                  the secret vector s1 would be expected to make signatures fail verification (FIPS
+                  204, Algorithm 8). For the other private-key components it depends on the size of
+                  the change. A signer can catch signatures that fail by verifying its own output
+                  before releasing it.
                 </p>
               </div>
             </div>
           </div>
 
-          <h3 className="text-sm font-bold text-foreground">Signer and Verifier Fault Models</h3>
+          <h3 className="type-block-title">Signer and Verifier Fault Models</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">
-                Verifier &mdash; Public Key and Code
-              </h3>
+              <h4 className="type-block-title mb-2">Verifier &mdash; Public Key and Code</h4>
               <p className="text-xs text-muted-foreground">
                 A verifier holds <strong>public data</strong> and code, whatever the algorithm. A
                 corrupted public key or trust anchor would be expected to make valid signatures
@@ -304,9 +301,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">
-                Signer &mdash; Private Key and State
-              </h3>
+              <h4 className="type-block-title mb-2">Signer &mdash; Private Key and State</h4>
               <p className="text-xs text-muted-foreground">
                 A signer holds long-lived secret material: an ML-DSA private key is
                 2,560&ndash;4,896 B (FIPS 204), and an LMS/XMSS signer also keeps a state counter
@@ -320,9 +315,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             </div>
           </div>
 
-          <h3 className="text-sm font-bold text-foreground">
-            Worked Example: Measured Verification Cost
-          </h3>
+          <h3 className="type-block-title">Worked Example: Measured Verification Cost</h3>
           <p className="text-xs text-muted-foreground">
             Compare implementations of the same operation before selecting a processor. The
             published pqm4 measurements below use ML-DSA-44 verification on a NUCLEO-L4R5ZI
@@ -498,24 +491,24 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <tr>
                   <td className="py-2 px-3 font-bold text-muted-foreground">D/E</td>
                   <td className="py-2 px-3">Minor / No effect</td>
-                  <td className="py-2 px-3">Review only / None</td>
+                  <td className="py-2 px-3">Requirements testing and reviews / None</td>
                   <td className="py-2 px-3">&lt;$500K, 3&ndash;6 mo</td>
                 </tr>
               </tbody>
             </table>
             <EstimateNote
               className="mt-2"
-              what="the certification cost and duration band per DAL level, and the clean-sheet saving below."
-              basis="Order-of-magnitude figures from public avionics programme experience; no certification authority publishes a tariff."
+              what="the certification cost and duration band per DAL level."
+              basis="Order-of-magnitude figures from public avionics program experience; no certification authority publishes a tariff."
             />
           </div>
 
           <p>
-            EASA&rsquo;s AMC 20-42 (airworthiness information security risk assessment) recognises
+            EASA&rsquo;s AMC 20-42 (airworthiness information security risk assessment) recognizes
             three EUROCAE/RTCA document pairs as acceptable means of compliance: ED-202A /{' '}
             <InlineTooltip term="DO-326A">DO-326A</InlineTooltip> (Airworthiness Security Process
-            Specification), ED-203A / DO-356 (Airworthiness Security Methods and Considerations) and
-            ED-204 / DO-355 (Information Security Guidance for Continuing Airworthiness, which
+            Specification), ED-203A / DO-356A (Airworthiness Security Methods and Considerations)
+            and ED-204 / DO-355 (Information Security Guidance for Continuing Airworthiness, which
             covers security after the product enters service). Compliance with the AMC is not
             mandatory: an applicant may use an alternative means of compliance that EASA accepts.
             The assessment it describes applies to new products and to changes to a product.
@@ -525,7 +518,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <strong>Clean-sheet vs. retrofit:</strong> A new aircraft program can design PQC in
             before its product is assessed. PQC added to a product already in service is a change to
             that product, and the AMC 20-42 assessment above applies to changes as well as to new
-            products. This module gives no cost comparison of the two routes.
+            products. Workshop Step 3 compares planning cost and timeline ranges for the two routes.
           </p>
         </div>
       </LearnSection>
@@ -545,35 +538,36 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-2">Military Crypto (ITAR)</h3>
+              <h3 className="type-block-title mb-2">Military Crypto (ITAR)</h3>
               <p className="text-xs text-muted-foreground mb-2">
-                USML Category XI: PQC-enhanced COMSEC modules, crypto key loaders, and military
-                avionics firmware. Requires State Department license for every foreign transfer
-                &mdash; even to NATO allies.
+                USML Category XIII(b): PQC-enhanced COMSEC modules and related cryptographic
+                equipment. A State Department license is the default for foreign transfers, even to
+                NATO allies; narrow exemptions such as AUKUS (22 CFR 126.7) apply only if every
+                condition is met.
               </p>
-              <span className="text-[10px] px-2 py-0.5 rounded border bg-status-error/15 text-status-error border-status-error/30 font-bold">
+              <TagChip className="px-2 py-0.5 rounded border bg-status-error/15 text-status-error border-status-error/30">
                 Per-Destination License
-              </span>
+              </TagChip>
             </div>
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-2">Civil Crypto (EAR)</h3>
+              <h3 className="type-block-title mb-2">Civil Crypto (EAR)</h3>
               <p className="text-xs text-muted-foreground mb-2">
                 ECCN 5A002/5D002: PQC libraries in commercial avionics. License Exception ENC (15
-                CFR 740.17) covers most civil deployments, but requires BIS classification ruling
-                for novel algorithms.
+                CFR 740.17) can cover civil deployments if its conditions are met; some items need a
+                classification request to BIS first.
               </p>
-              <span className="text-[10px] px-2 py-0.5 rounded border bg-status-warning/15 text-status-warning border-status-warning/30 font-bold">
+              <TagChip className="px-2 py-0.5 rounded border bg-status-warning/15 text-status-warning border-status-warning/30">
                 License Exception Available
-              </span>
+              </TagChip>
             </div>
           </div>
 
           <p>
-            <strong>Sovereignty mandates</strong> compound the problem: France (ANSSI) requires
-            national crypto evaluation for military platforms. Germany (BSI) mandates independent
-            validation. An aircraft manufacturer cannot ship a single global PQC firmware build
-            &mdash; each destination may require different algorithm configurations, key management
-            regimes, and compliance evidence.
+            <strong>Sovereignty mandates</strong> compound the problem: countries set their own
+            evaluation and approval rules for the cryptography in military platforms. An aircraft
+            manufacturer may not be able to ship a single global PQC firmware build &mdash; each
+            destination may require different algorithm configurations, key management regimes, and
+            compliance evidence.
           </p>
         </div>
       </LearnSection>
@@ -586,7 +580,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            The fundamental crypto challenge: aerospace equipment service lives (20&ndash;55 years)
+            The fundamental crypto challenge: aerospace equipment service lives (15&ndash;55 years)
             span the entire quantum transition. An aircraft delivered in 2025 with RSA-2048 may
             still be flying in 2055, which may be after a cryptographically relevant quantum
             computer exists.
@@ -630,7 +624,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <tr>
                   <td className="py-2 px-3 font-medium text-foreground">GEO Satellite</td>
                   <td className="text-right py-2 px-3">15&ndash;20 yr</td>
-                  <td className="py-2 px-3">AES-256 + RSA/ECDH</td>
+                  <td className="py-2 px-3">AES-256; pre-loaded keys or RSA/ECDH</td>
                   <td className="py-2 px-3 text-status-error">Pre-launch provisioning only</td>
                 </tr>
               </tbody>
@@ -649,8 +643,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <strong>Mixed-fleet interoperability:</strong> ATC data links must simultaneously serve
             a 2005 E-175 (ACARS-only, no PQC) and a 2030 A350neo (full PQC). The solution is{' '}
             <strong>gateway-mediated PQC</strong>: ground-side appliances that bridge legacy
-            sessions into quantum-safe channels, providing crypto protection even for aircraft that
-            will never receive PQC firmware.
+            sessions into quantum-safe channels on the ground side. A gateway protects the onward
+            ground channel; the unchanged aircraft-to-ground hop stays unprotected until the
+            aircraft itself is upgraded.
           </p>
         </div>
       </LearnSection>
@@ -670,7 +665,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">Pre-Launch Key Loading</h3>
+              <h3 className="type-block-title mb-2">Pre-Launch Key Loading</h3>
               <p className="text-xs text-muted-foreground">
                 PQC key pairs generated in ground HSMs and loaded into satellite crypto modules
                 during integration. Multiple backup key sets provisioned for failover. Hash-based
@@ -679,7 +674,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               </p>
             </div>
             <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">Over-the-Air Key Update</h3>
+              <h3 className="type-block-title mb-2">Over-the-Air Key Update</h3>
               <p className="text-xs text-muted-foreground">
                 Software-defined radios allow limited crypto firmware updates. But updating the key
                 exchange algorithm (RSA &rarr; ML-KEM) on orbit risks bricking the satellite if the
@@ -710,6 +705,14 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </p>
 
           <p>
+            For signing software and firmware, CNSA 2.0 also allows the hash-based signature schemes
+            LMS and XMSS (NIST SP 800-208). It does not allow their multi-tree forms HSS and XMSS
+            <sup>MT</sup> (so the HSS-format LMS size shown earlier is not the NSS form), and it
+            does not approve SLH-DSA. The FAQ calls firmware signatures more urgent, because the
+            algorithm that checks firmware is often hard to change later.
+          </p>
+
+          <p>
             For the implementation, the same FAQ says quantum-resistant algorithms should be
             implemented in NSS mission systems as NIAP-validated products, or in accordance with
             other implementation-specific guidance, and that this typically includes requiring
@@ -718,10 +721,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </p>
 
           <p>
-            The aerospace supply chain compounds this: crypto ASICs for military satellites must be
-            fabricated at DMEA-accredited trusted foundries (12&ndash;18 month qualification).
-            Counterfeit part detection (SAE AS6171) can leverage PQC-signed component authentication
-            certificates for supply chain integrity.
+            The supply chain matters too: PQC-signed component certificates can help check that
+            parts are genuine.
           </p>
         </div>
       </LearnSection>
@@ -729,9 +730,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
       {/* -- Reading Complete + Workshop CTA ----------------------------------- */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 glass-panel p-6">
         <ReadingCompleteButton />
-        <Button variant="gradient" onClick={onNavigateToWorkshop} className="gap-2">
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2">
           Ready for Workshop <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

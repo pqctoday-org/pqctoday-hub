@@ -38,11 +38,11 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     scope: 'US National Security Systems',
     pqcRequirement:
       'Current FAQ version 2.2 requires compliant new NSS acquisitions from 1 January 2027, phase-out of equipment and services that cannot support CNSA 2.0 by 31 December 2030 unless excepted, and CNSA 2.0 algorithms by 31 December 2031 unless otherwise noted. NSM-10 separately sets a 2035 quantum-risk objective. Required algorithms include ML-KEM-1024 for key establishment and ML-DSA-87 for digital signatures.',
-    hardDeadline: '2030',
+    hardDeadline: '2027 new acquisitions; 2030 phase-out',
     deadlineYear: 2030,
     pqcMandatoryNow: true,
     relevantArticles: ['CNSA 2.0 Timeline', 'NSA Advisory MFQ-U-OO-815099-23'],
-    url: 'https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF',
+    url: 'https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF',
   },
   {
     id: 'NIST-IR-8547',
@@ -66,7 +66,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     fullName: 'General Data Protection Regulation',
     region: 'EU',
     scope:
-      'Processing in the context of an establishment of a controller or processor in the EU, wherever the processing takes place; and processing by a controller or processor outside the EU that relates to offering goods or services to, or monitoring the behaviour of, people who are in the EU (Art. 3(1) and 3(2)); Art. 3(3) adds controllers outside the EU in places where Member State law applies under public international law. Residence alone is not the test: check which trigger is met.',
+      'Processing in the context of an establishment of a controller or processor in the EU, wherever the processing takes place; and processing by a controller or processor outside the EU that relates to offering goods or services to, or monitoring the behavior of, people who are in the EU (Art. 3(1) and 3(2)); Art. 3(3) adds controllers outside the EU in places where Member State law applies under public international law. Residence alone is not the test: check which trigger is met.',
     pqcRequirement:
       'Article 32 requires security appropriate to the risk, taking into account the state of the art, and names the encryption of personal data as one example measure "as appropriate". It names no PQC algorithm or deadline.',
     hardDeadline: null,
@@ -99,7 +99,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     region: 'EU',
     scope: 'Financial entities (banks, insurers, investment firms) in EU',
     pqcRequirement:
-      'Cyber risk-management duty: Article 9 requires ICT security policies including cryptographic controls aligned with state-of-the-art standards (enforced January 2025). It names no fixed PQC algorithm or deadline; monitor EU PQC Roadmap v1.1 and ESA supervisory guidance.',
+      'Cyber risk-management duty: Article 9 requires ICT security policies including the protection of cryptographic keys (applicable since January 2025). It names no fixed PQC algorithm or deadline; monitor EU PQC Roadmap v1.1 and ESA supervisory guidance.',
     // DORA became applicable Jan 2025 — that date is past; no specific forward PQC deadline yet
     hardDeadline: null,
     deadlineYear: null,
@@ -116,7 +116,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     scope:
       'Protected Health Information (PHI/ePHI) held by covered entities and business associates',
     pqcRequirement:
-      'Security Rule requires encryption of ePHI "where feasible." HHS expected to update guidance as NIST deprecates classical algorithms.',
+      'Security Rule: encryption of ePHI is an "addressable" specification, to implement whenever deemed appropriate. It names no PQC algorithm or deadline.',
     hardDeadline: null,
     deadlineYear: null,
     pqcMandatoryNow: false,
@@ -126,8 +126,8 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
   {
     id: 'PCI-DSS',
     csvId: 'PCI-DSS',
-    name: 'PCI DSS v4.0',
-    fullName: 'Payment Card Industry Data Security Standard v4.0',
+    name: 'PCI DSS v4.0.1',
+    fullName: 'Payment Card Industry Data Security Standard v4.0.1',
     region: 'Industry-Specific',
     scope: 'Any entity that stores, processes, or transmits cardholder data',
     pqcRequirement:
@@ -162,7 +162,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     region: 'Industry-Specific',
     scope: 'Personal information of California residents',
     pqcRequirement:
-      'Reasonable security measures implied by statute. FTC guidance on "reasonable security" will evolve as NIST standards finalize.',
+      "Businesses are expected to keep reasonable security procedures and practices; consumers can sue after some data breaches if they did not. The California Attorney General's CCPA page describes this and names no PQC algorithm or deadline.",
     hardDeadline: null,
     deadlineYear: null,
     pqcMandatoryNow: false,
@@ -221,6 +221,7 @@ export function getMandatesForIndustry(industry: string): ComplianceMandate[] {
 
 export function getEarliestDeadline(mandateIds: string[]): {
   year: number | null
+  label: string
   name: string
 } {
   const mandates = mandateIds
@@ -228,8 +229,13 @@ export function getEarliestDeadline(mandateIds: string[]): {
     .filter((m): m is ComplianceMandate => m !== undefined && m.deadlineYear !== null)
     .sort((a, b) => (a.deadlineYear ?? 9999) - (b.deadlineYear ?? 9999))
 
-  if (mandates.length === 0) return { year: null, name: '' }
-  return { year: mandates[0].deadlineYear, name: mandates[0].name }
+  if (mandates.length === 0) return { year: null, label: '', name: '' }
+  const first = mandates[0]
+  return {
+    year: first.deadlineYear,
+    label: first.hardDeadline ?? String(first.deadlineYear),
+    name: first.name,
+  }
 }
 
 /**

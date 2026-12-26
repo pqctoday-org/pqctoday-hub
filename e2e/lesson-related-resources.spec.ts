@@ -36,9 +36,18 @@ type Box = ReturnType<Page['getByRole']>
 
 const boxOf = (page: Page): Box => page.getByRole('region', { name: 'Related resources' })
 
+/** A group's header is the shared closed-section row: its name is the title, then the count in a chip (no brackets). */
+const COUNT = '\\d[\\d,]*'
+const headerName = (title: string) => new RegExp(`^${title} ?${COUNT}$`)
+
+/** The number in a header's count chip. */
+async function countOf(header: ReturnType<Page['locator']>) {
+  return Number((await header.locator('[data-closed-count]').innerText()).replace(/,/g, ''))
+}
+
 /** Opens a group by its header button and returns its list. */
 async function openGroup(box: Box, title: string) {
-  const header = box.getByRole('button', { name: new RegExp(`^${title}`) })
+  const header = box.getByRole('button', { name: headerName(title) })
   await expect(header).toHaveAttribute('aria-expanded', 'false')
   await header.click()
   await expect(header).toHaveAttribute('aria-expanded', 'true')
@@ -69,7 +78,7 @@ for (const viewport of VIEWPORTS) {
         page,
       }) => {
         await seedFirstVisit(page)
-        await page.goto(`/learn/${lesson}`)
+        await page.goto(`/learn/${lesson}?tab=learn`)
         await settle(page)
 
         const box = boxOf(page)
@@ -95,7 +104,7 @@ for (const viewport of VIEWPORTS) {
         const headers = box.locator('h3 > button')
         await expect(headers.first()).toBeVisible()
         await expect(
-          box.getByRole('button', { name: /^Documents this lesson draws on \(\d+\)$/ })
+          box.getByRole('button', { name: headerName('Documents this lesson draws on') })
         ).toBeVisible()
         const count = await headers.count()
         expect(count).toBeGreaterThanOrEqual(4)
@@ -104,7 +113,7 @@ for (const viewport of VIEWPORTS) {
           await expect(h).toHaveAttribute('aria-expanded', 'false')
           await expect(h).toHaveAttribute('aria-controls', /./)
           expect((await h.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
-          await expect(h).toHaveText(/\(\d+\)$/)
+          await expect(h.locator('[data-closed-count]')).toHaveText(new RegExp(`^${COUNT}$`))
         }
         await expect(box.getByRole('link')).toHaveCount(0)
         await expect(box.getByRole('list')).toHaveCount(0)
@@ -139,10 +148,8 @@ for (const viewport of VIEWPORTS) {
         const documents = box.getByRole('list', {
           name: /^Documents this lesson draws on \(\d+\)$/,
         })
-        const total = Number(
-          /\((\d+)\)/.exec(
-            await box.getByRole('button', { name: /^Documents this lesson draws on/ }).innerText()
-          )?.[1]
+        const total = await countOf(
+          box.getByRole('button', { name: headerName('Documents this lesson draws on') })
         )
         expect(total).toBeGreaterThan(5)
         await expect(documents.getByRole('link')).toHaveCount(5)
@@ -187,16 +194,16 @@ for (const viewport of VIEWPORTS) {
     for (const { lesson, filtered } of KEPT) {
       test(`/learn/${lesson}: Related lessons and Elsewhere on the Hub`, async ({ page }) => {
         await seedFirstVisit(page)
-        await page.goto(`/learn/${lesson}`)
+        await page.goto(`/learn/${lesson}?tab=learn`)
         await settle(page)
         const box = boxOf(page)
         await box.scrollIntoViewIfNeeded({ timeout: 30_000 })
         await expect(box).toBeVisible({ timeout: 30_000 })
 
         // Both kept groups are closed headers with a count, and show at once.
-        await expect(box.getByRole('button', { name: /^Related lessons \(\d+\)$/ })).toBeVisible()
+        await expect(box.getByRole('button', { name: headerName('Related lessons') })).toBeVisible()
         await expect(
-          box.getByRole('button', { name: /^Elsewhere on the Hub \(\d+\)$/ })
+          box.getByRole('button', { name: headerName('Elsewhere on the Hub') })
         ).toBeVisible()
         const lessons = await openGroup(box, 'Related lessons')
         const pages = await openGroup(box, 'Elsewhere on the Hub')
@@ -220,6 +227,7 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
 
         // The next lesson starts closed again: nothing is remembered between lessons.
+        await page.getByRole('tab', { name: 'Learn', exact: true }).first().click()
         const next = boxOf(page)
         await expect(next.locator('h3 > button').first()).toBeVisible({ timeout: 30_000 })
         await expect(next.locator('h3 > button[aria-expanded="true"]')).toHaveCount(0)
@@ -229,7 +237,7 @@ for (const viewport of VIEWPORTS) {
         page,
       }) => {
         await seedFirstVisit(page)
-        await page.goto(`/learn/${lesson}`)
+        await page.goto(`/learn/${lesson}?tab=learn`)
         await settle(page)
         const box = boxOf(page)
         await box.scrollIntoViewIfNeeded({ timeout: 30_000 })
@@ -284,7 +292,7 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await seedFirstVisit(page)
-      await page.goto('/learn/stateful-signatures')
+      await page.goto('/learn/stateful-signatures?tab=learn')
       await settle(page)
       const box = boxOf(page)
       await box.scrollIntoViewIfNeeded({ timeout: 30_000 })
@@ -347,10 +355,15 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await seedFirstVisit(page)
-      await page.goto('/learn/pki-workshop')
+      await page.goto('/learn/pki-workshop?tab=learn')
       await settle(page)
       const box = boxOf(page)
       await expect(box.locator('h3 > button').first()).toBeVisible({ timeout: 30_000 })
+      // Related lessons and Elsewhere on the Hub show before the knowledge file loads; terms, documents and use
+      // cases follow it. Count the groups only once it has loaded (CI counted 2 while it still said "Loading").
+      await expect(box.getByText('Loading terms, documents and more…')).toHaveCount(0, {
+        timeout: 30_000,
+      })
       // On screen the groups are closed.
       await expect(box.getByRole('link')).toHaveCount(0)
       await page.emulateMedia({ media: 'print' })

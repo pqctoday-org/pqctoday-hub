@@ -8,7 +8,7 @@
  * Empty-state points the user back to /migrate.
  */
 import React, { useMemo } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ArrowRight, Boxes, Package } from 'lucide-react'
 import { Chip, RoleButton } from '@/components/grammar'
 import type { SoftwareItem } from '@/types/MigrateTypes'
@@ -31,20 +31,17 @@ function ProductRow({ product }: ProductRowProps) {
   // "No" or FIPS 140-2 / "Trusted" value gets no badge.
   const fips = productFipsBadge(product)
   return (
-    <div className="flex items-center gap-2 p-2 rounded border border-border bg-card/50">
-      <Package size={14} className="text-muted-foreground shrink-0" />
+    <Link
+      to={`/migrate?open=${encodeURIComponent(product.productId)}`}
+      className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card/50 hover:border-primary/40 transition-colors"
+    >
+      <Package size={14} className="text-muted-foreground shrink-0" aria-hidden="true" />
       <span className="text-sm text-foreground truncate flex-1 min-w-0">
         {product.softwareName}
       </span>
-      {fips && (
-        <Chip family="category" word={fips.label} title={`FIPS: ${product.fipsValidated}`} />
-      )}
-      <Chip
-        family="support"
-        word={productSupportWord(product)}
-        title={product.pqcSupport || undefined}
-      />
-    </div>
+      {fips && <Chip family="category" word={fips.label} />}
+      <Chip family="support" word={productSupportWord(product)} />
+    </Link>
   )
 }
 
@@ -78,13 +75,11 @@ export const AssetsWire: React.FC<AssetsWireProps> = ({ metrics }) => {
 
   if (products.length === 0) {
     return (
-      <div className="glass-panel border-dashed p-4 space-y-3">
+      <div className="rounded-2xl border border-dashed border-border bg-card p-4 space-y-3">
         <div className="flex items-start gap-3">
           <Boxes size={20} className="text-muted-foreground shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-semibold font-display text-heading">
-              No infrastructure components selected yet
-            </h4>
+            <h4 className="type-block-title">No infrastructure components selected yet</h4>
             <p className="text-xs text-muted-foreground mt-1">
               Pick the products in your stack on the Migrate page using the &ldquo;My
               Products&rdquo; control on each card. They&rsquo;ll appear here grouped by
@@ -103,7 +98,7 @@ export const AssetsWire: React.FC<AssetsWireProps> = ({ metrics }) => {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+        <div className="type-eyebrow font-semibold text-muted-foreground">
           Your infrastructure ({products.length} component{products.length !== 1 ? 's' : ''})
         </div>
         <RoleButton emphasis="quiet" dense onClick={() => navigate('/migrate')}>
@@ -114,7 +109,7 @@ export const AssetsWire: React.FC<AssetsWireProps> = ({ metrics }) => {
       <div className="space-y-3">
         {groups.map(({ layer, items }) => (
           <div key={layer}>
-            <div className="text-[10px] font-semibold text-muted-foreground/80 uppercase tracking-wide mb-1">
+            <div className="type-eyebrow font-semibold text-muted-foreground/80 mb-1">
               {layer} · {items.length}
             </div>
             <div className="space-y-1.5">

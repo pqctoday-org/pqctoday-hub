@@ -78,7 +78,8 @@ describe('CustodyGovernance', () => {
     expect(
       screen.getAllByText(/no mapped control found \(reviewer analysis\)/i).length
     ).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Market practice — not a mandate/i).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByText(/Market practice — not a mandate/i)).toBeInTheDocument()
+    expect(screen.getByText(/Lesson’s analysis — not a mandate/i)).toBeInTheDocument()
     expect(
       screen.getByText(/Excluded from Control Cells by Instrument-Type Gate/i)
     ).toBeInTheDocument()
@@ -91,6 +92,6 @@ describe('CustodyGovernance', () => {
   it('loads the plain-language summary for the Visual tab', () => {
     render(<ModuleVisualTab moduleId="custody-governance" />)
     expect(screen.queryByText('No visual summary yet')).not.toBeInTheDocument()
-    expect(screen.getAllByText('What this is about').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/: the core shift$/).length).toBeGreaterThan(0)
   })
 })

@@ -35,7 +35,7 @@ export function RevisedSectionStrip({ tag, onReview, className }: RevisedSection
     <div
       role="status"
       aria-labelledby={`${uid}-t`}
-      className={`rounded-2xl border-2 border-ink bg-caution px-4 py-3 text-caution-foreground ${className ?? ''}`}
+      className={`rounded-[6px] border border-border bg-caution px-4 py-3 text-caution-foreground ${className ?? ''}`}
       data-testid="revised-strip"
     >
       <p id={`${uid}-t`} className="flex flex-wrap items-center gap-2 text-sm font-bold">

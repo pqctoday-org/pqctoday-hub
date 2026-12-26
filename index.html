@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <title>PQC Today</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="text-scale" content="scale" />
     <meta name="google-site-verification" content="lSSC0h-CK8Ps91057B3Ig-aHiKn8kS58RrIzpRgpAl0" />
     <meta
       name="keywords"
@@ -95,7 +96,7 @@
               "OpenSSL WASM Studio",
               "PQC Migration Planning",
               "Compliance Tracker (NIST, ANSSI, Common Criteria)",
-              "85 Hands-on Learning Modules",
+              "87 Hands-on Learning Modules",
               "PQC Risk Assessment Wizard",
               "Migration Software Catalog",
               "PQC Patent Landscape",
@@ -106,6 +107,14 @@
           }
         ]
       }
+    </script>
+    <script>
+      // Recovery that works even when the app cannot start: ?reset-cache=1 removes
+      // the saved files (service worker, Cache Storage; never localStorage), and a
+      // banner offers Reload / Reset if the app does not start. Generated from
+      // src/utils/bootRecovery.ts by the bootRecoveryHtml Vite plugin; the build
+      // fails if this placeholder is missing. Must run before the guard below.
+      /* __BOOT_RECOVERY__ */
     </script>
     <script>
       // Reload once after the PWA service worker takes control so it can inject

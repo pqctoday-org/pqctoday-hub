@@ -61,7 +61,7 @@ export const SATISFIES_ROWS: SatisfiesRow[] = [
   },
   {
     regulation: 'OMB M-26-15 / EO 14412 (M-23-02 / NSM-10)',
-    obligation: 'Prioritised crypto inventory and federal non-NSS migration plan',
+    obligation: 'Prioritized crypto inventory and federal non-NSS migration plan',
     deliverable: 'Crypto inventory & asset map',
     phase: 'Inventory',
   },
@@ -72,7 +72,7 @@ export const SATISFIES_ROWS: SatisfiesRow[] = [
     phase: 'Program',
   },
   {
-    regulation: 'CNSA 2.0 (NSM-8)',
+    regulation: 'CNSA 2.0 (CNSSP 15)',
     obligation: 'Multi-year plan to transition NSS to PQC',
     deliverable: 'Multi-year migration roadmap',
     phase: 'Roadmap',
@@ -80,7 +80,7 @@ export const SATISFIES_ROWS: SatisfiesRow[] = [
   {
     regulation: 'FIPS 140-3',
     obligation: 'Use validated modules; document performance',
-    deliverable: 'PKI-HSM modernisation plan',
+    deliverable: 'PKI-HSM modernization plan',
     phase: 'Infra / PKI',
   },
 ]
@@ -112,7 +112,7 @@ export const HYBRID_ROWS: HybridStanceRow[] = [
     stance: 'Hybrid recommended; mandatory in regulated scope',
     tone: 'warning',
     position:
-      "ANSSI's PQC FAQ on cyber.gouv.fr (undated; it cites the June 2025 EU roadmap) insists on hybridisation wherever PQC protection is needed, except for hash-based signatures (SLH-DSA, XMSS, LMS). Hybridisation is mandatory only in the regulated perimeter: defence-classified and Diffusion Restreinte data, vital-importance systems (SAIV) and ANSSI product certification and qualification. Elsewhere ANSSI states its PQC advice, hybridisation included, is not a regulatory obligation.",
+      "ANSSI's PQC FAQ on cyber.gouv.fr (undated; it cites the June 2025 EU roadmap) insists on hybridization wherever PQC protection is needed, except for hash-based signatures (SLH-DSA, XMSS, LMS). Hybridisation is mandatory only in the regulated perimeter: defense-classified and Diffusion Restreinte data, vital-importance systems (SAIV) and ANSSI product certification and qualification. Elsewhere ANSSI states its PQC advice, hybridization included, is not a regulatory obligation.",
   },
   {
     regime: 'NSA / CNSA 2.0',
@@ -163,7 +163,7 @@ export const DOSSIER_DEFS: DossierDef[] = [
   },
   {
     id: 'cnsa2',
-    regulation: 'CNSA 2.0 (NSM-8)',
+    regulation: 'CNSA 2.0 (CNSSP 15)',
     focus: 'Multi-year transition plan for NSS to PQC.',
     items: [
       'Signed multi-year roadmap with gate dates',
@@ -187,7 +187,7 @@ export const DOSSIER_DEFS: DossierDef[] = [
     focus: 'Use of validated modules; performance fitness.',
     items: [
       'CMVP certificate numbers for deployed modules',
-      'Dual-stack CA modernisation schedule',
+      'Dual-stack CA modernization schedule',
       'Performance-test results under load',
     ],
   },

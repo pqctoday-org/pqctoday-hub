@@ -39,6 +39,8 @@ import { Chip } from '@/components/grammar'
 import { productVerificationBadge } from './productStatus'
 import { HybridSupportBadges } from './HybridSupportBadges'
 import { hybridSupportBadges } from '@/data/hybridSupport'
+import { MtcSupportBadges } from './MtcSupportBadges'
+import { mtcSupportBadges } from '@/data/mtcSupport'
 // ADDED 2026-08-01: migrate-catalog had 907/907 active rows carrying a
 // trusted_source_id and real revision entries in revisions.jsonl, but no
 // page on the app displayed either — TrustScoreBadge/ReviewedBadge are
@@ -140,6 +142,7 @@ export function ProductDetail({
 
   const verification = productVerificationBadge(product)
   const hasHybrid = hybridSupportBadges(product).length > 0
+  const hasMtc = mtcSupportBadges(product).length > 0
   // Other rows of the same product line (family_id) — releases, editions or
   // certified configurations — so five rows of one product read as one line.
   const familyMembers = product.familyId
@@ -165,12 +168,10 @@ export function ProductDetail({
   return (
     <div className="flex flex-col gap-3 border-t border-border bg-muted/20 px-3 py-3 text-xs">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-          Verification status
-        </span>
+        <span className="type-eyebrow font-extrabold text-heading">Verification status</span>
         <Chip family="evidence" word={verification.word} title={verification.title} />
         {product.lastVerifiedDate && (
-          <span className="text-[11px] text-muted-foreground">
+          <span className="type-small text-muted-foreground">
             evidence fetched {product.lastVerifiedDate}
           </span>
         )}
@@ -199,9 +200,7 @@ export function ProductDetail({
       </div>
 
       <div>
-        <p className="mb-1 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-          PQC capabilities
-        </p>
+        <p className="type-eyebrow mb-1 font-extrabold text-heading">PQC capabilities</p>
         {supportDetail && <p className="font-medium text-foreground">{supportDetail}</p>}
         {product.pqcCapabilityDescription && (
           <p className="mt-0.5 leading-relaxed text-foreground/80">
@@ -215,17 +214,21 @@ export function ProductDetail({
         )}
         {hasHybrid && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid="hybrid-support">
-            <span className="text-[11px] text-muted-foreground">Hybrid support:</span>
+            <span className="type-small text-muted-foreground">Hybrid support:</span>
             <HybridSupportBadges product={product} />
+          </div>
+        )}
+        {hasMtc && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid="mtc-support">
+            <span className="type-small text-muted-foreground">Merkle Tree Certificates:</span>
+            <MtcSupportBadges product={product} />
           </div>
         )}
       </div>
 
       {(product.latestVersion || product.releaseDate || familyMembers.length > 0) && (
         <div>
-          <p className="mb-1 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Release
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">Release</p>
           {(product.latestVersion || product.releaseDate) && (
             <p className="text-foreground/80">
               {product.latestVersion && <>Latest version recorded: {product.latestVersion}</>}
@@ -246,9 +249,7 @@ export function ProductDetail({
 
       {product.license && (
         <div>
-          <p className="mb-1 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            License and distribution
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">License and distribution</p>
           <p className="leading-relaxed text-foreground/80">{product.license}</p>
         </div>
       )}
@@ -259,9 +260,7 @@ export function ProductDetail({
         hasStageNote ||
         product.fipsValidated) && (
         <div>
-          <p className="mb-1 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Certifications
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">Certifications</p>
           {certs.length > 0 && <CertBadges certs={certs} />}
           {product.fipsValidated && (
             <div className="mt-2">
@@ -363,9 +362,7 @@ export function ProductDetail({
 
       {(hasCpe || hasPurl) && (
         <div>
-          <p className="mb-1 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Identifiers
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">Identifiers</p>
           <div className="flex flex-wrap items-center gap-3">
             {hasCpe && (
               <a
@@ -397,7 +394,7 @@ export function ProductDetail({
         <div>
           <p
             id={`related-resources-${product.productId}`}
-            className="mb-1 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading"
+            className="type-eyebrow mb-1 font-extrabold text-heading"
           >
             Related resources
           </p>
@@ -430,15 +427,13 @@ export function ProductDetail({
 
       {learningModuleIds.length > 0 && (
         <div>
-          <p className="mb-1 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Learn this
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">Learn this</p>
           <ul className="flex flex-wrap gap-1.5">
             {learningModuleIds.map((id) => (
               <li key={id}>
                 <Link
                   to={`/learn/${id}`}
-                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] text-primary hover:underline"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 type-small text-primary hover:underline"
                 >
                   <BookOpen size={11} aria-hidden />
                   {MODULE_CATALOG[id]?.title ?? id}

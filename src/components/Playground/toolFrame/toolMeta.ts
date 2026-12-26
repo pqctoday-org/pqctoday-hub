@@ -71,8 +71,10 @@ export const SANDBOX_ROUTE_META: PlaygroundToolMeta = {
 }
 
 /**
- * The in-browser tool that teaches the same thing as each sandbox scenario, so the scenario page
- * can offer "Try it in the browser". The values are route keys of PLAYGROUND_ROUTE_META.
+ * The in-browser tool that teaches the same thing as a sandbox scenario, where an honest browser
+ * counterpart exists, so the scenario page can offer "Try it in the browser". Scenarios with no
+ * direct browser equivalent (e.g. CycloneDX/OPA CBOM, Sigstore cosign, OpenPGP Sequoia, Windows
+ * Authenticode) are intentionally omitted rather than mapped to an unrelated tool.
  */
 export const SANDBOX_COUNTERPART: Record<string, string> = {
   'sbx-tls': 'tls-simulator',
@@ -83,20 +85,16 @@ export const SANDBOX_COUNTERPART: Record<string, string> = {
   'sbx-cloud-kms': 'cloud-kms-key-exchange',
   'sbx-smime': 'email-signing',
   'sbx-hybrid-certs': 'hybrid-certs',
-  'sbx-cbom-compliance': 'openssl-studio',
   'sbx-tpm-pqc-migration': 'tpm-playground',
-  'sbx-supply-chain-signing': 'firmware-signing',
-  'sbx-sequoia': 'hybrid-sigs',
   'sbx-pqctoday-kmip': 'cacp',
   'sbx-sops': 'hybrid-encrypt',
   'sbx-browser-tls': 'tls-simulator',
-  'sbx-migration-impact': 'cert-capacity',
+  'sbx-migration-impact': 'tls-simulator',
   'sbx-ab-handshake-bench': 'tls-simulator',
-  'sbx-hsm-perf-bench': 'hsm-capacity',
+  'sbx-hsm-perf-bench': 'hsm',
   'sbx-api-security-jwt': 'api-security-jwt',
   'sbx-database-postgres': 'tls-simulator',
   'sbx-firmware-hss': 'lms-hss',
-  'sbx-osslsigncode': 'firmware-signing',
   'sbx-iot-mqtt': 'tls-simulator',
 }
 

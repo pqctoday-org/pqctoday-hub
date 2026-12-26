@@ -3,6 +3,7 @@ import { X, FlaskConical, ShieldCheck, GitCompare, BookOpen, Construction } from
 import { Button } from '../../ui/button'
 import { ValidationDisclaimer } from '@/components/shared/ValidationDisclaimer'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface HsmTestMethodologyModalProps {
   onClose: () => void
@@ -24,7 +25,7 @@ const METHODOLOGY_ROWS: { algo: string; tested: string; limits: string }[] = [
   {
     algo: 'ML-DSA',
     tested:
-      "ML-DSA-44 / 65 / 87: dedicated NIST ACVP-Server sigVer cases in pure mode — per set one positive and four negatives (NIST's own modified-message / modified-signature cases), asserting CKR_OK or CKR_SIGNATURE_INVALID — plus two product-authored negatives (public-key and context bit flips, labelled as not NIST) [§5d]; deterministic signing with the NIST private key imported, byte-compared to the NIST signature (one pure and one pre-hash case per set) [§5d]; key generation from the NIST seed via CKA_SEED, public key byte-compared [§5d]; verification of sigGen-derived tuples, including one non-empty-context and one pre-hash case per set [§5, §5b]; sign + verify round-trips with fresh key pairs [§6, §28]. External Mu cases run only through the vendor-defined mechanism 0x403c (not a PKCS#11 v3.2 mechanism) and show as skip rows where an engine does not advertise it.",
+      "ML-DSA-44 / 65 / 87: dedicated NIST ACVP-Server sigVer cases in pure mode — per set one positive and four negatives (NIST's own modified-message / modified-signature cases), asserting CKR_OK or CKR_SIGNATURE_INVALID — plus two product-authored negatives (public-key and context bit flips, labeled as not NIST) [§5d]; deterministic signing with the NIST private key imported, byte-compared to the NIST signature (one pure and one pre-hash case per set) [§5d]; key generation from the NIST seed via CKA_SEED, public key byte-compared [§5d]; verification of sigGen-derived tuples, including one non-empty-context and one pre-hash case per set [§5, §5b]; sign + verify round-trips with fresh key pairs [§6, §28]. External Mu cases run only through the vendor-defined mechanism 0x403c (not a PKCS#11 v3.2 mechanism) and show as skip rows where an engine does not advertise it.",
     limits:
       'hedged (randomized) signing against expected values, the internal signing interface, pre-hash functions with no PKCS#11 mechanism (SHA2-512/224, SHA2-512/256 — shown as skip rows), more than one case per upstream group.',
   },
@@ -54,27 +55,32 @@ const METHODOLOGY_ROWS: { algo: string; tested: string; limits: string }[] = [
 export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProps) => {
   // Esc via the shared overlay stack: closes only the topmost overlay.
   useOverlayEscape(true, onClose)
+  const dialogRef = useFocusTrap(true)
 
   return (
     <div className="fixed inset-0 embed-backdrop z-50 flex items-start justify-center p-4 overflow-y-auto">
       <div
-        className="fixed inset-0 embed-backdrop bg-black/60"
+        className="fixed inset-0 embed-backdrop bg-scrim/60"
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 w-full max-w-2xl bg-card border border-border rounded-xl shadow-xl my-8">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="SoftHSMv3 WASM — Test Methodology"
+        className="relative z-10 w-full max-w-2xl bg-card border border-border rounded-xl shadow-xl my-8"
+      >
         {/* Header */}
         <div className="flex items-start justify-between p-5 border-b border-border">
           <div className="flex items-start gap-3">
             <FlaskConical size={20} className="text-primary mt-0.5 shrink-0" />
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-base font-bold text-foreground">
-                  SoftHSMv3 WASM — Test Methodology
-                </h2>
+                <h2 className="type-section-title">SoftHSMv3 WASM — Test Methodology</h2>
               </div>
               <p className="text-xs text-muted-foreground">
-                PKCS#11 v3.2 emulation exercised through several evidence layers, each labelled
+                PKCS#11 v3.2 emulation exercised through several evidence layers, each labeled
               </p>
             </div>
           </div>
@@ -110,7 +116,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <ShieldCheck size={15} className="text-primary shrink-0" />
-              <h3 className="font-semibold text-foreground">
+              <h3 className="type-block-title">
                 Layer 1 — Sampled reference vectors and published KATs
               </h3>
             </div>
@@ -154,9 +160,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <BookOpen size={15} className="text-secondary shrink-0" />
-              <h3 className="font-semibold text-foreground">
-                Layer 2 — Industry & Interoperability KAT
-              </h3>
+              <h3 className="type-block-title">Layer 2 — Industry & Interoperability KAT</h3>
             </div>
             <div className="pl-5 space-y-2 text-muted-foreground">
               <p className="leading-relaxed">
@@ -171,9 +175,9 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
                       'PKCS#11 v3.2 mechanism conformance — CKM_ML_KEM_*, CKM_ML_DSA_*, CKM_HASH_ML_DSA_*, CKM_SLH_DSA_*, CKM_AES_* per §5.x tables',
                   },
                   {
-                    src: 'OpenSSL 3.6',
+                    src: 'OpenSSL 3.5',
                     detail:
-                      'Underlying EVP calls validated against OpenSSL test suite (openssl/test/recipes); all PQC providers via oqs-provider for parity',
+                      'Underlying EVP calls validated against OpenSSL test suite (openssl/test/recipes); PQC through the native OpenSSL 3.5 providers',
                   },
                   {
                     src: 'IETF RFC 5649 / 3394',
@@ -201,9 +205,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <GitCompare size={15} className="text-accent shrink-0" />
-              <h3 className="font-semibold text-foreground">
-                Layer 3 — Dual-Engine C++ ↔ Rust Cross-Check
-              </h3>
+              <h3 className="type-block-title">Layer 3 — Dual-Engine C++ ↔ Rust Cross-Check</h3>
             </div>
             <div className="pl-5 space-y-3 text-muted-foreground">
               <p className="leading-relaxed">
@@ -227,8 +229,8 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
                 <div className="glass-panel p-3 rounded-lg space-y-1">
                   <p className="text-xs font-bold text-foreground">C++ Engine</p>
                   <p className="text-xs">SoftHSMv3 WASM</p>
-                  <p className="text-xs">OpenSSL 3.6 EVP API</p>
-                  <p className="text-xs">liboqs (OQS provider)</p>
+                  <p className="text-xs">OpenSSL 3.5 EVP API</p>
+                  <p className="text-xs">Native OpenSSL 3.5 PQC providers</p>
                   <p className="text-xs">PKCS#11 v3.2 full stack</p>
                 </div>
                 <div className="glass-panel p-3 rounded-lg space-y-1">
@@ -267,9 +269,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <FlaskConical size={15} className="text-muted-foreground shrink-0" />
-              <h3 className="font-semibold text-foreground">
-                Layer 4 — Oracle Comparisons (Self-Consistency)
-              </h3>
+              <h3 className="type-block-title">Layer 4 — Oracle Comparisons (Self-Consistency)</h3>
             </div>
             <div className="pl-5 space-y-2 text-muted-foreground">
               <p className="leading-relaxed">
@@ -325,7 +325,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
           <section>
             <div className="flex items-center gap-2 mb-3">
               <ShieldCheck size={15} className="text-primary shrink-0" />
-              <h3 className="font-semibold text-foreground">PKCS#11 v3.2 Compliance Notes</h3>
+              <h3 className="type-block-title">PKCS#11 v3.2 Compliance Notes</h3>
             </div>
             <div className="pl-5 text-muted-foreground">
               <ul className="space-y-1.5">

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { sha256 } from '@noble/hashes/sha2.js'
-import captures from '../../VPNSSHModule/data/tlsMeasuredSamples.json'
+import captures from '@/components/PKILearning/common/protocolHandshakes/tlsMeasuredSamples.json'
 import {
   measureTlsSample,
   type TlsSampleMode,
   type EncodedTlsSample,
-} from '../../VPNSSHModule/data/measuredTlsHandshake'
+} from '@/components/PKILearning/common/protocolHandshakes/measuredTlsHandshake'
 import variants from './handshakeCertificateVariants.json'
 
 export const HANDSHAKE_SAMPLE_OPTIONS = [
@@ -15,7 +15,7 @@ export const HANDSHAKE_SAMPLE_OPTIONS = [
 ] as const
 export const HANDSHAKE_BOUNDARY = captures.boundary
 export const HANDSHAKE_VARIANT_SCOPE =
-  'Measured baseline; substituted certificate messages and negotiation framing are modelled variants, not negotiated captures.'
+  'Measured baseline; substituted certificate messages and negotiation framing are modeled variants, not negotiated captures.'
 const decode = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
 const digest = (bytes: Uint8Array) =>
   Array.from(sha256(bytes), (b) => b.toString(16).padStart(2, '0')).join('')

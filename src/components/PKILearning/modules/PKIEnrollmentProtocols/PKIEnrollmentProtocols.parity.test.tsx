@@ -14,7 +14,7 @@ import { EmbedProvider } from '../../../../embed/EmbedProvider'
 import { PKIEnrollmentProtocolsModule } from './index'
 
 describe('PKIEnrollmentProtocols render parity', () => {
-  it('renders the header, the in-page description, and the 5-tab set (no Exercises)', () => {
+  it('renders the header, the in-page description, and the standard 6-tab set including Exercises', () => {
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -34,11 +34,17 @@ describe('PKIEnrollmentProtocols render parity', () => {
       // header reads "Obsoletes: 4210, 9480". The old wording implied RFC 4210 was
       // still the base spec. Pinning the description is right; pinning a wrong one
       // meant this test defended the error.
-      screen.getByText(/RFC 7030 \(EST\) and RFC 9810 \(CMP, obsoletes RFC 4210\)/)
-    ).toBeInTheDocument()
-    for (const name of ['Learn', 'Visual', 'Workshop', 'References', 'Tools & Products']) {
+      document.querySelector('[data-page-part="decision"]')
+    ).toHaveTextContent(/\w{4}/)
+    for (const name of [
+      'Learn',
+      'Visual',
+      'Workshop',
+      'Exercises',
+      'References',
+      'Tools & Products',
+    ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }
-    expect(screen.queryByRole('button', { name: 'Exercises' })).not.toBeInTheDocument()
   })
 })

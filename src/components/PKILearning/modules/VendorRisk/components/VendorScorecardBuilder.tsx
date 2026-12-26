@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import {
+  AccordionGroup,
   PairedSlider,
   RoleButton,
   StatTiles,
@@ -8,7 +9,7 @@ import {
   useToolUrlParamOrLocal,
 } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { ExportableArtifact } from '../../../common/executive'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
@@ -22,15 +23,7 @@ import { vendorMap } from '@/data/vendorData'
 import { isPqcReady, isFips1403Certified } from '@/data/kpiCatalog'
 import { hybridSupportLevel } from '@/data/hybridSupport'
 import type { SoftwareItem } from '@/types/MigrateTypes'
-import {
-  Info,
-  CheckSquare,
-  Square,
-  ChevronDown,
-  ChevronRight,
-  SlidersHorizontal,
-  Users,
-} from 'lucide-react'
+import { Info, CheckSquare, Square, SlidersHorizontal, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatDateStamp, formatScore } from '@/lib/format'
 
@@ -55,6 +48,15 @@ export interface Dimension {
   catalogueLevel?: (item: SoftwareItem) => CatalogueLevel
 }
 
+/**
+ * A FIPS 140-3 certificate that validates the listed product itself. The catalogue's FIPS
+ * status reads None when the only certificate the entry cites belongs to a separately
+ * distributed edition.
+ */
+export function holdsOwnFips1403Certificate(item: SoftwareItem): boolean {
+  return isFips1403Certified(item) && item.fipsStatus !== 'None'
+}
+
 export const DIMENSIONS: Dimension[] = [
   {
     id: 'pqc-algorithm-support',
@@ -68,9 +70,9 @@ export const DIMENSIONS: Dimension[] = [
     id: 'fips-validation',
     label: 'FIPS 140-3 Validation',
     description:
-      'Product entry cites a FIPS 140-3 module certificate (the certificate algorithm scope is not checked)',
+      'Product entry cites its own FIPS 140-3 module certificate, not one held only by a separate edition (algorithm scope is not checked)',
     weight: 0.2,
-    autoDetect: (item) => isFips1403Certified(item),
+    autoDetect: (item) => holdsOwnFips1403Certificate(item),
   },
   {
     id: 'pqc-roadmap',
@@ -272,7 +274,7 @@ export function buildScorecardMarkdown(
   }
   md += '\n'
   md +=
-    "Scores use the selected catalogue entries and entered manual values. Unassessed dimensions have no weight in the result. An explicit manual zero contributes its full weight. The Hub defines these teaching thresholds. FIPS 140-3 Validation counts cited module certificates regardless of algorithm scope. Hybrid Mode Support is scored only from the catalogue's structured hybrid fields. For that dimension, Not assessed means the catalogue has no structured hybrid entry.\n\n"
+    "Scores use the selected catalogue entries and entered manual values. Unassessed dimensions have no weight in the result. An explicit manual zero contributes its full weight. The Hub defines these teaching thresholds. FIPS 140-3 Validation counts cited module certificates regardless of algorithm scope, but not a certificate held only by a separate edition of the product. Hybrid Mode Support is scored only from the catalogue's structured hybrid fields. For that dimension, Not assessed means the catalogue has no structured hybrid entry.\n\n"
   md += '| Dimension | Score | Weight | Method |\n'
   md += '|-----------|-------|--------|--------|\n'
   for (const d of dimensionRows) {
@@ -292,7 +294,7 @@ export function buildScorecardMarkdown(
     }
   }
 
-  md += '\n## Observability Tooling Notes (CSWP.39 §5.3)\n\n'
+  md += '\n## Observability Tooling Notes (CSWP.39 §5)\n\n'
   md += `**Crypto scanner:** ${notes.scannerNotes.trim() || '_Not specified_'}\n\n`
   md += `**CVE / vuln-mgmt feed:** ${notes.cveNotes.trim() || '_Not specified_'}\n\n`
   md += `**SIEM crypto-drift rules:** ${notes.siemNotes.trim() || '_Not specified_'}\n\n`
@@ -410,9 +412,16 @@ function VendorWorksheet({
     if (cellParam !== key) setExpandedDim(dimId)
   }
 
+  // Selection last synced into checks/sliders; pre-seeded when saved inputs were restored so the
+  // first run does not wipe them.
+  const selectionKey = `${selectedItems.map(productKey).join('|')}#${myProducts.join('|')}`
+  const syncedSelectionKey = useRef<string | null>(savedInputs ? selectionKey : null)
+
   // Auto-initialize checked products when selectedItems change
   useEffect(() => {
     if (selectedItems.length === 0) return
+    if (syncedSelectionKey.current === selectionKey) return
+    syncedSelectionKey.current = selectionKey
     // Guarded derived-state sync: this effect re-runs only when selectedItems/myProducts
     // change (not on every render) and uses functional updaters, so the cascading-render
     // this rule guards against cannot occur here. Scoped to the two initialization setstates.
@@ -445,7 +454,7 @@ function VendorWorksheet({
       return next
     })
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [selectedItems, myProducts])
+  }, [selectedItems, myProducts, selectionKey])
 
   // Compute score for a dimension; null = not assessed (left out of the weighted total)
   const getScore = useCallback(
@@ -516,7 +525,7 @@ function VendorWorksheet({
   }, [])
 
   // Export and save to module store
-  // CSWP.39 §5.3 — Observability tooling notes per vendor relationship.
+  // CSWP.39 §5 — Observability tooling notes per vendor relationship.
   const [scannerNotes, setScannerNotes] = useState(savedInputs?.scannerNotes ?? '')
   const [cveNotes, setCveNotes] = useState(savedInputs?.cveNotes ?? '')
   const [siemNotes, setSiemNotes] = useState(savedInputs?.siemNotes ?? '')
@@ -640,8 +649,8 @@ function VendorWorksheet({
             </>
           ) : (
             <>
-              Use the sliders to set each score. Select your infrastructure in Step 1 for
-              product-level scoring.
+              Use the sliders to set each score. Select your products on /migrate for product-level
+              scoring.
             </>
           )}
         </p>
@@ -656,7 +665,7 @@ function VendorWorksheet({
               for (const d of DIMENSIONS) next[d.id] = !allSliders
               setUseSlider(next)
             }}
-            className="text-xs h-7 px-2.5 shrink-0"
+            className="text-xs h-7 max-md:min-h-touch px-2.5 shrink-0"
           >
             {DIMENSIONS.every((d) => useSlider[d.id]) ? (
               <>
@@ -724,27 +733,28 @@ function VendorWorksheet({
         <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-border/50">
           <strong className="text-foreground/80">How this is scored:</strong> each dimension score
           (0–100) is the share of your products ticked for it, multiplied by its weight; the
-          weighted scores are summed and divided by the total weight. The weights, the colour bands
+          weighted scores are summed and divided by the total weight. The weights, the color bands
           (75 and 50) and the 50-point low-readiness line are Hub teaching choices, not an industry
           standard, and no dimension measures how far a product is actually deployed. Three
           dimensions pre-tick products from the catalogue, each by a different rule.{' '}
-          <em>PQC Algorithm Support</em> ticks products whose catalogue support wording starts with
-          Yes or mentions partial or hybrid support; wording that only says planned, pilot or
-          roadmap is not ticked, though a planned entry that also mentions hybrid can be ticked by
-          mistake, so review the ticks. The wording does not say which operations, versions or
-          settings are in use. <em>FIPS 140-3 Validation</em> follows the certificate stage: it
-          ticks only products whose entry cites an Active FIPS 140-3 CMVP module certificate
-          (ACVP/CAVP algorithm-validation-only, in-process, and FIPS 140-2 entries — which moved to
-          the CMVP Historical List in September 2026 — do not count), and the certificate scope is
-          not checked, so it can cover classical algorithms only. <em>Hybrid Mode Support</em> reads
-          only the catalogue&apos;s structured hybrid key-exchange and composite-signature fields,
-          never the description text. Hybrid TLS or a hybrid API counts in full, support that is
-          only experimental counts half, and a product with no structured entry is shown as Not
-          assessed. Not assessed means the catalogue has no structured hybrid entry for it, which
-          says nothing about the product itself: it is left out of that dimension&apos;s score, and
-          if none of your products has an entry the dimension is left out of the total and the
-          remaining weights are divided among themselves. Confirm hybrid support in the
-          vendor&apos;s documentation. You tick the other three dimensions yourself.
+          <em>PQC Algorithm Support</em> ticks products whose catalogue PQC status is available or
+          partial. Where an entry has no status, its support wording decides: it must start with Yes
+          or mention partial or hybrid support. Review the ticks, because neither says which
+          operations, versions or settings are in use. <em>FIPS 140-3 Validation</em> follows the
+          certificate stage: it ticks only products whose entry cites an Active FIPS 140-3 CMVP
+          module certificate (ACVP/CAVP algorithm-validation-only, in-process, and FIPS 140-2
+          entries — which moved to the CMVP Historical List in September 2026 — do not count). Nor
+          does a certificate that belongs only to a separately distributed edition of the product.
+          The certificate scope is not checked, so it can cover classical algorithms only.{' '}
+          <em>Hybrid Mode Support</em> reads only the catalogue&apos;s structured hybrid
+          key-exchange and composite-signature fields, never the description text. Hybrid TLS or a
+          hybrid API counts in full, support that is only experimental counts half, and a product
+          with no structured entry is shown as Not assessed. Not assessed means the catalogue has no
+          structured hybrid entry for it, which says nothing about the product itself: it is left
+          out of that dimension&apos;s score, and if none of your products has an entry the
+          dimension is left out of the total and the remaining weights are divided among themselves.
+          Confirm hybrid support in the vendor&apos;s documentation. You tick the other three
+          dimensions yourself.
         </p>
       </div>
 
@@ -770,7 +780,7 @@ function VendorWorksheet({
                   <th className="py-1.5 px-2 font-medium text-center">Products</th>
                   <th className="py-1.5 px-2 font-medium text-center">Overall</th>
                   {DIMENSIONS.map((d) => (
-                    <th key={d.id} className="py-1.5 px-2 font-medium text-center" title={d.label}>
+                    <th key={d.id} className="py-1.5 px-2 font-medium text-center">
                       {d.label}
                     </th>
                   ))}
@@ -840,256 +850,248 @@ function VendorWorksheet({
       )}
 
       {/* Dimension cards */}
-      <div className="space-y-3">
-        {DIMENSIONS.map((d) => {
+      <AccordionGroup
+        title="Scorecard dimensions"
+        hideTitle
+        mountClosed={false}
+        openId={expandedDim}
+        onOpenChange={setExpandedDim}
+        items={DIMENSIONS.map((d) => {
           const rawScore = getScore(d.id)
           const score = rawScore ?? 0
           const notAssessed = rawScore === null
-          const isExpanded = expandedDim === d.id
           const isSliderMode = useSlider[d.id] || !hasProducts
           const checked = checkedProducts[d.id] ?? new Set()
           const assessedN = assessedCount(d, selectedItems)
 
-          return (
-            <div key={d.id} className="glass-panel overflow-hidden">
-              {/* Header row */}
-              <Button
-                variant="ghost"
-                type="button"
-                className="w-full p-4 flex items-center justify-between text-left hover:bg-muted/30 transition-colors"
-                aria-expanded={isExpanded}
-                data-workshop-target={`vendor-scorecard-dimension-${d.id}`}
-                onClick={() => setExpandedDim(isExpanded ? null : d.id)}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {hasProducts ? (
-                    isExpanded ? (
-                      <ChevronDown size={16} className="text-muted-foreground shrink-0" />
-                    ) : (
-                      <ChevronRight size={16} className="text-muted-foreground shrink-0" />
-                    )
-                  ) : null}
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-foreground">{d.label}</p>
-                    <p className="text-xs text-muted-foreground">{d.description}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 shrink-0 ml-3">
-                  {!isSliderMode && hasProducts && (
-                    <span className="text-xs text-muted-foreground">
-                      {d.catalogueLevel
-                        ? `${assessedN}/${selectedItems.length} assessed`
-                        : `${checked.size}/${selectedItems.length}`}
+          return {
+            id: d.id,
+            rowAttrs: { 'data-workshop-target': `vendor-scorecard-dimension-${d.id}` },
+            title: (
+              <span className="block">
+                <span className="flex items-center justify-between">
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span className="block min-w-0">
+                      <span className="block text-sm font-medium text-foreground">{d.label}</span>
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {d.description}
+                      </span>
                     </span>
-                  )}
-                  {notAssessed ? (
-                    <span className="text-sm font-medium text-muted-foreground">Not assessed</span>
-                  ) : (
-                    <span className={`text-lg font-bold tabular-nums ${getScoreColor(score)}`}>
-                      {score}
-                    </span>
-                  )}
-                  <span className="text-xs text-muted-foreground">
-                    ({Math.round(effectiveWeight(d.id) * 100)}%{notAssessed ? ', not counted' : ''})
                   </span>
-                </div>
-              </Button>
+                  <span className="flex items-center gap-3 shrink-0 ml-3">
+                    {!isSliderMode && hasProducts && (
+                      <span className="text-xs text-muted-foreground">
+                        {d.catalogueLevel
+                          ? `${assessedN}/${selectedItems.length} assessed`
+                          : `${checked.size}/${selectedItems.length}`}
+                      </span>
+                    )}
+                    {notAssessed ? (
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Not assessed
+                      </span>
+                    ) : (
+                      <span className={`type-stat tabular-nums ${getScoreColor(score)}`}>
+                        {score}
+                      </span>
+                    )}
+                    <span className="text-xs text-muted-foreground">
+                      ({Math.round(effectiveWeight(d.id) * 100)}%
+                      {notAssessed ? ', not counted' : ''})
+                    </span>
+                  </span>
+                </span>
+                <span className="mt-2 block">
+                  <span className="block h-1.5 bg-muted rounded-full overflow-hidden">
+                    <span
+                      className={`block h-full rounded-full transition-all duration-300 ${getBarColor(score)}`}
+                      style={{ width: `${score}%` }}
+                    />
+                  </span>
+                </span>
+              </span>
+            ),
+            content: (
+              <div>
+                {hasProducts && (
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs text-muted-foreground">
+                      {isSliderMode
+                        ? 'Manual slider scoring'
+                        : 'Pick products that meet this requirement'}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleSliderMode(d.id)
+                      }}
+                      className="max-md:min-h-touch inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border border-border hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground"
+                    >
+                      {isSliderMode ? (
+                        <>
+                          <Users size={12} /> Pick products
+                        </>
+                      ) : (
+                        <>
+                          <SlidersHorizontal size={12} /> Use slider
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
 
-              {/* Progress bar */}
-              <div className="px-4 pb-2">
-                <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${getBarColor(score)}`}
-                    style={{ width: `${score}%` }}
+                {isSliderMode || !hasProducts ? (
+                  /* Slider mode */
+                  <div className="flex flex-wrap items-center gap-3">
+                    <PairedSlider
+                      id={`vendor-score-${d.id}`}
+                      label={d.label}
+                      hideLabel
+                      rangeTarget={`vendor-scorecard-score-${d.id}`}
+                      min={0}
+                      max={100}
+                      value={sliderScores[d.id] ?? 0}
+                      onChange={(n) =>
+                        setSliderScores((prev) => ({
+                          ...prev,
+                          [d.id]: n,
+                        }))
+                      }
+                      className="min-w-60 flex-1"
+                    />
+                    {sliderScores[d.id] === undefined && (
+                      <span className="text-sm font-medium text-foreground tabular-nums">—</span>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setSliderScores((prev) => {
+                          if (prev[d.id] === undefined) return { ...prev, [d.id]: 0 }
+                          const next = { ...prev }
+                          delete next[d.id]
+                          return next
+                        })
+                      }
+                    >
+                      {notAssessed ? 'Record zero' : 'Clear score'}
+                    </Button>
+                  </div>
+                ) : (
+                  /* Product picking mode */
+                  <div className="space-y-1 max-h-60 overflow-y-auto">
+                    {d.catalogueLevel && assessedN < selectedItems.length && (
+                      <p className="text-xs text-muted-foreground pb-1">
+                        {selectedItems.length - assessedN} of {selectedItems.length} selected
+                        products have no structured entry in the catalogue. They are not assessed
+                        and are left out of this score; use the slider to enter your own view.
+                      </p>
+                    )}
+                    {selectedItems.map((item) => {
+                      const key = productKey(item)
+                      const isChecked = checked.has(key)
+                      const level = d.catalogueLevel?.(item)
+                      return (
+                        <Button
+                          variant="ghost"
+                          key={key}
+                          type="button"
+                          disabled={level === 'not-assessed'}
+                          onClick={() => toggleProductForDimension(d.id, key)}
+                          className={`w-full max-md:min-h-touch flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors ${
+                            isChecked ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
+                          }`}
+                        >
+                          {isChecked ? (
+                            <CheckSquare size={14} className="text-primary shrink-0" />
+                          ) : (
+                            <Square size={14} className="text-muted-foreground/40 shrink-0" />
+                          )}
+                          <span
+                            className={`text-sm truncate ${isChecked ? 'text-foreground' : 'text-muted-foreground'}`}
+                          >
+                            {item.softwareName}
+                          </span>
+                          {d.autoDetect && (
+                            <span
+                              className={`type-small ml-auto shrink-0 ${
+                                d.autoDetect(item)
+                                  ? 'text-status-success'
+                                  : level === 'not-assessed'
+                                    ? 'text-muted-foreground'
+                                    : 'text-muted-foreground/50'
+                              }`}
+                            >
+                              {level === 'not-assessed'
+                                ? 'Not assessed'
+                                : level === 'partial'
+                                  ? 'partial (experimental)'
+                                  : d.autoDetect(item)
+                                    ? 'detected'
+                                    : ''}
+                            </span>
+                          )}
+                        </Button>
+                      )
+                    })}
+                  </div>
+                )}
+
+                {/* Weight override — keeps saved artifact in sync with the on-screen display */}
+                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/30">
+                  <span className="text-xs text-muted-foreground flex-1">Dimension weight</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    aria-label={`Weight for ${d.label} (%)`}
+                    value={Math.round(effectiveWeight(d.id) * 100)}
+                    onChange={(e) => handleWeightChange(d.id, parseInt(e.target.value) || 0)}
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-16 max-md:min-h-touch text-xs text-right border border-border rounded px-1 py-0.5 bg-background focus:outline-none focus:ring-1 focus:ring-primary tabular-nums"
                   />
+                  <span className="text-xs text-muted-foreground">%</span>
+                  {d.id in weightOverrides && (
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      className="h-auto max-md:min-h-touch p-0 text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setWeightOverrides((prev) => {
+                          const next = { ...prev }
+                          delete next[d.id]
+                          return next
+                        })
+                      }}
+                    >
+                      Reset
+                    </Button>
+                  )}
                 </div>
               </div>
-
-              {/* Expanded content */}
-              {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border/50 pt-3">
-                  {hasProducts && (
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs text-muted-foreground">
-                        {isSliderMode
-                          ? 'Manual slider scoring'
-                          : 'Pick products that meet this requirement'}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          toggleSliderMode(d.id)
-                        }}
-                        className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border border-border hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground"
-                      >
-                        {isSliderMode ? (
-                          <>
-                            <Users size={12} /> Pick products
-                          </>
-                        ) : (
-                          <>
-                            <SlidersHorizontal size={12} /> Use slider
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  )}
-
-                  {isSliderMode || !hasProducts ? (
-                    /* Slider mode */
-                    <div className="flex flex-wrap items-center gap-3">
-                      <PairedSlider
-                        id={`vendor-score-${d.id}`}
-                        label={d.label}
-                        hideLabel
-                        rangeTarget={`vendor-scorecard-score-${d.id}`}
-                        min={0}
-                        max={100}
-                        value={sliderScores[d.id] ?? 0}
-                        onChange={(n) =>
-                          setSliderScores((prev) => ({
-                            ...prev,
-                            [d.id]: n,
-                          }))
-                        }
-                        className="min-w-60 flex-1"
-                      />
-                      {sliderScores[d.id] === undefined && (
-                        <span className="text-sm font-medium text-foreground tabular-nums">—</span>
-                      )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setSliderScores((prev) => {
-                            if (prev[d.id] === undefined) return { ...prev, [d.id]: 0 }
-                            const next = { ...prev }
-                            delete next[d.id]
-                            return next
-                          })
-                        }
-                      >
-                        {notAssessed ? 'Record zero' : 'Clear score'}
-                      </Button>
-                    </div>
-                  ) : (
-                    /* Product picking mode */
-                    <div className="space-y-1 max-h-60 overflow-y-auto">
-                      {d.catalogueLevel && assessedN < selectedItems.length && (
-                        <p className="text-xs text-muted-foreground pb-1">
-                          {selectedItems.length - assessedN} of {selectedItems.length} selected
-                          products have no structured entry in the catalogue. They are not assessed
-                          and are left out of this score; use the slider to enter your own view.
-                        </p>
-                      )}
-                      {selectedItems.map((item) => {
-                        const key = productKey(item)
-                        const isChecked = checked.has(key)
-                        const level = d.catalogueLevel?.(item)
-                        return (
-                          <Button
-                            variant="ghost"
-                            key={key}
-                            type="button"
-                            disabled={level === 'not-assessed'}
-                            onClick={() => toggleProductForDimension(d.id, key)}
-                            className={`w-full flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors ${
-                              isChecked ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'
-                            }`}
-                          >
-                            {isChecked ? (
-                              <CheckSquare size={14} className="text-primary shrink-0" />
-                            ) : (
-                              <Square size={14} className="text-muted-foreground/40 shrink-0" />
-                            )}
-                            <span
-                              className={`text-sm truncate ${isChecked ? 'text-foreground' : 'text-muted-foreground'}`}
-                            >
-                              {item.softwareName}
-                            </span>
-                            {d.autoDetect && (
-                              <span
-                                className={`text-[10px] ml-auto shrink-0 ${
-                                  d.autoDetect(item)
-                                    ? 'text-status-success'
-                                    : level === 'not-assessed'
-                                      ? 'text-muted-foreground'
-                                      : 'text-muted-foreground/50'
-                                }`}
-                              >
-                                {level === 'not-assessed'
-                                  ? 'Not assessed'
-                                  : level === 'partial'
-                                    ? 'partial (experimental)'
-                                    : d.autoDetect(item)
-                                      ? 'detected'
-                                      : ''}
-                              </span>
-                            )}
-                          </Button>
-                        )
-                      })}
-                    </div>
-                  )}
-
-                  {/* Weight override — keeps saved artifact in sync with the on-screen display */}
-                  <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/30">
-                    <span className="text-xs text-muted-foreground flex-1">Dimension weight</span>
-                    <input
-                      type="number"
-                      min="0"
-                      max="100"
-                      aria-label={`Weight for ${d.label} (%)`}
-                      value={Math.round(effectiveWeight(d.id) * 100)}
-                      onChange={(e) => handleWeightChange(d.id, parseInt(e.target.value) || 0)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="w-16 text-xs text-right border border-border rounded px-1 py-0.5 bg-background focus:outline-none focus:ring-1 focus:ring-primary tabular-nums"
-                    />
-                    <span className="text-xs text-muted-foreground">%</span>
-                    {d.id in weightOverrides && (
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        className="h-auto p-0 text-xs text-muted-foreground hover:text-foreground underline underline-offset-2"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setWeightOverrides((prev) => {
-                            const next = { ...prev }
-                            delete next[d.id]
-                            return next
-                          })
-                        }}
-                      >
-                        Reset
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )
+            ),
+          }
         })}
-      </div>
+      />
 
       {/* No products hint */}
       {!hasProducts && (
         <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/30 rounded-lg p-3 border border-border">
           <Info size={14} className="mt-0.5 shrink-0" />
           <span>
-            Using manual slider scoring. Select your infrastructure in Step 1 to enable
-            product-level scoring.
+            Using manual slider scoring. Select your products on /migrate to enable product-level
+            scoring.
           </span>
         </div>
       )}
 
-      {/* CSWP.39 §5.3 — Observability tooling notes */}
+      {/* CSWP.39 §5 — Observability tooling notes */}
       <div className="glass-panel p-4 space-y-3">
         <div>
-          <h2 className="text-base font-semibold text-foreground">
-            Observability Tooling Notes (CSWP.39 §5.3)
-          </h2>
+          <h2 className="type-block-title">Observability Tooling Notes (CSWP.39 §5)</h2>
           <p className="text-xs text-muted-foreground mt-1">
             Document which observability tooling this vendor relationship relies on. Educational —
             these notes export with the scorecard. Browse{' '}

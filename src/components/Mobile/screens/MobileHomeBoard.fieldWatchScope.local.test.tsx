@@ -69,7 +69,7 @@ describe('phone reuses the functional shared field-watch card', () => {
     expect(screen.getAllByTestId('field-watch-row')).toHaveLength(3)
     expect(screen.getByTestId('corpus-deprecated')).toHaveTextContent('1 record')
     expect(screen.getByTestId('field-watch-punchline')).toHaveTextContent(
-      'Unique Hub catalogue records marked deprecated: 1.'
+      'Unique Hub catalog records marked deprecated: 1.'
     )
     expect(
       screen.queryByText('Nothing in the fields you follow was retracted.')
@@ -95,7 +95,7 @@ describe('phone reuses the functional shared field-watch card', () => {
     })
     renderFieldWatch()
     expect(screen.getByTestId('corpus-deprecated')).toHaveTextContent('0 records')
-    expect(screen.getByText(/Hub catalogue status is not evidence/)).toBeVisible()
+    expect(screen.getByText(/Hub catalog status is not evidence/)).toBeVisible()
   })
   it('an unavailable reporting window is unassessed rather than a zero-record claim', () => {
     windowStart = null

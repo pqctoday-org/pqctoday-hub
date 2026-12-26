@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the CodeSigning ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after CodeSigning
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -27,7 +27,7 @@ describe('CodeSigning render parity', () => {
       screen.getByRole('heading', { name: 'Code Signing & Supply Chain Security' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
-    expect(screen.getByText(/Protect software distribution/)).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

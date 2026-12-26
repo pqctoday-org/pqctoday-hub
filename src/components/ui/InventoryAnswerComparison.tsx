@@ -58,7 +58,7 @@ export function InventoryAnswerComparison({
                 aria-label={title}
                 className="rounded-2xl border border-border p-3"
               >
-                <h3 className="font-semibold">{title}</h3>
+                <h3 className="type-block-title">{title}</h3>
                 <p className="mt-1">Priority index {outcome.riskScore}/100</p>
                 <p className="mt-2 font-medium">First three recommended actions</p>
                 <ol className="ml-5 list-decimal space-y-1">

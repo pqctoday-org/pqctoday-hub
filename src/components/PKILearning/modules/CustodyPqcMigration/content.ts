@@ -10,7 +10,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'custody-pqc-migration',
   version: '1.0.0',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('ProjectEleven-Quantum-Threat-Blockchains-2026'),
@@ -41,7 +41,7 @@ export const content: ModuleContent = {
     getStandard('DMTF-DSP0274-SPDM-1.4.1'),
     getStandard('Caliptra-A-Datacenter-System-on-a-Chip-SoC-Root-of-Trust-RoT'),
     getStandard('TCG-EK-Credential-Profile-v2.7'),
-    getStandard('draft-elekula-rats-pqc-attestation-00'),
+    getStandard('draft-elekula-rats-pqc-attestation-01'),
     getStandard('RFC-9964'),
     getStandard('W3C WebAuthn'),
     getStandard('FIDO-Server-Requirements-v2.3-RD'),
@@ -84,6 +84,7 @@ export const content: ModuleContent = {
     getStandard('IACR-ePrint-2026-813-PQ-PVSS'),
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
+    getStandard('ERC-8517'),
     getStandard('FIPS 205'),
     getStandard('draft-ietf-hpke-pq'),
     getStandard('Trezor-Safe-7-Going-Quantum'),
@@ -132,6 +133,6 @@ export const content: ModuleContent = {
     workshopSummary:
       'Four interactive steps: (1) Quantum Limits & HNDL Check (W5) identifying first-break exposure across HSM, MPC, and enclave stacks plus party-to-party channel HNDL exposure; (2) Custody Migration Planner (W7) classifying 15 custody components across control planes and phases, evaluating account-type residual classical dependencies and recovery-material CRQC horizons, with CSV/Markdown export; (3) Shamir Seed & Envelope Demo (W8) contrasting ideal GF(256) Shamir t-1 uniformity against SLIP-39 4 B digest validation and RSA vs hybrid KEM-DEM envelopes; (4) HW Wallet Claim Reader (W13) splitting hardware wallet claims into four architectural layers and maturity levels.',
     relatedStandards:
-      'NIST FIPS 203, FIPS 204, FIPS 205, NIST IR 8547, NIST IR 8214C, NIST CSWP 39, NIST NCCoE SP 1800-38B, OASIS PKCS#11 v3.2, IETF RFC 10024, RFC 9591, RFC 9334, RFC 9711, RFC 9964, RFC 4998, RFC 10033, draft-ietf-hpke-pq, TCG TPM 2.0 V185, DMTF SPDM 1.4.1, Caliptra 2.1, SLIP-0039, BIP-32, Bitcoin BIP-360/361 (drafts), and Ethereum ERC-4337, EIP-7702, EIP-2612, EIP-7851/7932/8051/8052/8141/8355 (drafts).',
+      'NIST FIPS 203, FIPS 204, FIPS 205, NIST IR 8547, NIST IR 8214C, NIST CSWP 39, NIST NCCoE SP 1800-38B, OASIS PKCS#11 v3.2, IETF RFC 10024, RFC 9334, RFC 9711, RFC 9964, RFC 4998, RFC 10033, draft-ietf-hpke-pq, IRTF RFC 9591, TCG TPM 2.0 V185, DMTF SPDM 1.4.1, Caliptra 2.1, SLIP-0039, BIP-32, Bitcoin BIP-360/361 (drafts), and Ethereum ERC-4337, EIP-7702, EIP-2612, EIP-7851/7932/8051/8052/8141/8355 (drafts).',
   },
 }

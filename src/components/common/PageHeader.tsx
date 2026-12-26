@@ -175,7 +175,7 @@ export const PageHeader = ({
       {/* Tablet + desktop action row — visible at md+. Suppressed entirely when
           `actionsInline` moved the only occupant up beside the description. */}
       {hasActions && !(actionsInline && !hasDesktopRowContent) && (
-        <div className="hidden md:flex justify-center items-center gap-3 text-[10px] md:text-xs text-muted-foreground font-mono">
+        <div className="hidden md:flex justify-center items-center gap-3 type-code md:text-xs text-muted-foreground font-mono">
           {dataSourceNode ?? (dataSource && <p>{dataSource}</p>)}
           {!actionsInline && actions}
           {onExport && <ExportButton onExport={onExport} />}

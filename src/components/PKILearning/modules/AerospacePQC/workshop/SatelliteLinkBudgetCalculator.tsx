@@ -24,7 +24,7 @@ const AEROSPACE_KAT_SPECS: KatTestSpec[] = [
   {
     id: 'aero-command-sign',
     useCase: 'Command uplink signing (ML-DSA-87)',
-    standard: 'CCSDS 352.0-B-2 + FIPS 204',
+    standard: 'FIPS 204',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/204/final',
     kind: { type: 'mldsa-functional', variant: 87 },
     message: 'CCSDS telemetry frame: APID=0x1A3,seqCount=42,dataLen=256',
@@ -40,12 +40,6 @@ const AEROSPACE_KAT_SPECS: KatTestSpec[] = [
 ]
 
 const orbitItems = ORBIT_PROFILES.map((o) => ({ id: o.id, label: o.name }))
-const bandItems = [
-  { id: 's-band', label: 'S-Band (2-4 GHz)' },
-  { id: 'x-band', label: 'X-Band (8-12 GHz)' },
-  { id: 'ka-band', label: 'Ka-Band (26-40 GHz)' },
-  { id: 'optical', label: 'Optical (laser)' },
-]
 const solarItems = [
   { id: 'minimum', label: 'Solar Minimum' },
   { id: 'moderate', label: 'Solar Moderate' },
@@ -69,7 +63,6 @@ function formatRefreshBound(hours: number): string {
 
 export const SatelliteLinkBudgetCalculator: React.FC = () => {
   const [selectedOrbit, setSelectedOrbit] = useState('geo')
-  const [selectedBand, setSelectedBand] = useState('ka-band')
   const [dataRateMbps, setDataRateMbps] = useState(10)
   const [solarActivity, setSolarActivity] = useState<SolarActivity>('minimum')
 
@@ -77,15 +70,17 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
 
   // eslint-disable-next-line security/detect-object-injection
   const solarMultiplier = SOLAR_ACTIVITY_MULTIPLIER[solarActivity] ?? 1
-  const effectiveSeuRate = orbit.seuRatePerBitDay * solarMultiplier
+  const effectiveSeuRate =
+    solarActivity === 'maximum' ? orbit.seuRateSolarMax : orbit.seuRatePerBitDay * solarMultiplier
 
   const analysis = useMemo(() => {
     const rttMs = orbit.typicalRTTms
     const handshakeClassicalMs = HANDSHAKE_ROUNDS * rttMs
     const handshakePqcMs = HANDSHAKE_ROUNDS * rttMs
 
-    const classicalHandshakeBytes = (X25519_PUBKEY + X25519_CIPHERTEXT) * HANDSHAKE_ROUNDS
-    const pqcHandshakeBytes = (ML_KEM_768_PUBKEY + ML_KEM_768_CIPHERTEXT) * HANDSHAKE_ROUNDS
+    const classicalHandshakeBytes = X25519_PUBKEY + X25519_CIPHERTEXT
+    const pqcHandshakeBytes =
+      X25519_PUBKEY + X25519_CIPHERTEXT + ML_KEM_768_PUBKEY + ML_KEM_768_CIPHERTEXT
 
     const dataRateBps = dataRateMbps * 1_000_000
     const classicalOverheadPct = (classicalHandshakeBytes / (dataRateBps / 8)) * 100
@@ -124,7 +119,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Configuration */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label
             htmlFor="sat-orbit"
@@ -137,20 +132,6 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             selectedId={selectedOrbit}
             onSelect={setSelectedOrbit}
             label="Orbit"
-          />
-        </div>
-        <div>
-          <label
-            htmlFor="sat-band"
-            className="text-xs font-medium text-muted-foreground mb-1 block"
-          >
-            Frequency Band
-          </label>
-          <FilterDropdown
-            items={bandItems}
-            selectedId={selectedBand}
-            onSelect={setSelectedBand}
-            label="Band"
           />
         </div>
         <div>
@@ -168,7 +149,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             step={0.1}
             value={dataRateMbps}
             onChange={(e) => setDataRateMbps(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
           <span className="text-xs text-foreground font-bold">{dataRateMbps} Mbps</span>
         </div>
@@ -189,10 +170,10 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
       </div>
 
       {/* Orbit Info */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Satellite size={18} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">{orbit.name}</h3>
+          <h3 className="type-block-title">{orbit.name}</h3>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div>
@@ -224,8 +205,8 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
 
       {/* Handshake Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+          <h3 className="type-block-title flex items-center gap-2">
             <Clock size={16} className="text-muted-foreground" />
             Handshake Latency ({HANDSHAKE_ROUNDS}-round)
           </h3>
@@ -250,16 +231,18 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            A simplified {HANDSHAKE_ROUNDS}-round model, not a specific protocol. For satellite IoT
+            A simplified {HANDSHAKE_ROUNDS}-round model, not a specific protocol. It counts key
+            exchange bytes only, not certificates or signatures, and gives both handshakes the same
+            rounds; a hybrid IKEv2 handshake adds one round trip (RFC 9370). For satellite IoT
             links, GSMA PQ.07 (version 1.0, 4 February 2026) says IPsec and DTLS tunnels should
             integrate quantum-resistant key exchange such as ML-KEM. A link that is part of a
             National Security System follows CNSA 2.0, which specifies ML-KEM-1024 rather than the
-            ML-KEM-768 modelled here.
+            ML-KEM-768 modeled here.
           </p>
         </div>
 
-        <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+          <h3 className="type-block-title flex items-center gap-2">
             <Zap size={16} className="text-status-warning" />
             SEU-Adjusted Key Refresh
           </h3>
@@ -283,17 +266,21 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
           </div>
           <p className="text-xs text-muted-foreground">
             An illustrative upper bound under this sample&apos;s linear SEU assumptions, not a
-            flight-system key-rotation recommendation. The display is rounded for readability;
-            handshakes per day use the unrounded bound.
+            flight-system key-rotation recommendation. It counts upsets in 1,184 B of stored key
+            (the size of an ML-KEM-768 public key) with no error correction. The display is rounded
+            for readability; handshakes per day use the unrounded bound.
           </p>
         </div>
       </div>
 
       {/* Bandwidth Impact Visualization */}
-      <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">
-          Bandwidth Consumption: Handshake Overhead
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">
+          Bandwidth Consumption: Handshake Overhead (% of one second of link capacity)
         </h3>
+        <p className="text-xs text-muted-foreground">
+          The bars show the two handshake sizes to the same scale.
+        </p>
         <div className="space-y-3">
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
@@ -308,9 +295,10 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             </div>
             <div className="h-3 bg-muted rounded-full overflow-hidden">
               <div
+                data-testid="bar-classical"
                 className="h-full bg-status-success/60 rounded-full"
                 style={{
-                  width: `${Math.max(1, Math.min(100, analysis.classicalOverheadPct * 1000))}%`,
+                  width: `${(analysis.classicalHandshakeBytes / analysis.pqcHandshakeBytes) * 100}%`,
                 }}
               />
             </div>
@@ -326,9 +314,10 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
             </div>
             <div className="h-3 bg-muted rounded-full overflow-hidden">
               <div
+                data-testid="bar-pqc"
                 className="h-full bg-status-warning/60 rounded-full"
                 style={{
-                  width: `${Math.max(1, Math.min(100, analysis.pqcOverheadPct * 1000))}%`,
+                  width: '100%',
                 }}
               />
             </div>
@@ -337,10 +326,8 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
       </div>
 
       {/* Compatible Processors */}
-      <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">
-          Compatible Rad-Hard Processors for ML-KEM-768
-        </h3>
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
+        <h3 className="type-block-title">Compatible Rad-Hard Processors for ML-KEM-768</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {compatibleProcessors.map((proc) => (
             <div key={proc.id} className="bg-muted/50 rounded-lg p-3 text-xs">
@@ -364,7 +351,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
       <KatValidationPanel
         specs={AEROSPACE_KAT_SPECS}
         label="Aerospace PQC Known Answer Tests"
-        authorityNote="CNSA 2.0 · CCSDS 352.0-B-2 · FIPS 203/204"
+        authorityNote="CNSA 2.0 · FIPS 203/204"
       />
     </div>
   )

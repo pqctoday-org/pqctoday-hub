@@ -30,6 +30,7 @@ describe('contract forms', () => {
       '/patents': 'year',
       '/compliance': 'scheme',
       '/library': 'type',
+      '/quantum': 'side',
       '/migrate': 'support',
     })
   })

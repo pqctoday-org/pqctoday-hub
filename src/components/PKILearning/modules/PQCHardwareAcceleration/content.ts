@@ -13,17 +13,19 @@ import { citedStandards } from '../trustHardwareCitations'
 
 export const content: ModuleContent = {
   moduleId: 'pqc-hw-acceleration',
-  version: '1.1.1',
+  lastReviewed: '2026-12-24',
+  version: '1.1.2',
   // No lastReviewed yet — this new module's claims have not been independently
   // reviewed via record_module_review.py (moduleReviewHonesty.test.ts).
-  lastEdited: '2026-11-13',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 202'),
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
     getStandard('FIPS 205'),
-    // CRYSTALS-Dilithium, TCHES 2018 — the reference-vs-AVX2 cycle counts cited in Learn.
+    getStandard('PKCS11-V32-OS-OASIS'),
+    // CRYSTALS-Dilithium, ePrint version — the reference-vs-AVX2 cycle counts cited in Learn.
     getStandard('IACR-2018-952'),
     // SPHINCS+ (CCS 2019) — parallel-hash (AVX2) implementation strategy.
     getStandard('IACR-2019-1086'),
@@ -38,6 +40,8 @@ export const content: ModuleContent = {
     getAlgorithm('SLH-DSA-SHAKE-128s'),
     getAlgorithm('ML-KEM-768'),
     getAlgorithm('RSA-2048'),
+    getAlgorithm('ECDSA P-256'),
+    getAlgorithm('X25519'),
   ],
 
   deadlines: [
@@ -55,7 +59,7 @@ export const content: ModuleContent = {
     kv260Luts: '117,120',
     hashsigClock: '240 MHz (250 MHz missed by 0.010 ns)',
     cupqcHardware:
-      'H100 (Hopper) for the published figures; supports compute capability 8.0–9.0 incl. Ampere and Jetson Orin (8.7)',
+      'H100 (Hopper) for the published figures; supports compute capability 8.0–12.1 incl. Ampere and Jetson Orin (8.7)',
     imx95Npu:
       'eIQ Neutron N3-1024S on the CPU+NPU i.MX95 SoC — PQC offload assessed on paper, not prototyped or benchmarked',
   },

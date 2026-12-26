@@ -48,7 +48,7 @@ export const AVIONICS_PROTOCOLS: AvionicsProtocol[] = [
     id: 'ads-b',
     name: 'ADS-B',
     description:
-      'Automatic Dependent Surveillance-Broadcast. Unauthenticated 112-bit position broadcasts on 1090 MHz. No encryption by design. Mandated globally.',
+      'Automatic Dependent Surveillance-Broadcast. Unauthenticated 112-bit position broadcasts on 1090 MHz. No encryption by design. Required in much controlled airspace.',
     maxPayloadBytes: 14,
     dataRateKbps: 1000,
     linkType: '1090 MHz broadcast',

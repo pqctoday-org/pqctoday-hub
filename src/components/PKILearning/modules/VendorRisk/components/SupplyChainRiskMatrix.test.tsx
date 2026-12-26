@@ -215,6 +215,7 @@ vi.mock('@/hooks/useExecutiveModuleData', () => ({
 
 vi.mock('@/store/useMigrateSelectionStore', () => ({
   useSelectedProductIds: () => [],
+  registerProductIdMap: vi.fn(),
 }))
 
 vi.mock('@/store/useModuleStore', () => ({
@@ -384,8 +385,8 @@ describe('SupplyChainRiskMatrix', () => {
     // atrest and kms both have a 1/2 Critical-priority ratio, but atrest
     // matches 1 threat and kms matches 3 — Impact must differ.
     expect(kmsImpact).toBeGreaterThan(atrestImpact)
-    const dbBadge = screen.getByTitle(new RegExp(`Migration Gap 3/5 × Impact ${atrestImpact}/5`))
-    const kmsBadge = screen.getByTitle(new RegExp(`Migration Gap 3/5 × Impact ${kmsImpact}/5`))
+    const dbBadge = screen.getByText(new RegExp(`Migration Gap 3/5 × Impact ${atrestImpact}/5`))
+    const kmsBadge = screen.getByText(new RegExp(`Migration Gap 3/5 × Impact ${kmsImpact}/5`))
     expect(dbBadge).toBeInTheDocument()
     expect(kmsBadge).toBeInTheDocument()
   })
@@ -393,9 +394,9 @@ describe('SupplyChainRiskMatrix', () => {
   it('keeps a zero model score without presenting it as absence of production risk', () => {
     render(<SupplyChainRiskMatrix variant="flat" />)
     const platformCard = screen.getByTestId('layer-card-platform')
-    expect(within(platformCard).getByTitle(/Migration Gap 0\/5 × Impact 0\/5/)).toHaveTextContent(
-      'No scored gap / matched threat'
-    )
+    // The score line is visible text under the domain name (it was a hover-only title).
+    expect(within(platformCard).getByText(/Migration Gap 0\/5 × Impact 0\/5/)).toBeInTheDocument()
+    expect(within(platformCard).getByText('No scored gap / matched threat')).toBeInTheDocument()
     // Named as its own chip in the "not plotted" strip, not silently dropped.
     const noRiskStrip = screen.getByTestId('no-risk-strip')
     expect(within(noRiskStrip).getByText(/not plotted above/i)).toBeInTheDocument()
@@ -403,7 +404,7 @@ describe('SupplyChainRiskMatrix', () => {
     expect(
       within(noRiskStrip).getByText(/does not establish absence of production risk/)
     ).toBeInTheDocument()
-    expect(within(platformCard).getByTitle(/Migration Gap 0\/5 × Impact 0\/5/)).not.toHaveClass(
+    expect(within(platformCard).getByText('No scored gap / matched threat')).not.toHaveClass(
       'text-status-success'
     )
   })
@@ -470,14 +471,16 @@ describe('SupplyChainRiskMatrix', () => {
   // at all, even though the same CPE xref + NVD snapshot join already powers
   // CryptoVulnerabilityWatch.tsx elsewhere in the app.
   describe('CVE exposure badge (U6)', () => {
-    it('shows "None" before the snapshot has loaded and when no product in the layer has a CPE match', async () => {
+    it('shows "Not checked" when no product in the layer could be looked up', async () => {
       render(<SupplyChainRiskMatrix variant="flat" />)
       const dbCard = screen.getByTestId('layer-card-atrest')
       await waitFor(() => {
         expect(within(dbCard).getByText('Known CVEs')).toBeInTheDocument()
       })
       // The value next to the label (a product row's support chip can also read None).
-      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent('None')
+      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent(
+        'Not checked'
+      )
     })
 
     it('sums known CVEs across a layer’s matched products once the snapshot resolves', async () => {
@@ -531,6 +534,32 @@ describe('SupplyChainRiskMatrix', () => {
       )
     })
 
+    it('shows "None" only for a matched product, and says how many were matched', async () => {
+      const cpeUri = 'cpe:2.3:a:acme:gapdb:1.0:*:*:*:*:*:*:*'
+      mockCpeMap.set('GapDB', {
+        productId: 'db-2',
+        softwareName: 'GapDB',
+        cpeUri,
+        cpeVendor: 'acme',
+        cpeProduct: 'gapdb',
+        matchConfidence: 'exact',
+        status: 'matched',
+        nvdUrl: '',
+        lastVerifiedDate: '',
+      })
+      mockSnapshot.value = {
+        generatedAt: '2026-07-16T00:00:00Z',
+        sourceCsv: 'migrate_cpe_xref_07162026.csv',
+        byCpe: { [cpeUri]: [] },
+      }
+      render(<SupplyChainRiskMatrix variant="flat" />)
+      const dbCard = screen.getByTestId('layer-card-atrest')
+      await waitFor(() => {
+        expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent('None')
+      })
+      expect(within(dbCard).getByText('1 of 2 products matched to the CVE snapshot')).toBeVisible()
+    })
+
     it('does not count CVEs for a product whose CPE xref status is not_found', async () => {
       const cpeUri = 'cpe:2.3:a:acme:gapdb:1.0:*:*:*:*:*:*:*'
       mockCpeMap.set('GapDB', {
@@ -566,7 +595,9 @@ describe('SupplyChainRiskMatrix', () => {
       await waitFor(() => {
         expect(within(dbCard).getByText('Known CVEs')).toBeInTheDocument()
       })
-      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent('None')
+      expect(within(dbCard).getByText('Known CVEs').nextElementSibling).toHaveTextContent(
+        'Not checked'
+      )
     })
   })
 })

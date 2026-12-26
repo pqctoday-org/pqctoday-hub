@@ -17,11 +17,12 @@ import {
   FlaskConical,
   BookOpen,
 } from 'lucide-react'
-import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
-import { slugify } from '@/components/grammar'
+import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
+import { slugify, RoleButton } from '@/components/grammar'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import {
   SIGN_BENCH_0927,
   ISA_EFFECTS,
@@ -62,7 +63,7 @@ const Ours: React.FC<{ children: React.ReactNode; label?: string }> = ({
   label = 'Measured by PQC Today',
 }) => (
   <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-1">
-    <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold text-primary">
+    <div className="type-eyebrow flex items-center gap-1.5 text-primary">
       <FlaskConical size={12} /> {label}
     </div>
     <div className="text-xs text-foreground/85 leading-relaxed">{children}</div>
@@ -73,13 +74,13 @@ const Cited: React.FC<{ children: React.ReactNode; sources: (keyof typeof SOURCE
   children,
   sources,
 }) => (
-  <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
-    <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold text-muted-foreground">
+  <div className="border-l-2 border-border pl-3 space-y-1">
+    <div className="type-eyebrow flex items-center gap-1.5 text-muted-foreground">
       <BookOpen size={12} /> Published, not measured by us
     </div>
     <div className="text-xs text-foreground/85 leading-relaxed">{children}</div>
     {sources.length > 0 && (
-      <div className="text-[10px] text-muted-foreground">
+      <div className="type-small text-muted-foreground">
         Source:{' '}
         {sources.map((s, i) => (
           <React.Fragment key={s}>
@@ -113,7 +114,7 @@ const SectionHeader: React.FC<{
     <div className={`p-2 rounded-lg ${TONES[tone].box}`}>
       <Icon size={24} className={TONES[tone].icon} />
     </div>
-    <h2 className="text-xl font-bold text-gradient">{title}</h2>
+    <h2 className="type-section-title">{title}</h2>
   </div>
 )
 
@@ -152,8 +153,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
   return (
     <div className="space-y-8 w-full">
       {/* 1 — Where the time goes */}
-      <section data-section-id="where-time-goes" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Gauge} title="Where the Time Goes" />
+      <LearnSection
+        sectionId="where-time-goes"
+        title="Where the Time Goes"
+        icon={<Gauge size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             “Accelerating PQC” is not one problem. Each algorithm spends its time in a different
@@ -161,7 +165,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             the work there costs less than it saves.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="text-sm font-bold text-foreground">
                 <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (lattice)
               </div>
@@ -172,7 +176,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 Already fast: milliseconds on a small core.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="text-sm font-bold text-foreground">
                 <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> (hash-based)
               </div>
@@ -182,7 +186,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 for the compact “s” parameter sets.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="text-sm font-bold text-foreground">RSA / ECC (classical)</div>
               <p className="text-xs text-muted-foreground mt-1">
                 Big-integer multiplication with <strong>Montgomery</strong> reduction. Still in
@@ -197,11 +201,14 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             “ML-DSA vs SLH-DSA” below.
           </Ours>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 2 — Building blocks */}
-      <section data-section-id="building-blocks" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Blocks} title="The Five Building Blocks" tone="secondary" />
+      <LearnSection
+        sectionId="building-blocks"
+        title="The Five Building Blocks"
+        icon={<Blocks size={24} className="text-secondary" />}
+      >
         <div className="space-y-3 text-sm text-foreground/80">
           <p>
             Hardware rarely accelerates “an algorithm”. It accelerates the primitives underneath:
@@ -234,14 +241,17 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           </ul>
           <p className="text-xs text-muted-foreground">
             Workshop step 2 explains each one in plain English, with a worked Montgomery example you
-            can check by hand and an animated NTT butterfly network.
+            can check by hand and an NTT butterfly network diagram.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 3 — Models */}
-      <section data-section-id="acceleration-models" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Layers} title="Seven Models of Acceleration" />
+      <LearnSection
+        sectionId="acceleration-models"
+        title="Seven Models of Acceleration"
+        icon={<Layers size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             From closest-to-the-CPU to furthest away: <strong>scalar</strong> code;{' '}
@@ -273,7 +283,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     <td className="py-2 text-muted-foreground">
                       {r.pqcUse}
                       {r.sources && (
-                        <div className="mt-0.5 text-[10px]">
+                        <div className="mt-0.5 type-small">
                           {r.sources.map((k, i) => (
                             <React.Fragment key={k}>
                               {i > 0 && ' · '}
@@ -301,19 +311,18 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             Instruction availability per Arm’s feature list and core manuals, Intel’s SHA Extensions
             note and LLVM’s CPU definitions. Note the asymmetry for PQC: x86 has no SHA-3/Keccak
             instruction at all, and hardware SHA-512 reached x86 only with Arrow Lake-S and Lunar
-            Lake (2024); Arm has had optional SHA-3 and SHA-512 instructions since the Armv8.2
-            extension — but the Cortex-A53 and A55 do not implement them.
+            Lake (2024); Arm made SHA-3 and SHA-512 instructions optional from Armv8.1 — but the
+            Cortex-A53 and A55 do not implement them.
           </Cited>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 4 — Arm generations */}
-      <section data-section-id="arm-generations" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader
-          icon={Cpu}
-          title="Arm Across Our Platforms — Including Ventuno Q"
-          tone="secondary"
-        />
+      <LearnSection
+        sectionId="arm-generations"
+        title="Arm Across Our Platforms — Including Ventuno Q"
+        icon={<Cpu size={24} className="text-secondary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             We run the same Rust PKCS#11 engine on several Arm platforms: an{' '}
@@ -368,7 +377,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
               </li>
             </ul>
           </Ours>
-          <div className="rounded-lg border border-border bg-card/40 p-3 space-y-2">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-bold text-foreground">
               <Laptop size={16} /> Two Apple generations: M4 Pro and M5 Max
             </div>
@@ -388,14 +397,13 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             across all seven platforms, then inspect the older focused Arm/FPGA experiments.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
-      <section data-section-id="amd64-instructions" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader
-          icon={Server}
-          title="AMD64 on AI X1 Pro: Flags Are Not Results"
-          tone="secondary"
-        />
+      <LearnSection
+        sectionId="amd64-instructions"
+        title="AMD64 on AI X1 Pro: Flags Are Not Results"
+        icon={<Server size={24} className="text-secondary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             The AI X1 Pro benchmark environment exposes 12 AMD64 virtual CPUs on a Ryzen AI 9 HX 370
@@ -447,7 +455,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             not implied by these CPU numbers and need their own workload and evidence.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 4b — What we built */}
       <ReaderSection sectionId="our-arm-work" steps="auto">
@@ -456,13 +464,13 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           <p>
             The Arm rows below are measured before → after changes in our engine or appliance
             images. The deployment cards then show the same current PKCS#11 workload on Ventuno Q
-            and AI X1 Pro. The coloured tag says which acceleration model is involved — and many of
+            and AI X1 Pro. The colored tag says which acceleration model is involved — and many of
             the largest wins are software dispatch and implementation work, not a new chip.
           </p>
           {(['AES', 'ML-DSA', 'SLH-DSA', 'AWS-LC (RSA)'] as const).map((area) => (
             <ReaderSubsection key={area} subsectionId={`arm-work-${slugify(area)}`} title={area}>
               <div className="space-y-1.5">
-                <h3 className="text-sm font-bold text-foreground">{area}</h3>
+                <h3 className="type-block-title">{area}</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
@@ -481,7 +489,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                             <div className="text-muted-foreground">{w.mechanism}</div>
                           </td>
                           <td className="py-1.5 pr-2 whitespace-nowrap">
-                            <span className="px-1.5 py-0.5 rounded border border-border bg-muted/40 text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded border border-border bg-muted/40 type-small font-bold">
                               {MODEL_LABEL[w.model]}
                             </span>
                           </td>
@@ -491,11 +499,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                           </td>
                           <td className="py-1.5">
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${STATUS_STYLE[w.status].cls}`}
+                              className={`px-1.5 py-0.5 rounded type-small font-bold ${STATUS_STYLE[w.status].cls}`}
                             >
                               {STATUS_STYLE[w.status].label}
                             </span>
-                            <div className="text-[10px] text-muted-foreground mt-0.5">{w.ref}</div>
+                            <div className="type-small text-muted-foreground mt-0.5">{w.ref}</div>
                           </td>
                         </tr>
                       ))}
@@ -511,8 +519,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             title="Current deployments — Ventuno Q and AI X1 Pro"
           >
             <Ours label="Current deployments — Ventuno Q and AI X1 Pro">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 divide-y divide-border lg:divide-y-0 lg:divide-x">
+                <div className="space-y-1.5 pb-3 lg:pb-0 lg:pr-3">
                   <div className="font-bold text-foreground">Ventuno Q ARM64 CPU container</div>
                   <p className="text-muted-foreground">
                     Our CPU PKCS#11 container runs across 4 Cortex-A78C and 4 Cortex-A55 cores.
@@ -522,12 +530,12 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     {commonHybridSignature.wholePlatform.ventunoQ.toLocaleString()}/s and hybrid KEM{' '}
                     {commonHybridKem.wholePlatform.ventunoQ.toLocaleString()}/s whole-platform.
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     This is CPU acceleration through the Arm cores and software implementation; no
                     GPU or NPU acceleration is claimed or measured.
                   </p>
                 </div>
-                <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
+                <div className="space-y-1.5 pt-3 lg:pt-0 lg:pl-3">
                   <div className="font-bold text-foreground">AI X1 Pro AMD64 release build</div>
                   <p className="text-muted-foreground">
                     Our native release profile disables AWS-LC size mode and runs across 12 exposed
@@ -536,10 +544,10 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     {commonHybridSignature.wholePlatform.x1Pro.toLocaleString()}/s ; and hybrid KEM
                     at {commonHybridKem.wholePlatform.x1Pro.toLocaleString()}/s.
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     Its instruction-set evidence is separate: AES-NI/SHA-NI dispatch is verified,
                     RSA uses a measured AVX-512 IFMA path, and the tested VAES variants were
-                    rejected because they were slower.
+                    rejected: slower at 16 KiB, and no useful gain at 64 KiB to 1 MiB.
                   </p>
                 </div>
               </div>
@@ -548,14 +556,24 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
         </div>
       </ReaderSection>
 
-      <section data-section-id="hybrid-mechanisms" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Shuffle} title="Hybrid Mechanisms: Measure the Whole HSM Operation" />
+      <LearnSection
+        sectionId="hybrid-mechanisms"
+        title="Hybrid Mechanisms: Measure the Whole HSM Operation"
+        icon={<Shuffle size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             A hybrid signature pairs <strong>ML-DSA-65 with ECDSA P-256</strong>. A hybrid KEM pairs{' '}
-            <strong>ML-KEM-768 with X25519</strong>. In the PKCS#11 v3.3 mechanisms we measured, the
-            component secrets are combined inside the HSM. The hybrid result is therefore a direct
-            operation measurement, not a total made by adding two independent benchmark rows.
+            <strong>ML-KEM-768 with X25519</strong>. In the OASIS PKCS#11 v3.3 working-draft
+            mechanisms we measured (extending ratified{' '}
+            <Link
+              to="/library?ref=PKCS11-V32-OS-OASIS"
+              className="text-primary underline hover:text-foreground"
+            >
+              PKCS#11 v3.2
+            </Link>
+            ), the component secrets are combined inside the HSM. The hybrid result is therefore a
+            direct operation measurement, not a total made by adding two independent benchmark rows.
           </p>
           <Ours label="Current common CPU benchmark — direct hybrid results">
             <div className="overflow-x-auto">
@@ -597,25 +615,36 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           <p className="text-xs text-muted-foreground">
             The Workshop lets you compare these direct hybrid rows with their ML-DSA/ML-KEM and
             ECDSA/X25519 controls at one worker and whole-platform scale. That exposes whether the
-            classical component, the PQC component, or worker contention is dominating.
+            classical component, the PQC component, or worker contention is dominating. You can also
+            exercise PKCS#11 throughput measurements interactively in the{' '}
+            <Link
+              to="/playground/sbx-hsm-perf-bench"
+              className="text-primary underline hover:text-foreground"
+            >
+              HSM Performance Benchmark sandbox
+            </Link>
+            .
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 5 — ML-DSA vs SLH-DSA */}
-      <section data-section-id="mldsa-vs-slhdsa" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Scale} title="ML-DSA vs SLH-DSA: Different Bottlenecks" />
+      <LearnSection
+        sectionId="mldsa-vs-slhdsa"
+        title="ML-DSA vs SLH-DSA: Different Bottlenecks"
+        icon={<Scale size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-border bg-card/40 p-3 space-y-1">
-              <div className="text-sm font-bold text-foreground">ML-DSA — vectorise it</div>
+            <div className="space-y-1">
+              <div className="text-sm font-bold text-foreground">ML-DSA — vectorize it</div>
               <p className="text-xs text-muted-foreground">
                 256 coefficients all get the same treatment, which is exactly what SIMD does best,
                 inside the CPU with no transfer cost. Offload is hard: the retry loop, key decoding
                 and SHAKE sampling all bounce between stages.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3 space-y-1">
+            <div className="space-y-1">
               <div className="text-sm font-bold text-foreground">SLH-DSA — accelerate the hash</div>
               <p className="text-xs text-muted-foreground">
                 Millions of small, independent hash calls. Hash instructions help directly (if the
@@ -668,22 +697,21 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           <Ours>
             Then software caught up. After our engine moved ML-DSA onto hand-written NEON assembly,
             the KV260’s A53 <em>alone</em> signed ML-DSA-65 at{' '}
-            {SIGN_BENCH_0926[1].ops.kv260.toLocaleString()}/s (2026-09-26) — about five times the
-            FPGA-assisted figure on the older engine. The FPGA’s place is the hash-heavy workload:
-            in the same run the KV260 signed SLH-DSA-SHAKE-128s {SIGN_BENCH_0926[6].ops.kv260} times
-            per second on its fabric while the faster i.MX 95 managed {SIGN_BENCH_0926[6].ops.mx95}{' '}
-            in software.
+            {SIGN_BENCH_0926[1].ops.kv260.toLocaleString()}/s (2026-09-26). That is about five times
+            the FPGA-assisted figure on the older engine. It is about three times the figure of the
+            later FPGA path. The FPGA’s place is the hash-heavy workload: in the same run the KV260
+            signed SLH-DSA-SHAKE-128s {SIGN_BENCH_0926[6].ops.kv260} times per second on its fabric
+            while the faster i.MX 95 managed {SIGN_BENCH_0926[6].ops.mx95} in software.
           </Ours>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 6 — FPGA limits */}
-      <section data-section-id="fpga-limits" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader
-          icon={CircuitBoard}
-          title="FPGA Limits: Area, Clock and the Bus"
-          tone="secondary"
-        />
+      <LearnSection
+        sectionId="fpga-limits"
+        title="FPGA Limits: Area, Clock and the Bus"
+        icon={<CircuitBoard size={24} className="text-secondary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             An FPGA is a grid of small programmable parts: <strong>LUTs</strong> (6-input truth
@@ -754,17 +782,22 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             On the same KV260, switching the FPGA on raises SLH-DSA-SHAKE-128s signing from 0.46 to
             13.0 signatures per second (28×, 4 workers); measured one at a time, a signature takes
             2.12 seconds on the A53 and 69 milliseconds on the fabric — the difference between a
-            device that can sign on demand and one that cannot. A 4-core Cortex-A53 board with a
-            4-lane Keccak engine in its fabric signs the SHAKE “s” sets 13–15× faster than the
-            6-core Cortex-A55 i.MX 95, and reaches 84–97% of a whole Apple M4 Pro CPU (all 14 cores;
-            about 80% once the M4’s SHA-3 instructions are used, which our engine does not do yet —
-            a measured +19% on this signing). This is one FPGA engine against a laptop processor on
-            one workload: for SHA-2 SLH-DSA and ML-DSA the M4 Pro is 20–25× faster. Both halves are
-            the lesson: pick the one workload that is actually stuck, build hardware for exactly
-            that, and a small, low-power board can stand next to a laptop processor. Switching the
-            FPGA off on the same board drops it 26–31× — the whole lead is the fabric. SHA-2 sets
-            and the fast “f” sets are not routed to the fabric and run on the CPU.{' '}
-            {SLH_FPGA_0927.note}
+            device that can sign on demand and one that cannot.
+            <span className="mt-2 block">
+              A 4-core Cortex-A53 board with a 4-lane Keccak engine in its fabric signs the SHAKE
+              “s” sets 13–15× faster than the 6-core Cortex-A55 i.MX 95, and reaches 84–97% of a
+              whole Apple M4 Pro CPU (all 14 cores; about 80% once the M4’s SHA-3 instructions are
+              used, which our engine does not do yet — a measured +19% on this signing).
+            </span>
+            <span className="mt-2 block">
+              This is one FPGA engine against a laptop processor on one workload: for SHA-2 SLH-DSA
+              and ML-DSA the M4 Pro is about 20–30× faster than the KV260. Both halves are the
+              lesson: pick the one workload that is actually stuck, build hardware for exactly that,
+              and a small, low-power board can stand next to a laptop processor. Switching the FPGA
+              off on the same board drops it 26–31× — the whole lead is the fabric. SHA-2 sets and
+              the fast “f” sets are not routed to the fabric and run on the CPU.{' '}
+              {SLH_FPGA_0927.note}
+            </span>
           </Ours>
           <Ours>
             Why ML-DSA gained only +{FPGA_MLDSA.gainPct}%: the two signers could reach about{' '}
@@ -785,11 +818,14 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             Workshop steps 4 and 5 turn these into interactive labs.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 6b — Crypto agility */}
-      <section data-section-id="crypto-agility" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader icon={Shuffle} title="Crypto Agility: Accelerating Many Algorithms" />
+      <LearnSection
+        sectionId="crypto-agility"
+        title="Crypto Agility: Accelerating Many Algorithms"
+        icon={<Shuffle size={24} className="text-primary" />}
+      >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             A real system never runs one algorithm. It runs ML-KEM and ML-DSA for new sessions,
@@ -826,11 +862,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 <div className="flex justify-between text-xs gap-2">
                   <span className="font-bold text-destructive">Both at once</span>
                   <span className="font-mono text-destructive shrink-0">
-                    ~
-                    {Math.round(
-                      (CAPACITY_LIMIT.profiles[0].luts + CAPACITY_LIMIT.profiles[1].luts) / 1000
-                    )}
-                    k LUT — more than the whole chip
+                    ~{Math.round(CAPACITY_LIMIT.combinedLuts / 1000)}k LUT with one shared monitor —
+                    more than the whole chip
                   </span>
                 </div>
                 <div className="h-3 bg-destructive/60 rounded-sm" />
@@ -839,7 +872,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             <p className="text-xs text-foreground/85 leading-relaxed">
               So the KV260 carries two profiles and loads one at a time: <strong>mldsa</strong> (two
               whole-signature ML-DSA-65 signers) or <strong>hashsig</strong> (a 4-lane Keccak engine
-              for SLH-DSA-SHAKE), both with the same behaviour monitor. One command switches them
+              for SLH-DSA-SHAKE), both with the same behavior monitor. One command switches them
               live — the crypto services stop, the image is checked and loaded, the services
               restart. Whatever the loaded profile does not cover runs on the ARM cores.
             </p>
@@ -862,12 +895,16 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   <tr key={a.algorithm} className="border-b border-border/50">
                     <td className="py-1.5 pr-2">
                       <div className="font-medium text-foreground">{a.algorithm}</div>
-                      <div className="text-[10px] text-muted-foreground">{a.note}</div>
+                      <div className="type-small text-muted-foreground">{a.note}</div>
                     </td>
                     {PRIMITIVES.map((pr) => (
                       <td key={pr.id} className="py-1.5 px-1 text-center">
-                        {a.hotspot === pr.id ? (
-                          <span className="font-bold text-status-warning" title="dominant cost">
+                        {a.hotspots.includes(pr.id) ? (
+                          <span
+                            className="font-bold text-status-warning"
+                            role="img"
+                            aria-label="main cost"
+                          >
                             ●
                           </span>
                         ) : a.uses.includes(pr.id) ? (
@@ -879,35 +916,46 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 ))}
               </tbody>
             </table>
-            <p className="text-[10px] text-muted-foreground mt-1">
-              ● dominant cost · ○ also used. Read down a column: an accelerator for that building
-              block helps every algorithm with a mark in it. Keccak is the most shared block in
+            <p className="type-small text-muted-foreground mt-1">
+              ● main cost · ○ also used. Read down a column: an accelerator for that building block
+              helps every algorithm with a mark in it. Keccak is the most shared block in
               post-quantum cryptography. Standards:{' '}
-              {(['fips202', 'fips203', 'fips204', 'fips205', 'fndsa'] as const).map((k, i) => (
-                <React.Fragment key={k}>
+              {(
+                [
+                  { ref: 'FIPS 202', label: 'NIST FIPS 202' },
+                  { ref: 'FIPS 203', label: 'NIST FIPS 203' },
+                  { ref: 'FIPS 204', label: 'NIST FIPS 204' },
+                  { ref: 'FIPS 205', label: 'NIST FIPS 205' },
+                ] as const
+              ).map((item, i) => (
+                <React.Fragment key={item.ref}>
                   {i > 0 && ' · '}
-                  <a
-                    href={SOURCES[k].url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline"
+                  <Link
+                    to={`/library?ref=${encodeURIComponent(item.ref)}`}
+                    className="underline hover:text-foreground"
                   >
-                    {SOURCES[k].label.split(' (')[0].replace('NIST — ', '')}
-                  </a>
+                    {item.label}
+                  </Link>
                 </React.Fragment>
               ))}
+              {' · '}
+              <a
+                href={SOURCES.fndsa.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                FIPS 206 (planned)
+              </a>
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {AGILITY_STRATEGIES.map((st) => (
-              <div
-                key={st.title}
-                className="rounded-md border border-border bg-card/40 p-3 space-y-1"
-              >
+              <div key={st.title} className="space-y-1">
                 <div className="text-sm font-bold text-foreground">{st.title}</div>
                 <p className="text-xs text-foreground/85 leading-relaxed">{st.plain}</p>
-                <p className="text-[11px] text-primary leading-relaxed">
+                <p className="type-small text-primary leading-relaxed">
                   <FlaskConical size={10} className="inline mr-1" />
                   {st.ours}
                 </p>
@@ -915,7 +963,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             ))}
           </div>
         </div>
-      </section>
+      </LearnSection>
 
       {/* 7 — GPU, ASIC, NPU */}
       <ReaderSection sectionId="gpu-asic-npu" steps="auto">
@@ -1105,7 +1153,13 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs text-foreground/80 leading-relaxed">{IP_VENDOR_NOTE}</p>
+              <p className="text-xs text-foreground/80 leading-relaxed">
+                {IP_VENDOR_NOTE} Browse PQC hardware IP cores, HSMs and crypto libraries across the{' '}
+                <Link to="/migrate" className="text-primary underline hover:text-foreground">
+                  Migrate Product Catalog
+                </Link>
+                .
+              </p>
               <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-1.5">
                 <div className="text-xs font-bold text-warning">
                   In plain English: constant-time vs masked
@@ -1117,9 +1171,9 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   into random pieces (“shares”) that are processed separately and only recombine at
                   the end, which is designed to reduce the leakage that power and electromagnetic
                   analysis can use. How much it helps depends on the masking order (how many shares)
-                  and on the leakage model and assumptions the design was analysed and tested under;
+                  and on the leakage model and assumptions the design was analyzed and tested under;
                   it is not a blanket guarantee, and implementation flaws, attacks of a higher order
-                  than the one tested, or leakage nobody modelled can still defeat a masked design.
+                  than the one tested, or leakage nobody modeled can still defeat a masked design.
                   Every share has to be carried, refreshed with fresh randomness and recombined
                   carefully, which costs extra area, randomness and time, and the cost grows with
                   the number of shares. Being built as an ASIC does not by itself show that a design
@@ -1173,7 +1227,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   <li key={t}>{t}</li>
                 ))}
               </ul>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Published, not measured by us. Our own KV260 engines were built for speed and have
                 not yet been evaluated against power or electromagnetic analysis — a planned later
                 phase.
@@ -1224,7 +1278,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                             a.mechanism
                           )}
                           {a.sourceText && (
-                            <div className="text-[10px] font-normal text-muted-foreground">
+                            <div className="type-small font-normal text-muted-foreground">
                               {a.sourceText}
                             </div>
                           )}
@@ -1257,10 +1311,10 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             <Ours label="Our own evaluation (desk analysis, not measured)">
               Our i.MX95 desk study did not select or prototype PQC NPU offload. It identifies
               kernel mapping and data movement as questions to test, not a measured slowdown or
-              proof that no NPU implementation is possible. Our NPU use here is behaviour
-              monitoring. In the Models workshop, recompose the exact 23-bit example and compare a
-              missing software operator, a measured inefficient FPGA partition and loss from a
-              single-byte encoding.
+              proof that no NPU implementation is possible. Our NPU use here is behavior monitoring.
+              In the Models workshop, recompose the exact 23-bit example and compare a missing
+              software operator, a measured inefficient FPGA partition and loss from a single-byte
+              encoding.
             </Ours>
             <Cited sources={['imx95', 'tensorFhe']}>
               {CITED_FACTS.imx95Npu} {CITED_FACTS.tensorFhe}
@@ -1270,12 +1324,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
       </ReaderSection>
 
       {/* 8 — Lessons */}
-      <section data-section-id="lessons" className="glass-panel p-6 scroll-mt-20">
-        <SectionHeader
-          icon={GraduationCap}
-          title="Lessons: Owning an Instruction Is Not Using It"
-          tone="secondary"
-        />
+      <LearnSection
+        sectionId="lessons"
+        title="Lessons: Owning an Instruction Is Not Using It"
+        icon={<GraduationCap size={24} className="text-secondary" />}
+      >
         <div className="space-y-3 text-sm text-foreground/80">
           <Ours>
             <ul className="list-disc pl-4 space-y-1.5">
@@ -1310,21 +1363,24 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             end to end, under concurrency, against the best CPU path — not the reference code.
           </p>
         </div>
-      </section>
+      </LearnSection>
 
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Seven acceleration models and five building blocks in plain English, then our own
           measurements and FPGA labs.
         </p>
       </div>
+
+      <RecordDecisionLink topic="hsm-choice" />
+      <ReadingCompleteButton />
     </div>
   )
 }

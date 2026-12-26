@@ -11,7 +11,7 @@ describe('Topology Builder: TLS passthrough segment', () => {
     render(<TopologyBuilder />)
     fireEvent.click(screen.getByRole('button', { name: /Reverse Proxy/ }))
     // open the connection-mode dropdown (default Classical TLS 1.3) and pick passthrough
-    fireEvent.click(screen.getByRole('button', { name: /Classical TLS 1\.3/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Connection mode' }))
     fireEvent.click(screen.getByText('TLS Passthrough'))
     expect(text()).toMatch(/Depends on the endpoints \(unresolved\)/)
     expect(text()).not.toMatch(/Quantum-vulnerable/)
@@ -23,7 +23,7 @@ describe('Topology Builder: TLS passthrough segment', () => {
   it('marks the passthrough advice with a warning icon, not the success check', () => {
     render(<TopologyBuilder />)
     fireEvent.click(screen.getByRole('button', { name: /Reverse Proxy/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Classical TLS 1\.3/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Connection mode' }))
     fireEvent.click(screen.getByText('TLS Passthrough'))
     fireEvent.click(screen.getByRole('button', { name: /Analyze Topology/ }))
     const advice = screen.getByText(/TLS passthrough segments prevent WAF\/IDS inspection/)

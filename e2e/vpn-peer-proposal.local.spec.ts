@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 async function expectNoSeriousAxeViolations(page: import('@playwright/test').Page) {
   await page.waitForTimeout(300)
@@ -32,22 +33,22 @@ for (const width of [1280, 390]) {
       page.getByRole('heading', { level: 1, name: 'PQC VPN Simulator', exact: true })
     ).toBeVisible()
     await expectNoSeriousAxeViolations(page)
-    const peer = page.getByRole('combobox', { name: 'Responder ML-KEM requirement' })
+    const peer = page.getByRole('button', { name: 'Responder ML-KEM requirement' })
     const start = page.getByTestId('vpn-start-daemon')
     const status = page.getByTestId('vpn-status-button')
     const childSa = page.getByText(/CHILD_SA .+ established with SPIs/i)
     const mismatch = page.getByText(
       'The daemon reported NO_PROPOSAL_CHOSEN. The peers did not agree on a proposal.'
     )
-    await expect(peer).toHaveValue('match')
+    await expect(peer).toHaveAttribute('data-selected-id', 'match')
     await page.getByTestId('vpn-kem-size-768').click()
-    await peer.selectOption('1024')
+    await chooseSiteOption(peer, '1024')
     await start.click()
     await expect(mismatch).toBeVisible({ timeout: 45_000 })
     await expect(status).toHaveText('Tunnel Failed')
     await expect(childSa).toHaveCount(0)
 
-    await peer.selectOption('768')
+    await chooseSiteOption(peer, '768')
     await expect(mismatch).toHaveCount(0)
     await start.click()
     await expect(status).toHaveText('Tunnel Established', { timeout: 45_000 })
@@ -55,7 +56,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByText(/selected proposal.*ML_KEM_768/i).first()).toBeVisible()
     await expectNoSeriousAxeViolations(page)
 
-    await peer.selectOption('1024')
+    await chooseSiteOption(peer, '1024')
     await expect(status).toHaveCount(0)
     await expect(childSa).toHaveCount(0)
     await expect(start).toBeEnabled()

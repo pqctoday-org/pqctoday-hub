@@ -15,8 +15,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'pqc-governance',
   version: '1.0.1',
-  lastReviewed: '2026-08-18',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     // Governance documents first, algorithm specifications after. This module's
@@ -24,6 +24,7 @@ export const content: ModuleContent = {
     // and the accuracy spot-check samples this list by even stride, so ordering it
     // by relevance is what puts its actual sources in front of the checker.
     getStandard('OMB-M-23-02'),
+    getStandard('OMB-M-26-15'),
     getStandard('NIST IR 8547'),
     getStandard('NSA CNSA 2.0'),
     getStandard('NIST SP 800-53'),
@@ -100,7 +101,7 @@ export const content: ModuleContent = {
     keyConcepts:
       'RACI Matrix — Responsible, Accountable, Consulted, Informed assignment matrix mapping 10 migration activities (crypto inventory, risk assessment, vendor assessment, algorithm selection, testing, deployment, monitoring, training & awareness, compliance auditing, stakeholder communications) across 6 organizational roles. Includes validation that warns when activities lack an Accountable assignment.',
     workshopSummary:
-      'The workshop has 4 interactive steps: RACI Matrix — interactive 10×6 matrix with click-to-cycle cells (empty → R → A → C → I → empty) and single-Accountable validation. Policy Generator — draft four policy types (Cryptographic Algorithm, Key Management, Vendor Crypto Requirements, Migration Timeline) with scope-checked frameworks and FIPS 203/204/205 algorithms. KPI Dashboard — configure six weighted governance and migration KPIs for board reporting. Escalation Framework — review four escalation tiers and score policy exception requests with compensating controls.',
+      'The workshop has 4 interactive steps: RACI Matrix — interactive 10×6 matrix with click-to-cycle cells (empty → R → A → C → I → empty) and single-Accountable validation. Policy Generator — draft four policy types (Cryptographic Algorithm, Key Management, Vendor Crypto Requirements, Migration Timeline) with scope-checked frameworks and FIPS 203/204/205 algorithms. KPI Dashboard — configure a role-based set of weighted governance and migration KPIs for board reporting (budget utilization is reported, not scored). Escalation Framework — review four escalation tiers and score policy exception requests with compensating controls.',
     relatedStandards:
       'EO 14412 & OMB M-26-15 (June 2026, U.S. federal civilian agencies) and OMB M-23-02 (2022). NSA CNSA 2.0 (FAQ v2.2, National Security Systems only). NIST IR 8547 (Transition to Post-Quantum Cryptography Standards, final October 2026). EU PQC Coordinated Implementation Roadmap v1.1 (advisory; DORA/NIS2 impose cyber risk-management duties rather than fixed PQC dates). NIST SP 800-53. FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), and planned FIPS 206 (FN-DSA, in development with no public draft). ISO 27001. COBIT',
   },

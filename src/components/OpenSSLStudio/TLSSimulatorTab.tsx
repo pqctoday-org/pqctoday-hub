@@ -189,7 +189,7 @@ export const TLSSimulatorTab: React.FC = () => {
   }, [isSimulating])
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       {/* Citation chips + Learn cross-link */}
       <div className="glass-panel p-4 space-y-3">
         <div className="flex flex-wrap gap-1.5">
@@ -258,7 +258,7 @@ export const TLSSimulatorTab: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               title={`${cite.title} (${cite.stage})`}
-              className="text-[10px] px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors flex items-center gap-1"
+              className="type-small px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors flex items-center gap-1"
             >
               {cite.label}
               {/* Same lifecycle label the Library shows, so a draft reads as a draft. */}

@@ -13,7 +13,7 @@ import {
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface ImplSecurityIntroductionProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -54,9 +54,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <Timer size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            1. Constant-Time Pitfalls in ML-KEM &amp; ML-DSA
-          </h2>
+          <h2 className="type-section-title">1. Constant-Time Pitfalls in ML-KEM &amp; ML-DSA</h2>
         </div>
 
         <p className="text-sm leading-relaxed text-foreground/85">
@@ -64,38 +62,33 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           mathematical correctness of <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> (FIPS 203)
           and <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (FIPS 204), but says nothing about
           whether execution time or cache behavior depends on secret keys. Lattice schemes introduce
-          distinct microarchitectural failure modes compared to RSA and ECC:
+          ways to leak that RSA and ECC do not have:
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              KyberSlash Division Timing (t / q)
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">KyberSlash Division Timing (t / q)</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Dividing secret-dependent intermediate values by <code>q = 3329</code> in{' '}
-              <code>Compress_d</code> or <code>Decompress_d</code> compiles to variable-latency
-              hardware <code>DIV</code>/<code>SDIV</code> instructions on many x86, ARM, and RISC-V
-              cores. Replace divisions with constant-time Barrett or Montgomery multiply-shift
-              reductions and enforce disassembly gates in CI.
+              <code>Compress_d</code> may compile to a variable-time division (<code>DIV</code>/
+              <code>SDIV</code>), depending on the compiler, its options and the target. Replace
+              divisions with constant-time Barrett or Montgomery multiply-shift reductions and check
+              the compiled binary with disassembly gates in CI.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              ML-DSA Rejection-Sampling Branches
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">ML-DSA Norm-Check Branches</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              In FIPS 204 signing, the retry count is public, but early-exit loops checking{' '}
-              <code>||z||_∞</code>, <code>||r0||_∞</code>, or <code>||ct0||_∞</code> leak{' '}
-              <em>which</em> coefficient failed and bias recovery of masking vector <code>y</code>{' '}
-              and secret vectors <code>s1</code>/<code>s2</code>. Scan full vectors branchlessly and
-              aggregate a single failure mask.
+              In FIPS 204 signing, it is safe to reveal which check failed (on <code>||z||_∞</code>,{' '}
+              <code>||r0||_∞</code>, or <code>||ct0||_∞</code>) and at which coefficient, because
+              each coefficient&rsquo;s rejection probability does not depend on the secret
+              (Dilithium specification §5.5). What must not leak is the value or sign of the
+              secret-dependent coefficient being tested, so compute the absolute value without a
+              branch.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              Secret-Dependent Memory Indexing
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">Secret-Dependent Memory Indexing</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Lookup tables indexed by secret noise or message bits expose cache-line access
               patterns to co-resident Prime+Probe or Flush+Reload attackers. Use bitsliced or
@@ -105,7 +98,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-1.5 text-xs text-muted-foreground">
+        <div className="space-y-1.5 text-xs text-muted-foreground">
           <p className="font-semibold text-foreground">
             What to Look for in Production Verification Tooling
           </p>
@@ -129,7 +122,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <ShieldAlert size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             2. Fujisaki-Okamoto (FO) Transform &amp; Implicit Rejection
           </h2>
         </div>
@@ -143,10 +136,8 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              How FIPS 203 ML-KEM.Decaps Protects Secret Keys
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">How FIPS 203 ML-KEM.Decaps Protects Secret Keys</h3>
             <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
               <li>
                 Decrypts ciphertext <code>c</code> to candidate message <code>m&prime;</code> and
@@ -168,10 +159,8 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               </li>
             </ul>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              Why Explicit Errors Create Key-Recovery Oracles
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">Why Explicit Errors Create Key-Recovery Oracles</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Returning <code>ERR_INVALID_CIPHERTEXT</code>, skipping <code>J(z || c)</code> on
               valid inputs, or letting a wrapper API log a decapsulation mismatch exposes a
@@ -185,6 +174,13 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             </p>
           </div>
         </div>
+
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          FIPS 203 requires implicit rejection, forbids outputting the reject flag, and requires
+          intermediate values to be destroyed. NIST SP 800-227 adds that cryptographic modules
+          should resist timing attacks with constant-time code, which is why the comparison and the
+          key selection must not branch.
+        </p>
       </section>
 
       {/* Section 3: Hardware Masking & Fault-Injection Defenses */}
@@ -196,7 +192,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <Layers size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             3. Hardware Masking &amp; Fault-Injection Countermeasures
           </h2>
         </div>
@@ -210,31 +206,38 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              Linear vs. Non-Linear Masking Costs
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">Linear vs. Non-Linear Masking Costs</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               The Number Theoretic Transform (<code>NTT</code>) is linear over <code>Z_q</code>, so
               splitting polynomials into <code>d + 1</code> arithmetic shares scales roughly
               linearly. The real cost bottleneck lies in <strong>non-linear operations</strong>:
               Arithmetic-to-Boolean (<code>A2B</code>/<code>B2A</code>) conversions for ML-KEM
               compression and ML-DSA norm checks, plus the non-linear Chi (<code>χ</code>) step in{' '}
-              <code>Keccak / SHAKE</code> (FIPS 202), which consumes substantial fresh randomness
-              from an approved DRBG.
+              <code>Keccak / SHAKE</code> (FIPS 202), which consumes substantial fresh,
+              unpredictable randomness. Masking raises the cost of an attack but does not end it:
+              published research (PROACT 2025) reports that masked, shuffled and higher-order masked
+              implementations may still be vulnerable, so test the real device.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              Fault Injection on FIPS 204 &amp; FIPS 205
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">Fault Injection on FIPS 204 &amp; FIPS 205</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Passive masking does not prevent active faults. Glitching an ML-DSA rejection check or
-              corrupting a <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> (FIPS 205) WOTS+
-              hash chain during signing can leak secret key material from a single faulty signature.
-              <strong> Redundant verification</strong> (verifying the signature before releasing it)
-              and random operation shuffling mitigate single-fault and horizontal single-trace
-              attacks at a modest fraction of signing cost.
+              Passive masking does not prevent active faults. A glitch during ML-DSA signing can
+              leak secret key material, and a fault in an{' '}
+              <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> (FIPS 205) hash computation can
+              help an attacker forge signatures. <strong>Verifying before release</strong> catches
+              only faults that make the signature invalid. It does not protect SLH-DSA (RFC 9814): a
+              faulty signature can still verify. Instead, sign twice with the same randomness and
+              compare the results: this is effective, but doubles the work. For ML-DSA, also check
+              the secret nonce and use redundant computation, because some nonce faults produce
+              signatures that verify. Random operation shuffling targets single-trace side-channel
+              attacks.
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Use the default <strong>hedged</strong> signing, which mixes fresh randomness into
+              each signature. The deterministic variant makes side-channel and especially fault
+              attacks harder to stop (FIPS 204 §3.4, FIPS 205 §9.2).
             </p>
           </div>
         </div>
@@ -249,7 +252,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <Activity size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             4. Evaluation Evidence: TVLA, FIPS 140-3 &amp; EUCC
           </h2>
         </div>
@@ -261,10 +264,8 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              TVLA (Welch’s t-Test, |t| &gt; 4.5)
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">TVLA (Welch’s t-Test, |t| &gt; 4.5)</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Test Vector Leakage Assessment compares fixed vs. random input trace sets; exceeding{' '}
               <code>|t| &gt; 4.5</code> signals statistically significant leakage.{' '}
@@ -273,28 +274,28 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               higher-order, multivariate, or single-trace template attacks.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              FIPS 140-3 Non-Invasive Mitigation
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">FIPS 140-3 Non-Invasive Mitigation</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Following the September 2026 transition of FIPS 140-2 to Historical status, new
               acquisitions rely on <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip>{' '}
-              (ISO/IEC 19790), with non-invasive attack mitigation test methods referenced in
-              ISO/IEC 17825, NIST SP 800-140F, and FIPS 140-3 IG PQC. Verify active CMVP certificate
-              scope and Security Policy coverage of PQC primitives.
+              (ISO/IEC 19790), where NIST SP 800-140F currently lists “No additional requirements at
+              this time” for non-invasive attack mitigation test metrics. So a certificate does not
+              by itself show side-channel resistance: until SP 800-140F defines requirements, the
+              FIPS 140-3 Implementation Guidance places such mechanisms under section 7.12
+              (Mitigation of other attacks) of ISO/IEC 19790. Look for a claim there in the Security
+              Policy, check PQC coverage, and ask for separate lab evidence.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              EUCC AVA_VAN.4 &amp; AVA_VAN.5
-            </h3>
+          <div className="space-y-2">
+            <h3 className="type-block-title">EUCC AVA_VAN.3 to AVA_VAN.5</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Under the EU Cybersecurity Certification Scheme (EUCC, Commission Implementing
-              Regulation (EU) 2024/482), high-assurance hardware modules undergo independent
-              penetration and side-channel/fault vulnerability analysis at <code>AVA_VAN.4</code> or{' '}
-              <code>AVA_VAN.5</code>, bound strictly to the evaluated Target of Evaluation (TOE)
-              firmware and silicon revision.
+              Regulation (EU) 2024/482), products certified at assurance level &ldquo;high&rdquo;
+              undergo independent vulnerability analysis at <code>AVA_VAN.3</code> to{' '}
+              <code>AVA_VAN.5</code>. The hardware that must resist the strongest attackers is
+              evaluated at 4 or 5. The result is bound strictly to the evaluated Target of
+              Evaluation (TOE) firmware and silicon revision.
             </p>
           </div>
         </div>
@@ -318,10 +319,10 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               Ready to inspect timing leaks, audit FO implicit rejection, and budget masking costs?
             </span>
           </div>
-          <Button variant="gradient" size="sm" onClick={() => onNavigateToWorkshop(0)}>
+          <RoleButton emphasis="primary" dense onClick={() => onNavigateToWorkshop(0)}>
             Launch Workshop
             <ArrowRight size={14} className="ml-1.5" />
-          </Button>
+          </RoleButton>
         </div>
       </section>
 

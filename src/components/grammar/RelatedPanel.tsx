@@ -88,7 +88,7 @@ function RelatedRow({
     <li
       className={cn(
         'flex flex-wrap items-center gap-2',
-        card && 'rounded-2xl border border-border bg-card px-3 py-2'
+        card && 'rounded-[6px] border border-border bg-card px-3 py-2'
       )}
     >
       <Chip family="category" word={recordTypeInfo(it.type)?.type ?? it.type} />
@@ -188,10 +188,10 @@ export function RelatedPanel({
                   data-related-pill={g.tab}
                   onClick={() => setChosen(g.tab)}
                   className={cn(
-                    'inline-flex min-h-[28px] items-center gap-1 rounded-full px-2.5 py-[3px] text-[11.5px] font-extrabold max-md:min-h-touch max-md:px-3.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                    'inline-flex min-h-[28px] items-center gap-1 rounded-[4px] px-2.5 py-[3px] text-[11.5px] font-semibold max-md:min-h-touch max-md:px-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                     on
-                      ? 'border-2 border-highlight-border bg-highlight text-foreground'
-                      : 'border-[1.5px] border-ink bg-card text-fg2 hover:bg-muted-strong'
+                      ? 'border border-highlight-border bg-highlight text-foreground'
+                      : 'border border-border bg-card text-fg2 hover:bg-muted-strong'
                   )}
                 >
                   {TAB_DEFINITIONS[g.tab].label}

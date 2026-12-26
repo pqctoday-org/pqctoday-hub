@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * CTLogSimulator — Certificate Transparency Log with SoftHSMv3 ML-DSA signing.
+ * Issuance Log Simulator — an MTC issuance log (draft-ietf-plants-merkle-tree-certs-09)
+ * with SoftHSMv3 ML-DSA signing. (File name kept for stable imports and the
+ * `ct-log` step id in existing links.)
  *
- * Panel 1: Log Submission — add certs, CA signs the Merkle tree root with
- *          ML-DSA-44 (FIPS 204). One signature covers all N certs in the batch.
+ * Panel 1: Issuance — the CA appends certificates to its issuance log, signs a
+ *          timestamped checkpoint and the two subtrees covering the new entries
+ *          (§6.3), each as a CosignedSubtree (§5.3.1). An external cosigner checks
+ *          the log only grew, then cosigns. The relying party in this sample
+ *          requires both signatures.
  * Panel 2: Consistency Proof — freeze a snapshot, add more certs, prove the
- *          log grew append-only via a structural consistency proof.
- * Panel 3: Misissuance Audit — edit any cert in-place, re-audit; the root
- *          hash changes and the CA's ML-DSA signature fails for the entire
- *          batch, exposing the fraud.
+ *          log grew append-only (RFC 9162 §2.1.4).
+ * Panel 3: Misissuance Audit — edit any cert in-place, re-audit; the recomputed
+ *          root no longer matches the signed checkpoint.
  */
 import React, { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import {
@@ -29,6 +33,7 @@ import {
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
@@ -45,6 +50,9 @@ import {
   getInclusionProof,
   getConsistencyProof,
   getConsistencyProofRFC9162,
+  verifyConsistencyProofRFC9162,
+  buildLevelsFromLeaves,
+  merkleTreeHash,
   verifyConsistencyProofSteps,
   type ConsistencyStep,
   type Rfc9162ConsistencyProof,
@@ -53,6 +61,14 @@ import {
   type CertLeaf,
 } from '../utils/merkleTree'
 import { verifySampleBatch, type BatchVerificationResult } from '../utils/batchVerification'
+import {
+  encodeCosignedSubtree,
+  findSubtrees,
+  mtcSerialNumber,
+  EXAMPLE_CA_COSIGNER_ID,
+  EXAMPLE_EXTERNAL_COSIGNER_ID,
+  EXAMPLE_LOG_ID,
+} from '../utils/mtcLog'
 import { SignedMembershipCheck } from './SignedMembershipCheck'
 import { bindSubjectKeys } from '../utils/subjectKeys'
 import { SAMPLE_CERTS, truncateHash } from '../data/mtcConstants'
@@ -67,16 +83,44 @@ interface IssuedCert extends CertLeaf {
   leafHash: string
 }
 
+/** One subtree covering entries added since the previous checkpoint (§4.5, §6.3). */
+interface SignedSubtree {
+  start: number
+  end: number
+  hash: string
+  /** CosignedSubtree bytes with the CA as cosigner_name (timestamp 0). */
+  caPayload: Uint8Array
+  caSig: Uint8Array
+  /** CosignedSubtree bytes with the external cosigner's name (timestamp 0). */
+  cosignerPayload: Uint8Array
+  cosignerSig: Uint8Array
+}
+
 interface SignedBatch {
   signatureStatus: 'signed' | 'unsigned'
   root: string
   treeSize: number
-  /** SHA-256 of the UTF-8 encoding of "MTC|<root>|<treeSize>|<ts>" */
+  /**
+   * The CA's checkpoint: a CosignedSubtree (§5.3.1) over [0, treeSize) with a
+   * non-zero timestamp, the exact bytes the CA signs.
+   */
   signedPayload: Uint8Array
   /** ML-DSA signature from the CA over signedPayload */
   caSig: Uint8Array
   /** CA public key bytes for display */
   caPubKey: Uint8Array
+  /** The external cosigner's checkpoint bytes and signature. */
+  cosignerPayload: Uint8Array
+  cosignerSig: Uint8Array
+  /**
+   * What the cosigner decided: it cosigns only after checking the new
+   * checkpoint is an append-only extension of the last one it signed.
+   */
+  cosignerStatus: 'cosigned' | 'refused' | 'unsigned'
+  /** Subtrees covering the entries added since the previous checkpoint. */
+  subtrees: SignedSubtree[]
+  /** Tree size of the previous checkpoint (0 for the first). */
+  previousTreeSize: number
   timestamp: number
   /** Algorithm used by the CA key (e.g. 'ML-DSA-65') */
   caAlgo: string
@@ -112,19 +156,21 @@ function formatTs(ts: number): string {
   return new Date(ts).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
 }
 
-function randomSerial(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(8))
+/** Short-lived certificates: the draft's size estimates assume 7-day lifetimes (§6.5). */
+const CERT_LIFETIME_DAYS = 7
+
+function validityFromToday(): { notBefore: string; notAfter: string } {
+  const now = Date.now()
+  return {
+    notBefore: new Date(now).toISOString().slice(0, 10),
+    notAfter: new Date(now + CERT_LIFETIME_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  }
+}
+
+function toHex(bytes: Uint8Array): string {
   return Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
-    .toUpperCase()
-}
-
-/** Build the bytes the CA signs: SHA-256 of the UTF-8 string "MTC|<root>|<treeSize>|<ts>" */
-async function buildSignedPayload(root: string, treeSize: number, ts: number): Promise<Uint8Array> {
-  const msg = `MTC|${root}|${treeSize}|${ts}`
-  const encoded = new TextEncoder().encode(msg)
-  return encoded
 }
 
 // ---------------------------------------------------------------------------
@@ -176,28 +222,27 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         <p>
           <strong className="text-foreground">Bringing it together:</strong> In Steps 1–3 you built
           a Merkle tree, generated inclusion proofs, and verified them. In Step 4 you saw how that
-          proof replaces multiple large PQC signatures. Now watch the CA sign a real Merkle root
-          with {caAlgo} via SoftHSMv3 — that single signature ({caSize.sig.toLocaleString()} B) is
-          what covers all N certificates in the batch and makes those size savings real.
+          proof replaces large PQC signatures. Now watch the CA run an issuance log with {caAlgo}{' '}
+          via SoftHSMv3.
         </p>
         <p>
-          <strong className="text-foreground">MTC key insight:</strong> In traditional PKI, the CA
-          signs every certificate individually — with {caAlgo} that&apos;s{' '}
-          <span className="text-destructive font-mono">{caSize.sig.toLocaleString()} B × N</span>{' '}
-          certs. In the current Merkle Tree Certificates Internet-Draft, the CA signs{' '}
-          <strong className="text-success">only the tree root once</strong> — one {caAlgo} signature
-          covers all N certs in the batch.
+          <strong className="text-foreground">What gets signed:</strong> In traditional PKI the CA
+          signs every certificate — with {caAlgo} that&apos;s{' '}
+          <span className="text-destructive font-mono">{caSize.sig.toLocaleString()} B × N</span>.
+          Under the MTC draft (§6.3), each time the CA adds entries it signs a{' '}
+          <strong className="text-success">checkpoint</strong> (the whole log, timestamped) and the{' '}
+          <strong className="text-success">two subtrees</strong> that cover the new entries. A
+          handful of signatures covers every new certificate, however many there are. External{' '}
+          <strong className="text-foreground">cosigners</strong> then sign the same subtrees once
+          they have checked the log only grew; relying parties decide which cosigners they require.
         </p>
-        <p className="text-[10px] border-t border-border/50 pt-1.5">
-          <strong className="text-foreground">Simplified signed payload:</strong> This demo signs a
-          UTF-8 string{' '}
-          <span className="font-mono bg-muted rounded px-1">
-            &ldquo;MTC|&lt;root&gt;|&lt;treeSize&gt;|&lt;timestamp&gt;&rdquo;
-          </span>
-          . The actual <span className="font-mono">draft-ietf-plants-merkle-tree-certs</span> spec
-          (§5.3) defines a binary TLV-encoded <strong className="text-foreground">TreeHead</strong>{' '}
-          structure. The cryptographic principle is to sign the root hash with the selected {caAlgo}{' '}
-          parameter set.
+        <p className="type-small border-t border-border/50 pt-1.5">
+          <strong className="text-foreground">Signed bytes:</strong> every signature here covers a
+          real <span className="font-mono">CosignedSubtree</span> (draft §5.3.1, TLS presentation
+          language): the label <span className="font-mono">subtree/v1</span>, the signer&apos;s
+          name, a timestamp (non-zero only for a checkpoint), the log&apos;s name, the{' '}
+          <span className="font-mono">[start, end)</span> interval and the subtree hash. The example
+          IDs use the documentation enterprise number 32473.
         </p>
       </div>
 
@@ -206,13 +251,15 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
           <div className="flex items-center gap-2 mb-2">
             <Key size={14} className="text-primary" />
-            <span className="text-xs font-bold text-foreground">Generate CA Key</span>
+            <span className="text-xs font-bold text-foreground">Generate CA and Cosigner Keys</span>
           </div>
-          <p className="text-[10px] text-muted-foreground mb-2">
-            Generate the CA&apos;s key pair via SoftHSMv3. This key signs the Merkle tree root after
-            each batch update. This sample starts with ML-DSA-65 (NIST Category 3). Choose the
-            parameter set for the applicable certificate profile, security policy and relying-party
-            support; this starting selection is not a universal CA recommendation.
+          <p className="type-small text-muted-foreground mb-2">
+            Generate two key pairs via SoftHSMv3: the CA&apos;s, which signs checkpoints and
+            subtrees, and an external cosigner&apos;s, which signs only after checking the log grew
+            append-only. In a real deployment the cosigner is a different organization with its own
+            key. This sample starts with ML-DSA-65 (NIST Category 3). Choose the parameter set for
+            the applicable certificate profile, security policy and relying-party support; this
+            starting selection is not a universal CA recommendation.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <div className="min-w-[180px]">
@@ -225,18 +272,22 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                 className="w-full"
               />
             </div>
-            <Button onClick={onGenerateCAKey} variant="outline" className="text-xs h-auto py-1.5">
-              <Key size={12} className="mr-1" /> Generate {caAlgo} CA Key
+            <Button
+              onClick={onGenerateCAKey}
+              variant="outline"
+              className="text-xs h-auto py-1.5 max-md:min-h-touch"
+            >
+              <Key size={12} className="mr-1" /> Generate {caAlgo} CA + Cosigner Keys
             </Button>
           </div>
         </div>
       )}
 
       {caKeyReady && (
-        <div className="flex items-center gap-2 text-[10px] text-success">
+        <div className="flex items-center gap-2 type-small text-success">
           <ShieldCheck size={12} />
-          {caAlgo} CA key ready (SoftHSMv3 · FIPS 204 · {caSize.pubKey.toLocaleString()} B public
-          key)
+          {caAlgo} CA and cosigner keys ready (SoftHSMv3 · FIPS 204 ·{' '}
+          {caSize.pubKey.toLocaleString()} B public keys)
         </div>
       )}
 
@@ -245,14 +296,14 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-bold text-foreground">
             {hsmReady && caKeyReady
-              ? 'Submit Certificate to CT Log'
+              ? 'Issue Certificate (append to the log)'
               : 'Add Certificate (simulation)'}
           </span>
           {issuedCerts.length === 0 && (
             <Button
               variant="ghost"
               onClick={onLoadSamples}
-              className="text-xs text-primary hover:text-primary/80"
+              className="text-xs text-primary hover:text-primary-hover max-md:min-h-touch"
             >
               Load 5 samples
             </Button>
@@ -260,7 +311,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <div className="flex-1 min-w-[160px]">
-            <label htmlFor="ct-subject" className="text-[10px] text-muted-foreground block mb-1">
+            <label htmlFor="ct-subject" className="type-small text-muted-foreground block mb-1">
               Domain / Subject CN
             </label>
             <Input
@@ -270,11 +321,11 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
               onChange={(e) => setNewSubject(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
               placeholder="e.g. secure.bank.example"
-              className="text-xs h-auto py-1.5"
+              className="text-xs h-auto py-1.5 max-md:min-h-touch"
             />
           </div>
           <div className="min-w-[140px]">
-            <p className="text-[10px] text-muted-foreground block mb-1">Cert subject key algo</p>
+            <p className="type-small text-muted-foreground block mb-1">Cert subject key algo</p>
             <FilterDropdown
               label="Subject key"
               items={ALGO_OPTIONS}
@@ -283,13 +334,13 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
               noContainer
               className="w-full"
             />
-            <p className="text-[9px] text-muted-foreground mt-0.5">CA signs with {caAlgo}</p>
+            <p className="type-small text-muted-foreground mt-0.5">CA signs with {caAlgo}</p>
           </div>
           <Button
             variant="ghost"
             onClick={handleAdd}
             disabled={!newSubject.trim() || isSigning}
-            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-primary/10 text-primary border border-primary/30 rounded hover:bg-primary/20 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-primary/10 text-primary border border-primary/30 rounded hover:bg-primary/20 disabled:opacity-50 transition-colors max-md:min-h-touch"
           >
             {isSigning ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
             Submit
@@ -297,27 +348,40 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
         </div>
       </div>
 
-      {/* Signed Tree Head */}
+      {/* Signed checkpoint, covering subtrees and cosignature */}
       {signedBatch && logLevels && (
         <div className="bg-accent/10 rounded-lg p-3 border border-accent/30 space-y-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <TreePine size={14} className="text-accent" />
             <span className="text-xs font-bold text-foreground">
               {signedBatch.signatureStatus === 'signed'
-                ? 'Signed Tree Head (STH)'
-                : 'Unsigned sample tree head'}{' '}
-              — {signedBatch.treeSize} cert
+                ? 'Signed checkpoint'
+                : 'Unsigned sample checkpoint'}{' '}
+              [0, {signedBatch.treeSize}) — {signedBatch.treeSize} cert
               {signedBatch.treeSize !== 1 ? 's' : ''}
             </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20">
+            <span className="type-small px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20">
               {signedBatch.signatureStatus === 'signed'
                 ? `CA ${signedBatch.caAlgo} signature created`
                 : 'No CA signature created'}
             </span>
+            {signedBatch.signatureStatus === 'signed' && (
+              <span
+                className={`type-small px-1.5 py-0.5 rounded border ${
+                  signedBatch.cosignerStatus === 'cosigned'
+                    ? 'bg-success/10 text-success border-success/20'
+                    : 'bg-destructive/10 text-destructive border-destructive/20'
+                }`}
+              >
+                {signedBatch.cosignerStatus === 'cosigned'
+                  ? 'External cosigner signed'
+                  : 'External cosigner refused'}
+              </span>
+            )}
           </div>
-          <div className="grid grid-cols-1 gap-1 text-[10px]">
+          <div className="grid grid-cols-1 gap-1 type-small">
             <div className="flex gap-2">
-              <span className="text-muted-foreground w-20 shrink-0">Root hash:</span>
+              <span className="text-muted-foreground w-24 shrink-0">Root hash:</span>
               <span className="font-mono text-accent break-all">
                 {truncateHash(signedBatch.root, 20)}
               </span>
@@ -325,49 +389,75 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
             {signedBatch.signatureStatus === 'signed' && (
               <>
                 <div className="flex gap-2">
-                  <span className="text-muted-foreground w-20 shrink-0">CA signature:</span>
+                  <span className="text-muted-foreground w-24 shrink-0">CA signature:</span>
                   <span className="font-mono text-foreground break-all">
-                    {truncateHash(
-                      Array.from(signedBatch.caSig)
-                        .map((b) => b.toString(16).padStart(2, '0'))
-                        .join(''),
-                      20
-                    )}
+                    {truncateHash(toHex(signedBatch.caSig), 20)}
                     &hellip; ({signedBatch.caSig.length.toLocaleString()} B)
                   </span>
                 </div>
                 <div className="flex gap-2">
-                  <span className="text-muted-foreground w-20 shrink-0">CA pub key:</span>
+                  <span className="text-muted-foreground w-24 shrink-0">CA pub key:</span>
                   <span className="font-mono text-foreground">
-                    {truncateHash(
-                      Array.from(signedBatch.caPubKey)
-                        .map((b) => b.toString(16).padStart(2, '0'))
-                        .join(''),
-                      12
-                    )}
+                    {truncateHash(toHex(signedBatch.caPubKey), 12)}
                     &hellip; ({signedBatch.caPubKey.length.toLocaleString()} B)
                   </span>
                 </div>
+                {signedBatch.cosignerSig.length > 0 && (
+                  <div className="flex gap-2">
+                    <span className="text-muted-foreground w-24 shrink-0">Cosignature:</span>
+                    <span className="font-mono text-foreground break-all">
+                      {truncateHash(toHex(signedBatch.cosignerSig), 20)}
+                      &hellip; ({signedBatch.cosignerSig.length.toLocaleString()} B)
+                    </span>
+                  </div>
+                )}
               </>
             )}
             <div className="flex gap-2">
-              <span className="text-muted-foreground w-20 shrink-0">Timestamp:</span>
+              <span className="text-muted-foreground w-24 shrink-0">Signed bytes:</span>
+              <span className="font-mono text-foreground break-all">
+                {truncateHash(toHex(signedBatch.signedPayload), 16)} (
+                {signedBatch.signedPayload.length} B CosignedSubtree)
+              </span>
+            </div>
+            <div className="flex gap-2">
+              <span className="text-muted-foreground w-24 shrink-0">Timestamp:</span>
               <span className="font-mono text-foreground">{formatTs(signedBatch.timestamp)}</span>
             </div>
+            {signedBatch.subtrees.length > 0 && (
+              <div className="flex gap-2">
+                <span className="text-muted-foreground w-24 shrink-0">New-entry subtrees:</span>
+                <span className="font-mono text-foreground">
+                  {signedBatch.subtrees
+                    .map((st) => `[${st.start}, ${st.end}) ${truncateHash(st.hash, 4)}`)
+                    .join(' · ')}{' '}
+                  <span className="font-sans text-muted-foreground">
+                    (cover entries {signedBatch.previousTreeSize}–{signedBatch.treeSize - 1}; draft
+                    §4.5)
+                  </span>
+                </span>
+              </div>
+            )}
           </div>
-          <div className="flex items-start gap-1.5 text-[10px] text-muted-foreground bg-success/5 rounded p-2 border border-success/10">
+          <div className="flex items-start gap-1.5 type-small text-muted-foreground bg-success/5 rounded p-2 border border-success/10">
             <Info size={11} className="text-success mt-0.5 shrink-0" />
             {signedBatch.signatureStatus === 'signed' ? (
-              <>
-                One {signedBatch.caAlgo} signature ({signedBatch.caSig.length.toLocaleString()} B)
-                covers all {signedBatch.treeSize} certificate
-                {signedBatch.treeSize !== 1 ? 's' : ''} in this batch. Traditional PKI would require{' '}
-                {signedBatch.treeSize} × {signedBatch.caSig.length.toLocaleString()} B ={' '}
-                {(signedBatch.treeSize * signedBatch.caSig.length).toLocaleString()} B of CA
-                signatures.
-              </>
+              <span>
+                The CA made {1 + signedBatch.subtrees.length} {signedBatch.caAlgo} signatures (the
+                checkpoint and {signedBatch.subtrees.length} subtree
+                {signedBatch.subtrees.length !== 1 ? 's' : ''}) for{' '}
+                {signedBatch.treeSize - signedBatch.previousTreeSize} new certificate
+                {signedBatch.treeSize - signedBatch.previousTreeSize !== 1 ? 's' : ''}; the count
+                stays the same however large the batch is. Signing each certificate would take{' '}
+                {signedBatch.treeSize - signedBatch.previousTreeSize} ×{' '}
+                {signedBatch.caSig.length.toLocaleString()} B. A standalone certificate carries one
+                subtree&apos;s signatures and an inclusion proof into it.{' '}
+                {signedBatch.cosignerStatus === 'cosigned'
+                  ? 'The cosigner checked the new checkpoint against the last one it signed before adding its signature.'
+                  : 'The cosigner refused: the new checkpoint is not an append-only extension of the last one it signed, so a relying party that requires it rejects this checkpoint.'}
+              </span>
             ) : (
-              'No CA signature was created for this sample root. Enable the signing engine, create a CA key and create a new batch to demonstrate signature creation and checking.'
+              'No signatures were created for this sample checkpoint. Enable the signing engine, create the keys and issue a new batch to demonstrate signing and checking.'
             )}
           </div>
         </div>
@@ -376,44 +466,44 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
       {/* Issued cert list */}
       {issuedCerts.length > 0 && (
         <div>
-          <h4 className="text-xs font-bold text-foreground mb-2">
-            Batch Contents ({issuedCerts.length} certs)
-          </h4>
-          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-            {issuedCerts.map((cert, idx) => {
-              const proofSize = logLevels ? Math.ceil(Math.log2(logLevels[0].length)) * 32 : 0
-              return (
-                <div
-                  key={cert.id}
-                  className="bg-muted/50 rounded-lg border border-border overflow-hidden"
-                >
-                  <Button
-                    variant="ghost"
-                    className="w-full flex items-center gap-3 p-2.5 text-left hover:bg-muted/80 transition-colors"
-                    onClick={() => setExpandedIdx(expandedIdx === idx ? null : idx)}
-                  >
-                    <div className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[10px] font-bold shrink-0">
-                      {idx + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-medium text-foreground truncate">
-                        {cert.subject}
-                      </div>
-                      <div className="text-[10px] text-muted-foreground">{cert.algorithm}</div>
-                    </div>
-                    <span className="text-[10px] text-muted-foreground">
-                      {expandedIdx === idx ? '▲' : '▼'}
+          <h4 className="type-block-title mb-2">Batch Contents ({issuedCerts.length} certs)</h4>
+          <div className="max-h-72 overflow-y-auto pr-1">
+            <AccordionGroup
+              title="Batch contents"
+              hideTitle
+              mountClosed={false}
+              openId={expandedIdx === null ? null : String(expandedIdx)}
+              onOpenChange={(id) => setExpandedIdx(id === null ? null : Number(id))}
+              items={issuedCerts.map((cert, idx) => {
+                const proofSize =
+                  logLevels && idx < logLevels[0].length
+                    ? getInclusionProof(logLevels, idx).siblings.length * 32
+                    : 0
+                return {
+                  id: String(idx),
+                  title: (
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span className="w-5 h-5 rounded-full bg-primary/15 text-primary flex items-center justify-center type-small font-bold shrink-0">
+                        {idx + 1}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-xs font-medium text-foreground truncate">
+                          {cert.subject}
+                        </span>
+                        <span className="block type-small text-muted-foreground">
+                          {cert.algorithm}
+                        </span>
+                      </span>
                     </span>
-                  </Button>
-
-                  {expandedIdx === idx && (
+                  ),
+                  content: (
                     <div className="px-3 pb-3 pt-0 space-y-2 border-t border-border">
-                      <p className="text-[10px] text-muted-foreground pt-2">
+                      <p className="type-small text-muted-foreground pt-2">
                         <strong className="text-foreground">Certificate fields</strong> — in MTC,
                         the cert body is just data. No per-cert CA signature. The inclusion proof
                         (log₂N × 32 B) replaces the traditional CA signature chain.
                       </p>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-[10px]">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 type-small">
                         <div>
                           <span className="text-muted-foreground">Subject CN:</span>{' '}
                           <span className="text-foreground">{cert.subject}</span>
@@ -446,27 +536,27 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                         </div>
                         <div>
                           <span className="text-muted-foreground">Inclusion proof:</span>{' '}
-                          <span className="text-success">{proofSize} B (log₂N × 32)</span>
+                          <span className="text-success">{proofSize} B (audit path × 32 B)</span>
                         </div>
                       </div>
                       <div>
-                        <span className="text-[10px] text-muted-foreground">Leaf hash:</span>
-                        <div className="font-mono text-[10px] text-foreground break-all mt-0.5">
+                        <span className="type-small text-muted-foreground">Leaf hash:</span>
+                        <div className="font-mono type-code text-foreground break-all mt-0.5">
                           {cert.leafHash}
                         </div>
                       </div>
                     </div>
-                  )}
-                </div>
-              )
-            })}
+                  ),
+                }
+              })}
+            />
           </div>
         </div>
       )}
 
       {issuedCerts.length === 0 && (
         <div className="text-center py-8 text-muted-foreground text-sm">
-          Submit your first certificate to start the CT log.
+          Issue your first certificate to start the issuance log.
         </div>
       )}
     </div>
@@ -496,8 +586,17 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
   const [verified, setVerified] = useState<boolean | null>(null)
   const [consistencySteps, setConsistencySteps] = useState<ConsistencyStep[]>([])
   const [animatedStep, setAnimatedStep] = useState(-1)
+  const runRef = useRef(0)
 
   useEffect(() => {
+    const runs = runRef
+    return () => {
+      runs.current += 1
+    }
+  }, [])
+
+  useEffect(() => {
+    runRef.current += 1
     setProof(null)
     setRfc9162Proof(null)
     setVerified(null)
@@ -510,12 +609,14 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
 
   const handleCompute = useCallback(async () => {
     if (!snapshot || !logLevels) return
+    const run = ++runRef.current
     setIsComputing(true)
     setAnimatedStep(-1)
     try {
       await new Promise((r) => setTimeout(r, 150))
       const p = getConsistencyProof(snapshot.levels, logLevels)
       const rfc = await getConsistencyProofRFC9162(snapshot.levels, logLevels)
+      if (runRef.current !== run) return
       const steps = verifyConsistencyProofSteps(p)
       setProof(p)
       setRfc9162Proof(rfc)
@@ -525,6 +626,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
       for (let i = 0; i < steps.length; i++) {
         setAnimatedStep(i)
         await new Promise((r) => setTimeout(r, 400))
+        if (runRef.current !== run) return
       }
     } finally {
       setIsComputing(false)
@@ -543,21 +645,18 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
   return (
     <div className="space-y-5">
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-1">
-          Consistency Proof — Log Grew Append-Only
-        </h4>
+        <h4 className="type-block-title mb-1">Consistency Proof — Log Grew Append-Only</h4>
         <p className="text-xs text-muted-foreground">
-          This visualization pads batches to a power of two. Its proof sizes count padded leaves,
-          not just submitted certificates. A production RFC 9162 log uses the unpadded, ordered
-          entry list; the two tree heads must not be treated as interchangeable.
+          The trees here are the unpadded RFC 9162 trees an issuance log uses, so any two sizes can
+          be compared, for example 5 and 9 entries.
         </p>
         <p className="text-xs text-muted-foreground">
-          A CT auditor (or your browser) verifies that the log only <em>appended</em> new entries —
-          it never secretly rewrote old ones. The consistency proof shows that T1&apos;s root is
-          structurally embedded inside T2 (
-          <span className="text-success font-medium">green = shared nodes</span>,{' '}
-          <span className="text-primary font-medium">blue = new additions</span>). This is pure hash
-          computation — no ML-DSA operations needed.
+          A cosigner or monitor checks that the log only <em>appended</em> new entries — the CA
+          never secretly rewrote old ones. This is the check the external cosigner in the Issuance
+          tab runs before it signs. The consistency proof shows that T1&apos;s root is structurally
+          embedded inside T2 (<span className="text-success font-medium">green = shared nodes</span>
+          , <span className="text-primary font-medium">blue = new additions</span>). This is pure
+          hash computation — no ML-DSA operations needed.
         </p>
       </div>
 
@@ -568,7 +667,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
             <span className="text-xs font-bold text-foreground">Snapshot T1 (old tree)</span>
           </div>
           {snapshot ? (
-            <div className="space-y-1 text-[10px]">
+            <div className="space-y-1 type-small">
               <div className="text-muted-foreground">
                 {snapshot.certs.length} cert{snapshot.certs.length !== 1 ? 's' : ''}
               </div>
@@ -579,7 +678,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Submit at least 2 certs, then freeze a snapshot.
               </p>
               <Button
@@ -600,7 +699,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
             <span className="text-xs font-bold text-foreground">Current T2 (live tree)</span>
           </div>
           {logLevels ? (
-            <div className="space-y-1 text-[10px]">
+            <div className="space-y-1 type-small">
               <div className="text-muted-foreground">
                 {logCerts.length} cert{logCerts.length !== 1 ? 's' : ''}
               </div>
@@ -612,14 +711,14 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-[10px] text-muted-foreground">No certs yet</p>
+            <p className="type-small text-muted-foreground">No certs yet</p>
           )}
         </div>
       </div>
 
       {canCompute && (
         <Button
-          variant="gradient"
+          variant="default"
           onClick={handleCompute}
           disabled={isComputing}
           className="flex items-center gap-2 font-bold"
@@ -638,7 +737,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
 
       {proof && nodesByLevel && (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-3 text-[10px]">
+          <div className="flex flex-wrap gap-3 type-small">
             <span className="flex items-center gap-1">
               <span className="w-3 h-3 rounded bg-success/20 border-2 border-success inline-block" />
               Shared (in T1 and T2)
@@ -660,7 +759,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 const isRoot = lvl === maxLevel
                 return (
                   <div key={lvl}>
-                    <div className="text-[10px] text-muted-foreground mb-1">
+                    <div className="type-small text-muted-foreground mb-1">
                       {isRoot ? 'Root (T2)' : lvl === 0 ? 'Leaves' : `Level ${lvl}`}
                     </div>
                     <div className="flex justify-center gap-1 flex-wrap">
@@ -675,12 +774,12 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                         return (
                           <div
                             key={`${lvl}-${n.index}`}
-                            className={`px-2 py-1.5 rounded text-[10px] font-mono border ${cls}`}
+                            className={`px-2 py-1.5 rounded type-code font-mono border ${cls}`}
                           >
-                            <div className="text-[9px] text-muted-foreground mb-0.5">{n.label}</div>
+                            <div className="type-code text-muted-foreground mb-0.5">{n.label}</div>
                             <div>{truncateHash(n.hash, 6)}</div>
                             {n.isOld && (
-                              <div className="text-[8px] mt-0.5 font-bold text-success">shared</div>
+                              <div className="type-code mt-0.5 font-bold text-success">shared</div>
                             )}
                           </div>
                         )
@@ -709,17 +808,15 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                       } ${step.isOldRoot ? 'border-success/60 ring-1 ring-success/30' : 'border-border'}`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] text-muted-foreground">
-                          {step.description}
-                        </span>
+                        <span className="type-small text-muted-foreground">{step.description}</span>
                         {step.isOldRoot && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-success/20 text-success border border-success/30">
+                          <span className="type-small font-bold px-1.5 py-0.5 rounded bg-success/20 text-success border border-success/30">
                             ✓ T1 root found
                           </span>
                         )}
                       </div>
                       <div
-                        className={`font-mono text-[10px] mt-0.5 break-all ${
+                        className={`font-mono type-code mt-0.5 break-all ${
                           step.isOldRoot ? 'text-success font-bold' : 'text-foreground'
                         }`}
                       >
@@ -734,10 +831,10 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
 
           {/* Root hash comparison — key proof fact */}
           <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
-            <div className="text-[10px] font-bold text-foreground">
+            <div className="type-small font-bold text-foreground">
               Visual comparison of tree roots
             </div>
-            <div className="grid grid-cols-1 gap-1.5 text-[10px]">
+            <div className="grid grid-cols-1 gap-1.5 type-small">
               <div className="flex gap-2">
                 <span className="text-success font-bold w-16 shrink-0">T1 root:</span>
                 <span className="font-mono text-success break-all">
@@ -751,7 +848,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 </span>
               </div>
             </div>
-            <p className="text-[9px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Every <span className="text-success font-medium">green (shared)</span> node above
               exists in both visual trees. Shared-node highlighting alone is not a consistency
               check. The compressed-proof check below reconstructs both advertised roots.
@@ -761,15 +858,15 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
           {/* RFC 9162 compressed proof */}
           {rfc9162Proof && (
             <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
-              <div className="text-[10px] font-bold text-foreground">
+              <div className="type-small font-bold text-foreground">
                 RFC 9162 §2.1.4 Compressed Proof
               </div>
-              <p className="text-[9px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 The SubProof algorithm produces the <em>minimal</em> set of hashes needed to verify
                 consistency. Compare this to the {proof?.nodes.filter((n) => n.isOld).length ?? 0}{' '}
                 shared nodes shown in the visual tree above.
               </p>
-              <div className="flex items-center gap-3 text-[10px]">
+              <div className="flex items-center gap-3 type-small">
                 <span className="text-muted-foreground">Proof size:</span>
                 <span className="font-bold text-primary">
                   {rfc9162Proof.proof.length} node{rfc9162Proof.proof.length !== 1 ? 's' : ''}
@@ -783,8 +880,8 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 <div className="space-y-1">
                   {rfc9162Proof.proof.map((hash, i) => (
                     <div key={i} className="bg-background rounded px-2 py-1 border border-border">
-                      <span className="text-[9px] text-muted-foreground mr-2">Node {i + 1}:</span>
-                      <span className="font-mono text-[10px] text-foreground">
+                      <span className="type-small text-muted-foreground mr-2">Node {i + 1}:</span>
+                      <span className="font-mono type-code text-foreground">
                         {truncateHash(hash, 16)}
                       </span>
                     </div>
@@ -804,7 +901,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 <ShieldCheck size={18} className="text-success" />
                 <div className="text-left">
                   <div className="text-sm font-bold text-success">Consistency Verified</div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     Both roots reconstructed from the proof for the displayed tree sizes
                   </div>
                 </div>
@@ -814,7 +911,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
                 <ShieldX size={18} className="text-destructive" />
                 <div className="text-left">
                   <div className="text-sm font-bold text-destructive">Consistency Failed</div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     The proof did not reconstruct both advertised roots
                   </div>
                 </div>
@@ -826,7 +923,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
 
       {!snapshot && (
         <div className="text-center py-6 text-muted-foreground text-xs">
-          Submit certs, then freeze a snapshot in the Submission tab.
+          Submit certs in the Issuance tab, then freeze a snapshot here.
         </div>
       )}
     </div>
@@ -917,7 +1014,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
   if (logCerts.length < 2) {
     return (
       <div className="text-center py-8 text-muted-foreground text-xs">
-        Submit at least 2 certificates in the Submission tab to enable auditing.
+        Submit at least 2 certificates in the Issuance tab to enable auditing.
       </div>
     )
   }
@@ -925,44 +1022,44 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
   return (
     <div className="space-y-5">
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-1">
-          Misissuance Audit — Detect Tampered Certificates
-        </h4>
+        <h4 className="type-block-title mb-1">Misissuance Audit — Detect Tampered Certificates</h4>
         <p className="text-xs text-muted-foreground">
           Recompute the sample root to check whether these contents match the published batch.
           Editing a certificate changes that comparison. The original signature can still be valid
-          for the original tree head; it does not authenticate the altered contents.
+          for the original checkpoint; it does not authenticate the altered contents.
         </p>
-        <p className="text-[10px] text-muted-foreground mt-1">
+        <p className="type-small text-muted-foreground mt-1">
           This sample separately checks the published signature when the signing engine and key are
           available. An unsigned batch or unavailable check is not a verified signature. Production
-          monitoring also needs authenticated tree heads, consistency checks and an investigation
+          monitoring also needs authenticated checkpoints, consistency checks and an investigation
           process; a content mismatch alone does not establish misissuance.
         </p>
       </div>
 
       {auditError && <p role="alert">Incomplete audit: {auditError}</p>}
-      {/* Published STH */}
+      {/* Published checkpoint */}
       {signedBatch && (
-        <div className="bg-muted/50 rounded-lg p-3 border border-border text-[10px]">
+        <div className="bg-muted/50 rounded-lg p-3 border border-border type-small">
           <div className="text-muted-foreground mb-1">
             {signedBatch.signatureStatus === 'signed'
-              ? 'Published signed sample tree head (original)'
+              ? 'Published signed sample checkpoint (original)'
               : 'Published unsigned sample root (original)'}
           </div>
           <div className="font-mono text-success break-all">
             Root: {truncateHash(signedBatch.root, 24)}
           </div>
-          <div className="font-mono text-foreground mt-1">
-            CA sig:{' '}
-            {truncateHash(
-              Array.from(signedBatch.caSig)
-                .map((b) => b.toString(16).padStart(2, '0'))
-                .join(''),
-              16
-            )}
-            … ({signedBatch.caAlgo}, {signedBatch.caSig.length.toLocaleString()} B)
-          </div>
+          {signedBatch.signatureStatus === 'signed' && (
+            <div className="font-mono text-foreground mt-1">
+              CA sig:{' '}
+              {truncateHash(
+                Array.from(signedBatch.caSig)
+                  .map((b) => b.toString(16).padStart(2, '0'))
+                  .join(''),
+                16
+              )}
+              … ({signedBatch.caAlgo}, {signedBatch.caSig.length.toLocaleString()} B)
+            </div>
+          )}
         </div>
       )}
 
@@ -972,7 +1069,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
           <span className="text-xs font-bold text-foreground">
             Batch Contents
             {hasTampering && (
-              <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-destructive/20 text-destructive border border-destructive/30 font-bold">
+              <span className="ml-1 type-small px-1.5 py-0.5 rounded bg-destructive/20 text-destructive border border-destructive/30 font-bold">
                 {changedIndices.length} modified
               </span>
             )}
@@ -986,7 +1083,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                 setAuditResult(null)
                 setAuditError(null)
               }}
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors max-md:min-h-touch"
             >
               <RefreshCw size={11} /> Restore all
             </Button>
@@ -1005,7 +1102,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
             >
               <div className="flex items-center gap-2">
                 <div
-                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                  className={`w-5 h-5 rounded-full flex items-center justify-center type-small font-bold shrink-0 ${
                     isChanged
                       ? 'bg-destructive/20 text-destructive border border-destructive/40'
                       : 'bg-muted text-muted-foreground'
@@ -1024,19 +1121,21 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                           if (e.key === 'Enter') handleCommitEdit(idx)
                           if (e.key === 'Escape') setEditingIdx(null)
                         }}
-                        className="text-xs h-auto py-1 flex-1"
+                        className="text-xs h-auto py-1 flex-1 max-md:min-h-touch"
                       />
                       <Button
                         variant="ghost"
                         onClick={() => handleCommitEdit(idx)}
-                        className="text-success"
+                        aria-label="Save the edited entry"
+                        className="text-success max-md:min-h-touch max-md:min-w-touch"
                       >
                         <Check size={14} />
                       </Button>
                       <Button
                         variant="ghost"
                         onClick={() => setEditingIdx(null)}
-                        className="text-muted-foreground"
+                        aria-label="Cancel the edit"
+                        className="text-muted-foreground max-md:min-h-touch max-md:min-w-touch"
                       >
                         <X size={14} />
                       </Button>
@@ -1049,20 +1148,20 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                         {cert.subject}
                       </span>
                       {isChanged && (
-                        <span className="text-[10px] text-muted-foreground shrink-0">
+                        <span className="type-small text-muted-foreground shrink-0">
                           (was: {logCerts[idx].subject})
                         </span>
                       )}
                     </div>
                   )}
                 </div>
-                <span className="text-[10px] text-muted-foreground shrink-0">{cert.algorithm}</span>
+                <span className="type-small text-muted-foreground shrink-0">{cert.algorithm}</span>
                 {!isEditing && (
                   <Button
                     variant="ghost"
                     onClick={() => handleStartEdit(idx)}
-                    className="text-muted-foreground hover:text-warning transition-colors shrink-0"
-                    title="Edit to simulate misissuance"
+                    className="text-muted-foreground hover:text-warning transition-colors shrink-0 max-md:min-h-touch max-md:min-w-touch"
+                    aria-label="Edit to simulate misissuance"
                   >
                     <Pencil size={12} />
                   </Button>
@@ -1078,7 +1177,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
         variant="ghost"
         onClick={handleReaudit}
         disabled={isAuditing}
-        className="flex items-center gap-2 px-4 py-2 bg-warning/10 text-warning border border-warning/30 rounded-lg hover:bg-warning/20 disabled:opacity-50 text-sm font-medium transition-colors"
+        className="flex items-center gap-2 px-4 py-2 bg-warning/10 text-warning border border-warning/30 rounded-lg hover:bg-warning/20 disabled:opacity-50 text-sm font-medium transition-colors max-md:min-h-touch"
       >
         {isAuditing ? (
           <>
@@ -1113,8 +1212,9 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
               <ShieldCheck size={20} className="text-success" />
               <div>
                 <div className="text-sm font-bold text-success">Audit Passed</div>
-                <div className="text-[10px] text-muted-foreground">
-                  Recomputed root matches published STH · CA ML-DSA signature verified via SoftHSMv3
+                <div className="type-small text-muted-foreground">
+                  Recomputed root matches the published checkpoint · CA and cosigner ML-DSA
+                  signatures verified via SoftHSMv3
                 </div>
               </div>
             </div>
@@ -1126,14 +1226,14 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                   <div className="text-sm font-bold text-destructive">
                     Sample verification failed
                   </div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     {auditResult.rootMatches
                       ? 'The CA signature check failed.'
                       : 'The recomputed root or batch size differs from the published sample.'}
                   </div>
                 </div>
               </div>
-              <div className="space-y-1 text-[10px]">
+              <div className="space-y-1 type-small">
                 <div className="flex gap-2">
                   <span className="text-muted-foreground w-28 shrink-0">Published root:</span>
                   <span className="font-mono text-success break-all">
@@ -1147,7 +1247,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
                   </span>
                 </div>
               </div>
-              <div className="flex items-start gap-1.5 text-[10px] text-muted-foreground bg-destructive/5 rounded p-2 border border-destructive/20">
+              <div className="flex items-start gap-1.5 type-small text-muted-foreground bg-destructive/5 rounded p-2 border border-destructive/20">
                 <AlertTriangle size={11} className="text-destructive mt-0.5 shrink-0" />A root
                 mismatch indicates that these sample contents do not match the published batch. A
                 failed or unavailable signature check must be distinguished from that content
@@ -1187,7 +1287,14 @@ export const CTLogSimulator: React.FC = () => {
   const [caKeyHandles, setCAKeyHandles] = useState<{
     pubHandle: number
     privHandle: number
+    /** The external cosigner's own key pair (a separate party in a real deployment). */
+    cosignerPubHandle: number
+    cosignerPrivHandle: number
   } | null>(null)
+  /** The last checkpoint the external cosigner signed: what it checks the next one against. */
+  const cosignerView = useRef<{ size: number; root: string } | null>(null)
+  // Every signed subtree so far: a standalone certificate's proof ends at one of these (§6.2).
+  const signedSubtrees = useRef<SignedSubtree[]>([])
   const [caPubKeyBytes, setCAPubKeyBytes] = useState<Uint8Array | null>(null)
   const [snapshot, setSnapshot] = useState<{
     certs: IssuedCert[]
@@ -1277,19 +1384,29 @@ export const CTLogSimulator: React.FC = () => {
       true
     )
     const pubBytes = hsm_extractKeyValue(M, hSession, pubHandle)
-    setCAKeyHandles({ pubHandle, privHandle })
+    // The external cosigner is another party with its own key. It lives in the
+    // same software token here only because this is a single-page sample.
+    const cosigner = hsm_generateMLDSAKeyPair(M, hSession, caSize.level as 44 | 87 | 65, true)
+    cosignerView.current = null
+    signedSubtrees.current = []
+    setCAKeyHandles({
+      pubHandle,
+      privHandle,
+      cosignerPubHandle: cosigner.pubHandle,
+      cosignerPrivHandle: cosigner.privHandle,
+    })
     setCAPubKeyBytes(pubBytes)
     const generatedAt = new Date().toISOString()
     hsm.registerKey(M, hSession, {
       handle: pubHandle,
       family: 'ml-dsa',
       role: 'public',
-      label: `CT Log CA Public Key (${caAlgo}, ${caSize.pubKey.toLocaleString()} B)`,
+      label: `MTC CA Public Key (${caAlgo}, ${caSize.pubKey.toLocaleString()} B)`,
       variant: String(caSize.level),
       generatedAt,
     })
     // Register the PRIVATE half too. C_GenerateKeyPair produced both, and this
-    // is the handle every Signed Tree Head is signed with, but only the public
+    // is the handle every checkpoint and subtree is signed with, but only the public
     // key was ever added -- so the key inspector showed a CA that verifies and
     // apparently cannot sign. Registering it also makes the private object's
     // attributes (CKA_SENSITIVE, CKA_EXTRACTABLE, CKA_NEVER_EXTRACTABLE)
@@ -1299,7 +1416,15 @@ export const CTLogSimulator: React.FC = () => {
       handle: privHandle,
       family: 'ml-dsa',
       role: 'private',
-      label: `CT Log CA Private Key (${caAlgo})`,
+      label: `MTC CA Private Key (${caAlgo})`,
+      variant: String(caSize.level),
+      generatedAt,
+    })
+    hsm.registerKey(M, hSession, {
+      handle: cosigner.pubHandle,
+      family: 'ml-dsa',
+      role: 'public',
+      label: `External Cosigner Public Key (${caAlgo})`,
       variant: String(caSize.level),
       generatedAt,
     })
@@ -1309,42 +1434,123 @@ export const CTLogSimulator: React.FC = () => {
     async (
       certs: IssuedCert[],
       levels: MerkleNode[][],
-      active: () => boolean
+      active: () => boolean,
+      previousTreeSize: number
     ): Promise<SignedBatch | null> => {
       const root = levels[levels.length - 1][0].hash
+      const treeSize = certs.length
       const ts = Date.now()
-      const payload = await buildSignedPayload(root, certs.length, ts)
+      const seconds = Math.floor(ts / 1000)
+      const leafHashes = levels[0].map((n) => n.hash)
+      // §6.3: a checkpoint (timestamped, the whole log) plus the two subtrees
+      // that cover the entries added since the previous checkpoint (§4.5.1).
+      const checkpoint = (cosignerId: string) =>
+        encodeCosignedSubtree({
+          cosignerId,
+          timestamp: seconds,
+          logId: EXAMPLE_LOG_ID,
+          start: 0,
+          end: treeSize,
+          subtreeHash: root,
+        })
+      const payload = checkpoint(EXAMPLE_CA_COSIGNER_ID)
+      const cosignerPayload = checkpoint(EXAMPLE_EXTERNAL_COSIGNER_ID)
+      const ranges = findSubtrees(Math.min(previousTreeSize, treeSize), treeSize).filter(
+        ([start, end]) => end > start
+      )
+      const subtrees: SignedSubtree[] = []
+      for (const [start, end] of ranges) {
+        const hash = await merkleTreeHash(leafHashes.slice(start, end))
+        const fields = { timestamp: 0, logId: EXAMPLE_LOG_ID, start, end, subtreeHash: hash }
+        subtrees.push({
+          start,
+          end,
+          hash,
+          caPayload: encodeCosignedSubtree({ ...fields, cosignerId: EXAMPLE_CA_COSIGNER_ID }),
+          caSig: new Uint8Array(),
+          cosignerPayload: encodeCosignedSubtree({
+            ...fields,
+            cosignerId: EXAMPLE_EXTERNAL_COSIGNER_ID,
+          }),
+          cosignerSig: new Uint8Array(),
+        })
+      }
       if (!active()) throw new Error('Previous batch context is no longer current')
 
-      // A batch stays unsigned unless the engine actually produces its signature.
-      if (hsm.isReady && hsm.moduleRef.current && caKeyHandles) {
-        hsm.addStepLog(`CA Signs STH — ${caAlgo} · root ${root.slice(0, 8)}…`)
-        const M = hsm.moduleRef.current
-        const hSession = hsm.hSessionRef.current
-        const sig = hsm_signBytesMLDSA(M, hSession, caKeyHandles.privHandle, payload)
-        if (!sig.length) throw new Error('The sample signing operation returned no signature.')
-        return {
-          root,
-          signatureStatus: 'signed',
-          treeSize: certs.length,
-          signedPayload: payload,
-          caSig: sig,
-          caPubKey: caPubKeyBytes ?? hsm_extractKeyValue(M, hSession, caKeyHandles.pubHandle),
-          timestamp: ts,
-          caAlgo,
-        }
+      const unsigned: SignedBatch = {
+        root,
+        signatureStatus: 'unsigned',
+        treeSize,
+        signedPayload: payload,
+        caSig: new Uint8Array(),
+        caPubKey: new Uint8Array(),
+        cosignerPayload,
+        cosignerSig: new Uint8Array(),
+        cosignerStatus: 'unsigned',
+        subtrees,
+        previousTreeSize,
+        timestamp: ts,
+        caAlgo,
+      }
+      // A batch stays unsigned unless the engine actually produces its signatures.
+      if (!(hsm.isReady && hsm.moduleRef.current && caKeyHandles)) return unsigned
+
+      const M = hsm.moduleRef.current
+      const hSession = hsm.hSessionRef.current
+      hsm.addStepLog(`CA signs checkpoint [0, ${treeSize}) — ${caAlgo} · root ${root.slice(0, 8)}…`)
+      const sig = hsm_signBytesMLDSA(M, hSession, caKeyHandles.privHandle, payload)
+      if (!sig.length) throw new Error('The sample signing operation returned no signature.')
+      for (const st of subtrees) {
+        hsm.addStepLog(`CA signs subtree [${st.start}, ${st.end}) — ${caAlgo}`)
+        st.caSig = hsm_signBytesMLDSA(M, hSession, caKeyHandles.privHandle, st.caPayload)
+        if (!st.caSig.length) throw new Error('The sample signing operation returned no signature.')
+      }
+
+      // §5.3.2: the cosigner signs only a view consistent with what it signed before.
+      const view = cosignerView.current
+      let consistent = true
+      if (view && view.size <= treeSize && view.size > 0 && view.size < treeSize) {
+        const previous = await buildLevelsFromLeaves(levels[0].slice(0, view.size))
+        const proof = await getConsistencyProofRFC9162(previous.levels, levels)
+        consistent = await verifyConsistencyProofRFC9162({
+          oldSize: view.size,
+          newSize: treeSize,
+          oldRoot: view.root,
+          newRoot: root,
+          proof: proof.proof,
+        })
+      } else if (view && (view.size > treeSize || (view.size === treeSize && view.root !== root))) {
+        consistent = false
+      }
+      let cosignerSig: Uint8Array = new Uint8Array()
+      if (consistent) {
+        hsm.addStepLog(`External cosigner checks [0, ${treeSize}) only appended, then cosigns`)
+        cosignerSig = hsm_signBytesMLDSA(
+          M,
+          hSession,
+          caKeyHandles.cosignerPrivHandle,
+          cosignerPayload
+        )
+        for (const st of subtrees)
+          st.cosignerSig = hsm_signBytesMLDSA(
+            M,
+            hSession,
+            caKeyHandles.cosignerPrivHandle,
+            st.cosignerPayload
+          )
+        cosignerView.current = { size: treeSize, root }
       } else {
-        // Simulation mode — placeholder bytes
-        return {
-          root,
-          signatureStatus: 'unsigned',
-          treeSize: certs.length,
-          signedPayload: payload,
-          caSig: new Uint8Array(),
-          caPubKey: new Uint8Array(),
-          timestamp: ts,
-          caAlgo,
-        }
+        hsm.addStepLog(
+          `External cosigner refuses: [0, ${treeSize}) is not an append-only extension`
+        )
+      }
+      return {
+        ...unsigned,
+        signatureStatus: 'signed',
+        caSig: sig,
+        caPubKey: caPubKeyBytes ?? hsm_extractKeyValue(M, hSession, caKeyHandles.pubHandle),
+        cosignerSig,
+        cosignerStatus: consistent && cosignerSig.length ? 'cosigned' : 'refused',
       }
     },
     [hsm, caKeyHandles, caPubKeyBytes, caAlgo]
@@ -1367,12 +1573,12 @@ export const CTLogSimulator: React.FC = () => {
       const cert: IssuedCert = {
         id: issuedCerts.length,
         subject,
-        issuer: 'CT Log CA',
+        issuer: 'MTC CA',
         algorithm,
         publicKeySize: algoSizes[algorithm] ?? 1312,
-        notBefore: new Date().toISOString().slice(0, 10),
-        notAfter: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
-        serialNumber: randomSerial(),
+        ...validityFromToday(),
+        // §6.2: serialNumber = (log_number << 48) | index, the entry's position in the log.
+        serialNumber: mtcSerialNumber(issuedCerts.length),
         leafHash: '',
       }
 
@@ -1382,21 +1588,25 @@ export const CTLogSimulator: React.FC = () => {
         const [bound] = await bindSubjectKeys([cert])
         if (!active()) return
         const updatedCerts = [...issuedCerts, { ...cert, ...bound }]
-        const certsForTree =
-          updatedCerts.length === 1 ? [updatedCerts[0], updatedCerts[0]] : updatedCerts
-        const result = await buildMerkleTree(certsForTree)
+        const result = await buildMerkleTree(updatedCerts)
 
         // Compute leaf hash for this cert
         const leafProof = getInclusionProof(result.levels, updatedCerts.length - 1)
         updatedCerts[updatedCerts.length - 1].leafHash = leafProof.leafHash
 
         if (!active()) return
-        const batch = await signBatch(updatedCerts, result.levels, active)
+        // Sign subtrees for every entry not yet covered under the current keys:
+        // after a key change, or entries added while unsigned, that reaches back to 0.
+        let covered = 0
+        for (const st of signedSubtrees.current)
+          if (st.start <= covered && st.end > covered) covered = st.end
+        const batch = await signBatch(updatedCerts, result.levels, active, covered)
         if (!active()) return
         setIssuedCerts(updatedCerts)
         setLogLevels(result.levels)
         publicationOrigin.current = { ...context.current }
         if (batch) setSignedBatch(batch)
+        if (batch?.signatureStatus === 'signed') signedSubtrees.current.push(...batch.subtrees)
       } catch (e) {
         if (active()) {
           setSignedBatch(null)
@@ -1426,8 +1636,9 @@ export const CTLogSimulator: React.FC = () => {
       const metadata = SAMPLE_CERTS.slice(0, 5).map((c, i) => ({
         ...c,
         id: i,
-        issuer: 'CT Log CA',
-        serialNumber: randomSerial(),
+        issuer: 'MTC CA',
+        ...validityFromToday(),
+        serialNumber: mtcSerialNumber(i),
         leafHash: '',
       }))
       const samples = (await bindSubjectKeys(metadata)) as IssuedCert[]
@@ -1437,12 +1648,16 @@ export const CTLogSimulator: React.FC = () => {
         samples[i].leafHash = getInclusionProof(result.levels, i).leafHash
       }
       if (!active()) return
-      const batch = await signBatch(samples, result.levels, active)
+      // A fresh log: the cosigner has seen nothing yet.
+      cosignerView.current = null
+      signedSubtrees.current = []
+      const batch = await signBatch(samples, result.levels, active, 0)
       if (!active()) return
       setIssuedCerts(samples)
       setLogLevels(result.levels)
       publicationOrigin.current = { ...context.current }
       if (batch) setSignedBatch(batch)
+      if (batch?.signatureStatus === 'signed') signedSubtrees.current.push(...batch.subtrees)
     } catch (e) {
       if (active()) {
         setSignedBatch(null)
@@ -1467,14 +1682,61 @@ export const CTLogSimulator: React.FC = () => {
       if (!hsm.isReady || !hsm.moduleRef.current || !caKeyHandles) {
         throw new Error('The trusted sample CA key is unavailable.')
       }
-      hsm.addStepLog(`CA Signature Verify — ${batch.caAlgo} · root ${batch.root.slice(0, 8)}…`)
-      return hsm_verifyBytes(
+      // This sample relying party's policy (§7.3): the CA's signature AND one
+      // trusted external cosigner's signature over the same checkpoint.
+      hsm.addStepLog(
+        `Verify CA checkpoint signature — ${batch.caAlgo} · root ${batch.root.slice(0, 8)}…`
+      )
+      const caOk = hsm_verifyBytes(
         hsm.moduleRef.current,
         hsm.hSessionRef.current,
         caKeyHandles.pubHandle,
         batch.signedPayload,
         batch.caSig
       )
+      if (!caOk || batch.cosignerStatus !== 'cosigned') return false
+      hsm.addStepLog(`Verify external cosigner signature — ${batch.caAlgo}`)
+      return hsm_verifyBytes(
+        hsm.moduleRef.current,
+        hsm.hSessionRef.current,
+        caKeyHandles.cosignerPubHandle,
+        batch.cosignerPayload,
+        batch.cosignerSig
+      )
+    },
+    [hsm, caKeyHandles]
+  )
+
+  /**
+   * The relying party's check for a standalone certificate (§6.2, §7.3): find
+   * the signed subtree that covers the entry, then require the CA's and the
+   * external cosigner's signatures over that subtree (timestamp 0).
+   */
+  const findSignedSubtree = useCallback(
+    (index: number) => {
+      if (!hsm.isReady || !hsm.moduleRef.current || !caKeyHandles) {
+        throw new Error('The trusted sample CA key is unavailable.')
+      }
+      const st = [...signedSubtrees.current]
+        .reverse()
+        .find((s) => s.start <= index && index < s.end && s.caSig.length > 0)
+      if (!st) return null
+      const M = hsm.moduleRef.current
+      const hSession = hsm.hSessionRef.current
+      hsm.addStepLog(`Verify CA signature on subtree [${st.start}, ${st.end})`)
+      const caOk = hsm_verifyBytes(M, hSession, caKeyHandles.pubHandle, st.caPayload, st.caSig)
+      let cosignerOk = false
+      if (caOk && st.cosignerSig.length > 0) {
+        hsm.addStepLog(`Verify external cosigner signature on subtree [${st.start}, ${st.end})`)
+        cosignerOk = hsm_verifyBytes(
+          M,
+          hSession,
+          caKeyHandles.cosignerPubHandle,
+          st.cosignerPayload,
+          st.cosignerSig
+        )
+      }
+      return { start: st.start, end: st.end, hash: st.hash, signatureValid: caOk && cosignerOk }
     },
     [hsm, caKeyHandles]
   )
@@ -1482,8 +1744,7 @@ export const CTLogSimulator: React.FC = () => {
   /** Verify a (possibly tampered) cert list against the published signed batch */
   const handleVerifyBatch = useCallback(
     async (certs: IssuedCert[]): Promise<BatchVerificationResult> => {
-      const certsForTree = certs.length === 1 ? [certs[0], certs[0]] : certs
-      const result = await buildMerkleTree(certsForTree)
+      const result = await buildMerkleTree(certs)
       const computedRoot = result.levels[result.levels.length - 1][0].hash
       const verify =
         currentBatch && hsm.isReady && hsm.moduleRef.current && caKeyHandles
@@ -1495,7 +1756,7 @@ export const CTLogSimulator: React.FC = () => {
   )
 
   const PANELS: { id: Panel; label: string }[] = [
-    { id: 'submission', label: '1. Log Submission' },
+    { id: 'submission', label: '1. Issuance' },
     { id: 'consistency', label: '2. Consistency Proof' },
     { id: 'audit', label: '3. Misissuance Audit' },
   ]
@@ -1505,24 +1766,29 @@ export const CTLogSimulator: React.FC = () => {
       {/* HSM toggle anchors the top per layout pattern */}
       <LiveHSMToggle
         hsm={hsm}
-        operations={['C_GenerateKeyPair', `C_Sign (${caAlgo})`, `C_Verify (${caAlgo})`]}
+        operations={[
+          'C_GenerateKeyPair (CA + cosigner)',
+          `C_Sign (${caAlgo})`,
+          `C_Verify (${caAlgo})`,
+        ]}
       />
 
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Certificate Transparency Log Simulator
-        </h3>
+        <h3 className="type-block-title mb-2">Issuance Log Simulator</h3>
         <p className="text-sm text-muted-foreground">
-          Simulate a live CT log with real {caAlgo} signatures via SoftHSMv3 (PKCS#11 v3.2 · FIPS
-          204). Submit certs, have the CA sign the Merkle root, prove append-only growth, and detect
-          misissuance.
+          In MTC the CA runs its own issuance log: it certifies a certificate by appending it to the
+          log. Here the CA signs checkpoints and subtrees with real {caAlgo} signatures via
+          SoftHSMv3 (PKCS#11 v3.2 · FIPS 204), an external cosigner checks the log only grew before
+          adding its signature, and you can prove append-only growth and spot altered entries.
         </p>
       </div>
 
       <p className="text-xs text-muted-foreground">
         Each subject has its own actual software-generated public SPKI and SHA-256 digest. The
-        separate HSM CA key signs the sample root. Version1 leaves bind all displayed metadata and
-        the CT serial using escaped tuples; this is not standard MTC wire encoding.
+        signed bytes are real CosignedSubtree structures (draft §5.3.1). The leaves are not: they
+        bind the displayed metadata, serial and SPKI digest in an escaped teaching tuple, not the
+        draft&apos;s TBSCertificateLogEntry. Both signers use the same parameter set here for
+        simplicity.
       </p>
       {contextRetryRequired && (
         <p role="alert">
@@ -1542,7 +1808,7 @@ export const CTLogSimulator: React.FC = () => {
               activePanel === p.id
                 ? 'bg-primary/10 text-primary border border-primary/30'
                 : 'text-muted-foreground hover:text-foreground border border-transparent hover:border-border'
-            }`}
+            } max-md:min-h-touch`}
           >
             {p.label}
           </Button>
@@ -1580,8 +1846,7 @@ export const CTLogSimulator: React.FC = () => {
                 key={`${currentBatch.root}-${currentBatch.timestamp}`}
                 certs={issuedCerts}
                 levels={logLevels}
-                publishedRoot={currentBatch.root}
-                verifyCheckpoint={() => verifyCheckpoint(currentBatch)}
+                findSignedSubtree={findSignedSubtree}
               />
             </div>
           )}

@@ -180,9 +180,7 @@ export function MobileTransitionWizard({
             const hiddenCount = items.length - visible.length
             return (
               <div key={group}>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
-                  {group}
-                </p>
+                <p className="type-eyebrow font-semibold text-muted-foreground mb-1.5">{group}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {visible.map(({ classical, fn }) => (
                     <Button
@@ -248,7 +246,7 @@ export function MobileTransitionWizard({
               >
                 <div>
                   <p className="text-xs font-semibold text-foreground">{opt.label}</p>
-                  <p className="text-[10px] text-muted-foreground">{opt.description}</p>
+                  <p className="type-small text-muted-foreground">{opt.description}</p>
                 </div>
               </Button>
             ))}
@@ -276,7 +274,7 @@ export function MobileTransitionWizard({
               {PRIORITY_OPTS.find((o) => o.id === priority)?.label}
             </p>
           </div>
-          <p className="px-1 text-[11px] leading-snug text-muted-foreground">
+          <p className="px-1 type-small leading-snug text-muted-foreground">
             A migration path is not a drop-in replacement: protocols, APIs, key lifecycle,
             interoperability and validation still need checking.
           </p>
@@ -296,7 +294,7 @@ export function MobileTransitionWizard({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-semibold text-status-success">{pqcName}</p>
-                      <div className="flex items-center gap-1 mt-0.5 text-[10px] text-muted-foreground">
+                      <div className="flex items-center gap-1 mt-0.5 type-small text-muted-foreground">
                         <ArrowRight size={10} />
                         <span>candidate path from {row.classical}</span>
                       </div>
@@ -304,12 +302,12 @@ export function MobileTransitionWizard({
                     {detail && (
                       <div className="flex flex-col items-end gap-1 shrink-0">
                         {detail.securityLevel !== null && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/20">
+                          <span className="type-code font-mono px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/20">
                             L{detail.securityLevel}
                           </span>
                         )}
                         {row.status && isCertifiedTier(row.statusTier) && (
-                          <span className="text-[10px] px-1 py-0.5 rounded border bg-status-success/10 text-status-success border-status-success/20">
+                          <span className="type-small px-1 py-0.5 rounded border bg-status-success/10 text-status-success border-status-success/20">
                             {row.status}
                           </span>
                         )}

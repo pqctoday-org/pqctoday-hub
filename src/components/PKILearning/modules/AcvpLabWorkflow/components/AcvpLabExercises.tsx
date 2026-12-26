@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { CheckCircle2, Play, XCircle } from 'lucide-react'
+import { CheckCircle2, XCircle } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
 import { CONCEPT_CHECKS } from '../data/conceptChecks'
 import { Cite } from './Cite'
 import { ReviewStatusNotice } from './ReviewStatusNotice'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface AcvpLabExercisesProps {
   onOpenWorkshopStep: (step: number) => void
@@ -39,7 +40,7 @@ export const AcvpLabExercises: React.FC<AcvpLabExercisesProps> = ({ onOpenWorksh
       <ReviewStatusNotice />
 
       <div className="glass-panel p-6">
-        <h2 className="mb-2 text-xl font-bold text-gradient">Guided Workshop Tasks</h2>
+        <h2 className="type-section-title mb-2">Guided Workshop Tasks</h2>
         <div className="space-y-3">
           {GUIDED.map((g) => (
             <div
@@ -47,17 +48,10 @@ export const AcvpLabExercises: React.FC<AcvpLabExercisesProps> = ({ onOpenWorksh
               className="flex flex-col gap-2 rounded-lg border border-border p-4 sm:flex-row sm:items-start sm:justify-between"
             >
               <div>
-                <h3 className="font-semibold text-foreground">{g.title}</h3>
+                <h3 className="type-block-title">{g.title}</h3>
                 <p className="text-sm text-muted-foreground">{g.task}</p>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="shrink-0"
-                onClick={() => onOpenWorkshopStep(g.step)}
-              >
-                <Play className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Open step
-              </Button>
+              <ExerciseStepButton stepIndex={g.step} onClick={() => onOpenWorkshopStep(g.step)} />
             </div>
           ))}
         </div>
@@ -65,7 +59,7 @@ export const AcvpLabExercises: React.FC<AcvpLabExercisesProps> = ({ onOpenWorksh
 
       <div className="glass-panel space-y-4 p-6">
         <div>
-          <h2 className="text-xl font-bold text-gradient">Check Your Understanding</h2>
+          <h2 className="type-section-title">Check Your Understanding</h2>
           <p className="text-sm text-muted-foreground" aria-live="polite">
             {Object.keys(picked).length} of {CONCEPT_CHECKS.length} answered · {correct} correct
           </p>

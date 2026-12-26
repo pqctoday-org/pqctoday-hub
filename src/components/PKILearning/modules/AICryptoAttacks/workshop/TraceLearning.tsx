@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
 import { Activity } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Expander, RoleButton } from '@/components/grammar'
 import { generateSyntheticTraceComparison } from '../data/traceLearningData'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
 
@@ -17,15 +17,13 @@ export const TraceLearning: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Activity size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">
-              Step 3: Synthetic Trace Learning Lab
-            </h3>
+            <h3 className="type-block-title">Step 3: Synthetic Trace Learning Lab</h3>
             <p className="text-sm text-muted-foreground">
               Explore purely synthetic in-page waveforms to compare how fixed-window template
               separation and a shift-tolerant toy classifier respond to clock jitter, masking order,
@@ -38,7 +36,7 @@ export const TraceLearning: React.FC = () => {
           <p>
             All curves and separation scores below are computed in-browser from synthetic Gaussian
             pulses and pseudorandom noise. This lab contains zero real-device trace captures, zero
-            STM32/ChipWhisperer hardware parameters, and no trained ML model or weights artefact.
+            STM32/ChipWhisperer hardware parameters, and no trained ML model or weights artifact.
           </p>
         </ReadingNote>
 
@@ -55,10 +53,10 @@ export const TraceLearning: React.FC = () => {
               step={1}
               value={jitter}
               onChange={(e) => setJitter(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="max-md:min-h-touch w-full accent-primary"
             />
-            <p className="text-[11px] text-muted-foreground">
-              Simulates desynchronisation across traces.
+            <p className="type-small text-muted-foreground">
+              Simulates desynchronization across traces.
             </p>
           </div>
 
@@ -67,20 +65,23 @@ export const TraceLearning: React.FC = () => {
               Masking Order (ω): {maskingOrder}
             </span>
             <div className="flex gap-2" role="group" aria-label="Masking order">
-              {([1, 2, 3] as const).map((ord) => (
-                <Button
-                  key={ord}
-                  type="button"
-                  size="sm"
-                  variant={maskingOrder === ord ? 'gradient' : 'outline'}
-                  onClick={() => setMaskingOrder(ord)}
-                  aria-pressed={maskingOrder === ord}
-                >
-                  Order {ord}
-                </Button>
-              ))}
+              {([1, 2, 3] as const).map((ord) => {
+                const isSelected = maskingOrder === ord
+                return (
+                  <RoleButton
+                    emphasis={isSelected ? 'primary' : 'secondary'}
+                    key={ord}
+                    type="button"
+                    dense
+                    onClick={() => setMaskingOrder(ord)}
+                    aria-pressed={isSelected}
+                  >
+                    Order {ord}
+                  </RoleButton>
+                )
+              })}
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Higher order suppresses single-sample signal.
             </p>
           </div>
@@ -97,9 +98,9 @@ export const TraceLearning: React.FC = () => {
               step={50}
               value={traceCount}
               onChange={(e) => setTraceCount(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="max-md:min-h-touch w-full accent-primary"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Physical or co-located trace capture still required.
             </p>
           </div>
@@ -117,23 +118,27 @@ export const TraceLearning: React.FC = () => {
                 const hB = Math.max(8, Math.min(100, Math.round(Math.abs(valB) * 75)))
                 return (
                   <div key={idx} className="flex-1 flex items-end gap-0.5 h-full">
-                    <div
-                      className="flex-1 bg-primary/70 rounded-t"
-                      style={{ height: `${hA}%` }}
-                      title={`Sample ${idx} Class A: ${val}`}
-                    />
+                    <div className="flex-1 bg-primary/70 rounded-t" style={{ height: `${hA}%` }} />
                     <div
                       className="flex-1 bg-secondary/70 rounded-t"
                       style={{ height: `${hB}%` }}
-                      title={`Sample ${idx} Class B: ${valB}`}
                     />
                   </div>
                 )
               })}
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Primary bars: synthetic Class A; Secondary bars: synthetic Class B (jitter-shifted).
             </p>
+            <Expander compact title="Sample values">
+              <ul className="font-mono">
+                {sim.sampleWaveA.map((val, idx) => (
+                  <li key={idx}>
+                    Sample {idx}: Class A {val}, Class B {sim.sampleWaveB.at(idx) ?? 0}
+                  </li>
+                ))}
+              </ul>
+            </Expander>
           </div>
 
           <div className="p-4 rounded-lg bg-card border border-border space-y-3">

@@ -83,7 +83,7 @@ export function RiskGauge({ score, level }: RiskGaugeProps) {
           {score}
         </text>
       </svg>
-      <div className={clsx('text-lg font-bold mt-1 flex items-center gap-1.5', config.color)}>
+      <div className={clsx('type-stat mt-1 flex items-center gap-1.5', config.color)}>
         {/* Color dot replaces the emoji — platform-independent, matches the gauge color. */}
         <span
           aria-hidden="true"

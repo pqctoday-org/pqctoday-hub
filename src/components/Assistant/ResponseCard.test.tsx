@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi, type Mock } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
+import { MemoryRouter } from 'react-router'
 import { ResponseCard } from './ResponseCard'
+import { SourceLineBlock } from './AssistantAnswerView'
 import type { RenderableAnswer } from './answerRules'
 import type { CardNav } from './resourceTabs'
 import type { AssistantRow } from '@/services/assistant/contract'
 import type { AssistantTurn } from '@/store/useAssistantSessionStore'
+import { useExerciseProgressStore } from '@/store/useExerciseProgressStore'
+import { useModuleStore } from '@/store/useModuleStore'
 import { setSavedAnswersPort } from '@/services/assistant/drawerSaves'
 import {
   banksEu,
@@ -26,7 +30,14 @@ import {
   withPrivateFields,
 } from '@/test/fixtures/assistantAnswers'
 
-afterEach(() => setSavedAnswersPort())
+beforeEach(() => {
+  useModuleStore.getState().resetProgress()
+  useExerciseProgressStore.getState().reset()
+})
+
+afterEach(() => {
+  setSavedAnswersPort()
+})
 
 const turnOf = (answer: RenderableAnswer): AssistantTurn => ({
   id: 'turn-1',
@@ -42,6 +53,7 @@ function show(
     onAction?: Mock<(row: AssistantRow) => void>
     onOpen?: Mock<() => void>
     sheet?: boolean
+    onOpenLink?: Mock<(link: string, title: string) => void>
   } = {}
 ) {
   const onAction = extra.onAction ?? vi.fn<(row: AssistantRow) => void>()
@@ -57,10 +69,11 @@ function show(
         onNav={setNav}
         sheet={extra.sheet}
         onAction={onAction}
+        onOpenLink={extra.onOpenLink}
       />
     )
   }
-  const view = render(<Harness />)
+  const view = render(<Harness />, { wrapper: MemoryRouter })
   return { onAction, onOpen, view }
 }
 
@@ -68,12 +81,12 @@ const next = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: /^Next resource/ }))
 
 describe('direct answer', () => {
-  it('shows the value, the evidence on one line with the whole line as its title, and "From:" for the source', () => {
+  it('shows the value, the evidence on one line with the whole line as its title (no data file, even in a stored answer), and "From:" for the source', () => {
     show(directAnswerCnsa as RenderableAnswer)
     const box = screen.getByRole('group', { name: 'Direct answer' })
     expect(within(box).getByText(/2030 for software and firmware signing/)).toBeInTheDocument()
     const evidence =
-      'Evidence: Compliance framework: CNSA 2.0 (CMP:CNSA-2). Data file compliance_11182026_r3. Checked against the record.'
+      'Evidence: Compliance framework: CNSA 2.0 (CMP:CNSA-2). Source document checked. Checked against the record.'
     expect(within(box).getByText(evidence)).toHaveAttribute('title', evidence)
     const source = screen.getByText('From: Compliance framework: CNSA 2.0 (CMP:CNSA-2)')
     expect(source).toHaveAttribute(
@@ -90,13 +103,14 @@ describe('direct answer', () => {
     expect(screen.queryByText('Here is what the Hub holds on this.')).toBeNull()
   })
 
-  it('does not draw a direct answer whose evidence is missing, and says resources only', () => {
+  it('does not draw a direct answer whose evidence is missing, and says resources only', async () => {
     show(directWithoutEvidence as RenderableAnswer)
     expect(screen.queryByRole('group', { name: 'Direct answer' })).toBeNull()
     expect(screen.queryByText(/Evidence:/)).toBeNull()
     expect(screen.getByText(/No direct answer: resources only\./)).toBeInTheDocument()
     expect(screen.queryByText(/^From:/)).toBeNull()
     expect(screen.getByText(/^Closest: /)).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     expect(screen.getByRole('tabpanel')).toHaveTextContent('CNSA 2.0')
   })
 
@@ -109,12 +123,12 @@ describe('direct answer', () => {
 })
 
 describe('resources only', () => {
-  it('uses the note as the answer line, names the closest source and opens on the best-matching category tab', () => {
+  it('uses the note as the answer line, names the closest source and opens on the Learn tab, the fixed group order', () => {
     show(conceptMlKem as RenderableAnswer)
     expect(screen.getByText(/No direct answer: resources only\./)).toBeInTheDocument()
     expect(screen.queryByText('Here is what the Hub holds on this.')).toBeNull()
     expect(screen.getByText('Closest: Glossary term: ML-KEM (GL:ml-kem)')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { selected: true })).toHaveAccessibleName('Glossary, 1 resource')
+    expect(screen.getByRole('tab', { selected: true })).toHaveAccessibleName('Learn, 2 resources')
   })
 
   it('draws the date answer with several matches as resources only, DORA first', () => {
@@ -133,6 +147,7 @@ describe('the resource shown', () => {
   it('draws kind, status, rank, title, dimensions, extract, tag, one named action, Save and Copy link', async () => {
     const user = userEvent.setup()
     const { onAction } = show(directAnswerCnsa as RenderableAnswer)
+    await user.click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     const panel = screen.getByRole('tabpanel')
     expect(within(panel).getByText('Compliance framework')).toBeInTheDocument()
     expect(within(panel).getByText('Active')).toBeInTheDocument()
@@ -150,14 +165,16 @@ describe('the resource shown', () => {
     expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ tag: 'CMP:CNSA-2' }))
   })
 
-  it('carries the tag on the panel, so focus can come back to its action', () => {
+  it('carries the tag on the panel, so focus can come back to its action', async () => {
     show(directAnswerCnsa as RenderableAnswer)
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     expect(screen.getByRole('tabpanel')).toHaveAttribute('data-tag', 'CMP:CNSA-2')
   })
 
   it('copies only the public short address, from the row and from the header', async () => {
     const user = userEvent.setup()
     show(directAnswerCnsa as RenderableAnswer)
+    await user.click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     await user.click(screen.getByRole('button', { name: 'Copy link: CNSA 2.0' }))
     expect(writeText).toHaveBeenLastCalledWith(`${window.location.origin}/go/CMP:CNSA-2`)
@@ -210,7 +227,7 @@ describe('the resource shown', () => {
 })
 
 describe('name lookup', () => {
-  it('draws the record card in the header and opens on its category tab', () => {
+  it('draws the record card in the header, and its category tab holds it', async () => {
     show(nameCardMlKem as RenderableAnswer)
     expect(screen.getByText('One Hub record matches that name.')).toBeInTheDocument()
     const card = screen.getByRole('group', { name: 'ML-KEM (FIPS 203)' })
@@ -219,6 +236,7 @@ describe('name lookup', () => {
     expect(within(card).getByText(/Try it in TLS simulator/)).toBeInTheDocument()
     expect(screen.getByText(/^Matched by name: one Hub record, shown above\./)).toBeInTheDocument()
     expect(screen.queryByText(/^(From|Closest):/)).toBeNull()
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Algorithms, 1 resource' }))
     expect(screen.getByRole('tab', { selected: true })).toHaveAccessibleName(
       'Algorithms, 1 resource'
     )
@@ -241,6 +259,64 @@ describe('name lookup', () => {
     expect(screen.queryByRole('tablist')).toBeNull()
     await userEvent.setup().click(screen.getByRole('button', { name: /ML-DSA \(FIPS 204\)/ }))
     expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ tag: 'ALG:ML-DSA' }))
+  })
+})
+
+describe('the source line opens the source', () => {
+  it("is a link to the source's Hub address, opened in the app on a plain click", async () => {
+    const onOpenLink = vi.fn<(link: string, title: string) => void>()
+    const { onAction } = show(directAnswerCnsa as RenderableAnswer, { onOpenLink })
+    const line = screen.getByRole('link', { name: /^From:/ })
+    expect(line).toHaveAttribute('href', '/go/CMP:CNSA-2')
+    expect(line).not.toHaveAttribute('target')
+    expect(line).toHaveAttribute('title', expect.stringMatching(/CNSA 2\.0/))
+    expect(line).toHaveClass('truncate')
+    await userEvent.setup().click(line)
+    expect(onOpenLink).toHaveBeenCalledWith('/go/CMP:CNSA-2', 'CNSA 2.0')
+    expect(onAction).not.toHaveBeenCalled()
+  })
+
+  it('leaves a click with a modifier key to the browser', () => {
+    const onOpenLink = vi.fn<(link: string, title: string) => void>()
+    show(directAnswerCnsa as RenderableAnswer, { onOpenLink })
+    fireEvent.click(screen.getByRole('link', { name: /^From:/ }), { ctrlKey: true })
+    expect(onOpenLink).not.toHaveBeenCalled()
+  })
+
+  it('keeps Copy link beside it, and Copy link still copies the same address', async () => {
+    const user = userEvent.setup()
+    show(directAnswerCnsa as RenderableAnswer, { onOpenLink: vi.fn() })
+    const sourceLink = screen.getByRole('link', { name: /^From:/ })
+    const copyButton = screen.getByRole('button', { name: 'Copy link to the source: CNSA 2.0' })
+    expect(
+      Boolean(sourceLink.compareDocumentPosition(copyButton) & Node.DOCUMENT_POSITION_FOLLOWING)
+    ).toBe(true)
+    expect(copyButton).toHaveClass('text-xs')
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    await user.click(copyButton)
+    expect(writeText).toHaveBeenLastCalledWith(`${window.location.origin}/go/CMP:CNSA-2`)
+  })
+
+  it('opens an outside https document in a new tab, and stays plain text with no link', () => {
+    const source = {
+      label: 'Closest source',
+      kind: 'Document',
+      title: 'A report',
+      tag: 'LIB:X',
+      goLink: '',
+    } as const
+    const { unmount } = render(
+      <SourceLineBlock source={source} link="https://example.org/report.pdf" />,
+      { wrapper: MemoryRouter }
+    )
+    const out = screen.getByRole('link', { name: /opens in a new tab/ })
+    expect(out).toHaveAttribute('href', 'https://example.org/report.pdf')
+    expect(out).toHaveAttribute('target', '_blank')
+    expect(out).toHaveAttribute('rel', 'noopener noreferrer')
+    unmount()
+    render(<SourceLineBlock source={source} link={null} />, { wrapper: MemoryRouter })
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByText(/A report/)).toHaveAttribute('title', expect.stringMatching(/A report/))
   })
 })
 
@@ -311,7 +387,7 @@ describe('folded card', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(button).toHaveAttribute('aria-controls')
     expect(button).toHaveTextContent('When is the CNSA 2.0 deadline?')
-    expect(button).toHaveTextContent('3 resources · Compliance, Learn, Library')
+    expect(button).toHaveTextContent('3 resources · Learn, Library, Compliance')
     expect(screen.queryByRole('tablist')).toBeNull()
     await user.click(button)
     expect(onOpen).toHaveBeenCalledOnce()
@@ -377,7 +453,8 @@ describe('loading', () => {
         nav={undefined}
         onNav={vi.fn()}
         onAction={vi.fn()}
-      />
+      />,
+      { wrapper: MemoryRouter }
     )
     expect(screen.getByRole('article', { name: 'What is ML-KEM?' })).toHaveTextContent(
       'Looking in the Hub records.'
@@ -472,6 +549,7 @@ describe('Save answer', () => {
       isReferenceSaved: () => false,
     })
     show(directAnswerCnsa as RenderableAnswer)
+    await user.click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     await user.click(screen.getByRole('button', { name: 'Save to My work' }))
     expect(saveReference).toHaveBeenCalledWith(
       expect.objectContaining({ tag: 'CMP:CNSA-2', question: 'When is the CNSA 2.0 deadline?' })
@@ -499,7 +577,8 @@ describe('Archive and Delete controls', () => {
         onAction={vi.fn()}
         onRemove={onRemove}
         onArchive={onArchiveFail}
-      />
+      />,
+      { wrapper: MemoryRouter }
     )
     await user.click(
       screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' })
@@ -539,5 +618,94 @@ describe('wording rule', () => {
     expect(view.container.textContent ?? '').not.toMatch(
       /\b(language model|LLM|AI|Gemini|WebLLM|OpenAI|download|API key|generated|confidence)\b/i
     )
+  })
+})
+
+describe('progress-aware Learn & Practice strip (G1 + G5)', () => {
+  it('promotes Workshop first and renders a Completed chip when the Learn module is completed', () => {
+    useModuleStore.getState().updateModuleProgress('tls-basics', { status: 'completed' })
+    const answer = {
+      ...(broadMatch as RenderableAnswer),
+      groups: [
+        {
+          name: 'Learn' as const,
+          rows: [
+            makeRow({
+              kind: 'Module',
+              tag: 'LM-002',
+              title: 'TLS Basics',
+              link: '/learn/tls-basics',
+              action: 'Go to module',
+              group: 'Learn',
+            }),
+          ],
+          more: [],
+        },
+        {
+          name: 'Tools' as const,
+          rows: [
+            makeRow({
+              kind: 'Workshop',
+              tag: 'LM-002/w:tls-handshake',
+              title: 'Inspect Hybrid TLS Handshake',
+              link: '/learn/tls-basics?tab=workshop&step=1',
+              action: 'Open workshop step',
+              group: 'Tools',
+            }),
+          ],
+          more: [],
+        },
+      ],
+    } as RenderableAnswer
+
+    show(answer)
+    const strip = screen.getByTestId('learn-practice-strip')
+    const buttons = within(strip).getAllByRole('button')
+    expect(buttons).toHaveLength(3)
+    expect(buttons[0]).toHaveTextContent(/Workshop:.*Inspect Hybrid TLS Handshake/)
+    expect(buttons[1]).toHaveTextContent(/Read:.*TLS Basics/)
+    expect(within(buttons[1]).getByText('Completed')).toBeInTheDocument()
+    expect(buttons[2]).toHaveTextContent(/Quiz:.*TLS Basics quiz/)
+  })
+
+  it('renders a Practiced chip for practiced Exercises rows', () => {
+    useExerciseProgressStore.getState().toggleModuleExercisesPracticed('tls-basics', 1700000000000)
+    const answer = {
+      ...(broadMatch as RenderableAnswer),
+      groups: [
+        {
+          name: 'Learn' as const,
+          rows: [
+            makeRow({
+              kind: 'Module',
+              tag: 'LM-002',
+              title: 'TLS Basics',
+              link: '/learn/tls-basics',
+              action: 'Go to module',
+              group: 'Learn',
+            }),
+          ],
+          more: [],
+        },
+        {
+          name: 'Tools' as const,
+          rows: [
+            makeRow({
+              kind: 'Exercises',
+              tag: 'LM-002/e:exercises',
+              title: 'TLS Basics Exercises',
+              link: '/learn/tls-basics?tab=exercises',
+              action: 'Go to page',
+              group: 'Tools',
+            }),
+          ],
+          more: [],
+        },
+      ],
+    } as RenderableAnswer
+
+    show(answer)
+    const strip = screen.getByTestId('learn-practice-strip')
+    expect(within(strip).getByText('Practiced')).toBeInTheDocument()
   })
 })

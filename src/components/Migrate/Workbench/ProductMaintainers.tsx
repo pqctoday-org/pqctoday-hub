@@ -31,7 +31,7 @@ interface Style {
 }
 
 const DESKTOP: Style = {
-  heading: 'mb-1 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading',
+  heading: 'type-eyebrow mb-1 font-extrabold text-heading',
   list: 'flex flex-wrap gap-x-3 gap-y-1',
   item: 'text-foreground/80',
   link: 'inline-flex items-center gap-1 text-primary hover:underline',
@@ -39,8 +39,8 @@ const DESKTOP: Style = {
 }
 
 const PHONE: Style = {
-  heading: 'mb-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground',
-  list: 'flex flex-wrap gap-x-3 gap-y-1.5 text-[13px] text-foreground/90',
+  heading: 'type-eyebrow mb-1 font-bold text-muted-foreground',
+  list: 'flex flex-wrap gap-x-3 gap-y-1.5 type-body text-foreground/90',
   item: '',
   link: 'inline-flex min-h-[32px] items-center gap-1 font-semibold text-primary hover:underline',
   icon: 12,

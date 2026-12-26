@@ -168,8 +168,8 @@ describe('licence notices — the committed data is complete', () => {
     const s = files['licenses/engines/strongswan.txt']
     expect(s).toContain('GNU GENERAL PUBLIC LICENSE')
     expect(s).toContain('GPL-2.0-or-later')
-    expect(s).toContain('bf53023b78b42078b5936dab91809eaeb9f756e3')
-    expect(s).toContain('strongswan-6.0.5.tar.bz2')
+    expect(s).toContain('babee40eeb7c06708c17c7a58ece498b06aea788')
+    expect(s).toContain('strongswan-6.2.0.tar.bz2')
   })
 
   it('lists the Rust crates found in the engine binary with their licence files', () => {

@@ -135,7 +135,7 @@ export function ExecutiveTimelineView({
             title: 'Applicability learning worksheet',
             body: (
               <p className="type-small text-muted-foreground">
-                Export the catalogue evidence and open study prompts for a classroom or tabletop
+                Export the catalog evidence and open study prompts for a classroom or tabletop
                 exercise. It is not an audit record, legal opinion, or compliance determination.
               </p>
             ),

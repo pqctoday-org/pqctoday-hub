@@ -7,6 +7,7 @@ import {
 } from '@/components/PKILearning/common/OpsConfigGenerator'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import { CodeBlock } from '@/components/ui/code-block'
+import { Expander } from '@/components/grammar'
 import type { KatTestSpec } from '@/utils/katRunner'
 
 const TLS_KAT_SPECS: KatTestSpec[] = [
@@ -220,7 +221,7 @@ function generateApacheConfig(mode: string): string {
 }
 
 function generateHAProxyConfig(mode: string): string {
-  const header = `# PQC TLS Configuration (${modeLabel(mode)})\n# Server: HAProxy\n# Requires OpenSSL 3.5+ for PQC key exchange support\n`
+  const header = `# PQC TLS Configuration (${modeLabel(mode)})\n# Server: HAProxy\n# Requires HAProxy built against OpenSSL 3.5+ or AWS-LC for PQC key exchange support\n`
 
   if (mode === 'classical') {
     return (
@@ -383,14 +384,13 @@ function generateConfig(values: Record<string, string>): string {
   }
 }
 
-const SSLKEYLOG_EXAMPLE = `# Enable TLS key logging for Wireshark/tshark decryption
-export SSLKEYLOGFILE=/tmp/tls-keys.log
-
-# Connect with openssl s_client (PQC groups)
+const SSLKEYLOG_EXAMPLE = `# Connect with openssl s_client (PQC groups) and log the TLS keys
+# for Wireshark/tshark decryption
 openssl s_client \\
   -connect example.com:443 \\
   -groups X25519MLKEM768:X25519:P-256 \\
   -sigalgs mldsa65:ecdsa_secp256r1_sha256 \\
+  -keylogfile /tmp/tls-keys.log \\
   -tls1_3
 
 # Decrypt traffic in Wireshark:
@@ -463,13 +463,7 @@ export const TLSConfigGenerator: React.FC = () => {
         pack={TLS_PACK}
       />
 
-      <details className="glass-panel p-4 group">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground flex items-center gap-2 select-none list-none">
-          <span className="text-primary group-open:rotate-90 transition-transform inline-block">
-            ▶
-          </span>
-          Debugging — SSLKEYLOGFILE &amp; Client Examples
-        </summary>
+      <Expander title="Debugging — SSLKEYLOGFILE & Client Examples" className="glass-panel px-4">
         <div className="mt-4 space-y-4">
           <p className="text-xs text-muted-foreground">
             Use <code className="font-mono bg-muted px-1 rounded">SSLKEYLOGFILE</code> to log TLS
@@ -507,7 +501,7 @@ export const TLSConfigGenerator: React.FC = () => {
             outweighs the reduced forgery resistance.
           </p>
         </div>
-      </details>
+      </Expander>
 
       <KatValidationPanel
         specs={TLS_KAT_SPECS}

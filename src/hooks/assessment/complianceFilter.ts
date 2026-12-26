@@ -31,8 +31,10 @@ export interface ComplianceSplit {
 export function splitComplianceRequirements(
   requirements: string[],
   industry: string,
-  country: string | undefined
+  country: string | undefined,
+  additionalCountries: readonly string[] = []
 ): ComplianceSplit {
+  const jurisdictions = country ? [country, ...additionalCountries] : []
   const kept: string[] = []
   const omitted: string[] = []
   for (const fw of requirements) {
@@ -53,8 +55,11 @@ export function splitComplianceRequirements(
       country === 'Global' ||
       framework.countries.length === 0 ||
       framework.countries.includes('Global') ||
-      framework.countries.includes(country) ||
-      (framework.countries.includes('European Union') && EU_MEMBER_NAMES.has(country))
+      jurisdictions.some(
+        (c) =>
+          framework.countries.includes(c) ||
+          (framework.countries.includes('European Union') && EU_MEMBER_NAMES.has(c))
+      )
 
     ;(industryMatch && countryMatch ? kept : omitted).push(fw)
   }

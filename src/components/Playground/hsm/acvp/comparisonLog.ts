@@ -17,7 +17,7 @@ export function logByteComparison(
     `${identity} · Public test-vector comparison (hex; not production secrets)\n` +
       `  Expected ${field} (${reference.length / 2} B): ${reference}\n` +
       `  Computed ${field}${computed === null ? '' : ` (${computed.length} B)`}: ${actual ?? 'unavailable — no output returned'}\n` +
-      `  Comparison: ${actual === null ? 'NOT COMPARED' : match ? 'MATCH — byte for byte' : 'MISMATCH'} (see case verdict for expected behaviour)`
+      `  Comparison: ${actual === null ? 'NOT COMPARED' : match ? 'MATCH — byte for byte' : 'MISMATCH'} (see case verdict for expected behavior)`
   )
   return match
 }

@@ -15,7 +15,8 @@ const CLOUDFLARE_STEPS: RoadmapStep[] = [
   {
     id: 'resolver-validation',
     label: 'Resolver-side validation',
-    detail: '1.1.1.1 validates ML-DSA-44 (algorithm 18) by default against dnstest.dev.',
+    detail:
+      '1.1.1.1 validates ML-DSA-44 (algorithm 18) by default; the test zone valid.mldsa44.dnstest.dev shows it.',
     done: true,
     source: 'Cloudflare blog, 2026-09-10',
   },
@@ -63,7 +64,7 @@ export const DeploymentRoadmapTracker: React.FC = () => {
             <div className="flex-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-bold text-foreground">{step.label}</span>
-                <span className="text-[10px] text-muted-foreground shrink-0">{step.source}</span>
+                <span className="type-small text-muted-foreground shrink-0">{step.source}</span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">{step.detail}</p>
             </div>
@@ -72,7 +73,7 @@ export const DeploymentRoadmapTracker: React.FC = () => {
       </div>
 
       <div className="bg-warning/5 rounded-lg p-4 border border-warning/20 space-y-2">
-        <h3 className="font-bold text-warning text-sm mb-1">
+        <h3 className="type-block-title text-warning mb-1">
           A separate, broader scenario: the root zone&apos;s own algorithm rollovers
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -88,13 +89,13 @@ export const DeploymentRoadmapTracker: React.FC = () => {
             target="_blank"
             rel="noreferrer"
           >
-            ICANN&apos;s 2 March 2026 proposal
+            ICANN&apos;s 3 February 2026 proposal
           </a>{' '}
           describes a four-year plan: generate an ECDSA Root KSK in 2027 and complete
-          decommissioning the RSA key in 2030. The document invites community feedback before
-          operational execution; it is a proposal, not a completed or final deployment schedule.
-          ECDSA is classical, so this proposal does not make the root post-quantum. Separately, the
-          RSA-to-RSA rollover to KSK-2024 began on 11 October 2026.
+          decommissioning the RSA key in 2030. Comments closed in April 2026, and ICANN said in May
+          2026 that it will proceed as proposed; the dates can still move. ECDSA is classical, so
+          this plan does not make the root post-quantum. Separately, the RSA-to-RSA rollover to
+          KSK-2024 began on 11 October 2026.
         </p>
         <p className="text-xs text-muted-foreground">
           <strong>Possible later PQ rollover (a dated, conditional scenario).</strong> In its

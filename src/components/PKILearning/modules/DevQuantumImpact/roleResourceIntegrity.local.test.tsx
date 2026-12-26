@@ -80,10 +80,12 @@ describe('Role resource integrity', () => {
       }
       // Descriptive threat cards remain usable: the resource repair adds an
       // investigation path rather than replacing the role's original lesson.
-      const expand = screen.getAllByRole('button', { name: /^Expand .* scenario$/ })[0]
+      const expand = screen.getAllByRole('button', { name: /^Scenario: / })[0]
+      expect(expand).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.getAllByText('Scenario:')[0]).not.toBeVisible()
       fireEvent.click(expand)
       expect(expand).toHaveAttribute('aria-expanded', 'true')
-      expect(screen.getByText('Scenario:')).toBeInTheDocument()
+      expect(screen.getAllByText('Scenario:')[0]).toBeVisible()
       const text = resources.textContent || ''
       if (id === 'dev-quantum-impact') {
         expect(text).toMatch(/one header line, not all request headers/)

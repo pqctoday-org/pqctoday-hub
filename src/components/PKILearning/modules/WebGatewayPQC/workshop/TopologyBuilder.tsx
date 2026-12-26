@@ -26,6 +26,7 @@ import {
   type TLSMode,
   type TopologyConnection,
 } from '../data/gatewayData'
+import { RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 
 const ICON_MAP: Record<string, React.FC<{ size?: number; className?: string }>> = {
@@ -93,8 +94,22 @@ export const TopologyBuilder: React.FC = () => {
   }
 
   const handleRemoveComponent = (componentId: string) => {
+    const idx = selectedComponents.findIndex((c) => c.id === componentId)
+    const before = idx > 0 ? selectedComponents[idx - 1] : undefined
+    const after = idx >= 0 ? selectedComponents[idx + 1] : undefined
     setSelectedComponents((prev) => prev.filter((c) => c.id !== componentId))
-    setConnections((prev) => prev.filter((c) => c.from !== componentId && c.to !== componentId))
+    setConnections((prev) => {
+      const incoming = prev.find((c) => c.to === componentId)
+      const kept = prev.filter((c) => c.from !== componentId && c.to !== componentId)
+      if (!before || !after) return kept
+      const bridge = {
+        from: before.id,
+        to: after.id,
+        mode: incoming?.mode ?? 'classical-tls13',
+      } as (typeof prev)[number]
+      kept.splice(idx - 1, 0, bridge)
+      return kept
+    })
     setShowAnalysis(false)
   }
 
@@ -144,7 +159,8 @@ export const TopologyBuilder: React.FC = () => {
                           <Button
                             variant="ghost"
                             onClick={() => handleRemoveComponent(component.id)}
-                            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            aria-label={`Remove ${component.name}`}
+                            className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center max-md:min-h-touch max-md:min-w-touch"
                           >
                             <X size={10} />
                           </Button>
@@ -170,7 +186,7 @@ export const TopologyBuilder: React.FC = () => {
 
             {/* Connection mode selectors */}
             {connections.length > 0 && (
-              <div className="space-y-2">
+              <div className="divide-y divide-border">
                 <div className="text-xs font-bold text-foreground">Connection Modes</div>
                 {connections.map((conn, idx) => {
                   const fromComp = GATEWAY_COMPONENTS.find((c) => c.id === conn.from)
@@ -179,7 +195,7 @@ export const TopologyBuilder: React.FC = () => {
                   return (
                     <div
                       key={`${conn.from}-${conn.to}`}
-                      className="flex flex-col sm:flex-row items-start sm:items-center gap-2 bg-muted/50 rounded-lg p-3"
+                      className="flex flex-col sm:flex-row items-start sm:items-center gap-2 py-3"
                     >
                       <span className="text-xs text-foreground shrink-0">
                         {fromComp?.name} &rarr; {toComp?.name}
@@ -189,6 +205,8 @@ export const TopologyBuilder: React.FC = () => {
                           items={tlsModeItems}
                           selectedId={conn.mode}
                           onSelect={(id) => handleConnectionModeChange(idx, id as TLSMode)}
+                          ariaLabel="Connection mode"
+                          hideDefaultOption
                           noContainer
                         />
                       </div>
@@ -232,7 +250,7 @@ export const TopologyBuilder: React.FC = () => {
                   variant="ghost"
                   key={component.id}
                   onClick={() => handleAddComponent(component)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm max-md:min-h-touch"
                 >
                   <Plus size={12} className="text-muted-foreground" />
                   <Icon size={14} className="text-primary" />
@@ -246,40 +264,36 @@ export const TopologyBuilder: React.FC = () => {
 
       {/* Analyze Button */}
       {connections.length > 0 && (
-        <Button
-          variant="gradient"
-          onClick={() => setShowAnalysis(true)}
-          className="w-full px-4 py-3 font-medium rounded-lg transition-colors"
-        >
+        <RoleButton emphasis="primary" onClick={() => setShowAnalysis(true)} className="w-full">
           Analyze Topology
-        </Button>
+        </RoleButton>
       )}
 
       {/* Analysis Results */}
       {showAnalysis && (
-        <div className="glass-panel p-6 space-y-4 border-l-4 border-l-primary animate-fade-in">
-          <h3 className="text-lg font-bold text-foreground">Topology Analysis</h3>
+        <div className="rounded-lg border border-border bg-card p-6 space-y-4">
+          <h3 className="type-block-title">Topology Analysis</h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-foreground">{analysis.totalSegments}</div>
+              <div className="type-stat">{analysis.totalSegments}</div>
               <div className="text-xs text-muted-foreground">Total Segments</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 text-center">
               <div
-                className={`text-2xl font-bold ${analysis.vulnerableSegments > 0 ? 'text-status-warning' : 'text-status-success'}`}
+                className={`type-stat ${analysis.vulnerableSegments > 0 ? 'text-status-warning' : 'text-status-success'}`}
               >
                 {analysis.vulnerableSegments}
               </div>
               <div className="text-xs text-muted-foreground">Vulnerable</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 text-center">
-              <div className="text-2xl font-bold text-foreground">{analysis.certsNeeded}</div>
+              <div className="type-stat">{analysis.certsNeeded}</div>
               <div className="text-xs text-muted-foreground">Certs Needed</div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 text-center">
               <div
-                className={`text-2xl font-bold ${
+                className={`type-small font-semibold ${
                   analysis.hndlExposure === 'high'
                     ? 'text-status-error'
                     : analysis.hndlExposure === 'medium'

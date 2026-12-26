@@ -6,6 +6,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
+import { RoleButton } from '@/components/grammar'
 
 const NETSEC_KAT_SPECS: KatTestSpec[] = [
   {
@@ -142,7 +143,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">NGFW Cipher Policy Analyzer</h3>
+        <h3 className="type-section-title mb-2">NGFW Cipher Policy Analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Configure your NGFW cipher policy and observe the impact of enabling PQC — including
           certificate size increases and hardware offload requirements.
@@ -150,8 +151,8 @@ export const NGFWCipherAnalyzer: React.FC = () => {
       </div>
 
       {/* Controls */}
-      <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-4">Policy Configuration</h4>
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <h4 className="type-block-title mb-4">Policy Configuration</h4>
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
           <div className="flex-1">
             <div className="text-xs text-muted-foreground mb-2">Hardware Platform</div>
@@ -180,7 +181,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
                     setSelectedMode(mode)
                     setPqcEnabled(mode !== 'classical')
                   }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded border transition-colors ${
+                  className={`max-md:min-h-touch px-3 py-1.5 text-xs font-medium rounded border transition-colors ${
                     selectedMode === mode
                       ? mode === 'classical'
                         ? 'bg-destructive/20 text-status-error border-destructive/50'
@@ -197,18 +198,18 @@ export const NGFWCipherAnalyzer: React.FC = () => {
           </div>
 
           <div className="shrink-0">
-            <Button
-              variant={pqcEnabled ? 'outline' : 'gradient'}
+            <RoleButton
+              emphasis="primary"
               onClick={handleTogglePQC}
               className="flex items-center gap-2"
             >
               <Shield size={14} />
               {pqcEnabled ? 'Disable PQC' : 'Enable PQC'}
-            </Button>
+            </RoleButton>
           </div>
         </div>
-        <div className="mt-4 rounded-lg border border-border bg-muted/30 p-3 space-y-2">
-          <label className="flex items-start gap-2 text-sm text-foreground">
+        <div className="mt-4 space-y-2">
+          <label className="flex items-start gap-2 text-sm text-foreground max-md:min-h-touch">
             <input
               type="checkbox"
               checked={assumeSelectedAlgorithmOffload && canAssumeSelectedAlgorithmOffload}
@@ -239,12 +240,14 @@ export const NGFWCipherAnalyzer: React.FC = () => {
 
       {/* Active Policy */}
       {primarySuite && (
-        <div className={`glass-panel p-5 border-2 ${MODE_LABELS[selectedMode].bg}`}>
+        <div
+          className={`rounded-2xl border border-border bg-card p-5 border-2 ${MODE_LABELS[selectedMode].bg}`}
+        >
           <div className="flex items-center gap-2 mb-4">
             <Shield size={16} className={MODE_LABELS[selectedMode].colorClass} />
-            <h4 className="text-sm font-bold text-foreground">Active Cipher Policy</h4>
+            <h4 className="type-block-title">Active Cipher Policy</h4>
             <span
-              className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+              className={`type-small px-2 py-0.5 rounded border font-bold ${
                 selectedMode === 'classical'
                   ? 'bg-destructive/10 text-status-error border-destructive/30'
                   : selectedMode === 'hybrid'
@@ -257,16 +260,16 @@ export const NGFWCipherAnalyzer: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] text-muted-foreground mb-1">Key Exchange</div>
+            <div>
+              <div className="type-small text-muted-foreground mb-1">Key Exchange</div>
               <div className="text-xs font-bold text-foreground">{primarySuite.keyExchange}</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] text-muted-foreground mb-1">Authentication</div>
+            <div>
+              <div className="type-small text-muted-foreground mb-1">Authentication</div>
               <div className="text-xs font-bold text-foreground">{primarySuite.authentication}</div>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-[10px] text-muted-foreground mb-1">Cert Size</div>
+            <div>
+              <div className="type-small text-muted-foreground mb-1">Cert Size</div>
               <div className={`text-xs font-bold ${MODE_LABELS[selectedMode].colorClass}`}>
                 {primarySuite.certSizeKB} KB
               </div>
@@ -299,8 +302,8 @@ export const NGFWCipherAnalyzer: React.FC = () => {
 
       {/* Impact Analysis */}
       {analysis && primarySuite && selectedTierData && (
-        <div className="glass-panel p-5">
-          <h4 className="text-sm font-bold text-foreground mb-4">Impact Analysis</h4>
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <h4 className="type-block-title mb-4">Impact Analysis</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-4">
               <BarMeter
@@ -327,7 +330,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              {analysis.certOverheadPct > 0 && (
+              {selectedMode !== 'classical' && analysis.certOverheadPct > 0 && (
                 <div className="bg-warning/5 rounded-lg p-3 border border-warning/30 flex items-start gap-2">
                   <AlertTriangle size={14} className="text-status-warning shrink-0 mt-0.5" />
                   <div className="text-xs text-muted-foreground">
@@ -371,8 +374,8 @@ export const NGFWCipherAnalyzer: React.FC = () => {
       )}
 
       {/* Comparison Table */}
-      <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-4">Cipher Policy Comparison</h4>
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <h4 className="type-block-title mb-4">Cipher Policy Comparison</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -400,7 +403,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
                 >
                   <td className="py-2 px-2">
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                      className={`type-small font-bold px-1.5 py-0.5 rounded ${
                         suite.type === 'classical'
                           ? 'bg-destructive/10 text-status-error'
                           : suite.type === 'hybrid'
@@ -415,7 +418,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
                           : 'Pure PQC'}
                     </span>
                   </td>
-                  <td className="py-2 px-2 font-mono text-[10px] text-foreground">
+                  <td className="py-2 px-2 font-mono type-code text-foreground">
                     {suite.keyExchange}
                   </td>
                   <td
@@ -444,7 +447,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Cert (KB): classical values are this module&apos;s illustrative figures. ML-DSA values are
           minimums (public key plus signature, FIPS 204 Table 2), and hybrid suites are at least
           that size. The throughput factors are illustrative simulation settings, not measurements,

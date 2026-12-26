@@ -22,35 +22,51 @@ vi.mock('@/wasm/openssh', () => ({
     bindHsm: vi.fn(),
   },
   SSH_KEX_OPTIONS: [
-    { id: 'curve25519-sha256', label: 'curve25519-sha256 (classical)', family: 'classical' },
     {
-      id: 'mlkem512-curve25519-sha256',
-      label: 'mlkem512-curve25519-sha256 (hybrid)',
-      family: 'hybrid',
+      id: 'curve25519-sha256',
+      label: 'curve25519-sha256 (classical)',
+      family: 'classical',
+      spec: 'RFC 8731',
     },
     {
-      id: 'mlkem768-curve25519-sha256',
-      label: 'mlkem768-curve25519-sha256 (hybrid)',
+      id: 'mlkem768x25519-sha256',
+      label: 'mlkem768x25519-sha256 (hybrid)',
       family: 'hybrid',
+      spec: 'RFC 10042',
     },
     {
-      id: 'mlkem1024-curve25519-sha256',
-      label: 'mlkem1024-curve25519-sha256 (hybrid)',
+      id: 'mlkem768nistp256-sha256',
+      label: 'mlkem768nistp256-sha256 (hybrid)',
       family: 'hybrid',
+      spec: 'RFC 10042',
     },
     {
-      id: 'mlkem512-nistp256-sha256',
-      label: 'mlkem512-nistp256-sha256 (hybrid)',
+      id: 'mlkem1024nistp384-sha384',
+      label: 'mlkem1024nistp384-sha384 (hybrid)',
       family: 'hybrid',
+      spec: 'RFC 10042',
     },
     {
-      id: 'mlkem768-nistp256-sha256',
-      label: 'mlkem768-nistp256-sha256 (hybrid)',
-      family: 'hybrid',
+      id: 'mlkem512-sha256',
+      label: 'mlkem512-sha256 (pure ML-KEM)',
+      family: 'pure',
+      spec: 'draft-harrison-sshm-mlkem-04',
     },
-    { id: 'mlkem768', label: 'mlkem768 (pure ML-KEM)', family: 'pure' },
-    { id: 'mlkem1024', label: 'mlkem1024 (pure ML-KEM)', family: 'pure' },
+    {
+      id: 'mlkem768-sha256',
+      label: 'mlkem768-sha256 (pure ML-KEM)',
+      family: 'pure',
+      spec: 'draft-harrison-sshm-mlkem-04',
+    },
+    {
+      id: 'mlkem1024-sha384',
+      label: 'mlkem1024-sha384 (pure ML-KEM)',
+      family: 'pure',
+      spec: 'draft-harrison-sshm-mlkem-04',
+    },
   ],
+  SSH_KEX_LEGACY_IDS: { 'mlkem768-curve25519-sha256': 'mlkem768x25519-sha256' },
+  SSH_CNSA2_PRESET: { kex: 'mlkem1024-sha384', hostKey: 'ssh-mldsa-87' },
   SSH_HOST_KEY_OPTIONS: [
     { id: 'ssh-ed25519', label: 'ssh-ed25519 (classical)' },
     { id: 'ssh-mldsa-44', label: 'ssh-mldsa-44 (PQC)' },
@@ -68,12 +84,6 @@ vi.mock('@/wasm/openssh', () => ({
     { id: 'ssh-slh-dsa-shake-256s', label: 'ssh-slh-dsa-shake-256s (PQC)' },
     { id: 'ssh-slh-dsa-shake-256f', label: 'ssh-slh-dsa-shake-256f (PQC)' },
   ],
-}))
-
-// Mock ChromiumGateBanner
-vi.mock('@/components/shared/ChromiumGateBanner', () => ({
-  ChromiumGateBanner: () => null,
-  useChromiumGate: () => ({ supported: true }),
 }))
 
 import { SshSimulationPanel } from './SshSimulationPanel'
@@ -124,10 +134,28 @@ describe('SshSimulationPanel', () => {
     expect(sshEngine.terminate).toHaveBeenCalled()
   })
 
+  it.each([
+    ['Firefox', 'Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0'],
+    [
+      'Safari',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+    ],
+    [
+      'iPhone',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+    ],
+  ])('can be run in %s, with no browser warning', (_name, userAgent) => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+    renderPanel()
+    expect(screen.getByRole('button', { name: 'Run SSH comparison' })).toBeEnabled()
+    expect(screen.queryByText(/Chromium/i)).not.toBeInTheDocument()
+    ua.mockRestore()
+  })
+
   it('links to the learn module', () => {
     renderPanel()
     const learnLink = screen.getByRole('link', { name: /learn/i })
-    expect(learnLink).toHaveAttribute('href', '/learn/vpn-ssh-pqc')
+    expect(learnLink).toHaveAttribute('href', '/learn/ssh-pqc')
   })
 
   it('leaves the PKCS#11 calls and keys to the frame panel (no tab of its own)', () => {

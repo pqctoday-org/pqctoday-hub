@@ -75,9 +75,15 @@ const TREE: PhaseTree = {
             },
             {
               kind: 'learn',
-              label: 'Learn: VPN/IPsec & SSH PQC patterns',
-              to: '/learn/vpn-ssh-pqc',
-              moduleId: 'vpn-ssh-pqc',
+              label: 'Learn: VPN/IPsec PQC patterns',
+              to: '/learn/vpn-pqc',
+              moduleId: 'vpn-pqc',
+            },
+            {
+              kind: 'learn',
+              label: 'Learn: SSH PQC patterns',
+              to: '/learn/ssh-pqc',
+              moduleId: 'ssh-pqc',
             },
             {
               kind: 'learn',
@@ -365,8 +371,8 @@ const TREE: PhaseTree = {
       why: 'Handshake metrics alone miss the downstream compatibility failures that break production.',
     },
     {
-      title: 'Treat hybrid as the end state',
-      why: 'Deploying hybrid without planning the PQC-only transition forces a second migration later.',
+      title: 'Treat hybrid as the end state without checking jurisdiction policy',
+      why: 'In pure-PQC end-state jurisdictions (such as US/AU/JP), deploying hybrid without a sunset plan forces a second migration later; where regulators retain hybrid (such as FR/DE), document that policy explicitly.',
     },
     {
       title: 'Ignore library version as a hard constraint',

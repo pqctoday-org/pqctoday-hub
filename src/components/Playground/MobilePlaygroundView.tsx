@@ -36,7 +36,7 @@ const FEATURES = [
   {
     title: 'Cryptographic Validation Workbench',
     description:
-      'Run selected public NIST ACVP-Server reference samples, published-standard KATs, oracle comparisons and functional round-trips against the WASM crypto backends — each row labelled with its evidence class.',
+      'Run selected public NIST ACVP-Server reference samples, published-standard KATs, oracle comparisons and functional round-trips against the WASM crypto backends — each row labeled with its evidence class.',
   },
 ]
 
@@ -76,7 +76,7 @@ export const MobilePlaygroundView = () => {
       <div className="glass-panel p-4 space-y-2">
         <h2 className="type-block-title">Implementation references</h2>
         <div className="flex flex-wrap gap-2">
-          {['OpenSSL 3.6.3 WASM', 'liboqs', 'PKCS#11 v3.2', 'Web Crypto API'].map((tech) => (
+          {['OpenSSL 4.1.1 WASM', 'liboqs', 'PKCS#11 v3.2', 'Web Crypto API'].map((tech) => (
             <Chip key={tech} family="category" word={tech} />
           ))}
         </div>

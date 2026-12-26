@@ -50,6 +50,12 @@ describe('Explore as topic cards', () => {
     fireEvent.click(screen.getByRole('link', { name: `Open ${TILES[1].title}` }))
     expect(screen.getByTestId('where')).toHaveTextContent(TILES[1].path)
   })
+
+  it('shows the actual Fast and Full track durations on Assess Your Risk', () => {
+    open()
+    expect(screen.getByText('~3 min Fast track · ~5 min Full track')).toBeInTheDocument()
+    expect(screen.queryByText(/~10 min/)).not.toBeInTheDocument()
+  })
 })
 
 describe('Explore: the Algorithms topic follows the role', () => {

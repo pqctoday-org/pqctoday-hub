@@ -29,7 +29,7 @@ describe('Sourcing example teaching scope', () => {
     expect(screen.getAllByText('Named reference example')).toHaveLength(3)
     expect(screen.queryByText(/Leading option in this teaching model/)).not.toBeInTheDocument()
     fireEvent.click(
-      screen.getByRole('button', { name: 'Build Your Own Full control, full responsibility' })
+      screen.getByRole('button', { name: /^Build Your Own\s*Full control, full responsibility$/ })
     )
     expect(screen.getByText('Illustrative TCO bands')).toBeInTheDocument()
     expect(screen.getByText(/Authored planning ranges/)).toHaveTextContent('not supplier quotes')

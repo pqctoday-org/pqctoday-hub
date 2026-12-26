@@ -8,10 +8,7 @@
  * katEvidence.ts), and the run button names that class only when every spec
  * shares it — a mixed set gets the neutral "Run known-answer checks".
  */
-import { useState, lazy, Suspense } from 'react'
-const CryptoTamperExercise = lazy(() =>
-  import('./CryptoTamperExercise').then((m) => ({ default: m.CryptoTamperExercise }))
-)
+import { useState } from 'react'
 import { ShieldCheck, Loader2 } from 'lucide-react'
 import { KnownAnswerTable, type KnownAnswerRow } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
@@ -73,19 +70,6 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
   groups,
   onComplete,
 }) => {
-  const sampleKind = specs.find((spec) =>
-    ['mldsa-functional', 'mldsa-sigver', 'mlkem-encap-roundtrip', 'mlkem-decap'].includes(
-      spec.kind.type
-    )
-  )?.kind
-  const tamperSample =
-    sampleKind &&
-    (sampleKind.type === 'mldsa-functional' ||
-      sampleKind.type === 'mldsa-sigver' ||
-      sampleKind.type === 'mlkem-encap-roundtrip' ||
-      sampleKind.type === 'mlkem-decap')
-      ? sampleKind
-      : null
   const hsm = useHSM()
   const [results, setResults] = useState<KATResult[]>([])
   const [running, setRunning] = useState(false)
@@ -206,7 +190,7 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
         <div className="flex items-center gap-2">
           <ShieldCheck size={18} className="text-primary shrink-0" aria-hidden="true" />
           <div>
-            <h3 className="font-semibold text-sm font-display text-heading">{label}</h3>
+            <h3 className="type-block-title">{label}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">{authorityNote}</p>
           </div>
         </div>
@@ -247,14 +231,6 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
             : ''}
       </p>
 
-      {tamperSample && (
-        <Suspense fallback={<p>Loading failure exercise…</p>}>
-          <CryptoTamperExercise
-            operation={tamperSample.type.startsWith('mldsa') ? 'signature' : 'encapsulation'}
-            variant={tamperSample.variant}
-          />
-        </Suspense>
-      )}
       {/* Operation log + progress bar (A7) */}
       {logEntries.length > 0 && <WorkshopOperationLog entries={logEntries} className="max-h-48" />}
 
@@ -266,7 +242,7 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
         (groups ? (
           groupedResults(groups, results).map((g) => (
             <section key={g.id} aria-label={g.heading ?? label} className="space-y-2">
-              {g.heading && <h4 className="text-xs font-semibold text-foreground">{g.heading}</h4>}
+              {g.heading && <h4 className="type-block-title">{g.heading}</h4>}
               <KnownAnswerTable rows={g.results.map(toRow)} />
             </section>
           ))
@@ -284,7 +260,7 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
       )}
 
       {/* Authority footnote */}
-      <p className="text-[10px] text-muted-foreground border-t border-border pt-3">
+      <p className="type-small text-muted-foreground border-t border-border pt-3">
         {hasReferenceSample && (
           <>
             Reference samples from the public{' '}

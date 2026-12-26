@@ -82,7 +82,7 @@ describe('external composite vectors (cross-implementation)', () => {
       const r = await verifyCompositeCert(der)
 
       expect(findCompositeProfile(v.oid), `no profile registered for ${v.oid}`).toBeDefined()
-      expect(r.recognized, `${v.id}: OID not recognised as composite`).toBe(true)
+      expect(r.recognized, `${v.id}: OID not recognized as composite`).toBe(true)
 
       // The ML-DSA half must verify for EVERY vector. It only can if we agree
       // with the producer on the composite OID, the ML-DSA-first ordering, the

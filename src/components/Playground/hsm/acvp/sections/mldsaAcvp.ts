@@ -889,7 +889,7 @@ export async function runMldsaAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
           status: ok ? 'pass' : 'fail',
           details:
             (ok ? `pk[${pk.length} B] byte-equal to NIST expected` : `pk mismatch: ${diff}`) +
-            ' · seed supplied in the private-key template (§6.67.4 lists CKA_SEED as mechanism-contributed; accepting it as input is engine behaviour)' +
+            ' · seed supplied in the private-key template (§6.67.4 lists CKA_SEED as mechanism-contributed; accepting it as input is engine behavior)' +
             ` · ${srcTag(KG_PROV)}`,
           caseMeta: { ...meta, observed: ok ? 'byte-equal' : diff },
         })

@@ -1,7 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** The Library's sort choices. The control itself is the shared `SortControl` of the grammar. */
 export type SortOption =
-  'relevance' | 'newest' | 'published' | 'name' | 'referenceId' | 'urgency' | 'mostCited'
+  | 'roleRelevance'
+  | 'relevance'
+  | 'newest'
+  | 'published'
+  | 'name'
+  | 'referenceId'
+  | 'urgency'
+  | 'mostCited'
+
+export function roleRelevanceSortLabel(roleLabel: string): string {
+  return `Most relevant to ${roleLabel}, then newest`
+}
 
 export const LIBRARY_SORT_OPTIONS: { id: SortOption; label: string }[] = [
   // 'newest' orders by catalog activity (when we last touched the record);

@@ -12,7 +12,7 @@
 import { useMemo, useState } from 'react'
 import { Clock, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { LTV_STAGES, LTV_SCENARIO, longevityScenario } from '../data/trustServicesData'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 const ARCHIVE_EXAMPLE = {
   signerExpiry: 2029,
@@ -28,9 +28,12 @@ function ArchiveRenewalPractice() {
   const inTime = renewalYear < deadline
 
   return (
-    <section className="glass-panel space-y-4 p-4 sm:p-6" aria-labelledby="archive-renewal">
+    <section
+      className="rounded-2xl border border-border bg-card space-y-4 p-4 sm:p-6"
+      aria-labelledby="archive-renewal"
+    >
       <div className="space-y-2">
-        <h4 id="archive-renewal" className="font-semibold">
+        <h4 id="archive-renewal" className="type-block-title">
           Choose an archive renewal plan
         </h4>
         <p className="text-sm text-muted-foreground">
@@ -53,16 +56,16 @@ function ArchiveRenewalPractice() {
         <legend className="mb-2 text-sm font-medium">Planned renewal year</legend>
         <div className="flex flex-wrap gap-2">
           {ARCHIVE_EXAMPLE.reviewYears.map((year) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={year}
               type="button"
-              variant={renewalYear === year ? 'gradient' : 'outline'}
               aria-pressed={renewalYear === year}
               onClick={() => setRenewalYear(year)}
               className="min-h-touch"
             >
               {year}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </fieldset>
@@ -93,9 +96,9 @@ function ArchiveRenewalPractice() {
         for renewal and{' '}
         <a
           className="underline underline-offset-2"
-          href="https://www.rfc-editor.org/rfc/rfc3161.html#section-4"
+          href="https://www.rfc-editor.org/rfc/rfc3161.html#page-20"
         >
-          RFC 3161 §4
+          RFC 3161, Appendix B
         </a>{' '}
         for using a timestamp with a signature.
       </p>
@@ -135,13 +138,13 @@ export const SignatureLongevityCalculator = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Clock size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Signature Longevity Calculator</h3>
+            <h3 className="type-section-title">Signature Longevity Calculator</h3>
             <p className="text-sm text-muted-foreground">
               How long must this signature stay evaluable, and what does that oblige you to do?
             </p>
@@ -149,28 +152,28 @@ export const SignatureLongevityCalculator = () => {
         </div>
 
         <fieldset className="border-0 p-0 m-0">
-          <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
+          <legend className="type-eyebrow text-muted-foreground mb-1.5">
             Required validity horizon
           </legend>
           <div className="flex flex-wrap gap-1.5">
             {HORIZONS.map((h) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={h.years}
                 type="button"
-                variant={horizon === h.years ? 'gradient' : 'outline'}
                 onClick={() => setHorizon(h.years)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={horizon === h.years}
               >
                 {h.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </fieldset>
       </section>
 
       <section
-        className={`glass-panel p-6 border-l-4 ${
+        className={`rounded-2xl border border-border bg-card p-6 border-l-4 ${
           spansAlgorithmChange ? 'border-l-status-warning' : 'border-l-status-success'
         }`}
       >
@@ -197,8 +200,9 @@ export const SignatureLongevityCalculator = () => {
                 <>
                   Review this {horizon}-year archive’s validation policy and current evidence.
                   Preserve evidence from the original signing and renew archive protection before
-                  the active timestamp or hash becomes unacceptable. The work scales with the
-                  records already in the archive.
+                  the active timestamp or hash becomes unacceptable. How much work that is depends
+                  on how the archive was built: one time-stamp can cover many records through a hash
+                  tree, but a weakened hash means hashing the records again.
                 </>
               ) : (
                 <>
@@ -210,6 +214,11 @@ export const SignatureLongevityCalculator = () => {
                 </>
               )}
             </p>
+            <p className="text-sm text-muted-foreground">
+              ETSI TS 119 312 V2.2.1 states this rule without a date: where protection against
+              quantum computers is required, RSA and ECDSA are not used alone. Use a hybrid or a
+              post-quantum signature.
+            </p>
           </div>
         </div>
       </section>
@@ -217,18 +226,12 @@ export const SignatureLongevityCalculator = () => {
       <ArchiveRenewalPractice />
 
       <section className="space-y-3">
-        <h4 className="font-semibold">Stages inside a {horizon}-year window</h4>
-        <p className="text-xs text-muted-foreground">
-          The stage windows are this module&apos;s illustrative ranges, not dates for your algorithm
-          or your certificates.
-        </p>
+        <h4 className="type-block-title">Stages inside a {horizon}-year window</h4>
         {inScope.map((s) => (
-          <div key={s.id} className="glass-panel p-5">
+          <div key={s.id} className="rounded-2xl border border-border bg-card p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h5 className="font-medium">{s.label}</h5>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                {s.horizon}
-              </span>
+              <h5 className="type-block-title">{s.label}</h5>
+              <TagChip className="px-2 py-0.5 bg-muted text-muted-foreground">{s.horizon}</TagChip>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{s.risk}</p>
             <p className="mt-1 text-sm text-foreground">{s.action}</p>

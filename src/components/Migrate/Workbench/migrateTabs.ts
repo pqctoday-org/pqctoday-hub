@@ -2,12 +2,13 @@
 import { TAB_KEY_ALIASES, type PageTab } from '@/components/grammar'
 import type { MigrateTab } from '@/store/useMigrateSelectionStore'
 
-/** The five tabs, in order. The address holds the slug of the visible label (?tab=vendor-roadmaps);
+/** The six tabs, in order. The address holds the slug of the visible label (?tab=vendor-roadmaps);
  *  the first tab has no parameter. The old keys (?tab=roadmaps) stay as aliases. */
 export const MIGRATE_TABS: Array<PageTab & { slug: string; key: MigrateTab }> = [
   { key: 'replace', slug: 'replace-what-you-own', label: 'Replace what you own' },
   { key: 'plan', slug: 'plan-sequence', label: 'Plan & sequence' },
   { key: 'roadmaps', slug: 'vendor-roadmaps', label: 'Vendor roadmaps' },
+  { key: 'services', slug: 'migration-services', label: 'Migration services' },
   { key: 'vendorrisk', slug: 'evidence-gaps', label: 'Evidence gaps' },
   { key: 'vulns', slug: 'vulnerabilities', label: 'Vulnerabilities' },
 ]

@@ -93,8 +93,9 @@ describe('DocumentAnalysis', () => {
 
   it('is collapsed by default — dimension content not visible', () => {
     renderWithRouter(<DocumentAnalysis enrichment={RICH_ENRICHMENT} />)
-    expect(screen.queryByText('ML-KEM')).not.toBeInTheDocument()
-    expect(screen.queryByText('HNDL')).not.toBeInTheDocument()
+    // The shared fold-out keeps its content in the page, hidden, so check what a reader sees.
+    expect(screen.getByText('ML-KEM')).not.toBeVisible()
+    expect(screen.getByText('HNDL')).not.toBeVisible()
   })
 
   it('expands when toggle is clicked and shows all populated dimensions', () => {
@@ -233,11 +234,11 @@ describe('DocumentAnalysis', () => {
 
     // Expand
     fireEvent.click(toggle)
-    expect(screen.getByText('ML-KEM')).toBeInTheDocument()
+    expect(screen.getByText('ML-KEM')).toBeVisible()
 
     // Collapse
     fireEvent.click(toggle)
-    expect(screen.queryByText('ML-KEM')).not.toBeInTheDocument()
+    expect(screen.getByText('ML-KEM')).not.toBeVisible()
   })
 
   it('sets aria-expanded correctly', () => {

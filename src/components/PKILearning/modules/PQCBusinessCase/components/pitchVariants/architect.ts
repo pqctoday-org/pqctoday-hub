@@ -48,7 +48,7 @@ export function buildArchitectVariant(data: ExecutiveModuleData): PitchVariant {
     },
     {
       id: 'quantum-urgency',
-      title: 'HNDL / HNFL - Design Constraints',
+      title: 'HNDL / TNFL - Design Constraints',
       description: 'Time-bound risks that constrain migration sequencing.',
       fields: [
         {
@@ -181,7 +181,7 @@ export function buildArchitectVariant(data: ExecutiveModuleData): PitchVariant {
     md += '## 2. Risk Posture\n\n'
     md += `${get('risk-overview', 'risks')}\n\n`
 
-    md += '## 3. HNDL / HNFL Design Constraints\n\n'
+    md += '## 3. HNDL / TNFL Design Constraints\n\n'
     md += `${get('quantum-urgency', 'urgency')}\n\n`
 
     md += '## 4. Crypto Inventory\n\n'

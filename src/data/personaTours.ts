@@ -50,7 +50,7 @@ export const PERSONA_TOURS: Partial<Record<PersonaId, PersonaTour>> = {
         title: 'Start from what actually applies',
         description:
           'The obligations register lists every instrument that matches your country and sector, ordered by what still needs source review — not by assumption.',
-        route: '/compliance?tab=obligations',
+        route: '/compliance?tab=rules-standards',
         cta: 'Open the obligations register',
       },
       {
@@ -154,7 +154,7 @@ export const PERSONA_TOURS: Partial<Record<PersonaId, PersonaTour>> = {
       {
         title: 'Find out what your estate actually runs',
         description:
-          'The migrate catalog is organised by infrastructure layer — network, hardware, OS, security stack — and tells you which of your products have shipped post-quantum support.',
+          'The migrate catalog is organized by infrastructure layer — network, hardware, OS, security stack — and tells you which of your products have shipped post-quantum support.',
         route: '/migrate',
         cta: 'Open Migrate',
       },

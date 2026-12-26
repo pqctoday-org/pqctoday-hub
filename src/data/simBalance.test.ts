@@ -6,10 +6,10 @@ describe('SIM_BALANCE', () => {
   it('matches the documented baseline (snapshot of tunable balance)', () => {
     expect(SIM_BALANCE).toEqual({
       events: { dangerWhenClassical: 0.6, warning: 0.55, goodNews: 0.5, successVsInfo: 0.5 },
-      crqc: { pullForwardPerQuarter: 0.22 },
+      crqc: { pullForwardPerQuarter: 0.15 },
       ai: { advanceChance: 0.35, delegationCostPerStepM: 1 },
       budget: { doneWeight: 1 },
-      estate: { budgetMultiplier: 1 },
+      estate: { budgetMultiplier: 1.15 },
       consequences: {
         setbackQuarters: 1,
         incidentCostM: 5,

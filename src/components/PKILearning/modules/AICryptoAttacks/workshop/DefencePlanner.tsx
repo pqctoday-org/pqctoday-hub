@@ -5,6 +5,7 @@ import { Shield, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DEFENCE_OPTIONS, SYSTEM_PROFILES } from '../data/defencePlannerData'
 import { ClaimLine } from '../components/ClaimLine'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 export const DefencePlanner: React.FC = () => {
   const [profileId, setProfileId] = useState<string>(SYSTEM_PROFILES[0].id)
@@ -30,13 +31,13 @@ export const DefencePlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Step 5: Layered Defence Planner</h3>
+            <h3 className="type-block-title">Step 5: Layered Defense Planner</h3>
             <p className="text-sm text-muted-foreground">
               Choose one of the three sample systems and select controls across layers to inspect
               which evidenced AI-era risk deltas are mitigated and what residual risk remains.
@@ -45,18 +46,21 @@ export const DefencePlanner: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Sample system profiles">
-          {SYSTEM_PROFILES.map((p) => (
-            <Button
-              key={p.id}
-              type="button"
-              variant={p.id === profile.id ? 'gradient' : 'outline'}
-              onClick={() => setProfileId(p.id)}
-              className="text-xs"
-              aria-pressed={p.id === profile.id}
-            >
-              {p.name}
-            </Button>
-          ))}
+          {SYSTEM_PROFILES.map((p) => {
+            const isSelected = p.id === profile.id
+            return (
+              <RoleButton
+                emphasis={isSelected ? 'primary' : 'secondary'}
+                key={p.id}
+                type="button"
+                onClick={() => setProfileId(p.id)}
+                className="text-xs"
+                aria-pressed={isSelected}
+              >
+                {p.name}
+              </RoleButton>
+            )
+          })}
         </div>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
@@ -78,27 +82,25 @@ export const DefencePlanner: React.FC = () => {
                 variant="ghost"
                 onClick={() => toggleOption(opt.id)}
                 aria-pressed={active}
-                className={`h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3.5 rounded-lg border transition-colors space-y-1.5 ${
+                className={`max-md:min-h-touch h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3.5 rounded-lg border transition-colors space-y-1.5 ${
                   active
                     ? 'bg-primary/10 border-primary/50'
                     : 'bg-card border-border hover:bg-muted/60'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 w-full">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
-                    {opt.layer}
-                  </span>
+                  <span className="type-eyebrow text-primary">{opt.layer}</span>
                   <div className="flex items-center gap-1.5">
                     {recommended ? (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
+                      <TagChip className="px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
                         Priority for system
-                      </span>
+                      </TagChip>
                     ) : null}
                     {active ? <CheckCircle2 size={14} className="text-status-success" /> : null}
                   </div>
                 </div>
                 <p className="text-xs font-semibold text-foreground">{opt.controlLabel}</p>
-                <p className="text-[11px] text-muted-foreground">{opt.addressesDelta}</p>
+                <p className="type-small text-muted-foreground">{opt.addressesDelta}</p>
               </Button>
             )
           })}
@@ -106,7 +108,7 @@ export const DefencePlanner: React.FC = () => {
 
         <div className="p-4 rounded-lg bg-card border border-border space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold text-foreground">
+            <h4 className="type-eyebrow">
               Residual Risk &amp; Coverage Summary ({coveredRecommended.length}/
               {profile.recommendedOptionIds.length} priority layers selected)
             </h4>
@@ -146,7 +148,17 @@ export const DefencePlanner: React.FC = () => {
                     <Link to={opt.relatedLink.to} className="text-primary hover:underline">
                       {opt.relatedLink.label}
                     </Link>
-                    {opt.plainTextFurtherReading ? ` · ${opt.plainTextFurtherReading}` : ''}
+                    {opt.furtherReadingLink ? (
+                      <>
+                        {' · '}
+                        <Link
+                          to={opt.furtherReadingLink.to}
+                          className="text-primary hover:underline"
+                        >
+                          {opt.furtherReadingLink.label}
+                        </Link>
+                      </>
+                    ) : null}
                   </p>
                 ) : null}
               </div>

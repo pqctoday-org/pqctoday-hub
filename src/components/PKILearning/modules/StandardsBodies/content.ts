@@ -14,8 +14,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'standards-bodies',
   version: '1.0.3',
-  lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-19',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -28,8 +28,10 @@ export const content: ModuleContent = {
     getStandard('RFC 9882'),
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('RFC-10024'),
+    getStandard('RFC-9958'),
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
     getStandard('RFC 10082'),
+    getStandard('RFC 10042'),
     // DECLARED 2026-08-22 by writeback_module_declarations.py: documents this
     // module already names to a reader. Mechanical since the four-document
     // sampler cap was lifted the same day — declaring no longer costs coverage.
@@ -42,7 +44,7 @@ export const content: ModuleContent = {
     getStandard('ENISA PQC Guidelines'),
     getStandard('ETSI TR 103 619'),
     getStandard('ETSI TS 103 744'),
-    getStandard('EUCC v2.0 ACM'),
+    getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
     getStandard('CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'),
     getStandard('ISO-IEC-18033-2-2006-Amd-2-2026-Information-technology-Secur'),
     getStandard('ISO/IEC 14888-4:2024'),
@@ -61,9 +63,8 @@ export const content: ModuleContent = {
     getStandard('NSA CNSA 2.0 FAQ'),
     getStandard('NSA CSfC PQC Guidance Addendum'),
     // DECLARED 2026-08-23: this module names "ISO/IEC 15408" to a reader and cited
-    // nothing for it. Capture verified clean (no Obsoleted-by / Withdrawn header)
-    // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
-    // and a misnamed RFC 9700 row earlier the same day.
+    // nothing for it. The library records the 2022 edition as withdrawn on
+    // 19 May 2026 and replaced by ISO/IEC 15408-1:2026.
     getStandard('ISO-IEC-15408-1-2022-Evaluation-criteria-for-IT-security-Com'),
     // DECLARED 2026-08-23: this module names "ISO/IEC 20085" to a reader and cited
     // nothing for it. Capture verified clean (no Obsoleted-by / Withdrawn header)
@@ -97,7 +98,7 @@ export const content: ModuleContent = {
     overview:
       "This module teaches learners how to distinguish between standards bodies (which define algorithms and protocols), certification bodies (which validate implementations), and compliance frameworks / regulatory agencies (which mandate usage). It covers 12 key organizations globally and regionally across a five-step workshop (~40 minutes) and directly connects to the app's /compliance and /migrate pages.",
     keyConcepts:
-      'NIST vs CMVP: NIST writes the standard; CMVP validates cryptographic modules against it. ETSI TS vs ETSI TR: TS = normative ("shall"), TR = informational guidance. ANSSI\'s 2022 position paper describes phased hybridisation guidance, with hybridisation proposed for products claiming post-quantum assurance in Phase 2; it does not create a blanket regulated-perimeter mandate. Hash-based signatures (SLH-DSA, XMSS, LMS) are the exception to systematic hybridisation in ANSSI\'s guidance. CCRA vs EUCC: the CCRA is an international mutual-recognition arrangement, not a certification body; it recognises qualifying certificates issued by national certification bodies. EUCC is a separate EU scheme set up by Commission Implementing Regulation (EU) 2024/482, which applies Common Criteria under EU rules (certification bodies issue certificates, national authorities supervise, ENISA publishes). IETF vs NIST: NIST defines algorithms; IETF integrates them into Internet protocols. RFC 10024 defines TLS 1.3 hybrid key agreement groups; RFC 10073 defines composite ML-DSA signatures for X.509/PKIX; RFC 10082 defines composite ML-DSA signatures for CMS. These cover different layers and do not by themselves guarantee endpoint support or TLS deployment.',
+      'NIST vs CMVP: NIST writes the standard; CMVP validates cryptographic modules against it. ETSI TS vs ETSI TR: TS = normative ("shall"), TR = informational guidance. ANSSI\'s 2022 position paper describes phased hybridization guidance, with hybridization proposed for products claiming post-quantum assurance in Phase 2; ANSSI’s FAQ says these recommendations are not a general regulatory obligation, but hybridization is mandatory inside the French regulated perimeter. Hash-based signatures (SLH-DSA, XMSS, LMS) are the exception to systematic hybridization in ANSSI\'s guidance. CCRA vs EUCC: the CCRA is an international mutual-recognition arrangement, not a certification body; it recognizes qualifying certificates issued by national certification bodies. EUCC is a separate EU scheme set up by Commission Implementing Regulation (EU) 2024/482, which applies Common Criteria under EU rules (certification bodies issue certificates, national authorities supervise, ENISA publishes). IETF vs NIST: NIST defines algorithms; IETF integrates them into Internet protocols. RFC 10024 defines TLS 1.3 hybrid key agreement groups; RFC 10073 defines composite ML-DSA signatures for X.509/PKIX; RFC 10082 defines composite ML-DSA signatures for CMS. These cover different layers and do not by themselves guarantee endpoint support or TLS deployment.',
     relatedStandards:
       "FIPS 206 (FN-DSA), cited above alongside NIST's other PQC signature standards, remains in development. NIST's current PQC standardization page does not list a published draft or final standard; check that project page for status rather than relying on an old expected-draft date.",
   },

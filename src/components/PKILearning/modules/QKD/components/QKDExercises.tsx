@@ -11,7 +11,7 @@ import {
   Network,
   Server,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   part: number
@@ -41,11 +41,11 @@ const scenarios: Scenario[] = [
     id: 'detect-eve',
     title: '1. Detect the Eavesdropper',
     description:
-      'Run BB84 with Eve enabled and 32 qubits. Watch how eavesdropping introduces errors that push the QBER above the 11% security threshold.',
+      'Run BB84 with Eve enabled and 32 qubits. Watch how eavesdropping introduces errors that can push the QBER above the 11% security threshold.',
     badge: 'Security',
     badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
     observe:
-      'Notice the ~25% QBER when Eve intercepts every qubit (a wrong basis half the time, then a wrong bit half of those: 1/2 × 1/2 = 25%). Compare this with the ~0% QBER in the simulated clean channel.',
+      'When Eve intercepts every qubit, the expected QBER is 25% (a wrong basis half the time, then a wrong bit half of those: 1/2 × 1/2 = 25%). The simulator compares only a quarter of the sifted bits, often about 4 here, so a single run can show 0% and miss Eve. Run it several times, and compare with the 0% QBER of the simulated clean channel.',
     config: { part: 0, eveEnabled: true, numQubits: 32 },
     icon: ShieldAlert,
   },
@@ -81,7 +81,7 @@ const scenarios: Scenario[] = [
     badge: 'Strategy',
     badgeColor: 'bg-accent/20 text-accent border-accent/50',
     observe:
-      'Almost all fiber deployments over 100 km require trusted nodes. Satellite QKD avoids this but has lower key rates and limited availability windows.',
+      'Almost all fiber deployments over 100 km require trusted nodes. Only entanglement-based satellite QKD avoids this: a satellite that relays keys is itself a trusted node. Satellites also deliver keys only while they pass overhead.',
     config: { part: 2 },
     icon: Globe,
   },
@@ -125,10 +125,10 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">QKD Exercises</h2>
+        <h2 className="type-section-title mb-2">QKD Exercises</h2>
         <p className="text-muted-foreground text-sm">
-          Each exercise pre-configures the workshop with specific parameters. Click &quot;Load &amp;
-          Run&quot; to jump directly into the scenario.
+          Each exercise pre-configures the workshop with specific parameters. Click the &quot;Open
+          step&quot; button on a card to jump directly into the scenario.
         </p>
       </div>
 
@@ -140,7 +140,7 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <Icon size={18} className="text-primary" />
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
                     className={`text-xs px-2 py-0.5 rounded-full border ${scenario.badgeColor}`}
                   >
@@ -155,13 +155,11 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
                   <p className="text-xs text-muted-foreground">{scenario.observe}</p>
                 </div>
               </div>
-              <Button
-                variant="gradient"
+              <ExerciseStepButton
+                stepIndex={scenario.config.part ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadScenario(scenario)}
-                className="px-4 py-2 font-bold rounded text-sm transition-colors whitespace-nowrap flex items-center gap-1 shrink-0"
-              >
-                Load &amp; Run <ArrowRight size={14} />
-              </Button>
+              />
             </div>
           </div>
         )
@@ -173,7 +171,7 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               <GraduationCap size={18} className="text-primary" />
-              <h3 className="text-lg font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
             </div>
             <p className="text-sm text-foreground/80">
               Ready to test what you&apos;ve learned about quantum key distribution? Take the PQC
@@ -181,7 +179,7 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
             </p>
           </div>
           <Link
-            to="/learn/quiz"
+            to="/learn/quiz?category=qkd"
             className="px-4 py-2 bg-gradient-to-r from-secondary to-primary text-primary-foreground font-bold rounded text-sm hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap flex items-center gap-1 shrink-0"
           >
             Take Quiz <ArrowRight size={14} />

@@ -98,14 +98,15 @@ async function toRunScreen(page: Page, caseId: string, tag: string) {
 }
 
 test.describe('Entropy Evidence Lab', () => {
-  test('runs under COOP/COEP + CSP; a stuck source is refused by the tool', async ({ page }) => {
+  test('runs under COOP + CSP; a stuck source is refused by the tool', async ({ page }) => {
     await prepare(page)
     const res = await open(page)
     const headers = res!.headers()
-    expect(headers['cross-origin-embedder-policy']).toBe('require-corp')
+    // The lesson has an embedded video, so its page is not cross-origin isolated; the tool runs
+    // in one worker and does not need it.
+    expect(headers['cross-origin-embedder-policy']).toBeUndefined()
     expect(headers['cross-origin-opener-policy']).toBe('same-origin')
     expect(headers['content-security-policy']).toContain("'wasm-unsafe-eval'")
-    expect(await page.evaluate(() => crossOriginIsolated)).toBe(true)
 
     const workers: string[] = []
     page.on('worker', (w) => workers.push(w.url()))

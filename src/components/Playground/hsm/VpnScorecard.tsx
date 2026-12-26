@@ -3,9 +3,9 @@ import React, { useMemo } from 'react'
 import { useVpnPacketStore } from '@/store/useVpnPacketStore'
 import { EXCHANGE_TYPE } from '@/utils/isakmp'
 import { Circle, CircleDot } from 'lucide-react'
-import { IKE_V2_EXCHANGES } from '@/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants'
+import { IKE_V2_EXCHANGES } from '@/components/PKILearning/common/protocolHandshakes/ikev2Constants'
 
-/** Mirrors IKEv2Mode in @/components/PKILearning/modules/VPNSSHModule/data/ikev2Constants. */
+/** Mirrors IKEv2Mode in @/components/PKILearning/common/protocolHandshakes/ikev2Constants. */
 export type ScorecardKeMode = 'classical' | 'hybrid' | 'pure-pqc'
 
 interface VpnScorecardProps {
@@ -42,7 +42,7 @@ const Indicator: React.FC<{ on: boolean; label: string; subtitle?: string }> = (
     )}
     <span className="flex flex-col">
       <span className={on ? 'text-foreground' : 'text-muted-foreground'}>{label}</span>
-      {subtitle && <span className="text-[10px] text-muted-foreground">{subtitle}</span>}
+      {subtitle && <span className="type-small text-muted-foreground">{subtitle}</span>}
     </span>
   </div>
 )
@@ -104,7 +104,7 @@ export const VpnScorecard: React.FC<VpnScorecardProps> = ({
           className="inline-block h-2.5 w-2.5 rounded-full bg-muted-foreground"
           aria-hidden="true"
         />
-        <h3 className="text-lg font-semibold text-gradient">Capture and current requests</h3>
+        <h3 className="type-block-title">Capture and current requests</h3>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -114,7 +114,7 @@ export const VpnScorecard: React.FC<VpnScorecardProps> = ({
             {stats.totalBytes.toLocaleString()}
           </span>
           <span
-            className={`text-[10px] ${overheadPct >= 0 ? 'text-status-warning' : 'text-status-success'}`}
+            className={`type-small ${overheadPct >= 0 ? 'text-status-warning' : 'text-status-success'}`}
           >
             {packets.length > 0 ? (
               <>
@@ -130,7 +130,7 @@ export const VpnScorecard: React.FC<VpnScorecardProps> = ({
         <div className="flex flex-col">
           <span className="text-xs text-muted-foreground">Distinct captured exchange IDs</span>
           <span className="font-mono text-base text-foreground">{stats.roundTrips}</span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="type-small text-muted-foreground">
             Classical example assumes {CLASSICAL_BASELINE_ROUND_TRIPS} round trips; this header-ID
             count does not measure round trips.
           </span>

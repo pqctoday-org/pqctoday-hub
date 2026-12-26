@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { MEASURED_HANDSHAKE_FACTS } from '../../VPNSSHModule/data/measuredHandshakeFacts'
+import { MEASURED_HANDSHAKE_FACTS } from '@/components/PKILearning/common/protocolHandshakes/measuredHandshakeFacts'
 
 // ── Gateway Component Types ─────────────────────────────────────────────────
 
@@ -432,7 +432,7 @@ export interface HandshakeMitigation {
 
 /** Effects have distinct boundaries; no percentage discounts are compounded. */
 export const HANDSHAKE_MITIGATIONS_NOTE =
-  'Compare exact captured messages with certificate-only modelled variants. Compression and raw public keys count their negotiation framing; transport, connection reuse, resumption and MTC have separate boundaries.'
+  'Compare exact captured messages with certificate-only modeled variants. Compression and raw public keys count their negotiation framing; transport, connection reuse, resumption and MTC are compared separately.'
 export const HANDSHAKE_MITIGATIONS: HandshakeMitigation[] = [
   {
     id: 'compression',
@@ -453,7 +453,7 @@ export const HANDSHAKE_MITIGATIONS: HandshakeMitigation[] = [
   {
     id: 'psk',
     name: 'Session Resumption (PSK)',
-    effect: 'Separate envelope',
+    effect: 'Not counted here',
     description:
       'A returning client can authenticate with a PSK instead of a fresh Certificate and CertificateVerify. Ticket identity, binder, mode and selection framing still need accounting.',
     applicability:
@@ -462,7 +462,7 @@ export const HANDSHAKE_MITIGATIONS: HandshakeMitigation[] = [
   {
     id: 'mtc',
     name: 'Merkle Tree Certificates',
-    effect: 'Component model',
+    effect: 'Estimate only',
     description:
       'Compare authenticated certificate components and proof/trust assumptions in the MTC module, separately from this captured TLS budget.',
     applicability: 'No negotiated MTC handshake capture is supplied here.',
@@ -505,9 +505,9 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'F5 BIG-IP',
     category: 'load-balancer',
     pqcStatus: 'production',
-    pqcVersion: '17.5+',
+    pqcVersion: '17.5.1 (F5 configuration guide)',
     algorithms: ['X25519MLKEM768'],
-    fipsStatus: 'FIPS 140-2',
+    fipsStatus: 'FIPS 140-3 (#5487; no PQC algorithms listed)',
     notes: 'Enterprise ADC. Hybrid PQC TLS for client and server connections.',
   },
   {
@@ -515,17 +515,18 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'NGINX Plus',
     category: 'reverse-proxy',
     pqcStatus: 'production',
-    pqcVersion: 'R33+',
+    pqcVersion: 'With OpenSSL 3.5+ (initial support in R33)',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'FIPS 140-3 (OpenSSL)',
-    notes: 'Commercial NGINX; initial PQC support added in NGINX Plus R33 via the OQS provider.',
+    notes:
+      'Commercial NGINX. R33 added initial PQC support through the OQS provider, which is experimental. For production, use R36 or later on an operating system with OpenSSL 3.5+.',
   },
   {
     id: 'nginx-oss',
     name: 'NGINX (Open Source)',
     category: 'reverse-proxy',
     pqcStatus: 'production',
-    pqcVersion: '1.28+',
+    pqcVersion: 'With OpenSSL 3.5+',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'No',
     notes:
@@ -536,30 +537,33 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'HAProxy',
     category: 'load-balancer',
     pqcStatus: 'production',
-    pqcVersion: '3.1+',
+    pqcVersion: 'Community 3.3+ / Enterprise 3.2+',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'No',
-    notes: 'Open source LB. PQC via OpenSSL 3.5+ or liboqs.',
+    notes:
+      'Hybrid PQC ships in the HAProxy Technologies builds with AWS-LC (Enterprise, or the Community Performance Packages). A self-built HAProxy depends on the TLS library it links.',
   },
   {
     id: 'envoy',
     name: 'Envoy Proxy',
     category: 'reverse-proxy',
     pqcStatus: 'production',
-    pqcVersion: '1.37+',
+    pqcVersion: '1.40+ (on by default)',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'BoringCrypto',
-    notes: 'Cloud-native proxy. Out-of-the-box PQC via BoringSSL. Underpins Istio service mesh.',
+    notes:
+      'Cloud-native proxy. Envoy 1.40.0 (13 October 2026) added X25519MLKEM768 to the default curves for client and upstream connections, via BoringSSL. Underpins Istio service mesh.',
   },
   {
     id: 'kong',
     name: 'Kong API Gateway',
     category: 'api-gateway',
-    pqcStatus: 'planned',
-    pqcVersion: 'Via NGINX/OpenSSL 3.5+',
+    pqcStatus: 'production',
+    pqcVersion: '3.17 Enterprise (21 December 2026)',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'No',
-    notes: 'API gateway built on NGINX. PQC mTLS via underlying crypto library updates.',
+    notes:
+      'API gateway built on NGINX. The Kong Gateway Enterprise 3.17.0.0 changelog (21 December 2026) adds post-quantum TLS in FIPS and non-FIPS mode; ssl_curves and proxy_ssl_curves set the groups for each direction.',
   },
   {
     id: 'traefik',
@@ -579,7 +583,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcStatus: 'production',
     pqcVersion: 'Current',
     algorithms: ['X25519MLKEM768'],
-    fipsStatus: 'Edge platform',
+    fipsStatus: 'Not stated',
     notes:
       'Cloudflare says it enabled post-quantum encryption for all websites and APIs in 2022 (its post names no algorithm), and that over 65% of human traffic to Cloudflare is post-quantum encrypted (Cloudflare blog, 7 April 2026).',
   },
@@ -590,7 +594,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcStatus: 'production',
     pqcVersion: 'All existing security policies (AWS, 5 September 2025)',
     algorithms: ['X25519MLKEM768'],
-    fipsStatus: 'TBD',
+    fipsStatus: 'Not recorded in this module',
     notes:
       'AWS announced on 5 September 2025 that CloudFront supports hybrid post-quantum key establishment for client-to-edge connections across all existing TLS security policies, enabled by default with no customer configuration (AWS).',
   },
@@ -602,7 +606,8 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcVersion: 'Current',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'FIPS 140-3 (AWS-LC)',
-    notes: 'Managed cloud LB with instant PQC TLS. No application code changes needed.',
+    notes:
+      'Managed cloud load balancer. PQ-TLS is opt-in for existing listeners: select a post-quantum security policy (AWS, 21 November 2025). No application code change is needed.',
   },
   {
     id: 'imperva-waf',
@@ -642,8 +647,8 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     category: 'waf',
     pqcStatus: 'production',
     pqcVersion: '12.1 Orion',
-    algorithms: ['ML-KEM', 'ML-DSA'],
-    fipsStatus: 'Yes',
+    algorithms: ['ML-KEM'],
+    fipsStatus: 'Per release: CMVP #5326 covers 11.1 and 11.2, not 12.1',
     notes: 'Cipher proxy for automated PQC translation. Quantum readiness dashboard.',
   },
   {
@@ -651,7 +656,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     name: 'Apache HTTP Server',
     category: 'reverse-proxy',
     pqcStatus: 'production',
-    pqcVersion: '2.4.60+',
+    pqcVersion: 'With OpenSSL 3.5+',
     algorithms: ['X25519MLKEM768'],
     fipsStatus: 'No',
     notes:
@@ -664,7 +669,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcStatus: 'production',
     pqcVersion: '31.2.1 (introduced)',
     algorithms: ['ML-KEM (pure and hybrid)', 'ML-DSA'],
-    fipsStatus: 'FIPS 140-2',
+    fipsStatus: 'Partial (PQC not supported in FIPS mode)',
     notes:
       'VMware NSX Advanced Load Balancer (formerly Avi Networks). Avi 31.2.1 introduced PQC support: pure ML-KEM, hybrid KEMs and the ML-DSA signature algorithm (Broadcom documentation). The Avi documentation says PQC is not supported when FIPS mode is enabled or on Intel QAT hosts.',
   },
@@ -736,7 +741,7 @@ export interface TopologyAnalysis {
 }
 
 /**
- * Shown when every segment in the sketched topology uses a PQC mode. It describes the modelled
+ * Shown when every segment in the sketched topology uses a PQC mode. It describes the modeled
  * key exchange only; the page marks it with a check icon by matching this exact text.
  */
 export const ALL_SEGMENTS_PQC_NOTE =

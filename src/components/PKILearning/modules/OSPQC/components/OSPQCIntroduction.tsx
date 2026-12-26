@@ -10,7 +10,7 @@ import {
 } from '../data/osProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface OSPQCIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -50,7 +50,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               {
                 label: 'System TLS Library (OpenSSL / GnuTLS / NSS)',
                 level: 'tls',
-                color: 'bg-secondary/10 text-secondary',
+                color: 'bg-secondary/10 text-tertiary-legible',
               },
               {
                 label: 'OS Crypto Framework (CNG / Security.framework / OpenSSL)',
@@ -78,7 +78,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-3">
+          <p className="type-small text-muted-foreground mt-3">
             PQC migration touches every layer. OpenSSL applies its system defaults when applications
             create a TLS context, and applications can override those settings. SSH host key
             migration requires new key types. Package signing requires coordinated infrastructure
@@ -118,7 +118,9 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
       >
         <p>
           The most impactful PQC change for any OS is enabling{' '}
-          <strong>hybrid TLS key exchange</strong> at the system level. When you configure{' '}
+          <strong>hybrid TLS key exchange</strong> at the system level. On RHEL 10.1 and later and
+          on Ubuntu 26.04 LTS the hybrid group is already on by default, so check that it was
+          negotiated; older releases need a change. When you configure{' '}
           <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip> as a TLS 1.3 KEM
           group, applications must load the relevant system policy or library configuration. Restart
           them after a change and test their actual TLS connections: a local capability or a
@@ -134,14 +136,14 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               command: 'update-crypto-policies --set DEFAULT:PQ',
               effect:
                 'Red Hat documents the DEFAULT:PQ policy for RHEL 9.7; on RHEL 10.1 the DEFAULT policy is the documented route',
-              status: 'experimental',
+              status: 'available',
             },
             {
               os: 'Ubuntu 26.04 LTS (OpenSSL 3.5.5)',
               mechanism: '/etc/ssl/openssl.cnf',
               command: 'Groups = x25519mlkem768:x25519:prime256v1',
               effect:
-                'Adds ML-KEM hybrid as preferred TLS 1.3 group for OpenSSL 3.5.0 or later. Ubuntu 24.04 LTS ships OpenSSL 3.0.13, which has no ML-KEM.',
+                'OpenSSL 3.5.0 and later already offers this hybrid group by default; the line keeps it as the first choice. Ubuntu 24.04 LTS ships OpenSSL 3.0.13, which has no ML-KEM.',
               status: 'available',
             },
             {
@@ -150,30 +152,30 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               command: 'Enable X25519MLKEM768 via Group Policy or TLS cmdlets',
               effect:
                 'Disabled by default — hybrid groups are available from KB5089573 / KB5099536 and require explicit enablement',
-              status: 'experimental',
+              status: 'off by default',
             },
             {
               os: 'FreeBSD 14.x',
               mechanism: '/etc/ssl/openssl.cnf + oqsprovider',
               command: 'pkg install openssl-oqsprovider && configure openssl.cnf',
               effect:
-                'ML-KEM hybrid TLS available after installing the openssl-oqsprovider package (FreeBSD port security/openssl-oqsprovider) and activating it in openssl.cnf',
+                'FreeBSD 14.x has OpenSSL 3.0 in base: install the openssl-oqsprovider package (FreeBSD port security/openssl-oqsprovider) and activate it in openssl.cnf. FreeBSD 15.0 and later have OpenSSL 3.5 in base and do not need it.',
               status: 'manual',
             },
           ].map((entry) => (
             <div key={entry.os} className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="text-xs font-bold text-foreground">{entry.os}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {entry.mechanism}
                 </span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                     entry.status === 'default'
                       ? 'text-status-success bg-status-success/10 border-status-success/30'
                       : entry.status === 'available'
                         ? 'text-primary bg-primary/10 border-primary/20'
-                        : entry.status === 'experimental'
+                        : entry.status === 'off by default'
                           ? 'text-status-warning bg-status-warning/10 border-status-warning/30'
                           : 'text-muted-foreground bg-muted border-border'
                   }`}
@@ -181,7 +183,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                   {entry.status}
                 </span>
               </div>
-              <pre className="text-[10px] font-mono bg-background p-2 rounded border border-border overflow-x-auto text-foreground mb-2">
+              <pre className="type-code font-mono bg-background p-2 rounded border border-border overflow-x-auto text-foreground mb-2">
                 {entry.command}
               </pre>
               <p className="text-xs text-muted-foreground">{entry.effect}</p>
@@ -213,7 +215,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
       <LearnSection
         sectionId="ssh-host-keys"
         icon={<Key size={24} className="text-primary" />}
-        title="SSH Host Key Migration to ML-DSA-65"
+        title="SSH Host Keys: Planning the Move to ML-DSA"
       >
         <p>
           SSH has two separate quantum exposures that call for two separate fixes. Session
@@ -238,8 +240,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               {
                 year: '1995-2010',
                 keyType: 'ssh-rsa (RSA-1024/2048)',
-                status: 'deprecated',
-                note: 'Deprecated in OpenSSH 9.0 (2022)',
+                status: 'vulnerable',
+                note: 'OpenSSH 8.8 (2021) turned off its SHA-1 signatures by default; RSA keys still work with rsa-sha2-256/512',
               },
               {
                 year: '2009-present',
@@ -269,7 +271,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                 </span>
                 <span className="font-mono text-xs text-foreground">{entry.keyType}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ml-auto ${
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ml-auto ${
                     entry.status === 'pqc'
                       ? 'text-status-success bg-status-success/10 border-status-success/30'
                       : entry.status === 'current-best'
@@ -293,9 +295,11 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               <div className="text-xs font-bold text-primary mb-1">1. Key Exchange (KEX)</div>
               <p className="text-xs text-muted-foreground">
                 Protects session encryption. OpenSSH 8.5+ supports{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">sntrup761x25519-sha512</code>{' '}
+                <code className="type-small bg-muted px-1 rounded">
+                  sntrup761x25519-sha512@openssh.com
+                </code>{' '}
                 hybrid KEX (the default from 9.0). OpenSSH 9.9 adds{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">mlkem768x25519-sha256</code>,
+                <code className="type-small bg-muted px-1 rounded">mlkem768x25519-sha256</code>,
                 enabled by default, and OpenSSH 10.0 makes it the default KEX. This is the control
                 for HNDL against session contents; it works only if both client and server offer it.
               </p>
@@ -308,14 +312,14 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                 after a capable quantum computer exists, so the aim is to retire classical host keys
                 ahead of that point. ML-DSA host key types are described in the Internet-Draft
                 draft-sfluhrer-ssh-mldsa (revision 08 when checked), which writes the names as{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa-44</code>,{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa-65</code> and{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa-87</code>; this lesson
-                uses <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa65</code> as
+                <code className="type-small bg-muted px-1 rounded">ssh-mldsa-44</code>,{' '}
+                <code className="type-small bg-muted px-1 rounded">ssh-mldsa-65</code> and{' '}
+                <code className="type-small bg-muted px-1 rounded">ssh-mldsa-87</code>; this lesson
+                uses <code className="type-small bg-muted px-1 rounded">ssh-mldsa65</code> as
                 shorthand. An Internet-Draft is a work in progress, not a standard. The composite{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
+                <code className="type-small bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
                 algorithm is specified in the SSHM working group draft
-                draft-ietf-sshm-composite-sigs-00, and OpenSSH 10.6 enables it.
+                draft-ietf-sshm-composite-sigs-04, and OpenSSH 10.6 enables it.
               </p>
             </div>
           </div>
@@ -326,7 +330,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
       <LearnSection
         sectionId="package-signing"
         icon={<Package size={24} className="text-primary" />}
-        title="Package Manager Signing: RPM/DEB Migration to ML-DSA"
+        title="Package Manager Signing: Post-Quantum Paths for RPM and DEB"
       >
         <p>
           Package signing is a supply chain integrity mechanism — it proves that the package you
@@ -375,8 +379,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             must ALL support the new algorithm before migration. This is significantly harder than a
             server-side TLS config change. Red Hat&apos;s approach shows one way to stage it: add a
             post-quantum signature beside the existing RSA one, so systems that cannot verify the
-            new signature still verify the old one and newer clients check both. A client without
-            RPM 6 signature support does not check the post-quantum signature at all.
+            new signature still verify the old one and newer clients can check the new one. A client
+            without RPM 6 signature support does not check the post-quantum signature at all.
           </p>
         </div>
       </LearnSection>
@@ -389,9 +393,10 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
       >
         <p>
           <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip> compliance creates a
-          significant challenge for PQC migration: most current FIPS modules were certified before
-          ML-KEM and ML-DSA were standardized. Organizations in regulated industries (government,
-          finance, healthcare) face a temporary conflict between FIPS compliance and PQC deployment.
+          significant challenge for PQC migration: many current operating-system FIPS modules,
+          including ones validated in 2026, list no ML-KEM or ML-DSA. Organizations in regulated
+          industries (government, finance, healthcare) face a temporary conflict between FIPS
+          compliance and PQC deployment.
         </p>
 
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -410,20 +415,22 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <span className="text-xs font-bold text-foreground">{vendor.vendor}</span>
-                      <span className="text-[10px] text-muted-foreground">{vendor.platform}</span>
+                      <span className="type-small text-muted-foreground">{vendor.platform}</span>
                     </div>
-                    <div className="text-[10px] text-muted-foreground">
-                      {vendor.notes.substring(0, 120)}...
+                    <div className="type-small text-muted-foreground">
+                      {vendor.notes.length > 120
+                        ? `${vendor.notes.substring(0, 120)}...`
+                        : vendor.notes}
                     </div>
                   </div>
                   <div className="flex flex-col gap-1 shrink-0">
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold text-center ${pqcLabel.className}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold text-center ${pqcLabel.className}`}
                     >
                       {pqcLabel.label}
                     </span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold text-center ${fipsLabel.className}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold text-center ${fipsLabel.className}`}
                     >
                       {fipsLabel.label}
                     </span>
@@ -442,14 +449,14 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="bg-background rounded p-3 border border-border">
-              <div className="text-[10px] font-bold text-foreground mb-1">FIPS Workloads</div>
+              <div className="type-small font-bold text-foreground mb-1">FIPS Workloads</div>
               <p className="text-xs text-muted-foreground">
                 Existing regulated services continue using the FIPS 140-3 module (classical crypto
                 only). No disruption to compliance posture.
               </p>
             </div>
             <div className="bg-background rounded p-3 border border-border">
-              <div className="text-[10px] font-bold text-foreground mb-1">New PQC Services</div>
+              <div className="type-small font-bold text-foreground mb-1">New PQC Services</div>
               <p className="text-xs text-muted-foreground">
                 Where your assessor accepts PQC services outside the validated boundary, new
                 services can use a non-validated PQC provider: the default OpenSSL provider on
@@ -464,13 +471,13 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Inventory OS crypto components, configure system TLS, migrate SSH host keys, and check
           FIPS compatibility.

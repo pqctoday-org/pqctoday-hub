@@ -38,7 +38,7 @@ const DEBRIEFS: Record<PersonaId, PersonaDebrief> = {
     nextAction:
       'Name the standing owner for each continuing capability and record what residual risk you are explicitly accepting, with a re-evaluation date.',
     evidenceObligation:
-      'A charter, a funded multi-year plan, and a minuted decision at the level that chartered the programme. Sponsorship is not assurance — someone still has to evidence that the work happened.',
+      'A charter, a funded multi-year plan, and a minuted decision at the level that chartered the program. Sponsorship is not assurance — someone still has to evidence that the work happened.',
     nextStop: { label: 'Business tools — charter and roadmap', to: '/business' },
   },
   grc: {
@@ -47,7 +47,7 @@ const DEBRIEFS: Record<PersonaId, PersonaDebrief> = {
     // assurance answers "which obligations applied, and what proves it". Having
     // a sponsor evidences nothing.
     headline:
-      'You ran the programme against one jurisdiction and one scenario. Assurance asks a different question from sponsorship: which obligations actually applied here, and what proves the work happened.',
+      'You ran the program against one jurisdiction and one scenario. Assurance asks a different question from sponsorship: which obligations actually applied here, and what proves the work happened.',
     nextAction:
       'Work the applicability out properly — sector, system scope and effective date, not country alone — then list every criterion you could not evidence and who owns closing it.',
     evidenceObligation:
@@ -56,7 +56,7 @@ const DEBRIEFS: Record<PersonaId, PersonaDebrief> = {
   },
   researcher: {
     headline:
-      'You watched a migration play out under one set of assumptions — a CRQC horizon, a shelf life, a set of parameter choices. Every one of those is a modelling decision, not a measurement.',
+      'You watched a migration play out under one set of assumptions — a CRQC horizon, a shelf life, a set of parameter choices. Every one of those is a modeling decision, not a measurement.',
     nextAction:
       'Change one assumption that the scenario fixed for you — pull the threat horizon in, or lengthen the data shelf life — and work out which decisions in the run would no longer hold.',
     evidenceObligation:
@@ -77,7 +77,7 @@ const DEBRIEFS: Record<PersonaId, PersonaDebrief> = {
   },
   developer: {
     headline:
-      'You moved a programme through its phases. Implementation is where a plan meets a library, a key size and a handshake that has to keep working.',
+      'You moved a program through its phases. Implementation is where a plan meets a library, a key size and a handshake that has to keep working.',
     nextAction:
       'Take one system you migrated in the scenario and work the real change: swap the primitive, run the tests, and see what breaks.',
     evidenceObligation:
@@ -86,10 +86,10 @@ const DEBRIEFS: Record<PersonaId, PersonaDebrief> = {
   },
   'cert-engineer': {
     // No framework seat owns certification (PERSONA_SIM_PRACTICE_NONE), so this
-    // reads the run from outside the programme — as the person whose
-    // certificates the programme was relying on.
+    // reads the run from outside the program — as the person whose
+    // certificates the program was relying on.
     headline:
-      'You watched a programme treat "certified" as a checkbox. Every product it chose depended on a certificate that covers one module, one boundary and one algorithm list.',
+      'You watched a program treat "certified" as a checkbox. Every product it chose depended on a certificate that covers one module, one boundary and one algorithm list.',
     nextAction:
       'Pick one product the scenario relied on and check its record: which algorithms are CAVP-validated, whether the module is listed as in process, and what the certificate actually covers.',
     evidenceObligation:
@@ -111,7 +111,7 @@ const DEBRIEFS: Record<PersonaId, PersonaDebrief> = {
     nextAction:
       'Pick one thing that surprised you and follow it — the harvest-now idea, or why a deadline can matter more than the threat itself.',
     evidenceObligation:
-      'Nothing is owed here. This run demonstrated a programme; it did not test you, and it does not say you could run one.',
+      'Nothing is owed here. This run demonstrated a program; it did not test you, and it does not say you could run one.',
     nextStop: { label: 'Learn — start with the threat', to: '/learn/quantum-threats' },
   },
 }
@@ -128,6 +128,6 @@ export function personaDebrief(seat: string): PersonaDebrief {
 export function completionTypeNote(learnerShare: number): string {
   if (learnerShare >= 0.8) return 'Almost all of this run’s evidence is work you did yourself.'
   if (learnerShare >= 0.4)
-    return 'A meaningful part of this run was demonstrated for you rather than done by you — the debrief below describes the programme, not your practice of it.'
+    return 'A meaningful part of this run was demonstrated for you rather than done by you — the debrief below describes the program, not your practice of it.'
   return 'This run was mostly a demonstration you watched. It shows how a migration goes; it is not a record that you carried one out.'
 }

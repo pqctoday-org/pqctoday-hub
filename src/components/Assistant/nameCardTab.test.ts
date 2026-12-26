@@ -46,4 +46,24 @@ describe('the name card sits on the tab of its record type', () => {
     expect(row.type).toBeUndefined()
     expect(tabOf(row)).toBe('library')
   })
+
+  it("files a name card under its record's own group, so its tab keeps the fixed group order", () => {
+    const card = (tag: string, link: string, type: string) =>
+      nameCardAsRow({
+        kind: 'x',
+        title: 'x',
+        tag,
+        type,
+        link,
+        goLink: `/go/${tag}`,
+        extract: '',
+        taughtIn: [],
+        tryIn: [],
+      })
+    expect(card('LM-008', '/learn/tls-basics', 'module').group).toBe('Learn')
+    expect(card('TOOL:x', '/playground?tool=x', 'tool').group).toBe('Tools')
+    expect(card('LM-001/w:a', '/learn/pqc-101?tab=workshop&step=1', 'step').group).toBe('Tools')
+    expect(card('GL:ml-kem', '/learn?glossary=ML-KEM', 'term').group).toBe('References')
+    expect(card('ALG:ML-KEM', '/algorithms?alg=ML-KEM', 'algorithm').group).toBe('Data pages')
+  })
 })

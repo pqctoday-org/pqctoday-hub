@@ -26,7 +26,7 @@ for (const [name, viewport] of [
       page,
     }) => {
       test.setTimeout(60_000)
-      await page.goto(LESSON)
+      await page.goto(`${LESSON}?tab=learn`)
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 30_000 })
       await expect(page.getByRole('button', { name: /^Jump to section/ })).toHaveCount(0)
       await expect(page.getByText('Your Progress', { exact: true })).toHaveCount(0)
@@ -34,6 +34,7 @@ for (const [name, viewport] of [
       await expect(page.getByRole('region', { name: 'Next step' })).toHaveCount(0)
       await expect(page.getByText('Next step', { exact: true })).toHaveCount(0)
 
+      await page.getByRole('button', { name: 'Open all' }).click()
       const ticks = page.getByRole('checkbox', { name: /^Mark section as read/ })
       await expect(ticks.first()).toBeAttached({ timeout: 30_000 })
       const count = await ticks.count()
@@ -68,6 +69,10 @@ test.describe('Lesson page top bar on a wide screen', () => {
   }) => {
     await seedHub(page, { persona: 'developer' })
     await page.goto(LESSON)
+    // The review mark sits with the page actions in the top bar's "More" menu.
+    await page.getByRole('banner').getByRole('button', { name: 'More utilities' }).click({
+      timeout: 30_000,
+    })
     const badge = page.getByRole('button', { name: /^Reviewed · \w{3} \d{4}\. / })
     await expect(badge).toBeVisible({ timeout: 30_000 })
     await expect(badge).toHaveText(/^Reviewed · \w{3} \d{4}$/)

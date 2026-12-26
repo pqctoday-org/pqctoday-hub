@@ -29,6 +29,7 @@ const manifest: ModuleManifest = {
     step: 'revoke-or-rotate',
     text: 'Open W9 (Revoke or Rotate Matrix) and classify twelve custody items — including an EOA hot wallet, an MPC share, a departed approver device, a token allowance, and an EIP-7702 delegation — to see why sweeping, resharing, and revoking solve different problems.',
   },
+  embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.CustodyLifecycleOpsModule })),
 }
 

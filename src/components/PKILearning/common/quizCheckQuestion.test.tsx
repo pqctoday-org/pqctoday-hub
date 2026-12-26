@@ -62,6 +62,31 @@ describe('toCheckQuestion', () => {
       unmount()
     }
   })
+
+  it('keeps True/False option order fixed and deterministically balances MC correct-answer positions', () => {
+    const tf = QUIZ_QUESTIONS.find((q) => q.type === 'true-false')!
+    expect(toCheckQuestion(tf).options.map((o) => o.id)).toEqual(['true', 'false'])
+
+    const mc = QUIZ_QUESTIONS.filter((q) => q.type === 'multiple-choice' && q.options.length === 4)
+    const firstOrder = toCheckQuestion(mc[0]).options.map((o) => o.id)
+    expect(toCheckQuestion(mc[0]).options.map((o) => o.id)).toEqual(firstOrder)
+
+    const counts = new Map<number, number>([
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [3, 0],
+    ])
+    for (const q of mc) {
+      const check = toCheckQuestion(q)
+      const idx = check.options.findIndex((o) => o.id === check.correctId)
+      expect(idx).toBeGreaterThanOrEqual(0)
+      counts.set(idx, (counts.get(idx) ?? 0) + 1)
+    }
+    for (const c of counts.values()) {
+      expect(c / mc.length).toBeLessThan(0.35)
+    }
+  })
 })
 
 function escape(s: string) {

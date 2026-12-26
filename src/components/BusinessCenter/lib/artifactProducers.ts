@@ -84,8 +84,8 @@ export const ARTIFACT_PRODUCERS: Record<OrphanArtifactType, ArtifactProducer> = 
   'hsm-capacity-plan': { to: '/playground/hsm-capacity', label: 'the HSM capacity calculator' },
   'cert-capacity-plan': { to: '/learn/pki-workshop', label: 'the PKI Workshop module' },
   'protocol-config': {
-    to: '/learn/vpn-ssh-pqc',
-    label: 'the config generator in the VPN and SSH module',
+    to: '/learn/ssh-pqc',
+    label: 'the config generator in the SSH module',
   },
   'vpn-sim-run': { to: '/playground/vpn-sim', label: 'the VPN simulator' },
   'run-manifest': {

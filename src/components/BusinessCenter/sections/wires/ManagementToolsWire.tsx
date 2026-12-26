@@ -67,9 +67,12 @@ export const ManagementToolsWire: React.FC<ManagementToolsWireProps> = ({ metric
       href: '/assess',
     },
     {
-      label: 'FIPS-validated products',
+      label: 'FIPS 140-3 validated in your stack',
       value: metrics.fipsBreakdown.validated,
-      hint: 'From the migrate catalog (validated CMVP)',
+      hint:
+        metrics.bookmarkedProducts.length === 0
+          ? 'Bookmark products on /migrate to check CMVP status'
+          : 'Of your bookmarked products (FIPS 140-3 certificate)',
       href: '/migrate',
     },
   ]
@@ -87,7 +90,7 @@ export const ManagementToolsWire: React.FC<ManagementToolsWireProps> = ({ metric
         }))}
       />
 
-      <p className="text-[11px] text-muted-foreground italic">
+      <p className="type-small text-muted-foreground italic">
         Per NIST CSWP.39 §4.3 + §5.2, the management-tools layer automates discovery and enforcement
         so the Information Repository stays current. The signals above are the user-side of that
         loop — bookmark products, playground prototypes, and infrastructure layers to keep them

@@ -45,7 +45,7 @@ export const EndorseButton: React.FC<EndorseButtonProps> = ({
         className={`inline-flex items-center gap-1.5 text-xs min-h-touch transition-colors ${
           endorsed
             ? 'text-primary bg-primary/15 hover:bg-primary/20'
-            : 'text-primary hover:text-primary/80'
+            : 'text-primary hover:text-primary-hover'
         } ${className ?? ''}`}
         aria-label={
           endorsed ? `You endorsed ${resourceLabel} — view on GitHub` : `Endorse ${resourceLabel}`
@@ -54,7 +54,7 @@ export const EndorseButton: React.FC<EndorseButtonProps> = ({
           endorsed ? `You endorsed this — click to view on GitHub` : `Endorse ${resourceLabel}`
         }
       >
-        <Stamp size={16} className={endorsed ? '' : 'animate-bounce-subtle'} />
+        <Stamp size={16} />
         {endorsed ? 'Endorsed' : label}
       </Button>
     )
@@ -68,14 +68,14 @@ export const EndorseButton: React.FC<EndorseButtonProps> = ({
       className={`p-1.5 h-auto min-h-0 [@media(pointer:coarse)]:min-h-touch [@media(pointer:coarse)]:min-w-touch transition-colors rounded-lg ${
         endorsed
           ? 'text-primary bg-primary/15 ring-1 ring-primary/30 hover:bg-primary/20'
-          : 'text-primary hover:text-primary/80 hover:bg-primary/10'
+          : 'text-primary hover:text-primary-hover hover:bg-primary/10'
       } ${className ?? ''}`}
       aria-label={
         endorsed ? `You endorsed ${resourceLabel} — view on GitHub` : `Endorse ${resourceLabel}`
       }
       title={endorsed ? 'You endorsed this — click to view on GitHub' : `Endorse ${resourceLabel}`}
     >
-      <Stamp size={18} className={endorsed ? '' : 'animate-bounce-subtle'} />
+      <Stamp size={18} />
     </Button>
   )
 }

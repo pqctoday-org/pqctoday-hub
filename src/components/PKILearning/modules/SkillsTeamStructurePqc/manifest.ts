@@ -9,7 +9,7 @@ const manifest: ModuleManifest = {
     { id: 'challenge', label: 'Skills & Core Roles' },
     { id: 'sizing', label: 'Team Sizing & Build' },
     { id: 'training', label: 'Training & Champions' },
-    { id: 'resources', label: 'Resources & Workshop' },
+    { id: 'resources', label: 'Resources & Workshop', optional: true },
   ],
   workshopSteps: [
     { id: 'team-sizing', label: 'Team Sizing Calculator' },
@@ -17,7 +17,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'team-sizing',
-    text: 'Enter your estate size in the Team Sizing Calculator: the 1-FTE-per-500-instances heuristic turns it into a programme FTE estimate, then step 2 assigns a crypto champion per platform team.',
+    text: 'Enter your estate size in the Team Sizing Calculator: it counts one delivery FTE per 500 instances, adds coordination roles (our assumption) and shows the total. Then assign a crypto champion to each platform team in step 2.',
   },
   // reduced 5-tab set (no Tools & Products) — this module is staffing/process
   // methodology (FTE sizing, Crypto Champion roster), not a product category;

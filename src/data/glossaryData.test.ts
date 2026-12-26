@@ -118,3 +118,109 @@ describe('Curious Explorer definitions are stored once, on the main terms', () =
     }
   })
 })
+
+describe('glossary quality guards (duplicates, editorial meta-text, retired aliases)', () => {
+  const ALLOWED_HOMONYM_ACRONYMS = new Set(['der', 'csa'])
+
+  it('has no acronym colliding with another term name except allowlisted homonyms', () => {
+    const fullRawTerms = [
+      ...algorithms,
+      ...protocols,
+      ...standards,
+      ...concepts,
+      ...organizations,
+    ] as { id: string; term: string; acronym?: string }[]
+    const byName = new Map(fullRawTerms.map((t) => [t.term.trim().toLowerCase(), t.id]))
+    const collisions: string[] = []
+    for (const t of fullRawTerms) {
+      const acr = (t.acronym ?? '').trim().toLowerCase()
+      if (!acr || ALLOWED_HOMONYM_ACRONYMS.has(acr)) continue
+      const hitId = byName.get(acr)
+      if (hitId && hitId !== t.id) {
+        collisions.push(`${t.id} (acronym ${t.acronym}) collides with ${hitId}`)
+      }
+    }
+    expect(collisions).toEqual([])
+  })
+
+  it('contains no leaked internal editorial meta-text in definitions or technicalNotes', () => {
+    const fullRawTerms = [
+      ...algorithms,
+      ...protocols,
+      ...standards,
+      ...concepts,
+      ...organizations,
+    ] as { id: string; definition: string; technicalNote?: string }[]
+    const forbidden = /already in this glossary|this entry previously/i
+    const leaks = fullRawTerms
+      .filter((t) => forbidden.test(`${t.definition} ${t.technicalNote ?? ''}`))
+      .map((t) => t.id)
+    expect(leaks).toEqual([])
+  })
+
+  it('gives every main glossary term a non-empty relatedModule link', () => {
+    const fullRawTerms = [
+      ...algorithms,
+      ...protocols,
+      ...standards,
+      ...concepts,
+      ...organizations,
+    ] as { id: string; relatedModule?: string }[]
+    const missing = fullRawTerms.filter((t) => !(t.relatedModule ?? '').trim()).map((t) => t.id)
+    expect(missing).toEqual([])
+  })
+
+  it('resolves retired duplicate glossary IDs to their canonical entries', async () => {
+    await expect(loadGlossaryTermById('ecc')).resolves.toMatchObject({
+      id: 'elliptic-curve-cryptography',
+    })
+    await expect(loadGlossaryTermById('pki')).resolves.toMatchObject({
+      id: 'public-key-infrastructure',
+    })
+    await expect(loadGlossaryTermById('kem')).resolves.toMatchObject({
+      id: 'key-encapsulation-mechanism',
+    })
+    await expect(loadGlossaryTermById('digital-signature')).resolves.toMatchObject({
+      id: 'digital-signatures',
+    })
+  })
+
+  it('includes cryptographically accurate two-sentence plain-English math intuition on core PQC math glossary entries (P2-3)', async () => {
+    const mathIds = [
+      'learning-with-errors',
+      'module-lwe',
+      'short-integer-solution',
+      'hash-based-signatures',
+      'code-based-cryptography',
+      'lattice-based-cryptography',
+      'isogeny-based-cryptography',
+      'ntru-lattice',
+      'multivariate-cryptography',
+    ]
+    for (const id of mathIds) {
+      const term = await loadGlossaryTermById(id)
+      expect(term, id).toBeDefined()
+      expect(term?.plainIntuition?.trim().length ?? 0, id).toBeGreaterThan(80)
+      const sentences = (term?.plainIntuition ?? '')
+        .split(/(?<=[.!?])\s+/)
+        .filter((s) => s.trim().length > 0)
+      expect(sentences.length, `${id} should provide concise 2-sentence intuition`).toBe(2)
+    }
+
+    const lattice = await loadGlossaryTermById('lattice-based-cryptography')
+    expect(lattice?.plainIntuition).toMatch(/short secret vector/)
+    expect(lattice?.plainIntuition).not.toMatch(/perpendicular steps|good basis/i)
+
+    const sis = await loadGlossaryTermById('short-integer-solution')
+    expect(sis?.plainIntuition).toMatch(/needs no hidden trapdoor/i)
+    expect(sis?.plainIntuition).not.toMatch(/without a secret short basis/i)
+
+    const code = await loadGlossaryTermById('code-based-cryptography')
+    expect(code?.plainIntuition).toMatch(/Classic McEliece.*Goppa/)
+    expect(code?.plainIntuition).toMatch(/HQC.*quasi-cyclic/)
+
+    const isogeny = await loadGlossaryTermById('isogeny-based-cryptography')
+    expect(isogeny?.plainIntuition).toMatch(/SIKE.*broken classically/i)
+    expect(isogeny?.plainIntuition).not.toMatch(/resists known quantum shortcuts/i)
+  })
+})

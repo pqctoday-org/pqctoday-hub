@@ -9,7 +9,9 @@ export const CertificationContexts = () => (
     aria-label="Separate certification contexts"
     className="rounded-lg border border-border p-4 space-y-3 text-sm scroll-mt-20"
   >
-    <h3 className="font-semibold">FIPS 140-3, Common Criteria and EUCC are not interchangeable</h3>
+    <h3 className="type-block-title">
+      FIPS 140-3, Common Criteria and EUCC are not interchangeable
+    </h3>
     <dl className="space-y-3">
       <div>
         <dt className="font-semibold">

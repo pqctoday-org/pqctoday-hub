@@ -85,7 +85,7 @@ describe('CardGrid card', () => {
     expect(screen.getByTestId('icon').closest('[aria-hidden="true"]')).not.toBeNull()
     const link = screen.getByRole('link', { name: 'Open Learn' })
     expect(link).toHaveTextContent('›')
-    expect(link.className).toContain('rounded-full')
+    expect(link.className).toContain('rounded-[6px]')
   })
 })
 

@@ -6,8 +6,8 @@
       "list": "MIP",
       "module": "Alibaba Cloud Crypto",
       "vendor": "Alibaba Cloud Computing Ltd.",
-      "nistStage": "Pending Resubmission",
-      "date": "2026-10-22",
+      "nistStage": "Review",
+      "date": "2026-12-03",
       "firstSeen": "2026-09-26"
     },
     {
@@ -88,7 +88,7 @@
       "module": "AWS Key Management Service HSM",
       "vendor": "Amazon Web Services, Inc",
       "nistStage": "Review",
-      "date": "2026-11-10",
+      "date": "2026-11-30",
       "firstSeen": "2026-09-26"
     },
     {
@@ -105,7 +105,7 @@
       "list": "MIP",
       "module": "AWS Key Management Service HSM",
       "vendor": "Amazon Web Services, Inc",
-      "nistStage": "Pending Resubmission",
+      "nistStage": "Review",
       "date": "2026-11-10",
       "firstSeen": "2026-09-26"
     },
@@ -146,21 +146,12 @@
       "firstSeen": "2026-09-26"
     },
     {
-      "product_id": "blackberry-certicom-security-builder-fips-module",
-      "list": "MIP",
-      "module": "Security Builder FIPS Module",
-      "vendor": "Blackberry Limited",
-      "nistStage": "Comment Resolution - CMVP",
-      "date": "2026-11-13",
-      "firstSeen": "2026-09-26"
-    },
-    {
       "product_id": "boringcrypto",
       "list": "MIP",
       "module": "BoringCrypto",
       "vendor": "Google, LLC",
-      "nistStage": "Pending Review",
-      "date": "2026-11-12",
+      "nistStage": "Review",
+      "date": "2026-12-03",
       "firstSeen": "2026-09-26"
     },
     {
@@ -178,7 +169,7 @@
       "module": "BoringCrypto",
       "vendor": "Google, LLC",
       "nistStage": "Comment Resolution - Lab",
-      "date": "2026-07-06",
+      "date": "2026-06-05",
       "firstSeen": "2026-09-26"
     },
     {
@@ -187,7 +178,7 @@
       "module": "BoringCrypto",
       "vendor": "Google, LLC",
       "nistStage": "Comment Resolution - Lab",
-      "date": "2026-06-05",
+      "date": "2026-07-06",
       "firstSeen": "2026-09-26"
     },
     {
@@ -201,6 +192,15 @@
     },
     {
       "product_id": "ciena-wavelogic-6-extreme",
+      "list": "MIP",
+      "module": "WaveLogic 6 Extreme Encryption Modem",
+      "vendor": "Ciena Corporation",
+      "nistStage": "Pending Review",
+      "date": "2026-12-10",
+      "firstSeen": "2026-12-13"
+    },
+    {
+      "product_id": "ciena-wavelogic-6-extreme",
       "list": "IUT",
       "module": "WaveLogic 6 Extreme Encryption Modem",
       "vendor": "Ciena Corporation",
@@ -209,30 +209,12 @@
       "firstSeen": "2026-09-26"
     },
     {
-      "product_id": "ciena-wavelogic-6-extreme",
-      "list": "IUT",
-      "module": "WaveLogic 6 Extreme Encryption Module",
-      "vendor": "Ciena Corporation",
-      "nistStage": "Implementation Under Test",
-      "date": "2025-10-11",
-      "firstSeen": "2026-09-26"
-    },
-    {
       "product_id": "ciq-rocky-linux-cavp-pqc",
       "list": "MIP",
       "module": "CIQ Linux Kernel - Kernel Cryptographic API",
       "vendor": "Ctrl IQ, Inc",
-      "nistStage": "Review",
-      "date": "2026-09-01",
-      "firstSeen": "2026-09-26"
-    },
-    {
-      "product_id": "ciq-rocky-linux-cavp-pqc",
-      "list": "MIP",
-      "module": "Rocky Linux 9 NSS Cryptographic Module",
-      "vendor": "Ctrl IQ, Inc.",
-      "nistStage": "Comment Resolution - CMVP",
-      "date": "2026-11-12",
+      "nistStage": "Comment Resolution - Lab",
+      "date": "2026-11-24",
       "firstSeen": "2026-09-26"
     },
     {
@@ -312,8 +294,8 @@
       "list": "MIP",
       "module": "Dell BSAFE Crypto Module for C 3.1",
       "vendor": "Dell Australia Pty Limited, BSAFE Product Team",
-      "nistStage": "Review",
-      "date": "2026-09-23",
+      "nistStage": "Comment Resolution - Lab",
+      "date": "2026-12-11",
       "firstSeen": "2026-09-26"
     },
     {
@@ -326,13 +308,22 @@
       "firstSeen": "2026-09-26"
     },
     {
-      "product_id": "fortinet-fortios",
+      "product_id": "fortanix-data-security-manager",
       "list": "IUT",
+      "module": "Fortanix DSM Appliance",
+      "vendor": "Fortanix, Inc.",
+      "nistStage": "Implementation Under Test",
+      "date": "2026-11-27",
+      "firstSeen": "2026-12-13"
+    },
+    {
+      "product_id": "fortinet-fortios",
+      "list": "MIP",
       "module": "FortiOS 7.6",
       "vendor": "Fortinet, Inc.",
-      "nistStage": "Implementation Under Test",
-      "date": "2025-11-12",
-      "firstSeen": "2026-09-26"
+      "nistStage": "Pending Review",
+      "date": "2026-12-03",
+      "firstSeen": "2026-12-13"
     },
     {
       "product_id": "fortinet-fortiweb",
@@ -357,8 +348,8 @@
       "list": "MIP",
       "module": "GSP4000 Hardware Security Module",
       "vendor": "Futurex LP",
-      "nistStage": "Pending Review",
-      "date": "2026-10-28",
+      "nistStage": "Review",
+      "date": "2026-11-30",
       "firstSeen": "2026-09-26"
     },
     {
@@ -375,8 +366,8 @@
       "list": "MIP",
       "module": "IBM 4770-001 CCA Hardware Security Module",
       "vendor": "IBM",
-      "nistStage": "Pending Review",
-      "date": "2026-11-06",
+      "nistStage": "Review",
+      "date": "2026-11-18",
       "firstSeen": "2026-11-12"
     },
     {
@@ -393,8 +384,8 @@
       "list": "MIP",
       "module": "Apple corecrypto Module OS 26 [Apple Silicon, Secure Key Store, Hardware, SL2/PHY3]",
       "vendor": "Apple Inc.",
-      "nistStage": "Review",
-      "date": "2026-10-09",
+      "nistStage": "Comment Resolution - Lab",
+      "date": "2026-12-04",
       "firstSeen": "2026-09-26"
     },
     {
@@ -402,8 +393,8 @@
       "list": "MIP",
       "module": "Apple corecrypto Module OS 26 [Apple Silicon, Secure Key Store, Hardware, SL2/PHY3]",
       "vendor": "Apple Inc.",
-      "nistStage": "Review",
-      "date": "2026-10-16",
+      "nistStage": "Comment Resolution - Lab",
+      "date": "2026-12-04",
       "firstSeen": "2026-09-26"
     },
     {
@@ -411,8 +402,8 @@
       "list": "MIP",
       "module": "Apple corecrypto Module OS 26 [Apple silicon, Kernel, Software, SL1]",
       "vendor": "Apple Inc.",
-      "nistStage": "Comment Resolution - Lab",
-      "date": "2026-10-26",
+      "nistStage": "Comment Resolution - CMVP",
+      "date": "2026-11-25",
       "firstSeen": "2026-09-26"
     },
     {
@@ -420,8 +411,8 @@
       "list": "MIP",
       "module": "Apple corecrypto Module OS 26 [Apple silicon, User, Software, SL1]",
       "vendor": "Apple Inc.",
-      "nistStage": "Comment Resolution - Lab",
-      "date": "2026-10-26",
+      "nistStage": "Comment Resolution - CMVP",
+      "date": "2026-11-25",
       "firstSeen": "2026-09-26"
     },
     {
@@ -431,15 +422,6 @@
       "vendor": "Quantum Xchange, Inc",
       "nistStage": "Implementation Under Test",
       "date": "2024-09-24",
-      "firstSeen": "2026-09-26"
-    },
-    {
-      "product_id": "red-hat-enterprise-linux-10-2",
-      "list": "IUT",
-      "module": "Red Hat Enterprise Linux 10 Kernel Cryptographic API",
-      "vendor": "Red Hat, Inc.",
-      "nistStage": "Implementation Under Test",
-      "date": "2025-10-21",
       "firstSeen": "2026-09-26"
     },
     {
@@ -455,15 +437,6 @@
       "product_id": "red-hat-enterprise-linux-10-2",
       "list": "IUT",
       "module": "Red Hat Enterprise Linux FIPS Provider",
-      "vendor": "Red Hat, Inc.",
-      "nistStage": "Implementation Under Test",
-      "date": "2025-10-21",
-      "firstSeen": "2026-09-26"
-    },
-    {
-      "product_id": "red-hat-enterprise-linux-10-pqc",
-      "list": "IUT",
-      "module": "Red Hat Enterprise Linux 10 Kernel Cryptographic API",
       "vendor": "Red Hat, Inc.",
       "nistStage": "Implementation Under Test",
       "date": "2025-10-21",

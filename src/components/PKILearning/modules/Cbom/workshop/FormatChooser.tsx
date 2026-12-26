@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { SAMPLE_INVENTORY } from '@/data/cryptoEstate'
 
 /**
- * Format Chooser — render a real estate asset as a CycloneDX 1.7 crypto-asset
+ * Format Chooser — render a sample estate asset as a CycloneDX 1.7 crypto-asset
  * vs SPDX, side by side, to show why CycloneDX is the practical CBOM today:
  * SPDX 3.0.1 has no dedicated cryptography object model, so the algorithm /
  * key / quantum fields have nowhere to go. Plus a governance feature matrix.
@@ -98,22 +98,29 @@ function cycloneDX(a: (typeof SAMPLE_INVENTORY)[number]) {
 
 function spdx(a: (typeof SAMPLE_INVENTORY)[number]) {
   return {
-    SPDXID: `SPDXRef-${a.id}`,
+    '@context': 'https://spdx.org/rdf/3.0.1/spdx-context.jsonld',
+    type: 'software_Package',
+    spdxId: `https://example.com/spdx/${a.id}`,
+    creationInfo: '_:creationInfo-sample-1',
     name: a.name,
-    // SPDX 3.0.1 has no cryptographic object model — the algorithm, key,
-    // fingerprint and quantum status have no home; at best a free-text comment.
+    // Released SPDX 3.0.1 has no standardized cryptographic object model —
+    // without a shared crypto schema, fields fall back to comments or custom extensions.
     comment: `crypto (unstructured): ${a.currentAlgorithm}`,
-    primaryPackagePurpose: 'OTHER',
+    software_primaryPurpose: 'other',
   }
 }
 
 const MATRIX: { feature: string; cdx: boolean; spdx: boolean }[] = [
-  { feature: 'Dedicated cryptographic object model', cdx: true, spdx: false },
+  { feature: 'Standardized cryptographic object model (released spec)', cdx: true, spdx: false },
   { feature: 'Algorithm + parameter set + quantum level', cdx: true, spdx: false },
   { feature: 'Certificate / key / protocol asset types', cdx: true, spdx: false },
-  { feature: 'Standardized (ECMA-424 / ISO 5962)', cdx: true, spdx: true },
-  { feature: 'Native vulnerability / VEX linkage', cdx: true, spdx: false },
-  { feature: 'License-compliance depth', cdx: false, spdx: true },
+  {
+    feature: 'Standardized BOM baseline (ECMA-424 / ISO 5962:2021 for SPDX 2.2.1)',
+    cdx: true,
+    spdx: true,
+  },
+  { feature: 'Native vulnerability / VEX linkage', cdx: true, spdx: true },
+  { feature: 'Dedicated license-compliance profile depth', cdx: false, spdx: true },
 ]
 
 export function FormatChooser() {
@@ -122,13 +129,13 @@ export function FormatChooser() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <FileText size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">CycloneDX vs SPDX for a CBOM</h3>
+          <h3 className="type-block-title">CycloneDX vs SPDX for a CBOM</h3>
         </div>
         <p className="text-sm text-muted-foreground">
-          Render a real asset in both formats. SPDX 3.0.1 has no cryptography model — the crypto
+          Render a sample asset in both formats. SPDX 3.0.1 has no cryptography model — the crypto
           fields have nowhere to go.
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -154,26 +161,26 @@ export function FormatChooser() {
       </div>
 
       <div className="grid gap-2 lg:grid-cols-2">
-        <div className="glass-panel p-3">
+        <div className="rounded-2xl border border-border bg-card p-3">
           <div className="mb-2 text-xs font-semibold text-status-success">
             CycloneDX 1.7 ✓ expresses the crypto
           </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(cycloneDX(asset), null, 2)}
           </pre>
         </div>
-        <div className="glass-panel p-3">
+        <div className="rounded-2xl border border-border bg-card p-3">
           <div className="mb-2 text-xs font-semibold text-status-error">
             SPDX 3.0.1 ✗ no crypto model
           </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(spdx(asset), null, 2)}
           </pre>
         </div>
       </div>
 
-      <div className="glass-panel p-4">
-        <h4 className="mb-2 text-sm font-semibold text-foreground">Feature matrix</h4>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h4 className="type-block-title mb-2">Feature matrix</h4>
         <div className="space-y-1">
           {MATRIX.map((m) => (
             <div key={m.feature} className="flex items-center justify-between text-xs">

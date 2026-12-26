@@ -20,11 +20,13 @@ import {
   RETENTION_CONFIGS,
   ESTIMATED_CRQC_YEAR,
   CURRENT_YEAR,
+  computeHndlRiskYear,
 } from '../data/sensitivityConstants'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { STORED_DATA_SECTION } from '../data/storedDataSection'
 import { CIA_PRINCIPLES_SECTION } from '../data/ciaPrinciplesSection'
 import { CYBER_RESILIENCY_SECTION } from '../data/cyberResiliencySection'
+import { TagChip } from '@/components/grammar'
 
 interface DataAssetIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -80,7 +82,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           <p className="text-sm text-foreground/90 mt-2">
             <strong>Hub teaching guidance:</strong> Record asset and data types, business use, and
             the potential consequences of losing confidentiality, integrity or availability before
-            prioritising migration work.
+            prioritizing migration work.
           </p>
         </div>
 
@@ -96,11 +98,11 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             },
             {
               title: 'Know Who Wants It',
-              desc: 'Nation-state adversaries prioritize long-retained, high-sensitivity data: defense, financial, healthcare.',
+              desc: 'Data that stays sensitive for a long time, such as defense, financial and health records, is worth storing until it can be read.',
             },
           ].map(({ title, desc }) => (
             <div key={title} className="bg-muted/30 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-1">{title}</h3>
+              <h3 className="type-block-title mb-1">{title}</h3>
               <p className="text-xs text-muted-foreground">{desc}</p>
             </div>
           ))}
@@ -234,29 +236,29 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             </thead>
             <tbody>
               {RETENTION_CONFIGS.map((r) => {
-                const hndlYear = Math.round(ESTIMATED_CRQC_YEAR - r.years)
-                const atRisk = hndlYear <= CURRENT_YEAR
+                const hndlYear = computeHndlRiskYear(r.id)
+                const atRisk = hndlYear === null || hndlYear <= CURRENT_YEAR
                 return (
                   <tr key={r.id} className="border-b border-border/50">
                     <td className="py-2 pr-4 font-medium text-foreground">{r.label}</td>
                     <td className="py-2 pr-4 text-muted-foreground">
-                      {r.years < 1 ? '< 1 yr' : `~${r.years} yr`}
+                      {hndlYear === null
+                        ? 'No end date'
+                        : r.years < 1
+                          ? '< 1 yr'
+                          : `~${r.years} yr`}
                     </td>
                     <td className="py-2 pr-4 font-mono">
                       <span className={atRisk ? 'text-status-error font-bold' : 'text-foreground'}>
-                        {hndlYear}
+                        {hndlYear ?? 'None (always exposed)'}
                       </span>
                     </td>
                     <td className="py-2">
-                      <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
-                          atRisk
-                            ? 'text-status-error bg-status-error/10 border-status-error/30'
-                            : 'text-status-success bg-status-success/10 border-status-success/30'
-                        }`}
+                      <TagChip
+                        className={`px-2 py-0.5 rounded border ${atRisk ? 'text-status-error bg-status-error/10 border-status-error/30' : 'text-status-success bg-status-success/10 border-status-success/30'}`}
                       >
                         {atRisk ? 'At risk now' : 'Window open'}
-                      </span>
+                      </TagChip>
                     </td>
                   </tr>
                 )
@@ -264,6 +266,13 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             </tbody>
           </table>
         </div>
+
+        <p>
+          Migration takes time too. Michele Mosca&apos;s rule of thumb: if the years the data must
+          stay confidential (X) plus the years your migration will take (Y) are more than the years
+          until a CRQC (Z), you already have a problem. The workshop score does not include
+          migration time, so weigh it separately.
+        </p>
 
         <div className="bg-muted/30 rounded-lg p-3 border border-border text-xs text-muted-foreground">
           <strong className="text-foreground">Cross-reference:</strong> The{' '}
@@ -283,17 +292,17 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
         bodyClassName="text-sm text-foreground/80"
       >
         <p>
-          Ten major data protection laws govern how organizations must protect data — and all of
-          them require cryptographic measures that will be affected by the transition to{' '}
-          <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip>. The table below
-          summarizes each law&apos;s PQC relevance and current mandate status.
+          These ten laws, standards and algorithm suites bear on protecting data. Several call for
+          security measures such as cryptography where appropriate, which the move to{' '}
+          <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip> affects. The table
+          below summarizes each one&apos;s PQC relevance and current mandate status.
         </p>
 
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="border-b border-border text-muted-foreground">
-                <th className="text-left py-2 pr-3 font-medium">Law</th>
+                <th className="text-left py-2 pr-3 font-medium">Law or standard</th>
                 <th className="text-left py-2 pr-3 font-medium">Region</th>
                 <th className="text-left py-2 pr-3 font-medium">Data Scope</th>
                 <th className="text-left py-2 pr-3 font-medium">PQC Requirement</th>
@@ -306,19 +315,19 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   name: 'GDPR',
                   region: 'EU',
                   scope:
-                    'Personal data where GDPR Art. 3 applies (for example offering goods or services to, or monitoring the behaviour of, people in the EU)',
-                  req: 'Art. 32 — appropriate technical measures; PQC implied as best practice evolves',
+                    'Personal data where GDPR Art. 3 applies (for example offering goods or services to, or monitoring the behavior of, people in the EU)',
+                  req: 'Art. 32: appropriate technical measures, with encryption as an example; names no PQC algorithm',
                   deadline: null,
                 },
                 {
                   name: 'HIPAA',
                   region: 'US',
                   scope: 'Protected Health Information (ePHI)',
-                  req: '45 CFR §164.312 — encryption where feasible; HHS guidance will update',
+                  req: '45 CFR §164.312: encryption is an addressable specification; no PQC algorithm named',
                   deadline: null,
                 },
                 {
-                  name: 'PCI DSS v4.0',
+                  name: 'PCI DSS v4.0.1',
                   region: 'Global',
                   scope: 'Cardholder data',
                   req: 'Public PCI SSC pages state no PQC algorithm, parameter set or deadline',
@@ -328,28 +337,28 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   name: 'CCPA/CPRA',
                   region: 'California',
                   scope: 'CA resident personal info',
-                  req: 'Reasonable security — crypto practices must evolve with FTC guidance',
+                  req: "Reasonable security procedures and practices; the California Attorney General's CCPA page names no PQC algorithm",
                   deadline: null,
                 },
                 {
                   name: 'PIPL',
                   region: 'China',
                   scope: 'Chinese resident personal info',
-                  req: 'GM algorithm compliance (SM2, SM3, SM4) — cross-border tension with NIST',
+                  req: 'Art. 51: security measures such as encryption and de-identification; names no algorithm',
                   deadline: null,
                 },
                 {
                   name: 'LGPD',
                   region: 'Brazil',
                   scope: 'Brazilian resident personal data',
-                  req: 'Technical and organizational measures — PQC implied as practice matures',
+                  req: 'Technical and organizational measures',
                   deadline: null,
                 },
                 {
                   name: 'PDPA',
                   region: 'Singapore/ASEAN',
                   scope: 'Personal data',
-                  req: 'MAS TRM guidelines align; financial entities expected to plan PQC',
+                  req: 'Separately from the PDPA, the Monetary Authority of Singapore (MAS) advised financial institutions on quantum risk in February 2024',
                   deadline: null,
                 },
                 {
@@ -357,7 +366,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   region: 'EU',
                   scope: 'Essential and important entities',
                   req: 'Cyber risk-management duty: Art. 21(2)(h) requires cryptography policies; EU PQC Roadmap v1.1 coordinates Member State timelines',
-                  deadline: '2024',
+                  deadline: null,
                 },
                 {
                   name: 'DORA',
@@ -371,25 +380,21 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   region: 'US NSS',
                   scope: 'National Security Systems only',
                   req: 'FAQ v2.2: new NSS acquisitions Jan 2027, phase-out Dec 2030, mandated Dec 2031; NSM-10 targets 2035. Federal civilian HVAs/high-impact systems follow EO 14412 & OMB M-26-15 (2030/2031) + directed FAR contractor rule; NIST IR 8547 (final Oct 2026) deprecates classical PKC after 2030 and disallows after 2035',
-                  deadline: '2035',
+                  deadline: '2031',
                 },
               ].map(({ name, region, scope, req, deadline }) => (
                 <tr key={name} className="border-b border-border/50">
                   <td className="py-2 pr-3 font-bold text-foreground">{name}</td>
                   <td className="py-2 pr-3 text-muted-foreground">{region}</td>
                   <td className="py-2 pr-3 text-muted-foreground">{scope}</td>
-                  <td className="py-2 pr-3 text-muted-foreground text-[10px]">{req}</td>
+                  <td className="py-2 pr-3 text-muted-foreground type-small">{req}</td>
                   <td className="py-2">
-                    {deadline ? (
-                      <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
-                          Number(deadline) <= 2025
-                            ? 'text-status-error bg-status-error/10 border-status-error/30'
-                            : 'text-status-warning bg-status-warning/10 border-status-warning/30'
-                        }`}
+                    {deadline && Number(deadline) > 2025 ? (
+                      <TagChip
+                        className={`px-2 py-0.5 rounded border ${Number(deadline) <= 2025 ? 'text-status-error bg-status-error/10 border-status-error/30' : 'text-status-warning bg-status-warning/10 border-status-warning/30'}`}
                       >
                         {deadline}
-                      </span>
+                      </TagChip>
                     ) : (
                       <span className="text-xs text-muted-foreground italic">Ongoing</span>
                     )}
@@ -402,10 +407,10 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
 
         <p className="text-xs text-muted-foreground">
           <strong className="text-foreground">Conflicting requirements:</strong>{' '}
-          <InlineTooltip term="PIPL">PIPL</InlineTooltip>&apos;s GM algorithm mandate (SM2, SM3,
-          SM4) conflicts with NIST-aligned PQC standards for cross-border data controllers.
-          Organizations operating in both China and the EU or US should seek legal guidance on the
-          applicable encryption standard per data flow direction.
+          <InlineTooltip term="PIPL">PIPL</InlineTooltip> names no encryption algorithm, so it does
+          not by itself conflict with NIST&apos;s PQC standards. Organizations operating in both
+          China and the EU or US should seek legal advice on whether other Chinese rules set
+          cryptography requirements for their systems.
         </p>
       </LearnSection>
 
@@ -417,9 +422,11 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
         bodyClassName="text-sm text-foreground/80"
       >
         <p>
-          Four methodologies are available to assess the risk of your data assets from a PQC
-          perspective. This section gives you the conceptual foundation; the{' '}
-          <strong>PQC Risk Management</strong> module applies all four hands-on.
+          Three risk methodologies, plus the risk duties in two EU laws, can guide an assessment of
+          your data assets from a PQC perspective. The scores shown for NIST RMF and DORA/NIS2 are
+          the Hub&apos;s own teaching scores; those documents do not define them. This section gives
+          you the conceptual foundation; the <strong>PQC Risk Management</strong> module applies all
+          of them hands-on.
         </p>
 
         <div className="overflow-x-auto">
@@ -439,7 +446,8 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   name: 'NIST RMF',
                   detail: 'SP 800-37',
                   origin: 'NIST / US Federal',
-                  output: 'FIPS 199 impact level + SP 800-53 control gaps + risk score (1–25)',
+                  output:
+                    'FIPS 199 impact level + SP 800-53 control gaps + Hub teaching score (1–25)',
                   audience: 'US federal agencies, government contractors, DoD',
                   pqc: 'Maps FIPS 199 impact and SP 800-53 SC-12/SC-13 controls to NIST IR 8547 and EO 14412 / OMB M-26-15 migration targets',
                 },
@@ -462,9 +470,9 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                 },
                 {
                   name: 'DORA/NIS2',
-                  detail: 'EU Operational Resilience',
-                  origin: 'European Commission',
-                  output: 'ICT resilience gap score (0–10) + compliance articles affected',
+                  detail: 'EU legal duties, not a risk method',
+                  origin: 'European Parliament and Council',
+                  output: 'Hub teaching score: ICT resilience gap (0–10) + articles affected',
                   audience: 'EU financial entities, essential service operators',
                   pqc: 'Cyber risk-management duties (DORA Art. 9, NIS2 Art. 21(2)(h)) require documented crypto policies; EU PQC Roadmap v1.1 guides timelines',
                 },
@@ -488,8 +496,8 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           <strong className="text-foreground">Which to use?</strong> Most organizations use NIST RMF
           if they are US federal contractors, ISO 27005 if they hold ISO 27001 certification, FAIR
           if they need board-level financial justification, and DORA/NIS2 if they are in scope for
-          EU regulation. For a hands-on deep dive applying all four frameworks to your assets, see
-          the <strong>PQC Risk Management</strong> module.
+          EU regulation. For a hands-on deep dive applying all of these to your assets, see the{' '}
+          <strong>PQC Risk Management</strong> module.
         </p>
       </LearnSection>
 
@@ -555,7 +563,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             {
               step: 4,
               title: 'Sensitivity Scoring Engine',
-              desc: 'Compute a composite PQC urgency score (0–100) per asset using four weighted dimensions. Adjust weights to reflect your priorities.',
+              desc: 'Compute a teaching score of PQC urgency (0–100 scale) per asset from four weighted dimensions. Adjust weights to reflect your priorities.',
             },
             {
               step: 5,
@@ -579,7 +587,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           <Button
             variant="ghost"
             onClick={onNavigateToWorkshop}
-            className="flex items-center gap-2"
+            className="max-md:min-h-touch flex items-center gap-2"
           >
             Start Workshop <ArrowRight size={16} />
           </Button>

@@ -19,16 +19,10 @@ import {
 } from './index'
 
 describe('StickerCard and StoryRow', () => {
-  it('draws the sticker card: ink outline, large radius, offset edge, card fill', () => {
+  it('draws the framed card: 1px rule, 6px radius, flat card fill, no offset edge', () => {
     render(<StickerCard data-testid="c">hello</StickerCard>)
     const el = screen.getByTestId('c')
-    for (const cls of [
-      'border-2',
-      'border-ink',
-      'rounded-3xl',
-      'bg-card',
-      'shadow-[0_6px_0_hsl(var(--edge))]',
-    ])
+    for (const cls of ['border', 'border-border', 'rounded-[6px]', 'bg-card', 'shadow-none'])
       expect(el.className).toContain(cls)
   })
 
@@ -55,32 +49,26 @@ describe('StickerCard and StoryRow', () => {
     expect(cls).not.toContain('p-5')
   })
 
-  it('draws the row: thin border, 16px corners, no offset edge', () => {
+  it('draws the row: 1px bottom rule, open surface, no offset edge', () => {
     render(<StoryRow data-testid="r">row</StoryRow>)
     const el = screen.getByTestId('r')
-    expect(el.className).toContain('border border-border')
-    expect(el.className).toContain('rounded-2xl')
-    expect(el.className).not.toContain('shadow')
+    expect(el.className).toContain('border-b border-border')
+    expect(el.className).toContain('rounded-none')
+    expect(el.className).not.toContain('shadow-[0_')
   })
 })
 
 describe('StoryButton', () => {
-  it('defaults to a primary pill with the ink outline, offset edge and a 44px minimum height', () => {
+  it('defaults to a primary 6px button with solid teal fill and a 44px minimum height', () => {
     render(<StoryButton>Continue</StoryButton>)
     const b = screen.getByRole('button', { name: 'Continue' })
     expect(b.getAttribute('type')).toBe('button')
-    for (const cls of [
-      'rounded-full',
-      'border-2',
-      'border-ink',
-      'bg-primary',
-      'min-h-touch',
-      'shadow-[0_4px_0_hsl(var(--edge))]',
-    ])
+    for (const cls of ['rounded-[6px]', 'border', 'border-primary', 'bg-primary', 'min-h-touch'])
       expect(b.className).toContain(cls)
+    expect(b.className).not.toContain('shadow-[0_')
   })
 
-  it('secondary has the outline and no edge; quiet has neither border nor edge and is underlined', () => {
+  it('secondary has the 1px border and no edge; quiet has neither border nor edge', () => {
     render(
       <>
         <StoryButton variant="secondary">Next</StoryButton>
@@ -88,19 +76,19 @@ describe('StoryButton', () => {
       </>
     )
     const s = screen.getByRole('button', { name: 'Next' })
-    expect(s.className).toContain('border-ink')
-    expect(s.className).not.toContain('shadow')
+    expect(s.className).toContain('border-border')
+    expect(s.className).not.toContain('shadow-[0_')
     const q = screen.getByRole('button', { name: 'Why this?' })
-    expect(q.className).toContain('underline')
+    expect(q.className).toContain('border-transparent')
     expect(q.className).not.toContain('border-2')
-    expect(q.className).not.toContain('shadow')
+    expect(q.className).not.toContain('shadow-[0_')
   })
 
-  it('shows the focus ring (3px, offset 2px, ring colour) and fires onClick', () => {
+  it('shows the focus ring (2px, offset 2px, ring colour) and fires onClick', () => {
     const onClick = vi.fn()
     render(<StoryButton onClick={onClick}>Go</StoryButton>)
     const b = screen.getByRole('button', { name: 'Go' })
-    expect(b.className).toContain('focus-visible:outline-3')
+    expect(b.className).toContain('focus-visible:outline-2')
     expect(b.className).toContain('focus-visible:outline-offset-2')
     expect(b.className).toContain('focus-visible:outline-ring')
     fireEvent.click(b)
@@ -120,16 +108,16 @@ describe('StoryButton', () => {
 })
 
 describe('Chip and StatusChip', () => {
-  it('a static chip is a plain label with no outline', () => {
+  it('a static chip is a 4px-radius label with no cartoon outline', () => {
     render(<Chip data-testid="c">Lesson</Chip>)
     const el = screen.getByTestId('c')
     expect(el.tagName).toBe('SPAN')
     expect(el.className).toContain('bg-chip')
-    expect(el.className).toContain('rounded-full')
+    expect(el.className).toContain('rounded-[4px]')
     expect(el.className).not.toContain('border-ink')
   })
 
-  it('an interactive chip is a button with the 2px ink outline and a pressed state', () => {
+  it('an interactive chip is a button with a 1px border and a pressed state', () => {
     const onClick = vi.fn()
     render(
       <Chip onClick={onClick} pressed>
@@ -137,8 +125,8 @@ describe('Chip and StatusChip', () => {
       </Chip>
     )
     const b = screen.getByRole('button', { name: 'Tools' })
-    expect(b.className).toContain('border-2')
-    expect(b.className).toContain('border-ink')
+    expect(b.className).toContain('border')
+    expect(b.className).toContain('border-highlight-border')
     expect(b.getAttribute('aria-pressed')).toBe('true')
     fireEvent.click(b)
     expect(onClick).toHaveBeenCalledTimes(1)
@@ -183,16 +171,17 @@ describe('Eyebrow', () => {
       </>
     )
     const e = screen.getByTestId('e')
-    for (const cls of ['uppercase', 'font-extrabold', 'tracking-[0.14em]', 'text-heading'])
+    // type-eyebrow carries the uppercase and letter spacing (grammar-tokens.css).
+    for (const cls of ['type-eyebrow', 'font-bold', 'text-muted-foreground'])
       expect(e.className).toContain(cls)
     const p = screen.getByTestId('p')
-    for (const cls of ['bg-ribbon', 'border-2', 'border-ink', 'rounded-full'])
+    for (const cls of ['bg-ribbon', 'border', 'border-border', 'rounded-[4px]'])
       expect(p.className).toContain(cls)
   })
 })
 
 describe('StoryInput and StoryTextarea', () => {
-  it('draw an outlined card-fill field with 16px corners', () => {
+  it('draw a 1px-ruled card-fill field with 6px corners', () => {
     render(
       <>
         <StoryInput aria-label="Ask" />
@@ -202,14 +191,13 @@ describe('StoryInput and StoryTextarea', () => {
     const i = screen.getByLabelText('Ask')
     const t = screen.getByLabelText('Comment')
     for (const el of [i, t]) {
-      expect(el.className).toContain('border-2')
-      expect(el.className).toContain('border-ink')
+      expect(el.className).toContain('border')
+      expect(el.className).toContain('border-input')
       expect(el.className).toContain('bg-card')
-      expect(el.className).toContain('focus-visible:outline-3')
+      expect(el.className).toContain('focus-visible:outline-2')
     }
-    // The boards' fields have 16px corners, single-line and text area alike (blocks lane, decision 35).
-    expect(i.className).toContain('rounded-2xl')
-    expect(t.className).toContain('rounded-2xl')
+    expect(i.className).toContain('rounded-[6px]')
+    expect(t.className).toContain('rounded-[6px]')
   })
 
   it('marks an error through aria-invalid', () => {
@@ -233,7 +221,7 @@ describe('StepBar', () => {
     const current = screen.getByRole('button', { name: /Try/ })
     expect(current.getAttribute('aria-current')).toBe('step')
     expect(current.className).toContain('bg-highlight')
-    expect(current.className).toContain('border-[3px]')
+    expect(current.className).toContain('border-highlight-border')
     const read = screen.getByRole('button', { name: /Read/ })
     expect(read.hasAttribute('aria-current')).toBe(false)
     expect(screen.getAllByText('Completed')).toHaveLength(1)

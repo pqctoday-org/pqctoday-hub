@@ -58,9 +58,7 @@ export const RecommendedPathBanner = ({ personaId, onResume }: RecommendedPathBa
           <Route className="text-primary shrink-0 mt-0.5" size={18} aria-hidden="true" />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-0.5">
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                Your path
-              </span>
+              <span className="type-eyebrow text-muted-foreground">Your path</span>
               <span className="text-sm font-semibold text-gradient">{persona.label}</span>
             </div>
             <p className="text-xs text-muted-foreground">

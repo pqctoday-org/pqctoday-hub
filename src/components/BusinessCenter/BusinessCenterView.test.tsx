@@ -7,6 +7,7 @@ import '@testing-library/jest-dom'
 import { CSWP39_ZONE_DETAILS, CSWP39_ZONE_ORDER } from '@/data/cswp39ZoneData'
 import { useCommandCenterOnboardingStore } from '@/store/useCommandCenterOnboardingStore'
 import { BUSINESS_TOOLS } from './businessToolsRegistry'
+import { PERSONAS } from '@/data/learningPersonas'
 
 /** The zone panels on show: one at a time, the zone the address or the role's lens names. */
 const shownZones = () => CSWP39_ZONE_ORDER.filter((z) => document.getElementById(`zone-${z}`))
@@ -420,11 +421,12 @@ describe('BusinessCenterView', () => {
     renderView()
 
     // The learning bar is a closed section after the plan: open it.
+    const execEssentialsCount = PERSONAS.executive.essentials.filter((id) => id !== 'quiz').length
     const opener = screen.getByRole('button', { name: /Executive Learning Path/ })
-    expect(within(opener).getByText('0/6 modules')).toBeVisible()
+    expect(within(opener).getByText(`0/${execEssentialsCount} modules`)).toBeVisible()
     fireEvent.click(opener)
     const panel = document.getElementById(opener.getAttribute('aria-controls')!)!
-    expect(within(panel).getByText('0/6 modules')).toBeVisible()
+    expect(within(panel).getByText(`0/${execEssentialsCount} modules`)).toBeVisible()
   })
 
   it('renders a §-reference on the zone panel on show', () => {
@@ -655,9 +657,7 @@ describe('BusinessCenterView empty profile with zone links', () => {
 
     // The walkthrough is a closed section ("Board pack in 3 steps"): open it, then jump.
     fireEvent.click(screen.getByRole('button', { name: /Board pack in 3 steps/ }))
-    fireEvent.click(
-      screen.getByRole('button', { name: 'jump straight to the full zone map below' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'jump straight to the full zone map' }))
 
     expect(screen.queryByText(WELCOME)).not.toBeInTheDocument()
     // The executive's lens zone (Governance) is the one on show.

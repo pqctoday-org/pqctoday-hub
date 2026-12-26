@@ -15,6 +15,7 @@ import {
   type ScanResult,
 } from '../data/testingConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 const RISK_COLOR = (score: number) => {
   if (score >= 80) return 'text-destructive'
@@ -113,8 +114,8 @@ export const ActivePQCScanner: React.FC = () => {
         <ScanSearch size={16} className="text-primary mt-0.5 shrink-0" />
         <p className="text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">Simulating:</span> pqcscan (Anvil Secure)
-          active endpoint probe. Sends TLS/SSH/IKEv2 handshake to each target and inspects
-          negotiated algorithms.{' '}
+          active endpoint probe. Sends a TLS or SSH handshake to each target and inspects negotiated
+          algorithms. pqcscan does not scan IKEv2: the IKEv2 row stands for a separate IKE probe.{' '}
           <span className="text-status-warning">
             Active mode — connection attempts made to each target.
           </span>
@@ -129,7 +130,7 @@ export const ActivePQCScanner: React.FC = () => {
             variant="ghost"
             key={p}
             onClick={() => setFilterProto(p)}
-            className={`text-xs px-3 py-1 rounded-full border transition-colors ${
+            className={`max-md:min-h-touch text-xs px-3 py-1 rounded-full border transition-colors ${
               filterProto === p
                 ? 'bg-primary text-primary-foreground border-primary font-semibold'
                 : 'bg-background/60 text-muted-foreground border-border hover:border-primary/50'
@@ -143,14 +144,14 @@ export const ActivePQCScanner: React.FC = () => {
             <Button
               variant="ghost"
               onClick={selectAll}
-              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors"
+              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors max-md:min-h-touch"
             >
               Select all
             </Button>
           )}
           {!scanned ? (
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={runScan}
               disabled={selected.size === 0 || scanning}
               className="text-xs px-4 py-1.5 rounded font-semibold disabled:opacity-40 transition-colors"
@@ -158,12 +159,12 @@ export const ActivePQCScanner: React.FC = () => {
               {scanning
                 ? 'Scanning…'
                 : `Scan ${selected.size} target${selected.size !== 1 ? 's' : ''}`}
-            </Button>
+            </RoleButton>
           ) : (
             <Button
               variant="ghost"
               onClick={resetScan}
-              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors"
+              className="text-xs px-3 py-1.5 bg-muted text-muted-foreground border border-border rounded hover:text-foreground transition-colors max-md:min-h-touch"
             >
               Reset
             </Button>
@@ -180,7 +181,7 @@ export const ActivePQCScanner: React.FC = () => {
               size="tile"
               key={t.id}
               onClick={() => toggleTarget(t.id)}
-              className={`text-left p-3 rounded-lg border transition-all ${
+              className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all ${
                 selected.has(t.id)
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:border-border/80'
@@ -197,11 +198,9 @@ export const ActivePQCScanner: React.FC = () => {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span
-                  className={`text-xs px-1.5 py-0.5 rounded border uppercase font-semibold ${PROTO_BADGE[t.protocol]}`}
-                >
+                <TagChip className={`px-1.5 py-0.5 rounded border ${PROTO_BADGE[t.protocol]}`}>
                   {t.protocol}
-                </span>
+                </TagChip>
                 <span className="text-xs text-muted-foreground">{t.description}</span>
               </div>
             </Button>
@@ -225,15 +224,15 @@ export const ActivePQCScanner: React.FC = () => {
           {/* Summary */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="p-3 rounded-lg border border-destructive/30 bg-destructive/5 text-center">
-              <div className="text-2xl font-bold text-destructive">{criticalCount}</div>
+              <div className="type-stat text-destructive">{criticalCount}</div>
               <div className="text-xs text-muted-foreground">Critical / High Risk</div>
             </div>
             <div className="p-3 rounded-lg border border-status-info/30 bg-status-info/5 text-center">
-              <div className="text-2xl font-bold text-status-info">{hybridCount}</div>
+              <div className="type-stat text-status-info">{hybridCount}</div>
               <div className="text-xs text-muted-foreground">Hybrid PQC</div>
             </div>
             <div className="p-3 rounded-lg border border-status-success/30 bg-status-success/5 text-center">
-              <div className="text-2xl font-bold text-status-success">{safeCount}</div>
+              <div className="type-stat text-status-success">{safeCount}</div>
               <div className="text-xs text-muted-foreground">Quantum-Safe</div>
             </div>
           </div>
@@ -254,11 +253,11 @@ export const ActivePQCScanner: React.FC = () => {
                           <span className="font-mono text-sm font-semibold text-foreground">
                             {target.hostname}:{target.port}
                           </span>
-                          <span
-                            className={`text-xs px-1.5 py-0.5 rounded border uppercase font-semibold ${PROTO_BADGE[target.protocol]}`}
+                          <TagChip
+                            className={`px-1.5 py-0.5 rounded border ${PROTO_BADGE[target.protocol]}`}
                           >
                             {target.protocol}
-                          </span>
+                          </TagChip>
                         </div>
                         <div className="flex items-center gap-2">
                           <span
@@ -274,9 +273,7 @@ export const ActivePQCScanner: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
-                        <span
-                          className={`text-2xl font-bold tabular-nums ${RISK_COLOR(r.riskScore)}`}
-                        >
+                        <span className={`type-stat ${RISK_COLOR(r.riskScore)}`}>
                           {r.riskScore}
                         </span>
                         <span className="text-xs text-muted-foreground">risk score</span>

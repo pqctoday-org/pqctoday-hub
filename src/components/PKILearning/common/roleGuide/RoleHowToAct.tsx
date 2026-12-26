@@ -82,7 +82,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       const meta = PHASE_META[phase]
       const items = actionsByPhase[phase]
       if (items.length === 0) continue
-      lines.push(`## ${meta.label}`, '')
+      lines.push(`## ${data.phaseLabels?.[phase] ?? meta.label}`, '')
       for (const item of items) {
         lines.push(`### ${item.title}`, '', item.description, '')
         for (const check of item.checklist) {
@@ -136,11 +136,11 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       {/* Progress Bar */}
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Rocket size={18} className="text-primary" />
             Action Plan Progress
           </h3>
-          <span className="text-lg font-bold text-primary">{completionPct}%</span>
+          <span className="type-stat text-primary">{completionPct}%</span>
         </div>
         <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
           <div
@@ -156,7 +156,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       {/* Quick Wins */}
       {data.quickWins.length > 0 && (
         <div className="glass-panel p-6">
-          <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <Zap size={18} className="text-status-warning" />
             Quick Wins &mdash; Start Today
           </h3>
@@ -186,7 +186,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
 
       {/* Phased Action Plan */}
       <div>
-        <h3 className="text-lg font-semibold text-foreground mb-4">Phased Action Plan</h3>
+        <h3 className="type-block-title mb-4">Phased Action Plan</h3>
         <div className="space-y-6">
           {PHASES.map((phase) => {
             const items = actionsByPhase[phase]
@@ -198,7 +198,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
                   <span
                     className={`px-2.5 py-1 text-xs font-bold rounded-full border ${meta.bgClass}`}
                   >
-                    {meta.label}
+                    {data.phaseLabels?.[phase] ?? meta.label}
                   </span>
                 </div>
                 <div className="space-y-4 ml-1 pl-4 border-l-2 border-border">
@@ -210,7 +210,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
                       <div key={item.id} className="glass-panel p-4">
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <div>
-                            <h4 className="text-sm font-semibold text-foreground">{item.title}</h4>
+                            <h4 className="type-block-title">{item.title}</h4>
                             <p className="text-xs text-muted-foreground">{item.description}</p>
                           </div>
                           <span className="text-xs text-muted-foreground whitespace-nowrap">
@@ -264,7 +264,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       {/* KPI Metrics */}
       {data.kpiMetrics.length > 0 && (
         <div className="glass-panel p-6">
-          <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <Target size={18} className="text-primary" />
             Success Metrics
           </h3>
@@ -272,7 +272,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
             {data.kpiMetrics.map((kpi) => (
               <div key={kpi.label} className="bg-muted/50 rounded-lg p-3 border border-border">
                 <div className="text-xs font-bold text-primary mb-1">{kpi.label}</div>
-                <div className="text-lg font-bold text-foreground">{kpi.target}</div>
+                <div className="type-stat text-foreground">{kpi.target}</div>
                 <p className="text-xs text-muted-foreground mt-1">{kpi.description}</p>
               </div>
             ))}
@@ -284,7 +284,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
       <div className="glass-panel p-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Export Your Action Plan</h3>
+            <h3 className="type-block-title">Export Your Action Plan</h3>
             <p className="text-xs text-muted-foreground">
               Download your personalized plan with all checked items preserved.
             </p>

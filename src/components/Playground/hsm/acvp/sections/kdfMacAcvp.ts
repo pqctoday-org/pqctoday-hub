@@ -258,9 +258,10 @@ export async function runKmacAcvpSection(ctx: ClassicalSectionCtx): Promise<void
         if (v.why) {
           // The committee-number rows exist only on an engine that advertises
           // CKM_KMAC128. They are not emitted as skipped placeholders: the coverage
-          // registry lists a row only for a mechanism a shipped engine has. When an
-          // engine build with the committee's KMAC numbers ships, register these ids
-          // (kmac128-nist-draft-<tg>-<tc>-{engine}) and regenerate the evidence.
+          // registry lists a row only for a mechanism a shipped engine has. The Rust
+          // engine ships the committee's number, so its rows
+          // (kmac128-nist-draft-<tg>-<tc>-rust) are registered in testRegistry.ts
+          // (acvp.35c); the C++ engine does not advertise it and has none.
           if (v.draft) continue
           await skipRow(ctx, { id, algorithm, testCase, meta, why: v.why })
           continue

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import type { ReactNode } from 'react'
 import { FileClock, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { EndorseButton } from '@/components/ui/EndorseButton'
@@ -8,6 +7,7 @@ import { FlagButton } from '@/components/ui/FlagButton'
 import { useTopBarDensity } from '@/components/Layout/topBarDensity'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
+import { pageDataSourceText, type PageActions } from '@/store/usePageActionsStore'
 
 export interface PageActionStripProps {
   /**
@@ -18,11 +18,11 @@ export interface PageActionStripProps {
    */
   title?: string
   /**
-   * Pre-formatted freshness string, e.g.
-   * "timeline_07312026.csv • Updated: 7/31/2026". Renders the info icon
-   * (tooltip = this exact string) only when set.
+   * The page's data file (`inPage` when the page draws its own Data source lines). Renders
+   * Info, which scrolls to the page's Data source line at the bottom of the main block and moves
+   * focus to it (owner decision, 6 Dec 2026: the earlier pop-over is gone).
    */
-  dataSource?: string
+  dataSource?: PageActions['dataSource']
   /**
    * True while the page's freshness metadata is still being fetched.
    * Shows a skeleton placeholder instead of rendering nothing — fixes the
@@ -63,6 +63,22 @@ export interface PageActionStripProps {
  * (Ask/Share/FAQ/Sources/Glossary/Guide/Search) — small text-[11px] labels,
  * ghost/no-border styling, not a different button style living side by side.
  */
+/**
+ * Info: brings the page's Data source line (the grammar's DataSourceLine, at the bottom of the
+ * main block) into view and moves focus to it, so a keyboard or screen-reader user lands on it.
+ */
+export function goToDataSourceLine(): void {
+  // The first line a reader can see (a page with one line per tab keeps the others hidden).
+  const line = [
+    ...document.querySelectorAll<HTMLElement>('#main-content [data-fixed-line="data-source"]'),
+  ].find((el) => !el.closest('[hidden]') && el.checkVisibility?.() !== false)
+  if (!line) return
+  if (!line.hasAttribute('tabindex')) line.setAttribute('tabindex', '-1')
+  const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  line.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' })
+  line.focus({ preventScroll: true })
+}
+
 export const PageActionStrip = ({
   title,
   dataSource,
@@ -86,68 +102,7 @@ export const PageActionStrip = ({
   const hasAnything =
     showInfo || Boolean(onExport) || Boolean(endorseUrl) || Boolean(flagUrl) || Boolean(extra)
 
-  // 2026-08-01 bug fix ("info does not seem to work"): this used to be a
-  // plain <span title=...> — a hover-only native tooltip with no click
-  // behavior at all, so clicking it visibly did nothing (and it was
-  // unreachable by touch/keyboard). Now a real toggleable popover, same
-  // click-outside/Escape pattern used elsewhere in this app (e.g. the old
-  // RegionIndustryPill).
-  //
-  // 2026-08-18 bug fix ("nothing happens when I click"): the popover used to
-  // be `absolute` inside this strip. MainLayout's top bar wraps the strip in
-  // a `flex-nowrap overflow-x-auto` row (added 2026-08-01 to stop the two
-  // button clusters from overlapping) — per the CSS overflow spec, setting
-  // only overflow-x forces the browser to compute overflow-y as 'auto' too,
-  // so that 40px-tall row silently clipped the popover the instant it
-  // dropped below the row's own bounds. Portal it to `document.body` and
-  // position it from the trigger's live bounding rect instead, same pattern
-  // `InlineTooltip.tsx` already uses for exactly this class of problem.
-  const [infoOpen, setInfoOpen] = useState(false)
-  const [infoPosition, setInfoPosition] = useState<{ top: number; left: number } | null>(null)
-  const infoTriggerRef = useRef<HTMLButtonElement>(null)
-  const infoPopoverRef = useRef<HTMLDivElement>(null)
-
-  const toggleInfo = () => {
-    if (infoOpen) {
-      setInfoOpen(false)
-      return
-    }
-    const rect = infoTriggerRef.current?.getBoundingClientRect()
-    if (rect) {
-      const popoverWidth = 288 // w-72
-      setInfoPosition({
-        top: rect.bottom + 8,
-        left: Math.max(8, Math.min(rect.left, window.innerWidth - popoverWidth - 8)),
-      })
-    }
-    setInfoOpen(true)
-  }
-
-  useEffect(() => {
-    if (!infoOpen) return
-    const onPointerDown = (e: MouseEvent) => {
-      if (
-        infoTriggerRef.current?.contains(e.target as Node) ||
-        infoPopoverRef.current?.contains(e.target as Node)
-      )
-        return
-      setInfoOpen(false)
-    }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setInfoOpen(false)
-    }
-    // A scroll can move the trigger relative to the viewport without moving
-    // this fixed-position popover — close rather than let it drift/misalign.
-    const onScroll = () => setInfoOpen(false)
-    document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    window.addEventListener('scroll', onScroll, { capture: true })
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('scroll', onScroll, { capture: true })
-    }
-  }, [infoOpen])
+  const dataSourceText = pageDataSourceText(dataSource)
 
   if (!hasAnything) return null
 
@@ -165,40 +120,18 @@ export const PageActionStrip = ({
       {!showSkeleton && dataSource && (
         <>
           <Button
-            ref={infoTriggerRef}
             variant="ghost"
-            onClick={toggleInfo}
-            aria-haspopup="dialog"
-            aria-expanded={infoOpen}
+            onClick={goToDataSourceLine}
             className={cn(
               'flex items-center gap-1 px-2 py-1.5 h-auto rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors',
               compactButton
             )}
-            aria-label={`Data source: ${dataSource}`}
-            title={dataSource}
+            aria-label={dataSourceText ? `Data source: ${dataSourceText}` : 'Data source'}
+            title={dataSourceText ?? 'Data source'}
           >
             <FileClock size={13} aria-hidden="true" />
             {!iconOnly && <span>Info</span>}
           </Button>
-          {infoOpen &&
-            infoPosition &&
-            createPortal(
-              <div
-                ref={infoPopoverRef}
-                role="dialog"
-                aria-label="Data source"
-                style={{
-                  position: 'fixed',
-                  top: infoPosition.top,
-                  left: infoPosition.left,
-                  zIndex: 9999,
-                }}
-                className="glass-panel rounded-2xl w-72 p-3 text-xs text-foreground"
-              >
-                {dataSource}
-              </div>,
-              document.body
-            )}
         </>
       )}
       {onExport && (

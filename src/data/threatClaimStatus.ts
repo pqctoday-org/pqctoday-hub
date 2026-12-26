@@ -170,6 +170,11 @@ export function sourceFactLines(
       key: 'quality',
       text: 'Source class: supporting or publisher source; scope is limited',
     })
+  else if (threat.sourceUrlQuality === 'url_needs_review')
+    lines.push({
+      key: 'quality',
+      text: 'Source class: under editorial source review',
+    })
   if (threat.peerReviewed)
     lines.push({ key: 'peer', text: `Peer reviewed: ${threat.peerReviewed}` })
   const bodies = (threat.vettingBody ?? []).map((b) => b.trim()).filter(Boolean)

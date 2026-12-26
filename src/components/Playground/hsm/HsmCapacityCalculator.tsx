@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react'
 import {
   DeltaTable,
+  Expander,
   RoleButton,
   SetupSheet,
   Verdict,
@@ -52,7 +53,7 @@ export function PqcReadinessVerdict({
 }) {
   return (
     <div className="glass-panel p-4 space-y-2">
-      <h3 className="font-semibold">Educational scenario comparison</h3>
+      <h3 className="type-block-title">Educational scenario comparison</h3>
       <p className="text-sm text-muted-foreground">
         Results depend on the selected fictional rates and recipes across {numLocations} sites. They
         do not establish production readiness or a hardware replacement ratio.
@@ -61,7 +62,7 @@ export function PqcReadinessVerdict({
         <p key={s.key} className="text-sm">
           {s.label}:{' '}
           {s.supported
-            ? `${format(s.requiredWithRedundancy)} modelled devices required; ${format(s.deployedHsms)} allocated. ${s.sufficient ? 'All sites meet the selected model.' : 'At least one site falls short of the selected model.'}`
+            ? `${format(s.requiredWithRedundancy)} modeled devices required; ${format(s.deployedHsms)} allocated. ${s.sufficient ? 'All sites meet the selected model.' : 'At least one site falls short of the selected model.'}`
             : `Unsupported operation: ${s.unsupportedAlgorithms.map((a) => ALGO_LABELS[a]).join(', ')}. No capacity result.`}
         </p>
       ))}
@@ -87,9 +88,12 @@ export function TpsToHsmExplainer({
   const nPlus1 = r > 0 ? r + 1 : 0
   const selectedLocal = redundancy === 'n+1' ? nPlus1 : r * 2
   return (
-    <details className="glass-panel p-4" open>
-      <summary className="font-semibold cursor-pointer">How TPS becomes HSM count</summary>
-      <ol className="list-decimal pl-5 space-y-2 mt-3 text-sm">
+    <Expander
+      defaultOpen
+      className="glass-panel px-4 py-2 border-b-0"
+      title="How TPS becomes HSM count"
+    >
+      <ol className="list-decimal pl-5 space-y-2 mt-2 text-sm">
         <li>Multiply per-site transactions by each recipe's operation counts.</li>
         <li>
           Sum operation demand ÷ assumed rate across algorithms. This assumes shared device time.
@@ -122,7 +126,7 @@ export function TpsToHsmExplainer({
           </p>
         </div>
       )}
-    </details>
+    </Expander>
   )
 }
 
@@ -137,7 +141,7 @@ function ScenarioTable({ scenarios }: { scenarios: ScenarioResult[] }) {
   const base = scenarios[0]
   return (
     <div className="space-y-2">
-      <h3 className="font-semibold">Per-site requirements and actual allocations</h3>
+      <h3 className="type-block-title">Per-site requirements and actual allocations</h3>
       <DeltaTable
         caption="Site allocations compared with requirements"
         rowHeader="Scenario"
@@ -188,7 +192,7 @@ function ProfileControls({
 }) {
   return (
     <div className="space-y-3">
-      <h4 className="font-semibold">{profile.name}</h4>
+      <h4 className="type-block-title">{profile.name}</h4>
       <p className="text-xs text-muted-foreground">{profile.sourceNote}</p>
       {algos.map((a) => (
         <NumberControl
@@ -394,7 +398,7 @@ export function HsmCapacityCalculator() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4 space-y-2">
-        <h2 className="text-lg font-semibold">HSM workload and capacity explorer</h2>
+        <h2 className="type-section-title">HSM workload and capacity explorer</h2>
         <p className="text-sm text-muted-foreground">{HSM_MODEL_ASSUMPTIONS}</p>
         <p className="text-sm">
           PQC TLS example: entirely PQC certificate chain, hybrid classical + ML-KEM exchange. This
@@ -486,7 +490,7 @@ export function HsmCapacityCalculator() {
         </RoleButton>
       </SetupSheet>
       <section className="space-y-3">
-        <h3 className="font-semibold">General-purpose workloads</h3>
+        <h3 className="type-block-title">General-purpose workloads</h3>
         <p className="text-sm">
           {format(scenarios[0].perSiteTps)} transactions/s per site;{' '}
           {format(scenarios[0].aggregateTps)} transactions/s across {sites} equally loaded sites.
@@ -510,15 +514,14 @@ export function HsmCapacityCalculator() {
                 value={state[u.id].tps}
                 onChange={(tps) => update(u.id, { tps })}
               />
-              <details className="text-xs">
-                <summary className="cursor-pointer">Operation recipe assumptions</summary>
+              <Expander compact className="text-xs" title="Operation recipe assumptions">
                 <p className="mt-2">
                   {u.id === 'code-signing'
                     ? `Classical: one RSA-2048 signature per artifact. PQC: one ${ALGO_LABELS[codeSigningAlg]} signature per artifact. Multiply by the selected per-site signing rate.`
                     : u.estimation.math}
                 </p>
                 <p className="mt-1">{u.estimation.rationale}</p>
-              </details>
+              </Expander>
               {u.id === 'code-signing' && (
                 <CapacityChoice
                   label="PQC artifact signature"
@@ -547,11 +550,11 @@ export function HsmCapacityCalculator() {
       >
         <TpsToHsmExplainer scenarios={scenarios} redundancy={redundancy} numLocations={sites} />
       </PlaygroundToolOutput>
-      <details className="glass-panel p-4">
-        <summary className="font-semibold cursor-pointer">
-          Fictional general-purpose performance profiles
-        </summary>
-        <div className="grid gap-6 md:grid-cols-2 mt-4">
+      <Expander
+        className="glass-panel px-4 py-2 border-b-0"
+        title="Fictional general-purpose performance profiles"
+      >
+        <div className="grid gap-6 md:grid-cols-2 mt-3">
           <ProfileControls
             key={`classical-profile-${resetVersion}`}
             profile={a}
@@ -567,9 +570,9 @@ export function HsmCapacityCalculator() {
             }
           />
         </div>
-      </details>
+      </Expander>
       <section className="glass-panel p-4 space-y-4">
-        <h3 className="font-semibold">Separate payment-HSM fleet</h3>
+        <h3 className="type-block-title">Separate payment-HSM fleet</h3>
         <p className="text-sm text-muted-foreground">
           {USE_CASES.find((u) => u.id === 'payment')!.description} Spare general-purpose devices
           cannot satisfy payment demand.
@@ -606,11 +609,8 @@ export function HsmCapacityCalculator() {
           {USE_CASES.find((u) => u.id === 'payment')!.estimation.math}
         </p>
         <ScenarioTable scenarios={paymentScenarios} />
-        <details>
-          <summary className="font-medium cursor-pointer">
-            Fictional payment performance assumptions
-          </summary>
-          <div className="mt-3">
+        <Expander title="Fictional payment performance assumptions">
+          <div className="mt-2">
             <ProfileControls
               key={`payment-profile-${resetVersion}`}
               profile={payment}
@@ -620,7 +620,7 @@ export function HsmCapacityCalculator() {
               }
             />
           </div>
-        </details>
+        </Expander>
       </section>
       <HsmStorageExplorer />
       <div className="flex flex-wrap gap-2">

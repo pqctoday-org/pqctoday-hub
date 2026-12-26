@@ -24,7 +24,7 @@ export const BIOMETRIC_PROFILES: BiometricDataProfile[] = [
     id: 'fingerprint',
     name: 'Fingerprint Template',
     description:
-      'Minutiae-based representation of fingerprint ridge patterns (ISO/IEC 19794-2). Used in hospital staff authentication, patient ID, and national health registries (not sourced in the Library).',
+      'Minutiae-based representation of fingerprint ridge patterns (ISO/IEC 19794-2). Used in hospital staff authentication, patient ID, and national health registries.',
     templateSizeBytes: 512,
     storageLocations: ['Hospital DB', 'National ID Registry', 'Smart Card', 'Cloud IAM'],
     revocability: 'irreplaceable',
@@ -34,14 +34,14 @@ export const BIOMETRIC_PROFILES: BiometricDataProfile[] = [
       kem: 'ML-KEM-768',
       signature: 'ML-DSA-65',
       rationale:
-        'A fingerprint cannot be reissued like a password, so a decrypted template stays sensitive for as long as it is kept. Whether it lets anyone authenticate depends on template protection, presentation attack detection (PAD) and a second factor. Early migration to ML-KEM-768 for storage encryption and ML-DSA-65 for enrollment authentication protects the confidentiality side.',
+        'A fingerprint cannot be reissued like a password, so a decrypted template stays sensitive for as long as it is kept. Whether it lets anyone authenticate depends on template protection, presentation attack detection (PAD) and a second factor. Early migration to ML-KEM-768 for storage encryption protects confidentiality; ML-DSA-65 for enrollment authentication protects authenticity.',
     },
   },
   {
     id: 'iris',
     name: 'Iris Code',
     description:
-      'Binary template encoding iris texture patterns (256 B IrisCode). Higher accuracy than fingerprints with false accept rate <1 in 1.2M.',
+      'Binary template encoding iris texture patterns (256 B IrisCode). False match odds depend on the matching threshold (Daugman reports about 1 in 26 million at a Hamming distance of 0.32).',
     templateSizeBytes: 256,
     storageLocations: ['Hospital DB', 'National ID Registry', 'Border Systems'],
     revocability: 'irreplaceable',
@@ -204,7 +204,7 @@ export const HEALTHCARE_DATA_PROFILES: HealthcareDataProfile[] = [
       'Electronic health records for minors. Most states require retention until age of majority plus statute of limitations period.',
     trueRetentionYears: 25,
     stigmaFactors: ['Developmental disorders', 'Child abuse documentation', 'Behavioral health'],
-    applicableRegulations: ['HIPAA', 'COPPA', 'State pediatric record laws'],
+    applicableRegulations: ['HIPAA', 'State pediatric record laws'],
     hndlExposure: 'critical',
     pqcPriority: 10,
   },
@@ -223,7 +223,7 @@ export const HEALTHCARE_DATA_PROFILES: HealthcareDataProfile[] = [
     id: 'mental-health',
     name: 'Mental Health Records',
     description:
-      'Psychotherapy notes, psychiatric evaluations, and treatment plans. Subject to heightened privacy protections under HIPAA.',
+      'Psychiatric evaluations, treatment plans and psychotherapy notes. HIPAA gives extra protection only to psychotherapy notes.',
     trueRetentionYears: 50,
     stigmaFactors: [
       'Psychiatric diagnosis',
@@ -417,7 +417,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         quantumMechanism: 'Grover',
         currentDefense: 'AES-CCM-128 encrypted telemetry (assumed for this hypothetical device)',
         attackDescription:
-          "Hypothetical device whose interrogation telemetry is protected by AES-CCM-128. Primitive: AES-128 key search. Prerequisites: the attacker recorded the telemetry and has a quantum computer able to run Grover's algorithm at very large scale. Grover's algorithm gives only a quadratic speed-up and is hard to parallelise; NIST's PQC FAQ judges it quite likely to give little or no advantage against AES-128. This is the weakest quantum path listed here. The harm is a privacy breach with no immediate physical harm.",
+          "Hypothetical device whose interrogation telemetry is protected by AES-CCM-128. Primitive: AES-128 key search. Prerequisites: the attacker recorded the telemetry and has a quantum computer able to run Grover's algorithm at very large scale. Grover's algorithm gives only a quadratic speed-up and is hard to parallelize; NIST's PQC FAQ judges it quite likely to give little or no advantage against AES-128. This is the weakest quantum path listed here. The harm is a privacy breach with no immediate physical harm.",
       },
     ],
     pqcFeasibility: [
@@ -425,7 +425,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         algorithm: 'ML-DSA-44',
         feasible: false,
         rationale:
-          "This module's model assumes a portable ML-DSA-44 verifier whose working memory exceeds the 32 KB available on this hypothetical Cortex-M0+ build (a planning assumption, not a measurement). The outcome depends on the implementation chosen: pqm4 measured 36,308 B of verify stack for its portable ('clean') ML-DSA-44 and 2,712 B for its stack-optimised build, both on a Cortex-M4F (stack only; key and signature buffers excluded; not measured on a Cortex-M0+).",
+          "This module's model assumes a portable ML-DSA-44 verifier whose working memory exceeds the 32 KB available on this hypothetical Cortex-M0+ build (a planning assumption, not a measurement). The outcome depends on the implementation chosen: pqm4 measured 36,308 B of verify stack for its portable ('clean') ML-DSA-44 and 2,584 B for its stack-optimized build, both on a Cortex-M4F (stack only; key and signature buffers excluded; not measured on a Cortex-M0+).",
       },
       {
         algorithm: 'LMS (H5/W8)',
@@ -443,7 +443,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         algorithm: 'FN-DSA',
         feasible: true,
         rationale:
-          "In a firmware update the pacemaker only verifies; the manufacturer's signing system signs. FN-DSA (Falcon) signing needs floating-point arithmetic, which the Falcon specification names as a limitation for devices without an FPU, but that cost falls on the signer. Verification uses integer arithmetic modulo q = 12289, with a 897 B public key and a 666 B signature for Falcon-512. Modelled from pqm4 measurements of its provisional FN-DSA-512 code on a Cortex-M4F (not measured on this Cortex-M0+, so the device-side time is unknown here): about 0.4 million cycles and 2,976 B of stack to verify, against about 22.5 million cycles and 41,952 B of stack to sign. The feasible flag is a modelled outcome for this hypothetical build; confirm it with a measurement on the target core.",
+          "In a firmware update the pacemaker only verifies; the manufacturer's signing system signs. FN-DSA (Falcon) signing needs floating-point arithmetic, which the Falcon specification names as a limitation for devices without an FPU, but that cost falls on the signer. Verification uses integer arithmetic modulo q = 12289, with a 897 B public key and a 666 B signature for Falcon-512. Modeled from pqm4 measurements of its provisional FN-DSA-512 code on a Cortex-M4F (not measured on this Cortex-M0+, so the device-side time is unknown here): about 0.4 million cycles and 2,976 B of stack to verify, against about 22.5 million cycles and 41,952 B of stack to sign. The feasible flag is a modeled outcome for this hypothetical build; confirm it with a measurement on the target core. FIPS 206 (FN-DSA) is not yet final; do not plan firmware on it until it is.",
       },
     ],
   },
@@ -476,7 +476,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         algorithm: 'ML-KEM-512',
         feasible: true,
         rationale:
-          'BLE pairing can use ML-KEM-512 for key exchange. Cortex-M4 has sufficient RAM (256 KB) and compute (not sourced in the Library).',
+          "BLE pairing could use ML-KEM-512 for key exchange, if the Bluetooth specification and the product add it. This module's model assumes the Cortex-M4 has sufficient RAM (256 KB) and compute (a planning assumption, not a measurement).",
       },
       {
         algorithm: 'ML-DSA-44',
@@ -576,7 +576,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
     id: 'surgical-robot',
     name: 'Surgical Robot',
     category: 'Surgical Robotics',
-    fdaClass: 'III',
+    fdaClass: 'II',
     communicationProtocol: 'wired-ethernet',
     protocolLabel: 'Dedicated Ethernet + Fiber',
     currentCrypto: 'TLS 1.3 (ECDH X25519)',
@@ -703,7 +703,7 @@ export const HOSPITAL_LAYERS: HospitalLayerConfig[] = [
     pqcPriority: 'critical',
     estimatedCostPerEndpoint: 5000,
     vendorReadiness: 'available',
-    complianceRequirements: ['HIPAA', 'HITECH', 'ADA Section 508'],
+    complianceRequirements: ['HIPAA', 'HITECH', 'Rehabilitation Act Section 508'],
     interopProtocols: ['FHIR R4', 'OAuth 2.0', 'SMART on FHIR'],
   },
   {
@@ -752,7 +752,11 @@ export const HOSPITAL_LAYERS: HospitalLayerConfig[] = [
     estimatedCostPerEndpoint: 8000,
     vendorReadiness: 'planned',
     complianceRequirements: ['HIPAA', 'CLIA', 'CAP accreditation'],
-    interopProtocols: ['HL7 v2 (ORM/ORU)', 'ASTM E1394', 'FHIR DiagnosticReport'],
+    interopProtocols: [
+      'HL7 v2 (ORM/ORU)',
+      'CLSI LIS02 (formerly ASTM E1394)',
+      'FHIR DiagnosticReport',
+    ],
   },
   {
     id: 'pharmacy',
@@ -861,7 +865,7 @@ export const COMPLIANCE_MILESTONES: ComplianceMilestone[] = [
     name: 'NIST IR 8547 Transition Guidance (Final, Oct 2026)',
     authority: 'NIST',
     year: 2030,
-    quarter: 'Q1',
+    quarter: 'Q4',
     description:
       'NIST IR 8547 (final, October 2026): NIST will deprecate quantum-vulnerable public-key cryptography after 2030 and disallow its use under NIST standards and guidelines after 2035. These dates govern NIST standards and federal guidance rather than serving as a healthcare-specific statutory deadline.',
     affectedLayers: [
@@ -907,12 +911,6 @@ export const PRIORITY_COLORS: Record<string, string> = {
 }
 
 // ── Calculation Helpers ──────────────────────────────────────────────────
-
-export function computeCrqcProbability(year: number, crqcYear: number): number {
-  if (year <= crqcYear) return 1
-  const diff = year - crqcYear
-  return Math.max(0, 1 - diff * 0.15)
-}
 
 export function scoreMigrationPriority(layer: HospitalLayerConfig): number {
   const sensitivityScore = { critical: 3, high: 2, medium: 1 }[layer.dataSensitivity]

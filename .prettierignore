@@ -66,6 +66,7 @@ public/data/embeddings-meta.json
 # The two knowledge files are generated and hashed as built — same constraint.
 public/data/knowledge-core.json
 public/data/knowledge-text.json
+public/data/knowledge-profiles.json
 
 # OSCAL + CBOM trust-engine artefacts — same constraint as rag-corpus above.
 # scripts/generate-oscal.ts + scripts/generate-cbom.ts emit deterministic
@@ -151,3 +152,8 @@ src/services/assistant/data/
 
 # Knowledge core on-demand shards: byte-exact generated outputs, never reformatted.
 public/data/knowledge-core-*.json
+src/data/generated/instantSearchEntities.generated.json
+
+# The World Globe page is one generated, minified file (built from the World data files);
+# reformatting it would be undone by the next Globe build.
+public/world/globe.html

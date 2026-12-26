@@ -18,14 +18,14 @@ export const Cite: React.FC<CiteProps> = ({ s, at }) => {
   const src: ModuleSource = SOURCES[s]
   const label = at ? `${src.short} ${at}` : src.short
   return (
-    <span className="whitespace-nowrap text-[11px] text-muted-foreground">
+    <span className="whitespace-nowrap type-small text-muted-foreground">
       [
       <a
         href={src.url}
         target="_blank"
         rel="noopener noreferrer"
         className="text-primary hover:underline"
-        title={src.revision ? `${src.title} (${src.revision})` : src.title}
+        aria-label={`${label}: ${src.revision ? `${src.title} (${src.revision})` : src.title}`}
       >
         {label}
       </a>

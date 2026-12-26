@@ -15,7 +15,12 @@
     "session-handle"
   ],
   "files": {
-    "assets/index-#.js": {
+    "assets/changelogParser-#.js": {
+      "agent-config-path": 1,
+      "internal-folder": 2,
+      "private-repo": 6
+    },
+    "assets/threatsData-#.js": {
       "run-id": 1
     },
     "assets/trustScoreData-#.js": {
@@ -23,11 +28,6 @@
       "home-path": 1,
       "internal-folder": 1,
       "private-repo": 1
-    },
-    "assets/useJourneyMap-#.js": {
-      "agent-config-path": 1,
-      "internal-folder": 2,
-      "private-repo": 6
     },
     "compliance/manifest.json": {
       "decision-citation": 1,

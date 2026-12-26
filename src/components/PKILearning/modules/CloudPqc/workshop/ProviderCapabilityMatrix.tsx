@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Terminal, CheckCircle2, AlertTriangle, Info, Filter } from 'lucide-react'
+import { Terminal, CheckCircle2, AlertTriangle, Filter } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PROVIDER_CAPABILITY_MATRIX, type CapabilityStatus } from '../data/cloudPqcData'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 type ProviderFilter = 'all' | 'aws' | 'azure' | 'gcp'
 type StatusFilter = 'all' | CapabilityStatus
@@ -25,18 +26,8 @@ export const ProviderCapabilityMatrix: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Late-2026 Reference Matrix (Verify Live):</strong> Provider PQC availability
-          varies by region, protection level, and endpoint type (commercial vs. GovCloud vs.
-          China/Middle East). Run the exact verification commands below in your own cloud accounts
-          to collect production evidence.
-        </span>
-      </div>
-
       {/* Filters */}
-      <div className="glass-panel p-4 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Filter size={15} className="text-primary" />
@@ -57,15 +48,15 @@ export const ProviderCapabilityMatrix: React.FC = () => {
                 { id: 'azure', label: 'Azure' },
               ] as const
             ).map((p) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={p.id}
-                variant={providerFilter === p.id ? 'gradient' : 'outline'}
-                size="sm"
+                dense
                 aria-pressed={providerFilter === p.id}
                 onClick={() => setProviderFilter(p.id)}
               >
                 {p.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
 
@@ -98,29 +89,30 @@ export const ProviderCapabilityMatrix: React.FC = () => {
 
       {/* Capability Cards */}
       {filteredRows.length === 0 ? (
-        <div className="glass-panel p-6 text-center text-sm text-muted-foreground">
+        <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
           No provider capabilities match the current filter combination. Reset a filter to view all
           entries.
         </div>
       ) : (
         <div className="space-y-4">
           {filteredRows.map((row) => (
-            <article key={row.id} className="glass-panel p-5 space-y-3">
+            <article
+              key={row.id}
+              className="rounded-2xl border border-border bg-card p-5 space-y-3"
+            >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-muted text-foreground">
+                    <TagChip className="px-2 py-0.5 rounded bg-muted text-foreground">
                       {row.providerLabel}
-                    </span>
+                    </TagChip>
                     <span className="text-xs text-muted-foreground">{row.layerLabel}</span>
                   </div>
-                  <h3 className="text-base font-bold text-foreground">{row.service}</h3>
+                  <h3 className="type-block-title">{row.service}</h3>
                 </div>
-                <span
-                  className={`text-xs font-semibold px-2.5 py-1 rounded border ${STATUS_BADGES[row.status]}`}
-                >
+                <TagChip className={`px-2.5 py-1 rounded border ${STATUS_BADGES[row.status]}`}>
                   {row.statusLabel}
-                </span>
+                </TagChip>
               </div>
 
               <p className="text-sm text-foreground/85 leading-relaxed">{row.summary}</p>
@@ -139,7 +131,7 @@ export const ProviderCapabilityMatrix: React.FC = () => {
                     <Terminal size={13} className="text-primary" />
                     <span>Production Verification Command</span>
                   </div>
-                  <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono text-[11px] text-foreground/90 bg-background/60 p-2 rounded border border-border/60">
+                  <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono type-code text-foreground/90 bg-background/60 p-2 rounded border border-border/60">
                     {row.verificationCommand}
                   </pre>
                 </div>

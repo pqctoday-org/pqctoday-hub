@@ -15,6 +15,7 @@ import { useRef, useState } from 'react'
 import { AlertTriangle, Download, FileJson, Loader2, Play, Trash2, Upload } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { getSoftHSMCppModule, getSoftHSMRustModule, SOFTHSM_PRODUCT_VERSION } from '@/wasm/softhsm'
 import { createPkcs11Engine } from '@/services/acvp/engine'
 import {
@@ -36,7 +37,7 @@ const BROWSER_ENGINES: Record<PrototypeEngineId, { label: string; bundle: string
     cpp: {
       label: 'softhsmv3 C++ engine',
       bundle: 'softhsm-cpp-engine',
-      impl: 'pqctoday-hsm softhsmv3 C++ (OpenSSL 3.6 backend), Emscripten WASM',
+      impl: 'pqctoday-hsm softhsmv3 C++ (OpenSSL 3.5 backend), Emscripten WASM',
     },
     rust: {
       label: 'softhsmv3 Rust engine',
@@ -185,11 +186,11 @@ export const AcvpFormatPrototypePanel = ({
       className="glass-panel mt-4 space-y-3 p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="acvp-io-heading" className="flex items-center gap-2 text-base font-bold">
+        <h3 id="acvp-io-heading" className="type-block-title flex items-center gap-2">
           <FileJson size={16} className="text-primary" aria-hidden="true" />
           ACVP-format prompt import &amp; response export
         </h3>
-        <span className="rounded border border-border bg-muted px-2 py-0.5 text-[10.5px] font-semibold uppercase text-muted-foreground">
+        <span className="type-eyebrow rounded border border-border bg-muted px-2 py-0.5 font-semibold text-muted-foreground">
           {PROTOTYPE_LABEL}
         </span>
       </div>
@@ -198,7 +199,7 @@ export const AcvpFormatPrototypePanel = ({
         Supports exactly two pinned vector-set types:{' '}
         {PINNED_SCHEMAS.map((s) => `${s.algorithm} / ${s.mode} / ${s.revision}`).join(' and ')}.
         Executed: every group of both. Some answers use standard PKCS#11 v3.2 calls. Five kinds do
-        not, and each is labelled in evidence.json and below: ML-KEM encapsulation receives
+        not, and each is labeled in evidence.json and below: ML-KEM encapsulation receives
         NIST&rsquo;s random value m through a test-only engine extension (outside testing, FIPS 203
         has the module sample m itself); ML-DSA internal-interface cases that supply NIST&rsquo;s μ
         use the vendor-defined (not PKCS#11 v3.2) mechanism CKM_ML_DSA_EXTERNAL_MU with that μ;
@@ -305,7 +306,7 @@ export const AcvpFormatPrototypePanel = ({
               {fileName} was rejected — {prepared.diagnostics.length} problem
               {prepared.diagnostics.length === 1 ? '' : 's'}:
             </p>
-            <ul className="mt-1 max-h-48 list-disc space-y-0.5 overflow-y-auto pl-5 font-mono text-[11px]">
+            <ul className="mt-1 max-h-48 list-disc space-y-0.5 overflow-y-auto pl-5 font-mono type-code">
               {prepared.diagnostics.slice(0, 50).map((d, i) => (
                 <li key={i}>
                   {d.path}: {d.reason}
@@ -366,10 +367,10 @@ export const AcvpFormatPrototypePanel = ({
                 : 'This prompt is not one of the pinned public samples; there is no local expected answer — only an ACVTS session can issue a verdict.'}
             </p>
             {unsupportedRows.length > 0 && (
-              <details>
-                <summary className="cursor-pointer text-foreground">
-                  Unsupported ({summary.unsupported}) — why each was left out
-                </summary>
+              <Expander
+                compact
+                title={`Unsupported (${summary.unsupported}) — why each was left out`}
+              >
                 <ul className="mt-1 space-y-1 pl-4">
                   {unsupportedRows.map((u, i) => (
                     <li key={i}>
@@ -389,7 +390,7 @@ export const AcvpFormatPrototypePanel = ({
                     rather than one that could never match NIST&rsquo;s value.
                   </p>
                 )}
-              </details>
+              </Expander>
             )}
             {errorCases.length > 0 && (
               <ul className="space-y-0.5 pl-4 text-status-error">

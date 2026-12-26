@@ -61,6 +61,9 @@ export function RecordList<T>({
   ...frame
 }: RecordListProps<T>) {
   const [shown, setShown] = React.useState(initialSize ?? pageSize)
+  // The open record's row is on the page, and stays there when the viewer closes.
+  const openAt = openTag ? rows.findIndex((r) => toRow(r).tag === openTag) : -1
+  if (openAt >= shown) setShown(Math.ceil((openAt + 1) / pageSize) * pageSize)
   const visible = rows.slice(0, shown)
   const counts = new Map<string, number>()
   if (groupBy) {
@@ -71,7 +74,7 @@ export function RecordList<T>({
   }
   return (
     <BlockFrame {...frame} status={frame.status ?? (rows.length === 0 ? 'empty' : 'ready')}>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col border-t border-border">
         {visible.map((r, index) => {
           const p = toRow(r)
           const label = groupBy?.(r)
@@ -237,6 +240,10 @@ export function DataTable<T>({
     (last, r, i) => (rowMarked?.(r) || expandWhen?.(r) ? i : last),
     -1
   )
+  // The open record's row is on the page too, and stays there when the viewer closes, so focus and
+  // scrolling have a row to go back to.
+  const openAt = openTag ? allRows.findIndex((r) => getTag(r) === openTag) : -1
+  if (pageSize && openAt >= shown) setShown(Math.ceil((openAt + 1) / pageSize) * pageSize)
   const visible = allRows.slice(0, Math.max(shown, lastMarked + 1))
   const phone = (role: 'title' | 'meta' | 'status') => columns.filter((c) => c.phone === role)
   const toggleRow = (tag: string) =>
@@ -280,8 +287,9 @@ export function DataTable<T>({
         className={cn(
           'border-t border-border',
           onOpen &&
-            'cursor-pointer hover:bg-muted focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ring focus-visible:outline-solid',
-          (rowMarked?.(r) || openTag === tag) && 'bg-highlight'
+            'cursor-pointer hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring focus-visible:outline-solid',
+          (rowMarked?.(r) || openTag === tag) &&
+            'bg-highlight shadow-[inset_3px_0_0_hsl(var(--highlight-border))]'
         )}
       >
         {select && (
@@ -305,7 +313,7 @@ export function DataTable<T>({
                     aria-label={childLabel(r, open, kids.length)}
                     onClick={toggleOnClick(tag)}
                     onKeyDown={(e) => e.stopPropagation()}
-                    className="mt-0.5 inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center rounded-full border border-border text-[10px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                    className="mt-0.5 inline-flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center rounded-[4px] border border-border text-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                   >
                     <span aria-hidden="true">{open ? '▾' : '▸'}</span>
                   </button>
@@ -371,10 +379,11 @@ export function DataTable<T>({
   return (
     <BlockFrame {...frame} status={frame.status ?? (allRows.length === 0 ? 'empty' : 'ready')}>
       <div
+        data-block="table"
         // A read-only table has no focusable row, so its scrolling area takes focus itself.
         {...(onOpen ? {} : { tabIndex: 0, role: 'region', 'aria-label': `${frame.title} table` })}
         className={cn(
-          'hidden md:block rounded-2xl border border-border',
+          'hidden md:block rounded-[6px] border border-border',
           // Default: a capped box that scrolls inside. `flowing` lets the table run with the page.
           !flowing && 'max-h-[70vh] overflow-auto',
           // A flowing table never pushes past its frame: a table wider than the frame scrolls
@@ -389,7 +398,7 @@ export function DataTable<T>({
           <thead className="sticky top-0 bg-muted">
             <tr>
               {select && (
-                <th scope="col" className="w-10 border-b-2 border-ink px-3 py-2">
+                <th scope="col" className="w-10 border-b border-border px-3 py-2">
                   <span className="sr-only">{select.header ?? 'Select for comparison'}</span>
                 </th>
               )}
@@ -406,7 +415,7 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cn(
-                    'type-eyebrow border-b-2 border-ink px-3 py-2 text-left',
+                    'type-eyebrow border-b border-border px-3 py-2 text-left',
                     c.className
                   )}
                 >
@@ -431,7 +440,10 @@ export function DataTable<T>({
           <tbody>{visible.flatMap((r) => tableRows(r, 0, []))}</tbody>
         </table>
       </div>
-      <ul className={cn('flex flex-col gap-2 md:hidden', printAll && 'print:hidden')}>
+      <ul
+        data-block="table"
+        className={cn('flex flex-col gap-2 md:hidden', printAll && 'print:hidden')}
+      >
         {visible.map((r) => {
           const tag = getTag(r)
           if (!onOpen)
@@ -439,7 +451,7 @@ export function DataTable<T>({
               <li
                 key={tag}
                 data-record-tag={tag}
-                className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-3"
+                className="flex flex-col gap-1 rounded-[6px] border border-border bg-card p-3"
               >
                 {columns.map((c, i) => (
                   <div key={c.key} className={i === 0 ? 'type-body font-semibold' : 'type-small'}>
@@ -491,7 +503,7 @@ export function CompareBlock({ fields, columns, onRemove, ...frame }: CompareBlo
       status={frame.status ?? (cols.length === 0 ? 'empty' : 'ready')}
       emptyThing={frame.emptyThing ?? 'records to compare'}
     >
-      <div className="overflow-x-auto">
+      <div data-block="compare" className="overflow-x-auto">
         <table className="w-full type-small">
           <thead>
             <tr>
@@ -581,72 +593,47 @@ export interface StatTilesProps extends BlockBase {
   phoneLayout?: 'compact' | 'two-column-actions'
 }
 
-/** The whole tile as a control (a filtering button or a link to another page). */
+/** The whole tile as a compact inline metric control (filtering button or link). */
 const tileControlClass =
-  'flex min-h-touch w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 text-left max-md:px-2 max-md:py-1.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
-
-/** 4 across (or `columns`); on a phone one row of 4 (3 across when more), number and label only. */
-const TILE_COLUMNS = {
-  3: 'md:grid-cols-3',
-  4: 'md:grid-cols-4',
-  5: 'md:grid-cols-5',
-  6: 'md:grid-cols-6',
-} as const
+  'inline-flex min-h-[2.25rem] max-md:min-h-touch items-baseline gap-1.5 rounded-[4px] border border-transparent bg-transparent px-2.5 py-1 text-left transition-colors hover:border-border hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-pressed:border-highlight-border aria-pressed:bg-highlight'
 
 export function StatTiles({
   tiles,
-  columns = 4,
-  phoneLayout = 'compact',
+  columns: _columns = 4,
+  phoneLayout: _phoneLayout = 'compact',
   ...frame
 }: StatTilesProps) {
-  const showPhoneActions = phoneLayout === 'two-column-actions'
+  void _columns
+  void _phoneLayout
   const inRouter = useInRouterContext()
   return (
     <BlockFrame
       {...frame}
       hideTitle={frame.hideTitle ?? true}
-      skeleton={frame.skeleton ?? <BlockSkeleton rows={2} height={84} />}
+      skeleton={frame.skeleton ?? <BlockSkeleton rows={1} height={44} />}
     >
-      {/* A phone keeps the tiles to one row where it can (number and label; the tile is the control),
-          so the first rows of the list stay on the first screen (decision 114). */}
-      <ul
-        className={cn(
-          'grid gap-3 max-md:gap-2',
-          // eslint-disable-next-line security/detect-object-injection -- columns is 3 to 6
-          TILE_COLUMNS[columns],
-          showPhoneActions ? 'grid-cols-2' : tiles.length <= 4 ? 'grid-cols-4' : 'grid-cols-3'
-        )}
-      >
+      {/* Compact single-line inline metric strip: wraps cleanly on desktop and stays a single scrollable row on phones. */}
+      <ul className="relative flex w-full min-w-0 max-w-full flex-wrap items-center gap-x-1 gap-y-1 border-y border-border py-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:py-0.5">
         {tiles.map((t) => {
+          const tooltip = [t.title, t.hint, t.action].filter(Boolean).join(' — ') || undefined
           const inner = (
             <>
               <span
-                className="text-[26px] font-bold leading-[1.15] font-display text-heading max-md:text-[19px]"
+                className="type-stat !text-sm !leading-tight"
                 data-tile-value
                 data-testid={t.valueTestId}
               >
                 {t.value}
               </span>
-              <span className="text-[12.5px] text-muted-foreground max-md:text-[11.5px] max-md:leading-tight">
-                {t.label}
-              </span>
-              {/* A phone keeps the tile to number, label and action (the hint stays the hover note). */}
-              {t.hint && (
-                <span className="type-small text-muted-foreground max-md:hidden">{t.hint}</span>
-              )}
+              <span className="text-xs text-muted-foreground">{t.label}</span>
+              {t.hint && <span className="sr-only">{t.hint}</span>}
               {t.cue && (
                 <span className="type-eyebrow text-status-warning" data-stat-cue>
                   {t.cue}
                 </span>
               )}
               {(t.onSelect || t.href) && t.action && (
-                <span
-                  className={cn(
-                    'text-[11px] font-extrabold text-primary',
-                    !showPhoneActions && 'max-md:hidden'
-                  )}
-                  data-tile-action
-                >
+                <span className="sr-only" data-tile-action>
                   {t.action}
                 </span>
               )}
@@ -655,13 +642,13 @@ export function StatTiles({
             </>
           )
           return (
-            <li key={t.id} data-stat-tile>
+            <li key={t.id} data-stat-tile className="relative inline-flex shrink-0 items-center">
               {t.href ? (
                 inRouter && /^\//.test(t.href) ? (
                   <Link
                     to={t.href}
                     state={t.hrefState}
-                    title={t.title}
+                    title={tooltip}
                     onClick={t.onSelect}
                     className={tileControlClass}
                   >
@@ -670,7 +657,7 @@ export function StatTiles({
                 ) : (
                   <a
                     href={t.href}
-                    title={t.title}
+                    title={tooltip}
                     onClick={t.onSelect}
                     className={tileControlClass}
                   >
@@ -678,21 +665,18 @@ export function StatTiles({
                   </a>
                 )
               ) : t.onSelect ? (
-                // eslint-disable-next-line no-restricted-syntax -- the whole tile is the control
+                // eslint-disable-next-line no-restricted-syntax -- the whole metric pill is the control
                 <button
                   type="button"
                   aria-pressed={t.pressed}
-                  title={t.title}
+                  title={tooltip}
                   onClick={t.onSelect}
                   className={tileControlClass}
                 >
                   {inner}
                 </button>
               ) : (
-                <div
-                  title={t.title}
-                  className="flex w-full flex-col items-start gap-0 rounded-2xl border-2 border-ink bg-card px-3.5 py-2.5 max-md:px-2 max-md:py-1.5"
-                >
+                <div title={tooltip} className="inline-flex items-baseline gap-1.5 px-2.5 py-1">
                   {inner}
                 </div>
               )}
@@ -794,7 +778,7 @@ function BarLabel({
       aria-label={label}
       onClick={() => onSelect(label)}
       className={cn(
-        'rounded-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         className
       )}
     >
@@ -833,11 +817,11 @@ export function ChartPanel({
           {own && <div className={cn(bars && 'max-md:hidden')}>{children}</div>}
           {columns && bars && (
             <div
-              className="overflow-x-auto rounded-2xl border-2 border-ink bg-card px-4 pb-3 pt-4 max-md:hidden"
+              className="overflow-x-auto rounded-[6px] border border-border bg-card px-4 pb-3 pt-4 max-md:hidden"
               data-chart-columns
             >
               <ul
-                className="flex min-w-[480px] items-end gap-2 border-b-2 border-ink"
+                className="flex min-w-[480px] items-end gap-2 border-b border-border"
                 aria-label="Values"
               >
                 {bars.map((b) => (
@@ -911,11 +895,11 @@ export function ChartPanel({
                       {fmt(b.value)}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-muted max-md:col-start-2 max-md:row-start-1">
+                  <div className="h-3 rounded-[2px] bg-muted/60 max-md:col-start-2 max-md:row-start-1">
                     <div
                       className={cn(
-                        'h-2 rounded-full',
-                        dim(b.label) ? 'bg-primary/40' : 'bg-primary'
+                        'h-3 rounded-[2px]',
+                        dim(b.label) ? 'bg-primary/35' : 'bg-primary'
                       )}
                       style={{ width: `${(b.value / max) * 100}%` }}
                     />
@@ -1132,6 +1116,15 @@ export interface AccordionItem {
   content: React.ReactNode
   /** Data attributes on the item (a deep link's marker and a guided cue's target). */
   dataAttrs?: Record<`data-${string}`, string>
+  /**
+   * Controls beside the row, before its button (a "mark complete" toggle). They are drawn outside
+   * the row button, never inside it, so each keeps its own name and focus stop.
+   */
+  actions?: React.ReactNode
+  /** A locked row: its button is disabled, it never opens and its content is not mounted. */
+  disabled?: boolean
+  /** Data attributes on the row button itself (a guided cue that clicks the row to open it). */
+  rowAttrs?: Record<`data-${string}`, string>
 }
 
 export interface AccordionGroupProps extends BlockBase {
@@ -1168,34 +1161,44 @@ export function AccordionGroup({
       status={frame.status ?? (items.length === 0 ? 'empty' : 'ready')}
       emptyThing={frame.emptyThing ?? 'items'}
     >
-      <div
-        data-accordion
-        className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
-      >
+      <div data-accordion className="flex flex-col border-y border-border bg-transparent">
         {items.map((it, index) => {
-          const open = openId === it.id
+          const open = !it.disabled && openId === it.id
           // The panel's id is by position: an item id may hold spaces, which an id reference cannot.
           const panelId = `${base}-${index}`
+          const row = (
+            <Heading className={it.actions ? 'min-w-0 flex-1' : undefined}>
+              {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={panelId}
+                disabled={it.disabled}
+                {...it.rowAttrs}
+                onClick={() => setOpenId(open ? null : it.id)}
+                className={cn(
+                  'flex min-h-touch w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-semibold transition-colors hover:bg-muted-strong/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent',
+                  it.actions && 'pl-1.5',
+                  open && 'bg-highlight'
+                )}
+              >
+                <span className="min-w-0 flex-1">{it.title}</span>
+                <ExpanderIcon open={open} />
+              </button>
+            </Heading>
+          )
           return (
             <div key={it.id} className="border-b border-border last:border-b-0" {...it.dataAttrs}>
-              <Heading>
-                {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  aria-controls={panelId}
-                  onClick={() => setOpenId(open ? null : it.id)}
-                  className={cn(
-                    'flex min-h-touch w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
-                    open && 'bg-highlight'
-                  )}
-                >
-                  <span className="min-w-0">{it.title}</span>
-                  <ExpanderIcon open={open} />
-                </button>
-              </Heading>
+              {it.actions ? (
+                <div className={cn('flex items-center', open && 'bg-highlight')}>
+                  <div className="flex shrink-0 items-center pl-2">{it.actions}</div>
+                  {row}
+                </div>
+              ) : (
+                row
+              )}
               <div id={panelId} role="region" hidden={!open} className="px-3.5 pb-3 pt-2.5">
-                {(open || mountClosed) && it.content}
+                {!it.disabled && (open || mountClosed) && it.content}
               </div>
             </div>
           )
@@ -1320,7 +1323,7 @@ export function TimelineLanes({
             <li
               key={l.id}
               data-lane={l.id}
-              className="rounded-2xl border border-border bg-card p-3"
+              className="rounded-[6px] border border-border bg-card p-3"
             >
               <p className="type-eyebrow">
                 {l.label} <span className={cn(!listed && 'md:hidden')}>({dated.length})</span>
@@ -1387,7 +1390,7 @@ function MessageSequence({
             data-lane={lanes[m.lane].id}
             aria-current={m.id === selectedId ? 'true' : undefined}
             className={cn(
-              'grid grid-cols-1 gap-x-3 rounded-2xl border px-3 py-2',
+              'grid grid-cols-1 gap-x-3 rounded-[6px] border px-3 py-2',
               m.id === selectedId
                 ? 'border-highlight-border bg-highlight'
                 : 'border-border bg-card',
@@ -1541,7 +1544,7 @@ export function WizardOptions({
       {options.map((o) => (
         <label
           key={o.value}
-          className="flex min-h-touch cursor-pointer items-start gap-3 rounded-[20px] border-2 border-border bg-card px-3.5 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
+          className="flex min-h-touch cursor-pointer items-start gap-3 rounded-[6px] border border-border bg-card px-3.5 py-2 has-[:checked]:border-highlight-border has-[:checked]:bg-highlight has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-solid"
         >
           <input
             ref={o.inputRef}
@@ -1552,9 +1555,9 @@ export function WizardOptions({
             aria-describedby={o.describedBy}
             onChange={() => (multiple ? onToggle?.(o.value) : onChange(o.value))}
             className={cn(
-              'mt-0.5 size-[18px] shrink-0 appearance-none border-2 border-ink bg-card',
-              multiple ? 'rounded-md' : 'rounded-full',
-              'checked:border-ink checked:bg-highlight-border checked:shadow-[inset_0_0_0_3px_var(--color-card)]'
+              'mt-0.5 size-[18px] shrink-0 appearance-none border border-border bg-card',
+              multiple ? 'rounded-[4px]' : 'rounded-full',
+              'checked:border-highlight-border checked:bg-highlight-border checked:shadow-[inset_0_0_0_3px_var(--color-card)]'
             )}
           />
           <span className="flex min-w-0 flex-col gap-0.5">
@@ -1673,7 +1676,7 @@ export function WizardStep({
               role="region"
               aria-label={question}
               data-wizard-scroll=""
-              className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-2xl p-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+              className="max-h-[calc(100dvh-11rem)] min-h-32 overflow-y-auto overscroll-contain rounded-[6px] p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             >
               {body}
             </div>
@@ -1736,16 +1739,17 @@ export function Workbench({ controls, run, instrument, ...frame }: WorkbenchProp
       <div className="@container">
         <div
           className={cn(
-            'grid grid-cols-1 gap-4',
-            !noInstrument && '@[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
+            'grid grid-cols-1 gap-6',
+            !noInstrument &&
+              '@[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @[900px]:gap-0 @[900px]:divide-x @[900px]:divide-border'
           )}
         >
-          <div className="flex flex-col gap-3" data-workbench="controls">
+          <div className="flex flex-col gap-3 @[900px]:pr-6" data-workbench="controls">
             {controls}
             <div data-workbench="run">{run}</div>
           </div>
           {!noInstrument && (
-            <div className="flex min-w-0 flex-col gap-3" data-workbench="instrument">
+            <div className="flex min-w-0 flex-col gap-3 @[900px]:pl-6" data-workbench="instrument">
               {instrument}
             </div>
           )}
@@ -1809,7 +1813,7 @@ export function ContentsNav({
     else groups.push({ name, items: [s] })
   }
   const card = (
-    <div className="rounded-3xl border-2 border-ink bg-card p-3">
+    <div className="rounded-[6px] border border-border bg-card p-3">
       <p className="type-eyebrow px-3 pb-1.5 pt-1">Contents</p>
       <div className="flex flex-col gap-2">
         {groups.map((g) => (
@@ -1838,7 +1842,7 @@ export function ContentsNav({
   return (
     <nav aria-label={label} className="md:sticky md:top-4 md:self-start">
       <details className="md:hidden" open={startOpen}>
-        <summary className="flex min-h-touch cursor-pointer list-none items-center rounded-full border-2 border-ink bg-card px-4 type-button [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-touch cursor-pointer list-none items-center rounded-[6px] border border-border bg-card px-4 type-button [&::-webkit-details-marker]:hidden">
           Contents
         </summary>
         <div className="pt-2">{card}</div>
@@ -1916,7 +1920,7 @@ export function ProseBlock({ sections, wide, contentsOpenOnPhone, ...frame }: Pr
       aria-labelledby={s.hideHeading ? undefined : `${s.id}-h`}
       aria-label={s.hideHeading ? s.heading : undefined}
       tabIndex={-1}
-      className="mb-6 scroll-mt-20 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      className="mb-6 scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       {...s.dataAttrs}
     >
       {!s.hideHeading && (
@@ -2121,15 +2125,15 @@ export function StepStrip({
             </>
           )
           const cls = cn(
-            'flex items-center gap-1.5 border-2 px-3',
+            'flex items-center gap-1.5 border px-3',
             vertical
-              ? 'min-h-touch w-full rounded-2xl py-1.5'
-              : 'min-h-[30px] rounded-full py-0.5 max-md:min-h-touch',
+              ? 'min-h-touch w-full rounded-[6px] py-1.5'
+              : 'min-h-[30px] rounded-[6px] py-0.5 max-md:min-h-touch',
             current
               ? 'border-highlight-border bg-highlight'
               : done
                 ? 'border-chip-ok-border bg-card text-chip-ok-fg'
-                : 'border-ink bg-card',
+                : 'border-border bg-card',
             skipped && !current && 'border-dashed'
           )
           const dataAttrs = Object.fromEntries(

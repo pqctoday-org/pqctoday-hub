@@ -75,6 +75,17 @@ describe('KPIDashboardBuilder', () => {
     mockModuleState.artifacts.executiveDocuments = []
   })
 
+  it('does not present its KPI rows as the framework board-level KPI pack', () => {
+    const md = buildKpiDashboardMarkdown(
+      buildDimensions('executive', 'governance', mockData, 'United States'),
+      'executive',
+      {},
+      {}
+    )
+    expect(md).toMatch(/They are\s+not the five KPIs/)
+    expect(md).not.toMatch(/The KPI set follows/)
+  })
+
   it('renders the executive-weighted KPI set by default', () => {
     render(<KPIDashboardBuilder />)
     // Executive set must include compliance + HNDL + threat
@@ -108,9 +119,9 @@ describe('KPIDashboardBuilder', () => {
     expect(screen.getByTestId('kpi-target-algorithms-migrated')).toBeInTheDocument()
   })
 
-  it('exposes a weight customisation panel', () => {
+  it('exposes a weight customization panel', () => {
     render(<KPIDashboardBuilder />)
-    expect(screen.getByText(/Customise Weights/i)).toBeInTheDocument()
+    expect(screen.getByText(/Customize Weights/i)).toBeInTheDocument()
   })
 
   it('stores evidence lineage with the saved dashboard and local snapshot', () => {
@@ -126,9 +137,9 @@ describe('KPIDashboardBuilder', () => {
     fireEvent.change(within(hndl).getByLabelText(/Evidence reference/i), {
       target: { value: 'risk-register-42' },
     })
-    fireEvent.change(within(hndl).getByLabelText(/Verification state/i), {
-      target: { value: 'owner-reviewed' },
-    })
+    // The review label is the site's dropdown, not a native select: open it and pick the option.
+    fireEvent.click(within(hndl).getByLabelText(/Verification state/i))
+    fireEvent.click(screen.getByRole('option', { name: 'Sample: reviewed by owner' }))
     fireEvent.click(screen.getByRole('button', { name: /^Save$/i }))
 
     expect(addExecutiveDocument).toHaveBeenCalledWith(

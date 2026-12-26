@@ -20,7 +20,7 @@ interface Props {
 /** ● = grounded in a primary standard · ◆ = practitioner / framework view */
 const Badge: FC<{ kind: 'std' | 'view' }> = ({ kind }) => (
   <span
-    className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded mr-1 align-middle ${
+    className={`inline-block type-small font-semibold px-1.5 py-0.5 rounded mr-1 align-middle ${
       kind === 'std'
         ? 'bg-status-success/15 text-status-success'
         : 'bg-status-info/15 text-status-info'
@@ -39,7 +39,7 @@ const Section: FC<{
   <section id={id} className="glass-panel p-5 scroll-mt-24">
     <div className="flex items-center gap-2 mb-3">
       <Icon size={18} className="text-primary" />
-      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+      <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm text-foreground/90 leading-relaxed">{children}</div>
   </section>
@@ -87,19 +87,25 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </p>
         <p>
           <Badge kind="view" />
-          Start with a <strong>Minimum Viable CBOM</strong>: capture the fields you need to
-          prioritise (algorithm, where it&apos;s used, what it protects, owner), not a perfect
-          catalogue. Regulators are converging on the same expectation: the EU&apos;s NIS
-          Cooperation Group roadmap (v1.1, 11 Jun 2025) sets an end-2026 milestone for Member States
-          whose first steps include mature cryptographic asset management, saying they &ldquo;should
-          promote and support that useful cryptographic inventories are being created and
-          maintained&rdquo; and naming CBOM as a recommended format. It is guidance to Member States
-          rather than a direct obligation on you — but it is what national rules will be built from.
-          In the US, <strong>Executive Order 14412</strong> (22 Jun 2026) and{' '}
-          <strong>OMB M-26-15</strong> (24 Jun 2026) set the parallel federal civilian track: CISA
-          must publish guidance on <strong>minimum CBOM elements by 19 March 2027</strong> (EO +270
-          days), feeding agency and covered-contractor inventories ahead of the 31 December 2030
-          key-establishment and 31 December 2031 digital-signature deadlines.
+          Start with our <strong>six-field starter record</strong> — six fields per instance so
+          teams can locate and rank exposure without stalling on a complete catalogue:{' '}
+          <strong>where it is used</strong> (System / Asset ID),{' '}
+          <strong>fully qualified algorithm and key size</strong>,{' '}
+          <strong>what data and confidentiality lifetime it protects</strong> (needed to rank
+          harvest-now-decrypt-later urgency), <strong>accountable owner</strong>,{' '}
+          <strong>endpoint control posture</strong> (whether you control both endpoints, one, or
+          neither), and <strong>vendor dependency</strong>. Regulators are converging on the same
+          expectation: the EU&apos;s NIS Cooperation Group roadmap (v1.1, 11 Jun 2025) sets an
+          end-2026 milestone for Member States whose first steps include mature cryptographic asset
+          management, saying they &ldquo;should promote and support that useful cryptographic
+          inventories are being created and maintained&rdquo; and naming CBOM as a recommended
+          format. It is guidance to Member States rather than a direct obligation on you. In the US,{' '}
+          <strong>Executive Order 14412</strong> (22 Jun 2026) directs CISA, with NIST, to publish
+          guidance on the <strong>minimum elements of a CBOM</strong> within 270 days, by 19 March
+          2027, and <strong>OMB M-26-15</strong> (24 Jun 2026) says federal civilian agencies&apos;
+          inventory data should populate a central CBOM. The order&apos;s own migration deadlines
+          for high-value and high-impact federal systems are 31 December 2030 for key establishment
+          and 31 December 2031 for digital signatures.
         </p>
       </Section>
 
@@ -108,8 +114,8 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           Two widely used BOM specifications have different stewards and CBOM coverage:{' '}
           <strong>CycloneDX</strong> (OWASP; <strong>ECMA-424</strong>, 2nd edition, current spec
-          v1.7) and <strong>SPDX</strong> (Linux Foundation; <strong>ISO/IEC 5962</strong> for v2.3;
-          released v3.0.1).
+          v1.7) and <strong>SPDX</strong> (Linux Foundation; <strong>ISO/IEC 5962:2021</strong> for
+          v2.2.1; released v3.0.1).
         </p>
         <p>
           For a native, interoperable CBOM today, CycloneDX is the more complete released
@@ -123,8 +129,7 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="std" />
           The <strong>PKI Consortium CBOM-Profiles Working Group</strong> (launched 8 Jun 2026) is
-          building a neutral methodology so a CBOM profile maps onto <em>both</em> formats — the
-          format-neutral future.
+          building a neutral methodology so a CBOM profile maps onto <em>both</em> formats.
         </p>
       </Section>
 
@@ -147,10 +152,15 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           No single method finds it all — layer five: <strong>source code</strong>{' '}
           (sonar-cryptography / CBOMkit, IBM Quantum Safe Explorer),{' '}
-          <strong>binary / container</strong> (CBOMkit-theia), <strong>network / traffic</strong>{' '}
-          (passive handshake capture + active scanning), <strong>infrastructure / runtime</strong>{' '}
-          (HSM/KMS, CLM, CT logs), and <strong>cloud</strong> (KMS/cert APIs + CSPM — no host to
-          scan, provider-managed crypto, shared responsibility). Coverage = the union.
+          <strong>binary / container</strong> (CBOMkit-theia finds certificates, keys, secrets and
+          TLS settings in files and container images; a statically linked or vendored library that
+          an SBOM misses needs a separate binary-analysis tool), <strong>network / traffic</strong>{' '}
+          (passive handshake capture + active scanning — note that in TLS 1.3 the server certificate
+          and CertificateVerify are encrypted, so passive capture reveals key-exchange groups such
+          as X25519MLKEM768 while certificates require active handshakes or certificate-manager
+          data), <strong>infrastructure / runtime</strong> (HSM/KMS, CLM, CT logs for public
+          domains), and <strong>cloud</strong> (KMS/cert APIs + CSPM — no host to scan,
+          provider-managed crypto, shared responsibility). Coverage = the union.
         </p>
         <Button
           variant="outline"
@@ -169,9 +179,10 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       >
         <p>
           <Badge kind="view" />
-          Framework v2.1 Activity 1.3 defines <strong>13 mandatory fields</strong> per cryptographic
-          instance. Recording them consistently is what turns a raw discovery export into a
-          queryable, risk-rankable backlog that Phase 3 can score and Phase 4 can sequence.
+          Applied Quantum PQC Migration Framework v3.0 (Activity 1.3) lists{' '}
+          <strong>13 fields</strong> to record for each cryptographic instance. Recording them
+          consistently is what turns a raw discovery export into a queryable, risk-rankable backlog
+          that Phase 3 can score and Phase 4 can sequence.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {[
@@ -197,11 +208,11 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             },
             {
               f: 'Library / Implementation',
-              d: 'OpenSSL 3.0.12, BoringSSL, Java 17 JCA — the version determines upgrade path and CVE exposure.',
+              d: 'OpenSSL 3.5, BoringSSL, Java 21 JCA — the version determines upgrade path and CVE exposure.',
             },
             {
               f: 'Certificate Details',
-              d: 'Issuer, validity period, chain depth. Long-lived roots (20-year) are a TNFL risk; expiry gaps are a classical risk.',
+              d: 'Issuer, validity period, chain depth. Long-lived roots (20-year) are a trust-now-forge-later (TNFL) risk; expiry gaps are a classical risk.',
             },
             {
               f: 'Key Lifetime',
@@ -213,7 +224,7 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             },
             {
               f: 'Quantum Vulnerability',
-              d: 'Shor-vulnerable (RSA, ECC, DH), Grover-weakened (symmetric, hashes), or neither. Set by algorithm + key size.',
+              d: 'Shor-vulnerable (RSA, ECC, DH), Grover-weakened (symmetric, hashes), or neither. Write “unknown” when you can’t tell yet. Set by algorithm + key size.',
             },
             {
               f: 'Owner',
@@ -229,16 +240,26 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             },
           ].map((row, i) => (
             <div key={i} className="bg-muted/50 rounded-lg p-2.5 border border-border">
-              <div className="text-[11px] font-bold text-primary mb-0.5">{row.f}</div>
-              <p className="text-[10px] text-muted-foreground leading-relaxed">{row.d}</p>
+              <div className="type-small font-bold text-primary mb-0.5">{row.f}</div>
+              <p className="type-small text-muted-foreground leading-relaxed">{row.d}</p>
             </div>
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          <strong>Minimum Viable CBOM shortcut:</strong> if full capture is too slow, start with
-          Algorithm + Key Size + Owner + Control Posture. Those four fields alone let you produce a
-          prioritized remediation queue and unblock Phase 3 scoring for your highest-risk systems.
+          <strong>Our six-field starter record:</strong> if full 13-field capture is too slow, start
+          with System / Asset ID + Algorithm and Key Size + Data Sensitivity and Key Lifetime +
+          Owner + Control Posture + Vendor Dependency. Those six fields locate the system, support
+          both classical and harvest-now-decrypt-later ranking, and identify who can execute the
+          migration.
         </p>
+        <p className="text-xs text-muted-foreground">
+          To start your own inventory from a list of software, libraries and HSMs, use the{' '}
+          <Link to="/business/tools/crypto-cbom-builder" className="text-primary hover:underline">
+            Crypto BOM (CBOM) Builder
+          </Link>{' '}
+          tool in the Business Center. It does not have fields for owner, data lifetime or control
+          posture, so keep those beside it.{' '}
+        </p>{' '}
       </Section>
 
       <Section
@@ -249,9 +270,9 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="view" />
           Discovery finds <em>artifacts</em>; risk needs <em>context</em>. Attach to each key what
-          it protects (+ confidentiality horizon = the HNDL input), its purpose (Track A vs B),
-          location, owner, vendor-dependency, and active-vs-dormant. That enrichment turns an
-          inventory into a risk-rankable backlog.
+          it protects (+ confidentiality horizon = the HNDL input), its purpose (what the key is
+          used for, and how sensitive the data is), location, owner, vendor-dependency, and
+          active-vs-dormant. That enrichment turns an inventory into a risk-rankable backlog.
         </p>
         <p>
           <Badge kind="std" />
@@ -325,24 +346,28 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           </a>
           , and{' '}
           <a
-            href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3"
+            href="https://www.rfc-editor.org/rfc/rfc9846.html"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:underline"
           >
-            RFC 8446 TLS signature schemes
+            RFC 9846 TLS signature schemes
           </a>
           .
         </p>
         <p>
           <Badge kind="view" />
-          To correlate &ldquo;same key across HSM / cert / code / wire&rdquo;, recompute one agreed
-          fingerprint (for example SHA-256 of the DER SubjectPublicKeyInfo) from normalized,
-          comparable public-key material, and treat a match as strong evidence rather than proof of
-          a unique key until the key material or a signature check confirms it. The sample grouping
-          in this module shows the idea; a production tool also needs, for each record, the
-          identifier scheme, the hash algorithm, the exact input encoding and the source, plus the
-          normalization step that turns each source&apos;s form into the comparable one.
+          To correlate &ldquo;same key across HSM / cert / active TLS / KMS&rdquo;, recompute one
+          agreed fingerprint (for example SHA-256 of the canonical DER SubjectPublicKeyInfo) from
+          normalized, comparable public-key material (re-encoding compressed vs uncompressed EC
+          points or scheme-specific RSA OIDs so equivalent keys do not produce false negatives). A
+          canonical SHA-256 match identifies the same public key, while remaining strong evidence
+          rather than proof of a unique key instance until key material or a signature check
+          confirms private-key possession at that location (since exported backups or cloned keys
+          share the same public fingerprint). The sample grouping in this module shows the idea; a
+          production tool also needs, for each record, the identifier scheme, the hash algorithm,
+          the exact input encoding and the source, plus the normalization step that turns each
+          source&apos;s form into the comparable one.
         </p>
         <p>
           <Badge kind="std" />
@@ -351,9 +376,9 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           revoked; that the evidence is bound to the specific public key in front of you; what it
           says about origin (generated on the device or imported) and the enforcement level (for
           Android key attestation, the attestationSecurityLevel must be TrustedEnvironment or
-          StrongBox, and only the first key-description extension in the chain can be trusted); and,
-          where the format has one, that a fresh challenge ties it to your request. Hardware
-          residency is not the same as non-exportability: export and backup behavior is
+          StrongBox, and only the key-description extension nearest the root of the chain can be
+          trusted); and, where the format has one, that a fresh challenge ties it to your request.
+          Hardware residency is not the same as non-exportability: export and backup behavior is
           configuration (in PKCS#11, <code>CKA_EXTRACTABLE</code>,{' '}
           <code>CKA_NEVER_EXTRACTABLE</code> and <code>CKA_LOCAL</code> for keys generated on the
           token), so read what the attestation claims about export and backup instead of assuming
@@ -374,22 +399,23 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <code>CKM_ECDSA_SHA256</code> to an HSM and OID <code>1.2.840.10045.4.3.2</code> in a
           certificate, with the curve taken from the key&apos;s parameters; <code>ES256</code> to a
           JWT and <code>0x0403</code> to TLS 1.3 also name P-256 — and the curve alone is P-256 =
-          secp256r1 = prime256v1. Six codification layers (spec, OID, protocol code point, key-mgmt
-          enum, library string, CBOM) with no shared key.
+          secp256r1 = prime256v1. Names come from six places (the specification, OIDs, protocol code
+          points, key-management enums, library strings and the CBOM), and no common identifier
+          links them.
         </p>
         <p>
           <Badge kind="std" />
           <strong>PQC makes it worse.</strong> Each parameter set is its own algorithm: ML-DSA chose{' '}
           <em>one OID per parameter set, parameters absent</em> (<code>id-ml-dsa-44/65/87</code>,
           RFC 9881), so OIDs proliferate. Hybrid KEMs (X25519MLKEM768) and composite signatures each
-          get their own identifier — combination × nomenclature.
+          get their own identifier, so every new combination adds another name.
         </p>
         <p>
           <Badge kind="std" />
           The answer is to map every source onto a canonical model (the CycloneDX Cryptography
           Registry) while <strong>never over-collapsing</strong> security-relevant parameters (mode,
-          padding, curve, hash). The PKIC CBOM-Profiles WG is the neutral venue maintaining this as
-          registries keep moving.
+          padding, curve, hash). CycloneDX maintains the registry itself; the PKIC CBOM-Profiles WG
+          is developing a neutral way to define CBOM profiles.
         </p>
         <p className="text-xs text-muted-foreground">
           For the full family/curve reference and a hands-on normalizer, see the dedicated{' '}
@@ -403,15 +429,19 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="cbom-verify" icon={ShieldCheck} title="Make it machine-verifiable & protect it">
         <p>
           <Badge kind="std" />
-          <strong>Machine-verifiable</strong> in practice = policy-as-code. CBOMkit runs an OPA/Rego
-          check classifying each asset quantum-safe / quantum-vulnerable / na / unknown, queryable
-          over a REST API. Normalized names (above) are what make the rules match reliably.
+          <strong>Machine-verifiable</strong> in practice = policy-as-code. CBOMkit 2.x classifies
+          each asset quantum-safe / quantum-vulnerable / na / unknown with a built-in quantum-safe
+          check, or with OPA/Rego policies if you connect OPA (Open Policy Agent), and the results
+          are queryable over a REST API. Normalized names (above) are what make the rules match
+          reliably.
         </p>
         <p>
           <Badge kind="view" />
-          <strong>Secure the CBOM.</strong> The CBOM plus the risk backlog is a map of your weakest
-          cryptography — an attacker&apos;s shopping list. Protect it with access control and
-          integrity, the way you would any sensitive asset inventory.
+          <strong>Secure and govern the CBOM.</strong> A complete CBOM plus its risk backlog lists
+          your weakest cryptographic keys, where they run, and who owns them. Protect it with strict
+          access control and cryptographic integrity (such as CycloneDX embedded signatures), share
+          minimized views with external parties rather than your full internal backlog, and require
+          supplier CBOMs in procurement contracts so vendor-dependent rows are visible.
         </p>
         <div className="flex gap-2 flex-wrap">
           <Button

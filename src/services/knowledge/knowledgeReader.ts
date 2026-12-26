@@ -11,12 +11,15 @@ import type {
  * (The same rule as `norm_name` in the private generator; `knowledgeReader.test.ts` checks it against the table.)
  */
 export function normName(text: string): string {
-  return text
-    .normalize('NFKD')
-    .replace(/[\u0080-\uffff]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
+  return (
+    text
+      .normalize('NFKD')
+      // eslint-disable-next-line no-control-regex
+      .replace(/[^\x00-\x7f\u0370-\u052f\u4e00-\u9fff]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0370-\u052f\u4e00-\u9fff]+/g, ' ')
+      .trim()
+  )
 }
 
 export type ResolveHow = 'tag' | 'alias' | 'link' | 'former-id'
@@ -154,8 +157,13 @@ export class KnowledgeReader {
   recordAt(address: string): KnowledgeRecord | undefined {
     const list = this.byLink.get(address)
     if (!list) return undefined
+    if (list.length === 1) return list[0]
     const top = list.filter((r) => !r.parent)
-    return list.length === 1 ? list[0] : top.length === 1 ? top[0] : undefined
+    if (top.length === 1) return top[0]
+    const pages = top.filter((r) => r.type === 'page')
+    if (pages.length === 1) return pages[0]
+    const anyPages = list.filter((r) => r.type === 'page')
+    return anyPages.length === 1 ? anyPages[0] : undefined
   }
 
   /**
@@ -168,7 +176,16 @@ export class KnowledgeReader {
     if (exact) return { found: true, record: exact, how: 'tag' }
     // `hasOwn`: a name such as "constructor" must not read the table's prototype.
     const key = normName(text)
-    const entries = Object.hasOwn(this.core.aliases, key) ? this.core.aliases[key] : [] // eslint-disable-line security/detect-object-injection
+    let entries = Object.hasOwn(this.core.aliases, key) ? this.core.aliases[key] : [] // eslint-disable-line security/detect-object-injection
+    if (!entries.length && /[\u0370-\u052f\u4e00-\u9fff]/.test(key)) {
+      const asciiKey = key
+        .replace(/[\u0370-\u052f\u4e00-\u9fff]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+      if (asciiKey && Object.hasOwn(this.core.aliases, asciiKey)) {
+        entries = this.core.aliases[asciiKey] // eslint-disable-line security/detect-object-injection
+      }
+    }
     const ids = [...new Set(entries.map((e) => e[0]))]
     if (ids.length === 1) {
       const how: ResolveHow = entries.some((e) => IDENTITY.has(e[1])) ? 'former-id' : 'alias'

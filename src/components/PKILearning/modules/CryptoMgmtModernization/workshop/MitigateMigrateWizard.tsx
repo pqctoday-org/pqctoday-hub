@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { AlertTriangle, ArrowRight, CheckCircle2, GitFork, RefreshCw } from 'lucide-react'
 import type { CbomExportItem } from '../data/workshopTypes'
+import { RoleButton } from '@/components/grammar'
 
 interface MitigateMigrateWizardProps {
   cbomAssets: CbomExportItem[]
@@ -80,7 +81,8 @@ const SAMPLE_ASSETS: PlanningAsset[] = [
   {
     name: 'Code signing pipeline (RSA-2048)',
     purpose: 'artifact-signing',
-    description: 'Jenkins + OpenSSL 1.1.1; can upgrade to 3.x with oqs-provider.',
+    description:
+      'Jenkins + OpenSSL 1.1.1; can upgrade to OpenSSL 3.5, which has native ML-KEM, ML-DSA and SLH-DSA.',
   },
 ]
 
@@ -152,7 +154,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
       {/* Phase 1: Asset selection */}
       {phase === 'select' && (
         <div className="space-y-4">
-          <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-3">
+          <div className="space-y-3">
             <div className="font-bold text-foreground text-sm">Select an asset to assess</div>
             {!usingLive && (
               <p className="text-xs text-muted-foreground">
@@ -168,28 +170,28 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             )}
             <div className="space-y-2">
               {assetOptions.map((opt) => (
-                <Button
+                <RoleButton
+                  emphasis="primary"
                   key={opt.name}
-                  variant={selectedAsset === opt.name ? 'gradient' : 'outline'}
                   onClick={() => setSelectedAsset(opt.name)}
                   className="whitespace-normal w-full h-auto p-3 text-left flex-col items-start text-xs"
                 >
                   <div className="font-bold">{opt.name}</div>
-                  <div className="text-[11px] font-normal mt-0.5 opacity-80">{opt.description}</div>
-                </Button>
+                  <div className="type-small font-normal mt-0.5 opacity-80">{opt.description}</div>
+                </RoleButton>
               ))}
             </div>
           </div>
 
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             disabled={!selectedAsset}
             onClick={() => setPhase('questions')}
             className="w-full sm:w-auto flex items-center gap-2"
           >
             Start Assessment
             <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       )}
 
@@ -201,28 +203,28 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             Assessing: <span className="text-primary">{selectedAsset}</span>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-border">
             {QUESTIONS.map((q, i) => (
-              <div key={i} className="bg-muted/40 rounded-lg p-4 border border-border space-y-2">
+              <div key={i} className="space-y-2 py-3 first:pt-0 last:pb-0">
                 <div className="text-sm font-medium text-foreground">
                   Q{i + 1}. {q.text}
                 </div>
                 <p className="text-xs text-muted-foreground">{q.context}</p>
                 <div className="flex gap-2">
-                  <Button
-                    variant={answers[i] === 'yes' ? 'gradient' : 'outline'}
+                  <RoleButton
+                    emphasis="primary"
                     onClick={() => setAnswer(i, 'yes')}
                     className="text-xs px-4"
                   >
                     Yes
-                  </Button>
-                  <Button
-                    variant={answers[i] === 'no' ? 'gradient' : 'outline'}
+                  </RoleButton>
+                  <RoleButton
+                    emphasis="primary"
                     onClick={() => setAnswer(i, 'no')}
                     className="text-xs px-4"
                   >
                     No
-                  </Button>
+                  </RoleButton>
                 </div>
               </div>
             ))}
@@ -238,15 +240,15 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             )}
           </div>
 
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             disabled={!allAnswered}
             onClick={handleGetRecommendation}
             className="w-full sm:w-auto flex items-center gap-2"
           >
             Show planning suggestion
             <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       )}
 
@@ -283,12 +285,12 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             <div className="bg-status-success/10 rounded-lg p-5 border border-status-success/30 space-y-4">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={20} className="text-status-success" />
-                <span className="text-lg font-bold text-status-success">
+                <span className="type-block-title text-status-success">
                   PLANNING SUGGESTION: EXPLORE MIGRATION
                 </span>
               </div>
               <p className="text-sm text-foreground/80">
-                {migrateCount} of 5 answers favour exploring direct algorithm replacement. Both
+                {migrateCount} of 5 answers favor exploring direct algorithm replacement. Both
                 direct prerequisites are present. This count is a planning prompt, not a finding
                 that the system has sufficient crypto agility or that migration is feasible.
               </p>
@@ -341,12 +343,12 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             <div className="bg-status-warning/10 rounded-lg p-5 border border-status-warning/30 space-y-4">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={20} className="text-status-warning" />
-                <span className="text-lg font-bold text-status-warning">
+                <span className="type-block-title text-status-warning">
                   PLANNING SUGGESTION: EXPLORE MITIGATION
                 </span>
               </div>
               <p className="text-sm text-foreground/80">
-                {migrateCount} of 5 answers favour direct replacement. Explore mitigation options
+                {migrateCount} of 5 answers favor direct replacement. Explore mitigation options
                 alongside upgrade, replacement and exit planning. This count does not establish that
                 a gateway is feasible or that it reduces this asset’s risk.
               </p>

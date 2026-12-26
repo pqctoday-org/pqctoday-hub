@@ -39,6 +39,7 @@ import {
 // in the Crypto Lab Workbench redesign; each scenario is re-homed to its domain.
 export const CATEGORIES = [
   'OpenSSL Studio',
+  'Tokens & APIs',
   'HSM / PKCS#11',
   'Entropy & Random',
   'Certificates & Proofs',
@@ -67,7 +68,7 @@ export type ToolDifficulty = 'beginner' | 'intermediate' | 'advanced'
  *
  * `'chromium'` is not a capability but an engine gate, and it belongs here for
  * the same reason: `utils/browserDetect.ts` + `ChromiumGateBanner` already
- * disable live crypto on Safari and Firefox for the strongSwan/SSH paths. Left
+ * disable live crypto on Safari and Firefox for the strongSwan path. Left
  * out, a desktop Safari user would be told "Runs here" and then meet a gate.
  *
  * Every value is derived from the tool's own component tree, not assumed —
@@ -236,7 +237,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'AES-256',
     ],
     icon: Gauge,
-    moduleLink: '/learn/pki-workshop',
+    moduleLink: '/learn/hsm-pqc',
     keywords: [
       'hsm',
       'capacity',
@@ -555,18 +556,22 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
   {
     id: 'vpn-sim',
     description:
-      'Full IKEv2 handshake in WASM with PKCS#11 crypto routed through softhsmv3. Inspect live C_* calls, ECDH key exchange, and PSK authentication between initiator and responder.',
+      'Run real classical and post-quantum IKEv2 handshakes between two strongSwan peers in WASM, with PKCS#11 crypto in softhsmv3. Compare classical, hybrid and pure ML-KEM key exchange, authenticate with a pre-shared key or with ML-DSA, SLH-DSA, composite or RSA certificates, and add a post-quantum pre-shared key or a rekey.',
     algorithms: [
       'IKEv2',
       'ML-KEM-768',
       'ML-DSA-65',
+      'SLH-DSA',
+      'Composite ML-DSA',
+      'RSA',
       'ECDH',
       'AES-256-CBC',
+      'AES-256-GCM',
       'HMAC-SHA2-256',
       'PKCS#11',
     ],
     icon: Shield,
-    moduleLink: '/learn/vpn-ssh-pqc',
+    moduleLink: '/learn/vpn-pqc',
     keywords: [
       'vpn',
       'ipsec',
@@ -577,6 +582,12 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'ecdh',
       'wasm',
       'charon',
+      'ppk',
+      'rfc 8784',
+      'rekey',
+      'composite',
+      'slh-dsa',
+      'cnsa',
       'strongswan',
       'pqc',
       'hybrid',
@@ -585,7 +596,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: ['sab', 'threads', 'chromium'],
     intro: {
       whatYouWillDo:
-        'Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2.',
+        'Pick Classical, Hybrid (ECP-256 + ML-KEM) or Pure PQC key exchange, choose the ML-KEM size, set the MTU and fragmentation, choose PSK or certificate auth, then press Run IKEv2 exchange and watch two strongSwan WASM workers run IKEv2. Optionally add an RFC 8784 post-quantum pre-shared key, rekey the running tunnel, or switch to the CNSA 2.0 algorithms.',
       workedExample:
         'Select Hybrid with ML-KEM-768 and press Run IKEv2 exchange: the charon log tags IKE_SA_INIT, IKE_INTERMEDIATE and IKE_AUTH lines, the status turns to Tunnel Established, and Tunnel Statistics report Total Bytes, Round Trips and Quantum-Safe: KEX ✓.',
     },
@@ -597,9 +608,18 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     id: 'pqc-ssh-sim',
     description:
       'Compare byte sizes and timings from bundled modified OpenSSH handshake samples and modeled token-operation traces. Experimental PQC authentication requires matching peer and build support.',
-    algorithms: ['ML-KEM-768', 'X25519', 'ML-DSA-65', 'ssh-mldsa-65', 'PKCS#11'],
+    algorithms: [
+      'ML-KEM-768',
+      'X25519',
+      'ML-DSA-65',
+      'ssh-mldsa-65',
+      'SLH-DSA-SHA2-128s',
+      'ssh-mldsa44-ed25519',
+      'sntrup761x25519-sha512',
+      'PKCS#11',
+    ],
     icon: Terminal,
-    moduleLink: '/learn/vpn-ssh-pqc',
+    moduleLink: '/learn/ssh-pqc',
     keywords: [
       'ssh',
       'openssh',
@@ -615,12 +635,12 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
       'mldsa65',
       'userauth',
     ],
-    requires: ['sab', 'threads', 'chromium'],
+    requires: [],
     intro: {
       whatYouWillDo:
-        'Pick a PQC KEX (hybrid or pure ML-KEM) and an ML-DSA or SLH-DSA host key, press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.',
+        'Pick a PQC KEX (an ML-KEM or NTRU Prime hybrid, or ML-KEM alone) and a host key (ML-DSA, SLH-DSA, the hybrid ssh-mldsa44-ed25519 of OpenSSH 10.6, or a classical key), or use the CNSA 2.0 profile button. Press Run comparison, then compare the classical curve25519 baseline with the PQC run in the Run Log, Wire Packets and Config tabs, or open Show PKCS#11 calls.',
       workedExample:
-        'With the default mlkem768-curve25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes.',
+        'With the default mlkem768x25519-sha256 + ssh-mldsa-65 a real OpenSSH handshake runs: the log reports host and user C_Sign sizes and auth time, and the comparison bars show host pubkey, signature and KEX share bytes.',
     },
     hasOutput: true,
     outputSpec:
@@ -1070,7 +1090,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
   {
     id: 'openssl-studio',
     description:
-      'Full OpenSSL v3.6.3 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM',
+      'Full OpenSSL v4.1.1 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM',
     algorithms: ['RSA', 'EC', 'Ed25519', 'ML-KEM', 'ML-DSA', 'SLH-DSA', 'AES', 'HKDF', 'X.509'],
     icon: Terminal,
     moduleLink: '/learn/crypto-dev-apis',
@@ -1195,14 +1215,14 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     outputSpec:
       'Issued X.509 cert (PEM) chained to the workshop mock CA root, signed with ML-DSA-65. Chain verification must succeed (openssl verify -CAfile root.crt ee.crt → OK).',
     opensourceTool: {
-      name: 'OpenSSL 3.6 cmp',
-      url: 'https://www.openssl.org/docs/man3.6/man1/openssl-cmp.html',
+      name: 'OpenSSL 4.1 cmp',
+      url: 'https://www.openssl.org/docs/man4.1/man1/openssl-cmp.html',
     },
   },
   {
     id: 'email-signing',
     description:
-      'Real OpenSSL 3.6 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt. Toggle routes signing key through softhsmv3 PKCS#11.',
+      'Real OpenSSL 4.1 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt. Toggle routes signing key through softhsmv3 PKCS#11.',
     algorithms: [
       'ML-DSA-44',
       'ML-DSA-65',
@@ -1236,7 +1256,7 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     requires: [],
     intro: {
       whatYouWillDo:
-        'Sign, verify, encrypt and decrypt CMS messages with real OpenSSL 3.6 running in the browser, using ML-DSA, SLH-DSA and ML-KEM-768.',
+        'Sign, verify, encrypt and decrypt CMS messages with real OpenSSL 4.1 running in the browser, using ML-DSA, SLH-DSA and ML-KEM-768.',
       workedExample:
         'An ML-DSA-65 CMS SignedData signed and verified end to end, then an ML-KEM-768 AuthEnvelopedData encrypted and decrypted; toggle the signing key through the PKCS#11 provider.',
     },
@@ -1244,8 +1264,8 @@ const WORKSHOP_TOOL_CONTENT: WorkshopToolContent[] = [
     outputSpec:
       'CMS SignedData DER blob: outer ASN.1 SEQUENCE header (30 82 …), recovered plaintext matches input byte-for-byte. KEM path: decrypted plaintext matches DEFAULT_PAYLOAD.',
     opensourceTool: {
-      name: 'OpenSSL 3.6 cms',
-      url: 'https://www.openssl.org/docs/man3.6/man1/openssl-cms.html',
+      name: 'OpenSSL 4.1 cms',
+      url: 'https://www.openssl.org/docs/man4.1/man1/openssl-cms.html',
     },
   },
 ]
@@ -1306,7 +1326,7 @@ const SANDBOX_TOOLS: WorkshopTool[] = SANDBOX_SCENARIOS.map((s) => {
     sandbox: true,
     algorithms: s.algorithms,
     icon: SANDBOX_ICONS[record.sandboxTrack],
-    moduleLink: '',
+    moduleLink: record.module ? `/learn/${record.module}` : '',
     keywords: Array.from(
       new Set(
         [s.id, s.tool.name, record.sandboxTrack, 'sandbox', ...s.algorithms].map((k) =>

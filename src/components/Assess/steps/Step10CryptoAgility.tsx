@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Info } from 'lucide-react'
-
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 
 import { InlineTooltip } from '../../ui/InlineTooltip'
 
-import { Button } from '../../ui/button'
 import { Chip, WizardOptions } from '@/components/grammar'
-import clsx from 'clsx'
+import { NotSureToggle } from './NotSureToggle'
 
 import { PersonaHint } from './PersonaHint'
 import { WhyWeAskHint } from './WhyWeAskHint'
@@ -62,7 +59,7 @@ const Step10CryptoAgility = ({
     <div className="space-y-4">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
+          <h3 className="type-block-title">
             {stepContent.title ?? 'How easily can you swap cryptographic algorithms?'}
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -85,26 +82,11 @@ const Step10CryptoAgility = ({
       )}
 
       {/* Smart defaults escape hatch */}
-      <Button
-        variant="ghost"
-        aria-pressed={agilityUnknown}
-        onClick={() => setAgilityUnknown(!agilityUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          agilityUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
-      {agilityUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {industry || 'your industry'}. You can adjust any selection.
-        </p>
-      )}
+      <NotSureToggle
+        pressed={agilityUnknown}
+        onToggle={setAgilityUnknown}
+        hint={`Recommended for ${industry || 'your industry'}. You can adjust any selection.`}
+      />
       <WizardOptions
         label="Crypto agility level"
         options={options.map((opt) => ({

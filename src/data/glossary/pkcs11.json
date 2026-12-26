@@ -22,20 +22,20 @@
   {
     "id": "ckm-sha256",
     "term": "CKM_SHA256",
-    "definition": "SHA-256 hash mechanism — 256-bit classical digest.",
+    "definition": "PKCS#11 mechanism for SHA-256 — 256-bit symmetric hash function (SHA-2 family), not broken by Shor's algorithm.",
     "relatedModule": "/learn/hsm-pqc"
   },
   {
     "id": "ckm-sha3-256",
     "term": "CKM_SHA3_256",
-    "definition": "SHA3-256 hash mechanism — 256-bit digest, post-quantum robust KDF primitive.",
+    "definition": "PKCS#11 mechanism for SHA3-256 — 256-bit symmetric hash function (FIPS 202 Keccak family), commonly used inside KDFs and HMACs.",
     "relatedModule": "/learn/hsm-pqc",
     "industries": "Hardware Security Modules"
   },
   {
     "id": "ckm-sha3-256-hmac",
     "term": "CKM_SHA3_256_HMAC",
-    "definition": "HMAC using SHA3-256 — post-quantum robust MAC construction.",
+    "definition": "PKCS#11 mechanism for HMAC using SHA3-256 — keyed message authentication code whose strength depends on hash output, key entropy, and usage limits.",
     "relatedModule": "/learn/hsm-pqc",
     "industries": "Hardware Security Modules"
   },

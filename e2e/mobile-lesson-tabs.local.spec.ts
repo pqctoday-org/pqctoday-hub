@@ -21,7 +21,7 @@ for (const id of modules) {
       )
       localStorage.setItem('pqc-tour-completed', 'true')
     })
-    await page.goto(`/learn/${id}`)
+    await page.goto(`/learn/${id}?tab=learn`)
     const keepGoing = page.getByRole('button', { name: 'Keep going', exact: true })
     await page.addLocatorHandler(keepGoing, async (button) => {
       await button.click()
@@ -35,9 +35,10 @@ for (const id of modules) {
     await expect(learn).toHaveAttribute('aria-selected', 'true')
     const names = await tabs.getByRole('tab').allInnerTexts()
     const workshopIndex = names.findIndex((n) => n.trim() === 'Workshop')
-    expect(workshopIndex, `Workshop tab in ${JSON.stringify(names)}`).toBeGreaterThan(0)
+    const learnIndex = names.findIndex((n) => n.trim() === 'Learn')
+    expect(workshopIndex, `Workshop tab in ${JSON.stringify(names)}`).toBeGreaterThan(learnIndex)
     let focused = learn
-    for (let i = 1; i <= workshopIndex; i++) {
+    for (let i = learnIndex + 1; i <= workshopIndex; i++) {
       await focused.press('ArrowRight')
       // eslint-disable-next-line security/detect-object-injection
       focused = tabs.getByRole('tab', { name: names[i].trim(), exact: true })
@@ -54,13 +55,16 @@ for (const id of modules) {
     )
     await expect(page).toHaveURL(/tab=workshop/)
 
+    // Home goes to the first tab (the lesson's Visual tab), End to the last; one panel shows at a time.
+    const first = tabs.getByRole('tab', { name: names[0].trim(), exact: true })
     await workshop.press('Home')
-    await expect(learn).toBeFocused()
-    await expect(learn).toHaveAttribute('aria-selected', 'true')
+    await expect(first).toBeFocused()
+    await expect(first).toHaveAttribute('aria-selected', 'true')
     await expect(workshop).toHaveAttribute('tabindex', '-1')
-    const learnPanel = page.getByRole('tabpanel', { name: 'Learn', exact: true })
-    await expect(learnPanel).toBeVisible()
-    expect(await learn.getAttribute('aria-controls')).toBe(await learnPanel.getAttribute('id'))
+    const firstPanel = page.getByRole('tabpanel', { name: names[0].trim(), exact: true })
+    await expect(firstPanel).toBeVisible()
+    expect(await first.getAttribute('aria-controls')).toBe(await firstPanel.getAttribute('id'))
     await expect(page.getByRole('tabpanel', { name: 'Workshop', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('tabpanel', { name: 'Learn', exact: true })).toHaveCount(0)
   })
 }

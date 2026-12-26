@@ -57,10 +57,13 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
   {
     path: exact('/timeline'),
     // `event` = timeline_*.csv event_id (titles still accepted by the page).
+    // `ev` = events_*.csv event_id: opens the PQC events section at that edition.
     queryKeys: [
       'event',
+      'ev',
       'country',
       'region',
+      'industry',
       'q',
       'cat',
       'tier',
@@ -89,7 +92,8 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     // `transition` opens one Transition row (slug of function-classical-pqc);
     // `standard` one Industry Landscape standard (standard_id).
     // `industry`/`mechanism`/`usecase`/`construction` drive the
-    // Landscape tab (`construction` opens one construction card by id). The `matrix*` keys are Protocol Support's own state.
+    // Landscape tab (`construction` opens one construction card by id; `param` the
+    // parameter-set lens by ALGORITHM_REGISTRY key). The `matrix*` keys are Protocol Support's own state.
     queryKeys: [
       'tab',
       'algo',
@@ -125,9 +129,14 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'mechanism',
       'construction',
       'usecase',
+      'param',
     ],
     description: 'Algorithms',
   },
+  // The AI and Quantum references (2026-12-10): ?id=AI:<reference_id> / QT:<reference_id>
+  // opens that document.
+  { path: exact('/ai'), queryKeys: ['id'], description: 'AI references' },
+  { path: exact('/quantum'), queryKeys: ['id'], description: 'Quantum references' },
   {
     path: exact('/library'),
     queryKeys: [
@@ -161,6 +170,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     queryKeys: [
       'id',
       'industry',
+      'country',
       'criticality',
       'class',
       'q',
@@ -321,14 +331,44 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     queryKeys: ['node', 'type', 'sub'],
     description: 'Navigate',
   },
+  {
+    // World: the Globe and the City. `level` picks the view, `building`/`room` open a City place,
+    // `usecase`/`threat`/`module`/`tool`/`product`/`ref`/`protocol`/`mechanism`/`industry` resolve to
+    // a City building, `mode` is Protected/Quantum/AI, `sites`/`country`/`site`/`vendor`/`layer` target
+    // the Globe, and `role` opens a PQC Today tower role.
+    path: exact('/world'),
+    queryKeys: [
+      'level',
+      'building',
+      'room',
+      'usecase',
+      'threat',
+      'module',
+      'tool',
+      'product',
+      'ref',
+      'protocol',
+      'mechanism',
+      'industry',
+      'mode',
+      'focus',
+      'sites',
+      'country',
+      'site',
+      'vendor',
+      'layer',
+      'role',
+    ],
+    description: 'World',
+  },
 
   // Learn
   {
     path: exact('/learn'),
-    // `view` = journey (Your journey) or nice (the workforce view); `role` = a persona id or a NICE work-role
-    // id, which opens Role map on that role's computed path without changing the learner's own role.
-    // `new=1` (with mode=journey) opens Your journey on the new-objective form.
-    queryKeys: ['track', 'persona', 'mode', 'stage', 'area', 'view', 'role', 'new'],
+    // `tab` selects one of LEARN_TABS (path, role-map, browse, my-work, updates); `view` = journey or nice;
+    // `role` = a persona id or a NICE work-role id, which opens Role map on that role's computed path without
+    // changing the learner's own role. `new=1` (with mode=journey) opens Your journey on the new-objective form.
+    queryKeys: ['tab', 'track', 'persona', 'mode', 'stage', 'area', 'view', 'role', 'new'],
     description: 'Learn catalog',
   },
   {
@@ -338,8 +378,10 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
   },
   {
     path: new RegExp(`^/learn/${SLUG}$`),
-    // `section` opens a Learn section (LearnSection reads it); `sv` is the version of a reordered step list
-    queryKeys: ['tab', 'step', 'category', 'diveDeeper', 'section', 'sv'],
+    // `section` opens a Learn section (LearnSection reads it); `sv` is the version of a reordered step list;
+    // `exercise` targets a specific scenario on the Exercises tab (ModuleShell reads it);
+    // `view` opens the Visual tab's companion Video view (`?tab=visual&view=video`, ModuleVisualTab reads it).
+    queryKeys: ['tab', 'step', 'category', 'diveDeeper', 'section', 'sv', 'exercise', 'view'],
     description: 'Learning module',
   },
 

@@ -334,9 +334,9 @@
       "line": 43,
       "field": "signatureBytes",
       "encoding": "modulus-width",
-      "value": 256,
+      "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["RSA-2048", "DDA", "dda"],
+      "labels": ["RSA-1984", "DDA", "dda"],
       "parameters": [],
       "disposition": "outside-bounded-raw-size-oracle"
     },
@@ -345,9 +345,9 @@
       "line": 75,
       "field": "signatureBytes",
       "encoding": "modulus-width",
-      "value": 256,
+      "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["RSA-2048", "CDA", "cda"],
+      "labels": ["RSA-1984", "CDA", "cda"],
       "parameters": [],
       "disposition": "outside-bounded-raw-size-oracle"
     },
@@ -356,9 +356,9 @@
       "line": 202,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
-      "value": 256,
+      "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["RSA-2048"],
+      "labels": ["RSA-1984"],
       "parameters": [],
       "disposition": "outside-bounded-raw-size-oracle"
     },
@@ -367,9 +367,9 @@
       "line": 203,
       "field": "signatureBytes",
       "encoding": "modulus-width",
-      "value": 256,
+      "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["RSA-2048"],
+      "labels": ["RSA-1984"],
       "parameters": [],
       "disposition": "outside-bounded-raw-size-oracle"
     },
@@ -378,9 +378,9 @@
       "line": 210,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
-      "value": 256,
+      "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["RSA-2048"],
+      "labels": ["RSA-1984"],
       "parameters": [],
       "disposition": "outside-bounded-raw-size-oracle"
     },
@@ -389,9 +389,9 @@
       "line": 211,
       "field": "signatureBytes",
       "encoding": "modulus-width",
-      "value": 256,
+      "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["RSA-2048"],
+      "labels": ["RSA-1984"],
       "parameters": [],
       "disposition": "outside-bounded-raw-size-oracle"
     },
@@ -400,9 +400,9 @@
       "line": 218,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
-      "value": 256,
+      "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["RSA-2048"],
+      "labels": ["RSA-1984"],
       "parameters": [],
       "disposition": "outside-bounded-raw-size-oracle"
     },
@@ -411,9 +411,9 @@
       "line": 219,
       "field": "signatureBytes",
       "encoding": "modulus-width",
-      "value": 256,
+      "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["RSA-2048"],
+      "labels": ["RSA-1984"],
       "parameters": [],
       "disposition": "outside-bounded-raw-size-oracle"
     },
@@ -554,9 +554,9 @@
       "line": 298,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
-      "value": 256,
+      "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["RSA-2048 (current)"],
+      "labels": ["RSA-1984 (current)"],
       "parameters": [],
       "disposition": "outside-bounded-raw-size-oracle"
     },
@@ -608,7 +608,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 955,
+      "line": 1027,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
       "value": 256,
@@ -619,7 +619,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 956,
+      "line": 1028,
       "field": "privateKeyBytes",
       "encoding": "pkcs1-der-sizing-example",
       "scope": "Illustrative key storage size. ASN.1 DER length varies with the particular RSA key.",
@@ -631,7 +631,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 964,
+      "line": 1036,
       "field": "publicKeyBytes",
       "encoding": "sec1-uncompressed",
       "value": 65,
@@ -642,7 +642,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 965,
+      "line": 1037,
       "field": "privateKeyBytes",
       "encoding": "raw-scalar",
       "value": 32,
@@ -653,7 +653,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 973,
+      "line": 1045,
       "field": "publicKeyBytes",
       "value": 1184,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -665,7 +665,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 974,
+      "line": 1046,
       "field": "privateKeyBytes",
       "value": 2400,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -677,7 +677,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 982,
+      "line": 1054,
       "field": "publicKeyBytes",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -689,7 +689,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 983,
+      "line": 1055,
       "field": "privateKeyBytes",
       "value": 4032,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -701,7 +701,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 991,
+      "line": 1063,
       "field": "publicKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -711,7 +711,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 992,
+      "line": 1064,
       "field": "privateKeyBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -721,7 +721,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1000,
+      "line": 1072,
       "field": "publicKeyBytes",
       "value": 56,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -731,7 +731,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/HsmPqc/data/hsmConstants.ts",
-      "line": 1001,
+      "line": 1073,
       "field": "privateKeyBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -813,7 +813,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 211,
+      "line": 215,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
       "value": 256,
@@ -824,7 +824,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 212,
+      "line": 216,
       "field": "privateKeyBytes",
       "encoding": "pkcs1-der-sizing-example",
       "scope": "Illustrative key storage size. ASN.1 DER length varies with the particular RSA key.",
@@ -836,7 +836,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 220,
+      "line": 224,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
       "value": 384,
@@ -847,7 +847,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 221,
+      "line": 225,
       "field": "privateKeyBytes",
       "encoding": "pkcs1-der-sizing-example",
       "scope": "Illustrative key storage size. ASN.1 DER length varies with the particular RSA key.",
@@ -859,7 +859,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 232,
+      "line": 236,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
       "value": 512,
@@ -870,7 +870,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 233,
+      "line": 237,
       "field": "privateKeyBytes",
       "encoding": "pkcs1-der-sizing-example",
       "scope": "Illustrative key storage size. ASN.1 DER length varies with the particular RSA key.",
@@ -882,7 +882,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 241,
+      "line": 245,
       "field": "publicKeyBytes",
       "encoding": "sec1-uncompressed",
       "value": 65,
@@ -893,7 +893,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 242,
+      "line": 246,
       "field": "privateKeyBytes",
       "encoding": "raw-scalar",
       "value": 32,
@@ -904,7 +904,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 250,
+      "line": 254,
       "field": "publicKeyBytes",
       "value": 800,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -916,7 +916,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 251,
+      "line": 255,
       "field": "privateKeyBytes",
       "value": 1632,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -928,7 +928,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 259,
+      "line": 263,
       "field": "publicKeyBytes",
       "value": 1184,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -940,7 +940,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 260,
+      "line": 264,
       "field": "privateKeyBytes",
       "value": 2400,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -952,7 +952,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 268,
+      "line": 272,
       "field": "publicKeyBytes",
       "value": 1568,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -964,7 +964,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 269,
+      "line": 273,
       "field": "privateKeyBytes",
       "value": 3168,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -976,7 +976,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 277,
+      "line": 281,
       "field": "publicKeyBytes",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -988,7 +988,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 278,
+      "line": 282,
       "field": "privateKeyBytes",
       "value": 2560,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1000,7 +1000,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 286,
+      "line": 290,
       "field": "publicKeyBytes",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1012,7 +1012,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 287,
+      "line": 291,
       "field": "privateKeyBytes",
       "value": 4032,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1024,7 +1024,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 295,
+      "line": 299,
       "field": "publicKeyBytes",
       "value": 2592,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1036,7 +1036,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 296,
+      "line": 300,
       "field": "privateKeyBytes",
       "value": 4896,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1048,7 +1048,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 908,
+      "line": 896,
       "field": "publicKeyBytes",
       "value": 800,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1058,7 +1058,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 909,
+      "line": 897,
       "field": "secretKeyBytes",
       "value": 1632,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1068,7 +1068,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 926,
+      "line": 914,
       "field": "publicKeyBytes",
       "value": 1184,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1078,7 +1078,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 927,
+      "line": 915,
       "field": "secretKeyBytes",
       "value": 2400,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1088,7 +1088,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 944,
+      "line": 932,
       "field": "publicKeyBytes",
       "value": 1568,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1098,7 +1098,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 945,
+      "line": 933,
       "field": "secretKeyBytes",
       "value": 3168,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1108,7 +1108,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 962,
+      "line": 950,
       "field": "publicKeyBytes",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1118,7 +1118,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 963,
+      "line": 951,
       "field": "secretKeyBytes",
       "value": 2560,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1128,7 +1128,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 980,
+      "line": 968,
       "field": "publicKeyBytes",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1138,7 +1138,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 981,
+      "line": 969,
       "field": "secretKeyBytes",
       "value": 4032,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1148,7 +1148,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 998,
+      "line": 986,
       "field": "publicKeyBytes",
       "value": 2592,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1158,7 +1158,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 999,
+      "line": 987,
       "field": "secretKeyBytes",
       "value": 4896,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1168,7 +1168,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1016,
+      "line": 1004,
       "field": "publicKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1178,7 +1178,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1017,
+      "line": 1005,
       "field": "secretKeyBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1188,7 +1188,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1034,
+      "line": 1022,
       "field": "publicKeyBytes",
       "value": 48,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1198,7 +1198,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1035,
+      "line": 1023,
       "field": "secretKeyBytes",
       "value": 96,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1208,7 +1208,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1052,
+      "line": 1040,
       "field": "publicKeyBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1218,7 +1218,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/KmsPqc/data/kmsConstants.ts",
-      "line": 1053,
+      "line": 1041,
       "field": "secretKeyBytes",
       "value": 128,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1368,7 +1368,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 303,
+      "line": 323,
       "field": "publicKeySize",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1380,31 +1380,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 312,
-      "field": "publicKeySize",
-      "value": 1312,
-      "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["ML-DSA-44"],
-      "parameters": ["ML-DSA-44"],
-      "expected": 1312,
-      "source": "FIPS 204",
-      "disposition": "matches-independent-raw-size"
-    },
-    {
-      "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 321,
-      "field": "publicKeySize",
-      "value": 1952,
-      "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["ML-DSA-65"],
-      "parameters": ["ML-DSA-65"],
-      "expected": 1952,
-      "source": "FIPS 204",
-      "disposition": "matches-independent-raw-size"
-    },
-    {
-      "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 330,
+      "line": 331,
       "field": "publicKeySize",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1418,6 +1394,18 @@
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
       "line": 339,
       "field": "publicKeySize",
+      "value": 1952,
+      "units": "bytes (field-name claim; encoding scope requires review)",
+      "labels": ["ML-DSA-65"],
+      "parameters": ["ML-DSA-65"],
+      "expected": 1952,
+      "source": "FIPS 204",
+      "disposition": "matches-independent-raw-size"
+    },
+    {
+      "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
+      "line": 347,
+      "field": "publicKeySize",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["ML-DSA-44"],
@@ -1428,7 +1416,19 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 348,
+      "line": 355,
+      "field": "publicKeySize",
+      "value": 1312,
+      "units": "bytes (field-name claim; encoding scope requires review)",
+      "labels": ["ML-DSA-44"],
+      "parameters": ["ML-DSA-44"],
+      "expected": 1312,
+      "source": "FIPS 204",
+      "disposition": "matches-independent-raw-size"
+    },
+    {
+      "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
+      "line": 363,
       "field": "publicKeySize",
       "value": 2592,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1440,7 +1440,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 357,
+      "line": 371,
       "field": "publicKeySize",
       "value": 1312,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1452,7 +1452,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/MerkleTreeCerts/data/mtcConstants.ts",
-      "line": 366,
+      "line": 379,
       "field": "publicKeySize",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1464,7 +1464,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 218,
+      "line": 219,
       "field": "publicKeyBytes",
       "encoding": "raw-modulus",
       "value": 512,
@@ -1475,7 +1475,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 219,
+      "line": 220,
       "field": "signatureBytes",
       "encoding": "modulus-width",
       "value": 512,
@@ -1486,7 +1486,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 229,
+      "line": 231,
       "field": "publicKeyBytes",
       "encoding": "sec1-uncompressed",
       "value": 65,
@@ -1497,7 +1497,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 230,
+      "line": 232,
       "field": "signatureBytes",
       "encoding": "raw-signature",
       "value": 64,
@@ -1508,7 +1508,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 240,
+      "line": 242,
       "field": "publicKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1518,7 +1518,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 241,
+      "line": 243,
       "field": "signatureBytes",
       "value": 64,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1528,7 +1528,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 251,
+      "line": 253,
       "field": "publicKeyBytes",
       "value": 1952,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1540,7 +1540,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/OSPQC/data/osConstants.ts",
-      "line": 252,
+      "line": 254,
       "field": "signatureBytes",
       "value": 3309,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1552,8 +1552,18 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 45,
+      "line": 44,
       "field": "publicKeyBytes",
+      "value": 32,
+      "units": "bytes (field-name claim; encoding scope requires review)",
+      "labels": ["FAEST", "faest"],
+      "parameters": [],
+      "disposition": "outside-bounded-raw-size-oracle"
+    },
+    {
+      "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
+      "line": 45,
+      "field": "privateKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["FAEST", "faest"],
@@ -1563,16 +1573,6 @@
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
       "line": 46,
-      "field": "privateKeyBytes",
-      "value": 32,
-      "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["FAEST", "faest"],
-      "parameters": [],
-      "disposition": "outside-bounded-raw-size-oracle"
-    },
-    {
-      "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 47,
       "field": "signatureBytes",
       "value": 5170,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1582,9 +1582,19 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 60,
+      "line": 59,
       "field": "publicKeyBytes",
-      "value": 80,
+      "value": 64,
+      "units": "bytes (field-name claim; encoding scope requires review)",
+      "labels": ["MQOM", "mqom"],
+      "parameters": [],
+      "disposition": "outside-bounded-raw-size-oracle"
+    },
+    {
+      "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
+      "line": 60,
+      "field": "privateKeyBytes",
+      "value": 96,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["MQOM", "mqom"],
       "parameters": [],
@@ -1593,18 +1603,8 @@
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
       "line": 61,
-      "field": "privateKeyBytes",
-      "value": 128,
-      "units": "bytes (field-name claim; encoding scope requires review)",
-      "labels": ["MQOM", "mqom"],
-      "parameters": [],
-      "disposition": "outside-bounded-raw-size-oracle"
-    },
-    {
-      "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 62,
       "field": "signatureBytes",
-      "value": 3540,
+      "value": 2932,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["MQOM", "mqom"],
       "parameters": [],
@@ -1612,7 +1612,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 76,
+      "line": 74,
       "field": "publicKeyBytes",
       "value": 70,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1622,9 +1622,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 77,
+      "line": 75,
       "field": "privateKeyBytes",
-      "value": 163,
+      "value": 147,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["SDitH", "sdith"],
       "parameters": [],
@@ -1632,9 +1632,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 78,
+      "line": 76,
       "field": "signatureBytes",
-      "value": 3705,
+      "value": 3721,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["SDitH", "sdith"],
       "parameters": [],
@@ -1642,9 +1642,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 94,
+      "line": 91,
       "field": "publicKeyBytes",
-      "value": 66000,
+      "value": 66576,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["UOV", "uov"],
       "parameters": [],
@@ -1652,9 +1652,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 95,
+      "line": 92,
       "field": "privateKeyBytes",
-      "value": 237000,
+      "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["UOV", "uov"],
       "parameters": [],
@@ -1662,7 +1662,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 96,
+      "line": 93,
       "field": "signatureBytes",
       "value": 96,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1672,9 +1672,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 110,
+      "line": 106,
       "field": "publicKeyBytes",
-      "value": 1168,
+      "value": 1456,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["MAYO", "mayo"],
       "parameters": [],
@@ -1682,7 +1682,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 111,
+      "line": 107,
       "field": "privateKeyBytes",
       "value": 24,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1692,9 +1692,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 112,
+      "line": 108,
       "field": "signatureBytes",
-      "value": 321,
+      "value": 464,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["MAYO", "mayo"],
       "parameters": [],
@@ -1702,9 +1702,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 126,
+      "line": 121,
       "field": "publicKeyBytes",
-      "value": 24255,
+      "value": 24256,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["QR-UOV", "qr-uov"],
       "parameters": [],
@@ -1712,7 +1712,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 127,
+      "line": 122,
       "field": "privateKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1722,7 +1722,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 128,
+      "line": 123,
       "field": "signatureBytes",
       "value": 200,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1732,7 +1732,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 142,
+      "line": 136,
       "field": "publicKeyBytes",
       "value": 1016,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1742,9 +1742,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 143,
+      "line": 137,
       "field": "privateKeyBytes",
-      "value": 48,
+      "value": 96,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["SNOVA", "snova"],
       "parameters": [],
@@ -1752,9 +1752,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 144,
+      "line": 138,
       "field": "signatureBytes",
-      "value": 248,
+      "value": 272,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["SNOVA", "snova"],
       "parameters": [],
@@ -1762,9 +1762,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 160,
+      "line": 153,
       "field": "publicKeyBytes",
-      "value": 65,
+      "value": 83,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["SQIsign", "sqisign"],
       "parameters": [],
@@ -1772,9 +1772,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 161,
+      "line": 154,
       "field": "privateKeyBytes",
-      "value": 353,
+      "value": 270,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["SQIsign", "sqisign"],
       "parameters": [],
@@ -1782,9 +1782,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 162,
+      "line": 155,
       "field": "signatureBytes",
-      "value": 148,
+      "value": 200,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["SQIsign", "sqisign"],
       "parameters": [],
@@ -1792,7 +1792,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 178,
+      "line": 170,
       "field": "publicKeyBytes",
       "value": 1024,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1802,9 +1802,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 179,
+      "line": 171,
       "field": "privateKeyBytes",
-      "value": 2480,
+      "value": 184,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["HAWK", "hawk"],
       "parameters": [],
@@ -1812,7 +1812,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 180,
+      "line": 172,
       "field": "signatureBytes",
       "value": 555,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -2120,7 +2120,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/SoftwareSupplyChainPQC/data/transitionData.ts",
-      "line": 96,
+      "line": 104,
       "field": "publicKeyBytes",
       "value": 0,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -2130,7 +2130,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/SoftwareSupplyChainPQC/data/transitionData.ts",
-      "line": 96,
+      "line": 104,
       "field": "signatureBytes",
       "value": 0,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -2919,7 +2919,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 55,
       "field": "publicKeyBytes",
       "value": 64,
@@ -2929,7 +2929,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 56,
       "field": "ciphertextBytes",
       "value": 0,
@@ -2939,7 +2939,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 67,
       "field": "publicKeyBytes",
       "value": 1248,
@@ -2949,7 +2949,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 68,
       "field": "ciphertextBytes",
       "value": 1088,
@@ -2959,7 +2959,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 95,
       "field": "ciphertextBytes",
       "value": 0,
@@ -2969,7 +2969,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 138,
       "field": "publicKeyBytes",
       "value": 32,
@@ -2979,7 +2979,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 139,
       "field": "ciphertextBytes",
       "value": 0,
@@ -2989,7 +2989,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 153,
       "field": "publicKeyBytes",
       "value": 800,
@@ -2999,7 +2999,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 154,
       "field": "ciphertextBytes",
       "value": 768,
@@ -3009,7 +3009,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 166,
       "field": "publicKeyBytes",
       "value": 1184,
@@ -3019,7 +3019,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 167,
       "field": "ciphertextBytes",
       "value": 1088,
@@ -3029,7 +3029,7 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/protocolSizeComparisons.ts",
+      "file": "src/components/PKILearning/common/protocolHandshakes/protocolSizeComparisons.ts",
       "line": 181,
       "field": "ciphertextBytes",
       "value": 0,
@@ -3039,8 +3039,8 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
-      "line": 75,
+      "file": "src/components/PKILearning/common/protocolHandshakes/sshConstants.ts",
+      "line": 143,
       "field": "publicKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -3049,8 +3049,8 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
-      "line": 87,
+      "file": "src/components/PKILearning/common/protocolHandshakes/sshConstants.ts",
+      "line": 155,
       "field": "publicKeyBytes",
       "value": 1190,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -3059,8 +3059,8 @@
       "disposition": "outside-bounded-raw-size-oracle"
     },
     {
-      "file": "src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts",
-      "line": 98,
+      "file": "src/components/PKILearning/common/protocolHandshakes/sshConstants.ts",
+      "line": 166,
       "field": "publicKeyBytes",
       "value": 1216,
       "units": "bytes (field-name claim; encoding scope requires review)",

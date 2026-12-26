@@ -30,9 +30,7 @@ const rows = [
 
 export const PqcParameterComparison = () => (
   <section aria-label="PQC parameter coverage" className="space-y-3">
-    <h3 className="text-base font-semibold text-foreground">
-      More than key size: what was tested?
-    </h3>
+    <h3 className="type-block-title">More than key size: what was tested?</h3>
     <p>
       “ML-DSA passed” is incomplete. Which parameter set, operation and signing mode passed? Compare
       three lists: what the standard defines, what this product supports, and what the report

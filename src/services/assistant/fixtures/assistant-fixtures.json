@@ -11,7 +11,7 @@
         "directField": "deadline",
         "sourceLabel": "Answer drawn from",
         "sourceTag": "CMP:CNSA-2",
-        "groupOrder": ["Data pages", "References", "Learn", "Tools"],
+        "groupOrder": ["Learn", "Tools", "References", "Data pages"],
         "firstRow": {
           "group": "Data pages",
           "tag": "CMP:CNSA-2"
@@ -22,16 +22,17 @@
       "id": "golden-2-what-is-ml-kem",
       "question": "What is ML-KEM?",
       "expect": {
-        "state": "resources",
+        "state": "direct",
         "intent": "concept",
-        "sourceLabel": "Closest source",
+        "directTag": "GL:ml-kem",
+        "directField": "definition",
+        "sourceLabel": "Answer drawn from",
         "sourceTag": "GL:ml-kem",
-        "groupOrder": ["References", "Learn", "Data pages", "Tools"],
+        "groupOrder": ["Learn", "Tools", "References", "Data pages"],
         "firstRow": {
           "group": "References",
           "tag": "GL:ml-kem"
-        },
-        "noteEndsWith": "No direct answer: resources only."
+        }
       }
     },
     {
@@ -42,7 +43,7 @@
         "intent": "name",
         "nameCardTag": "ALG:ML-KEM",
         "answerText": "One Hub record matches that name.",
-        "note": "Matched by name: one Hub record, shown above. Related resources follow, best first.",
+        "note": "Matched by name: one Hub record, shown above. Related resources follow: lessons first, then tools, references and data pages.",
         "noSource": true
       }
     },
@@ -50,14 +51,16 @@
       "id": "golden-4-eu-bank-deadlines",
       "question": "Which deadlines apply to banks in the EU?",
       "expect": {
-        "state": "resources",
+        "state": "direct",
         "intent": "dates",
-        "noDirect": true,
+        "directTag": "country:eu",
+        "directField": "definition",
+        "sourceLabel": "Answer drawn from",
+        "sourceTag": "country:eu",
         "firstRow": {
           "group": "Data pages",
           "tag": "CMP:DORA"
-        },
-        "noteEndsWith": "No direct answer: resources only."
+        }
       }
     },
     {
@@ -68,11 +71,11 @@
         "intent": "not_fact",
         "note": "The Hub does not state this as a fact and gives no personal advice or prediction. These are the closest resources.",
         "noSource": true,
-        "groupOrder": ["Learn", "References", "Tools", "Data pages"]
+        "groupOrder": ["Learn", "Tools", "References", "Data pages"]
       },
       "withPersona": {
         "executive": {
-          "groupOrder": ["Learn", "References", "Data pages", "Tools"]
+          "groupOrder": ["Learn", "Tools", "References", "Data pages"]
         },
         "architect": {
           "groupOrder": ["Learn", "Tools", "References", "Data pages"]
@@ -93,9 +96,13 @@
       "id": "golden-7-bank-first-step",
       "question": "How should a bank start its PQC migration?",
       "expect": {
-        "state": "resources",
+        "state": "direct",
         "intent": "planning",
-        "firstGroup": "Tools",
+        "directTag": "CMP:G7-CEG-PQC",
+        "directField": "definition",
+        "sourceLabel": "Answer drawn from",
+        "sourceTag": "CMP:G7-CEG-PQC",
+        "firstGroup": "Learn",
         "toolsStartWith": ["TOOL:assess", "TOOL:report"]
       }
     },
@@ -121,9 +128,9 @@
       "id": "rule-question-gets-no-bare-yes",
       "question": "What does CNSA 2.0 require?",
       "expect": {
-        "state": "resources",
-        "noDirect": true,
-        "sourceTag": "CMP:CNSA-2"
+        "state": "direct",
+        "directTag": "LM-005",
+        "directField": "definition"
       }
     }
   ]

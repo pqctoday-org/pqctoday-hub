@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { CapacityChoice } from './CapacityChoice'
 import { generateCsv, downloadCsv, csvFilename } from '@/utils/csvExport'
 import {
@@ -46,7 +47,7 @@ export function HsmStorageExplorer() {
           { header: 'Model version', accessor: () => '2' },
           { header: 'Assumptions', accessor: () => assumptions },
           {
-            header: 'Inputs (bytes unless labelled percent)',
+            header: 'Inputs (bytes unless labeled percent)',
             accessor: (r) => JSON.stringify(r.inputs),
           },
           { header: 'Results (bytes and object count)', accessor: (r) => JSON.stringify(r.result) },
@@ -79,8 +80,7 @@ export function HsmStorageExplorer() {
     </label>
   )
   return (
-    <details className="glass-panel p-4">
-      <summary className="font-semibold cursor-pointer">HSM object storage assumptions</summary>
+    <Expander className="glass-panel px-4 py-2 border-b-0" title="HSM object storage assumptions">
       <p className="text-sm text-muted-foreground my-3">
         Separate from throughput and TLS-chain sizing. This estimates bytes for an expanded private
         key and, optionally, its certificate. Vendor object limits, alignment, wrapping and storage
@@ -144,7 +144,7 @@ export function HsmStorageExplorer() {
         </label>
       </div>
       <p className="text-sm">
-        Modelled object:{' '}
+        Modeled object:{' '}
         {result.effectivePerKeyBytes.toLocaleString(undefined, { maximumFractionDigits: 2 })} B
         including overhead. Estimated objects fitting in this byte budget:{' '}
         {result.numKeys.toLocaleString()}.
@@ -159,6 +159,6 @@ export function HsmStorageExplorer() {
       <Button className="mt-3" onClick={exportCsv}>
         Export storage assumptions (CSV)
       </Button>
-    </details>
+    </Expander>
   )
 }

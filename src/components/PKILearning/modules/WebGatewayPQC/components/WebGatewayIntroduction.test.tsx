@@ -27,9 +27,9 @@ describe('Web gateway introduction: measured versus illustrative figures', () =>
     expect(t).toMatch(/test your own inspection path with a post-quantum handshake/)
   })
 
-  it('distinguishes captured budgets, modelled certificate variants and illustrative capacity', () => {
+  it('distinguishes captured budgets, modeled certificate variants and illustrative capacity', () => {
     const t = pageText()
-    expect(t).toMatch(/exact captured messages with certificate-only modelled variants/)
+    expect(t).toMatch(/exact captured messages with certificate-only modeled variants/)
     expect(t).toMatch(/Illustrative scenario figures, not measurements or vendor specifications/)
     expect(t).not.toMatch(/primary operational concern/)
     for (const total of ['2,233 B', '4,499 B', '16,944 B']) expect(t).toContain(total)
@@ -44,5 +44,16 @@ describe('Web gateway introduction: measured versus illustrative figures', () =>
     )
     expect(t).toMatch(/separate matter from the quantum risk/)
     expect(t).not.toMatch(/Zscaler, Bluecoat, McAfee Web Gateway/)
+  })
+})
+
+describe('Web gateway introduction: what is post-quantum today', () => {
+  it('limits the public web to key exchange and shows a setting for both legs', () => {
+    const t = pageText()
+    expect(t).toMatch(/only the key exchange can be post-quantum on the public web/)
+    expect(t).toContain('ssl-default-bind-curves')
+    expect(t).toContain('ssl-default-server-curves')
+    expect(t).not.toMatch(/loses all visibility/)
+    expect(t).not.toMatch(/HPKP/)
   })
 })

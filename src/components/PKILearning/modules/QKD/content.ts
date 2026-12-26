@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'qkd',
   version: '1.0.2',
   lastReviewed: '2026-10-27',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -36,6 +36,9 @@ export const content: ModuleContent = {
     getStandard('PKCS11-V32-OS-OASIS'),
     getStandard('RFC 5869'),
     getStandard('RFC-9258'),
+    getStandard('ETSI-GS-QKD-002'),
+    getStandard('ETSI-GS-QKD-005'),
+    getStandard('IEEE-802-1AE-2018'),
     // DECLARED 2026-08-23: this module names FIPS 198-1 (the keyed-hash MAC standard) for a mechanism it describes and cited nothing for it. Found by
     // audit_module_designation_aliases.py — the literal-id check could not match
     // the prose "FIPS 198-1" against a row filed as FIPS-198-1.
@@ -68,7 +71,7 @@ export const content: ModuleContent = {
     keyConcepts:
       'QKD vs PQC: QKD provides information-theoretic security from physics; PQC provides computational security from quantum-hard mathematical problems; QKD requires dedicated quantum channels while PQC runs on standard networks.',
     workshopSummary:
-      'BB84 Protocol Simulator: Visual simulation with configurable Eve interception slider and adjustable qubit count; observe basis matching, sifted key generation, and QBER calculation. Post-Processing: Compare both retained sample strings and reject mismatches; demonstrate bounded public-seed Toeplitz extraction under explicit fictional entropy/reserve assumptions, with separate SHA-256 and placeholder-input HKDF examples. Global Deployments Explorer: Interactive database of worldwide QKD deployments including satellite and terrestrial networks with adoption trends.',
+      'Five workshop parts: BB84 simulator, post-processing, global deployments, QKD with classical protocols (TLS 1.3 PSK import, IKEv2 PPK, MACsec, SSH), and HSM key derivation. BB84 Protocol Simulator: Visual simulation with configurable Eve interception slider and adjustable qubit count; observe basis matching, sifted key generation, and QBER calculation. Post-Processing: Compare both retained sample strings and reject mismatches; demonstrate bounded public-seed Toeplitz extraction under explicit fictional entropy/reserve assumptions, with separate SHA-256 and placeholder-input HKDF examples. Global Deployments Explorer: Interactive database of worldwide QKD deployments including satellite and terrestrial networks with adoption trends.',
     relatedStandards:
       'NIST IR 8547 (Transition to Post-Quantum Cryptography Standards, final, October 2026). FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA). NIST SP 800-108 (KDF in Counter Mode). ETSI QKD standards (GS QKD series). EuroQCI initiative (pan-European quantum communication infrastructure). BB84 protocol (Bennett & Brassard, Quantum cryptography — Public key distribution and coin tossing, 1984)',
   },

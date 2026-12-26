@@ -6,6 +6,7 @@ import type { AssistantRow } from '@/services/assistant/contract'
 import { isGlossaryTag, type TermLesson } from '@/services/assistant/termLessons'
 import { isReferenceSaved, saveReference } from '@/services/assistant/drawerSaves'
 import { CopyLinkButton } from './AnswerRowItem'
+import { formatDims } from './answerRules'
 import { COPY } from './copy'
 import { HomeLessonLink } from './HomeLessonLink'
 
@@ -48,7 +49,7 @@ export function RecordViewer({
     returnRef.current?.focus()
   }, [row.tag])
 
-  const dims = row.dims
+  const dims = formatDims(row.dims)
   const from = [row.tag, row.source ? `Source: ${row.source}` : null, dims].filter(Boolean)
 
   const onSave = () => {
@@ -95,7 +96,7 @@ export function RecordViewer({
           <Chip>{row.kind}</Chip>
           {row.status && <Chip className="bg-highlight text-heading">{row.status}</Chip>}
         </div>
-        <h2 className="text-base font-bold text-heading">{row.title}</h2>
+        <h2 className="type-section-title">{row.title}</h2>
         <p className="text-xs text-muted-foreground">{from.join(' · ')}</p>
         {/* A glossary term that already has its "Open the lesson" button shows its home lesson only when that is another lesson. */}
         <HomeLessonLink

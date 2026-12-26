@@ -17,7 +17,7 @@ import type { Placement } from './fheKeyMap'
 export type LifecycleFlowId = 'ckks-key-rotation' | 'ckks-shared-decrypt'
 
 const ROTATION_ENGINE =
-  'Key rotation is merged in pqctoday-hsm (#351, #354), behind a non-default build feature of the educational engine. It ran as a software token in a container on a Mac; it has not been run on a board.'
+  'Key rotation is merged in pqctoday-hsm (PRs 351, 354), behind a non-default build feature of the educational engine. It ran as a software token in a container on a Mac; it has not been run on a board.'
 
 const SHARED_ENGINE =
   'Planned. Shared decryption is a feasibility study with a Lattigo prototype (both parties in one process on a Mac); a share mode in the generator and a partial-decryption release are not built in pqctoday-hsm yet.'
@@ -35,7 +35,7 @@ export const KEY_LIFECYCLE_FLOWS: FheFlow[] = [
     },
     engineDefault: {
       status: 'engine',
-      note: 'Key rotation is merged in pqctoday-hsm (#351, #354).',
+      note: 'Key rotation is merged in pqctoday-hsm (PRs 351, 354).',
     },
     validation: {
       target:

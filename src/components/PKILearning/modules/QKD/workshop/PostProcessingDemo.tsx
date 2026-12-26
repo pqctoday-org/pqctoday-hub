@@ -237,12 +237,6 @@ export function PostProcessingDemo() {
 
   return (
     <div className="space-y-5">
-      <p role="note" className="rounded border border-border p-4 text-sm">
-        Compare both parties’ sample bits, reject mismatched batches, and compute a public-seed
-        Toeplitz output under explicit fictional entropy assumptions. The Hub shows sample bits
-        locally; this is not a secrecy proof, error-correction protocol or authenticated
-        key-confirmation exchange.
-      </p>
       <ol
         className="m-0 flex list-none flex-wrap gap-2 p-0 text-xs"
         aria-label="Postprocessing stages"
@@ -265,8 +259,8 @@ export function PostProcessingDemo() {
       </div>
       {busy && (
         <p role="status" className="text-sm text-muted-foreground">
-          A sample crypto operation is settling. You can edit or replace inputs; dependent crypto
-          actions stay disabled until it finishes.
+          A calculation is still running. You can edit the inputs, but the buttons that depend on it
+          stay off until it finishes.
         </p>
       )}
       {error && (
@@ -276,10 +270,10 @@ export function PostProcessingDemo() {
       )}
       {meta && (
         <>
-          <div className="glass-panel p-4 text-sm space-y-2">
+          <div className="rounded-2xl border border-border bg-card p-4 text-sm space-y-2">
             <p>
-              {meta.source}. Existing generator samples a prefix; {meta.prefix} disclosed prefix
-              bits are excluded from each retained input.
+              {meta.source}. Alice and Bob compare the first {meta.prefix} bits in public to
+              estimate the error rate, then throw those bits away.
             </p>
             <p>
               Original prefix QBER:{' '}
@@ -295,7 +289,7 @@ export function PostProcessingDemo() {
                   aria-label="Alice retained bits"
                   value={alice}
                   onChange={(event) => changeBits('alice', event.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all"
+                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all max-md:min-h-touch"
                 />
               </label>
               <label className="min-w-0 text-sm">
@@ -304,7 +298,7 @@ export function PostProcessingDemo() {
                   aria-label="Bob retained bits"
                   value={bob}
                   onChange={(event) => changeBits('bob', event.target.value)}
-                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all"
+                  className="mt-1 w-full rounded border border-border bg-background p-2 font-mono break-all max-md:min-h-touch"
                 />
               </label>
             </div>
@@ -316,7 +310,7 @@ export function PostProcessingDemo() {
           {pair && (
             <section
               aria-label="Paired comparison and public transcript"
-              className="glass-panel p-4 text-sm space-y-2"
+              className="rounded-2xl border border-border bg-card p-4 text-sm space-y-2"
             >
               <p>
                 {pair.matched
@@ -341,8 +335,11 @@ export function PostProcessingDemo() {
             </section>
           )}
           {step === 3 && pair?.matched && (
-            <section className="glass-panel p-4 space-y-3" aria-label="Fictional extraction budget">
-              <h3 className="font-semibold">Bounded public-seed extraction mechanics</h3>
+            <section
+              className="rounded-2xl border border-border bg-card p-4 space-y-3"
+              aria-label="Fictional extraction budget"
+            >
+              <h3 className="type-block-title">Bounded public-seed extraction mechanics</h3>
               <p className="text-sm">
                 N = {pair.alice.length} retained bits. H defaults to N when a pair is loaded as an
                 idealized fictional assumption after prefix sampling, not an entropy estimate from
@@ -357,7 +354,7 @@ export function PostProcessingDemo() {
                   type="number"
                   value={entropy}
                   onChange={(event) => changeAssumption('entropy', event.target.value)}
-                  className="block w-full sm:w-40 rounded border border-border bg-background p-2"
+                  className="block w-full sm:w-40 rounded border border-border bg-background p-2 max-md:min-h-touch"
                 />
               </label>
               <label className="block text-sm">
@@ -367,7 +364,7 @@ export function PostProcessingDemo() {
                   type="number"
                   value={reserve}
                   onChange={(event) => changeAssumption('reserve', event.target.value)}
-                  className="block w-full sm:w-40 rounded border border-border bg-background p-2"
+                  className="block w-full sm:w-40 rounded border border-border bg-background p-2 max-md:min-h-touch"
                 />
               </label>
               <Button onClick={extract} disabled={busy}>
@@ -378,7 +375,7 @@ export function PostProcessingDemo() {
           {extracted && (
             <section
               aria-label="Bounded extraction result"
-              className="glass-panel p-4 text-sm space-y-2"
+              className="rounded-2xl border border-border bg-card p-4 text-sm space-y-2"
             >
               <p>
                 N={extracted.retainedBits}; H={extracted.assumedEntropy}; P=
@@ -413,8 +410,8 @@ export function PostProcessingDemo() {
             </section>
           )}
           {step === 4 && (
-            <section className="glass-panel p-4 space-y-3">
-              <h3 className="font-semibold">Separate SHA-256 format example</h3>
+            <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+              <h3 className="type-block-title">Separate SHA-256 format example</h3>
               <p className="text-sm">
                 Hash the matched retained sample to a fixed 256-bit digest. This is separate from
                 the bounded extraction above: a digest can exceed its input length and adds no
@@ -426,8 +423,8 @@ export function PostProcessingDemo() {
             </section>
           )}
           {step === 5 && (
-            <section className="glass-panel p-4 space-y-3">
-              <h3 className="font-semibold">Sample HKDF with a random placeholder</h3>
+            <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
+              <h3 className="type-block-title">Sample HKDF with a random placeholder</h3>
               <p className="text-sm">
                 Combine the 32 B SHA-256 digest with 32 random placeholder bytes using the existing
                 HKDF example. No ML-KEM operation executes, and this does not create a secure hybrid
@@ -440,8 +437,11 @@ export function PostProcessingDemo() {
             </section>
           )}
           {step === 6 && (
-            <section className="glass-panel p-4 space-y-3" aria-label="Sample HKDF result">
-              <h3 className="font-semibold">Sample HKDF Output Calculated</h3>
+            <section
+              className="rounded-2xl border border-border bg-card p-4 space-y-3"
+              aria-label="Sample HKDF result"
+            >
+              <h3 className="type-block-title">Sample HKDF Output Calculated</h3>
               <p className="text-sm">
                 This separate example uses the 32 B digest and 32 random placeholder bytes, not the
                 bounded extraction output. No ML-KEM operation executes; this is not a secure

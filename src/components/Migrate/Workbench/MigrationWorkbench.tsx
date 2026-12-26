@@ -9,12 +9,14 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { Link, useSearchParams } from 'react-router'
 import { Undo2 } from 'lucide-react'
 import {
+  LearningFrame,
   NoticeLine,
   PageHeader,
   PageTabBar,
   RoleButton,
   type ShapeSection,
 } from '@/components/grammar'
+import { PILOT_MIGRATE } from '@/data/pilotGrammarCopy'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import type { MigrateFrame } from './migrateFrame'
 import { MIGRATE_TABS, tabFromParam, tabSlug } from './migrateTabs'
@@ -39,6 +41,7 @@ import { useMigrationPlan } from './useMigrationPlan'
 import { ReplaceTab } from './ReplaceTab'
 import {
   REPLACE_FACET_PARAM,
+  REPLACE_SCHEME_PARAM,
   REPLACE_SUPPORT_PARAM,
   REPLACE_FILTER_PARAM,
   writeReplaceViewState,
@@ -46,6 +49,7 @@ import {
 } from './replaceTabParams'
 import { PlanTab } from './PlanTab'
 import { RoadmapsTab } from './RoadmapsTab'
+import { ServicesTab } from './ServicesTab'
 import { VendorConcentrationRiskPanel } from './VendorConcentrationRiskPanel'
 import { VulnerabilitiesTab } from './VulnerabilitiesTab'
 import { WhoHasMovedPanel } from './WhoHasMovedPanel'
@@ -63,7 +67,6 @@ import {
   MIGRATE_TRANSIENT_LINK_PARAMS,
   type MigrateLinkIntent,
 } from './workbenchCatalog'
-import { formatDataSourceLine } from '@/lib/format'
 
 interface MigrationWorkbenchProps {
   /** When embedded in the Simulation, hide the PageHeader and don't touch the URL. */
@@ -368,6 +371,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
   const domainParam = embedded ? null : searchParams.get('domain')
   const urlReplaceFilter = embedded ? undefined : (searchParams.get(REPLACE_FILTER_PARAM) ?? '')
   const urlReplaceFacets = embedded ? undefined : (searchParams.get(REPLACE_FACET_PARAM) ?? '')
+  const urlReplaceScheme = embedded ? undefined : (searchParams.get(REPLACE_SCHEME_PARAM) ?? '')
   const urlReplaceSupport = embedded ? undefined : (searchParams.get(REPLACE_SUPPORT_PARAM) ?? '')
   const urlDomain = domainParam ? resolveDomainRef(domainParam) : null
   const urlProductId = useMemo(() => {
@@ -449,7 +453,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
       // current the whole product list is, only individual rows' own
       // verified-pill tooltips (which needed expanding to see).
       dataSource: softwareMetadata
-        ? formatDataSourceLine(softwareMetadata.filename, softwareMetadata.lastUpdate)
+        ? { name: softwareMetadata.filename, updated: softwareMetadata.lastUpdate }
         : undefined,
       // FIX 2026-08-02 (Grade-A remediation): this page used to render its
       // own second ShareButton next to PageHeader — the exact "one control,
@@ -471,9 +475,9 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
 
   const header = embedded ? null : (
     <PageHeader
-      eyebrow="Migrate"
       title="PQC Migration Workbench"
-      summary="Explore catalog evidence and build an illustrative post-quantum migration sequence."
+      decision={PILOT_MIGRATE.decision}
+      takeaway={PILOT_MIGRATE.takeaway}
       count={{ value: softwareData.length, unit: 'records' }}
       titleClassName="page-title"
       forYou={persona ? forYou : undefined}
@@ -497,10 +501,17 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
 
   const notices = !embedded && (
     <>
+      <div data-notice>
+        <LearningFrame
+          variant="light"
+          establishes={PILOT_MIGRATE.learningFrame.establishes}
+          doesNot={PILOT_MIGRATE.learningFrame.doesNot}
+        />
+      </div>
       {priorSelection && (
         <div
           data-notice
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-card px-3 py-2 type-small"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-card px-3 py-2 type-small"
         >
           <span>Viewing a shared product selection.</span>
           <RoleButton dense emphasis="secondary" onClick={undoSharedSelection}>
@@ -595,6 +606,11 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
         setTab(slug)
       }}
       label="Migrate"
+      className={
+        embedded
+          ? 'relative z-20 scroll-mt-28 [&_button]:scroll-mt-28'
+          : 'sticky top-16 sm:top-20 z-30 bg-background/95 backdrop-blur-sm scroll-mt-28 [&_button]:scroll-mt-28'
+      }
       tabId={tabId}
       panelId={panelId}
     />
@@ -628,7 +644,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
               {
                 id: 'vendor-commitment',
                 title: 'Supplier commitment',
-                summary: 'Whether the vendors in the catalogue have committed',
+                summary: 'Whether the vendors in the catalog have committed',
                 content: <VendorCommitmentPanel />,
               },
             ]
@@ -638,7 +654,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
               {
                 id: 'claims-and-evidence',
                 title: 'Claims and evidence',
-                summary: 'What the catalogue claims and what backs each claim',
+                summary: 'What the catalog claims and what backs each claim',
                 content: <ClaimsAndEvidencePanel />,
               },
             ]
@@ -662,6 +678,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
           urlFilter={urlReplaceFilter}
           urlFacets={urlReplaceFacets}
           urlSupport={urlReplaceSupport}
+          urlScheme={urlReplaceScheme}
           onFilterStateChange={embedded ? undefined : onReplaceFilterStateChange}
           onProductOpen={embedded ? undefined : onProductOpen}
           onProductClose={embedded ? undefined : onProductClose}
@@ -688,6 +705,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
           onSupportChange={embedded ? undefined : onSupportChange}
         />
       )}
+      {activeTab === 'services' && <ServicesTab frame={frame} />}
       {activeTab === 'vendorrisk' && (
         <VendorConcentrationRiskPanel frame={frame} openRef={openParam ?? undefined} />
       )}

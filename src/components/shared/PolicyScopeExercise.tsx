@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useContext, useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { LearnModuleContext } from '@/components/PKILearning/common/useLearnPath'
@@ -74,10 +75,9 @@ export function PolicyScopeExercise({
           <p>
             <strong>Transfer question:</strong> {scenario.transferQuestion.prompt}
           </p>
-          <details>
-            <summary className="cursor-pointer">Compare your reasoning</summary>
+          <Expander compact title="Compare your reasoning">
             <p>{scenario.transferQuestion.changedAssumptionOutcome}</p>
-          </details>
+          </Expander>
         </div>
       )}
       <p className="text-sm">
@@ -130,21 +130,24 @@ export function PolicyScopeExercise({
         />
       </label>
       {sample ? (
-        <label className="block text-sm">
-          System or artifact to evaluate
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserves <label> association, combobox role, and selectOption() form/test semantics */}
-          <select
-            className="mt-1 block max-w-full rounded border bg-background p-2"
-            value={applies ? 'covered' : 'outside'}
-            onChange={(event) => {
-              setApplies(event.target.value === 'covered')
+        <div className="block space-y-1 text-sm">
+          <span className="block">System or artifact to evaluate</span>
+          <FilterDropdown
+            noContainer
+            hideDefaultOption
+            ariaLabel="System or artifact to evaluate"
+            className="max-w-full"
+            selectedId={applies ? 'covered' : 'outside'}
+            items={[
+              { id: 'covered', label: sample.covered },
+              { id: 'outside', label: sample.outside },
+            ]}
+            onSelect={(value) => {
+              setApplies(value === 'covered')
               clear()
             }}
-          >
-            <option value="covered">{sample.covered}</option>
-            <option value="outside">{sample.outside}</option>
-          </select>
-        </label>
+          />
+        </div>
       ) : (
         <label className="flex gap-2 text-sm">
           <input
@@ -267,11 +270,11 @@ export function PolicyScopeExercise({
   )
   if (bare) return <div className="space-y-3">{body}</div>
   return (
-    <details className="glass-panel p-4 space-y-3">
-      <summary className="font-semibold cursor-pointer">
-        Practice: policy scope, algorithm use and retention risk
-      </summary>
-      {body}
-    </details>
+    <Expander
+      title="Practice: policy scope, algorithm use and retention risk"
+      className="glass-panel border-b-0 px-4 py-1"
+    >
+      <div className="space-y-3">{body}</div>
+    </Expander>
   )
 }

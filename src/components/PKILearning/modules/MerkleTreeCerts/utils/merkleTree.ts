@@ -23,6 +23,13 @@ export interface MerkleNode {
   left?: MerkleNode
   right?: MerkleNode
   isLeaf: boolean
+  /**
+   * True when this node is the last node of an odd-sized level, carried up
+   * unchanged because it has no right sibling. RFC 9162 §2.1.1 (and the MTC
+   * draft's Appendix B) skips the hash at that point: the carried node has
+   * the same value as its single child.
+   */
+  carried?: boolean
 }
 
 export interface CertLeaf {
@@ -39,10 +46,27 @@ export interface CertLeaf {
   publicKeyDigest?: string
 }
 
+export interface ProofSibling {
+  hash: string
+  position: 'left' | 'right'
+  /** Level of the sibling node in the tree (0 = leaves). */
+  level: number
+  /** Index of the sibling node within its level. */
+  index: number
+}
+
 export interface InclusionProof {
   leafHash: string
   leafIndex: number
-  siblings: { hash: string; position: 'left' | 'right' }[]
+  /** Number of leaves in the tree the proof is for. The path shape depends on it. */
+  treeSize: number
+  siblings: ProofSibling[]
+  /**
+   * The node on the leaf-to-root path at every level, root included. A node
+   * marked `carried` has no sibling at the level below and was carried up
+   * unchanged, so the proof has no hash for that level.
+   */
+  path: { level: number; index: number; carried: boolean }[]
   root: string
   proofSizeBytes: number
 }
@@ -131,14 +155,15 @@ export async function hashCertLeaf(input: CertLeaf): Promise<string> {
 
 export interface SubjectProofEnvelope {
   format: 'pqc-today-mtc-proof'
-  version: 1
+  /** 2 since proofs carry the tree size (RFC 9162 trees without padding). */
+  version: 2
   leaf: CertLeaf
   proof: InclusionProof
 }
 export function exportSubjectProof(leaf: CertLeaf, proof: InclusionProof): SubjectProofEnvelope {
   return {
     format: 'pqc-today-mtc-proof',
-    version: 1,
+    version: 2,
     leaf: {
       id: leaf.id,
       subject: leaf.subject,
@@ -159,37 +184,47 @@ export async function verifySubjectProof(
   original?: InclusionProof
 ): Promise<{ valid: boolean; steps: VerificationStep[] }> {
   const e = structuredClone(input) as SubjectProofEnvelope
-  if (!e || e.format !== 'pqc-today-mtc-proof' || e.version !== 1 || !e.leaf || !e.proof)
-    throw new Error('Unsupported or old proof envelope; rebuild and copy a version1 proof')
+  if (!e || e.format !== 'pqc-today-mtc-proof' || e.version !== 2 || !e.leaf || !e.proof)
+    throw new Error('Unsupported or old proof envelope; rebuild the tree and copy a new proof')
   const p = e.proof,
     isHash = (v: unknown) => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v)
   if (
     !isHash(p.leafHash) ||
     !isHash(p.root) ||
     !Number.isSafeInteger(p.leafIndex) ||
+    !Number.isSafeInteger(p.treeSize) ||
     p.leafIndex < 0 ||
+    p.leafIndex >= p.treeSize ||
     !Array.isArray(p.siblings) ||
-    p.siblings.length > 32 ||
-    p.leafIndex >= 2 ** p.siblings.length ||
+    p.siblings.length > 48 ||
     p.proofSizeBytes !== p.siblings.length * 32
   )
     throw new Error('Malformed proof path')
-  let index = p.leafIndex
-  for (const sibling of p.siblings) {
-    if (!sibling || !isHash(sibling.hash) || sibling.position !== (index % 2 ? 'left' : 'right'))
-      throw new Error('Malformed proof sibling or direction')
-    index = Math.floor(index / 2)
-  }
+  // The leaf index and tree size fix how many siblings there are and which
+  // side each one sits on (RFC 9162 §2.1.3.2).
+  const expected = expectedSiblingPositions(p.leafIndex, p.treeSize)
+  if (
+    !expected ||
+    expected.length !== p.siblings.length ||
+    p.siblings.some((s, i) => !s || !isHash(s.hash) || s.position !== expected[i])
+  )
+    throw new Error('Malformed proof sibling or direction')
   const leafHash = await hashCertLeaf(e.leaf)
   if (leafHash !== p.leafHash) return { valid: false, steps: [] }
   return verifyInclusionProof({ ...p, leafHash }, original)
 }
 
 /**
- * Build a complete binary Merkle tree from certificate leaves.
+ * Build the Merkle tree of RFC 9162 §2.1.1, the tree the MTC draft uses for its
+ * issuance logs (draft-ietf-plants-merkle-tree-certs §4.1, Appendix B).
  *
- * If the number of leaves is not a power of two, the last leaf is duplicated
- * to fill the tree (visualization-specific padding, not RFC 9162 log construction).
+ * There is no padding. Leaves are paired level by level; when a level has an
+ * odd number of nodes, the last one has no right sibling and is carried up
+ * unchanged (`carried: true`), which is exactly the skipped hash of the
+ * draft's Appendix B. The root equals MTH(D[n]) — the recursive split at
+ * k = largest power of two smaller than n — for every n, so proofs from this
+ * tree are the ones a real log would serve, and their length depends on the
+ * leaf: in a 5-leaf tree, leaves 0–3 need 3 siblings and leaf 4 needs 1.
  *
  * Returns the root node (with full tree linked via left/right) and a flat
  * array of all levels (levels[0] = leaves, levels[last] = [root]).
@@ -201,35 +236,23 @@ export async function buildMerkleTree(
     throw new Error('Cannot build tree with zero leaves')
   }
 
-  // Pad to next power of two by duplicating the last leaf.
-  //
-  // NOTE — simplified padding for visualization purposes:
-  // RFC 9162 §2.1.2 (Certificate Transparency v2.0) defines MTH(D[n]) as a
-  // recursive split at k = largest power of 2 < n, producing an unbalanced
-  // binary tree for non-power-of-two leaf counts.  That construction is harder
-  // to render as flat levels[], so this implementation uses the simpler
-  // "duplicate last leaf until power-of-two" strategy instead.  For leaf
-  // counts that are already a power of two (all preset demos use 4 or 8 certs)
-  // the two algorithms produce identical roots.
-  const paddedCerts = certs.map((cert) => ({ ...cert }))
-  while (paddedCerts.length & (paddedCerts.length - 1)) {
-    paddedCerts.push(paddedCerts[paddedCerts.length - 1])
-  }
-
-  // Build leaf level
   const leaves: MerkleNode[] = await Promise.all(
-    paddedCerts.map(async (cert, i) => ({
+    certs.map(async (cert, i) => ({
       hash: await hashCertLeaf(cert),
-      label: i < certs.length ? `Cert ${i + 1}` : `Pad ${i + 1}`,
+      label: `Cert ${i + 1}`,
       level: 0,
       index: i,
       isLeaf: true,
     }))
   )
+  return { ...(await buildLevelsFromLeaves(leaves)) }
+}
 
+/** Build the RFC 9162 levels above an already-hashed leaf level. */
+export async function buildLevelsFromLeaves(
+  leaves: MerkleNode[]
+): Promise<{ root: MerkleNode; levels: MerkleNode[][] }> {
   const levels: MerkleNode[][] = [leaves]
-
-  // Build each level upward
   let currentLevel = leaves
   let levelNum = 1
   while (currentLevel.length > 1) {
@@ -237,9 +260,21 @@ export async function buildMerkleTree(
     for (let i = 0; i < currentLevel.length; i += 2) {
       const left = currentLevel[i]
       const right = currentLevel[i + 1]
-      const hash = await hashPair(left.hash, right.hash)
+      if (!right) {
+        // Odd node out: carried up unchanged, no hash computed (RFC 9162 §2.1.1).
+        nextLevel.push({
+          hash: left.hash,
+          label: left.label,
+          level: levelNum,
+          index: i / 2,
+          left,
+          isLeaf: false,
+          carried: true,
+        })
+        continue
+      }
       nextLevel.push({
-        hash,
+        hash: await hashPair(left.hash, right.hash),
         label: `H(${left.index},${right.index})`,
         level: levelNum,
         index: i / 2,
@@ -252,8 +287,31 @@ export async function buildMerkleTree(
     currentLevel = nextLevel
     levelNum++
   }
-
   return { root: currentLevel[0], levels }
+}
+
+/**
+ * The side of each sibling in an RFC 9162 inclusion proof, derived from the
+ * leaf index and tree size alone (the shape of §2.1.3.2's verifier). Returns
+ * null when the index is out of range.
+ */
+export function expectedSiblingPositions(
+  leafIndex: number,
+  treeSize: number
+): ('left' | 'right')[] | null {
+  if (!Number.isSafeInteger(leafIndex) || !Number.isSafeInteger(treeSize)) return null
+  if (leafIndex < 0 || leafIndex >= treeSize) return null
+  const positions: ('left' | 'right')[] = []
+  let idx = leafIndex
+  let size = treeSize
+  while (size > 1) {
+    if (idx % 2 === 1) positions.push('left')
+    else if (idx + 1 < size) positions.push('right')
+    // else: last node of an odd level, carried up with no sibling
+    idx = Math.floor(idx / 2)
+    size = Math.ceil(size / 2)
+  }
+  return positions
 }
 
 // ---------------------------------------------------------------------------
@@ -261,38 +319,47 @@ export async function buildMerkleTree(
 // ---------------------------------------------------------------------------
 
 /**
- * Generate an inclusion proof for a leaf at the given index.
+ * Generate the RFC 9162 inclusion proof (audit path) for a leaf.
  *
- * The proof is an ordered list of sibling hashes + their position (left/right),
- * from the leaf level up to just below the root.
+ * Siblings are listed from the leaf upwards. A level where the path node has
+ * no sibling (it is carried up) contributes no hash, so the proof can be
+ * shorter than the tree height.
  */
 export function getInclusionProof(levels: MerkleNode[][], leafIndex: number): InclusionProof {
   if (leafIndex < 0 || leafIndex >= levels[0].length) {
     throw new Error(`Leaf index ${leafIndex} out of range`)
   }
 
-  const siblings: InclusionProof['siblings'] = []
+  const siblings: ProofSibling[] = []
+  const path: InclusionProof['path'] = [{ level: 0, index: leafIndex, carried: false }]
   let idx = leafIndex
 
   for (let lvl = 0; lvl < levels.length - 1; lvl++) {
     const isLeftChild = idx % 2 === 0
     const siblingIdx = isLeftChild ? idx + 1 : idx - 1
     const sibling = levels[lvl][siblingIdx]
-    siblings.push({
-      hash: sibling.hash,
-      position: isLeftChild ? 'right' : 'left',
-    })
+    if (sibling) {
+      siblings.push({
+        hash: sibling.hash,
+        position: isLeftChild ? 'right' : 'left',
+        level: lvl,
+        index: siblingIdx,
+      })
+    }
     idx = Math.floor(idx / 2)
+    path.push({ level: lvl + 1, index: idx, carried: !sibling })
   }
 
   const root = levels[levels.length - 1][0]
-  // Each sibling hash is 32 bytes (per draft-ietf-plants-merkle-tree-certs: N hashes × 32 bytes)
+  // Each sibling hash is 32 bytes with SHA-256 (draft §6.5 counts proofs the same way).
   const proofSizeBytes = siblings.length * 32
 
   return {
     leafHash: levels[0][leafIndex].hash,
     leafIndex,
+    treeSize: levels[0].length,
     siblings,
+    path,
     root: root.hash,
     proofSizeBytes,
   }
@@ -355,7 +422,9 @@ export async function verifyInclusionProof(
       inputLeft: left,
       inputRight: right,
       output,
-      label: `Level ${i + 1}`,
+      // The level the computed node sits on. With a carried node below it,
+      // that can be higher than the step number.
+      label: `Level ${(sibling.level ?? i) + 1}`,
     }
 
     if (
@@ -373,7 +442,14 @@ export async function verifyInclusionProof(
     currentHash = output
   }
 
-  return { valid: currentHash === proof.root, steps }
+  // The sides must also match the shape the tree size implies (RFC 9162
+  // §2.1.3.2); otherwise a proof for one leaf could be replayed for another.
+  const expected = expectedSiblingPositions(proof.leafIndex, proof.treeSize)
+  const shapeOk =
+    !!expected &&
+    expected.length === proof.siblings.length &&
+    proof.siblings.every((s, i) => s.position === expected[i])
+  return { valid: shapeOk && currentHash === proof.root, steps }
 }
 
 // ---------------------------------------------------------------------------
@@ -482,6 +558,11 @@ function leavesFromLevels(levels: MerkleNode[][]): string[] {
  *   MTH(D[n]) = SHA-256(0x01 || MTH(D[0..k-1]) || MTH(D[k..n-1]))
  *               where k = largest power-of-two < n
  */
+/** MTH(D[n]) over leaf hashes (RFC 9162 §2.1.1); a subtree hash is MTH(D[start:end]). */
+export async function merkleTreeHash(leaves: string[]): Promise<string> {
+  return mth(leaves)
+}
+
 async function mth(leaves: string[]): Promise<string> {
   if (leaves.length === 0) return sha256Bytes(new ArrayBuffer(0))
   if (leaves.length === 1) return leaves[0]

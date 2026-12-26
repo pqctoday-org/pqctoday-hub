@@ -25,9 +25,9 @@ it('keeps the six scenario methods and workshop navigation while rejecting indep
     'Parametric / budget-anchored',
     'Bottom-up activity-based',
     'Probabilistic (Monte Carlo)',
-    'Judgemental / scenario',
+    'Judgmental / scenario',
     'Analogical / historical',
-    'Risk / cost-of-inaction (ALE)',
+    'Risk / expected breach loss (ALE)',
   ]) {
     expect(screen.getByText(method)).toBeInTheDocument()
   }

@@ -31,6 +31,9 @@ import type { LucideIcon } from 'lucide-react'
 import {
   CardGrid,
   Chip,
+  NextAction,
+  CompletionLine,
+  LearningFrame,
   PageTabBar,
   ReadingPage,
   RecordList,
@@ -38,6 +41,7 @@ import {
   type GridCard,
   type ShapeSection,
 } from '@/components/grammar'
+import { LESSON_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
 import { WorkshopStartOver, WorkshopStepFooter } from './WorkshopStepNav'
 import { LessonStepBarHost } from './lessonStepBar'
 import { useEmbeddedLearn } from '../embeddedLearnContext'
@@ -50,6 +54,7 @@ import { ModuleReferencesTab, moduleHasReferences } from './ModuleReferencesTab'
 import { ModuleMigrateTab, moduleToolItems } from './ModuleMigrateTab'
 import { WorkshopStepHeader } from './WorkshopStepHeader'
 import { GlossaryAutoWrap } from './GlossaryAutoWrap'
+import { ExerciseCompletionBar } from './ExerciseCompletionBar'
 import { LearnReader } from './LearnReader'
 import { useLessonHeader } from './LessonHeader'
 import { useModuleProgress } from './useModuleProgress'
@@ -88,7 +93,7 @@ import {
 } from '@/components/Mobile/desktopOnlyWorkshop'
 import { MOBILE_WORKSHOP_READY } from '@/data/mobileWorkshops'
 import { ModuleCommentsMount } from '@/components/Journey/mountPoints'
-import { useJourneyOrigin } from '@/components/Journey/useJourneyNav'
+import { useArrivalState } from '@/components/Journey/arrivalState'
 
 // When a module is embedded in the Simulation, keep only Learn / Visual / Workshop.
 const HIDE_IN_SIM = new Set(['exercises', 'references', 'tools'])
@@ -110,6 +115,20 @@ export interface WorkshopPart {
   /** optional CSWP.39 process badge rendered in the step header (default: none,
    *  so existing modules are unaffected) */
   cswp39Step?: string
+  /** R-Frame: the shared learning frame drawn under this step's result. Real text from this
+   *  step's own sample and checks, never boilerplate. Every Learn workshop step carries one
+   *  (grammar guard `workshopStepsWithoutFrame`). */
+  frame?: WorkshopFrame
+}
+
+/** The three R-Frame rows for one workshop step. */
+export interface WorkshopFrame {
+  /** What this step's sample or run actually establishes. */
+  shows: string
+  /** What it does not establish: a real boundary of this step. */
+  limits: string
+  /** A concrete check or setup step in the learner's own tools. */
+  withYourTools: string
 }
 
 /** Handlers the shell exposes to function slots so Learn/Exercises content can
@@ -184,6 +203,8 @@ export interface ModuleShellProps {
   /** Workshop steps named after the old `?flow=` values: an address with `?flow=<step id>` and no
    *  `?step=` opens that step. Off for every module that uses `?flow=` for something else. */
   flowOpensStep?: boolean
+  /** Optional predicate controlling whether moving forward past a workshop step marks it complete. */
+  canAutoCompleteStep?: (stepId: string, stepIndex: number) => boolean
   /** One sentence shown above the Tools & Products list, for a lesson whose listed
    *  products are things that were tested rather than tools the lesson teaches with. */
   toolsIntro?: ReactNode
@@ -243,7 +264,7 @@ function WorkshopStepperBody({
   // `currentPart` and every callback stay in `parts` index space — so module
   // renderWorkshopStep switches, ?step= deep links and completion ids are
   // unchanged. With no path-tagged steps visibleIndices is 0..n-1 and this is
-  // exactly the previous behaviour.
+  // exactly the previous behavior.
   const pos = Math.max(0, visibleIndices.indexOf(currentPart))
   const currentOptional = optionalStepIds.has(parts[currentPart].id)
   const stepTitleRef = useRef<HTMLHeadingElement>(null)
@@ -304,7 +325,7 @@ function WorkshopStepperBody({
           the titled chip stepper WorkshopStepHeader renders inside the card (same
           steps, same click, same aria-current). The chips carry the step titles;
           the rail only repeated the numbers and cost ~90 px above the fold. */}
-      <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px] animate-fade-in">
+      <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]">
         {currentOptional ? <OptionalReferenceBadge className="mb-2" /> : null}
         <WorkshopStepHeader
           moduleId={moduleId}
@@ -329,6 +350,15 @@ function WorkshopStepperBody({
         />
         {/* eslint-disable-next-line react-hooks/refs */}
         {renderStep(currentPart, configKey, moveToStep)}
+        {parts[currentPart].frame ? (
+          <LearningFrame
+            key={`frame-${parts[currentPart].id}`}
+            className="mt-6"
+            shows={parts[currentPart].frame.shows}
+            limits={parts[currentPart].frame.limits}
+            withYourTools={parts[currentPart].frame.withYourTools}
+          />
+        ) : null}
         {/* Round 9, wave 2 — one question per step with feedback that names the
             concept (src/data/stepExercises.ts); nothing for steps without one. */}
         <StepExercise
@@ -337,6 +367,14 @@ function WorkshopStepperBody({
           stepId={parts[currentPart].id}
         />
       </div>
+
+      {/* R-Restraint / V6-5: quiet inline confirmation where a workshop step completes */}
+      {completedSteps.includes(parts[currentPart].id) && (
+        <CompletionLine
+          text={`Step done: ${parts[currentPart].title}`}
+          progress={`${visibleIndices.filter((i) => completedSteps.includes(parts[i].id)).length} of ${visibleIndices.length} in this workshop`}
+        />
+      )}
 
       {/* Back · Skip step · Next, and Finish on the last step (said once). Back and Next complete the
           step you leave as they always did; Skip step moves on without marking it done. */}
@@ -352,11 +390,6 @@ function WorkshopStepperBody({
   )
 }
 
-const CryptoTamperExercise = lazy(() =>
-  import('@/components/shared/CryptoTamperExercise').then((m) => ({
-    default: m.CryptoTamperExercise,
-  }))
-)
 const PolicyScopeExercise = lazy(() =>
   import('@/components/shared/PolicyScopeExercise').then((m) => ({
     default: m.PolicyScopeExercise,
@@ -376,6 +409,7 @@ export const ModuleShell = ({
   renderWorkshopStep,
   onReset,
   flowOpensStep,
+  canAutoCompleteStep,
   toolsIntro,
   toolFilter,
   children,
@@ -426,6 +460,7 @@ export const ModuleShell = ({
     dotSteps: manifest.workshopSteps?.filter((st) => requiredStepIds.includes(st.id)),
     resetLabel: `Restart ${manifest.title}?`,
     flowOpensStep,
+    canAutoCompleteStep,
   })
 
   // Indices of `parts` visible on the active path, and where the stepper
@@ -454,6 +489,13 @@ export const ModuleShell = ({
   // The six tabs keep their fixed order; a tab with nothing to show is left out, never replaced
   // (handoff 6.2). Each test below is the same one the tab's own body uses to decide it is empty.
   const declaredTabs = manifest.tabs ?? STANDARD_TABS
+  const iframeEmbedded = useIsEmbedded()
+  const showAside = !embedded && !iframeEmbedded
+  const playgroundTools = useMemo(() => resolveModuleTools(manifest), [manifest])
+  const migrateToolCount = useMemo(
+    () => moduleToolItems(manifest.id, toolFilter, activePathId).length,
+    [manifest.id, toolFilter, activePathId]
+  )
   const hasWorkshopBody =
     declaredTabs.some((t) => t.value === 'workshop') &&
     (workshop !== undefined || (parts.length > 0 && renderWorkshopStep !== undefined))
@@ -461,10 +503,7 @@ export const ModuleShell = ({
     () => moduleHasReferences(manifest.id, activePathId),
     [manifest.id, activePathId]
   )
-  const hasTools = useMemo(
-    () => moduleToolItems(manifest.id, toolFilter, activePathId).length > 0,
-    [manifest.id, toolFilter, activePathId]
-  )
+  const hasTools = migrateToolCount > 0 || (showAside && playgroundTools.length > 0)
   const hasVisualSlot = visual !== undefined
   const hasExercisesSlot = exercises !== undefined
   const shownTabValues = useMemo(() => {
@@ -500,8 +539,13 @@ export const ModuleShell = ({
     embedded,
   ])
   // An address that names a tab this module does not show (an old link, or a tab that is empty)
-  // lands on Learn.
-  const shownTab = shownTabValues.includes(activeTab) ? activeTab : 'learn'
+  // lands on the opening tab (Visual on standalone, Learn when embedded).
+  const fallbackTab = embedded
+    ? shownTabValues.includes('learn')
+      ? 'learn'
+      : (shownTabValues[0] ?? 'learn')
+    : (shownTabValues[0] ?? 'learn')
+  const shownTab = shownTabValues.includes(activeTab) ? activeTab : fallbackTab
   useEffect(() => {
     if (shownTab !== activeTab) setActiveTab(shownTab)
   }, [shownTab, activeTab, setActiveTab])
@@ -572,6 +616,7 @@ export const ModuleShell = ({
       setCurrentPart(step)
       setWorkshopConfig(config)
       bumpConfig()
+      navigateToTab('workshop')
     },
     resetWorkshop,
   }
@@ -595,10 +640,8 @@ export const ModuleShell = ({
   // The way back is the breadcrumb above the title: Learn, then the place the learner came from
   // (their path or All modules), then this lesson. Hidden in both embed contexts: neither the
   // sim panel nor an iframe embed has a Learn page to go back to.
-  const iframeEmbedded = useIsEmbedded()
   const showBackLink = !embedded && !iframeEmbedded
-  const origin = useJourneyOrigin()
-  const browseSearch = location.state?.learnBrowseSearch
+  const { journeyOrigin: origin, learnBrowseSearch: browseSearch } = useArrivalState()
   const browseHref =
     typeof browseSearch === 'string' && browseSearch.startsWith('?mode=browse&')
       ? `/learn${browseSearch}`
@@ -625,6 +668,95 @@ export const ModuleShell = ({
   const learnRef = useRef<HTMLDivElement>(null)
   useDesktopOnlyWorkshopEntries(learnRef, isMobileShell && !workshopOnPhone, manifest.id)
 
+  // Deep-link to a specific scenario on the Exercises tab (`?tab=exercises&exercise=<id>`).
+  const exercisesRef = useRef<HTMLDivElement>(null)
+  const exerciseParam = useMemo(() => {
+    if (shownTab !== 'exercises') return null
+    const searchParams = new URLSearchParams(location.search || window.location.search)
+    const raw = searchParams.get('exercise')?.trim()
+    return raw || null
+  }, [shownTab, location.search])
+
+  useEffect(() => {
+    if (shownTab !== 'exercises' || !exerciseParam) return
+    const container = exercisesRef.current
+    if (!container) return
+
+    const escapeCss = (value: string) =>
+      typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+        ? CSS.escape(value)
+        : value.replace(/([^\w-])/g, '\\$1')
+
+    const escaped = escapeCss(exerciseParam)
+    let target: HTMLElement | null = container.querySelector<HTMLElement>(
+      `[data-exercise-id="${escaped}"], #${escaped}`
+    )
+
+    if (!target) {
+      const needle = exerciseParam.replace(/-/g, ' ').toLowerCase().trim()
+      const slugNeedle = exerciseParam
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+      const matchesText = (el: HTMLElement): boolean => {
+        const text = (el.textContent ?? '').toLowerCase()
+        const normText = text.replace(/[^a-z0-9]+/g, ' ').trim()
+        const textSlug = normText.replace(/\s+/g, '-')
+        return (
+          (needle.length > 0 && (text.includes(needle) || normText.includes(needle))) ||
+          (slugNeedle.length > 0 && textSlug.includes(slugNeedle))
+        )
+      }
+
+      const headings = container.querySelectorAll<HTMLElement>('h2, h3, h4, [role="heading"]')
+      for (const heading of headings) {
+        if (matchesText(heading)) {
+          target =
+            heading.closest<HTMLElement>('.glass-panel, article, [data-exercise-card]') ?? heading
+          break
+        }
+      }
+
+      if (!target) {
+        const cards = container.querySelectorAll<HTMLElement>(
+          '.glass-panel, article, [data-exercise-card]'
+        )
+        for (const card of cards) {
+          if (matchesText(card)) {
+            target = card
+            break
+          }
+        }
+      }
+    }
+
+    if (!target) return
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      })
+    }
+
+    const highlightClasses = ['ring-2', 'ring-primary', 'rounded-xl']
+    target.classList.add(...highlightClasses)
+    const el = target
+    const timer = window.setTimeout(() => {
+      el.classList.remove(...highlightClasses)
+    }, 2500)
+
+    return () => {
+      window.clearTimeout(timer)
+      el.classList.remove(...highlightClasses)
+    }
+  }, [shownTab, exerciseParam])
+
   // Module completion (drives the handoff footer); the dual learn/workshop
   // progress bars + track momentum render once in ModuleProgressHeader above.
   const here = moduleStates[manifest.id]
@@ -636,7 +768,6 @@ export const ModuleShell = ({
     const idx = entry.modules.findIndex((m) => m.id === manifest.id)
     return idx >= 0 && idx < entry.modules.length - 1 ? entry.modules[idx + 1] : null
   })()
-  const playgroundTools = resolveModuleTools(manifest)
   // Try it: the lesson's workshop steps, the one it starts with first, three at most.
   const tryItCards: GridCard[] = (() => {
     if (embedded || iframeEmbedded || parts.length === 0 || !hasWorkshopBody) return []
@@ -747,7 +878,6 @@ export const ModuleShell = ({
     <div className="space-y-6">
       {primaryWorkshopBody}
       <Suspense fallback={null}>
-        <CryptoTamperExercise moduleId={manifest.id} />
         <PolicyScopeExercise moduleId={manifest.id} />
       </Suspense>
     </div>
@@ -757,7 +887,6 @@ export const ModuleShell = ({
 
   // Named closed sections after the lesson's text (decision 115): About this lesson first, then what
   // the lesson links to, then the way on.
-  const showAside = !embedded && !iframeEmbedded
   const landscapeCards = industryLandscapeCards(manifest.id)
   const quizCount = understandingCheckCount(manifest.id)
   const quizCategory = resolveModuleQuizCategory(manifest.id)
@@ -900,7 +1029,7 @@ export const ModuleShell = ({
                     {tryItCards.length > 0 && (
                       <CardGrid
                         title="Try it"
-                        aside="workshop steps that practise this lesson"
+                        aside="workshop steps that practice this lesson"
                         cards={tryItCards}
                       />
                     )}
@@ -910,7 +1039,14 @@ export const ModuleShell = ({
                   (visual !== undefined ? (
                     resolve(visual)
                   ) : (
-                    <ModuleVisualTab moduleId={manifest.id} />
+                    <ModuleVisualTab
+                      moduleId={manifest.id}
+                      onOpenWorkshop={
+                        present.has('workshop') && (!isMobileShell || workshopOnPhone)
+                          ? () => slotApi.goToWorkshop()
+                          : undefined
+                      }
+                    />
                   ))}
                 {shownTab === 'workshop' &&
                   (isMobileShell && !workshopOnPhone ? (
@@ -925,9 +1061,12 @@ export const ModuleShell = ({
                     workshopBody
                   ))}
                 {shownTab === 'exercises' && (
-                  <ModuleExercisesTab moduleId={manifest.id}>
-                    {resolve(exercises)}
-                  </ModuleExercisesTab>
+                  <div ref={exercisesRef}>
+                    <ModuleExercisesTab moduleId={manifest.id}>
+                      {resolve(exercises)}
+                      <ExerciseCompletionBar moduleId={manifest.id} moduleTitle={manifest.title} />
+                    </ModuleExercisesTab>
+                  </div>
                 )}
                 {shownTab === 'references' && <ModuleReferencesTab moduleId={manifest.id} />}
                 {shownTab === 'tools' && (
@@ -954,15 +1093,28 @@ export const ModuleShell = ({
                         {toolsIntro}
                       </p>
                     ) : null}
-                    <ModuleMigrateTab
-                      moduleId={manifest.id}
-                      itemFilter={toolFilter ? (item) => toolFilter(item, activePathId) : undefined}
-                    />
+                    {(migrateToolCount > 0 || !showAside || playgroundTools.length === 0) && (
+                      <ModuleMigrateTab
+                        moduleId={manifest.id}
+                        itemFilter={
+                          toolFilter ? (item) => toolFilter(item, activePathId) : undefined
+                        }
+                      />
+                    )}
                   </div>
                 )}
               </div>
             </div>
           </div>
+        }
+        nextAction={
+          showAside && Object.hasOwn(LESSON_GRAMMAR_COPY, manifest.id) ? (
+            <NextAction
+              hubStep={LESSON_GRAMMAR_COPY[manifest.id].nextAction.hubStep}
+
+              ownToolsStep={LESSON_GRAMMAR_COPY[manifest.id].nextAction.ownToolsStep}
+            />
+          ) : undefined
         }
         sections={sections}
         related={

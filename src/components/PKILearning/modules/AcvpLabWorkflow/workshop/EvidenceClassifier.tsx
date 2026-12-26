@@ -35,11 +35,11 @@ export const EvidenceClassifier: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4 text-sm">
+      <div className="rounded-2xl border border-border bg-card p-4 text-sm">
         <p className="text-foreground/80">
           Each card is an observation from a test log. Pick the one evidence class it supports — or
           “Not test evidence” if nothing it describes compares an output with an expected value or
-          behaviour. The answer shows the highest claim-ladder rung and the only wording the
+          behavior. The answer shows the highest claim-ladder rung and the only wording the
           observation permits.
         </p>
         <div className="mt-3 flex items-center justify-between gap-2">
@@ -47,7 +47,12 @@ export const EvidenceClassifier: React.FC = () => {
             {answered} of {EVIDENCE_SCENARIOS.length} answered · {correct} correct
           </p>
           {answered > 0 ? (
-            <Button variant="ghost" size="sm" onClick={() => setAnswers({})}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setAnswers({})}
+              className="max-md:min-h-touch"
+            >
               <RotateCcw className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> Start over
             </Button>
           ) : null}
@@ -61,11 +66,11 @@ export const EvidenceClassifier: React.FC = () => {
         return (
           <article
             key={s.id}
-            className="glass-panel space-y-3 p-4"
+            className="rounded-2xl border border-border bg-card space-y-3 p-4"
             aria-labelledby={`evidence-scenario-${s.id}`}
             data-testid={`evidence-scenario-${s.id}`}
           >
-            <h3 id={`evidence-scenario-${s.id}`} className="text-sm font-semibold text-foreground">
+            <h3 id={`evidence-scenario-${s.id}`} className="type-block-title">
               Observation {idx + 1}
             </h3>
             <p className="text-sm text-foreground/80">{s.observation}</p>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { BlockFrame, StepStrip, roleButtonClass, verbLabel } from '@/components/grammar'
+import { BlockFrame, RoleButton, StepStrip, roleButtonClass, verbLabel } from '@/components/grammar'
 import { REPORT_SECTION_LABELS, getReportSectionsForStep } from '@/data/reportSectionToCswp39'
 import type { CSWP39StepId } from '@/components/shared/CSWP39StepBadge'
 
@@ -9,7 +9,7 @@ const STEPS: { id: CSWP39StepId; number: number; title: string }[] = [
   { id: 'govern', number: 1, title: 'Govern' },
   { id: 'inventory', number: 2, title: 'Inventory' },
   { id: 'identify-gaps', number: 3, title: 'Identify Gaps' },
-  { id: 'prioritise', number: 4, title: 'Prioritise' },
+  { id: 'prioritise', number: 4, title: 'Prioritize' },
   { id: 'implement', number: 5, title: 'Implement' },
 ]
 
@@ -19,7 +19,7 @@ const STEPS: { id: CSWP39StepId; number: number; title: string }[] = [
  * the same 5-step story as the Command Center. The strip (block 12) selects a step and shows
  * its report sections; the link beside them opens the step on /business.
  */
-export function ReportCswp39Nav() {
+export function ReportCswp39Nav({ reveal }: { reveal?: (sectionId: string) => void } = {}) {
   const [current, setCurrent] = useState<CSWP39StepId>(STEPS[0].id)
   const step = STEPS.find((s) => s.id === current) ?? STEPS[0]
   const sections = getReportSectionsForStep(step.id)
@@ -45,7 +45,18 @@ export function ReportCswp39Nav() {
         <ul className="space-y-0.5">
           {sections.map((id) => (
             <li key={id} className="type-small text-muted-foreground">
-              • {REPORT_SECTION_LABELS[id]}
+              {reveal ? (
+                <RoleButton
+                  emphasis="quiet"
+                  dense
+                  onClick={() => reveal(id)}
+                  className="px-1 py-0.5 font-normal text-muted-foreground hover:text-foreground"
+                >
+                  • {REPORT_SECTION_LABELS[id]}
+                </RoleButton>
+              ) : (
+                <>• {REPORT_SECTION_LABELS[id]}</>
+              )}
             </li>
           ))}
         </ul>

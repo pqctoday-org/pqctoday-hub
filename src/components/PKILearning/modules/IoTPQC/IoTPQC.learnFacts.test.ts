@@ -14,6 +14,7 @@ import { describe, it, expect } from 'vitest'
 import introSource from './components/IoTPQCIntroduction.tsx?raw'
 import exercisesSource from './components/IoTPQCExercises.tsx?raw'
 import ragSummary from './rag-summary.md?raw'
+import visualizerSource from './workshop/ConstrainedHandshakeVisualizer.tsx?raw'
 import { LEARN_FACTS } from './learnFacts'
 import { SCENARIOS } from './components/IoTPQCExercises'
 import { algorithmById, SUIT_COSE_OVERHEAD_BYTES } from './constants'
@@ -199,5 +200,25 @@ describe('audit regressions (I1-I24) stay fixed in Learn, exercises and the RAG 
     expect(introSource).not.toMatch(re)
     expect(exercisesSource).not.toMatch(re)
     expect(ragSummary).not.toMatch(re)
+  })
+})
+
+describe('corrected claims', () => {
+  it('exercise 1: ML-DSA-44 signing is tight only in the stack build', () => {
+    const stack = assessFit(algorithmById('ml-dsa-44'), 1, 'sign', 'stack')
+    expect(stack.verdict).toBe('tight')
+    expect(assessFit(algorithmById('ml-dsa-44'), 1, 'sign', 'speed').verdict).toBe('too-large')
+    expect(obs('verify-vs-sign')).toContain(
+      `tight (${fmt(stack.peakBytes)} B, ${stack.ramPct.toFixed(0)}% of 10 KiB)`
+    )
+    expect(SCENARIOS[0].description).toContain('back to stack-optimized')
+  })
+
+  it('offers no unsourced PQC path for Bluetooth Mesh', () => {
+    for (const source of [exercisesSource, ragSummary, visualizerSource]) {
+      const text = source.replace(/\s+/g, ' ')
+      expect(text).not.toContain('practical PQC path')
+      expect(text).not.toContain('is the practical path')
+    }
   })
 })

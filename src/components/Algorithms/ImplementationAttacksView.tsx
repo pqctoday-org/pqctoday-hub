@@ -92,7 +92,7 @@ function StatusBadge({
           'inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium',
           sev.className
         )}
-        title={`Severity: ${sev.label}`}
+        aria-label={`Severity: ${sev.label}`}
       >
         {sev.label}
       </span>
@@ -145,7 +145,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
               side-channel leakage, fault injection, RNG failures, and API misuse. These are{' '}
               <span className="font-medium text-foreground">implementation vulnerabilities</span>,
               not weaknesses in the underlying mathematics. Each tile links to peer-reviewed
-              research and authoritative sources. The catalogue is not exhaustive: “no recorded
+              research and authoritative sources. The catalog is not exhaustive: “no recorded
               evidence” means this reviewed corpus has no entry, not that an implementation is safe.
             </p>
           </div>
@@ -166,7 +166,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
           })}
         </div>
         <div className="flex flex-wrap gap-3 justify-center border-t border-border pt-3">
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+          <span className="type-eyebrow text-muted-foreground font-semibold">
             {ATTACK_SEVERITY_NOTE}:
           </span>
           {(
@@ -178,17 +178,17 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
             <span
               key={key}
               className={clsx(
-                'inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-medium',
+                'inline-flex items-center type-small px-2 py-0.5 rounded-full font-medium',
                 sev.className
               )}
             >
               {sev.label}
             </span>
           ))}
-          <span className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-medium bg-muted text-foreground border border-border">
+          <span className="inline-flex items-center type-small px-2 py-0.5 rounded-full font-medium bg-muted text-foreground border border-border">
             No recorded evidence
           </span>
-          <span className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-medium bg-muted text-muted-foreground">
+          <span className="inline-flex items-center type-small px-2 py-0.5 rounded-full font-medium bg-muted text-muted-foreground">
             Unknown
           </span>
         </div>
@@ -207,9 +207,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
           >
             {/* Header */}
             <div>
-              <h4 className="font-semibold text-base font-display text-heading">
-                {profile.algorithm}
-              </h4>
+              <h4 className="type-block-title">{profile.algorithm}</h4>
               <span className="text-xs text-muted-foreground">{profile.family}</span>
             </div>
 
@@ -252,7 +250,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
             {/* Countermeasures */}
             {profile.countermeasures && profile.countermeasures.length > 0 && (
               <div className="bg-muted/40 border border-border rounded-2xl p-3">
-                <span className="text-xs font-semibold text-foreground uppercase tracking-wider block mb-1.5">
+                <span className="type-eyebrow font-semibold text-foreground block mb-1.5">
                   Mitigation considerations
                 </span>
                 <ul className="space-y-1">
@@ -268,9 +266,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
 
             {/* Reference links */}
             <div className="flex flex-col gap-0.5 mt-auto">
-              <span className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-                References
-              </span>
+              <span className="type-eyebrow font-extrabold text-heading">References</span>
               {profile.references.map((ref) => (
                 <a
                   key={ref.referenceId}
@@ -278,7 +274,6 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-6 items-start gap-1.5 py-1 text-xs text-accent hover:text-primary transition-colors group"
-                  title={ref.title}
                 >
                   <ExternalLink
                     size={12}

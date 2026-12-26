@@ -53,7 +53,7 @@ describe('selected agent security properties', () => {
 
   it('does not invent a category for an unspecified SLH-DSA parameter set', () => {
     render(<Agent2AgentProtocol />)
-    select('Signing:', 'SLH-DSA')
+    select('Signing:', 'SLH-DSA (128s sizes assumed)')
     expect(
       screen.getByText('SLH-DSA: category not assessed without a parameter set')
     ).toBeInTheDocument()
@@ -63,5 +63,15 @@ describe('selected agent security properties', () => {
     expect(
       screen.getByText(/No handshake, authentication, signature or interoperability check/)
     ).toBeInTheDocument()
+  })
+
+  it('counts both KEM messages in the handshake size', () => {
+    render(<Agent2AgentProtocol />)
+    // 4500 + (1184 + 1088) + 6600 = 13,372 B
+    expect(screen.getByText('13.1 KiB')).toBeInTheDocument()
+    select('KEM:', 'ML-KEM-1024')
+    expect(screen.getByText('13.9 KiB')).toBeInTheDocument()
+    select('KEM:', 'Hybrid ML-KEM + X25519')
+    expect(screen.getByText('13.1 KiB')).toBeInTheDocument()
   })
 })

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
+import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Repeat, Layers, FileSearch, Route, Building2, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEMS_ENGINEERING_SECTION } from '../data/systemsEngineeringSection'
+import { RoleButton } from '@/components/grammar'
 
 interface CryptoAgilityIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -25,7 +27,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-primary/10">
             <Repeat size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">What is Crypto Agility?</h2>
+          <h2 className="type-section-title">What is Crypto Agility?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -63,7 +65,8 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               <div className="text-xs font-bold text-primary mb-1">Protocol Agility</div>
               <p className="text-xs text-muted-foreground">
                 Support multiple protocol versions simultaneously (
-                <InlineTooltip term="TLS">TLS</InlineTooltip> 1.2/1.3, hybrid key exchange).
+                <InlineTooltip term="TLS">TLS</InlineTooltip> 1.2/1.3, hybrid key exchange). The
+                negotiation must be integrity-protected, or an attacker can force the weaker choice.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -83,7 +86,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-secondary/10">
             <Layers size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Architecture Patterns</h2>
+          <h2 className="type-section-title">Architecture Patterns</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -104,7 +107,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
                 Applications link to a crypto library through an abstraction API (like JCA or
                 OpenSSL Providers). The algorithm is selected in config, one application at a time.
               </p>
-              <div className="mt-auto space-y-1 text-[10px] font-mono bg-background p-2 rounded">
+              <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App Code</div>
                 <div className="text-center text-muted-foreground">&darr;</div>
                 <div className="text-secondary text-center">Provider API</div>
@@ -127,7 +130,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
                 Cryptography for data-in-transit (mTLS) is completely offloaded to an infrastructure
                 proxy (Envoy, Istio). The application behind the proxy needs no crypto code changes.
               </p>
-              <div className="mt-auto space-y-1 text-[10px] font-mono bg-background p-2 rounded">
+              <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App (Plaintext)</div>
                 <div className="text-center text-muted-foreground">&harr;</div>
                 <div className="text-success text-center">Sidecar Proxy</div>
@@ -155,7 +158,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
                 adopts new key types, handles larger outputs and is re-tested; upgrading the service
                 is not instant enterprise-wide migration.
               </p>
-              <div className="mt-auto space-y-1 text-[10px] font-mono bg-background p-2 rounded">
+              <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App (API Request)</div>
                 <div className="text-center text-muted-foreground">&harr;</div>
                 <div className="text-warning text-center">Cloud KMS API</div>
@@ -175,7 +178,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-primary/10">
             <FileSearch size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">CBOM: Cryptographic Bill of Materials</h2>
+          <h2 className="type-section-title">CBOM: Cryptographic Bill of Materials</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -200,13 +203,29 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               </div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; IBM Quantum Safe Explorer</li>
-                <li>&bull; Keyfactor CBOM Generator</li>
-                <li>&bull; InfoSec Global AgileSec</li>
-                <li>&bull; Cryptosense Analyzer</li>
+                <li>&bull; Keyfactor AgileSec (formerly InfoSec Global AgileSec)</li>
+                <li>
+                  &bull; SandboxAQ AQtive Guard and Cryptosense Analyzer (Cryptosense SA, now part
+                  of SandboxAQ)
+                </li>
                 <li>&bull; Manual audit + code scanning</li>
               </ul>
             </div>
           </div>
+          <p className="text-xs text-muted-foreground">
+            Go deeper in the{' '}
+            <Link to="/learn/cbom" className="text-primary underline underline-offset-2">
+              CBOM module
+            </Link>{' '}
+            or build a sample inventory in the{' '}
+            <Link
+              to="/business/tools/crypto-cbom-builder"
+              className="text-primary underline underline-offset-2"
+            >
+              Crypto CBOM Builder
+            </Link>
+            .
+          </p>
         </div>
       </section>
 
@@ -216,7 +235,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-secondary/10">
             <Route size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">7-Phase Migration Framework</h2>
+          <h2 className="type-section-title">7-Phase Migration Framework</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -256,7 +275,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-primary/10">
             <Building2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Industry Case Studies</h2>
+          <h2 className="type-section-title">Industry Case Studies</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -265,22 +284,24 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               Deployed hybrid PQC key agreement (X25519Kyber768, later{' '}
               <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip>) across its
               network. The combined client key share is 1,216 B versus 32 B for X25519 alone. Chrome
-              reported about a 4% TLS handshake slowdown in its deployment testing.
+              reported a 4% longer median TLS handshake on desktop, measured with Kyber before the
+              move to ML-KEM.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-primary mb-2">Google Chrome</div>
             <p className="text-xs text-muted-foreground">
-              Enabled hybrid PQC key exchange (X25519Kyber768) by default in Chrome 124 (April
-              2024); upgraded to standardized X25519MLKEM768 in Chrome 131 (November 2024).
+              Enabled hybrid PQC key exchange (X25519Kyber768) by default on desktop in Chrome 124
+              (April 2024); moved to X25519MLKEM768, built on the final ML-KEM standard, in Chrome
+              131 (November 2024).
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-primary mb-2">Apple</div>
             <p className="text-xs text-muted-foreground">
               iMessage adopted PQ3 protocol (P-256 ECDH + Kyber-1024 initial keys, Kyber-768
-              rekeying ratchet — both now standardized as ML-KEM-1024 / ML-KEM-768 per FIPS 203) in
-              iOS 17.4. Phased rollout leveraging protocol agility.
+              rekeying ratchet — Kyber was later standardized, with changes, as ML-KEM in FIPS 203)
+              in iOS 17.4. Apple rebuilt the iMessage protocol and rolled it out in phases.
             </p>
           </div>
         </div>
@@ -288,17 +309,48 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
 
       <SourcedSectionPanel section={SYSTEMS_ENGINEERING_SECTION} />
 
+      <ReaderSection sectionId="end-of-module" kind="end">
+        <h2 className="type-block-title">Practice Crypto Agility in the Hub</h2>
+        <p className="text-xs text-muted-foreground">
+          Explore policy-driven key and algorithm abstraction in the Playground and Business Center,
+          then apply those evaluation checks to your own production repositories and KMS tiers:
+        </p>
+        <div className="flex flex-wrap gap-3 text-xs font-medium">
+          <Link to="/playground/cacp" className="text-primary underline underline-offset-2">
+            CACP / KMIP Agility Playground
+          </Link>
+          <Link
+            to="/business/tools/crypto-api-refactor-audit"
+            className="text-primary underline underline-offset-2"
+          >
+            Crypto API Refactor Audit
+          </Link>
+          <Link
+            to="/business/tools/hybrid-transition-planner"
+            className="text-primary underline underline-offset-2"
+          >
+            Hybrid Transition Planner
+          </Link>
+          <Link
+            to="/business/tools/crypto-cbom-builder"
+            className="text-primary underline underline-offset-2"
+          >
+            Crypto CBOM Builder
+          </Link>
+        </div>
+      </ReaderSection>
+
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
-          Explore abstraction layers, scan a sample CBOM, and plan a PQC migration.
+          Explore abstraction layers, read a sample CBOM, and plan a PQC migration.
         </p>
       </div>
       <ReadingCompleteButton />

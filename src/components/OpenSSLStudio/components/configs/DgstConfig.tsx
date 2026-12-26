@@ -46,8 +46,8 @@ export const DgstConfig: React.FC<DgstConfigProps> = ({
   const isPQCKey = selectedKeyFile.includes('mldsa') || selectedKeyFile.includes('slhdsa')
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
+    <div className="space-y-4">
+      <span className="type-eyebrow text-sm font-bold text-muted-foreground block">
         2. Configuration
       </span>
 
@@ -66,7 +66,7 @@ export const DgstConfig: React.FC<DgstConfigProps> = ({
                   timestamp: Date.now(),
                 })
           }
-          className="text-[10px] text-primary hover:underline"
+          className="type-small text-primary hover:underline"
         >
           Create Test Data File
         </Button>
@@ -171,7 +171,7 @@ export const DgstConfig: React.FC<DgstConfigProps> = ({
             </label>
           </div>
 
-          <div className="text-[10px] text-muted-foreground pl-1">
+          <div className="type-small text-muted-foreground pl-1">
             {(() => {
               let hex = manualHashHex.trim()
               if (hex.startsWith('0x') || hex.startsWith('0X')) hex = hex.slice(2)

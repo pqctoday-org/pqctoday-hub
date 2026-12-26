@@ -2,8 +2,10 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import fs from 'node:fs'
+import path from 'node:path'
 import { DatabaseMigrationReadiness } from './DatabaseMigrationReadiness'
-// A labelled unit fixture exercises the low-complexity branch even though the
+// A labeled unit fixture exercises the low-complexity branch even though the
 // current five displayed catalogue rows are high/medium. This is not a product claim.
 vi.mock('../data/databaseConstants', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../data/databaseConstants')>()
@@ -20,7 +22,10 @@ describe('database checklist participation does not establish technical readines
     render(<DatabaseMigrationReadiness />)
     expect(screen.getByText('Sample Checklist Coverage')).toBeInTheDocument()
     expect(screen.getByText('0 of 10 items reviewed')).toBeInTheDocument()
-    expect(screen.getByText(/does not test database or provider compatibility/)).toBeInTheDocument()
+    // The scope note sits in the step's learning frame, rendered above this component.
+    const indexSrc = fs.readFileSync(path.resolve(__dirname, '../index.tsx'), 'utf8')
+    const readinessBlock = indexSrc.slice(indexSrc.indexOf("id: 'database-readiness'"))
+    expect(readinessBlock).toMatch(/does not test database or provider compatibility/)
     fireEvent.click(screen.getAllByRole('button')[0])
     expect(screen.getByText('1 of 10 items reviewed')).toBeInTheDocument()
     expect(screen.getByText('10%')).toBeInTheDocument()

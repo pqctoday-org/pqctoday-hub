@@ -24,7 +24,7 @@ export const IdentityProxySimulator: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold text-foreground">Identity Proxy Simulator</h2>
+        <h2 className="type-section-title">Identity Proxy Simulator</h2>
         <p className="text-muted-foreground mt-2">
           Migrating a central Identity Provider (IdP) to PQC can break legacy downstream Service
           Providers (SPs) that do not understand ML-DSA signatures. Use an Identity Proxy to
@@ -34,9 +34,9 @@ export const IdentityProxySimulator: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center bg-muted/20 p-6 rounded-xl border border-border">
         {/* Modern IdP */}
-        <div className="flex flex-col items-center gap-4 p-4 glass-panel rounded-lg border-primary/20 bg-primary/5">
+        <div className="flex flex-col items-center gap-4 p-4 rounded-2xl border border-border bg-card rounded-lg border-primary/20 bg-primary/5">
           <ShieldCheck size={48} className="text-primary" />
-          <h3 className="font-bold">Modern IdP</h3>
+          <h3 className="type-block-title">Modern IdP</h3>
           <div className="text-sm text-center">
             <TagChip>PQC Enabled</TagChip>
             <p className="mt-2 text-muted-foreground text-xs">
@@ -50,7 +50,7 @@ export const IdentityProxySimulator: React.FC = () => {
           <div
             className={`p-4 rounded-lg border w-full flex flex-col items-center transition-all ${proxyEnabled ? 'border-success bg-success/10' : 'border-dashed border-muted-foreground/50 bg-background'}`}
           >
-            <h3 className="font-bold mb-2">Identity Proxy</h3>
+            <h3 className="type-block-title mb-2">Identity Proxy</h3>
             <Button
               variant={proxyEnabled ? 'default' : 'secondary'}
               onClick={() => setProxyEnabled(!proxyEnabled)}
@@ -67,9 +67,9 @@ export const IdentityProxySimulator: React.FC = () => {
         </div>
 
         {/* Legacy SP */}
-        <div className="flex flex-col items-center gap-4 p-4 glass-panel rounded-lg border-warning/20 bg-warning/5">
+        <div className="flex flex-col items-center gap-4 p-4 rounded-2xl border border-border bg-card rounded-lg border-warning/20 bg-warning/5">
           <Server size={48} className="text-warning" />
-          <h3 className="font-bold">Legacy App (SP)</h3>
+          <h3 className="type-block-title">Legacy App (SP)</h3>
           <div className="text-sm text-center">
             <span className="bg-warning/20 text-foreground px-2 py-1 rounded text-xs">
               Classical Only
@@ -93,28 +93,29 @@ export const IdentityProxySimulator: React.FC = () => {
       </div>
 
       {simulationState === 'success' && (
-        <div className="mt-6 p-4 bg-success/10 border border-success/30 rounded-lg flex items-start gap-3 animate-fade-in">
+        <div className="mt-6 p-4 bg-success/10 border border-success/30 rounded-lg flex items-start gap-3">
           <ShieldCheck className="text-success shrink-0 mt-0.5" />
           <div>
-            <h4 className="font-bold text-success">Authentication Successful!</h4>
+            <h4 className="type-block-title text-success">Authentication Successful!</h4>
             <p className="text-sm text-muted-foreground mt-1">
               The Identity Proxy successfully validated the ML-DSA-65 signature from the IdP,
               stripped it, and re-signed the SAML assertion with an RSA-2048 key. The legacy
-              application authenticated the user without needing a software update.
+              application authenticated the user without needing a software update. Illustration: no
+              cryptography runs.
             </p>
           </div>
         </div>
       )}
 
       {simulationState === 'failed' && (
-        <div className="mt-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg flex items-start gap-3 animate-fade-in">
+        <div className="mt-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg flex items-start gap-3">
           <AlertTriangle className="text-destructive shrink-0 mt-0.5" />
           <div>
-            <h4 className="font-bold text-destructive">Authentication Failed</h4>
+            <h4 className="type-block-title text-destructive">Authentication Failed</h4>
             <p className="text-sm text-muted-foreground mt-1">
-              The legacy application received an assertion signed with an unknown Object Identifier
-              (OID) for ML-DSA-65. The XML parser crashed, and access was denied. Enable the
-              Identity Proxy to translate the signature.
+              The legacy application received an assertion signed with an ML-DSA-65 signature
+              algorithm it does not recognize. Signature validation failed, and access was denied.
+              Enable the Identity Proxy to translate the signature.
             </p>
           </div>
         </div>

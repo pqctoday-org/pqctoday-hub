@@ -16,6 +16,7 @@ import { EDUCATION_NOTICE_TEXT } from '@/data/educationNotice'
 import { NOT_LAB_REVIEWED } from '@/components/PKILearning/common/moduleReviewStatus'
 import type { StepExercise } from '@/data/stepExercises'
 import { getStandard, type StandardRef } from '@/data/standardsRegistry'
+import type { EvidenceClassId } from '@/data/validation/evidenceClasses'
 import {
   TIMELINE_COUNTRY_DEADLINE_BY_NAME,
   TIMELINE_COUNTRY_DEADLINE_MANDATE_BY_NAME,
@@ -56,7 +57,7 @@ export const SHARED_SOURCES = {
   eucc: getStandard('CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'),
   eucc3144: getStandard('CIR-EU-2024-3144-EUCC-Amendment'),
   eucc2462: getStandard('CIR-EU-2025-2462-EUCC-Amendment'),
-  acm2: getStandard('EUCC v2.0 ACM'),
+  acm3: getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
   enisaHybrid: getStandard('ENISA-Hybridization-Standardisation-Status'),
   enisaContinuity: getStandard('ENISA-EUCC-Assurance-Continuity-Change-Scenarios'),
   nisCgRoadmap: getStandard('EU-NIS-CG-Roadmap-v1.1'),
@@ -66,7 +67,6 @@ export const SHARED_SOURCES = {
   kmo: getStandard('PCI-SSC-Blog-KMO-v1-0-Published'),
   pciCryptoGuidance: getStandard('PCI-SSC-Blog-Authentication-Cryptography-Guidance'),
   dss: getStandard('PCI-DSS-v4-0-1-Requirements-and-Testing-Procedures'),
-  acm3Draft: getStandard('ECCG-ACM-v3-Draft-2026'),
   bsiTr021021: getStandard('BSI TR-02102-1'),
   anssiPqcFaq: getStandard('ANSSI-PQC-FAQ-2025'),
   // PCI SSC blog guest posts (vendor views, not PCI requirements); owner 2026-10-22: "Yes, one line"
@@ -90,28 +90,32 @@ export interface HybridPositionRow {
   sources: StandardRef[]
 }
 
-/** Date both the scheme-position table and the hybrid table were last checked against their sources. */
+/** Baseline date the scheme-position and hybrid tables were checked against their sources (later-updated FIPS and EUCC ACM v3 rows carry their own December 2026 dates). */
 export const PQC_POSITIONS_AS_OF = '22 October 2026'
+
+/** Retrieval date of the Hub's verified CMVP Level 3 PQC HSM cohort (`compliance-data.json`). */
+export const PQC_LEVEL3_COHORT_AS_OF = '13 December 2026'
 
 export const HYBRID_POSITIONS: HybridPositionRow[] = [
   {
     scheme: 'FIPS 140-3 (US)',
     keyEstablishment:
-      'ML-KEM alone is approved. A hybrid is allowed only under conditions: an approved key combiner, and a fixed list of combinations the module enforces (for example X25519MLKEM768), not arbitrary pairings.',
+      'ML-KEM alone is approved. A hybrid is allowed only under conditions: an approved key combiner (an SP 800-56C KDF such as HKDF, TLS 1.3 KDF CVL in the TLS 1.3 protocol context per IG 2.4.B, or SP 800-133 §6.3 for approved-only keys), and a fixed list of combinations the module enforces (for example X25519MLKEM768 under RFC 10024), not arbitrary pairings.',
     signatures:
       'ML-DSA and SLH-DSA are approved on their own. The Implementation Guidance has no hybrid-signature scenario.',
-    sourceNote: 'IG D.S, Scenarios 1 and 2 (IG last updated 19 August 2026)',
+    sourceNote:
+      'IG D.S, Scenarios 1 and 2 (last modified 20 November 2026; IG updated 3 December 2026)',
     sources: [SHARED_SOURCES.ig],
   },
   {
     scheme: 'EUCC (EU)',
     keyEstablishment:
-      '“(M)LWE based cryptographic mechanisms shouldn’t be used in a standalone way … but should be combined with a classical cryptomechanism.”',
+      '“LWE or MLWE based cryptographic mechanisms shouldn’t be used in a standalone way … but should be combined with a well established classical cryptomechanism.” For KEMs such as ML-KEM, version 3 goes further: they “shall be combined with a classical cryptomechanism.”',
     signatures:
-      'ML-DSA: the same rule — combine with a classical scheme. Hash-based (SLH-DSA, LMS, XMSS): “may however also be used in a standalone way.”',
+      'ML-DSA: the same rule — combine with a classical scheme. Hash-based (SLH-DSA, LMS, XMSS): “can be used in a standalone way”; hybridisation “is not required.”',
     sourceNote:
-      'ECCG Agreed Cryptographic Mechanisms v2, Notes 51, 53 and 60 (applicable); unchanged in the v3 draft for public review (Notes 53, 55 and 63)',
-    sources: [SHARED_SOURCES.acm2, SHARED_SOURCES.acm3Draft],
+      'ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026, applicable), Notes 41, 52, 54 and 62',
+    sources: [SHARED_SOURCES.acm3],
   },
   {
     scheme: 'Germany (BSI)',
@@ -167,15 +171,15 @@ export const PQC_SOFTWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Deterministic, hedged and randomized execution paths',
-    why: 'Each variant is a distinct behaviour to document, test and self-test.',
+    why: 'Each variant is a distinct behavior to document, test and self-test.',
   },
   {
     change: 'New approved-mode service definitions and APIs',
     why: 'A service is what the Security Policy or Security Target lists; new services change the evaluated interface.',
   },
   {
-    change: 'Updated power-up and conditional self-tests, pairwise-consistency behaviour',
-    why: 'FIPS 140-3 Implementation Guidance 10.3.A covers PQC self-tests, including a 19 August 2026 note on stored seeds.',
+    change: 'Updated power-up and conditional self-tests, pairwise-consistency behavior',
+    why: 'FIPS 140-3 Implementation Guidance 10.3.A (last modified 20 November 2026) covers PQC self-tests, including the stored-seed PCT rule introduced on 19 August 2026.',
   },
   {
     change: 'New entropy and random-bit consumption patterns',
@@ -183,7 +187,7 @@ export const PQC_SOFTWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Hybrid, classical and PQC negotiation and failure paths',
-    why: 'Downgrade and fallback behaviour becomes security-relevant.',
+    why: 'Downgrade and fallback behavior becomes security-relevant.',
   },
   {
     change: 'Constant-time and memory-handling work for new mathematical structures',
@@ -230,7 +234,7 @@ export const PQC_HARDWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Physical boundary and composition evidence when PQC runs in a coprocessor or FPGA',
-    why: 'FIPS 140-3 IG 2.3.B allows multiple disjoint sub-chip cryptographic subsystems on one certificate only when Management Manual §7.8 is met (27 February 2026).',
+    why: 'FIPS 140-3 IG 2.3.B (last modified 3 December 2026) allows multiple disjoint sub-chip cryptographic subsystems on one certificate only when Management Manual §7.8 is met.',
   },
   {
     change: 'Performance and availability under HSM transaction loads',
@@ -250,8 +254,7 @@ export interface SchemePqcRow {
 export const PQC_SCHEME_TABLE: SchemePqcRow[] = [
   {
     scheme: 'FIPS 140-3',
-    current:
-      'FIPS 203, 204 and 205 are approved. The Implementation Guidance covers PQC self-tests (10.3.A), KEMs and hybrid KEMs (D.S) and hybrid modules (1.B). Four active Level 3 certificates approve ML-KEM and ML-DSA: #5282, #5450, #5497 and #5503 (checked on the CMVP certificate pages).',
+    current: `FIPS 203, 204 and 205 are approved. The Implementation Guidance (updated 3 December 2026) covers PQC self-tests (10.3.A), KEMs and hybrid KEMs (D.S, updated 20 November 2026) and hybrid modules (1.B). Six active Level 3 certificates approve ML-KEM and ML-DSA as of ${PQC_LEVEL3_COHORT_AS_OF}: #5282, #5450, #5497, #5503, #5567 and #5588 (checked against CMVP certificate records).`,
     currentSources: [
       SHARED_SOURCES.fips203,
       SHARED_SOURCES.fips204,
@@ -259,7 +262,7 @@ export const PQC_SCHEME_TABLE: SchemePqcRow[] = [
       SHARED_SOURCES.cmvpValidated,
     ],
     planning:
-      'Executive Order 14412 §6(b) directs NIST to revise the CMVP’s processes within 180 days (≈ 19 December 2026); what the revision will contain is unknown. SP 1800-40B, an Initial Public Draft, demonstrates automated first submissions.',
+      'Executive Order 14412 §6(b) directed NIST to revise the CMVP’s processes within 180 days of 22 June 2026 (19 December 2026); as of 19 December 2026 no public CMVP process overhaul has been issued beyond Management Manual v2.8 (20 November 2026). SP 1800-40B, an Initial Public Draft, demonstrates automated first submissions.',
     planningSources: [SHARED_SOURCES.eo14412, SHARED_SOURCES.sp180040b],
   },
   {
@@ -274,16 +277,16 @@ export const PQC_SCHEME_TABLE: SchemePqcRow[] = [
   {
     scheme: 'EUCC',
     current:
-      'The applicable ECCG Agreed Cryptographic Mechanisms v2 lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS and LMS, and recommends ML-KEM-768/1024 and ML-DSA-65/87. Its rules on combining them with classical algorithms are in the hybrid table below. This is guidance: it does not make PQC mandatory (and only SLH-DSA security levels 3 and 5 are agreed).',
-    currentSources: [SHARED_SOURCES.acm2],
+      'The applicable ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026) lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS and LMS as recommended, and recommends ML-KEM-768/1024 and ML-DSA-65/87. Its rules on combining them with classical algorithms are in the hybrid table below. This is guidance: it does not make PQC mandatory ; for SLH-DSA, only security levels 3 and 5 are agreed.',
+    currentSources: [SHARED_SOURCES.acm3],
     planning:
-      'ACM v3 is a draft and not yet adopted (its public review closed at the end of July 2026). ENISA’s hybridisation report (30 April 2026) and the NIS Cooperation Group roadmap v1.1 are guidance, not EUCC mandates.',
+      'ACM v3 is now the applicable version (published 3 December 2026 after public review); v2 is archived. ENISA’s hybridisation report (30 April 2026) and the NIS Cooperation Group roadmap v1.1 are guidance, not EUCC mandates.',
     planningSources: [SHARED_SOURCES.enisaHybrid, SHARED_SOURCES.nisCgRoadmap],
   },
   {
     scheme: 'eIDAS / QSCD',
     current:
-      'Legal roles are unchanged. The regulation text names no algorithm: Annex II asks that the signature be “reliably protected against forgery using currently available technology”, and Art 30(3) bases QSCD certification on a security evaluation under a listed assessment standard or, only where no such standard exists or an evaluation is ongoing, a process with comparable security levels. The algorithm basis therefore follows the assessment route used, not ACM alone; in this module’s scenario the route is EUCC against EN 419221-5, where ACM v2 is guidance. QSCD certification is valid for at most 5 years, with a vulnerability assessment every 2 years (Reg. 2024/1183, Art 30(3a)).',
+      'Legal roles are unchanged. The regulation text names no algorithm: Annex II asks that the signature be “reliably protected against forgery using currently available technology”, and Art 30(3) bases QSCD certification on a security evaluation under a listed assessment standard or, only where no such standard exists or an evaluation is ongoing, a process with comparable security levels. The algorithm basis therefore follows the assessment route used, not ACM alone; in this module’s scenario the route is EUCC against EN 419221-5, where ACM v3 is guidance. QSCD certification is valid for at most 5 years, with a vulnerability assessment every 2 years (Reg. 2024/1183, Art 30(3a)).',
     currentSources: [SHARED_SOURCES.eidas],
     planning:
       'Changes to the Commission implementing act that lists the assessment standards, and to the standards it lists. No algorithm or PQC deadline is set by the regulation text read here.',
@@ -312,12 +315,12 @@ export const HONESTY_TIERS: { id: HonestyTier; label: string; example: string }[
   {
     id: 'guidance',
     label: 'Applicable current guidance',
-    example: 'FIPS 140-3 IG 10.3.A on PQC self-tests; ECCG ACM v2 under EUCC.',
+    example: 'FIPS 140-3 IG 10.3.A on PQC self-tests; ECCG ACM v3 under EUCC.',
   },
   {
     id: 'draft',
     label: 'Published draft or public review',
-    example: 'ACM v3; SP 1800-40B (Initial Public Draft).',
+    example: 'SP 1800-40B (Initial Public Draft).',
   },
   {
     id: 'engineering',
@@ -345,9 +348,9 @@ export const THREE_CLOCKS: { clock: string; drives: string }[] = [
 
 export const AGILE_ARCHITECTURE: string[] = [
   'Define a small, stable certified cryptographic boundary, and keep unrelated product code outside it.',
-  'Expose algorithm identifiers, parameter sets, approved-mode policy, dependencies and failure behaviour explicitly — not behind marketing names.',
+  'Expose algorithm identifiers, parameter sets, approved-mode policy, dependencies and failure behavior explicitly — not behind marketing names.',
   'Keep a machine-readable inventory linking source and build identity, algorithm test results, entropy source, operational environment, service, self-test, evidence artifact and certificate claim.',
-  'Separate being able to plug in an algorithm provider from being authorised to use it in the certified configuration.',
+  'Separate being able to plug in an algorithm provider from being authorized to use it in the certified configuration.',
   'Pre-build ACVP clients and test harnesses; archive reproducible vector responses, build provenance and regression results.',
   'Design hardware and software variants as a product series with a common evaluated baseline and controlled differences.',
   'Keep a change-impact map from code, hardware and configuration changes to FIPS evidence, CC evaluation activities, EUCC continuity classes and PCI modules.',
@@ -446,7 +449,7 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
         then: 'ALG may fit — “Code or configuration changes are not permitted.”',
       },
       {
-        ask: 'Are the security changes under 30% in each of five categories — functions / algorithms, SSPs, services, self-tests, FSM states — assessed separately?',
+        ask: 'Are the security changes under 30% overall, with none of the five categories (functions / algorithms, SSPs, services, self-tests, FSM states) above 30%?',
         then: 'UPDT is the candidate. The lab justifies it; the CMVP may decide it is a Full Submission.',
       },
       { ask: 'None of the above?', then: 'Full Submission (FS): a new validation baseline.' },
@@ -477,11 +480,11 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
     steps: [
       {
         ask: 'Is the change minor under the amended EUCC rules (CIR 2025/2462)?',
-        then: 'A maintenance report, and “no new certificate shall be issued”; a subset evaluation or partial ETR is optional.',
+        then: 'A maintenance report, and “no new certificate shall be issued”; if the security measures of the development environment change, the certification body may ask for a subset evaluation.',
       },
       {
         ask: 'Is it major — a new primitive changing the ST, cryptographic SFRs, key management or attack potential?',
-        then: 'Evaluation under EUCC, in which ACM v2 is guidance: evaluators should check that the product preferably relies on the agreed cryptographic mechanisms.',
+        then: 'Evaluation under EUCC, in which ACM v3 is guidance. ENISA’s EUCC cryptography guideline of May 2025, written for ACM v2 and now archived, says evaluators should verify that products “preferably rely on agreed cryptographic mechanisms”.',
       },
     ],
     caveat:
@@ -521,7 +524,7 @@ export const MAINTAIN_VALID: { scheme: string; pattern: string; limit: string }[
     pattern:
       'Apply the minor / major-change process, product-series planning where designed in advance, and the monitoring and vulnerability-handling duties.',
     limit:
-      'ACM v2 and any applicable PP or state-of-the-art document constrain the claim. A new PQC implementation may need repeated evaluator work.',
+      'ACM v3 and any applicable PP or state-of-the-art document constrain the claim. A new PQC implementation may need repeated evaluator work.',
   },
   {
     scheme: 'PCI PTS HSM',
@@ -557,9 +560,9 @@ export const SCHEME_CLOCKS: SchemeClock[] = [
   {
     id: 'eo-14412-cmvp',
     scheme: 'FIPS 140-3 / CMVP',
-    when: '≈ 19 December 2026',
+    when: '19 December 2026 (180-day mark)',
     isoDate: '2026-12-19',
-    what: 'Executive Order 14412 §6(b): “Within 180 days … revise the processes used by the Cryptographic Module Validation Program to accelerate validations of cryptographic modules.” A directive with a due date — it has not changed the CMVP yet, and its content is unknown.',
+    what: 'Executive Order 14412 §6(b) (signed 22 June 2026): “Within 180 days … revise the processes used by the Cryptographic Module Validation Program to accelerate validations of cryptographic modules.” The 180-day mark arrived on 19 December 2026 with no public CMVP process overhaul announced yet — plan against Management Manual v2.8 until NIST publishes revised procedures.',
     sources: [SHARED_SOURCES.eo14412],
   },
   {
@@ -609,7 +612,7 @@ export const MANDATE_LABEL: Record<MarketDeadlineRow['mandate'], string> = {
  * (who and which systems), function (key establishment, signatures, inventory) or provision.
  */
 export const MANDATE_SCOPE_NOTE =
-  'A binding label describes the instrument behind the date. It applies only to the organisations, systems and functions that instrument covers (for example key establishment or signatures), under the provision that sets the date. Whether it reaches the fictional anchor customers is an assumption of this scenario, not something the timeline row proves; open the Timeline row for the instrument and its scope.'
+  'A binding label describes the instrument behind the date. It applies only to the organizations, systems and functions that instrument covers (for example key establishment or signatures), under the provision that sets the date. Whether it reaches the fictional anchor customers is an assumption of this scenario, not something the timeline row proves; open the Timeline row for the instrument and its scope.'
 
 /**
  * Market / policy deadlines, read at runtime from the Hub timeline facts —
@@ -790,10 +793,10 @@ export const CHANGE_CASES: ChangeCase[] = [
     detail: 'A new service combines ECDH and ML-KEM into one shared secret.',
     likely: ['bounded', 'broad'],
     explanation:
-      'Combining mechanisms is a new service with its own guidance — and under EUCC the applicable ACM v2 asks for lattice mechanisms to be combined with a classical one.',
+      'Combining mechanisms is a new service with its own guidance — and under EUCC the applicable ACM v3 asks for lattice mechanisms to be combined with a classical one.',
     fips: {
       affected:
-        'Hybrid-KEM guidance (IG D.S Scenario 2, 9 April 2026); services; the Security Policy.',
+        'Hybrid-KEM guidance (IG D.S Scenario 2, last modified 20 November 2026); services; the Security Policy.',
       candidates: 'UPDT or FS.',
     },
     cc: {
@@ -816,7 +819,7 @@ export const CHANGE_CASES: ChangeCase[] = [
       'A change to how a sensitive parameter is represented and protected. Under the CMVP it is security-relevant but narrow. Under Common Criteria and EUCC it may be treated as a cryptographic-implementation change, which ENISA’s continuity scenarios class as major.',
     fips: {
       affected:
-        'SSP definitions, storage and zeroisation; self-tests (IG 10.3.A includes a 19 August 2026 note on stored seeds).',
+        'SSP definitions, storage and zeroisation; self-tests (IG 10.3.A, last modified 20 November 2026, includes the stored-seed PCT rule).',
       candidates: 'UPDT is the natural candidate; SSPs are one of the five categories.',
     },
     cc: {
@@ -933,7 +936,7 @@ export const CHANGE_CASES: ChangeCase[] = [
     detail: 'A timing leak in the existing ECDSA code is fixed. No new features.',
     likely: ['bounded'],
     explanation:
-      'Under the CMVP, a fix without new features or cryptography is what the CVE route is for — as long as nothing else is bundled in. Under Common Criteria and EUCC, a change made to resolve an exploitable vulnerability is listed as a major change.',
+      'Under the CMVP, a fix without new features or cryptography is what the CVE route is for — as long as nothing else is bundled in. Under EUCC, a change made to resolve an exploitable vulnerability is a major change; under other Common Criteria schemes a bug fix may be major or minor.',
     fips: {
       affected: 'The affected algorithm code (algorithm retesting may be needed) and regression.',
       candidates: 'CVE — changes “shall not introduce new features or cryptography”.',
@@ -977,38 +980,13 @@ export const EVIDENCE_ROLES: { id: EvidenceRole; label: string }[] = [
   { id: 'authority-decision', label: 'Authority decision' },
 ]
 
-/**
- * Local mirror of the ACVP work stream's evidence classes (feat/acvp-ws-b-manifest,
- * src/data/validation/evidenceClasses.ts — not on origin/main as of 24 September
- * 2026). TODO(converge): import EVIDENCE_CLASSES from '@/data/validation/evidenceClasses'
- * once ws-b merges, and delete this copy (plan r2 §6, slip-order item 1).
- */
-export const LOCAL_EVIDENCE_CLASSES: Record<string, { label: string; permittedClaim: string }> = {
-  'acvts-issued-vector': {
-    label: 'ACVTS-issued vector',
-    permittedClaim: 'Executed ACVTS-issued vector set <id>; no validation claim until accepted',
-  },
-  'published-standard-kat': {
-    label: 'Published standard KAT',
-    permittedClaim: 'Passes the cited standard’s example/KAT',
-  },
-  'independent-oracle': {
-    label: 'Independent oracle',
-    permittedClaim: 'Agrees with <oracle/version> for this case',
-  },
-  'functional-round-trip': {
-    label: 'Functional round-trip',
-    permittedClaim: 'Completes this round-trip; no external correctness claim',
-  },
-}
-
 export interface EvidenceItem {
   id: string
   text: string
   role: EvidenceRole
   why: string
   /** For automated results: the evidence class and its permitted claim. */
-  evidenceClass?: keyof typeof LOCAL_EVIDENCE_CLASSES
+  evidenceClass?: EvidenceClassId
 }
 
 export const EVIDENCE_ITEMS: EvidenceItem[] = [
@@ -1119,7 +1097,7 @@ export interface PackageIssue {
   issue: string
 }
 
-/** Mock completeness / consistency validation (no evaluator judgement). */
+/** Mock completeness / consistency validation (no evaluator judgment). */
 export function validatePackages(
   packages: readonly EvidencePackage[],
   fixed: ReadonlySet<string>
@@ -1268,10 +1246,10 @@ export const EIDAS_LINKS: EidasLink[] = [
   {
     id: 'crypto',
     label: 'PQC cryptography reference',
-    expected: 'acm2',
+    expected: 'acm3',
     options: [
-      { id: 'acm2', label: 'ECCG ACM v2 (applicable)' },
-      { id: 'acm3', label: 'ACM v3 (draft, treated as applicable)' },
+      { id: 'acm2', label: 'ECCG ACM v2 (archived)' },
+      { id: 'acm3', label: 'ECCG ACM v3 (applicable since 3 December 2026)' },
       { id: 'fips-only', label: 'FIPS 203 / 204 only' },
     ],
   },
@@ -1541,7 +1519,12 @@ export function checkCapstone(s: CapstoneState): CapstoneCheck[] {
   if (candidateCovered.length)
     structural.set(
       'deadline-not-evidence',
-      `The PQC candidate is marked covered for ${candidateCovered.map((r) => r.label).join(', ')} although no record covers it yet.`
+      [
+        structural.get('deadline-not-evidence'),
+        `The PQC candidate is marked covered for ${candidateCovered.map((r) => r.label).join(', ')} although no record covers it yet.`,
+      ]
+        .filter(Boolean)
+        .join(' ')
     )
 
   const checks: CapstoneCheck[] = PASS_CONDITIONS.map((pc) => {
@@ -1819,7 +1802,7 @@ export function capstoneMarkdown(s: CapstoneState, generatedAt: string): string 
   const lines: string[] = [
     `# Capstone — One product, four markets (${ANCHOR_DISPLAY_NAME})`,
     '',
-    `> Practitioner orientation — not laboratory training. ${NOT_LAB_REVIEWED} Product and versions are fictional. Generated ${generatedAt}; module facts as of ${AS_OF_ISO}.`,
+    `> Practitioner orientation — not laboratory training. ${NOT_LAB_REVIEWED} Product and versions are fictional. Generated ${generatedAt}; module facts as of ${AS_OF_ISO}, unless a newer date is shown.`,
     '',
     `**Chosen scheme:** ${PATH_LABEL[s.path]}`,
     '',
@@ -2038,7 +2021,7 @@ export const stepExercises: Record<string, StepExercise> = {
       'Only that the data arrived and was well-formed',
     ],
     answer: 2,
-    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgement, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
+    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgment, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
   },
 }
 

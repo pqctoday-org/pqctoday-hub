@@ -6,7 +6,7 @@
  * line (V9). These replace the checks that used to run against the old drawer.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { libraryData, type LibraryItem } from '@/data/libraryData'
 import { libraryEnrichments } from '@/data/libraryEnrichmentData'
@@ -306,12 +306,39 @@ describe('Library viewer: Builds on and the nested leader pop-up', () => {
     const { viewer } = await openLibraryViewer(item!, { onClose })
     fireEvent.click(within(viewer).getByRole('button', { name: /Document Analysis/ }))
     fireEvent.click(within(viewer).getByRole('button', { name: new RegExp(escapeRe(leader.name)) }))
-    const popover = await screen.findByRole('dialog', { name: new RegExp(escapeRe(leader.name)) })
+    // The person opens in a second record viewer on the page body (the test reader titles a record
+    // with its tag's id).
+    const name = `Record: ${leader.leaderId}`
+    const popover = await screen.findByRole('complementary', { name })
     expect(viewer.contains(popover)).toBe(false)
+    await waitFor(() => expect(popover).toHaveFocus())
     fireEvent.keyDown(document, { key: 'Escape' })
-    expect(screen.queryByRole('dialog', { name: new RegExp(escapeRe(leader.name)) })).toBeNull()
+    expect(screen.queryByRole('complementary', { name })).toBeNull()
     expect(onClose).not.toHaveBeenCalled()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Library viewer: the document itself leads the actions', () => {
+  it('opens the official document in a new tab as the first action', async () => {
+    const { viewer } = await openLibraryViewer(
+      withFields({ accessType: undefined, downloadUrl: 'https://example.org/doc.pdf' })
+    )
+    const actions = viewer.querySelector('[data-slot="V9"]') as HTMLElement
+    const link = within(actions).getByRole('link', { name: /^Open official document/ })
+    expect(actions.firstElementChild).toBe(link)
+    expect(link).toHaveAttribute('href', 'https://example.org/doc.pdf')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('keeps the actions as they were when no public link exists', async () => {
+    const { viewer } = await openLibraryViewer(
+      withFields({ accessType: undefined, downloadUrl: '', freeSummaryUrl: undefined })
+    )
+    const actions = viewer.querySelector('[data-slot="V9"]') as HTMLElement
+    expect(within(actions).queryByRole('link')).toBeNull()
+    expect(actions.firstElementChild).toHaveTextContent(/Copy link/i)
   })
 })

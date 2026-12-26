@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
+import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
 import { costingInputsForSector } from '@/components/Simulation/autorun/financialScenario'
@@ -22,7 +24,7 @@ import {
   formatMoney,
   formatMoney as formatCurrency,
 } from '@/lib/format'
-import { ChartPanel, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
+import { ChartPanel, Expander, PairedSlider, SetupSheet, StatTiles } from '@/components/grammar'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 
 const DRAWS = 1000
@@ -46,6 +48,9 @@ export const CostModelExplorer: React.FC<{
   initialAssumptions?: Record<string, number>
 }> = ({ initialModelInput, initialAssumptions }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
+  const { industry, myProducts } = useExecutiveModuleData()
+  const assessmentStatus = useAssessmentStore((s) => s.assessmentStatus)
+  const cryptoAgility = useAssessmentStore((s) => s.cryptoAgility)
   // Restore the last-saved scenario so the tool round-trips instead of
   // resetting to defaults on every visit.
   const storedInputs = useSavedArtifactInputs<CostModelInputs>('cost-model-comparison')
@@ -59,6 +64,7 @@ export const CostModelExplorer: React.FC<{
           itBudgetAnnual: 50_000_000,
           complexity: 1.0,
           horizonYears: 5,
+          industry: industry || undefined,
           ...initialAssumptions,
         })
   )
@@ -86,7 +92,7 @@ export const CostModelExplorer: React.FC<{
     md += `| Parametric (budget-anchored) | ${formatCurrency(comparison.parametric)} |\n`
     md += `| Bottom-up (activity-based) | ${formatCurrency(comparison.bottomUp)} |\n`
     md += `| Probabilistic (Monte Carlo P50) | ${formatCurrency(comparison.monteCarlo.p50)} (P10–P90 ${formatCurrency(comparison.monteCarlo.p10)}–${formatCurrency(comparison.monteCarlo.p90)}) |\n`
-    md += `| Judgemental (scenario expected) | ${formatCurrency(comparison.scenario.expected)} |\n`
+    md += `| Judgmental (scenario expected) | ${formatCurrency(comparison.scenario.expected)} |\n`
     md += `| Analogical (illustrative anchor) | ${formatCurrency(comparison.analogical)} |\n\n`
     md += `**Analogical illustrative calculation:** ${analogicalExplanation}\n\n`
     md += `**Model assumptions**\n\n`
@@ -105,7 +111,7 @@ export const CostModelExplorer: React.FC<{
       {
         key: 'parametric',
         label: 'Parametric (budget-anchored)',
-        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${formatDuration(inputs.horizonYears, 'yr')} — ignores system count entirely, and is the lens most sensitive to programme duration.`,
+        why: `${SIM_CONSTANTS.budgetSharePct}% of IT budget × ${formatDuration(inputs.horizonYears, 'yr')} — ignores system count entirely, and is the lens most sensitive to program duration.`,
         point: comparison.parametric,
         color: 'hsl(var(--primary))',
       },
@@ -125,18 +131,18 @@ export const CostModelExplorer: React.FC<{
           mid: comparison.monteCarlo.p50,
           hi: comparison.monteCarlo.p90,
         },
-        color: 'hsl(var(--status-success))',
+        color: 'hsl(var(--success))',
       },
       {
         key: 'scenario',
-        label: 'Judgemental (scenario)',
+        label: 'Judgmental (scenario)',
         why: `Bottom-up estimate × ${SIM_CONSTANTS.optimisticFactor}, 1 or ${SIM_CONSTANTS.conservativeFactor}, using optimistic, expected and conservative assumptions respectively.`,
         band: {
           lo: comparison.scenario.optimistic,
           mid: comparison.scenario.expected,
           hi: comparison.scenario.conservative,
         },
-        color: 'hsl(var(--status-warning))',
+        color: 'hsl(var(--warning))',
       },
       {
         key: 'analogical',
@@ -167,6 +173,14 @@ export const CostModelExplorer: React.FC<{
   // ── Animated Monte-Carlo detail ──────────────────────────────────────────
   useEffect(() => {
     if (!running) return
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) {
+      const t = setTimeout(() => setRevealed(rawSamples.length), 0)
+      return () => clearTimeout(t)
+    }
     const timer = setInterval(() => {
       setRevealed((count) => (count === null ? null : Math.min(rawSamples.length, count + BATCH)))
     }, FRAME_MS)
@@ -210,13 +224,27 @@ export const CostModelExplorer: React.FC<{
     setRevealed(null)
   }
 
+  const seedFromAssessmentInputs = (): CostModelInputs => {
+    if (assessmentStatus === 'complete' || industry || myProducts.length > 0) {
+      const complexity =
+        cryptoAgility === 'hardcoded' ? 1.5 : cryptoAgility === 'fully-abstracted' ? 0.7 : 1.0
+      return {
+        systems: myProducts.length > 0 ? Math.max(10, myProducts.length * 10) : 250,
+        itBudgetAnnual: 50_000_000,
+        complexity,
+        horizonYears: 5,
+        industry: industry || undefined,
+      }
+    }
+    return costingInputsForSector(useSimulationStore.getState().sector)
+  }
+
   return (
     <div className="space-y-6">
       <ToolStartBar
         loadSample={() => startWith(SAMPLE_INPUTS)}
-        seedFromAssessment={() =>
-          startWith(costingInputsForSector(useSimulationStore.getState().sector))
-        }
+        seedFromAssessment={() => startWith(seedFromAssessmentInputs())}
+        seedNote="Uses your assessment industry and crypto-agility posture (and, if you selected /migrate products, assumes 10 systems per product as a placeholder)."
       />
       {savedInputs && (
         <PreFilledBanner
@@ -229,19 +257,19 @@ export const CostModelExplorer: React.FC<{
         <Info size={16} className="text-primary shrink-0 mt-0.5" />
         <p className="text-xs text-muted-foreground">
           <strong className="text-foreground">Feel the difference.</strong> One scenario, six
-          lenses. Five estimate the cost of <em>migrating</em>; the sixth (cost of inaction) is
-          shown as a reference line, because it measures a different thing. Every figure is
-          illustrative and driven by the sliders below — the lesson is how far the methods{' '}
-          <em>diverge</em>.
+          lenses. Five estimate the cost of <em>migrating</em>; the sixth (expected breach loss if
+          you do not migrate) is shown as a reference line, because it measures a different thing.
+          Every figure is illustrative and driven by the sliders below — the lesson is how far the
+          methods <em>diverge</em>.
         </p>
       </div>
 
       {/* Shared scenario inputs */}
       <div className="glass-panel p-4">
-        <div className="flex items-center gap-2 mb-4 text-sm font-semibold text-foreground">
+        <h3 className="flex items-center gap-2 mb-4 type-block-title">
           <Sliders size={16} className="text-primary" />
           Your scenario
-        </div>
+        </h3>
         <SetupSheet
           count={4}
           current={`${inputs.systems} systems · ${formatMoney(inputs.itBudgetAnnual)}`}
@@ -321,7 +349,7 @@ export const CostModelExplorer: React.FC<{
             id: 'spread',
             label: 'Spread across methods',
             value: `×${comparison.spreadRatio.toFixed(1)}`,
-            hint: `Cost of inaction ${formatCurrency(comparison.aleReference)} is a reference line`,
+            hint: `Expected breach loss ${formatCurrency(comparison.aleReference)} is a reference line`,
             origin: { word: 'Model' },
           },
         ]}
@@ -344,7 +372,7 @@ export const CostModelExplorer: React.FC<{
             aria-hidden="true"
             className="w-5 border-t-2 border-dashed border-status-error/70"
           />
-          <span>Cost of inaction {formatCurrency(comparison.aleReference)}</span>
+          <span>Expected breach loss {formatCurrency(comparison.aleReference)}</span>
         </p>
         <div className="relative space-y-3">
           {/* The matching reference line overlays the bars; its label has its own row. */}
@@ -387,7 +415,7 @@ export const CostModelExplorer: React.FC<{
                   />
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1">{row.why}</p>
+              <p className="type-small text-muted-foreground mt-1">{row.why}</p>
             </div>
           ))}
         </div>
@@ -409,21 +437,23 @@ export const CostModelExplorer: React.FC<{
             slider, not the methods. Say what the horizon now does. (W4-1.) */}
         <p className="text-xs text-muted-foreground mt-3 pt-3 border-t border-border/50 leading-relaxed">
           <strong className="text-foreground/80">How the spread is built:</strong> all five lenses
-          estimate the same quantity — the total cost of this programme — so all five respond to the
-          planning horizon. Per-system work does not stretch with the schedule, but standing
-          programme costs (PMO, governance, discovery) accrue for as long as the programme runs, so
-          those scale while the per-system term does not. The parametric lens remains the most
-          horizon-sensitive by construction, since it is a share of annual budget spent every year.
-          The cost-of-inaction marker is a different quantity and is deliberately kept off the
-          migration-cost comparison.
+          estimate the same quantity — the total cost of this program — so all five respond to the
+          planning horizon. Per-system work does not stretch with the schedule, but standing program
+          costs (PMO, governance, discovery) accrue for as long as the program runs, so those scale
+          while the per-system term does not. The parametric lens remains the most horizon-sensitive
+          by construction, since it is a share of annual budget spent every year. The
+          expected-breach-loss marker is a different quantity and is deliberately kept off the
+          migration-cost comparison. It is the loss over the planning horizon if you never migrate,
+          ordinary breaches included: the IBM all-sector average (your sector&apos;s after the
+          assessment button) scaled by estate size, a 9.3% yearly breach probability, a 30%
+          harvest-now factor on five years of general personal data, the chance that a quantum
+          computer able to break today&apos;s cryptography arrives within the horizon, and no
+          discounting. It is not the cost of delay, so do not read it as money that migrating saves.
         </p>
       </div>
 
       {/* Animated Monte-Carlo detail */}
-      <details className="glass-panel p-4" open>
-        <summary className="text-sm font-semibold text-foreground cursor-pointer">
-          Monte Carlo, run live
-        </summary>
+      <Expander title="Monte Carlo, run live" defaultOpen className="glass-panel px-4">
         <div className="mt-4 space-y-3">
           <p className="text-xs text-muted-foreground">
             The probabilistic lens doesn&apos;t give a number — it gives a distribution. Run it and
@@ -464,19 +494,19 @@ export const CostModelExplorer: React.FC<{
               className="grid grid-cols-3 gap-2 text-center"
             >
               <div className="bg-muted/50 rounded p-2">
-                <div className="text-[11px] text-muted-foreground">P10</div>
+                <div className="type-small text-muted-foreground">P10</div>
                 <div className="text-sm font-bold text-foreground">
                   {formatCurrency(revealedStats.p10)}
                 </div>
               </div>
               <div className="bg-muted/50 rounded p-2">
-                <div className="text-[11px] text-muted-foreground">P50 (median)</div>
+                <div className="type-small text-muted-foreground">P50 (median)</div>
                 <div className="text-sm font-bold text-foreground">
                   {formatCurrency(revealedStats.p50)}
                 </div>
               </div>
               <div className="bg-muted/50 rounded p-2">
-                <div className="text-[11px] text-muted-foreground">P90</div>
+                <div className="type-small text-muted-foreground">P90</div>
                 <div className="text-sm font-bold text-foreground">
                   {formatCurrency(revealedStats.p90)}
                 </div>
@@ -484,7 +514,7 @@ export const CostModelExplorer: React.FC<{
             </section>
           )}
         </div>
-      </details>
+      </Expander>
 
       {/* Bridge to the rest of the workshop */}
       <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -517,11 +547,6 @@ export const CostModelExplorer: React.FC<{
           Artifacts.
         </p>
       </ExportableArtifact>
-
-      <p className="text-[10px] italic text-muted-foreground">
-        Illustrative simulation for building intuition. Figures derive from the sliders above and
-        the labelled constants in each method — not from your organization&apos;s data.
-      </p>
     </div>
   )
 }

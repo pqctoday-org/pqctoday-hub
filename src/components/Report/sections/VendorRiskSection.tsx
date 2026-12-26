@@ -14,7 +14,7 @@
  * source. Every fact shown here traces to the same proof-gated catalog data
  * the rest of the app uses.
  */
-import { roleButtonClass } from '@/components/grammar'
+import { Chip, DataTable, roleButtonClass } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import clsx from 'clsx'
 import { Building2, ArrowRight } from 'lucide-react'
@@ -94,9 +94,7 @@ export function VendorRiskSection({
       <div className="space-y-4">
         {modelCopy ? (
           <div>
-            <span className="inline-flex px-2 py-0.5 rounded-full bg-primary/10 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              {modelCopy.label}
-            </span>
+            <Chip family="category" word={modelCopy.label} />
             <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
               {modelCopy.framing}
             </p>
@@ -111,61 +109,68 @@ export function VendorRiskSection({
 
         {relevantSoftware.length > 0 ? (
           <div>
-            <h4 className="text-sm font-semibold mb-2 font-display text-heading">
-              Catalog examples to investigate
-            </h4>
+            <h4 className="type-block-title mb-2">Catalog examples to investigate</h4>
             <p className="mb-2 text-xs leading-relaxed text-muted-foreground">
               Matched from the Migrate catalog using your assessment profile. This is not a scan or
               inventory and does not establish that any product is deployed in your estate.
             </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border text-left">
-                    <th scope="col" className="py-2 pr-3 text-muted-foreground font-medium">
-                      Product
-                    </th>
-                    <th scope="col" className="py-2 pr-3 text-muted-foreground font-medium">
-                      Vendor
-                    </th>
-                    <th scope="col" className="py-2 text-muted-foreground font-medium">
-                      PQC Commitment
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {relevantSoftware.map((item) => {
+            <DataTable
+              title="Catalog examples to investigate"
+              hideTitle
+              rows={relevantSoftware}
+              printAll
+              getTag={(item) => item.productId}
+              emptyThing="catalog examples"
+              columns={[
+                {
+                  key: 'softwareName',
+                  header: 'Product',
+                  phone: 'title',
+                  render: (item) => (
+                    <Link
+                      to={migrateProductHref(item.productId)}
+                      className={cn(roleButtonClass('quiet', true))}
+                    >
+                      {item.softwareName}
+                    </Link>
+                  ),
+                },
+                {
+                  key: 'vendor',
+                  header: 'Vendor',
+                  phone: 'meta',
+                  render: (item) => {
+                    const vendor = item.vendorId ? vendorMap.get(item.vendorId) : undefined
+                    return (
+                      <span className="text-muted-foreground">
+                        {vendor?.vendorDisplayName ?? '—'}
+                      </span>
+                    )
+                  },
+                },
+                {
+                  key: 'pqcCommitment',
+                  header: 'PQC Commitment',
+                  phone: 'status',
+                  render: (item) => {
                     const vendor = item.vendorId ? vendorMap.get(item.vendorId) : undefined
                     const commitment = vendor
                       ? PQC_COMMITMENT_STYLE[vendor.pqcCommitment]
                       : undefined
                     return (
-                      <tr key={item.productId} className="border-b border-border/50">
-                        <td className="py-2.5 pr-3 font-medium text-foreground">
-                          <Link
-                            to={migrateProductHref(item.productId)}
-                            className={cn(roleButtonClass('quiet', true))}
-                          >
-                            {item.softwareName}
-                          </Link>
-                        </td>
-                        <td className="py-2.5 pr-3 text-muted-foreground">
-                          {vendor?.vendorDisplayName ?? '—'}
-                        </td>
-                        <td
-                          className={clsx(
-                            'py-2.5 text-xs font-semibold',
-                            commitment?.className ?? 'text-muted-foreground'
-                          )}
-                        >
-                          {commitment?.label ?? 'Not tracked'}
-                        </td>
-                      </tr>
+                      <span
+                        className={clsx(
+                          'text-xs font-semibold',
+                          commitment?.className ?? 'text-muted-foreground'
+                        )}
+                      >
+                        {commitment?.label ?? 'Not tracked'}
+                      </span>
                     )
-                  })}
-                </tbody>
-              </table>
-            </div>
+                  },
+                },
+              ]}
+            />
             <Link to="/migrate" className={cn(roleButtonClass('quiet', true), 'mt-3 print:hidden')}>
               <ArrowRight size={12} />
               Explore the full Migrate catalog

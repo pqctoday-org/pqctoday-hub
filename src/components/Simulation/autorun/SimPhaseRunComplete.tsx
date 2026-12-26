@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { CheckCircle2, LayoutDashboard, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { buttonVariants } from '@/components/ui/button-variants'
+import { LearningFrame, RoleButton, roleButtonClass } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import type { PhaseFocus } from './useSimAutoRunPlayer'
@@ -49,7 +49,7 @@ export function SimPhaseRunComplete({
           variant="ghost"
           size="icon"
           onClick={onClose}
-          className="absolute right-2 top-2 h-7 w-7 text-muted-foreground hover:text-foreground"
+          className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
           aria-label="Close"
         >
           <X size={18} />
@@ -59,10 +59,7 @@ export function SimPhaseRunComplete({
             <CheckCircle2 className="text-primary" size={24} aria-hidden="true" />
           </div>
           <div>
-            <h2
-              id="sim-phase-run-complete-heading"
-              className="text-lg font-semibold text-foreground"
-            >
+            <h2 id="sim-phase-run-complete-heading" className="type-section-title">
               {phaseFocus?.name ?? 'Phase'} tour complete
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -79,18 +76,24 @@ export function SimPhaseRunComplete({
             {phaseFocus.gate}
           </p>
         )}
+        <LearningFrame
+          className="mb-5"
+          shows={`How ${phaseFocus?.name ?? 'this phase'} sequences its sample deliverables, technical checks, and exit gate in a reference program.`}
+          limits="Guided sample tour using fictional inputs — it does not measure your production systems or satisfy an audit gate."
+          withYourTools="Use your own inventory, risk register, and testing tools to collect verifiable evidence for this phase's exit criterion."
+        />
         <div className="flex flex-wrap gap-2">
           <Link
             to="/business"
             onClick={onClose}
-            className={cn(buttonVariants({ variant: 'gradient', size: 'sm' }), 'gap-1.5')}
+            className={cn(roleButtonClass('primary', true), 'gap-1.5')}
           >
             <LayoutDashboard size={14} aria-hidden="true" />
             Open the Command Center
           </Link>
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          <RoleButton type="button" emphasis="secondary" dense onClick={onClose}>
             Close
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

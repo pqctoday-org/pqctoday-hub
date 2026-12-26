@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { claimText } from '../data/sourceClaims'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface CustodyWorkshopConfig {
   step: number
@@ -36,7 +37,7 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
       id: 'blind-delegatecall-swap',
       title: '1. Blind Signing vs Parse-Only vs Parse + Policy Gate',
       description:
-        'Open Step 1 (Blind vs Clear Signing). Sign the benign transfer first, then inject the hidden delegatecall contract-upgrade payload with "Parse only" vs "Parse + policy check before sign".',
+        'Open Step 1 (Blind vs Clear Signing). Sign the benign transfer first, then inject the hidden delegatecall upgrade, disguised as a token transfer, with "Parse only" vs "Parse + policy check before sign".',
       badge: 'W1 · HSM',
       badgeColor: 'bg-primary/15 text-primary border-primary/40',
       observe:
@@ -64,7 +65,7 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
       badge: 'W4 · Decision',
       badgeColor: 'bg-status-success/15 text-status-success border-status-success/40',
       observe:
-        'See which incident patterns (Bybit UI tamper, Drift durable nonce, Binance signing-service abuse) are mitigated and which Rule G1 authority assumptions remain. ' +
+        'See which incident patterns (Bybit UI tamper, Drift durable nonce, Binance signing-service abuse) are mitigated and which authority assumptions remain. ' +
         claimText('DA-3.5'),
       config: { step: 3, preset: 'treasury' },
     },
@@ -78,11 +79,10 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Scenarios</h2>
+        <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
           Work through these three fictional custody scenarios tied directly to Workshop Steps 1, 3,
-          and 4. Click &ldquo;Load &amp; Run&rdquo; to jump straight to the matching interactive
-          lab.
+          and 4. Click &ldquo;Open step&rdquo; to jump straight to the matching interactive lab.
         </p>
       </div>
 
@@ -92,25 +92,21 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" aria-hidden="true" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -121,20 +117,20 @@ export const CustodyThreatsExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary shrink-0" aria-hidden="true" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Practice the Digital Assets quiz to test custody threat paths, control boundaries,
                 and authority assumptions.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => navigate('/learn/quiz?category=digital-assets')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Digital Assets Quiz <ArrowRight size={14} aria-hidden="true" />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

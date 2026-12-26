@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 import { useNavigate } from 'react-router'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 export interface WorkshopConfig {
   step: number
@@ -65,7 +67,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Identity',
     badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
     observe:
-      'The PQC chain is ~3-4x larger than classical. All 3 links are quantum-vulnerable. Identify which link has the longest credential lifetime and thus the longest window for forgery.',
+      'The PQC chain is ~5x larger than classical (2,600 B classical vs 13,900 B PQC). All 3 links are quantum-vulnerable. Identify which link adds the most PQC bytes and which credential type it uses.',
     config: { step: 3 },
   },
   {
@@ -117,7 +119,7 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these 7 scenarios to practice securing AI systems with post-quantum
           cryptography. Each exercise links directly to the relevant workshop tool.
@@ -130,26 +132,21 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="gradient"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="flex items-center gap-1.5 px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-              >
-                <Play size={14} />
-                Load
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -161,7 +158,7 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the AI Security & PQC quiz to verify your understanding.
               </p>
@@ -169,8 +166,8 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
           </div>
           <Button
             variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="flex items-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors text-sm text-foreground"
+            onClick={() => navigate('/learn/quiz?category=ai-security-pqc')}
+            className="max-md:min-h-touch flex items-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors text-sm text-foreground"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

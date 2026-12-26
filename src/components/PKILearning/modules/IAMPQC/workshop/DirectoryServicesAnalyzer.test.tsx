@@ -33,11 +33,14 @@ describe('DirectoryServicesAnalyzer scenarios', () => {
 
   it('does not tell learners a recovered PKINIT reply key gives domain compromise', () => {
     openScenarios('Active Directory')
-    const card = scenarioCard('PKINIT RSA Decryption Attack')
+    const card = scenarioCard('PKINIT Key Recovery Attack')
     expect(card).toMatch(/Diffie-Hellman/)
     expect(card).toMatch(/RSA/)
     expect(card).toMatch(/one client/i)
     expect(card).toMatch(/KRBTGT/)
+    expect(card).toMatch(/does not protect recorded traffic/i)
+    expect(card).toMatch(/certificate for any user/i)
+    expect(card).not.toMatch(/only while the TGT is valid/i)
     expect(card).not.toMatch(/without any credentials/i)
     expect(card).not.toMatch(/full domain compromise/i)
   })
@@ -50,11 +53,11 @@ describe('DirectoryServicesAnalyzer scenarios', () => {
     expect(card).not.toMatch(/quantum-decrypted/i)
   })
 
-  it('does not offer Continuous Access Evaluation as a defence against forged tokens', () => {
+  it('does not offer Continuous Access Evaluation as a defense against forged tokens', () => {
     openScenarios('Azure AD / Entra ID')
     const card = scenarioCard('JWT Token Forgery via RSA Key Recovery')
     const caeSentence = card.split(/(?<=\.)\s/).find((s) => /Continuous Access Evaluation/.test(s))
     expect(caeSentence).toBeDefined()
-    expect(caeSentence).toMatch(/not a (signature check|defence)|not a defence/i)
+    expect(caeSentence).toMatch(/not a (signature check|defense)|not a defence/i)
   })
 })

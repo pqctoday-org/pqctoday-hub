@@ -31,7 +31,7 @@ interface PositionGroup {
 }
 
 const SourceLinks: React.FC<{ sources: SourceRef[] }> = ({ sources }) => (
-  <span className="text-[10px] text-muted-foreground">
+  <span className="type-small text-muted-foreground">
     {sources.map((s, i) => (
       <React.Fragment key={s.refId}>
         {i > 0 && ' · '}
@@ -115,7 +115,7 @@ const KEM_RISKS: RiskItem[] = [
 const SIGNATURE_RISKS: RiskItem[] = [
   {
     title: 'Stripping one signature',
-    body: 'If a verifier accepts the hybrid when either component is valid, an attacker can remove the post-quantum signature and present the classical one. ETSI notes that such a backwards-compatible hybrid can be less secure than the post-quantum algorithm used alone. Requiring both signatures, or a non-separable construction (RFC 9955), closes this. The same applies one level up: a TLS server that keeps classical certificates for legacy clients can face a rollback in which an attacker strips the PQC or composite certificate; an individual draft proposes that clients remember the server’s PQC support.',
+    body: 'If a verifier accepts the hybrid when either component is valid, an attacker can remove the post-quantum signature and present the classical one. ETSI notes that such a backwards-compatible hybrid can be less secure than the post-quantum algorithm used alone. Requiring both signatures, or a non-separable construction (RFC 9955), closes this. Whole certificates have the same problem: when a TLS server also keeps a classical certificate for older clients, an attacker can remove the post-quantum or composite one and leave the classical one; an individual draft, now expired, proposed that clients remember the server’s PQC support.',
     sources: [
       { label: 'ETSI TR 103 966', refId: 'ETSI-TR-103-966' },
       { label: 'RFC 9955', refId: 'RFC-9955-Hybrid-Signature-Spectrums' },
@@ -181,22 +181,21 @@ const POSITION_GROUPS: PositionGroup[] = [
       {
         org: 'France — ANSSI',
         position:
-          'Insists strongly on hybrid wherever PQC is deployed, in the short and medium term. Mandatory inside the French regulated perimeter.',
-        pureAlone:
-          'Only for hash-based signatures (SLH-DSA, XMSS, LMS). May be revisited once the community has more hindsight.',
+          'Insists strongly on hybrid wherever PQC is deployed, in the short and medium term. Mandatory inside the French regulated perimeter. ANSSI says the recommendation may be updated in the longer term.',
+        pureAlone: 'Only for hash-based signatures (SLH-DSA, XMSS, LMS).',
         sources: [{ label: 'ANSSI PQC FAQ', refId: 'ANSSI-PQC-FAQ-2025' }],
       },
       {
         org: 'Germany — BSI',
         position:
-          'TR-02102-1 currently recommends quantum-safe methods only in hybrid use with classical methods. Classical-only key agreement is recommended until the end of 2031.',
-        pureAlone: 'Not in the current version of the guideline.',
+          'TR-02102-1 currently recommends quantum-safe methods only in hybrid use with classical methods, except hash-based signatures. Classical-only key agreement is recommended until the end of 2031.',
+        pureAlone: 'Only for hash-based signatures (SLH-DSA, LMS, XMSS), if carefully implemented.',
         sources: [{ label: 'BSI TR-02102-1', refId: 'BSI TR-02102-1' }],
       },
       {
         org: 'Netherlands — AIVD, CWI, TNO',
         position:
-          'Recommends hybrid particularly for organisations that must deploy before mature implementations exist, for example when data is exposed to store-now-decrypt-later. Notes the overhead and the added attack surface.',
+          'Recommends hybrid particularly for organizations that must deploy before reference implementations of the new standards are available, for example when data is exposed to store-now-decrypt-later. Notes the overhead and the added attack surface.',
         pureAlone: 'Not stated as a recommendation.',
         sources: [{ label: 'PQC Migration Handbook', refId: 'NL-PQC-Migration-Handbook-2024' }],
       },
@@ -254,12 +253,12 @@ const POSITION_GROUPS: PositionGroup[] = [
       {
         org: 'EU — ECCG (EUCC certification)',
         position:
-          'Agreed Cryptographic Mechanisms v2.0 recommends rolling out PQC in hybrid mode where confidentiality must hold for the long term, and agrees the CatKDF and CasKDF combiners. ENISA’s 2026 report on hybridization surveys standards and is explicitly not a recommendation.',
+          'Agreed Cryptographic Mechanisms v3 (published 3 December 2026) recommends rolling out PQC in hybrid mode where confidentiality must hold for the long term, and agrees the CatKDF and CasKDF combiners and the hybrid TLS groups X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024. ENISA’s 2026 report on hybridization surveys standards and is explicitly not a recommendation.',
         pureAlone:
-          'The v3 draft (not yet applicable) says lattice-based mechanisms should not be used standalone.',
+          'Version 3 (applicable since 3 December 2026) says lattice-based mechanisms should not be used standalone: lattice KEMs shall be combined with a classical mechanism. Hash-based signatures may be used alone.',
         sources: [
-          { label: 'ACM v2.0', refId: 'EUCC v2.0 ACM' },
-          { label: 'ACM v3 draft', refId: 'ECCG-ACM-v3-Draft-2026' },
+          { label: 'ACM v3', refId: 'ECCG-Agreed-Cryptographic-Mechanisms-version-3' },
+          { label: 'ACM v2.0 (archived)', refId: 'EUCC v2.0 ACM' },
           { label: 'ENISA report', refId: 'ENISA-Hybridization-Standardisation-Status' },
         ],
       },
@@ -338,7 +337,7 @@ export const HybridRisks: React.FC = () => (
       <div className="p-2 rounded-lg bg-primary/10">
         <ShieldAlert size={24} className="text-primary" />
       </div>
-      <h2 className="text-xl font-bold text-gradient">Hybrid or Pure PQC: The Risks</h2>
+      <h2 className="type-section-title">Hybrid or Pure PQC: The Risks</h2>
     </div>
     <div className="space-y-4 text-sm text-foreground/80">
       <p>
@@ -346,8 +345,8 @@ export const HybridRisks: React.FC = () => (
         cryptanalysis and on new implementations. Hybrid adds a second algorithm and the machinery
         to combine the two. Each item below names the document that states it.
       </p>
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+      <div className="border-t border-border pt-3">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
           What pure PQC alone is exposed to
         </h3>
@@ -355,22 +354,22 @@ export const HybridRisks: React.FC = () => (
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <Lock size={16} className="text-primary" />
             Risks of hybrid KEMs
           </h3>
           <RiskList items={KEM_RISKS} />
         </div>
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <Fingerprint size={16} className="text-primary" />
             Risks of hybrid signatures
           </h3>
           <RiskList items={SIGNATURE_RISKS} />
         </div>
       </div>
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+      <div className="border-t border-border pt-3">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Layers size={16} className="text-primary" />
           Risks common to both
         </h3>
@@ -386,7 +385,7 @@ export const HybridPositions: React.FC = () => (
       <div className="p-2 rounded-lg bg-primary/10">
         <Landmark size={24} className="text-primary" />
       </div>
-      <h2 className="text-xl font-bold text-gradient">Who Recommends Hybrid, and Who Does Not</h2>
+      <h2 className="type-section-title">Who Recommends Hybrid, and Who Does Not</h2>
     </div>
     <div className="space-y-4 text-sm text-foreground/80">
       <p>
@@ -415,7 +414,7 @@ export const HybridPositions: React.FC = () => (
                 <th
                   colSpan={4}
                   scope="colgroup"
-                  className="text-left text-[10px] font-bold uppercase tracking-wider text-foreground pt-3 pb-1"
+                  className="type-eyebrow text-left text-foreground pt-3 pb-1"
                 >
                   {group.heading}
                 </th>

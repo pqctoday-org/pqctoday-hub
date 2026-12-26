@@ -72,7 +72,7 @@ export interface IndustryLearnModule {
  *
  * Since 2026-09-17 `learn_module_id` is per row: most rows of an industry
  * carry the industry's module, and a row whose topic has an exact module
- * (Web TLS → tls-basics, SSH → vpn-ssh-pqc) names that instead. The rollup
+ * (Web TLS → tls-basics, SSH → ssh-pqc) names that instead. The rollup
  * lists every distinct module, industry default first.
  */
 export function learnModulesForIndustry(

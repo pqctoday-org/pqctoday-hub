@@ -52,9 +52,7 @@ export const TopThreeActions: React.FC<Props> = ({
       className={`mb-6 ${className ?? ''}`.trim()}
       data-testid="top-three-actions"
     >
-      <Heading className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-        {heading}
-      </Heading>
+      <Heading className="type-eyebrow mb-3 font-extrabold text-heading">{heading}</Heading>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {capped.map((action, idx) => {
           const handleClick = () => {

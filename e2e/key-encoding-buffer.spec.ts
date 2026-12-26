@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { openSection } from './fixtures/learnSection'
 
-// `section` opens a closed section; `step` picks the part of a tall, open section (its Subsections
-// strip) that holds the exercise, and `stepsIn` names that open section.
+// `section` opens a closed section (only the first one is open on arrival); `step` picks the part of
+// a tall section (its Subsections strip) that holds the exercise, and `stepsIn` names that section.
 for (const [moduleId, section, step, stepsIn] of [
-  ['hsm-pqc', '', 'PQC Mechanisms (v3.2)', 'PKCS#11 v3.2 PQC Mechanisms'],
+  [
+    'hsm-pqc',
+    'PKCS#11 v3.2 PQC Mechanisms',
+    'PQC Mechanisms (v3.2)',
+    'PKCS#11 v3.2 PQC Mechanisms',
+  ],
   ['kms-pqc', '', '', ''],
-  ['secure-boot-pqc', 'ML-DSA-65 for Firmware Signature Migration', '', ''],
+  ['secure-boot-pqc', 'Firmware PQC Migration', '', ''],
 ]) {
   test(`${moduleId}: measure the RSA encoding and recover from an undersized buffer`, async ({
     page,
@@ -24,12 +30,16 @@ for (const [moduleId, section, step, stepsIn] of [
       localStorage.setItem('pqc-tour-completed', 'true')
     })
     await page.goto(`/learn/${moduleId}?tab=learn`)
-    if (section) await page.getByRole('button', { name: section, exact: true }).click()
+    if (section) await openSection(page, section)
     if (step) {
       const strip = page.getByRole('list', { name: 'Subsections' })
-      // The section's heading is the one control named after it; its lead text's step reads
+      // The section's heading, "Section NN <title>", is the one control named after it; its lead text's step reads
       // "Introduction" and is announced as "Introduction to <section>".
-      await expect(page.getByRole('button', { name: stepsIn, exact: true })).toHaveCount(1)
+      const own = stepsIn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      await expect(
+        page.getByRole('button', { name: new RegExp(`^Section\\s*\\d+\\s*${own}`) })
+      ).toHaveCount(1)
+      await expect(page.getByRole('button', { name: stepsIn, exact: true })).toHaveCount(0)
       await expect(
         strip.getByRole('button', { name: `Introduction to ${stepsIn}`, exact: true })
       ).toBeVisible()

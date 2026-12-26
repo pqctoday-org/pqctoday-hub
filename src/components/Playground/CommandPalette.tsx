@@ -11,6 +11,7 @@ import FocusLock from 'react-focus-lock'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { Search, Zap, Container, CornerDownLeft, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { RoleButton } from '@/components/grammar'
 import { Button } from '../ui/button'
 import type { WorkshopTool } from './workshopRegistry'
 import { VERBS, type VerbId, verbsFor, runFor, expandSearchQuery } from './cryptoLabTaxonomy'
@@ -43,12 +44,12 @@ const ROW = 'flex w-full items-center gap-3 rounded-lg px-2.5 py-2 h-auto justif
 
 const RunPill: React.FC<{ sandbox: boolean }> = ({ sandbox }) =>
   sandbox ? (
-    <span className="inline-flex items-center gap-1 text-[10px] text-status-warning">
+    <span className="inline-flex items-center gap-1 type-small text-status-warning">
       <Container className="w-2.5 h-2.5" aria-hidden="true" />
       Sandbox
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-[10px] text-status-success">
+    <span className="inline-flex items-center gap-1 type-small text-status-success">
       <Zap className="w-2.5 h-2.5" aria-hidden="true" />
       In-browser
     </span>
@@ -82,7 +83,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const playgroundMatches = useMemo(() => {
     if (!ql) return PALETTE_PLAYGROUNDS
     const hit = (hay: string) => terms.some((term) => hay.toLowerCase().includes(term))
-    return PALETTE_PLAYGROUNDS.filter((p) => hit(p.title) || hit(p.description) || hit(p.tag))
+    return PALETTE_PLAYGROUNDS.filter(
+      (p) =>
+        hit(p.title) ||
+        hit(p.description) ||
+        hit(p.tag) ||
+        (p.keywords?.some((k) => hit(k)) ?? false)
+    )
   }, [ql, terms])
 
   const toolMatches = useMemo(() => {
@@ -143,7 +150,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-start justify-center bg-scrim/60 px-4 pt-[12vh]">
+    <div className="fixed inset-0 z-dialog flex items-start justify-center bg-scrim/60 px-4 pt-[12vh]">
       <Button
         variant="ghost"
         onClick={onClose}
@@ -156,7 +163,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Command palette"
-          className="glass-panel relative w-[640px] max-w-full overflow-hidden"
+          className="relative w-[640px] max-w-full overflow-hidden rounded-[6px] border border-border bg-card shadow-lg"
         >
           {/* Search row */}
           <div className="flex items-center gap-2.5 border-b border-border px-4">
@@ -168,16 +175,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               onKeyDown={onInputKeyDown}
               placeholder="Run a tool, algorithm or task…"
               aria-label="Search the Crypto Lab"
-              className="h-12 flex-1 bg-transparent text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="h-12 flex-1 bg-transparent type-field text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
-            <Button
-              variant="ghost"
+            <RoleButton
+              emphasis="quiet"
+              dense
               onClick={onClose}
               aria-label="Close"
-              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+              className="max-md:h-touch max-md:w-touch md:h-8 md:w-8 p-0 text-muted-foreground hover:text-foreground"
             >
               <X className="w-4 h-4" aria-hidden="true" />
-            </Button>
+            </RoleButton>
           </div>
 
           <div
@@ -186,14 +194,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             className="max-h-[52vh] overflow-y-auto custom-scrollbar p-2"
           >
             {total === 0 && (
-              <p className="px-3 py-8 text-center text-[12.5px] text-muted-foreground">
+              <p className="px-3 py-8 text-center type-small text-muted-foreground">
                 No matches. Try a tool name, an algorithm, or “sign”, “encrypt”…
               </p>
             )}
 
             {verbMatches.length > 0 && (
               <>
-                <p className="px-2 pb-1 pt-2 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground/80">
+                <p className="type-eyebrow px-2 pb-1 pt-2 font-bold text-muted-foreground/80">
                   Jump to a task
                 </p>
                 {verbMatches.map((v, i) => {
@@ -212,7 +220,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-secondary/12 text-secondary">
                         <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                       </span>
-                      <span className="text-[13px] font-medium text-foreground">{v.label}</span>
+                      <span className="type-body font-medium text-foreground">{v.label}</span>
                     </Button>
                   )
                 })}
@@ -221,7 +229,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
             {playgroundMatches.length > 0 && (
               <>
-                <p className="px-2 pb-1 pt-3 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground/80">
+                <p className="type-eyebrow px-2 pb-1 pt-3 font-bold text-muted-foreground/80">
                   Full playgrounds
                 </p>
                 {playgroundMatches.map((p, j) => {
@@ -242,10 +250,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1 text-left">
-                        <span className="block truncate text-[13px] font-medium text-foreground">
+                        <span className="block truncate type-body font-medium text-foreground">
                           {p.title}
                         </span>
-                        <span className="block truncate text-[11px] text-muted-foreground">
+                        <span className="block truncate type-small text-muted-foreground">
                           {p.tag}
                         </span>
                       </span>
@@ -258,7 +266,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
             {toolMatches.length > 0 && (
               <>
-                <p className="px-2 pb-1 pt-3 text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground/80">
+                <p className="type-eyebrow px-2 pb-1 pt-3 font-bold text-muted-foreground/80">
                   Tools &amp; demos
                 </p>
                 {toolMatches.map((t, j) => {
@@ -279,10 +287,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1 text-left">
-                        <span className="block truncate text-[13px] font-medium text-foreground">
+                        <span className="block truncate type-body font-medium text-foreground">
                           {t.name}
                         </span>
-                        <span className="block truncate text-[11px] text-muted-foreground">
+                        <span className="block truncate type-small text-muted-foreground">
                           {t.category}
                         </span>
                       </span>
@@ -295,7 +303,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </div>
 
           {/* Footer legend */}
-          <div className="flex items-center gap-3 border-t border-border px-4 py-2 text-[10.5px] text-muted-foreground">
+          <div className="flex items-center gap-3 border-t border-border px-4 py-2 type-small text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <kbd className="rounded bg-muted px-1 font-mono">↑</kbd>
               <kbd className="rounded bg-muted px-1 font-mono">↓</kbd>

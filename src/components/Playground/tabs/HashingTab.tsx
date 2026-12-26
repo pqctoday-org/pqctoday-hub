@@ -24,8 +24,8 @@ export const HashingTab: React.FC = () => {
   const selectedMethod = HASH_METHODS.find((m) => m.id === selectedHashMethod)
 
   return (
-    <div className="w-full animate-fade-in">
-      <h3 className="text-lg font-bold text-foreground flex items-center gap-2 border-b border-border pb-2 mb-6">
+    <div className="w-full">
+      <h3 className="type-block-title flex items-center gap-2 border-b border-border pb-2 mb-6">
         <Hash size={18} className="text-accent" /> Cryptographic Hashing
       </h3>
 
@@ -34,7 +34,7 @@ export const HashingTab: React.FC = () => {
       </p>
       {/* Hash Method Selection */}
       <div className="mb-6 p-6 bg-muted/20 rounded-xl border border-border">
-        <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2 mb-4">
+        <h4 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-4">
           <Hash size={14} /> Select Hash Algorithm
         </h4>
         <FilterDropdown
@@ -52,7 +52,7 @@ export const HashingTab: React.FC = () => {
         />
 
         {selectedMethod && (
-          <div className="mt-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1 animate-fade-in">
+          <div className="mt-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Algorithm:</span>
               <span className="text-accent font-mono font-bold">{selectedMethod.name}</span>
@@ -76,7 +76,7 @@ export const HashingTab: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
         {/* Input */}
         <div className="p-6 bg-muted/20 rounded-xl border border-border hover:border-primary/30 transition-colors">
-          <div className="text-sm text-primary mb-4 font-bold uppercase tracking-wider flex items-center gap-2">
+          <div className="type-eyebrow text-sm text-primary mb-4 font-bold flex items-center gap-2">
             <Hash size={16} /> Input Data
           </div>
           <DataInput
@@ -107,7 +107,7 @@ export const HashingTab: React.FC = () => {
 
         {/* Output */}
         <div className="p-6 bg-muted/20 rounded-xl border border-border hover:border-accent/30 transition-colors">
-          <div className="text-sm text-accent mb-4 font-bold uppercase tracking-wider flex items-center gap-2">
+          <div className="type-eyebrow text-sm text-accent mb-4 font-bold flex items-center gap-2">
             <Hash size={16} /> Hash Output
           </div>
           <DataInput
@@ -144,7 +144,7 @@ export const HashingTab: React.FC = () => {
 
       {/* Info Section */}
       <div className="mt-6 p-4 bg-primary/10 border border-primary/20 rounded-xl">
-        <h4 className="text-sm font-bold text-primary mb-2 flex items-center gap-2">
+        <h4 className="type-block-title mb-2 flex items-center gap-2">
           <Info size={14} /> About Cryptographic Hashing
         </h4>
         <p className="text-xs text-muted-foreground leading-relaxed">

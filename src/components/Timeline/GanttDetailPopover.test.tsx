@@ -1,312 +1,183 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+// A chart bar opens its record in the one record viewer. These rows are the chart's own (not in the
+// Timeline data), so the viewer draws them from the event itself.
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import '@testing-library/jest-dom'
 import { GanttDetailPopover } from './GanttDetailPopover'
 import type { TimelinePhase } from '../../types/timeline'
 
-// Mock portal rendering to document.body for tests
-vi.mock('react-dom', async () => {
-  const actual = await vi.importActual('react-dom')
-  return {
-    ...actual,
-    createPortal: (node: React.ReactNode) => node,
-  }
-})
+vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }))
 
-describe('GanttDetailPopover', () => {
-  const mockPhase: TimelinePhase = {
-    startYear: 2024,
-    endYear: 2026,
-    phase: 'Discovery',
-    type: 'Phase',
-    title: 'Quantum-Safe Discovery',
-    description: 'Initial assessment of quantum threats',
-    events: [
-      {
-        startYear: 2024,
-        endYear: 2026,
-        phase: 'Discovery',
-        type: 'Phase',
-        title: 'Quantum-Safe Discovery',
-        description: 'Initial assessment',
-        orgName: 'Test Agency',
-        orgFullName: 'Test Agency',
-        countryName: 'Test Country',
-        flagCode: 'tc',
-        sourceUrl: 'https://example.com/source',
-        sourceDate: '2024-01-15',
-        entityType: 'government',
-      },
-    ],
-  }
+const mockPhase: TimelinePhase = {
+  startYear: 2024,
+  endYear: 2026,
+  phase: 'Discovery',
+  type: 'Phase',
+  title: 'Quantum-Safe Discovery',
+  description: 'Initial assessment of quantum threats',
+  events: [
+    {
+      startYear: 2024,
+      endYear: 2026,
+      phase: 'Discovery',
+      type: 'Phase',
+      title: 'Quantum-Safe Discovery',
+      description: 'Initial assessment',
+      orgName: 'Test Agency',
+      orgFullName: 'Test Agency',
+      countryName: 'Test Country',
+      flagCode: 'tc',
+      sourceUrl: 'https://example.com/source',
+      sourceDate: '2024-01-15',
+      entityType: 'government',
+    },
+  ],
+}
 
-  const mockPhaseWithStatus: TimelinePhase = {
-    ...mockPhase,
-    status: 'New',
-    events: [{ ...mockPhase.events[0], status: 'New' }],
-  }
+const second = {
+  ...mockPhase.events[0],
+  eventId: 'TL-SECOND',
+  title: 'Second Event In Row',
+  description: 'The event a link actually named',
+  startYear: 2027,
+  endYear: 2027,
+}
+const grouped: TimelinePhase = { ...mockPhase, events: [mockPhase.events[0], second] }
 
-  const mockOnClose = vi.fn()
+function show(ui: React.ReactElement) {
+  return render(<MemoryRouter>{ui}</MemoryRouter>)
+}
+const viewerNamed = (name: string) => screen.getByRole('complementary', { name: `Record: ${name}` })
 
-  afterEach(() => {
-    vi.clearAllMocks()
-  })
-
-  describe('Popover Visibility', () => {
-    it('renders when isOpen is true', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      expect(screen.getByText('Quantum-Safe Discovery')).toBeInTheDocument()
-      expect(screen.getByText('Start')).toBeInTheDocument()
-      expect(screen.getByText('End')).toBeInTheDocument()
-    })
-
-    it('does not render when isOpen is false', () => {
-      render(<GanttDetailPopover isOpen={false} onClose={mockOnClose} phase={mockPhase} />)
-
-      expect(screen.queryByText('Quantum-Safe Discovery')).not.toBeInTheDocument()
-    })
-
-    it('does not render when phase is null', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={null} />)
-
-      expect(screen.queryByText('Start')).not.toBeInTheDocument()
+describe('GanttDetailPopover: the bar’s record in the record viewer', () => {
+  const onClose = vi.fn()
+  beforeEach(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      configurable: true,
     })
   })
+  afterEach(() => vi.clearAllMocks())
 
-  describe('Content Rendering', () => {
-    it('displays phase title', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      expect(screen.getByText('Quantum-Safe Discovery')).toBeInTheDocument()
-    })
-
-    it('displays year range', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      expect(screen.getByText('2024')).toBeInTheDocument()
-      expect(screen.getByText('2026')).toBeInTheDocument()
-    })
-
-    it('displays description', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      expect(screen.getByText('Initial assessment')).toBeInTheDocument()
-    })
-
-    it('displays source URL when present', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      const sourceLink = screen.getByRole('link', { name: 'View' })
-      expect(sourceLink).toBeInTheDocument()
-      expect(sourceLink).toHaveAttribute('href', 'https://example.com/source')
-      expect(sourceLink).toHaveAttribute('target', '_blank')
-      expect(sourceLink).toHaveAttribute('rel', 'noopener noreferrer')
-    })
-
-    it('displays source date when present', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      expect(screen.getByText('2024-01-15')).toBeInTheDocument()
-    })
-
-    it('handles missing source URL', () => {
-      const phaseWithoutSource: TimelinePhase = {
-        ...mockPhase,
-        events: [
-          {
-            ...mockPhase.events[0],
-            sourceUrl: undefined,
-          },
-        ],
-      }
-
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={phaseWithoutSource} />)
-
-      // 2026-08-26: the Source cell is dropped entirely when there's no real
-      // URL, rather than shown as a "-" placeholder (mobile-ux space
-      // optimization — a row that says nothing costs space this grid can't
-      // spare on a narrow screen).
-      expect(screen.queryByRole('link', { name: 'View' })).not.toBeInTheDocument()
-      expect(screen.queryByText('Source')).not.toBeInTheDocument()
-    })
-
-    it('handles missing source date', () => {
-      const phaseWithoutDate: TimelinePhase = {
-        ...mockPhase,
-        events: [
-          {
-            ...mockPhase.events[0],
-            sourceDate: undefined,
-          },
-        ],
-      }
-
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={phaseWithoutDate} />)
-
-      // 2026-08-26: the Date cell is dropped entirely when there's no real
-      // date, rather than shown as a "-" placeholder — see the Source test
-      // above for the same change.
-      expect(screen.queryByText('Date')).not.toBeInTheDocument()
-    })
+  it('shows the record when open, nothing when closed or without a row', () => {
+    const { rerender } = show(<GanttDetailPopover isOpen onClose={onClose} phase={mockPhase} />)
+    const viewer = viewerNamed('Quantum-Safe Discovery')
+    expect(within(viewer).getByRole('heading', { name: 'Quantum-Safe Discovery' })).toBeVisible()
+    expect(viewer).toHaveTextContent('Initial assessment')
+    expect(viewer).toHaveTextContent('Test Agency')
+    rerender(
+      <MemoryRouter>
+        <GanttDetailPopover isOpen={false} onClose={onClose} phase={mockPhase} />
+      </MemoryRouter>
+    )
+    expect(screen.queryByRole('complementary')).toBeNull()
+    rerender(
+      <MemoryRouter>
+        <GanttDetailPopover isOpen onClose={onClose} phase={null} />
+      </MemoryRouter>
+    )
+    expect(screen.queryByRole('complementary')).toBeNull()
   })
 
-  describe('Status Badge Rendering', () => {
-    it('displays status badge when status is present', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhaseWithStatus} />)
-
-      expect(screen.getByText('New')).toBeInTheDocument()
-    })
-
-    it('does not display status badge when status is undefined', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      expect(screen.queryByText('New')).not.toBeInTheDocument()
-      expect(screen.queryByText('Updated')).not.toBeInTheDocument()
-    })
+  it('links the source and shows its publication month', () => {
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={mockPhase} />)
+    const viewer = viewerNamed('Quantum-Safe Discovery')
+    expect(within(viewer).getByRole('link', { name: /^Source/ })).toHaveAttribute(
+      'href',
+      'https://example.com/source'
+    )
+    expect(screen.getByTestId('timeline-source-evidence')).toHaveTextContent(/Published.*2024/)
   })
 
-  describe('Keyboard Interactions', () => {
-    it('calls onClose when Escape key is pressed', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      fireEvent.keyDown(document, { key: 'Escape' })
-
-      expect(mockOnClose).toHaveBeenCalledTimes(1)
-    })
-
-    it('does not call onClose for other keys', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      fireEvent.keyDown(document, { key: 'Enter' })
-      fireEvent.keyDown(document, { key: 'Space' })
-      fireEvent.keyDown(document, { key: 'Tab' })
-
-      expect(mockOnClose).not.toHaveBeenCalled()
-    })
+  it('gives the start and end years and the phase as key facts', () => {
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={mockPhase} />)
+    const viewer = viewerNamed('Quantum-Safe Discovery')
+    expect(viewer).toHaveTextContent('Start2024')
+    expect(viewer).toHaveTextContent('End2026')
+    expect(viewer).toHaveTextContent('PhaseDiscovery')
   })
 
-  describe('Click Outside Detection', () => {
-    it('calls onClose when clicking outside popover', () => {
-      const { container } = render(
-        <GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />
+  it('closes on Escape', async () => {
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={mockPhase} />)
+    const viewer = viewerNamed('Quantum-Safe Discovery')
+    await waitFor(() => expect(viewer).toHaveFocus())
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('Copy link copies the record’s Timeline address', async () => {
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={grouped} focusEvent={second} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+    await waitFor(() =>
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+        `${window.location.origin}/timeline?country=Test%20Country&event=TL-SECOND`
       )
-
-      // Click outside the popover (on container)
-      fireEvent.mouseDown(container)
-
-      expect(mockOnClose).toHaveBeenCalledTimes(1)
-    })
-
-    it('does not call onClose when clicking inside popover', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      // Click inside the popover
-      const title = screen.getByText('Quantum-Safe Discovery')
-      fireEvent.mouseDown(title)
-
-      expect(mockOnClose).not.toHaveBeenCalled()
-    })
+    )
+    expect(onClose).not.toHaveBeenCalled()
   })
 
-  describe('Event Listener Cleanup', () => {
-    it('removes event listeners when popover closes', () => {
-      const { rerender } = render(
-        <GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />
-      )
-
-      // Close popover
-      rerender(<GanttDetailPopover isOpen={false} onClose={mockOnClose} phase={mockPhase} />)
-
-      // Try to trigger events - should not call onClose since listeners removed
-      fireEvent.keyDown(document, { key: 'Escape' })
-
-      expect(mockOnClose).not.toHaveBeenCalled()
-    })
-
-    it('removes event listeners on unmount', () => {
-      const { unmount } = render(
-        <GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />
-      )
-
-      unmount()
-
-      // Try to trigger events - should not call onClose since component unmounted
-      fireEvent.keyDown(document, { key: 'Escape' })
-
-      expect(mockOnClose).not.toHaveBeenCalled()
-    })
+  it('shows the focused event of a grouped row instead of the row’s first', () => {
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={grouped} focusEvent={second} />)
+    const viewer = viewerNamed('Second Event In Row')
+    expect(viewer).toHaveTextContent('The event a link actually named')
+    expect(
+      screen.queryByRole('complementary', { name: 'Record: Quantum-Safe Discovery' })
+    ).toBeNull()
   })
 
-  describe('Type Distinction', () => {
-    it('displays correct information for Phase type', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      expect(screen.getByText('Initial assessment')).toBeInTheDocument()
-    })
-
-    it('displays correct information for Milestone type', () => {
-      const milestonePhase: TimelinePhase = {
-        ...mockPhase,
-        type: 'Milestone',
-        title: 'RSA 2048 Deprecated',
-        events: [{ ...mockPhase.events[0], type: 'Milestone', title: 'RSA 2048 Deprecated' }],
-      }
-
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={milestonePhase} />)
-
-      expect(screen.getByText('RSA 2048 Deprecated')).toBeInTheDocument()
-    })
+  it('lists a grouped row’s records in date order and switches to the one picked', () => {
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={grouped} />)
+    const list = screen.getByTestId('gantt-row-events')
+    expect(list).toHaveTextContent('2 records in this row')
+    const items = within(list).getAllByRole('button')
+    expect(items.map((b) => b.textContent)).toEqual([
+      expect.stringContaining('Quantum-Safe Discovery'),
+      expect.stringContaining('Second Event In Row'),
+    ])
+    expect(items[0]).toHaveAttribute('aria-current', 'true')
+    fireEvent.click(items[1]!)
+    expect(viewerNamed('Second Event In Row')).toBeInTheDocument()
   })
 
-  describe('Styling and Layout', () => {
-    it('has centered positioning via inline style', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      // In standalone mode zIndex lives on the centering wrapper ancestor of the dialog;
-      // in embed mode it lives on the dialog itself. Either way, the nearest styled
-      // ancestor (or self) carries zIndex: 9999.
-      const dialog = screen.getByRole('dialog')
-      expect(dialog).toBeInTheDocument()
-      // eslint-disable-next-line testing-library/no-node-access
-      const zIndexContainer = dialog.closest('[style]') as HTMLElement | null
-      expect(zIndexContainer).not.toBeNull()
-      expect(zIndexContainer).toHaveStyle({ zIndex: '9999' })
-    })
-
-    it('applies shadow and border styling', () => {
-      render(<GanttDetailPopover isOpen={true} onClose={mockOnClose} phase={mockPhase} />)
-
-      // eslint-disable-next-line testing-library/no-node-access
-      const popover = screen.getByText('Quantum-Safe Discovery').closest('[role="dialog"]')
-      expect(popover?.className).toContain('glass-panel')
-      expect(popover?.className).toContain('rounded-2xl')
-    })
+  it('tells the parent which record was picked when it holds the choice', () => {
+    const onFocusEvent = vi.fn()
+    show(
+      <GanttDetailPopover isOpen onClose={onClose} phase={grouped} onFocusEvent={onFocusEvent} />
+    )
+    fireEvent.click(
+      within(screen.getByTestId('gantt-row-events')).getByRole('button', {
+        name: /Second Event In Row/,
+      })
+    )
+    expect(onFocusEvent).toHaveBeenCalledWith(second)
   })
 
-  describe('focusEvent (deep-linked non-first event)', () => {
-    const second = {
-      ...mockPhase.events[0],
-      eventId: 'TL-SECOND',
-      title: 'Second Event In Row',
-      description: 'The event a link actually named',
-      startYear: 2027,
-      endYear: 2027,
+  it('a row with no source records shows its own summary', () => {
+    const aggregate: TimelinePhase = { ...mockPhase, title: 'Aggregate phase', events: [] }
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={aggregate} />)
+    const viewer = viewerNamed('Aggregate phase')
+    expect(viewer).toHaveTextContent('Initial assessment of quantum threats')
+    expect(viewer).toHaveTextContent('PhaseDiscovery')
+  })
+
+  it('marks a record that is new in this release', () => {
+    const fresh: TimelinePhase = {
+      ...mockPhase,
+      events: [{ ...mockPhase.events[0], status: 'New' }],
     }
-    const grouped: TimelinePhase = { ...mockPhase, events: [mockPhase.events[0], second] }
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={fresh} />)
+    expect(within(viewerNamed('Quantum-Safe Discovery')).getByText('New')).toBeInTheDocument()
+  })
 
-    it('shows the focused event instead of the row title', () => {
-      render(
-        <GanttDetailPopover isOpen onClose={mockOnClose} phase={grouped} focusEvent={second} />
-      )
-      expect(screen.getByRole('heading', { name: 'Second Event In Row' })).toBeInTheDocument()
-      expect(screen.getByText('The event a link actually named')).toBeInTheDocument()
-      expect(screen.queryByRole('heading', { name: 'Quantum-Safe Discovery' })).toBeNull()
-    })
-
-    it('falls back to the row when no event is focused', () => {
-      render(<GanttDetailPopover isOpen onClose={mockOnClose} phase={grouped} />)
-      expect(screen.getByRole('heading', { name: 'Quantum-Safe Discovery' })).toBeInTheDocument()
-    })
+  it('a Deadline row whose country label is unconfirmed reads "label pending"', () => {
+    const deadline: TimelinePhase = {
+      ...mockPhase,
+      phase: 'Deadline',
+      events: [{ ...mockPhase.events[0], phase: 'Deadline', mandateType: 'DRAFT' }],
+    }
+    show(<GanttDetailPopover isOpen onClose={onClose} phase={deadline} />)
+    expect(screen.getByTestId('mandate-type')).toHaveTextContent('label pending')
   })
 })

@@ -2,7 +2,8 @@
 import React, { useState, useMemo } from 'react'
 import { Link } from 'react-router'
 import { PYTHON_SIGNATURE_EXERCISE_PATH } from '@/data/pythonWorkbench'
-import { ChevronDown, ChevronUp, CheckSquare, Square } from 'lucide-react'
+import { CheckSquare, Square } from 'lucide-react'
+import { Expander, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { DEV_LANGUAGES, type DevLanguage, type MemorySafety } from '../data/languageData'
 import { Button } from '@/components/ui/button'
@@ -44,21 +45,19 @@ const LangCard: React.FC<LangCardProps> = ({
   compareMode,
 }) => (
   <div
-    className={`glass-panel overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
+    className={`rounded-2xl border border-border bg-card overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
   >
     <div className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-bold text-foreground">{lang.name}</h3>
-            <span
-              className={`text-xs px-2 py-0.5 rounded-full border ${MEM_COLORS[lang.memorySafety]}`}
-            >
+            <h3 className="type-block-title">{lang.name}</h3>
+            <TagChip className={`px-2 py-0.5 border ${MEM_COLORS[lang.memorySafety]}`}>
               {lang.memorySafety}
-            </span>
-            <span className="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground">
+            </TagChip>
+            <TagChip className="px-2 py-0.5 border border-border text-muted-foreground">
               {lang.compiledOrInterpreted}
-            </span>
+            </TagChip>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             {lang.cryptoDevContext.slice(0, 120)}…
@@ -71,7 +70,7 @@ const LangCard: React.FC<LangCardProps> = ({
               onClick={onToggleSelect}
               aria-label={`Select ${lang.name} for comparison`}
               aria-pressed={isSelected}
-              className="text-muted-foreground hover:text-primary transition-colors"
+              className="text-muted-foreground hover:text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
             >
               {isSelected ? (
                 <CheckSquare size={20} className="text-primary" aria-hidden="true" />
@@ -80,113 +79,112 @@ const LangCard: React.FC<LangCardProps> = ({
               )}
             </Button>
           )}
-          <Button
-            variant="ghost"
-            onClick={onToggleExpand}
-            aria-label={isExpanded ? `Collapse ${lang.name}` : `Expand ${lang.name}`}
-            className="text-muted-foreground hover:text-primary transition-colors"
-          >
-            {isExpanded ? (
-              <ChevronUp size={20} aria-hidden="true" />
-            ) : (
-              <ChevronDown size={20} aria-hidden="true" />
-            )}
-          </Button>
         </div>
       </div>
     </div>
 
-    {isExpanded && (
-      <div className="border-t border-border p-4 space-y-4">
-        {lang.id === 'python' && (
-          <div className="space-y-1 text-sm">
-            <p>
-              Run a real ML-DSA-65 signing and verification call through the browser’s PKCS#11
-              adapter. Edit the message passed to verification and inspect the result.
-            </p>
-            <Link
-              to={PYTHON_SIGNATURE_EXERCISE_PATH}
-              className="font-medium text-primary underline"
-            >
-              Edit and test Python signature verification
-            </Link>
+    <div className="border-t border-border px-4">
+      <Expander
+        title={`${lang.name} details`}
+        open={isExpanded}
+        onOpenChange={() => onToggleExpand()}
+        className="border-b-0"
+      >
+        {isExpanded && (
+          <div className="space-y-4 pb-4">
+            {lang.id === 'python' && (
+              <div className="space-y-1 text-sm">
+                <p>
+                  Run a real ML-DSA-65 signing and verification call through the browser’s PKCS#11
+                  adapter. Edit the message passed to verification and inspect the result.
+                </p>
+                <Link
+                  to={PYTHON_SIGNATURE_EXERCISE_PATH}
+                  className="font-medium text-primary underline"
+                >
+                  Edit and test Python signature verification
+                </Link>
+              </div>
+            )}
+            <div>
+              <h4 className="type-eyebrow mb-1">Memory Safety</h4>
+              <p className="text-sm text-muted-foreground">{lang.memorySafetyDescription}</p>
+            </div>
+            <div>
+              <h4 className="type-eyebrow mb-1">FFI Capability</h4>
+              <p className="text-sm text-muted-foreground">{lang.ffiDescription}</p>
+            </div>
+            <div>
+              <h4 className="type-eyebrow mb-2">Crypto Libraries</h4>
+              <div className="space-y-2">
+                {lang.cryptoLibraries.map((lib) => (
+                  <div key={lib.name} className="flex items-start gap-2">
+                    <span
+                      className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${lib.pqcSupport ? 'bg-status-success' : 'bg-muted-foreground'}`}
+                    />
+                    <div>
+                      <span className="font-mono text-sm text-primary">{lib.name}</span>
+                      <span className="text-sm text-muted-foreground"> — {lib.description}</span>
+                      {lib.pqcSupport && (
+                        <span className="ml-2 text-xs text-status-success">PQC</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h4 className="type-eyebrow mb-1">PQC Bindings Available</h4>
+              <div className="flex flex-wrap gap-1">
+                {lang.pqcBindings.map((b) => (
+                  <TagChip
+                    key={b}
+                    className="px-2 py-0.5 bg-primary/10 text-primary border border-primary/30"
+                  >
+                    {b}
+                  </TagChip>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <h4 className="type-eyebrow text-status-success mb-1">Pros for Crypto Dev</h4>
+                <ul className="space-y-0.5">
+                  {lang.pros.map((p, i) => (
+                    <li key={i} className="text-sm text-muted-foreground">
+                      • {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 className="type-eyebrow text-status-error mb-1">Cons for Crypto Dev</h4>
+                <ul className="space-y-0.5">
+                  {lang.cons.map((c, i) => (
+                    <li key={i} className="text-sm text-muted-foreground">
+                      • {c}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div>
+              <h4 className="type-eyebrow mb-1">Notable Deployments</h4>
+              <div className="flex flex-wrap gap-1">
+                {lang.notableDeployments.map((d) => (
+                  <TagChip
+                    key={d}
+                    className="px-2 py-0.5 border border-border text-muted-foreground"
+                  >
+                    {d}
+                  </TagChip>
+                ))}
+              </div>
+            </div>
           </div>
         )}
-        <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">Memory Safety</h4>
-          <p className="text-sm text-muted-foreground">{lang.memorySafetyDescription}</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">FFI Capability</h4>
-          <p className="text-sm text-muted-foreground">{lang.ffiDescription}</p>
-        </div>
-        <div>
-          <h4 className="font-semibold text-sm text-foreground mb-2">Crypto Libraries</h4>
-          <div className="space-y-2">
-            {lang.cryptoLibraries.map((lib) => (
-              <div key={lib.name} className="flex items-start gap-2">
-                <span
-                  className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${lib.pqcSupport ? 'bg-status-success' : 'bg-muted-foreground'}`}
-                />
-                <div>
-                  <span className="font-mono text-sm text-primary">{lib.name}</span>
-                  <span className="text-sm text-muted-foreground"> — {lib.description}</span>
-                  {lib.pqcSupport && <span className="ml-2 text-xs text-status-success">PQC</span>}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">PQC Bindings Available</h4>
-          <div className="flex flex-wrap gap-1">
-            {lang.pqcBindings.map((b) => (
-              <span
-                key={b}
-                className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30"
-              >
-                {b}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <h4 className="font-semibold text-sm text-status-success mb-1">Pros for Crypto Dev</h4>
-            <ul className="space-y-0.5">
-              {lang.pros.map((p, i) => (
-                <li key={i} className="text-sm text-muted-foreground">
-                  • {p}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-sm text-status-error mb-1">Cons for Crypto Dev</h4>
-            <ul className="space-y-0.5">
-              {lang.cons.map((c, i) => (
-                <li key={i} className="text-sm text-muted-foreground">
-                  • {c}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div>
-          <h4 className="font-semibold text-sm text-foreground mb-1">Notable Deployments</h4>
-          <div className="flex flex-wrap gap-1">
-            {lang.notableDeployments.map((d) => (
-              <span
-                key={d}
-                className="text-xs px-2 py-0.5 rounded-full border border-border text-muted-foreground"
-              >
-                {d}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    )}
+      </Expander>
+    </div>
   </div>
 )
 
@@ -280,7 +278,7 @@ export const LanguageEcosystemComparator: React.FC = () => {
             setCompareMode((v) => !v)
             if (compareMode) setSelectedIds(new Set())
           }}
-          className={`px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch px-4 py-2 rounded-lg border text-sm font-medium transition-colors ${
             compareMode
               ? 'border-primary text-primary bg-primary/10'
               : 'border-border text-muted-foreground hover:border-primary hover:text-primary'
@@ -294,13 +292,13 @@ export const LanguageEcosystemComparator: React.FC = () => {
       </p>
 
       {compareMode && compareLangs.length >= 2 && (
-        <div className="glass-panel p-4">
-          <h3 className="font-bold text-foreground mb-4">Language Comparison</h3>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <h3 className="type-block-title mb-4">Language Comparison</h3>
           <CompareTable langs={compareLangs} />
         </div>
       )}
       {compareMode && compareLangs.length < 2 && (
-        <div className="glass-panel p-4 text-center text-muted-foreground text-sm">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center text-muted-foreground text-sm">
           Select 2–3 languages using the checkboxes on their cards.
         </div>
       )}

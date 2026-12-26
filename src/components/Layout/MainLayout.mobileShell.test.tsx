@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act } from 'react'
-import { render, screen } from '@testing-library/react'
+import { configure, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { PERSONAS } from '../../data/learningPersonas'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -18,20 +18,10 @@ vi.mock('../../hooks/useIsMobileShell', () => ({
   useIsMobileShell: mockUseIsMobileShell,
 }))
 
-// WhatsNewModal is React.lazy in MainLayout (precache-budget: its
-// dataFingerprint dependency statically imports nine full datasets). In this
-// worker, evaluating that chunk mid-test parses megabytes of CSV on the same
-// thread findBy* polls on, starving the mobile shell's own lazy chunks past
-// their 1s findByRole window. The modal is irrelevant to what this file
-// tests (mobile chrome isolation), so mock it out — same spirit as the
-// useIsMobileShell mock above.
-// The module has a second export: MobileHeader (via mobileWhatsNew.ts) calls
-// getUnseenChangelogSections for its unread badge, so the stub must provide
-// it or the mobile header itself crashes on render.
-vi.mock('../ui/WhatsNewModal', () => ({
-  WhatsNewModal: () => null,
-  getUnseenChangelogSections: () => [],
-}))
+// The mobile shell loads on demand, and the first test that shows it pays for
+// that load. On a busy CI machine this can take longer than the default 1s
+// findBy* wait. A missing element still fails, only later.
+configure({ asyncUtilTimeout: 10_000 })
 
 async function renderLayout(initialEntry = '/') {
   let view!: ReturnType<typeof render>
@@ -59,6 +49,7 @@ describe('MainLayout — mobile UX layer isolation (Rule 1)', () => {
     mockUseIsMobileShell.mockReturnValue(false)
     usePersonaStore.getState().setPersona(null)
     usePersonaStore.setState({ hasSkippedPersonalization: false, hasSeenPersonaPicker: false })
+    useDisclaimerStore.getState().resetForTesting()
   })
 
   it('flag off: renders the legacy mobile nav row, not the new mobile header/bottom bar', async () => {
@@ -155,12 +146,18 @@ describe('MainLayout — mobile UX layer isolation (Rule 1)', () => {
     expect(screen.queryByText("Who's asking?")).not.toBeInTheDocument()
   })
 
-  it('flag on, no persona chosen: plain /threats shows the page too, with a prompt instead of the picker', async () => {
+  it('flag on, no persona chosen: plain /threats suppresses the role prompt while the Welcome disclaimer is open, then shows it once acknowledged', async () => {
+    useDisclaimerStore.getState().resetForTesting()
     mockUseIsMobileShell.mockReturnValue(true)
     await renderLayout('/threats')
     expect(await screen.findByText('Threats Page')).toBeInTheDocument()
-    expect(await screen.findByTestId('mobile-role-prompt')).toBeInTheDocument()
+    expect(screen.getByRole('alert', { name: 'Welcome to PQC Today' })).toBeInTheDocument()
+    expect(screen.queryByTestId('mobile-role-prompt')).not.toBeInTheDocument()
     expect(screen.queryByText("Who's asking?")).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'I Understand' }))
+    expect(screen.queryByRole('alert', { name: 'Welcome to PQC Today' })).not.toBeInTheDocument()
+    expect(await screen.findByTestId('mobile-role-prompt')).toBeInTheDocument()
   })
 
   it('flag on, personalization explicitly skipped: shows the normal mobile chrome, not the picker again', async () => {
@@ -204,12 +201,14 @@ describe('MainLayout, phone: the role picker is for the home page; every other p
     mockUseIsMobileShell.mockReturnValue(false)
     usePersonaStore.getState().setPersona(null)
     usePersonaStore.setState({ hasSkippedPersonalization: false, hasSeenPersonaPicker: false })
+    useDisclaimerStore.getState().resetForTesting()
     window.localStorage.clear()
   })
 
   it.each(['/timeline', '/threats'])(
-    'first run on %s: the page and its text, the header, a one-line prompt, no picker',
+    'first run on %s after disclaimer acknowledgement: the page and its text, the header, a one-line prompt, no picker',
     async (path) => {
+      useDisclaimerStore.getState().acknowledgeDisclaimer()
       mockUseIsMobileShell.mockReturnValue(true)
       await renderLayout(path)
       expect(
@@ -230,6 +229,7 @@ describe('MainLayout, phone: the role picker is for the home page; every other p
   })
 
   it('"Pick your role" opens the role sheet, and choosing a role keeps the page and is remembered', async () => {
+    useDisclaimerStore.getState().acknowledgeDisclaimer()
     mockUseIsMobileShell.mockReturnValue(true)
     await renderLayout('/timeline')
     await userEvent.click(await screen.findByRole('button', { name: 'Pick your role' }))
@@ -237,6 +237,10 @@ describe('MainLayout, phone: the role picker is for the home page; every other p
     await userEvent.click(
       await screen.findByRole('button', { name: new RegExp(PERSONAS.developer.label) })
     )
+    const commitBtns = await screen.findAllByRole('button', {
+      name: new RegExp(`Use this role — ${PERSONAS.developer.label}`),
+    })
+    await userEvent.click(commitBtns[0])
     expect(usePersonaStore.getState().selectedPersona).toBe('developer')
     expect(usePersonaStore.getState().hasSeenPersonaPicker).toBe(true)
     expect(window.localStorage.getItem('pqc-learning-persona')).toContain(
@@ -247,6 +251,7 @@ describe('MainLayout, phone: the role picker is for the home page; every other p
   })
 
   it('dismissing the prompt is remembered: the page stays and the prompt does not come back', async () => {
+    useDisclaimerStore.getState().acknowledgeDisclaimer()
     mockUseIsMobileShell.mockReturnValue(true)
     const { unmount } = await renderLayout('/timeline')
     await userEvent.click(await screen.findByRole('button', { name: 'Dismiss' }))

@@ -12,6 +12,7 @@ describe('FHE + HSM flows: the key-lifecycle scenarios', () => {
   it('lists eight scenarios, the two new ones last', () => {
     render(<FheHsmFlows />)
     expect(FHE_HSM_FLOWS).toHaveLength(8)
+    fireEvent.click(screen.getByRole('button', { name: /Specialist comparisons/ }))
     expect(screen.getByRole('button', { name: /CKKS key rotation/ })).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: /CKKS shared \(2-of-2\) decryption/ })
@@ -81,7 +82,7 @@ describe('FHE + HSM flows: the key-lifecycle scenarios', () => {
 
   it('the corrected flood sizing is stated once on the decrypt step, with the Mac and board results', () => {
     const decrypt = flow('single-hsm').steps.find((s) => s.id === 'decrypt-under-policy')!
-    expect(decrypt.engineNote).toContain('pqctoday-hsm #355')
+    expect(decrypt.engineNote).toContain('pqctoday-hsm PR 355')
     expect(decrypt.engineNote).toContain('on a Mac and with the token on both MX95 boards')
     expect(decrypt.engineNote).toContain(
       `${FLOOD_ID3.rangeLow}–${FLOOD_ID3.rangeHigh} bits against a bar of 10`

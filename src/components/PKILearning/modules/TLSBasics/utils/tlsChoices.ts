@@ -27,8 +27,9 @@ export const GROUP_LABELS: Record<string, string> = {
   MLKEM1024: 'ML-KEM-1024',
 }
 
-// SLH-DSA (FIPS 205) is intentionally absent: OpenSSL 3.6 registers no SLH-DSA
-// TLS signature schemes, so it cannot be negotiated in this simulation.
+// SLH-DSA (FIPS 205) is not offered here. OpenSSL 3.6 registered no SLH-DSA TLS
+// signature schemes; the bundled OpenSSL 4.1.1 lists them, but this simulation
+// has not been extended to them or tested with them.
 export const SIG_ALGS = [
   // PQC - ML-DSA (FIPS 204)
   'mldsa44',
@@ -36,6 +37,8 @@ export const SIG_ALGS = [
   'mldsa87',
   // Classical
   'ecdsa_secp256r1_sha256',
+  'ecdsa_secp384r1_sha384',
+  'ecdsa_secp521r1_sha512',
   'rsa_pss_rsae_sha256',
   'rsa_pss_pss_sha256',
   'ed25519',

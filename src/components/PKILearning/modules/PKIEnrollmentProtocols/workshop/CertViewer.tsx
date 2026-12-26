@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { FileSearch, Loader2 } from 'lucide-react'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import {
   WorkshopOperationLog,
@@ -73,7 +74,7 @@ export const CertViewer: React.FC<CertViewerProps> = ({ eeCertPem }) => {
   return (
     <div className="space-y-4">
       <Button
-        variant="gradient"
+        variant="default"
         onClick={handleDecode}
         disabled={busy || !eeCertPem}
         className="flex items-center gap-2"
@@ -87,18 +88,15 @@ export const CertViewer: React.FC<CertViewerProps> = ({ eeCertPem }) => {
       {error && <ErrorAlert message={error} onRetry={handleDecode} />}
 
       {decoded && (
-        <details open className="rounded border border-border bg-muted/30 p-3">
-          <summary className="cursor-pointer text-sm font-medium text-foreground">
-            Decoded certificate
-          </summary>
-          <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+        <Expander title="Decoded certificate" defaultOpen className="border-t border-border">
+          <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
             {decoded}
           </pre>
-        </details>
+        </Expander>
       )}
 
       {verifyOut && (
-        <div className="rounded border border-border bg-muted/30 p-3">
+        <div className="border-t border-border pt-3">
           <div className="text-sm font-medium text-foreground mb-1">Chain verification</div>
           <pre className="whitespace-pre-wrap font-mono text-xs text-muted-foreground">
             {verifyOut}

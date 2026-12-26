@@ -2,8 +2,8 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, CircleHelp } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowRight, CheckCircle2, CircleHelp } from 'lucide-react'
+import { AccordionGroup, RoleButton } from '@/components/grammar'
 import {
   CATEGORY_IDS,
   CATEGORY_NAMES,
@@ -51,12 +51,12 @@ const CardsView: React.FC = () => (
     {TRUST_CARDS.map((card) => (
       <article
         key={card.id}
-        className="glass-panel p-5 space-y-3"
+        className="rounded-lg border border-border bg-card p-5 space-y-3"
         aria-labelledby={`thc-${card.id}`}
         data-testid={`trust-card-${card.id}`}
       >
         <header className="space-y-1">
-          <h3 id={`thc-${card.id}`} className="text-lg font-semibold text-foreground">
+          <h3 id={`thc-${card.id}`} className="type-block-title">
             {card.name}
           </h3>
           <p className="text-xs text-muted-foreground">{card.tagline}</p>
@@ -69,9 +69,7 @@ const CardsView: React.FC = () => (
         <dl className="space-y-3">
           {card.sentences.map((s, i) => (
             <div key={i} className="space-y-1">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-primary">
-                {QUESTION_LABEL[s.q]}
-              </dt>
+              <dt className="type-eyebrow text-primary">{QUESTION_LABEL[s.q]}</dt>
               <dd className="space-y-1 text-sm text-foreground/90 leading-relaxed">
                 {s.text}
                 <SourceList ids={s.sources} />
@@ -84,8 +82,8 @@ const CardsView: React.FC = () => (
             className="rounded-lg border border-border bg-muted/30 p-3 space-y-2"
             aria-label={card.ancestorBox.title}
           >
-            <h4 className="text-xs font-semibold text-foreground">{card.ancestorBox.title}</h4>
-            <p className="text-[11px] text-muted-foreground">
+            <h4 className="type-eyebrow">{card.ancestorBox.title}</h4>
+            <p className="type-small text-muted-foreground">
               A separate product, not evidence about Tessera.
             </p>
             <ul className="list-disc pl-4 space-y-1">
@@ -118,21 +116,12 @@ const CardsView: React.FC = () => (
 // ---- Grid -----------------------------------------------------------------------------------
 
 const GridView: React.FC = () => {
-  const [openRows, setOpenRows] = useState<Set<string>>(new Set())
-  const toggle = (id: string) =>
-    setOpenRows((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {GRID_FINDINGS.map((f) => (
-          <div key={f.heading} className="glass-panel p-4 space-y-1">
-            <h3 className="text-sm font-semibold text-foreground">{f.heading}</h3>
+          <div key={f.heading} className="rounded-lg border border-border bg-card p-4 space-y-1">
+            <h3 className="type-block-title">{f.heading}</h3>
             <p className="text-sm text-foreground/90">{f.text}</p>
             <SourceList ids={f.sources} />
           </div>
@@ -155,7 +144,7 @@ const GridView: React.FC = () => {
             <tr>
               <th
                 scope="col"
-                className="sticky left-0 z-20 bg-muted border-r border-border text-left p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none text-[11px] md:text-xs font-semibold text-foreground"
+                className="sticky left-0 z-20 bg-muted border-r border-border text-left p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none type-small md:text-xs font-semibold text-foreground"
               >
                 Question
               </th>
@@ -173,34 +162,14 @@ const GridView: React.FC = () => {
           </thead>
           <tbody>
             {GRID_ROWS.map((row) => {
-              const open = openRows.has(row.id)
               return (
                 <React.Fragment key={row.id}>
                   <tr className="align-top">
                     <th
                       scope="row"
-                      className="sticky left-0 z-10 bg-background border-t border-border border-r text-left p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none align-top text-[11px] md:text-xs font-semibold text-foreground"
+                      className="sticky left-0 z-10 bg-background border-t border-border border-r text-left p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none align-top type-small md:text-xs font-semibold text-foreground"
                     >
                       <span className="block">{row.label}</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="mt-1 h-auto px-0 py-1 text-[11px] text-primary whitespace-normal"
-                        aria-expanded={open}
-                        aria-label={`${open ? 'Hide' : 'Show'} sources for ${row.label}`}
-                        onClick={() => toggle(row.id)}
-                      >
-                        {open ? (
-                          <>
-                            Hide sources <ChevronUp size={12} className="ml-1" aria-hidden="true" />
-                          </>
-                        ) : (
-                          <>
-                            Show sources{' '}
-                            <ChevronDown size={12} className="ml-1" aria-hidden="true" />
-                          </>
-                        )}
-                      </Button>
                     </th>
                     {CATEGORY_IDS.map((id) => {
                       const cell = row.cells[id]
@@ -217,7 +186,7 @@ const GridView: React.FC = () => {
                         >
                           {cell.text}
                           {kindLabel && (
-                            <span className="mt-1 block text-[10px] uppercase tracking-wide text-status-warning not-italic">
+                            <span className="type-eyebrow mt-1 block text-status-warning not-italic">
                               {kindLabel}
                             </span>
                           )}
@@ -225,30 +194,35 @@ const GridView: React.FC = () => {
                       )
                     })}
                   </tr>
-                  {open && (
-                    <tr>
-                      <td className="sticky left-0 z-10 bg-muted border-t border-border border-r p-2 md:p-3 w-[6.5rem] min-w-[6.5rem] max-w-[6.5rem] md:w-[11rem] md:min-w-[11rem] md:max-w-none text-[11px] text-muted-foreground">
-                        Sources for “{row.label}”
-                      </td>
-                      {CATEGORY_IDS.map((id) => (
-                        <td key={id} className="bg-muted border-t border-border p-3 align-top">
-                          {row.cells[id].sources.length > 0 ? (
-                            <SourceList ids={row.cells[id].sources} label={CATEGORY_NAMES[id]} />
-                          ) : (
-                            <span className="text-[11px] text-muted-foreground">
-                              {CATEGORY_NAMES[id]}: none to cite
-                            </span>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  )}
                 </React.Fragment>
               )
             })}
           </tbody>
         </table>
       </div>
+      <AccordionGroup
+        title="Sources for each question"
+        hideTitle
+        items={GRID_ROWS.map((row) => ({
+          id: row.id,
+          title: <>Sources for “{row.label}”</>,
+          content: (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {CATEGORY_IDS.map((id) => (
+                <div key={id}>
+                  {row.cells[id].sources.length > 0 ? (
+                    <SourceList ids={row.cells[id].sources} label={CATEGORY_NAMES[id]} />
+                  ) : (
+                    <span className="type-small text-muted-foreground">
+                      {CATEGORY_NAMES[id]}: none to cite
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ),
+        }))}
+      />
       <p className="text-xs text-muted-foreground max-w-3xl">{GRID_FOOTNOTE.text}</p>
     </div>
   )
@@ -297,8 +271,8 @@ const PickView: React.FC = () => {
 
   return (
     <div className="space-y-4" data-testid="trust-pick">
-      <div className="glass-panel p-5 space-y-2">
-        <h3 className="text-lg font-semibold text-foreground">Pick the right one</h3>
+      <div className="rounded-lg border border-border bg-card p-5 space-y-2">
+        <h3 className="type-block-title">Pick the right one</h3>
         <p className="text-sm text-muted-foreground">
           Read the scenario, choose one or two of the eight kinds, then check your answer. The
           answer says why, and why the others fit less well, with its sources.
@@ -308,11 +282,11 @@ const PickView: React.FC = () => {
         </p>
       </div>
 
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-lg border border-border bg-card p-5 space-y-4">
         <div className="space-y-1">
-          <h4 className="text-base font-semibold text-foreground">{scenario.title}</h4>
+          <h4 className="type-block-title">{scenario.title}</h4>
           <p className="text-sm text-foreground/90">{scenario.prompt}</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             {scenario.origin === 'landscape'
               ? `Starts from the Industry Landscape use case “${scenario.landscapeUseCaseId}”.`
               : 'Written for this step from the cited documents; the Industry Landscape has no use case for it.'}
@@ -324,10 +298,10 @@ const PickView: React.FC = () => {
             const selected = picked.includes(id)
             const isBest = checked && scenario.best.includes(id)
             return (
-              <Button
+              <RoleButton
                 key={id}
-                size="sm"
-                variant={selected ? 'default' : 'outline'}
+                dense
+                emphasis={selected ? 'primary' : 'secondary'}
                 aria-pressed={selected}
                 className={`h-auto min-h-10 whitespace-normal text-left py-2 ${
                   isBest ? 'ring-2 ring-status-success' : ''
@@ -335,15 +309,20 @@ const PickView: React.FC = () => {
                 onClick={() => togglePick(id)}
               >
                 {CATEGORY_NAMES[id]}
-              </Button>
+              </RoleButton>
             )
           })}
         </div>
 
         {!checked && (
-          <Button onClick={check} disabled={picked.length === 0} className="w-full sm:w-auto">
+          <RoleButton
+            emphasis="primary"
+            onClick={check}
+            disabled={picked.length === 0}
+            className="w-full sm:w-auto"
+          >
             Check my answer
-          </Button>
+          </RoleButton>
         )}
 
         {checked && (
@@ -375,9 +354,7 @@ const PickView: React.FC = () => {
             </div>
             {scenario.lessWell.length > 0 && (
               <div className="space-y-2">
-                <h5 className="text-xs font-semibold uppercase tracking-wide text-primary">
-                  Why the others fit less well
-                </h5>
+                <h5 className="type-eyebrow">Why the others fit less well</h5>
                 <ul className="space-y-2">
                   {scenario.lessWell.map((l) => (
                     <li key={l.category} className="text-sm text-foreground/90">
@@ -392,22 +369,22 @@ const PickView: React.FC = () => {
         )}
 
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
-          <Button
-            variant="outline"
-            size="sm"
+          <RoleButton
+            dense
+            emphasis="secondary"
             disabled={index === 0}
             onClick={() => goTo(index - 1)}
           >
             Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
+          </RoleButton>
+          <RoleButton
+            dense
+            emphasis="secondary"
             disabled={index === SCENARIOS.length - 1}
             onClick={() => goTo(index + 1)}
           >
             Next scenario
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>
@@ -424,8 +401,8 @@ const CombineView: React.FC = () => {
 
   return (
     <div className="space-y-4" data-testid="trust-combine">
-      <div className="glass-panel p-5 space-y-2">
-        <h3 className="text-lg font-semibold text-foreground">How they combine</h3>
+      <div className="rounded-lg border border-border bg-card p-5 space-y-2">
+        <h3 className="type-block-title">How they combine</h3>
         <p className="text-sm text-muted-foreground">
           Four documented flows, each from its own sources. Read the steps, then reveal what the
           case teaches. Combinations are named per product: nothing here claims that any cloud HSM
@@ -435,22 +412,22 @@ const CombineView: React.FC = () => {
 
       <div role="group" aria-label="Choose a case" className="flex flex-wrap gap-2">
         {COMBINE_CASES.map((c, i) => (
-          <Button
+          <RoleButton
             key={c.id}
-            size="sm"
-            variant={c.id === caseId ? 'default' : 'outline'}
+            dense
+            emphasis={c.id === caseId ? 'primary' : 'secondary'}
             aria-pressed={c.id === caseId}
             className="h-auto min-h-10 whitespace-normal text-left py-2"
             onClick={() => setCaseId(c.id)}
           >
             Case {i + 1}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-lg border border-border bg-card p-5 space-y-4">
         <div className="space-y-1">
-          <h4 className="text-base font-semibold text-foreground">{active.title}</h4>
+          <h4 className="type-block-title">{active.title}</h4>
           <p className="text-xs text-muted-foreground">
             Parts: {active.parts.map((p) => CATEGORY_NAMES[p]).join(' + ')}
           </p>
@@ -464,13 +441,13 @@ const CombineView: React.FC = () => {
           ))}
         </ol>
         {!showTakeaway ? (
-          <Button
-            variant="outline"
-            size="sm"
+          <RoleButton
+            dense
+            emphasis="secondary"
             onClick={() => setRevealed((prev) => new Set(prev).add(active.id))}
           >
             What does this case teach?
-          </Button>
+          </RoleButton>
         ) : (
           <div
             className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-1"
@@ -493,7 +470,7 @@ export const TrustHardwareSelector: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-3xl mx-auto space-y-2">
-        <h2 className="text-2xl font-bold text-foreground">Trust Hardware Selector</h2>
+        <h2 className="type-section-title">Trust Hardware Selector</h2>
         <p className="text-muted-foreground">
           Eight kinds of hardware are used to root trust and protect keys: TPM 2.0, Caliptra,
           Tessera, hardware HSMs, cloud HSMs, confidential computing, DPUs you buy, and the
@@ -510,16 +487,16 @@ export const TrustHardwareSelector: React.FC = () => {
         className="flex flex-wrap gap-2 justify-center"
       >
         {VIEWS.map((v) => (
-          <Button
+          <RoleButton
             key={v.id}
-            size="sm"
-            variant={view === v.id ? 'default' : 'outline'}
+            dense
+            emphasis={view === v.id ? 'primary' : 'secondary'}
             aria-pressed={view === v.id}
             className="h-auto min-h-10 whitespace-normal py-2"
             onClick={() => setView(v.id)}
           >
             {v.label}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 

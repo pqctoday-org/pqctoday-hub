@@ -11,6 +11,7 @@ import {
   PageHeader,
   ReadingPage,
 } from '@/components/grammar'
+import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 
 // Bump this date whenever a substantive edit is made to this file.
 const EFFECTIVE_DATE = 'October 4, 2026'
@@ -28,9 +29,10 @@ export function TermsView() {
       className={cn('gap-6 md:gap-8', phoneGutter)}
       header={
         <PageHeader
-          eyebrow="Terms"
           title="Terms of Service"
           titleClassName="page-title"
+          decision={PILOT_SITE_PAGES.terms.decision}
+          takeaway={PILOT_SITE_PAGES.terms.takeaway}
           count={{
             value: TERMS_SECTION_COUNT,
             unit: 'sections',
@@ -38,18 +40,15 @@ export function TermsView() {
           }}
           forYou={forYou}
           summary={
-            <>
-              Legal terms governing the use of PQC Today and its embedded cryptographic software
-              {' · '}
-              <span>
-                Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
-              </span>
-            </>
+            <span>
+              Effective Date: {EFFECTIVE_DATE} &middot; Last Updated: {LAST_UPDATED}
+            </span>
           }
         />
       }
       notice={
         <NoticeLine
+          compact
           text="This document is updated when the platform's terms materially change; see the date above."
           moreHref="#terms-license-note"
           moreLabel="License note"
@@ -75,7 +74,7 @@ export function TermsView() {
               </p>
               <p>
                 The source code in the Platform&apos;s GitHub repositories is not governed by these
-                Terms. Your rights to use, copy, modify and distribute it come from its licence
+                Terms. Your rights to use, copy, modify and distribute it come from its license
                 (section 2), and these Terms add no conditions to it.
               </p>
             </NumberedSection>
@@ -84,7 +83,7 @@ export function TermsView() {
               <p>
                 The Platform&apos;s source code is licensed under the{' '}
                 <strong>GNU Affero General Public License v3.0 (AGPL-3.0-only)</strong>, with a
-                commercial licence on request. The full license text is available in the{' '}
+                commercial license on request. The full license text is available in the{' '}
                 <a
                   href="https://github.com/pqctoday-org/pqctoday-hub/blob/main/LICENSE"
                   target="_blank"
@@ -135,9 +134,9 @@ export function TermsView() {
               title="Export Compliance and Sanctions"
             >
               <div className="space-y-4">
-                <NoticeLine text="Encryption export controls depend on the item, its distribution and the parties and destinations involved. An open-source licence and export authorization are separate questions." />
+                <NoticeLine text="Encryption export controls depend on the item, its distribution and the parties and destinations involved. An open-source license and export authorization are separate questions." />
                 <div>
-                  <h3 className="font-medium text-foreground mb-1">
+                  <h3 className="type-block-title mb-1">
                     4.1 Classification and public availability
                   </h3>
                   <p>
@@ -158,9 +157,7 @@ export function TermsView() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-medium text-foreground mb-1">
-                    4.2 Conditions and exceptions
-                  </h3>
+                  <h3 className="type-block-title mb-1">4.2 Conditions and exceptions</h3>
                   <p>
                     <a
                       className="text-primary underline"
@@ -178,7 +175,7 @@ export function TermsView() {
                   </p>
                 </div>
                 <div>
-                  <h3 className="font-medium text-foreground mb-1">
+                  <h3 className="type-block-title mb-1">
                     4.3 Your responsibility for export and sanctions law
                   </h3>
                   <p>
@@ -212,7 +209,7 @@ export function TermsView() {
                       OFAC’s current Syria-related program information
                     </a>
                     . This section is a notice about the law, not a condition of the software
-                    licence.
+                    license.
                   </p>
                 </div>
               </div>

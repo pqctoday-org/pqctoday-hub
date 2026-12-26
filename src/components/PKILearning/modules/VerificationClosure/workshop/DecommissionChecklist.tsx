@@ -78,8 +78,8 @@ export function DecommissionChecklist() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
-        <h3 className="mb-1 font-semibold text-foreground">Decommissioning observation exercise</h3>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h3 className="type-block-title mb-1">Decommissioning observation exercise</h3>
         <p className="text-sm text-muted-foreground">
           Explore the retirement stages for {ASSETS.length} fictional assets, ordered by their
           sample risk scores. Mark sample dependents migrated before selecting <em>Remove</em>.
@@ -98,14 +98,18 @@ export function DecommissionChecklist() {
           />
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          {doneCount}/{ASSETS.length} sample retirements checked within supplied observation scope
+          {doneCount}/{ASSETS.length} sample retirements checked
         </p>
       </div>
 
       {ASSETS.map((asset) => {
         const s = state[asset.id]
         return (
-          <section key={asset.id} aria-label={asset.name} className="glass-panel p-3">
+          <section
+            key={asset.id}
+            aria-label={asset.name}
+            className="rounded-2xl border border-border bg-card p-3"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="text-sm font-medium text-foreground">{asset.name}</span>
@@ -146,7 +150,7 @@ export function DecommissionChecklist() {
             </div>
 
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-              <label className="flex cursor-pointer items-center gap-1.5 text-muted-foreground">
+              <label className="flex cursor-pointer items-center gap-1.5 text-muted-foreground max-md:min-h-touch">
                 <input
                   type="checkbox"
                   checked={s.depsCleared}
@@ -251,7 +255,7 @@ export function DecommissionChecklist() {
             <Button
               variant="ghost"
               size="sm"
-              className="mt-2"
+              className="mt-2 max-md:min-h-touch"
               onClick={() =>
                 patch(asset.id, () => ({
                   stages: new Set(),

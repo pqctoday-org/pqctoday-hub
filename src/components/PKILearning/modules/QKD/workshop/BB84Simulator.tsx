@@ -12,6 +12,7 @@ import {
   type BB84Phase,
 } from '../services/BB84Service'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface BB84SimulatorProps {
   initialEveEnabled?: boolean
@@ -85,7 +86,7 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
                 key={n}
                 onClick={() => handleQubitChange(n)}
                 disabled={!isIdle}
-                className={`px-3 py-1.5 text-sm rounded border transition-colors ${
+                className={`max-md:min-h-touch px-3 py-1.5 text-sm rounded border transition-colors ${
                   numQubits === n
                     ? 'bg-primary text-primary-foreground border-primary font-bold'
                     : 'bg-muted border-border text-foreground hover:border-primary/50 disabled:opacity-50'
@@ -102,7 +103,7 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
             variant="ghost"
             onClick={handleEveToggle}
             disabled={!isIdle}
-            className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded border transition-colors ${
+            className={`max-md:min-h-touch flex items-center gap-2 px-3 py-1.5 text-sm rounded border transition-colors ${
               eveEnabled
                 ? 'bg-destructive/10 text-status-error border-destructive/30 font-bold'
                 : 'bg-muted border-border text-muted-foreground hover:border-primary/50 disabled:opacity-50'
@@ -125,7 +126,7 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
                 disabled={!isIdle}
                 value={eveRate}
                 onChange={handleEveRateChange}
-                className="w-24 sm:w-32 accent-destructive disabled:opacity-50"
+                className="w-24 sm:w-32 accent-destructive disabled:opacity-50 max-md:min-h-touch"
                 aria-label="Eavesdropper interception rate"
                 aria-valuenow={eveRate}
               />
@@ -215,12 +216,26 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
                       ? 'border-primary/50 bg-primary/10'
                       : 'border-accent/50 bg-accent/10'
                   }`}
-                  title={`Bit: ${q.bitValue}, Basis: ${q.basis}`}
                 >
                   {state.phase !== 'idle' ? q.polarization : '?'}
                 </div>
               ))}
             </div>
+
+            {/* Alice's bit values */}
+            {state.phase !== 'idle' && (
+              <div
+                className={`grid gap-2 items-center`}
+                style={{ gridTemplateColumns: `80px repeat(${numQubits}, minmax(0, 1fr))` }}
+              >
+                <div className="text-xs text-muted-foreground">Bit</div>
+                {state.aliceQubits.map((q, i) => (
+                  <div key={i} className="text-center text-xs font-mono text-muted-foreground">
+                    {q.bitValue}
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Alice's bases */}
             {currentPhaseIndex >= BB84_PHASES.indexOf('reconcile') && (
@@ -332,13 +347,11 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-xs text-muted-foreground">Transmitted</div>
-            <div className="text-lg font-bold text-foreground">{state.numQubits} qubits</div>
+            <div className="type-stat">{state.numQubits} qubits</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
             <div className="text-xs text-muted-foreground">Sifted Key</div>
-            <div className="text-lg font-bold text-foreground">
-              {state.siftedKeyAlice.length} bits
-            </div>
+            <div className="type-stat">{state.siftedKeyAlice.length} bits</div>
             <div className="text-xs text-muted-foreground font-mono mt-1">
               {bitsToHex(state.siftedKeyAlice)}
             </div>
@@ -348,25 +361,29 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
               className={`rounded-lg p-3 border ${state.isSecure ? 'bg-success/5 border-success/20' : 'bg-destructive/5 border-destructive/20'}`}
             >
               <div className="text-xs text-muted-foreground">QBER</div>
-              <div
-                className={`text-lg font-bold ${state.isSecure ? 'text-success' : 'text-destructive'}`}
-              >
+              <div className={`type-stat ${state.isSecure ? 'text-success' : 'text-destructive'}`}>
                 {(state.qber * 100).toFixed(1)}%
               </div>
               <div className="flex items-center gap-1 mt-1">
                 {state.isSecure ? (
                   <>
                     <Shield size={12} className="text-success" />
-                    <span className="text-xs text-success font-medium">Key is secure</span>
+                    <span className="text-xs text-success font-medium">QBER below threshold</span>
                   </>
                 ) : (
                   <>
                     <ShieldAlert size={12} className="text-destructive" />
                     <span className="text-xs text-destructive font-medium">
-                      Eavesdropper detected!
+                      Above threshold: key discarded
                     </span>
                   </>
                 )}
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">
+                Estimated from {state.sampleSize} sample bit{state.sampleSize === 1 ? '' : 's'}.{' '}
+                {state.isSecure
+                  ? 'So small a sample can miss an eavesdropper.'
+                  : 'The errors could be an eavesdropper or noise.'}
               </div>
             </div>
           )}
@@ -383,28 +400,28 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
       {/* Controls */}
       <div className="flex gap-3">
         {isIdle ? (
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={handleAdvance}
             className="px-6 py-3 font-bold rounded-lg transition-colors flex items-center gap-2"
             aria-label="Start BB84 protocol simulation"
           >
             <Play size={16} /> Start Protocol
-          </Button>
+          </RoleButton>
         ) : canAdvance ? (
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={handleAdvance}
             className="px-6 py-3 font-bold rounded-lg transition-colors flex items-center gap-2"
           >
             <Play size={16} /> Next Step
-          </Button>
+          </RoleButton>
         ) : null}
         {!isIdle && (
           <Button
             variant="ghost"
             onClick={handleReset}
-            className="px-6 py-3 rounded-lg border border-border hover:bg-muted transition-colors flex items-center gap-2 text-foreground"
+            className="px-6 py-3 rounded-lg border border-border hover:bg-muted transition-colors flex items-center gap-2 text-foreground max-md:min-h-touch"
             aria-label="Reset simulation"
           >
             <RotateCcw size={16} /> Reset
@@ -428,7 +445,7 @@ function PhaseExplanation({ phase, evePresent }: { phase: BB84Phase; evePresent:
       'Alice and Bob publicly announce their basis choices (not the bit values). They identify which positions used matching bases.',
     sift: 'Positions where bases matched form the sifted key — typically about half the transmitted qubits. Non-matching positions are discarded.',
     detect:
-      'A random sample of sifted key bits is compared to estimate the QBER. In the asymptotic Shor-Preskill model, ~11% is the upper bound for one-way post-processing: staying below 11% allows proceeding to error correction and privacy amplification (without by itself proving no eavesdropper is present), while exceeding 11% aborts the exchange.',
+      'Alice and Bob compare a sample of the sifted key bits to estimate the QBER. This simulator takes the first bits; a real system picks the sample at random. In the asymptotic Shor-Preskill model, ~11% is the upper bound for one-way post-processing: staying below 11% allows proceeding to error correction and privacy amplification (without by itself proving no eavesdropper is present), while exceeding 11% aborts the exchange.',
   }
 
   return <p className="text-sm text-muted-foreground">{explanations[phase] || ''}</p>

@@ -9,14 +9,14 @@
  *  - The FIPS 140-3 Implementation Guidance added PQC self-test requirements in August 2024 and
  *    revised the key-generation tests in September 2025; nothing in it says validated modules
  *    must retest or are "no longer implicitly compliant".
- *  - The Implementation Guidance is one document, last updated 19 August 2026.
+ *  - The Implementation Guidance is one document, last updated 3 December 2026.
  *  - The IUT and MIP lists are voluntary and do not include every module in testing or review.
  *  - Historical modules: NIST says Federal Agencies "should not include these in new systems but
  *    can be procured for legacy systems" and that the certificates are not revoked.
  *  - CSWP 37B is final (NIST CSRC: "09/30/26: CSWP 37B (Final)"), not a draft; the NCCoE
  *    project page still links the draft.
- *  - The Implementation Guidance cites an early version of the IETF draft later published as
- *    RFC 10024 for the TLS 1.3 hybrid (lessons name the RFC, not the draft; tls-hybrid-citation).
+ *  - Since its 20 November 2026 revision of IG D.S, the Implementation Guidance cites RFC 10024 for
+ *    the TLS 1.3 hybrid (lessons name the RFC, not the draft; tls-hybrid-citation).
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -51,17 +51,17 @@ describe('FIPS 140-3 IG self-test history (CryptoMgmtModernization)', () => {
 
   it('says the Management Manual marks, route by route, which guidance a revalidation meets', () => {
     expect(read(copies[0])).toMatch(
-      /Management Manual \(section 7\.1\.14\) marks, route by route, whether the submission must meet all the latest guidance or only the requirements of the original validation/
+      /Management Manual \(section 7\.1\.15\) marks, route by route, whether the submission must meet all the latest guidance or only the requirements of the original validation/
     )
   })
 })
 
-describe('FIPS 140-3 IG edition (one document, last updated 19 August 2026)', () => {
-  it('CryptoMgmtModernization cites 19 August 2026, not the section date of 16 April 2026', () => {
+describe('FIPS 140-3 IG edition (one document, last updated 3 December 2026)', () => {
+  it('CryptoMgmtModernization cites 3 December 2026, not the section date of 16 April 2026', () => {
     const content = read(`${MODULES}/CryptoMgmtModernization/content.ts`)
     const rag = read(`${MODULES}/CryptoMgmtModernization/rag-summary.md`)
-    expect(content).toContain('last updated 19 Aug 2026')
-    expect(rag).toContain('last updated 19 Aug 2026')
+    expect(content).toContain('last updated 3 Dec 2026')
+    expect(rag).toContain('last updated 3 Dec 2026')
     expect(content).not.toContain('last updated 16 Apr 2026')
     expect(rag).not.toContain('last updated 16 Apr 2026')
   })
@@ -69,7 +69,7 @@ describe('FIPS 140-3 IG edition (one document, last updated 19 August 2026)', ()
   it('Standards Bodies lists one Implementation Guidance document, not a separate "IG for PQC"', () => {
     const data = read(`${MODULES}/StandardsBodies/data.ts`)
     expect(data).toContain(
-      'FIPS 140-3 Implementation Guidance (one document, last updated 19 August 2026)'
+      'FIPS 140-3 Implementation Guidance (one document, last updated 3 December 2026)'
     )
     expect(data).not.toContain('Implementation Guidance for PQC (Sep 2025)')
   })
@@ -134,12 +134,12 @@ describe('CSWP 37B and the hybrid TLS citation', () => {
     }
   })
 
-  it('the Hybrid lesson says what the IG cites and keeps RFC 10024 as the published successor', () => {
+  it('the Hybrid lesson says the IG cites RFC 10024 for the TLS 1.3 hybrid', () => {
     const text = read(`${MODULES}/HybridCrypto/components/HybridCryptoIntroduction.tsx`)
     expect(text).toMatch(
-      /the IG cites an early version of the IETF draft that was later published as RFC 10024/
+      /The IG says the TLS 1\.3 hybrid key exchange of RFC 10024 may meet Scenario 2/
     )
-    expect(text).not.toContain('key exchange (RFC 10024) may meet Scenario 2')
+    expect(text).not.toMatch(/the IG cites an early version of the IETF draft/)
   })
 })
 

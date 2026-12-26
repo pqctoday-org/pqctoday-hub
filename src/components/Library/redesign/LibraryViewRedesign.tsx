@@ -15,7 +15,8 @@
  * geo[]/sector[]/tier params the shared filters own).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { findCollectionReference } from '@/data/referenceCollections'
 import { useUrlBackedText } from '@/hooks/useUrlBackedText'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget } from '@/hooks/useScrollToDeepLinkTarget'
@@ -45,8 +46,10 @@ import { LIBRARY_CSV_COLUMNS } from '@/utils/csvExportConfigs'
 import {
   LIBRARY_SEARCH_SORT_OPTIONS,
   LIBRARY_SORT_OPTIONS,
+  roleRelevanceSortLabel,
   type SortOption,
 } from '@/components/Library/SortControl'
+import { hasEmphasisPersonaData } from '@/data/emphasisPersonas'
 import { libraryDefaultSortForPersona } from '@/data/libraryPersonaConfig'
 import { parseLifecycleParam } from '@/utils/libraryLifecycle'
 import { useLibraryPipeline, libraryCanonicalOrgs, ORG_OTHER } from './useLibraryPipeline'
@@ -83,7 +86,7 @@ import {
   resolveResearchTopicParam,
 } from '@/data/researchTopics'
 import { ResearchTopicFilter } from './ResearchTopicFilter'
-import { formatDataSourceLine, formatDate } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import {
   Chip,
   CardGrid,
@@ -92,8 +95,10 @@ import {
   FacetStrip,
   FeaturedRow,
   FilterRow,
+  LearningFrame,
   LensBar,
   ListFooter,
+  NextAction,
   PageHeader,
   RecordList,
   RecordStrip,
@@ -110,6 +115,7 @@ import {
 } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { LibraryRecordViewer, libraryTag } from '../LibraryRecordViewer'
+import { PILOT_LIBRARY } from '@/data/pilotGrammarCopy'
 import { libraryLifecycleChip } from './libraryChips'
 import {
   LibraryRowActions,
@@ -255,21 +261,37 @@ export function LibraryViewRedesign({
   // The list is narrowed to the reader's chosen role (shown in the Role pill) unless ?prefs=off.
   const prefsOff = params.get('prefs') === 'off'
   const viewParam = params.get('view')
-  const view: ViewMode = viewParam === 'table' ? 'table' : viewParam === 'cards' ? 'cards' : 'rows'
+  const view: ViewMode = useMemo(() => {
+    if (viewParam === 'table') return 'table'
+    if (viewParam === 'cards') return 'cards'
+    if (viewParam === 'rows') return 'rows'
+    try {
+      const saved = localStorage.getItem('pqc-dir-view:library')
+      if (saved === 'table' || saved === 'cards' || saved === 'rows') return saved
+    } catch {
+      /* ignore */
+    }
+    return 'rows'
+  }, [viewParam])
   const sortExplicit = params.get('sort') !== null
   // A search is ranked by match quality ("Best match") unless the reader chose a
   // sort; 'relevance' has nothing to rank without a query, so it reads as the
   // default order then.
   const hasQuery = filterText.trim() !== ''
+  const hasRoleTags = useMemo(
+    () => !prefsOff && hasEmphasisPersonaData(libraryData, selectedPersona),
+    [prefsOff, selectedPersona]
+  )
   // An unknown ?sort is ignored (the default order applies), not applied.
   const sortParam = params.get('sort')
-  const requestedSort: SortOption | null = [
-    ...LIBRARY_SORT_OPTIONS,
-    ...LIBRARY_SEARCH_SORT_OPTIONS,
-  ].some((o) => o.id === sortParam)
-    ? (sortParam as SortOption)
-    : null
-  const defaultSort = libraryDefaultSortForPersona(selectedPersona)
+  const requestedSort: SortOption | null =
+    (sortParam === 'roleRelevance' && hasRoleTags) ||
+    [...LIBRARY_SORT_OPTIONS, ...LIBRARY_SEARCH_SORT_OPTIONS].some((o) => o.id === sortParam)
+      ? (sortParam as SortOption)
+      : null
+  const defaultSort: SortOption = hasRoleTags
+    ? 'roleRelevance'
+    : libraryDefaultSortForPersona(selectedPersona)
   const sortBy: SortOption =
     requestedSort === 'relevance' && !hasQuery
       ? defaultSort
@@ -304,11 +326,19 @@ export function LibraryViewRedesign({
     [params, setParams]
   )
 
+  // A document that moved to the AI list, the Quantum list or Migrate keeps its id: a Library link to it opens it on
+  // its own page.
+  const navigate = useNavigate()
+  const movedTo = detailRef ? findCollectionReference(detailRef)?.pageLink : undefined
+  useEffect(() => {
+    if (movedTo) navigate(movedTo, { replace: true })
+  }, [movedTo, navigate])
+
   // An older ?ref= link is rewritten to ?open=LIB:<ref> (phone and desktop share this page).
   useEffect(() => {
     const legacy = params.get('ref')
-    if (legacy && !params.get('open')) setOpenRef(legacy, { replace: true })
-  }, [params, setOpenRef])
+    if (legacy && !params.get('open') && !movedTo) setOpenRef(legacy, { replace: true })
+  }, [params, setOpenRef, movedTo])
 
   useEffect(() => {
     const moved = topicParamAsSearch(params)
@@ -424,8 +454,8 @@ export function LibraryViewRedesign({
   }, [])
 
   const detailItem: LibraryItem | null = useMemo(
-    () => (detailRef ? (resolveLibraryDeepLink(detailRef)?.item ?? null) : null),
-    [detailRef]
+    () => (detailRef && !movedTo ? (resolveLibraryDeepLink(detailRef)?.item ?? null) : null),
+    [detailRef, movedTo]
   )
 
   const handleExportCsv = useCallback(() => {
@@ -489,7 +519,8 @@ export function LibraryViewRedesign({
   )
 
   useEffect(() => {
-    if (!detailRef) return
+    // A moved document is on its way to its own page (effect above).
+    if (!detailRef || movedTo) return
     if (inPageOpenRef.current === detailRef) {
       inPageOpenRef.current = null
       return
@@ -692,7 +723,7 @@ export function LibraryViewRedesign({
     setPageActions({
       title: 'PQC Library',
       dataSource: libraryMetadata
-        ? formatDataSourceLine(libraryMetadata.filename, libraryMetadata.lastUpdate)
+        ? { name: libraryMetadata.filename, updated: libraryMetadata.lastUpdate }
         : undefined,
       onExport: handleExportCsv,
       extra: (
@@ -763,7 +794,18 @@ export function LibraryViewRedesign({
     },
   ]
   const purposes: LibraryPurposeSelection[] = ['education', 'reference', 'planning']
-  const sortOptions = hasQuery ? LIBRARY_SEARCH_SORT_OPTIONS : LIBRARY_SORT_OPTIONS
+  const baseSortOptions = hasQuery ? LIBRARY_SEARCH_SORT_OPTIONS : LIBRARY_SORT_OPTIONS
+  const sortOptions =
+    hasRoleTags && selectedPersona
+      ? [
+          {
+            id: 'roleRelevance' as SortOption,
+            // eslint-disable-next-line security/detect-object-injection -- selectedPersona is typed PersonaId
+            label: roleRelevanceSortLabel(PERSONAS[selectedPersona]?.label ?? selectedPersona),
+          },
+          ...baseSortOptions,
+        ]
+      : baseSortOptions
   const total = displayedItems.length
   const clearAction = activeFilterChips.length > 0 ? resetFilters : undefined
   const recordCount = libraryData.length
@@ -1115,11 +1157,24 @@ export function LibraryViewRedesign({
   // View tools (sort, the view switch, Advanced search) have their own look, not the filter pills'.
   const documentsTools = (
     <>
+      {displayedItems.length < libraryData.length && (
+        <span className="type-small text-muted-foreground">
+          {displayedItems.length.toLocaleString('en-GB')} of{' '}
+          {libraryData.length.toLocaleString('en-GB')} in catalog
+        </span>
+      )}
       <SortControl value={sortBy} onChange={(s) => setParam('sort', s)} options={sortOptions} />
       <ViewSwitch
         options={viewChoices}
         value={view}
-        onChange={(v) => setParam('view', v === 'rows' ? null : v)}
+        onChange={(v) => {
+          try {
+            localStorage.setItem('pqc-dir-view:library', v)
+          } catch {
+            /* ignore */
+          }
+          setParam('view', v === 'rows' ? null : v)
+        }}
       />
       <ViewToggle
         label="Advanced search"
@@ -1162,6 +1217,7 @@ export function LibraryViewRedesign({
       toRow={(item) => ({
         tag: tagOf(item),
         title: item.documentTitle,
+        ladderOrder: true,
         ...libraryRichRow(item, bookmarkFor(item)),
       })}
       onOpen={(tag) => openDetail(tag.slice(4))}
@@ -1261,9 +1317,9 @@ export function LibraryViewRedesign({
 
   const header = simEmbed ? null : (
     <PageHeader
-      eyebrow="Library"
       title="PQC Library"
-      summary="The standards, drafts and guidance that define post-quantum cryptography."
+      decision={PILOT_LIBRARY.decision}
+      takeaway={PILOT_LIBRARY.takeaway}
       count={{
         value: recordCount,
         unit: 'records',
@@ -1331,6 +1387,7 @@ export function LibraryViewRedesign({
       hideTitle={false}
       aside="standards and documents"
       info="Purpose views are pqctoday browsing aids derived from catalog metadata and categories; they are not classifications assigned by the publishers."
+      phoneLayout="two-column-actions"
       status={shownStatus?.glance}
       onRetry={() => setShownStatus(undefined)}
       tiles={tiles}
@@ -1354,6 +1411,7 @@ export function LibraryViewRedesign({
   if (!simEmbed && recentlyChanged.length > 0)
     sections.push({
       id: 'recently-changed',
+      level: 'evidence',
       title: 'Recently changed',
       summary: 'New and updated documents, newest first',
       count: `${pipeline.activityItems.length} docs`,
@@ -1386,6 +1444,7 @@ export function LibraryViewRedesign({
   if (!simEmbed && personaLabel && startPicks.length > 0)
     sections.push({
       id: 'start-here',
+      level: 'related',
       title: `Start here — picked for ${personaLabel}`,
       summary: 'Three documents to read first in your role',
       count: Math.min(3, startPicks.length),
@@ -1405,7 +1464,7 @@ export function LibraryViewRedesign({
               body: pick.blurb ? (
                 <>
                   <span className="font-semibold text-card-foreground">
-                    {pick.derived ? 'Most referenced in this catalogue: ' : 'Why start here: '}
+                    {pick.derived ? 'Most referenced in this catalog: ' : 'Why start here: '}
                   </span>
                   {pick.blurb}
                 </>
@@ -1452,16 +1511,33 @@ export function LibraryViewRedesign({
 
   return (
     <ListPage
-      className={cn('animate-fade-in pb-24', phoneGutter)}
+      className={cn('pb-24', phoneGutter)}
       header={header}
       notice={notice}
+      learningFrame={
+        simEmbed ? undefined : (
+          <LearningFrame
+            variant="light"
+            establishes={PILOT_LIBRARY.learningFrame.establishes}
+            doesNot={PILOT_LIBRARY.learningFrame.doesNot}
+          />
+        )
+      }
       filters={filters}
       activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
       roleNarrowing={roleNarrowing}
-      tiles={tilesBlock}
+      tiles={hasQuery ? null : tilesBlock}
       facets={isPhone ? undefined : facetColumn}
       facetsLabel="Filter the documents"
       main={main}
+      nextAction={
+        simEmbed ? undefined : (
+          <NextAction
+            hubStep={PILOT_LIBRARY.nextAction.hubStep}
+            ownToolsStep={PILOT_LIBRARY.nextAction.ownToolsStep}
+          />
+        )
+      }
       sections={sections}
       viewer={
         <LibraryRecordViewer

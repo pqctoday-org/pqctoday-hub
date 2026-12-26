@@ -7,6 +7,17 @@
 // Element rules
 export { Chip, ChipRow, ToneDot, chipLabel, type ChipProps } from './Chip'
 export {
+  GRAPH_SERIES_TOKENS,
+  buildMermaidClassDef,
+  chartCssColor,
+  formatHslCss,
+  readCssHslChannels,
+  resolveChartColor,
+  type ChartBorderStyle,
+  type ChartTokenSpec,
+  type HslTriple,
+} from './chartTokens'
+export {
   CHIP_FAMILIES,
   CHIP_FAMILY_NUMBER,
   EXCLUSIVE_FAMILIES,
@@ -42,6 +53,13 @@ export {
   type SegmentedOption,
 } from './SegmentedControl'
 export {
+  WorkshopSchematicView,
+  type WorkshopSchematicViewProps,
+  type WorkshopViewMode,
+  type SchematicOperationStep,
+  type SchematicTermRow,
+} from './WorkshopSchematicView'
+export {
   ContentsRail,
   type ContentsItem as ContentsRailItem,
   type ContentsRailProps,
@@ -73,6 +91,7 @@ export {
   type EmptyReason,
   type EmptyStateProps,
   type ExpanderProps,
+  type ExpanderPanelProps,
   type NoticeLineProps,
   type ProvenanceLineProps,
 } from './FixedLines'
@@ -101,6 +120,8 @@ export {
   type PageTab,
   type PageTabBarProps,
   type RecordRowProps,
+  CANVAS_PAGE_COLUMN,
+  CANVAS_STAGE,
 } from './parts'
 export {
   RecordViewer,
@@ -233,6 +254,7 @@ export {
   type FieldRow,
   type FieldTableProps,
 } from './FieldTable'
+export { InlineCodeText, renderInlineCode } from './InlineCodeText'
 
 export {
   NumberedProse,
@@ -361,7 +383,25 @@ export {
 export { PinSaveOnPhoneContext } from './tool/components'
 
 // Closed sections (decision 115) and the four page shapes (decisions 113 to 116)
-export { ClosedSection, type ClosedSectionProps } from './ClosedSection'
+export { ImageLightbox, type ImageLightboxProps } from './ImageLightbox'
+export {
+  ClosedSection,
+  LADDER_LABELS,
+  LADDER_ORDER,
+  type ClosedSectionProps,
+  type LadderLevel,
+} from './ClosedSection'
+export {
+  CompletionLine,
+  LearningFrame,
+  NextAction,
+  type CompletionLineProps,
+  type FullLearningFrameProps,
+  type LearningFrameProps,
+  type LightLearningFrameProps,
+  type NextActionProps,
+  type NextActionStep,
+} from './LearningFrame'
 export {
   ActiveFilters,
   FIRST_SCREEN_SLOTS,

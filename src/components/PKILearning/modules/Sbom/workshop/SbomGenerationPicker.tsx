@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { Hammer, ArrowRight, AlertTriangle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Hammer, ArrowRight } from 'lucide-react'
+import { RoleButton } from '@/components/grammar'
 
 interface ToolInfo {
   name: string
@@ -108,42 +108,43 @@ export function SbomGenerationPicker() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <Hammer size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">
-            Pick a build artifact, get a generation path
-          </h3>
+          <h3 className="type-block-title">Pick a build artifact, get a generation path</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           The right SBOM tool depends on what you&apos;re building, not on a single org-wide choice.
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {SCENARIOS.map((s) => (
-            <Button
-              key={s.id}
-              variant="outline"
-              size="sm"
-              onClick={() => setPick(s.id)}
-              className={pick === s.id ? 'border-primary bg-primary/15 text-primary' : ''}
-            >
-              {s.label}
-            </Button>
-          ))}
+          {SCENARIOS.map((s) => {
+            const selected = pick === s.id
+            return (
+              <RoleButton
+                key={s.id}
+                dense
+                emphasis={selected ? 'primary' : 'secondary'}
+                aria-pressed={selected}
+                onClick={() => setPick(s.id)}
+              >
+                {s.label}
+              </RoleButton>
+            )
+          })}
         </div>
       </div>
 
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2 text-sm">
           <span className="text-foreground font-semibold">{scenario.label}</span>
           <ArrowRight size={14} className="text-muted-foreground" />
           <span className="text-primary font-semibold">{scenario.format}</span>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-2 divide-y divide-border">
           {scenario.tools.map((t) => (
-            <div key={t.name} className="rounded border border-border p-2">
+            <div key={t.name} className="p-2">
               <span className="text-xs font-medium text-foreground">{t.name}</span>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-0.5 type-small leading-relaxed text-muted-foreground">
                 {t.outputNote}{' '}
                 <a
                   href={t.sourceUrl}
@@ -159,34 +160,18 @@ export function SbomGenerationPicker() {
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">{scenario.note}</p>
       </div>
-
-      <div className="glass-panel p-4 space-y-2">
-        <div className="flex items-center gap-2">
-          <AlertTriangle size={14} className="text-status-warning shrink-0" />
-          <h4 className="text-sm font-semibold text-foreground">
-            Inspect each generator’s output against your requirements
-          </h4>
-        </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          This is a tool-finding starting point, not a compliance score or a claim that a named
-          generator emits every required field.{' '}
-          <a
-            href="https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf"
-            target="_blank"
-            rel="noreferrer"
-            className="text-primary underline underline-offset-2"
-          >
-            CISA&apos;s 2026 Minimum Elements
-          </a>{' '}
-          describe the information to include; the exact output depends on the tool version,
-          ecosystem, lock file, and configuration. Inspect generated SBOMs and add or attest to
-          missing metadata in the appropriate part of your build process.
-        </p>
-        <p className="text-[11px] text-muted-foreground/80">
-          Tool references were rechecked on 18 November 2026. Their documentation changes; review
-          the linked source and your installed version before using this workflow in production.
-        </p>
-      </div>
+      <p className="type-small text-muted-foreground">
+        Reference:{' '}
+        <a
+          href="https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf"
+          target="_blank"
+          rel="noreferrer"
+          className="text-primary underline underline-offset-2"
+        >
+          CISA&apos;s 2026 Minimum Elements
+        </a>
+        . Tool references rechecked on 18 November 2026.
+      </p>
     </div>
   )
 }

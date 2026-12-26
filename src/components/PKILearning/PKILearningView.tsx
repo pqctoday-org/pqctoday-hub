@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { LearningActivityBoundary } from './LearningActivityBoundary'
 import React, { useEffect, useRef, useState, type ComponentType } from 'react'
+import { flushSync } from 'react-dom'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router'
 import { LearnRedesignView } from './redesign/LearnRedesignView'
 import { ArrowLeft } from 'lucide-react'
@@ -21,6 +22,7 @@ import {
   resolveSplitRedirect,
 } from './manifest/moduleRedirects'
 import { MovedContentGate } from './MovedContentGate'
+import { LearnModuleNotFound } from './LearnModuleNotFound'
 import { ReviewedBadge } from '../ui/ReviewedBadge'
 import { RevisionDrilldownPanel } from '../ui/RevisionDrilldownPanel'
 import { useRevisions, byRecord } from '@/hooks/useRevisions'
@@ -78,10 +80,18 @@ export const PKILearningView: React.FC = () => {
 
   const isEmbed = useIsEmbedded()
 
-  // Derive moduleId from URL path (e.g. '/learn/pqc-101' → 'pqc-101')
-  const moduleId = location.pathname.replace(/^\/learn\/?/, '')
-  // Show progress sidebar for module pages (not dashboard, not quiz)
-  const showSidebar = !isDashboard && moduleId !== 'quiz' && moduleId !== ''
+  // Derive moduleId from URL path (e.g. '/learn/pqc-101' or '/learn/pqc-101/sub' → 'pqc-101')
+  const rawLearnSubpath = location.pathname.replace(/^\/learn\/?/, '')
+  const moduleId = rawLearnSubpath.split('/')[0] ?? ''
+  const isKnownLearnRoute =
+    isDashboard ||
+    moduleId === 'legacy' ||
+    moduleId === 'common-ground' ||
+    MODULE_COMPONENTS.has(moduleId) ||
+    Object.prototype.hasOwnProperty.call(ROUTE_ALIASES, moduleId) ||
+    SPLIT_MODULE_REDIRECTS.has(moduleId)
+  // Show progress sidebar for known module pages (not dashboard, not quiz, not 404)
+  const showSidebar = isKnownLearnRoute && !isDashboard && moduleId !== 'quiz' && moduleId !== ''
   const sectionCount = LEARN_SECTIONS[moduleId]?.length // eslint-disable-line security/detect-object-injection -- a module route indexes the catalogue
   const moduleMeta = MODULE_CATALOG[moduleId] // eslint-disable-line security/detect-object-injection
 
@@ -108,17 +118,23 @@ export const PKILearningView: React.FC = () => {
   //     `custom` manifest skips ModuleShell's header) keep the standalone link
   //     below — without it they'd have no way back at all.
   const hasOwnBackLink = Boolean(moduleMeta) && !CUSTOM_MODULE_IDS.has(moduleId)
-  // The quiz's setup page has its own breadcrumb back to Learn.
-  const showStandaloneBackLink = !isDashboard && !isEmbed && !hasOwnBackLink && moduleId !== 'quiz'
+  // The quiz's setup page has its own breadcrumb back to Learn; unknown slugs
+  // render LearnModuleNotFound which includes its own Back to Learn button.
+  const showStandaloneBackLink =
+    isKnownLearnRoute && !isDashboard && !isEmbed && !hasOwnBackLink && moduleId !== 'quiz'
 
   const openWorksheet = (trigger: HTMLButtonElement) => {
     const worksheet = worksheetRef.current
     const checklist = worksheet?.parentElement?.closest('details')
     if (!worksheet || !checklist) return
 
-    checklist.open = true
-    worksheet.open = true
-    setReturnTarget({ moduleId, trigger })
+    // The fold-outs keep their text hidden until React draws them open, and a hidden button
+    // cannot take focus: draw the open state first, then move focus to the worksheet's row.
+    flushSync(() => {
+      checklist.open = true
+      worksheet.open = true
+      setReturnTarget({ moduleId, trigger })
+    })
     worksheet.querySelector('summary')?.focus()
   }
 
@@ -187,7 +203,7 @@ export const PKILearningView: React.FC = () => {
   }, [showModuleActions, moduleMeta, moduleId, hasReviewRecord])
 
   return (
-    <div className="animate-fade-in">
+    <div className="">
       {showStandaloneBackLink && (
         <div className="mb-6">
           <Button
@@ -222,7 +238,8 @@ export const PKILearningView: React.FC = () => {
             <ModuleCompletionWatcher key={`completion-${moduleId}`} moduleId={moduleId} />
           )}
 
-          {isCuriousMode && showSidebar ? (
+          {/* A retired id has no Curious page: let the route below redirect it first. */}
+          {isCuriousMode && showSidebar && !SPLIT_MODULE_REDIRECTS.has(moduleId) ? (
             <CuriousModuleView moduleId={moduleId} />
           ) : (
             <LearningActivityBoundary
@@ -276,6 +293,8 @@ export const PKILearningView: React.FC = () => {
                   ))}
                   {/* Non-module journey path (no manifest). */}
                   <Route path="common-ground" element={<CommonGroundPath />} />
+                  {/* Unknown /learn/<slug> fallback — never render a blank shell. */}
+                  <Route path="*" element={<LearnModuleNotFound slug={moduleId} />} />
                 </Routes>
               </WorkshopEvidenceNavigation.Provider>
             </LearningActivityBoundary>
@@ -289,7 +308,7 @@ export const PKILearningView: React.FC = () => {
             />
           )}
           {showSidebar && (
-            <p className="text-[11px] text-muted-foreground text-center mt-4">
+            <p className="type-small text-muted-foreground text-center mt-4">
               Learning module content can be inaccurate. Please double-check its information. Report
               inaccuracies in{' '}
               <a

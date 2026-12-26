@@ -9,7 +9,7 @@ export const SigningDataFields: React.FC = () => {
   const { dataToSign, setDataToSign, signature, setSignature } = useOperationsContext()
   return (
     <div className="space-y-6">
-      <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+      <h4 className="type-eyebrow text-muted-foreground flex items-center gap-2">
         <FileSignature size={14} /> Signing & Verification
       </h4>
       <DataInput
@@ -37,7 +37,7 @@ export const EncryptionDataFields: React.FC<{ withSharedSecret?: boolean }> = ({
     useOperationsContext()
   return (
     <div className="space-y-6">
-      <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+      <h4 className="type-eyebrow text-muted-foreground flex items-center gap-2">
         <Lock size={14} /> Encryption & Decryption
       </h4>
       <DataInput
@@ -55,7 +55,7 @@ export const EncryptionDataFields: React.FC<{ withSharedSecret?: boolean }> = ({
       />
       {withSharedSecret && (
         <div className="mt-8 border-t border-border pt-6">
-          <h4 className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">
+          <h4 className="type-eyebrow mb-4 flex items-center gap-2 text-muted-foreground">
             <KeyIcon size={14} /> Shared Secret (ML-KEM)
           </h4>
           <DataInput
@@ -75,8 +75,8 @@ export const EncryptionDataFields: React.FC<{ withSharedSecret?: boolean }> = ({
 
 /** All the data the operations use, on one screen (the phone's Data tab). */
 export const DataTab: React.FC = () => (
-  <div className="w-full animate-fade-in">
-    <h3 className="text-lg font-bold text-foreground flex items-center gap-2 border-b border-border pb-2 mb-6">
+  <div className="w-full">
+    <h3 className="type-block-title flex items-center gap-2 border-b border-border pb-2 mb-6">
       <Database size={18} className="text-accent" /> Data Management
     </h3>
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">

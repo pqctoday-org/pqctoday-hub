@@ -72,3 +72,33 @@ describe('catalog loader — hybrid support columns', () => {
     expect(rows[0].hybridSigSupport).toBeUndefined()
   })
 })
+
+describe('catalog loader — Merkle Tree Certificate column', () => {
+  beforeEach(() => {
+    fixture.csv = ''
+  })
+
+  it('parses the column when present, leaving blank cells unassessed', async () => {
+    const rows = await load(
+      [
+        `${BASE},mtc_support`,
+        'b-a,Browser A,CSC-037,Web Browsers,AppServers,Yes,,Needs Verification,active,verify-experimental',
+        'b-b,CA B,CSC-004,PKI,Security Stack,Yes,,Needs Verification,active,issue+verify',
+        'b-c,Browser C,CSC-037,Web Browsers,AppServers,Yes,,Needs Verification,active,none',
+        'b-d,Browser D,CSC-037,Web Browsers,AppServers,Yes,,Needs Verification,active,',
+      ].join('\n')
+    )
+    const by = new Map(rows.map((r) => [r.productId, r]))
+    expect(by.get('b-a')?.mtcSupport).toEqual(['verify-experimental'])
+    expect(by.get('b-b')?.mtcSupport).toEqual(['verify', 'issue'])
+    expect(by.get('b-c')?.mtcSupport).toEqual(['none'])
+    expect(by.get('b-d')?.mtcSupport).toBeUndefined()
+  })
+
+  it('loads a catalog without the column, with every product unassessed', async () => {
+    const rows = await load(
+      `${BASE}\nb-a,Browser A,CSC-037,Web Browsers,AppServers,Yes,,Needs Verification,active`
+    )
+    expect(rows[0].mtcSupport).toBeUndefined()
+  })
+})

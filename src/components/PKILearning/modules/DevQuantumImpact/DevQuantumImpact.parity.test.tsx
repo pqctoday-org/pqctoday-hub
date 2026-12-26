@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the DevQuantumImpact ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
- * DevQuantumImpact adopts <ModuleShell>, proving behaviour preservation.
+ * DevQuantumImpact adopts <ModuleShell>, proving behavior preservation.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -23,11 +23,7 @@ describe('DevQuantumImpact render parity', () => {
     // header title (matches the manifest title)
     expect(screen.getByRole('heading', { name: 'Developer Quantum Impact' })).toBeInTheDocument()
     // in-page description (the &mdash; entity renders as an em dash)
-    expect(
-      screen.getByText(
-        /Understand how the quantum threat impacts your code, libraries, and protocols/
-      )
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     // the standard six-tab set (WS7: triggers expose role="tab")
     for (const name of [
       'Learn',

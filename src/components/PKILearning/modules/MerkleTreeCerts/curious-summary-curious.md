@@ -1,3 +1,3 @@
-A digital signature mathematically guarantees that a computer file hasn't been maliciously altered. While most of the world is transitioning to massive new Post-Quantum math for signatures, there is another highly trusted secure method called "Stateful Hash-Based Signatures" (like Merkle Trees).
+Post-quantum signatures are large, so the certificates that websites send to prove who they are get much bigger. A digital signature is the maths that shows a certificate is genuine.
 
-These rely on well-tested, older math, but they strictly require the computer to keep perfect, irreversible count of every single signature it has ever made. Because they are highly secure but difficult to manage, they are reserved strictly for vital background systems, like securely updating a server's absolute core firmware.
+With Merkle Tree Certificates, the certificate issuer adds many certificates to one list, called a log, and signs the log with a few signatures. Each certificate then carries a short proof that it is in that signed log. This is still an IETF draft, not a finished standard.

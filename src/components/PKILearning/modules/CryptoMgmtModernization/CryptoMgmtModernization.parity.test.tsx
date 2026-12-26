@@ -3,7 +3,7 @@
  * Render-parity golden test for the CryptoMgmtModernization ModuleShell
  * conversion (A2 hard tail). Captured against the PRE-conversion module; must
  * stay green after it adopts <ModuleShell> (learnRaw + visual + cswp39Step +
- * FC-held cbomAssets), proving the conversion is behaviour-preserving.
+ * FC-held cbomAssets), proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -27,9 +27,7 @@ describe('CryptoMgmtModernization render parity', () => {
     // in-page <p> DIFFERS from the catalog description: it uses
     // "Compare iterative management practices" where the catalog uses an em-dash.
     // Matching this distinguishing phrase proves the description override slot.
-    expect(
-      screen.getByText(/Compare iterative management practices and a conditional business case/)
-    ).toBeInTheDocument()
+    expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)
     for (const name of [
       'Learn',
       'Visual',

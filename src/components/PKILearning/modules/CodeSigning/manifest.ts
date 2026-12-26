@@ -24,7 +24,7 @@ const manifest: ModuleManifest = {
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
     step: 'binary-signing',
-    text: 'Pick ML-DSA-44, 65 or 87 in Binary Signing. Explore placeholder outputs in the walkthrough, or enable Live HSM Mode, generate sample keys and choose Sign and check sample. The live check verifies a signature on your message; the separately displayed SHA-256 value is its fingerprint.',
+    text: 'Pick ML-DSA-44, 65 or 87 in Binary Signing. Explore placeholder outputs in the walkthrough, or turn on Use the browser HSM, generate sample keys and choose Sign and check sample. The live check verifies a signature on your message; the separately displayed SHA-256 value is its fingerprint.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.CodeSigningModule })),

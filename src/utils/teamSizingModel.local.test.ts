@@ -39,7 +39,7 @@ describe('fictional staffing allocations', () => {
         String.fromCharCode(10) + '| Role |'
       )
       expect(allocationMarkdown(c, seedTeamAllocation(c))).toContain(
-        `Allocated programme total: ${fteText(total)} FTE`
+        `Allocated program total: ${fteText(total)} FTE`
       )
     }
   )

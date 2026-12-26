@@ -267,11 +267,11 @@ const WORKED_STATES = {
         scheme: 'eucc-reg',
         pp: 'pp-en',
         assurance: 'high-van5',
-        crypto: 'acm2',
+        crypto: 'acm3',
       },
       change: 'major',
       notes:
-        'This example uses the existing buyer\u2019s EUCC/EN 419221-5 HSM route and applicable ACM v2 guidance at the module\u2019s stated source date. The complete QSCD assessment basis and trust-service qualification are separate; do not transfer the component certificate or draft guidance into those claims. Record the PP version and applicable change basis before making a real claim; no new date or obligation is inferred.',
+        'This example uses the existing buyer\u2019s EUCC/EN 419221-5 HSM route and applicable ACM v3 guidance at the module\u2019s stated source date. The complete QSCD assessment basis and trust-service qualification are separate; do not transfer the component certificate or draft guidance into those claims. Record the PP version and applicable change basis before making a real claim; no new date or obligation is inferred.',
     },
     pci: {
       scope: '',
@@ -578,7 +578,7 @@ export const CAPSTONE_WORKED_FIELDS: readonly WorkedCapstoneField[] = [
     artifact: 2,
     paths: 'all',
     answer: 'does-not-answer',
-    why: 'No payment-card personalisation requirement is stated for this fictional manufacturer; do not invent one.',
+    why: 'No payment-card personalization requirement is stated for this fictional manufacturer; do not invent one.',
     sourceSymbols: [
       'src/components/PKILearning/modules/CryptoProductCertification/data/coreData.ts#CUSTOMER_APPLICABILITY',
       'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts#REFERENCE_MATRIX',
@@ -870,8 +870,8 @@ export const CAPSTONE_WORKED_FIELDS: readonly WorkedCapstoneField[] = [
     cell: 'eidas.links.crypto',
     artifact: 5,
     paths: ['eucc-eidas'],
-    answer: 'acm2',
-    why: 'Use the module\u2019s applicable ACM v2 guidance as of its source date; do not treat ACM v3 draft as adopted or FIPS 203/204 alone as complete scheme evidence.',
+    answer: 'acm3',
+    why: 'Use the module\u2019s applicable ACM v3 guidance (published 3 December 2026) as of its source date; do not treat FIPS 203/204 alone as complete scheme evidence.',
     sourceSymbols: [
       'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts#chosenPathCheck',
       'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts#ROUTE_DECISION_AID',
@@ -1039,7 +1039,7 @@ export const CAPSTONE_WORKED_FIELDS: readonly WorkedCapstoneField[] = [
     artifact: 5,
     paths: ['eucc-eidas'],
     answer:
-      'This example uses the existing buyer\u2019s EUCC/EN 419221-5 HSM route and applicable ACM v2 guidance at the module\u2019s stated source date. The complete QSCD assessment basis and trust-service qualification are separate; do not transfer the component certificate or draft guidance into those claims. Record the PP version and applicable change basis before making a real claim; no new date or obligation is inferred.',
+      'This example uses the existing buyer\u2019s EUCC/EN 419221-5 HSM route and applicable ACM v3 guidance at the module\u2019s stated source date. The complete QSCD assessment basis and trust-service qualification are separate; do not transfer the component certificate or draft guidance into those claims. Record the PP version and applicable change basis before making a real claim; no new date or obligation is inferred.',
     why: 'Keeps law, scheme, PP, assurance and cryptographic guidance separate under the existing sample assumption.',
     sourceSymbols: [
       'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts#EIDAS_SCENARIO_SCOPE',
@@ -1112,9 +1112,9 @@ export const CAPSTONE_BOUNDARY_DECISIONS: readonly WorkedBoundaryDecision[] = [
     lens: 'fips',
     component: 'tenant-partition',
     selected: true,
-    why: 'Inside: partition enforcement is implemented by the firmware; an omitted isolation function must not be claimed validated.',
+    why: 'Inside: security-relevant firmware inside the hardware enclosure enforces partition roles and SSP access rules (ISO/IEC 19790 §7.2, §7.4, §7.9); a partition gets no separate FIPS grade, and organizational custody or partition-scoped erasure must still be checked in the Security Policy.',
     contrary:
-      'Excluding tenant-partition enforcement removes the sample isolation function from scope; tenant isolation cannot then be inferred from the record.',
+      'Excluding tenant-partition enforcement removes security-relevant firmware inside the enclosure from scope unless justified as an excluded component; tenant separation cannot then be inferred from the record.',
   },
   {
     cell: 'boundaries.cc[client-sdk]',

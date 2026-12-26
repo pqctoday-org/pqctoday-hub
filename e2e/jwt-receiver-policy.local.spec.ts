@@ -38,14 +38,14 @@ for (const route of routes) {
       const receiver = page.getByRole('region', { name: 'Check the receiver’s signature policy' })
       await expect(receiver).toBeVisible()
       const decision = receiver.getByRole('status', { name: 'Receiver signature decision' })
-      const allowed = receiver.getByRole('combobox', { name: 'Permitted receiver algorithm' })
+      const allowed = receiver.getByRole('radiogroup', { name: 'Permitted receiver algorithm' })
       const check = receiver.getByRole('button', { name: 'Check token signature policy' })
-      await allowed.selectOption('ML-DSA-44')
+      await allowed.getByRole('radio', { name: 'ML-DSA-44', exact: true }).click()
       await check.click()
       await expect(decision).toContainText(
         'Signature policy rejected ML-DSA-65. This receiver permits ML-DSA-44.'
       )
-      await allowed.selectOption('ML-DSA-65')
+      await allowed.getByRole('radio', { name: 'ML-DSA-65', exact: true }).click()
       await expect(decision).toBeEmpty()
       await check.click()
       await expect(decision).toContainText(

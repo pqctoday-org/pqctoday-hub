@@ -2,14 +2,20 @@
 /**
  * Provenance Algorithm Check.
  *
- * Pick a signature algorithm and see whether C2PA 2.4 allows it for generating new claim
+ * Pick a signature algorithm and see whether C2PA 2.5 allows it for generating new claim
  * signatures. Every verdict follows from the specification’s allowed list; the tool adds no
  * rating and no timeline.
  */
 import { useState } from 'react'
 import { BadgeCheck, BadgeX, Stamp } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { C2PA_EDITION, C2PA_FACTS, CANDIDATES, COSE_PQ_DOCUMENTS } from '../data/provenanceData'
+import {
+  C2PA_EDITION,
+  C2PA_FACTS,
+  C2PA_VERSIONS,
+  CANDIDATES,
+  COSE_PQ_DOCUMENTS,
+} from '../data/provenanceData'
+import { RoleButton } from '@/components/grammar'
 
 export const ProvenanceAlgorithmCheck = () => {
   const [selectedId, setSelectedId] = useState(CANDIDATES[0].id)
@@ -17,35 +23,39 @@ export const ProvenanceAlgorithmCheck = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Stamp size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Provenance Algorithm Check</h3>
+            <h3 className="type-block-title">Provenance Algorithm Check</h3>
             <p className="text-sm text-muted-foreground">
               Is this algorithm allowed for new claim signatures in {C2PA_EDITION}?
             </p>
+            <p className="text-sm text-muted-foreground">{C2PA_VERSIONS}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Candidate algorithm">
           {CANDIDATES.map((x) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={x.id}
               type="button"
-              variant={selectedId === x.id ? 'gradient' : 'outline'}
               onClick={() => setSelectedId(x.id)}
               className="px-3 py-1 text-xs"
               aria-pressed={selectedId === x.id}
             >
               {x.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </section>
 
-      <section className="glass-panel p-6 space-y-3" aria-live="polite">
+      <section
+        className="rounded-2xl border border-border bg-card p-6 space-y-3"
+        aria-live="polite"
+      >
         <div
           className={`p-4 rounded-lg border flex items-start gap-3 ${
             c.onC2paList
@@ -68,8 +78,8 @@ export const ProvenanceAlgorithmCheck = () => {
         <p className="text-sm text-muted-foreground">{C2PA_FACTS.deprecatedList}</p>
       </section>
 
-      <section className="glass-panel p-6 space-y-3">
-        <h4 className="font-semibold">What a post-quantum signature would also touch</h4>
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
+        <h4 className="type-block-title">What a post-quantum signature also touches</h4>
         <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
           <li>{C2PA_FACTS.cose}</li>
           <li>{COSE_PQ_DOCUMENTS.mlDsa}</li>

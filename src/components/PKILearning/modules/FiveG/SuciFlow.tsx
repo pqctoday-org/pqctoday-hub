@@ -129,6 +129,8 @@ import {
   CKM_SHA3_256,
   CKM_SHA3_256_HMAC,
 } from '@/wasm/softhsm'
+import { hsmHoldsKey, hsmSessionOpen } from '@/utils/hsmKeyRouting'
+import { eciesSharedInfo } from './services/ops/suciSharedInfo'
 
 // C_GetAttributeValue is intentionally excluded — it floods the log with internal
 // attribute probes that make the actual crypto operations hard to read.
@@ -252,6 +254,7 @@ export const SuciFlow: React.FC<SuciFlowProps> = ({
     sharedSecretHandle?: number
     kEncBytes?: Uint8Array
     kMacBytes?: Uint8Array
+    icbBytes?: Uint8Array
   }>({})
 
   // Wrap setters to also clear crypto state when switching profiles/modes
@@ -383,6 +386,7 @@ const Z = zKemBytes`,
       hsmHandlesRef.current.kemCiphertext = undefined
       hsmHandlesRef.current.kEncBytes = undefined
       hsmHandlesRef.current.kMacBytes = undefined
+      hsmHandlesRef.current.icbBytes = undefined
       hsmHandlesRef.current.ciphertext = undefined
     }
     let result: string | Record<string, string> = ''
@@ -493,16 +497,17 @@ const Z = zKemBytes`,
           result = res.output
         }
       } else if (stepData.id === 'encrypt_msin') {
-        const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
+        // The HSM encrypts only with the K_enc its own derive_keys step made. When K_enc came
+        // from software (the HSM was not ready yet), the step stays in software: an HSM result
+        // from another key would replace the software ciphertext.
+        const kEncRaw = hsmHandlesRef.current.kEncBytes
+        const hsmActive = hsmSessionOpen(hsm) && kEncRaw !== undefined
         let hsmResult = ''
         if (hsmActive) {
           const M = hsm.moduleRef.current!
           const hSession = hsm.hSessionRef.current!
-          const kEncRaw = hsmHandlesRef.current.kEncBytes
           const keyBits = profile === 'C' ? 256 : 128
-          const keyBytes = kEncRaw
-            ? kEncRaw.slice(0, keyBits / 8)
-            : crypto.getRandomValues(new Uint8Array(keyBits / 8))
+          const keyBytes = kEncRaw.slice(0, keyBits / 8)
           // encrypt=true, decrypt=true, wrap=false, unwrap=false, derive=false, extractable=true
           const aesHandle = hsm_importAESKey(
             M,
@@ -531,23 +536,24 @@ const Z = zKemBytes`,
             .map((b) => b.toString(16).padStart(2, '0'))
             .join('')
             .toUpperCase()
-          // TS 33.501 Annex C.3.4 profiles use AES-128 in CTR mode with the ICB taken from the KDF
-          // output; this demo uses a zero IV instead
-          const zeroIv = new Uint8Array(16)
-          const ct = hsm_aesEncrypt(M, hSession, aesHandle, msinBcd, 'ctr', zeroIv)
-          // Store ciphertext only (IV is zero/fixed; MAC is computed over ciphertext per spec)
+          // Profiles A/B: AES-128-CTR starting at the ICB from the KDF (TS 33.501 Annex C.3).
+          // Profile C is this project's sample and uses a zero IV.
+          const iv = profile === 'C' ? new Uint8Array(16) : hsmHandlesRef.current.icbBytes
+          if (!iv) throw new Error('No counter block derived. Please derive keys first.')
+          const ct = hsm_aesEncrypt(M, hSession, aesHandle, msinBcd, 'ctr', iv)
+          // Store ciphertext only (the receiver derives the IV; the MAC covers the ciphertext)
           hsmHandlesRef.current.ciphertext = ct.ciphertext
           const ctHex = Array.from(ct.ciphertext)
             .map((b: number) => b.toString(16).padStart(2, '0'))
             .join('')
             .toUpperCase()
-          const keySource = kEncRaw ? 'K_enc from ANSI X9.63-KDF' : 'random (run derive_keys first)'
+          const keySource = 'K_enc from ANSI X9.63-KDF'
           hsmResult = `MSIN digits:    ${msinDigits}
 MSIN BCD:       ${msinBcdHex} (${msinBcd.length} B, nibble-swapped per TS 23.003)
-Algorithm:      AES-${keyBits}-CTR | IV: ${Array.from(zeroIv)
+Algorithm:      AES-${keyBits}-CTR | IV: ${Array.from(iv)
             .map((b) => b.toString(16).padStart(2, '0'))
             .join('')
-            .toUpperCase()} (zero in this demo; TS 33.501 Annex C.3.4 takes the ICB from the KDF output)
+            .toUpperCase()} (${profile === 'C' ? 'zero IV, a choice of this sample' : 'the ICB from the KDF output, TS 33.501 Annex C.3'})
 Key source:     ${keySource}
 
 > C_Encrypt(CKM_AES_CTR)
@@ -574,15 +580,15 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           result = osslResult
         }
       } else if (stepData.id === 'compute_mac') {
-        const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
+        // As in encrypt_msin: the HSM computes the MAC only with its own K_mac.
+        const kMacRaw = hsmHandlesRef.current.kMacBytes
+        const hsmActive = hsmSessionOpen(hsm) && kMacRaw !== undefined
         let hsmResult = ''
         let hsmMacBytes: Uint8Array | undefined
         if (hsmActive) {
           const M = hsm.moduleRef.current!
           const hSession = hsm.hSessionRef.current!
-          const kMacRaw = hsmHandlesRef.current.kMacBytes
-          const macKeyBytes = kMacRaw ?? crypto.getRandomValues(new Uint8Array(32))
-          const hmacHandle = hsm_importHMACKey(M, hSession, macKeyBytes)
+          const hmacHandle = hsm_importHMACKey(M, hSession, kMacRaw)
           hsm.registerKey(M, hSession, {
             handle: hmacHandle,
             label: profile === 'C' ? 'MAC Key (HMAC-SHA3-256)' : 'MAC Key (HMAC-SHA256)',
@@ -604,11 +610,8 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           const macHex = Array.from(mac)
             .map((b) => b.toString(16).padStart(2, '0'))
             .join('')
-          const macKeySource = kMacRaw
-            ? profile === 'C'
-              ? 'K_mac from ANSI X9.63-KDF (SHA3-256)'
-              : 'K_mac from ANSI X9.63-KDF'
-            : 'ephemeral key (run derive_keys first)'
+          const macKeySource =
+            profile === 'C' ? 'K_mac from ANSI X9.63-KDF (SHA3-256)' : 'K_mac from ANSI X9.63-KDF'
           hsmResult = `Key source: ${macKeySource}\nMAC input: ${macInput.length} B\nMAC tag (hex): ${macHex}\n\nMAC computed via SoftHSM3 WASM. (Completed)\n\nDetailed C-level traces are captured in the PKCS#11 Call Log.`
         }
 
@@ -667,7 +670,10 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           result = osslResult
         }
       } else if (stepData.id === 'gen_ephemeral_key') {
-        const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
+        // The HSM makes the ephemeral key only when it also holds the home-network key. If that
+        // key was made in software before the HSM was ready, an HSM ephemeral key would replace
+        // the public key the software path derives with (see hsmKeyRouting).
+        const hsmActive = hsmHoldsKey(hsm, hsmHandlesRef.current.hnPubHandle)
         let hsmResult = ''
         if (hsmActive && profile === 'C' && pqcMode === 'pure') {
           hsmResult =
@@ -906,27 +912,16 @@ ML-KEM + ECDH hybrid executed via SoftHSM3 WASM. (Encapsulated + Derived)`
           let kMac: Uint8Array = new Uint8Array(0)
 
           if (profile !== 'C') {
-            // Profiles A/B: ANSI X9.63-KDF per 3GPP TS 33.501 §C.3.4
-            // This sample reads ECDH Z into JavaScript for its SubtleCrypto SHA-256 KDF.
-            // PKCS#11 v3.2 has no CKM_ANSI_X9_63_KDF mechanism — SubtleCrypto is the correct bridge.
+            // Profiles A/B: ANSI X9.63-KDF per 3GPP TS 33.501 Annex C.3.
+            // This sample reads ECDH Z into JavaScript and runs the KDF with SubtleCrypto.
+            // (PKCS#11 offers the same KDF as the CKD_SHA256_KDF option of CKM_ECDH1_DERIVE.)
             const zBytes = hsm_extractKeyValue(
               M,
               hSession,
               hsmHandlesRef.current.sharedSecretHandle!
             )
-            const ephSpkiHex = fiveGService.state.ephemeralPubKeyHex || ''
-            const ephSpki = new Uint8Array(
-              (ephSpkiHex.match(/.{1,2}/g) ?? []).map((h: string) => parseInt(h, 16))
-            )
-            // SharedInfo = raw ephemeral public key (SPKI wrapper stripped)
-            // X25519 SPKI = 44 bytes → offset 12 (32-byte raw key)
-            // P-256  SPKI = 91 bytes → offset 26 (65-byte uncompressed point incl. 04 prefix)
-            const sharedInfo =
-              profile === 'A' && ephSpki.length === 44
-                ? ephSpki.slice(12)
-                : profile === 'B' && ephSpki.length === 91
-                  ? ephSpki.slice(26)
-                  : ephSpki
+            // SharedInfo = the ephemeral public key as sent (33 B compressed for Profile B)
+            const sharedInfo = eciesSharedInfo(profile, fiveGService.state.ephemeralPubKeyHex || '')
             const block1 = new Uint8Array(
               await crypto.subtle.digest(
                 'SHA-256',
@@ -939,8 +934,10 @@ ML-KEM + ECDH hybrid executed via SoftHSM3 WASM. (Encapsulated + Derived)`
                 concatU8(zBytes, new Uint8Array([0, 0, 0, 2]), sharedInfo).buffer as ArrayBuffer
               )
             )
+            // EK (16 B) ‖ ICB (16 B) ‖ MAC key (32 B)
             kEnc = block1.slice(0, 16)
-            kMac = concatU8(block1.slice(16), block2.slice(0, 16))
+            hsmHandlesRef.current.icbBytes = block1.slice(16)
+            kMac = block2
             const kEncHandle = hsm_importAESKey(M, hSession, kEnc)
             const kMacHandle = hsm_importHMACKey(M, hSession, kMac)
             hsm.registerKey(M, hSession, {
@@ -972,20 +969,21 @@ ML-KEM + ECDH hybrid executed via SoftHSM3 WASM. (Encapsulated + Derived)`
               .join('')
               .toUpperCase()
             hsmResult = `Base key handle: ${hsmHandlesRef.current.sharedSecretHandle}
-KDF: ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 §C.3.4
-SharedInfo: raw ${profile === 'A' ? '32 B X25519' : '65 B P-256 (demo; the Annex C.4.4.1 vectors use the 33 B compressed key)'} ephemeral public key
+KDF: ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 Annex C.3
+SharedInfo: ${profile === 'A' ? '32 B X25519' : '33 B compressed P-256'} ephemeral public key
 Counter: 0x00000001 → block1, 0x00000002 → block2
 block1 = SHA-256(Z ‖ 0x00000001 ‖ SharedInfo): ${block1Hex}
 → K_enc handle: ${kEncHandle} | K_enc (${kEnc.length} B): ${kEncHex}
 → K_mac handle: ${kMacHandle} | K_mac (${kMac.length} B): ${kMacHex}
+→ ICB (16 B, initial counter block): ${block1Hex.slice(32)}
 
-Note: ECDH inside HSM; KDF via SubtleCrypto SHA-256 (no CKM_ANSI_X9_63_KDF in PKCS#11 v3.2). (Derived)`
+Note: ECDH inside HSM; this walkthrough computes the KDF in the browser with SubtleCrypto SHA-256. (Derived)`
           } else {
             // Profile C: ANSI X9.63-KDF with SHA3-256.
             //
             // WHERE EACH PIECE COMES FROM (checked against the documents
             // themselves, 2026-08-14 — the previous note here said this KDF was
-            // "modelled on the direction of 3GPP TR 33.938", and that document
+            // "modeled on the direction of 3GPP TR 33.938", and that document
             // does not contain the word "quantum" even once):
             //
             //   - The NAME "Profile C" and its 0x3 identifier are Khan,
@@ -1072,7 +1070,7 @@ KDF: ANSI X9.63-KDF (SHA3-256) — this project's choice, not a specified one.
      null-scheme 0x0, Profile A 0x1 and Profile B 0x2, and stops there. The
      name "Profile C" and the 0x3 identifier come from Khan, Purification &
      Chang, Information 2025, 16, 617 (open access) — a research proposal.
-     (C_Digest(CKM_SHA3_256) inside HSM; no CKM_ANSI_X9_63_KDF in PKCS#11 v3.2)
+     (two C_Digest(CKM_SHA3_256) calls inside HSM)
 SharedInfo: ${sharedInfoC.length > 0 ? `raw X25519 ephemeral key (${sharedInfoC.length} B, C_GetAttributeValue CKA_EC_POINT)` : 'empty (Pure PQC mode)'}
 block1 = SHA3-256(Z ‖ 0x00000001 ‖ SharedInfo): ${block1CHex}
 block2 = SHA3-256(Z ‖ 0x00000002 ‖ SharedInfo): ${block2CHex}
@@ -1102,6 +1100,10 @@ block2 = SHA3-256(Z ‖ 0x00000002 ‖ SharedInfo): ${block2CHex}
           fiveGService.state.kMacHex = Array.from(kMac)
             .map((b) => b.toString(16).padStart(2, '0'))
             .join('')
+          if (profile !== 'C')
+            fiveGService.state.icbHex = Array.from(hsmHandlesRef.current.icbBytes!)
+              .map((b) => b.toString(16).padStart(2, '0'))
+              .join('')
           result = buildDualEngineResult(hsmResult, osslResult)
         } else {
           result = osslResult
@@ -1231,22 +1233,10 @@ ${
             }
             return out
           }
-          // ephemeralPubKeyHex holds either:
-          //   • SPKI-wrapped DER (44B X25519 / 91B P-256) when OpenSSL generated the key, OR
-          //   • raw EC point bytes (32B X25519 / 65B P-256) when HSM generated the key
-          //     (gen_ephemeral_key overrides with hsm_extractECPoint output).
-          // The length checks below handle both: SPKI branch strips the header, raw-point
-          // branch falls through to `ephSpkiSidf` directly (already the correct SharedInfo).
-          const ephSpkiHexSidf = fiveGService.state.ephemeralPubKeyHex || ''
-          const ephSpkiSidf = new Uint8Array(
-            (ephSpkiHexSidf.match(/.{1,2}/g) ?? []).map((h: string) => parseInt(h, 16))
+          const sidfSharedInfo = eciesSharedInfo(
+            profile === 'B' ? 'B' : 'A', // Profile C took the branch above
+            fiveGService.state.ephemeralPubKeyHex || ''
           )
-          const sidfSharedInfo =
-            profile === 'A' && ephSpkiSidf.length === 44
-              ? ephSpkiSidf.slice(12)
-              : profile === 'B' && ephSpkiSidf.length === 91
-                ? ephSpkiSidf.slice(26)
-                : ephSpkiSidf
           const sidfBlock1 = new Uint8Array(
             await crypto.subtle.digest(
               'SHA-256',
@@ -1262,7 +1252,8 @@ ${
             )
           )
           const sidfKEnc = sidfBlock1.slice(0, 16)
-          const sidfKMac = concatU8Sidf(sidfBlock1.slice(16), sidfBlock2.slice(0, 16))
+          const sidfIcb = sidfBlock1.slice(16)
+          const sidfKMac = sidfBlock2
           const sidfKEncHex = Array.from(sidfKEnc)
             .map((b) => b.toString(16).padStart(2, '0'))
             .join('')
@@ -1319,13 +1310,12 @@ ${
               (cipherHex.match(/.{1,2}/g) ?? []).map((h) => parseInt(h, 16))
             )
             const sidfKEncHandle = hsm_importAESKey(M, hSession, sidfKEnc)
-            const zeroIvSidf = new Uint8Array(16)
             const decrypted = hsm_aesDecrypt(
               M,
               hSession,
               sidfKEncHandle,
               cipherBytesForDec,
-              zeroIvSidf,
+              sidfIcb,
               'ctr'
             )
             const bcdDigits = fiveGService.bcdDecode(decrypted)
@@ -1334,7 +1324,7 @@ ${
             const bcdHex = Array.from(decrypted)
               .map((b) => b.toString(16).padStart(2, '0'))
               .join('')
-            supiLine = `5. Decrypting MSIN (AES-128-CTR, zero IV)...
+            supiLine = `5. Decrypting MSIN (AES-128-CTR, ICB from the KDF)...
    > C_Decrypt(CKM_AES_CTR)
    BCD bytes: ${bcdHex}
    MSIN: ${bcdDigits}
@@ -1345,7 +1335,7 @@ ${
 ephPub bytes: ${ephPubBytes.length}
 → SIDF Shared Secret Handle: ${sidfSecretHandle}
 → Z (hex): ${sidfZHex.slice(0, 64)}...
-KDF: ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 §C.3.4
+KDF: ANSI X9.63-KDF (SHA-256) per 3GPP TS 33.501 Annex C.3
 → K_enc (${sidfKEnc.length} B): ${sidfKEncHex}
 → K_mac (${sidfKMac.length} B): ${sidfKMacHex}
 
@@ -1424,9 +1414,9 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
       <GsmaTestDataModal open={gsmaModalOpen} onClose={() => setGsmaModalOpen(false)} />
 
       <ConfigureCard isFirstVisit={isFirstVisit} summary={configureSummary}>
-        <div className="bg-muted/50 p-4 rounded-lg border border-border">
+        <div>
           <label className="flex flex-col gap-2">
-            <span className="text-sm font-bold text-foreground">
+            <span className="type-block-title text-foreground">
               Subscriber Permanent Identifier (SUPI)
             </span>
             <span className="text-xs text-muted-foreground">
@@ -1465,17 +1455,16 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
         </div>
 
         {/* Profile Selector */}
-        <div className="bg-muted/50 p-4 rounded-lg border border-border">
+        <div className="border-t border-border pt-4">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground uppercase tracking-wider font-bold">
+            <div className="type-eyebrow flex items-center gap-2 text-muted-foreground">
               <Shield size={14} />
               Select Protection Scheme
             </div>
             <Button
               variant="ghost"
               onClick={() => setGsmaModalOpen(true)}
-              className="text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/40 rounded px-2 py-1 transition-colors"
-              title="View official 3GPP TS 33.501 Annex C.4 reference test vectors"
+              className="text-xs text-muted-foreground hover:text-primary border border-border hover:border-primary/40 rounded px-2 py-1 transition-colors max-md:min-h-touch"
             >
               Reference Vectors
             </Button>
@@ -1489,7 +1478,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 changeProfile('A')
               }}
               className={clsx(
-                'flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
+                'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
                 profile === 'A'
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground'
@@ -1513,7 +1502,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 changeProfile('B')
               }}
               className={clsx(
-                'flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
+                'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
                 profile === 'B'
                   ? 'border-secondary bg-secondary/10 text-secondary'
                   : 'border-border text-muted-foreground'
@@ -1537,7 +1526,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 changeProfile('C')
               }}
               className={clsx(
-                'flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
+                'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all hover:bg-muted h-auto whitespace-normal',
                 profile === 'C'
                   ? 'border-tertiary bg-tertiary/10 text-tertiary'
                   : 'border-border text-muted-foreground'
@@ -1557,17 +1546,17 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
 
         {/* Profile C Mode Selector */}
         {profile === 'C' && (
-          <div className="bg-tertiary/5 p-4 rounded-lg border border-tertiary/20 animate-in fade-in slide-in-from-top-2">
-            <div className="flex items-center gap-2 mb-1 text-sm text-tertiary uppercase tracking-wider font-bold">
+          <div className="bg-tertiary/5 p-4 rounded-lg border border-tertiary/20">
+            <div className="type-eyebrow flex items-center gap-2 mb-1 text-tertiary">
               <Shield size={14} />
               PQC Mode Configuration
             </div>
             <p className="text-xs italic text-muted-foreground mb-3">
               Educational preview of proposed Profile C (research proposal by Khan et al. 2025; 3GPP
-              TS 33.501 Rel-19 ratifies Profiles A &amp; B only, while PQC SUCI options remain under
-              Rel-20 TR 33.703 study). The envelope it builds, PSC1 (1,116 B pure, 1,148 B hybrid
-              for a 9-digit MSIN), is a project sample format, not a standard; Profile A and Profile
-              B encodings are unchanged.
+              TS 33.501 Rel-19 defines Profiles A &amp; B only; 3GPP&apos;s Release 20 study TR
+              33.703 recommends adding post-quantum profiles, which this one is not). The envelope
+              it builds, PSC1 (1,116 B pure, 1,148 B hybrid for a 9-digit MSIN), is a project sample
+              format, not a standard; Profile A and Profile B encodings are unchanged.
             </p>
             <div className="flex gap-4">
               <Button
@@ -1578,7 +1567,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 }}
                 aria-pressed={pqcMode === 'hybrid'}
                 className={clsx(
-                  'flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
+                  'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
                   // Selected: the grammar's highlight (violet border, light violet fill, ink text).
                   pqcMode === 'hybrid'
                     ? 'border-highlight-border bg-highlight text-foreground'
@@ -1596,7 +1585,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
                 }}
                 aria-pressed={pqcMode === 'pure'}
                 className={clsx(
-                  'flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
+                  'max-md:min-h-touch flex-1 p-3 rounded border text-left transition-all h-auto whitespace-normal',
                   // Selected: the grammar's highlight (violet border, light violet fill, ink text).
                   pqcMode === 'pure'
                     ? 'border-highlight-border bg-highlight text-foreground'
@@ -1610,9 +1599,9 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           </div>
         )}
 
-        <div className="bg-muted/50 p-4 rounded-lg border border-border mt-4">
+        <div className="border-t border-border pt-4">
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-bold text-foreground flex items-center gap-2 uppercase tracking-wider">
+            <span className="type-eyebrow text-foreground flex items-center gap-2">
               <Shield size={14} /> Perspective
             </span>
             <p className="text-xs text-muted-foreground mb-1">
@@ -1622,7 +1611,7 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           </div>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-muted/40 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
           <Info size={13} className="shrink-0" />
           <span>
             All keys and identifiers generated here are for <strong>educational use only</strong> —

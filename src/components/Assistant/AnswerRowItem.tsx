@@ -1,10 +1,41 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useRef, useState } from 'react'
 import { Check, Link2 } from 'lucide-react'
-import { StoryButton } from '@/components/storybook'
+import { Chip, StoryButton } from '@/components/storybook'
 import { cn } from '@/lib/utils'
+import type { AssistantRow } from '@/services/assistant/contract'
+import { useExerciseProgressStore } from '@/store/useExerciseProgressStore'
+import { useModuleStore } from '@/store/useModuleStore'
 import { copyToClipboard } from '@/utils/clipboard'
 import { COPY } from './copy'
+import { extractLearnModuleSlug, isExercisesRow } from './learnAccess'
+
+/** Calm progress chip for Learn module rows ("Completed") and Exercises rows ("Practiced"). */
+export function RowProgressChip({
+  row,
+  className,
+}: {
+  row: Pick<AssistantRow, 'tag' | 'link'>
+  className?: string
+}) {
+  const modules = useModuleStore((s) => s.modules)
+  const practicedAt = useExerciseProgressStore((s) => s.practicedAt)
+
+  const slug = extractLearnModuleSlug(row.link)
+  if (!slug) return null
+
+  if (isExercisesRow(row)) {
+    const practiced = Object.prototype.hasOwnProperty.call(practicedAt, slug)
+    if (!practiced) return null
+    return <Chip className={cn('bg-muted text-foreground', className)}>Practiced</Chip>
+  }
+
+  if (row.link.includes('tab=workshop') || row.tag.includes('/w:')) return null
+
+  const mod = Object.entries(modules).find(([key]) => key === slug)?.[1]
+  if (mod?.status !== 'completed') return null
+  return <Chip className={cn('bg-highlight text-heading', className)}>Completed</Chip>
+}
 
 /** A short address is public and always `/go/<tag>`. Anything else is not copied. */
 export function isPublicGoLink(link: string): boolean {
