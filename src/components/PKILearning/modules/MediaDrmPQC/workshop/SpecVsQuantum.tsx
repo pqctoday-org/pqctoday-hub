@@ -81,7 +81,7 @@ export const SpecVsQuantum = () => {
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30">
           <p className="text-sm text-foreground">
             <strong>Does the text of this edition mention quantum computing?</strong>{' '}
-            {e.mentionsQuantum ? 'Yes.' : 'No.'}
+            {e.mentionsQuantum ? 'Yes.' : 'No.'} {e.quantumNote}
           </p>
         </div>
         <p className="text-sm text-muted-foreground">{e.scope}</p>

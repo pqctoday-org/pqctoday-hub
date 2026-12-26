@@ -106,7 +106,7 @@ export function CryptoAgilityDefinitions({ bare = false }: { bare?: boolean } = 
             </div>
             <p className="text-xs font-normal text-muted-foreground mt-0.5">
               NIST CSWP 39’s definition and four alternatives reproduced in Appendix B, followed by
-              a separately labelled Hub teaching synthesis.
+              a separately labeled Hub teaching synthesis.
             </p>
           </div>
         </div>

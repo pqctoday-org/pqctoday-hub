@@ -73,7 +73,7 @@ export function RiskHeatmapGeneratorStandalone() {
         </div>
         <p className="text-sm font-medium text-foreground">No risk entries yet</p>
         <p className="text-sm text-muted-foreground max-w-md">
-          The heatmap visualises entries from your Risk Register. Build your register first, or load
+          The heatmap visualizes entries from your Risk Register. Build your register first, or load
           sample entries to explore the treatment workflow.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2">

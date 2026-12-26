@@ -284,7 +284,7 @@ export const PERSONA_LEADER_GUIDANCE: Record<string, LeaderGuidance[]> = {
     },
     {
       category: 'Industry Adopter',
-      why: 'Their published experience can suggest questions for your own programme, but it is not a comparable cost estimate.',
+      why: 'Their published experience can suggest questions for your own program, but it is not a comparable cost estimate.',
     },
   ],
   grc: [
@@ -294,7 +294,7 @@ export const PERSONA_LEADER_GUIDANCE: Record<string, LeaderGuidance[]> = {
     },
     {
       category: 'Standards',
-      why: 'Trace standards work to the issued document and version your programme actually references.',
+      why: 'Trace standards work to the issued document and version your program actually references.',
     },
   ],
   developer: [
@@ -330,7 +330,7 @@ export const PERSONA_LEADER_GUIDANCE: Record<string, LeaderGuidance[]> = {
   'cert-engineer': [
     {
       category: 'Government',
-      why: 'Agency profiles, such as NIST, ENISA and national authorities, link to cited publications. The directory lists few certification-programme, laboratory or scheme profiles, so verify the programme, module boundary, and effective version in the official register.',
+      why: 'Agency profiles, such as NIST, ENISA and national authorities, link to cited publications. The directory lists few certification-program, laboratory or scheme profiles, so verify the program, module boundary, and effective version in the official register.',
     },
     {
       category: 'Industry Vendor',

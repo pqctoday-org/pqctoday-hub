@@ -123,7 +123,7 @@ export const PERSONA_LENS_REGISTRY: Record<string, PersonaLensEntry> = {
     lens: 'per-persona-view',
     configKeys: ['PERSONA_MARKED_NAV_PATHS'],
     onScreenNotice: 'src/components/common/SimplifiedViewNotice.tsx',
-    note: 'Curious gets a labelled simplified build; executive’s row is dashed with a legend.',
+    note: 'Curious gets a labeled simplified build; executive’s row is dashed with a legend.',
   },
   '/go': {
     lens: 'deliberately-none',

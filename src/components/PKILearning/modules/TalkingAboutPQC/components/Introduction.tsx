@@ -53,7 +53,7 @@ const DATES: { what: string; who: string; status: string }[] = [
     status: 'In force for federal agencies',
   },
   {
-    what: `Proposed FAR rule directed for covered federal contractors (31 Dec ${KEY_EST_YEAR} target to comply with NIST FIPS, including all applicable PQC FIPS; the ${EO_14412.digitalSignatures} digital-signatures date applies to federal agencies)`,
+    what: `A FAR rule for covered federal contractors, to be proposed (31 Dec ${KEY_EST_YEAR} target to comply with NIST FIPS, including all applicable PQC FIPS; the ${EO_14412.digitalSignatures} digital-signatures date applies to federal agencies)`,
     who: 'Covered US federal contractors (EO 14412 Sec. 6(c) procurement rulemaking direction to FAR Council)',
     status:
       'Rulemaking directed — not binding on contractors until finalized in the FAR and incorporated into contracts',
@@ -78,8 +78,7 @@ const DATES: { what: string; who: string; status: string }[] = [
 const WORDS: { phrase: string; problem: string; instead: string }[] = [
   {
     phrase: '“Quantum-proof”, “unbreakable”',
-    problem:
-      'No cryptography is proven unbreakable, and standards bodies do not use these words (not sourced in the Library).',
+    problem: 'No public-key cryptography is proven unbreakable.',
     instead: '“Uses ML-KEM (FIPS 203), NIST’s post-quantum standard, from version 5.2.”',
   },
   {
@@ -100,7 +99,7 @@ const WORDS: { phrase: string; problem: string; instead: string }[] = [
   },
   {
     phrase: '“PQC-ready”',
-    problem: 'There is no agreed definition.',
+    problem: 'We know of no agreed definition.',
     instead: 'Say which parts of the product, which algorithms, and from which version.',
   },
   {
@@ -131,9 +130,10 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="one-minute" icon={Clock} title="The one-minute version">
         <p>
           Most online security — the padlock in a browser, signed software updates, bank transfers —
-          relies on mathematics that a large enough quantum computer could undo. No such computer
+          relies on mathematics that a large enough quantum computer could break. No such computer
           exists yet. But data copied today could be read once one does, which is why people call
-          the risk <strong>“harvest now, decrypt later”</strong>.
+          the risk <strong>“harvest now, decrypt later”</strong>. Signatures face a different risk:
+          they could be forged.
         </p>
         <p>
           The replacements already exist. NIST published three post-quantum standards in{' '}
@@ -177,15 +177,15 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </div>
         <p>
           A private company outside these scopes may have no legal deadline at all — but its
-          customers may. Check primary federal sources such as{' '}
+          customers may. Check primary sources in the Library, such as{' '}
           <Link to="/library?ref=OMB-M-26-15" className="text-primary underline">
             OMB M-26-15
           </Link>{' '}
-          and hybrid TLS 1.3 specification{' '}
+          for US federal agency dates and{' '}
           <Link to="/library?ref=RFC-10024" className="text-primary underline">
-            RFC 10024
+            RFC 10024{' '}
           </Link>{' '}
-          in the Library. Other countries set their own schedules; the{' '}
+          for hybrid key agreement in TLS 1.3. Other countries set their own schedules; the{' '}
           <Link to="/timeline" className="text-primary underline">
             Timeline
           </Link>{' '}
@@ -199,13 +199,13 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
 
       <Section id="certificates" icon={BadgeCheck} title="What a certificate proves">
         <p>
-          In this module's reading, “Certified” is the word most often stretched. In the US and
-          Canada, the FIPS 140-3 programme has three stages that are easy to confuse:
+          “Certified” is a word that is easily stretched. In the US and Canada, three things about
+          FIPS testing are easy to confuse:
         </p>
         <ul className="list-disc pl-5 space-y-2">
           <li>
-            <strong>Algorithm tested (CAVP certificate).</strong> One implementation of one
-            algorithm passed its tests. It says nothing about the rest of the product.
+            <strong>Algorithm tested (CAVP certificate).</strong> One implementation passed tests
+            for the algorithms the certificate lists. It says nothing about the rest of the product.
           </li>
           <li>
             <strong>In process.</strong> The module appears on NIST’s Modules In Process list:
@@ -214,6 +214,8 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <li>
             <strong>Validated (FIPS 140-3 certificate).</strong> The module passed. The certificate
             has a number anyone can look up, and it covers a specific version and configuration.
+            Check that the certificate or its security policy lists the post-quantum algorithm as
+            approved.
           </li>
         </ul>
         <div className="rounded-lg border border-status-warning/30 bg-status-warning/10 p-3 text-xs text-foreground/90">
@@ -230,9 +232,9 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           This site’s{' '}
           <Link to="/migrate" className="text-primary underline">
-            product catalogue
+            product catalog
           </Link>{' '}
-          shows these same three stages, taken from the public records, for every product it lists.
+          shows which of these stages a product has reached, where a public record exists.
         </p>
       </Section>
 
@@ -310,7 +312,7 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           </div>
         </div>
         <RoleButton emphasis="secondary" onClick={() => onNavigateToWorkshop?.(1)}>
-          Practise the customer questions →
+          Practice the customer questions →
         </RoleButton>
       </Section>
     </div>

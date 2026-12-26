@@ -102,7 +102,7 @@ export const CONTINGENCY_RECOVERY_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0671-09',
-          text: 'In draft-sheffer-tls-pqc-continuity, a cached PQC commitment protects returning clients from rollback to classical certificates within the validity period while allowing certificate holders to revert to traditional certificates if needed.',
+          text: 'An expired individual Internet-Draft, draft-sheffer-tls-pqc-continuity, proposes that a cached PQC commitment would protect returning clients from rollback to classical certificates within the validity period while allowing certificate holders to revert to traditional certificates if needed.',
           sourceId: 'draft-sheffer-tls-pqc-continuity',
           edition: 'PQC Continuity: Downgrade Protection for TLS, 2026-06',
           locator: 'Section 1 Introduction',

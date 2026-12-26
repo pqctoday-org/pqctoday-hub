@@ -16,15 +16,15 @@ import manifest from './manifest'
 const PARTS: WorkshopPart[] = [
   {
     id: 'lifecycle',
-    title: 'Step 1: Standardisation Lifecycle',
+    title: 'Step 1: Standardization Lifecycle',
     description:
       'Pick a candidate and advance it through the NIST rounds; cryptanalysis events fire in context.',
     icon: Workflow,
     frame: {
       shows:
-        'One NIST additional-signature candidate followed through the standardisation rounds, with the cryptanalysis and reparameterisation events dated inside each round that affected it.',
+        'One NIST additional-signature candidate followed through the standardization rounds, with the cryptanalysis and reparameterization events dated inside each round that affected it.',
       limits:
-        'The round descriptions and event dates are a fixed record kept in the lesson, and the bar for Round 3 assumes about two years, which is an illustrative figure NIST has not set. It does not update itself when NIST publishes news.',
+        'The round descriptions and event dates are a fixed record kept in the lesson, and the length given for Round 3, about two years, is an illustrative figure NIST has not set. It does not update itself when NIST publishes news.',
       withYourTools:
         'Read the current NIST status page for the signature on-ramp and note which of your shortlisted schemes are still listed, so your plan rests on the live round and not this snapshot.',
     },
@@ -51,9 +51,9 @@ const PARTS: WorkshopPart[] = [
     icon: GitCompare,
     frame: {
       shows:
-        'The nine signature candidates sorted by public key, signature or combined size at the NIST Category 1 level, with a pick for each of four use cases among the schemes not withdrawn.',
+        'The nine signature candidates sorted by public key, signature or combined size at the NIST Category 1 level, with a pick for each of five use cases among the schemes not withdrawn.',
       limits:
-        'Only sizes are compared, and archival use is scored by size too because verification cost is not modelled. Entries use one representative parameter set, so a different set of the same scheme changes the order.',
+        'Only sizes are compared, and archival use is scored by size too because verification cost is not modeled. Entries use one representative parameter set, so a different set of the same scheme changes the order.',
       withYourTools:
         "Take the largest signature your protocol or firmware format can carry, sort this table by signature size and rule out any row above that limit, then check the survivors' own specifications for signing time on your hardware.",
     },
@@ -62,7 +62,7 @@ const PARTS: WorkshopPart[] = [
     id: 'cryptanalysis',
     title: 'Step 4: Cryptanalysis Timeline',
     description:
-      'Every attack and reparameterisation event, with the affected schemes and their response.',
+      'Every attack and reparameterization event, with the affected schemes and their response.',
     icon: ShieldOff,
     frame: {
       shows:
@@ -82,14 +82,14 @@ const PARTS: WorkshopPart[] = [
       shows:
         "The lesson's expectation for how each candidate may move after Round 3, set beside the earlier KEM selection history of ML-KEM, HQC, Classic McEliece, FrodoKEM and SIKE.",
       limits:
-        "The buckets and the phase list are the lesson's own forecast and not a NIST schedule, as NIST has named no standardisation year. The KEM history is a pattern to reason from, and signatures may not follow it.",
+        "The buckets and the phase list are the lesson's own forecast and not a NIST schedule, as NIST has named no standardization year. The KEM history is a pattern to reason from, and signatures may not follow it.",
       withYourTools:
-        'Do not plan around a forecast date. Standardise your own signature choice on the published FIPS schemes now, and add an agility review to your calendar when NIST announces a draft.',
+        'Do not plan around a forecast date. Standardize your own signature choice on the published FIPS schemes now, and add an agility review to your calendar when NIST announces a draft.',
     },
   },
   {
     id: 'worldwide-map',
-    title: 'Step 6: Worldwide Standardisation Map',
+    title: 'Step 6: Worldwide Standardization Map',
     description:
       'Parallel, aligned, and overlay tracks: KpqC, CACR, ISO/IEC, IETF, ETSI, CRYPTREC, BSI, ANSSI.',
     icon: Globe,
@@ -107,7 +107,7 @@ const PARTS: WorkshopPart[] = [
 export const PQCCandidatesModule: FC = () => (
   <ModuleShell
     manifest={manifest}
-    title="PQC Candidates & Standardisation Lifecycle"
+    title="PQC Candidates & Standardization Lifecycle"
     description="How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026) across four math families, and the worldwide parallel tracks that decide what actually ships."
     learn={(api) => <CandidatesIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

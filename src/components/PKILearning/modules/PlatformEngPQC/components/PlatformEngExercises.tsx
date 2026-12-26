@@ -51,7 +51,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
       id: 'crqc-countdown',
       title: '2. CRQC Countdown — Compare confidentiality and authenticity windows',
       description:
-        'In the Quantum Threat Timeline (Step 2), select the illustrative 2030 scenario, then 2035. Compare the confidentiality and authenticity window counts for the 2026 sample cohort. Inspect the Runtime stage: why does its 1-hour SVID window not replace the separately stated 10+year payload window? Return to All Stages before comparing the findings below.',
+        'In the Quantum Threat Timeline (Step 2), select the illustrative 2030 scenario, then 2035. Compare the confidentiality and authenticity window counts for the 2026 sample cohort. Inspect the Runtime stage: why does its 1-hour SVID window not replace the separately stated 10+ year payload window? Return to All Stages before comparing the findings below.',
       badge: 'Timeline',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe: `${timelineFindings} Open bounds and ranges can leave an answer indeterminate. Signature/credential authenticity is distinct from recorded-payload confidentiality (HNDL). A window ending by the horizon does not protect newly issued classical credentials. These are explicit fictional planning inputs, not a forecast or a production migration result.`,
@@ -76,7 +76,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
       badge: 'Policy',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'The policy (CERT_MANAGER_MLDSA_POLICY) checks AdmissionReview inputs for cert-manager.io/v1 Certificate resources and fires a violation unless valid_mldsa_profile holds: (a) spec.privateKey.algorithm == "MLDSA" and size is 44, 65, 87, or omitted/0 (which uses the pinned snapshot’s ML-DSA-44 default), and (b) spec.signatureAlgorithm is absent or empty (explicit signatureAlgorithm values are rejected). Note that this targets an unreleased cert-manager snapshot with MLDSAPrivateKeys=true enabled on both controller and webhook — released v1.21.3 cannot issue it, and a policy pass does not prove certificate issuance without testing the real issuer, Secret, and renewal.',
+        'The policy (CERT_MANAGER_MLDSA_POLICY) checks AdmissionReview inputs for cert-manager.io/v1 Certificate resources and fires a violation unless valid_mldsa_profile holds: (a) spec.privateKey.algorithm == "MLDSA" and size is 44, 65, 87, or omitted/0 (which uses the pinned snapshot’s ML-DSA-44 default), and (b) spec.signatureAlgorithm is absent or empty (explicit signatureAlgorithm values are rejected). Note that this targets a pre-release cert-manager snapshot with MLDSAPrivateKeys=true enabled on both controller and webhook — released v1.21.3 cannot issue it (1.22.0 added ML-DSA as an alpha feature, not tested here), and a policy pass does not prove certificate issuance without testing the real issuer, Secret, and renewal.',
       config: { step: 3 },
     },
     {

@@ -2,13 +2,19 @@
 /**
  * Provenance Algorithm Check.
  *
- * Pick a signature algorithm and see whether C2PA 2.4 allows it for generating new claim
+ * Pick a signature algorithm and see whether C2PA 2.5 allows it for generating new claim
  * signatures. Every verdict follows from the specification’s allowed list; the tool adds no
  * rating and no timeline.
  */
 import { useState } from 'react'
 import { BadgeCheck, BadgeX, Stamp } from 'lucide-react'
-import { C2PA_EDITION, C2PA_FACTS, CANDIDATES, COSE_PQ_DOCUMENTS } from '../data/provenanceData'
+import {
+  C2PA_EDITION,
+  C2PA_FACTS,
+  C2PA_VERSIONS,
+  CANDIDATES,
+  COSE_PQ_DOCUMENTS,
+} from '../data/provenanceData'
 import { RoleButton } from '@/components/grammar'
 
 export const ProvenanceAlgorithmCheck = () => {
@@ -27,6 +33,7 @@ export const ProvenanceAlgorithmCheck = () => {
             <p className="text-sm text-muted-foreground">
               Is this algorithm allowed for new claim signatures in {C2PA_EDITION}?
             </p>
+            <p className="text-sm text-muted-foreground">{C2PA_VERSIONS}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Candidate algorithm">
@@ -72,7 +79,7 @@ export const ProvenanceAlgorithmCheck = () => {
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
-        <h4 className="type-block-title">What a post-quantum signature would also touch</h4>
+        <h4 className="type-block-title">What a post-quantum signature also touches</h4>
         <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
           <li>{C2PA_FACTS.cose}</li>
           <li>{COSE_PQ_DOCUMENTS.mlDsa}</li>

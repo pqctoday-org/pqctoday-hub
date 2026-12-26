@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * Whether a compliance framework binds organisations like yours, read from the
+ * Whether a compliance framework binds organizations like yours, read from the
  * compliance file's `binding_status` column. The words are the Timeline's own
  * `binding_force` vocabulary, so one set of words means the same thing across
  * both datasets.
@@ -69,7 +69,7 @@ export const BINDING_GROUP_META: Record<
   binding: {
     label: 'Binding',
     chip: 'Binding',
-    description: 'A law, regulation or enforceable rule that applies to organisations like yours',
+    description: 'A law, regulation or enforceable rule that applies to organizations like yours',
     dot: 'bg-status-error',
   },
   guidance: {
@@ -82,7 +82,7 @@ export const BINDING_GROUP_META: Record<
   unclassified: {
     label: 'Not yet classified',
     chip: 'Not yet classified',
-    description: 'Not yet reviewed for whether it binds organisations like yours',
+    description: 'Not yet reviewed for whether it binds organizations like yours',
     dot: 'bg-muted-foreground',
   },
 }
@@ -99,7 +99,7 @@ export const BINDING_GROUP_META: Record<
  *
  * In scope, a `mandatory_for_scope` framework reads "Binding for its scope"
  * (owner decision, executive journey audit, 15 Oct 2026): it binds only the
- * systems or organisations its own text names, e.g. FIPS 140-3 and US federal
+ * systems or organizations its own text names, e.g. FIPS 140-3 and US federal
  * systems, so a bare "Binding" overstates it even for a reader in scope.
  */
 export type BindingChip = BindingGroup | 'elsewhere' | 'scoped'
@@ -107,7 +107,7 @@ export type BindingChip = BindingGroup | 'elsewhere' | 'scoped'
 export const BINDING_SCOPED_META = {
   chip: 'Binding for its scope',
   description:
-    'Binding only for the systems or organisations its own text names; check whether yours are covered',
+    'Binding only for the systems or organizations its own text names; check whether yours are covered',
 } as const
 
 export const BINDING_ELSEWHERE_META = {

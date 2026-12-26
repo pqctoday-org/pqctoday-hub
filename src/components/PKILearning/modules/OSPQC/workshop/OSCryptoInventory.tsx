@@ -39,7 +39,7 @@ const CRYPTO_COMPONENTS: CryptoComponent[] = [
     component: 'SSH Daemon (sshd)',
     category: 'Remote Access',
     currentAlgorithm: 'RSA-4096 / Ed25519 host keys + ECDH key exchange',
-    osDependency: 'OpenSSH (libcrypto / liboqs)',
+    osDependency: 'OpenSSH (libcrypto)',
     quantumRisk: 'critical',
     migrationEffort: 'medium',
     notes:
@@ -75,8 +75,7 @@ const CRYPTO_COMPONENTS: CryptoComponent[] = [
     osDependency: '/etc/ssl/certs (Linux) / Keychain (macOS) / CertMgr (Windows)',
     quantumRisk: 'high',
     migrationEffort: 'low',
-    notes:
-      "Root CA bundle requires adding PQC trust anchors. Browsers and OS vendors are tracking parallel PQC root programs. ISRG (Let's Encrypt) planning PQC intermediate CA.",
+    notes: 'Root CA bundle requires adding PQC trust anchors.',
   },
   {
     id: 'curl-wget',

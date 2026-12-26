@@ -27,7 +27,7 @@ describe('Authored acceleration diagrams preserve their evidence limits', () => 
     expect(screen.getByText(/different from mathematical impossibility/)).toHaveTextContent(
       /does not establish a platform’s capability or the absence of a CPU in a complete SoC/
     )
-    expect(screen.queryByText(/NPU quantisation rounds by design/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/NPU quantization rounds by design/)).not.toBeInTheDocument()
     expect(screen.queryByText(/fixed-function NPU has no such neighbour/)).not.toBeInTheDocument()
   })
 

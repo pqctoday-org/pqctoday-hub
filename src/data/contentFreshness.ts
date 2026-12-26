@@ -200,9 +200,9 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
   {
     id: 'acvp-core-protocol-draft-01',
     claim:
-      'ACVP core protocol is draft-ietf-acvp-spec-01, published 2 Oct 2026 and expiring 5 Apr 2027',
+      'ACVP core protocol has the document name draft-ietf-acvp-spec-01; NIST re-dates the live page when it republishes it (dated 16 Dec 2026 as read on 24 Dec 2026)',
     source: 'src/components/PKILearning/modules/AcvpLabWorkflow/data/sources.ts',
-    asOf: '2026-10-16',
+    asOf: '2026-12-24',
     recheck: 'https://pages.nist.gov/ACVP/draft-fussell-acvp-spec.html',
   },
   {
@@ -221,7 +221,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
       'EUCC legal text (CIR 2024/482 as amended by 2024/3144 and 2025/2462): AVA_VAN-based levels, CC 3.1 R5 allowed until 31 Dec 2027, Art 3(4) eIDAS PP carve-out, minor change → no new certificate, Annex I/II contents',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://eur-lex.europa.eu/eli/reg_impl/2024/482/oj/eng',
   },
   {
@@ -239,7 +239,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
       'ENISA EUCC guidelines and state-of-the-art list: FPT_PHP interpretation for EN 419221-5 v1 (final via 2025/2462), product-series methodology v1, change-scenarios v1, vulnerability-management v1.1',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck:
       'https://certification.enisa.europa.eu/certification-library/eucc-certification-scheme_en',
   },
@@ -249,7 +249,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
       'CCRA CC:2022 transition policy CCMC-2023-04-001: CC 3.1 R5 starts until 30 Jun 2024; exact-conformance PP products until 31 Dec 2025; CC 3.1 PP claims until 31 Dec 2027',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://www.commoncriteriaportal.org/cc/index.cfm',
   },
   {
@@ -275,7 +275,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim: 'CCRA assurance continuity CCDB-015 v3.1 (29 Feb 2024) is the current version',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck:
       'https://www.commoncriteriaportal.org/files/operatingprocedures/CCDB-014-v3.1-2024-February-29-Final-Assurance_Continuity.pdf',
   },
@@ -285,7 +285,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
       'CCMC-011 v1.0 CCRA/EUCC co-existence (19 Mar 2025) and SOG-IS ceasing to issue certificates on 27 Feb 2026',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://www.sogis.eu/',
   },
   {
@@ -294,7 +294,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
       'EN 419221-5 PP: ANSSI-CC-PP-2016/05 (v0.15) + M01 (v1.0), CC 3.1 R4, EAL4+AVA_VAN.5; no CC:2022 revision listed on the CC portal',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://www.commoncriteriaportal.org/pps/index.cfm',
   },
   {
@@ -303,7 +303,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
       'Security IC Platform PP BSI-CC-PP-0084-V2-2026 (v2.0, CC:2022 R1, certified 25 Feb 2026, EAL4+ALC_DVS.2/ALC_FLR.2/AVA_VAN.5) is the current version',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://www.commoncriteriaportal.org/pps/index.cfm',
   },
   {
@@ -312,7 +312,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
       'eIDAS QSCD rules: Art 30(3a) 5-year/2-year cycle; Decision 2016/650 in force; CIR 2025/1567 (applies 19 Aug 2027) and 2025/1570 (applies 19 Dec 2025); open question whether a newer act lists EN 419221-5/EN 419241-2',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32025R1567',
   },
   {
@@ -320,7 +320,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Claim-decoder fixture: TrustWay Proteccio ANSSI-CC-2025/09 (EAL4 augmented ADV_IMP.2, ALC_CMC.5, ALC_DVS.2, ALC_FLR.3, AVA_VAN.5; CCRA at EAL2+ALC_FLR.3; valid to 31 Mar 2030)',
     source: 'src/components/PKILearning/modules/CcEuccCertification/data/ccEuData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://messervices.cyber.gouv.fr/visas/ANSSI-CC-2025-09-certificat.pdf',
   },
   {
@@ -328,7 +328,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Claim-decoder fixture: nShield5s v13.5.1 CSA_CC_23004 (EAL4 augmented ALC_FLR.2, AVA_VAN.5; valid till 23 Sep 2029)',
     source: 'src/components/PKILearning/modules/CcEuccCertification/data/ccEuData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck:
       'https://www.commoncriteriaportal.org/files/epfiles/%5BCER%5D%20nShield5s%20Hardware%20Security%20Module%20Certificate%20Report.pdf',
   },
@@ -337,7 +337,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Claim-decoder fixture: EUCC-3110-2025-12-2500098-01 Cisco Nexus 9000 (EUCC substantial, AVA_VAN.1, EAL1+ALC_FLR.2+ASE_SPD.1, NDcPP v3.0e; expiry Dec 2030)',
     source: 'src/components/PKILearning/modules/CcEuccCertification/data/ccEuData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://certification.enisa.europa.eu/certificates/eucc-3110-2025-12-2500098-01_en',
   },
 
@@ -347,15 +347,15 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Crypto Product Certification: all FIPS 140-2 certificates moved to the CMVP Historical list on 21/22 September 2026 (scheme clock)',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://csrc.nist.gov/Projects/FIPS-140-3-Transition-Effort',
   },
   {
     id: 'cert-shared-eo-14412-cmvp-revision',
     claim:
-      'Crypto Product Certification: EO 14412 §6(b) CMVP process revision is due ≈ 19 December 2026 and has not yet changed the CMVP',
+      'Crypto Product Certification: EO 14412 §6(b) CMVP process revision was due 19 December 2026; no public overhaul of the CMVP announced as of 24 December 2026',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://www.federalregister.gov/d/2026-12909',
   },
   {
@@ -363,7 +363,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Crypto Product Certification: the PTS listing’s expiry table gives HSM v4.x requirements approval June 2027 and device models April 2033, and v3.x device models April 2028',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck:
       'https://www.pcisecuritystandards.org/wp-content/uploads/2026/03/UPDATED2-Extension-of-Expiration-of-the-PCI-PTS-HSM-v4v3.pdf',
   },
@@ -372,7 +372,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Crypto Product Certification: EUCC CC 3.1 R5 certificates (CIR 2024/3144) and CC:2022 ST claims of CC 3.1 PPs (CCMC-2023-04-001) end 31 December 2027',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R3144',
   },
   {
@@ -380,15 +380,15 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Crypto Product Certification: SP 1800-40B is an Initial Public Draft (15 April 2026, comments closed 1 June 2026) covering first submissions only',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://www.nccoe.nist.gov/sites/default/files/2026-04/nist-sp-1800-40b-ipd.pdf',
   },
   {
     id: 'cert-shared-pqc-level3-certificates',
     claim:
-      'Crypto Product Certification: four active FIPS 140-3 Level 3 certificates approve ML-KEM and ML-DSA (#5282, #5450, #5497, #5503)',
+      'Crypto Product Certification: six active FIPS 140-3 Level 3 certificates approve ML-KEM and ML-DSA (#5282, #5450, #5497, #5503, #5567, #5588)',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules/search',
   },
@@ -405,7 +405,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Crypto Product Certification: the v5.0 announcement and the listing definitions name no PQC algorithm, parameter set or deadline; the PTS listing PQC notation marks only that PQC support exists',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://listings.pcisecuritystandards.org/popups/pts_device.php?appnum=4-80032',
   },
   {
@@ -422,7 +422,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Crypto Product Certification: under CIR 2025/2462 a minor EUCC change yields a maintenance report and no new certificate',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32025R2462',
   },
   {
@@ -430,7 +430,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Crypto Product Certification: national EU CC schemes ceased under 2024/482; SOG-IS stopped issuing certificates on 27 February 2026; EUCC certificates can carry the CCRA mark (CCMC-011)',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/coreData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://www.commoncriteriaportal.org/',
   },
   {
@@ -438,7 +438,7 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Crypto Product Certification: whether a PCI operational standard accepts a FIPS 140 certificate in place of a PTS approval is set in its own requirement text and is not stated; P2PE v3.2 is current',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/coreData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-24',
     recheck: 'https://www.pcisecuritystandards.org/standards/point-to-point-encryption-p2pe/',
   },
 ].sort((a, b) => a.id.localeCompare(b.id))

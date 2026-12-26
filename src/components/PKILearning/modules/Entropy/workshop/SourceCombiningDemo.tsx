@@ -3,7 +3,7 @@
 // Combining Sources workshop — Entropy remediation plan P0.3 and P0.5
 // (2026-09-24). Health tests now run on the RAW source samples, before
 // conditioning (SP 800-90B §4.3 item 6); diagnostics on the final output are
-// labelled "demonstration only — not entropy validation"; HKDF is not presented
+// labeled "demonstration only — not entropy validation"; HKDF is not presented
 // as a DRBG or an SP 800-90C construction; and the old "remains secure"
 // conclusion is replaced by an assessment driven by stated assumptions that
 // can end in "not enough evidence" or "construction is unsafe".
@@ -824,11 +824,11 @@ export const SourceCombiningDemo: React.FC = () => {
                   credited >= REQUIRED_ENTROPY ? 'text-status-success' : 'text-status-error'
                 }
               >
-                {credited >= REQUIRED_ENTROPY ? 'meet it' : 'not meet it'}
+                {credited >= REQUIRED_ENTROPY ? 'be enough' : 'be too little'}
               </strong>
-              ; one {conditionerBound.outputBits}-bit conditioned block (Step 4) never can. A
-              256-bit full-entropy conditioned block needs {FULL_ENTROPY_256} bits (output_len + 64,
-              SP 800-90C §3.2.2.2):{' '}
+              ; one {conditionerBound.outputBits}-bit conditioned block (Step 4) is always too
+              little. A 256-bit full-entropy conditioned block needs {FULL_ENTROPY_256} bits
+              (output_len + 64, SP 800-90C §3.2.2.2):{' '}
               <strong
                 className={
                   credited >= FULL_ENTROPY_256 ? 'text-status-success' : 'text-status-error'

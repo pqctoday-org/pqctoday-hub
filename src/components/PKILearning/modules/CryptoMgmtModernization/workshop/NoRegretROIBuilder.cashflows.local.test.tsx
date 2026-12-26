@@ -105,7 +105,7 @@ describe('inspectable ROI cashflow schedule', () => {
       within(card).queryByRole('button', { name: /Use the study value/ })
     ).not.toBeInTheDocument()
   })
-  it('colours the Scenario A return label red when the return is negative, green otherwise', () => {
+  it('colors the Scenario A return label red when the return is negative, green otherwise', () => {
     render(<NoRegretROIBuilder />)
     const label = () =>
       within(screen.getByRole('region', { name: 'Scenario A results' })).getByText('3-year ROI')

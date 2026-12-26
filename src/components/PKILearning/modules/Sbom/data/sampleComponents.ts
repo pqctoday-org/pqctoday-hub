@@ -46,6 +46,8 @@ export const SAMPLE_COMPONENTS: SampleComponent[] = [
 
 export const SBOM_DOCUMENT_META = {
   documentName: 'payments-service-1.4.0.sbom',
-  createdBy: 'Tool: cdxgen-10.4.0',
+  author: 'Example Payments Ltd (a fictional company)',
+  toolName: 'cdxgen',
+  toolVersion: '10.4.0',
   created: '2026-06-30T09:15:00Z',
 }

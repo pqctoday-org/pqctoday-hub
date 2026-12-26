@@ -65,6 +65,8 @@ export interface RoleGuideData {
   knowledgeDomains: KnowledgeDomain[]
 
   /** Step 3: How to Act */
+  /** Time frames to show in place of the default phase chips. */
+  phaseLabels?: Partial<Record<ActionItem['phase'], string>>
   actionItems: ActionItem[]
   quickWins: QuickWin[]
   kpiMetrics: KpiMetric[]

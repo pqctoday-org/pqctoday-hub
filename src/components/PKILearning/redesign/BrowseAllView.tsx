@@ -525,7 +525,7 @@ export const BrowseAllView = ({
         {
           id: 'detailed-progress',
           title: 'Detailed progress',
-          summary: 'Completed, in-progress, and not-started breakdown across the catalogue',
+          summary: 'Completed, in-progress, and not-started breakdown across the catalog',
           count: `${completedCount} / ${TOTAL_MODULE_COUNT} completed`,
           content: (
             <StatTiles

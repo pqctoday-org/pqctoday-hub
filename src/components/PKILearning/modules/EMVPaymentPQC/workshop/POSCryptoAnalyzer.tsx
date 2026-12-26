@@ -47,7 +47,7 @@ function CreditCardIcon() {
 
 // Resource constraint matrix algorithm subset
 const RESOURCE_MATRIX_ALGORITHMS = PQC_ALGORITHM_SIZES.filter((a) =>
-  ['ML-KEM-768', 'FN-DSA-512 (Falcon)', 'ML-DSA-44', 'RSA-2048 (current)'].some((name) =>
+  ['ML-KEM-768', 'FN-DSA-512 (Falcon)', 'ML-DSA-44', 'RSA-1984 (EMV maximum)'].some((name) =>
     a.algorithm.includes(name.split(' ')[0])
   )
 )

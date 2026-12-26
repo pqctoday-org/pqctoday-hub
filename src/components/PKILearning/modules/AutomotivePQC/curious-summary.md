@@ -14,4 +14,4 @@ Automotive manufacturers should plan for post-quantum signatures (like LMS/HSS o
 
 ## How Automotive PQC is changing in practice
 
-Automotive standard bodies are racing to update the secure-by-design hardware specifications to handle the significantly larger file sizes of Post-Quantum signatures, ensuring that the heavy math can run smoothly on resource-constrained microcontrollers.
+Most vehicle standards do not yet include post-quantum algorithms. Post-quantum signatures are much larger than today's, and the small chips in vehicles have to be able to handle them.

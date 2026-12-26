@@ -31,7 +31,7 @@ export function plannedVerificationSample(): VerifyState {
     ],
     closure: {
       decision:
-        'Sample planning only. Define future service-specific verification and closure requirements before programme approval. Connection checks do not cover archive recovery or software signature verification.',
+        'Sample planning only. Define future service-specific verification and closure requirements before program approval. Connection checks do not cover archive recovery or software signature verification.',
       signOffBy: '',
       signOffDate: '',
       bauOwners: {

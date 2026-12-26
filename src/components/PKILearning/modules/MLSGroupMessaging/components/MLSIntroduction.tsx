@@ -40,15 +40,17 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
               <Network size={28} />
             </div>
             <div className="flex-1">
-              <h2 className="type-section-title">Group messaging at scale, with PQC custody</h2>
+              <h2 className="type-section-title">
+                Group messaging at scale, with PKCS#11 key custody
+              </h2>
               <p className="mt-2 text-muted-foreground">
                 The Messaging Layer Security protocol (RFC 9420) provides asynchronous group key
                 establishment with forward secrecy and, conditionally, post-compromise security
                 (once a committed fresh leaf key replaces the compromised one) for groups from two
                 to thousands. Our
                 <span className="text-primary"> openmls_pqctoday_crypto</span> Rust provider wires
-                the OpenMLS reference implementation to PKCS#11 v3.2 so signature keys are held as
-                token objects of a PKCS#11 module (a software token in this sample).
+                the OpenMLS library to PKCS#11 v3.2 so signature keys are held as token objects of a
+                PKCS#11 module (a software token in this sample).
               </p>
             </div>
           </div>
@@ -68,8 +70,8 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
             <GitBranch size={20} className="text-primary mb-2" />
             <h3 className="type-block-title">PQ ciphersuites</h3>
             <p className="text-sm text-muted-foreground mt-1">
-              <span className="text-foreground">draft-ietf-mls-pq-ciphersuites-08</span> (18
-              November 2026) proposes eleven hybrid and pure ML-KEM cipher suites. The first eight
+              <span className="text-foreground">draft-ietf-mls-pq-ciphersuites-09</span> (23
+              December 2026) proposes eleven hybrid and pure ML-KEM cipher suites. The first eight
               retain traditional signatures. Their post-quantum confidentiality claim covers passive
               attackers.
             </p>

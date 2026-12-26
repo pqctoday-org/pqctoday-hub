@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { createHash, createPublicKey, X509Certificate } from 'node:crypto'
+import { AsnConvert } from '@peculiar/asn1-schema'
+import { ContentInfo, SignedData } from '@peculiar/asn1-cms'
 import samples from '../data/emailSizeSamples.json'
 import { certificateFieldComparison } from '../data/emailSigningConstants'
 import {
@@ -13,7 +15,7 @@ const subject = 'PQC workshop test message'
 describe('Complete captured email encodings', () => {
   it.each([
     [0, 1101, 1545, 422, 2018, 384],
-    [1, 5524, 7539, 1974, 9312, 1952],
+    [1, 5524, 7538, 1974, 9345, 1952],
   ])(
     'sample %i agrees with independent decoded encodings',
     (index, derBytes, pemBytes, spkiBytes, cmsBytes, componentBytes) => {
@@ -98,6 +100,12 @@ describe('Complete captured email encodings', () => {
     expect(rows.find((r) => r.field === 'Extension OIDs')?.rsaValue).toBe(
       a.extensions.join(', ') || 'none'
     )
+  })
+  it('captured ML-DSA-65 message declares SHA-512 (RFC 9882)', () => {
+    const cms = decodeSampleBase64(samples.samples[1].cmsBase64)
+    const ci = AsnConvert.parse(cms.slice().buffer, ContentInfo)
+    const data = AsnConvert.parse(ci.content, SignedData)
+    expect(data.signerInfos[0].digestAlgorithm.algorithm).toBe('2.16.840.1.101.3.4.2.3')
   })
   it('rejects malformed/truncated DER, different payload, mismatched embedded certificate and header injection', () => {
     const [rsa, pq] = samples.samples

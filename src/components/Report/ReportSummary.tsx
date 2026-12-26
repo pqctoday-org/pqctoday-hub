@@ -171,7 +171,7 @@ export function ReportSummary({
       <ReportCswp39Nav reveal={reveal} />
       {!comprehensive && (
         <BlockFrame
-          title="Prioritised backlog"
+          title="Prioritized backlog"
           hideTitle={false}
           aside="needs the full assessment"
           status="empty"

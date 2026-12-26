@@ -10,6 +10,7 @@ import {
   MEMORY_ENCRYPTION_ENGINES,
   QUANTUM_THREAT_VECTORS,
 } from './attestationData'
+import { TEE_ARCHITECTURES } from './teeArchitectureData'
 
 const flow = (id: string) => {
   const f = ATTESTATION_FLOWS.find((x) => x.id === id)
@@ -135,5 +136,22 @@ describe('memory-encryption upgrade advice', () => {
     expect(vector?.pqcSolution).toMatch(/not a replacement/i)
     expect(vector?.pqcSolution).toMatch(/only while the value stays encrypted/i)
     expect(vector?.pqcSolution).toMatch(/threat model and version limits still apply/i)
+  })
+})
+
+describe('readiness and vulnerability describe attestation itself', () => {
+  it('gives Nitro no attestation readiness on the strength of KMS features', () => {
+    expect(
+      ATTESTATION_FLOWS.find((f) => f.id === 'aws-nitro-attestation')?.pqcMigrationStatus
+    ).toBe('none')
+    expect(TEE_ARCHITECTURES.find((t) => t.id === 'aws-nitro')?.pqcReadiness).toBe('none')
+  })
+
+  it('marks the Nitro-to-KMS leg vulnerable and names the RSA certificate chain for AMD', () => {
+    const steps = ATTESTATION_FLOWS.flatMap((f) => f.steps)
+    expect(steps.find((s) => s.id === 'nitro-3')?.quantumVulnerable).toBe(true)
+    expect(steps.find((s) => s.id === 'snp-4')?.cryptoUsed).toContain(
+      'RSA-4096 PSS (certificate chain)'
+    )
   })
 })

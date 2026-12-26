@@ -131,7 +131,7 @@ export function RestartTestExplanation() {
   return (
     <section aria-label="How to interpret restart tests" className="space-y-2 text-sm">
       <p>
-        A source can look healthy during a long run but repeat predictable behaviour whenever it
+        A source can look healthy during a long run but repeat predictable behavior whenever it
         starts again. Each row contains samples from one restart; each column compares the same
         sample position across restarts.
       </p>

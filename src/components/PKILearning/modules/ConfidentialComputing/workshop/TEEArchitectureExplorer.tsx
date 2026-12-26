@@ -37,7 +37,8 @@ const PQC_ITEMS = [
   { id: 'All', label: 'All Readiness' },
   { id: 'production', label: 'Production' },
   { id: 'preview', label: 'Preview' },
-  { id: 'planned', label: 'Planned' },
+  { id: 'announced', label: 'Announced, no date' },
+  { id: 'module-estimate', label: 'Module estimate' },
   { id: 'community-only', label: 'Community Only' },
   { id: 'none', label: 'None' },
 ]
@@ -45,7 +46,8 @@ const PQC_ITEMS = [
 const PQC_READINESS_LABELS: Record<PQCReadiness, string> = {
   production: 'Production',
   preview: 'Preview',
-  planned: 'Planned',
+  announced: 'Announced, no date',
+  'module-estimate': 'Module estimate',
   'community-only': 'Community',
   none: 'None',
 }

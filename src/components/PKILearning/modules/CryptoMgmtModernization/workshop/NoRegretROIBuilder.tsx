@@ -342,7 +342,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
         <p role="status" className="text-sm text-muted-foreground">
           Counts use only the last imported valid components sample, including zero for absent
           categories. The current Step 3 draft may differ. A partial inventory does not establish
-          whole-organisation counts. Other rates and costs remain illustrative assumptions.
+          whole-organization counts. Other rates and costs remain illustrative assumptions.
         </p>
       )}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -995,7 +995,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
             Model limitations: recurring streams use constant annual inputs; the fixed M&A saving
             ends after its realization period and the stock benefit occurs once at horizon end.
             Streams must represent distinct costs to avoid overlap. There is no Monte Carlo analysis
-            or evidence that these sample assumptions apply to an organisation. For full board
+            or evidence that these sample assumptions apply to an organization. For full board
             modeling, pair with the Business Case module (LM-036).
           </p>
         </MathModel>

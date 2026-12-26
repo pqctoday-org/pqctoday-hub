@@ -451,7 +451,7 @@ export async function runMlkemAcvpSection(ctx: MldsaAcvpSectionCtx): Promise<voi
             (ok
               ? `ek[${ek.length} B] and dk[${dk.length} B] byte-equal to NIST expected`
               : `mismatch — ${observed}`) +
-            ' · seed supplied in the private-key template (§6.68.4 lists CKA_SEED as mechanism-contributed; accepting it as input is engine behaviour)' +
+            ' · seed supplied in the private-key template (§6.68.4 lists CKA_SEED as mechanism-contributed; accepting it as input is engine behavior)' +
             ` · ${srcTag(KG)}`,
           caseMeta: { ...meta, observed },
         })

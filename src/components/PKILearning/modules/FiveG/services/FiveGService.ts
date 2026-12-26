@@ -60,6 +60,7 @@ export class FiveGService {
     sharedSecretHex?: string
     kEncHex?: string
     kMacHex?: string
+    icbHex?: string
     encryptedMSINHex?: string
 
     macTagHex?: string

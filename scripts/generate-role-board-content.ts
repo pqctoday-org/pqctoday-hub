@@ -10,7 +10,7 @@
  * WHY VITE SSR, NOT A PLAIN IMPORT. `personaConfig.ts` needs
  * `LIBRARY_ACTIVE_SOURCE_COUNT` / `REGULATORY_DATA_VERIFIED_DATE`
  * (`personaBoardLiveMetrics.ts`), which read `libraryData.ts` /
- * `authoritativeSourcesData.ts` — both call `import.meta.glob(...)` at module
+ * `trustedSourcesData.ts` — both call `import.meta.glob(...)` at module
  * scope, a Vite build-time macro that throws under plain Node/tsx execution
  * ("(intermediate value).glob is not a function"). Restructuring
  * `personaConfig.ts` to avoid this would mean extracting ~400 lines

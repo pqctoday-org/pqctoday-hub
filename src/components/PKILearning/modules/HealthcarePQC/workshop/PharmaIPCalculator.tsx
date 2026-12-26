@@ -489,7 +489,7 @@ export const PharmaIPCalculator: React.FC = () => {
         />
         <div className="flex justify-between type-small text-muted-foreground mt-1">
           <span>2028 (aggressive)</span>
-          <span>2035 (consensus)</span>
+          <span>2035 (moderate)</span>
           <span>2042 (conservative)</span>
         </div>
       </div>

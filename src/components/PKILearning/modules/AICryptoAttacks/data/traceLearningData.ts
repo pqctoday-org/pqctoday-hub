@@ -8,7 +8,7 @@
  * template separation versus a toy shift-tolerant classifier indicator.
  *
  * SAFETY: Contains NO real-device trace data, NO STM32/ChipWhisperer parameters,
- * and NO trained ML model or weights artefact.
+ * and NO trained ML model or weights artifact.
  */
 
 export interface SyntheticTraceComparison {
@@ -66,7 +66,7 @@ export function generateSyntheticTraceComparison(params: {
       'Clock jitter smears fixed time-window alignment, dropping the naive template score while a shift-tolerant feature remains more resilient—illustrating the intuition behind Cagli et al. (AI-4.1).'
   } else if (maskingOrder >= 2) {
     interpretation =
-      'Higher masking order lowers single-point signal amplitude in inverse proportion to the order, requiring substantially more traces and multivariate feature combination before either toy indicator rises—consistent with Wang et al. (AI-4.2) and PROACT 2025 (AI-4.4).'
+      'In this toy model, a higher masking order divides the signal by the order, so both toy indicators fall. In real attacks, Wang et al. (AI-4.2) needed more repetitions against 2nd- and 3rd-order masking than against 1st-order, and PROACT 2025 (AI-4.4) warns that higher-order masking may still be vulnerable.'
   }
 
   return {

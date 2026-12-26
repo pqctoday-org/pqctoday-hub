@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'exec-quantum-impact',
   version: '1.3.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('NSA CNSA 2.0'),
@@ -71,7 +71,7 @@ export const content: ModuleContent = {
     overview:
       'The Executive Quantum Impact module equips C-suite leaders, CISOs, and board members with the strategic context and decision-making tools needed to act on the quantum computing threat. It addresses the six most material business risks (HNDL data exposure, regulatory milestones, board oversight, vendor supply chain, competitive disadvantage, and cyber insurance questions), provides a nine-criterion organizational evidence-scope checklist, and walks through building an actionable PQC migration roadmap framed for executive and board oversight.',
     keyConcepts:
-      'Harvest Now, Decrypt Later (HNDL) — adversaries are recording encrypted traffic today to decrypt once a cryptographically relevant quantum computer (CRQC) arrives; data with long confidentiality requirements (health records, IP, state secrets) is already at risk regardless of the CRQC timeline; the HNDL window is the margin by which data shelf life plus migration duration exceeds the years until a CRQC is available.',
+      'Harvest Now, Decrypt Later (HNDL) — adversaries may be recording encrypted traffic today to decrypt once a cryptographically relevant quantum computer (CRQC) arrives; data that must stay confidential for a long time (health records, IP, state secrets) is exposed when its confidentiality period plus the time your migration takes is longer than the time until a CRQC arrives.',
     workshopSummary:
       'The workshop has 4 interactive steps: review executive decision drivers; identify priority learning needs; build a phased action plan; then answer an organizational evidence-scope checklist with Yes, No, or Unknown. The final step reports applicable drivers and unanswered questions rather than claiming to calculate organizational risk.',
     relatedStandards:

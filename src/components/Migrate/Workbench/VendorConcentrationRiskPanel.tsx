@@ -78,7 +78,7 @@ export function VendorConcentrationRiskPanel({
         <StatTiles
           title="At a glance"
           hideTitle={false}
-          aside="counted from the catalogue"
+          aside="counted from the catalog"
           info={
             <>
               <p>

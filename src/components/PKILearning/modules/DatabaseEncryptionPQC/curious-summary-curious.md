@@ -1,5 +1,5 @@
-The actual locking mechanism protecting modern databases (like AES-256) is incredibly robust and is already considered quantum-proof. However, these databases use a secondary, much weaker lock to wrap and protect the main key itself.
+The lock that protects the data in many databases (AES-256) is very strong, and quantum computers are not expected to break it. That data key is itself locked away by a second key, and what matters is what kind of lock that second one is.
 
-This creates a dangerous loophole. If a hacker steals the weaker, secondary lock today and saves it, they will eventually use a quantum computer to smash through it. Once they break that outer wrapper, they automatically get the incredibly strong master key inside, allowing them to decrypt the entire database.
+Some databases, such as SQL Server, lock the data key with an RSA key, which a large quantum computer could break. Others, such as Oracle, use an AES key there, which is much safer. Where it is RSA, someone who copies the locked data key and the data today could open both later.
 
-Fortunately, fixing this loophole doesn't involve moving massive amounts of data or shutting the servers down. Administrators simply need to upgrade that outer wrapper to use the new Post-Quantum math. The heavy-duty lock protecting the actual database data stays perfectly intact.
+The fix there is to replace that outer lock with a post-quantum one once your database and key manager offer it; most do not document one yet. Changing it does not mean scrambling all the data again, but it does not help with copies already stolen.

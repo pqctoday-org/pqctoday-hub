@@ -659,7 +659,7 @@ export function BusinessCenterView() {
     <div className="flex flex-col gap-2">
       <LearningFrameBanner
         kind="Worked example"
-        description="A reference Command Center organised around the NIST CSWP.39 Fig 3 strategic plan. Use it to learn the shape of a real PQC program — then build your own off-platform."
+        description="A reference Command Center organized around the NIST CSWP.39 Fig 3 strategic plan. Use it to learn the shape of a real PQC program — then build your own off-platform."
         densityLabel={density}
       />
       <ContextBanner

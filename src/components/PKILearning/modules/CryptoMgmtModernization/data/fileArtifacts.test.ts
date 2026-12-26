@@ -37,7 +37,7 @@ describe('file artifacts: authentication and key exchange are separate dependenc
     }
   })
 
-  it('keeps the symmetric Grover remark labelled as the idealized model', () => {
+  it('keeps the symmetric Grover remark labeled as the idealized model', () => {
     expect(row('disk-encryption-keys').notes).toMatch(/idealized Grover model/)
   })
 })

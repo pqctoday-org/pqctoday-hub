@@ -176,7 +176,7 @@ export function ObservationEvaluation() {
         missing its only positive: high accuracy can hide zero recall.
       </p>
       <p className="text-sm text-muted-foreground">
-        When evaluating your own production tools, obtain representative labelled examples, record
+        When evaluating your own production tools, obtain representative labeled examples, record
         false positives and false negatives for each intended question, and retain the dataset,
         labels, tool version and settings behind the counts. Check label quality and coverage
         separately. Signature validity protects signed bytes and assertions; it does not establish

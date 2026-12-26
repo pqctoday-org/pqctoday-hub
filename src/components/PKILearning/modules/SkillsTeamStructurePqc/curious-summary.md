@@ -8,8 +8,8 @@ The mix of skills PQC needs — deep cryptography, large-scale program managemen
 
 ### What to remember from Skills & Team Structure
 
-Team size follows your cryptographic estate, not your employee count. The rule of thumb is one dedicated person per 500 cryptographic "instances" (certificates, keys, TLS endpoints, HSMs) in the first couple of years, easing to one per 1,000 once tooling matures. A 50,000-person bank with a sprawling crypto estate needs a bigger team than a 200,000-person manufacturer whose crypto is concentrated in one platform.
+Team size follows your cryptographic estate, not your employee count. The rule of thumb is one dedicated person per 500 cryptographic "instances" (each one a record in your cryptographic inventory) in the first couple of years, easing to one per 1,000 once tooling matures. A 50,000-person bank with a sprawling crypto estate needs a bigger team than a 200,000-person manufacturer whose crypto is concentrated in one platform.
 
 ### How Skills & Team Structure is changing in practice
 
-Leading programs designate a "crypto champion" on every platform team — web, mobile, data, infrastructure, OT, identity — so the program scales without every developer becoming a cryptographer. Champions sign off on crypto readiness in design reviews and shepherd library upgrades, and after migration they become a permanent network, much like long-running security champion programs.
+The framework recommends naming a "crypto champion" on every platform team — web, mobile, data, infrastructure, OT, identity — so the program scales without every developer becoming a cryptographer. Champions sign off on crypto readiness in design reviews and shepherd library upgrades, and after migration they become a permanent network, much like long-running security champion programs.

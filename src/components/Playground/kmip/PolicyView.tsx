@@ -861,7 +861,7 @@ export function PolicyView({
                       <p className="mt-1.5 type-small text-muted-foreground">
                         "Create" = new key of this algorithm. "Protect" = Sign / Encrypt /
                         Encapsulate with an existing key. "Recover" = Verify / Decrypt / Decapsulate
-                        — the ops transition policies keep open so legacy artefacts stay readable; a
+                        — the ops transition policies keep open so legacy artifacts stay readable; a
                         denial here on an otherwise-allowed algorithm is a red flag. Sweeps run with
                         the governance tags supplied (classification, hybrid-partner, purpose), so
                         cells reflect the ALGORITHM verdict, not a missing tag.

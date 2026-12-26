@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the EMVPaymentPQC ModuleShell conversion.
  * Captured against the PRE-conversion module; proves the ModuleShell
- * conversion is behaviour-preserving.
+ * conversion is behavior-preserving.
  *
  * UPDATED 2026-07-30: the title and in-page description are re-pinned because
  * the module deliberately grew from cards-only to the whole financial-services

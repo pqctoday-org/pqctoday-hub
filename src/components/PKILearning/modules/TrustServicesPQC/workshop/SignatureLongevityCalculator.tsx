@@ -96,9 +96,9 @@ function ArchiveRenewalPractice() {
         for renewal and{' '}
         <a
           className="underline underline-offset-2"
-          href="https://www.rfc-editor.org/rfc/rfc3161.html#section-4"
+          href="https://www.rfc-editor.org/rfc/rfc3161.html#page-20"
         >
-          RFC 3161 §4
+          RFC 3161, Appendix B
         </a>{' '}
         for using a timestamp with a signature.
       </p>
@@ -200,8 +200,9 @@ export const SignatureLongevityCalculator = () => {
                 <>
                   Review this {horizon}-year archive’s validation policy and current evidence.
                   Preserve evidence from the original signing and renew archive protection before
-                  the active timestamp or hash becomes unacceptable. The work scales with the
-                  records already in the archive.
+                  the active timestamp or hash becomes unacceptable. How much work that is depends
+                  on how the archive was built: one time-stamp can cover many records through a hash
+                  tree, but a weakened hash means hashing the records again.
                 </>
               ) : (
                 <>
@@ -212,6 +213,11 @@ export const SignatureLongevityCalculator = () => {
                   renewal deadlines.
                 </>
               )}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              ETSI TS 119 312 V2.2.1 states this rule without a date: where protection against
+              quantum computers is required, RSA and ECDSA are not used alone. Use a hybrid or a
+              post-quantum signature.
             </p>
           </div>
         </div>

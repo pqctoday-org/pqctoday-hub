@@ -112,3 +112,33 @@ describe('PQCRiskManagement workshop step count', () => {
     expect(page).not.toMatch(/model residual risk/i)
   })
 })
+
+describe('PQCRiskManagement workshop wording', () => {
+  const openStep = (step: number) => {
+    render(
+      <EmbedProvider>
+        <MemoryRouter initialEntries={['/learn/pqc-risk-management']}>
+          <PQCRiskManagementModule />
+        </MemoryRouter>
+      </EmbedProvider>
+    )
+    fireEvent.click(screen.getByRole('tab', { name: 'Workshop' }))
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Step ${step}:`) }))
+    return () => (document.body.textContent ?? '').replace(/\s+/g, ' ')
+  }
+
+  it('calls the default year an interpolated midpoint, not a median of expert estimates', () => {
+    const page = openStep(1)()
+    expect(page).toContain('This is our interpolation, not a figure the survey gives')
+    expect(page).not.toMatch(/median/i)
+  })
+
+  it('does not read a shared heatmap cell as a systemic risk', () => {
+    const page = openStep(3)
+    for (const toggle of screen.queryAllByRole('button', { expanded: false })) {
+      fireEvent.click(toggle)
+    }
+    expect(page()).toContain('only have the same likelihood and impact ratings')
+    expect(page()).not.toMatch(/systemic risk/i)
+  })
+})

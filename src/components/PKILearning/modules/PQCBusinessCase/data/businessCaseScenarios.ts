@@ -5,7 +5,7 @@
  *
  * Migration cost and delay premium are industry-analyst estimates for a
  * mid-size org — illustrative, not cited figures. Everything else this step
- * needs (breach baseline and HNDL/CRQC modelling) is derived rather than
+ * needs (breach baseline and HNDL/CRQC modeling) is derived rather than
  * hand-maintained here: breach baseline from
  * roiBaselines.ts (IBM 2026 and historical sector values), quantum-risk modeling from breachCostModel.ts
  * (GRI 2025 CRQC curve + data-class shelf-life decay). Framework dates are

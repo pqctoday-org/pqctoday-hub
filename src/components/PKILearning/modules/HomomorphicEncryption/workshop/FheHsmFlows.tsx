@@ -757,7 +757,7 @@ export const EngineBadge: React.FC<{ status: EngineStatus }> = ({ status }) => (
 /**
  * Validation evidence for one step: signed, hash-pinned records from pqctoday-sandbox,
  * pqctoday-fhe (KV260) or pqctoday-cacp (MX95, MX95 Pro). Shows nothing claimed until a
- * record exists; a board run is labelled "software token on <board>", never hardware custody.
+ * record exists; a board run is labeled "software token on <board>", never hardware custody.
  */
 export const EvidenceLine: React.FC<{ flow: FheFlow; step: FlowStep }> = ({ flow, step }) => {
   const found = validationsFor(flow.id, step.id)

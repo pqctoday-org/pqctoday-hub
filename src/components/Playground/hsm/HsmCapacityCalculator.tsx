@@ -62,7 +62,7 @@ export function PqcReadinessVerdict({
         <p key={s.key} className="text-sm">
           {s.label}:{' '}
           {s.supported
-            ? `${format(s.requiredWithRedundancy)} modelled devices required; ${format(s.deployedHsms)} allocated. ${s.sufficient ? 'All sites meet the selected model.' : 'At least one site falls short of the selected model.'}`
+            ? `${format(s.requiredWithRedundancy)} modeled devices required; ${format(s.deployedHsms)} allocated. ${s.sufficient ? 'All sites meet the selected model.' : 'At least one site falls short of the selected model.'}`
             : `Unsupported operation: ${s.unsupportedAlgorithms.map((a) => ALGO_LABELS[a]).join(', ')}. No capacity result.`}
         </p>
       ))}

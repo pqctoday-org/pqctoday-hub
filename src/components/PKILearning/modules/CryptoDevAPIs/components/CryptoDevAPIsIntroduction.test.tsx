@@ -36,7 +36,7 @@ describe('CryptoDevAPIsIntroduction', () => {
     expect(text).not.toMatch(/recommended pattern/i)
   })
 
-  it('does not rank languages or promise constant-time behaviour from a language feature', () => {
+  it('does not rank languages or promise constant-time behavior from a language feature', () => {
     const text = sectionText('languages')
     expect(text).not.toMatch(/constant-time implementations with no runtime overhead/i)
     expect(text).not.toMatch(/Maximum performance/i)

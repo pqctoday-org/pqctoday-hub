@@ -7,37 +7,37 @@ import { CANDIDATES_BY_ID } from '../data/candidates'
 
 const KIND_ICON: Record<string, React.ReactNode> = {
   cryptanalysis: <ShieldOff size={14} className="text-status-error" />,
-  reparameterisation: <Wrench size={14} className="text-status-warning" />,
+  reparameterization: <Wrench size={14} className="text-status-warning" />,
   selection: <AlertTriangle size={14} className="text-status-info" />,
   milestone: <AlertTriangle size={14} className="text-primary" />,
-  standardisation: <AlertTriangle size={14} className="text-status-success" />,
+  standardization: <AlertTriangle size={14} className="text-status-success" />,
 }
 
 const KIND_TONE: Record<string, string> = {
   cryptanalysis: 'border-status-error/40 bg-status-error/5',
-  reparameterisation: 'border-status-warning/40 bg-status-warning/5',
+  reparameterization: 'border-status-warning/40 bg-status-warning/5',
   selection: 'border-status-info/40 bg-status-info/5',
   milestone: 'border-primary/30 bg-primary/5',
-  standardisation: 'border-status-success/40 bg-status-success/5',
+  standardization: 'border-status-success/40 bg-status-success/5',
 }
 
 const KIND_LESSON: Record<string, string> = {
   cryptanalysis:
-    'A cryptanalytic discovery — the public-review process at work. These events either eliminate a scheme or force a reparameterisation. Both are healthy outcomes.',
-  reparameterisation:
+    'A cryptanalytic discovery — the public-review process at work. These events either eliminate a scheme or force a reparameterization. Both are healthy outcomes.',
+  reparameterization:
     'A submission team responding to cryptanalysis by tightening parameters or switching to a more conservative field. The scheme itself survives; specific parameter sets do not.',
   selection: 'A NIST decision event — candidates move forward, fall behind, or are eliminated.',
   milestone: 'A process-level event — call opening, evaluation period start, etc.',
-  standardisation:
+  standardization:
     'A specification reaches FIPS-publishable form, or an existing standard is updated.',
 }
 
 export const CryptanalysisTimeline: React.FC = () => {
   const [expanded, setExpanded] = useState<string | null>(null)
 
-  // Only cryptanalysis + reparameterisation events are the focus here
+  // Only cryptanalysis + reparameterization events are the focus here
   const filtered = LIFECYCLE_EVENTS.filter(
-    (e) => e.kind === 'cryptanalysis' || e.kind === 'reparameterisation'
+    (e) => e.kind === 'cryptanalysis' || e.kind === 'reparameterization'
   )
 
   return (
@@ -46,7 +46,7 @@ export const CryptanalysisTimeline: React.FC = () => {
         <h3 className="type-block-title mb-2">Cryptanalysis is part of the process</h3>
         <p className="text-sm text-muted-foreground leading-relaxed">
           Every event below shaped the surviving candidates. Click an entry to see the schemes it
-          affected and how each team responded. The PQC standardisation portfolio is more
+          affected and how each team responded. The PQC standardization portfolio is more
           trustworthy <em>because</em> these attacks happened — not despite them.
         </p>
       </div>

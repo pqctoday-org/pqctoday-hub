@@ -3,6 +3,7 @@ import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { bytesToHex } from '@/services/crypto/FileUtils'
 import type { FiveGService } from '../FiveGService'
 import { normalizeX25519Public } from '../pscEnvelope'
+import { eciesSharedInfo } from './suciSharedInfo'
 
 let sharedSecretRunSequence = 0
 
@@ -73,13 +74,13 @@ export async function generateEphemeralKey(
         output: `${header}
 
 Step 1: Generating Ephemeral Key Pair...
-> C_GenerateKeyPair(CKM_EC_KEY_PAIR_GEN)
+> openssl genpkey -algorithm ${algo}
 
 [EDUCATIONAL] Ephemeral Private Key Hex:
 ${privHex.match(/.{1,64}/g)?.join('\n')}
 
 Step 2: Extracting Ephemeral Public Key...
-> Target: CKA_EC_POINT (Public Key Extraction)
+> openssl pkey -pubout
 
 [EDUCATIONAL] Ephemeral Public Key Hex:
 ${pubHex.match(/.{1,64}/g)?.join('\n')}
@@ -128,7 +129,7 @@ ${pubHex.match(/.{1,64}/g)?.join('\n')}
         return {
           output: `${header}
 Step 1: Generating Ephemeral ECC Key(X25519)...
-> C_GenerateKeyPair(CKM_EC_MONTGOMERY_KEY_PAIR_GEN)
+> openssl genpkey -algorithm x25519
 
 [EDUCATIONAL] Ephemeral Public Key Hex:
 ${pubHex.match(/.{1,64}/g)?.join('\n')}
@@ -165,6 +166,7 @@ function clearAgreementResults(ctx: FiveGService) {
     'sharedSecretHex',
     'kEncHex',
     'kMacHex',
+    'icbHex',
     'encryptedMSINHex',
     'macTagHex',
     'ciphertextHex',
@@ -261,7 +263,7 @@ export async function computeSharedSecret(
         }
 
         outputLog += `Step 1: X25519 Shared Secret(Classic)
-> C_DeriveKey(CKM_ECDH1_DERIVE)
+> openssl pkeyutl -derive
 > Z_ecdh(32 B):
 ${zEcdhHex}
 
@@ -502,7 +504,7 @@ Step 2: Home Network Public Key Input
   > ${hnPub}
 
 Step 3: ECDH Key Agreement(${profile === 'B' ? 'P-256' : 'Curve25519'})
-> C_DeriveKey(CKM_ECDH1_DERIVE)
+> openssl pkeyutl -derive
 
 Step 4: Output Shared Secret(Z)
 [EDUCATIONAL] Resulting Shared Secret(32 B):
@@ -535,30 +537,13 @@ export function buildKdfInput(
   return input
 }
 
-// Extract the raw public key bytes from a DER-encoded SubjectPublicKeyInfo blob.
-// Per 3GPP TS 33.501 §C.3.4, SharedInfo for ANSI X9.63 KDF must be the raw key bytes,
-// not the ASN.1 wrapper.
-//   X25519 SPKI DER: 44 bytes total — 12-byte OID header + 32-byte raw key
-//   P-256 SPKI DER:  91 bytes total — 26-byte OID/wrapper + 65-byte uncompressed EC point (04 prefix)
-//   NOTE: for Profile B, TS 33.501 Annex C specifies the 33-byte COMPRESSED ephemeral public
-//   key as SharedInfo; this demo currently passes the 65-byte uncompressed point below.
-//   Profile C hybrid: SharedInfo = raw X25519 ephemeral key (same offset as Profile A)
-//   Profile C pure PQC: SharedInfo = empty (no ephemeral EC key to bind in)
-function extractRawPubKeyBytes(
-  spkiHex: string,
-  profile: 'A' | 'B' | 'C',
-  pqcMode?: 'hybrid' | 'pure'
-): Uint8Array {
+// SharedInfo for the Profile C hybrid KDF: the 32-byte X25519 ephemeral key that is also sent.
+// Accepts the raw key or the exact X25519 SPKI and refuses anything else rather than guessing.
+// Pure PQC: empty (no ephemeral EC key to bind in). Profiles A and B use eciesSharedInfo().
+function profileCSharedInfo(spkiHex: string, pqcMode?: 'hybrid' | 'pure'): Uint8Array {
+  if (pqcMode === 'pure') return new Uint8Array(0)
   const spki = (spkiHex.match(/.{1,2}/g) ?? []).map((b) => parseInt(b, 16))
-  if (profile === 'A' && spki.length === 44) return new Uint8Array(spki.slice(12)) // X25519: 32 bytes
-  if (profile === 'B' && spki.length === 91) return new Uint8Array(spki.slice(26)) // P-256: 65 bytes (incl. 04 prefix)
-  if (profile === 'C') {
-    if (pqcMode === 'pure') return new Uint8Array(0) // pure PQC: SharedInfo = empty
-    // Hybrid: the 32-byte X25519 ephemeral key that is also transmitted. Accepts the raw key or
-    // the exact X25519 SPKI and refuses anything else rather than guessing.
-    return normalizeX25519Public(new Uint8Array(spki))
-  }
-  return new Uint8Array(spki) // unexpected length fallback
+  return normalizeX25519Public(new Uint8Array(spki))
 }
 
 export async function deriveKeys(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
@@ -572,6 +557,7 @@ export async function deriveKeys(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
     // A missing agreement is incomplete; never manufacture a key input.
     delete ctx.state.kEncHex
     delete ctx.state.kMacHex
+    delete ctx.state.icbHex
     delete ctx.state.encryptedMSINHex
     delete ctx.state.macTagHex
     delete ctx.state.cipherFile
@@ -580,12 +566,13 @@ export async function deriveKeys(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
     const z = new Uint8Array(secret.match(/.{2}/g)!.map((byte) => parseInt(byte, 16)))
     const zHex = bytesToHex(z)
 
-    // 2. SharedInfo = raw ephemeral public key bytes (per 3GPP TS 33.501 §C.3.4)
-    // Strip the ASN.1 SubjectPublicKeyInfo wrapper — X25519 offset=12, P-256 offset=26
+    // 2. SharedInfo = the ephemeral public key as it is sent (TS 33.501 Annex C.3)
     const ephPubHex = ctx.state.ephemeralPubKeyHex || ''
-    const sharedInfo = ephPubHex
-      ? extractRawPubKeyBytes(ephPubHex, profile, ctx.state.pqcMode)
-      : new Uint8Array(0)
+    const sharedInfo = !ephPubHex
+      ? new Uint8Array(0)
+      : profile === 'C'
+        ? profileCSharedInfo(ephPubHex, ctx.state.pqcMode)
+        : eciesSharedInfo(profile, ephPubHex)
 
     // 3. Iteration 1: Hash(Z || 0x00000001 || SharedInfo) => K_enc (128 bits)
     const kdfInput1 = ctx.buildKdfInput(z, 1, sharedInfo)
@@ -613,12 +600,11 @@ export async function deriveKeys(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
       throw new Error(`KDF iteration 2 failed - stdout: ${res2.stdout?.substring(0, 100)}`)
     }
 
-    // 5. Split: K_enc from block1, K_mac = 256 bits after K_enc
-    // Profile C (PQC): use full 256-bit block1 for AES-256
-    // Profile A/B: use first 128 bits of block1 for AES-128, then next 256 bits for HMAC
+    // 5. Split. Profiles A/B (TS 33.501 Annex C.3): encryption key (16 B) ‖ initial counter block
+    // (16 B) ‖ MAC key (32 B). Profile C is this project's own: block1 = AES-256 key, block2 = MAC key.
     ctx.state.kEncHex = profile === 'C' ? block1Hex : block1Hex.substring(0, 32)
-    ctx.state.kMacHex =
-      profile === 'C' ? block2Hex : block1Hex.substring(32) + block2Hex.substring(0, 32)
+    if (profile !== 'C') ctx.state.icbHex = block1Hex.substring(32, 64)
+    ctx.state.kMacHex = block2Hex
 
     const sharedInfoHex = bytesToHex(sharedInfo)
     return `${header}
@@ -627,23 +613,23 @@ Step 1: Input Shared Secret (Z)
   (Reading from ECDH output...)
 Z: ${zHex}
 
-Step 2: SharedInfo = raw ephemeral public key (per 3GPP TS 33.501 §C.3.4)
-  Note: ASN.1/SPKI wrapper stripped — ${profile === 'A' ? '32 B X25519 key' : profile === 'B' ? '65 B uncompressed P-256 point (demo; spec: 33 B compressed key per TS 33.501 Annex C)' : sharedInfo.length > 0 ? '32 B X25519 key (hybrid mode)' : 'empty (pure PQC mode)'}
+Step 2: SharedInfo = ephemeral public key as sent (per 3GPP TS 33.501 Annex C.3)
+  ${profile === 'A' ? '32 B X25519 public key' : profile === 'B' ? '33 B compressed P-256 point' : sharedInfo.length > 0 ? '32 B X25519 key (hybrid mode)' : 'empty (pure PQC mode)'}
 ${sharedInfoHex ? sharedInfoHex.substring(0, 64) + (sharedInfoHex.length > 64 ? '...' : '') : '(empty)'}
 
 Step 3: KDF Iteration 1 — ${hashName}(Z || 0x00000001 || SharedInfo)
-> hsm_deriveKey(...)
+> openssl dgst -${hashAlgo}
 Block 1: ${block1Hex}
 
 Step 4: KDF Iteration 2 — ${hashName}(Z || 0x00000002 || SharedInfo)
-> hsm_deriveKey(...)
+> openssl dgst -${hashAlgo}
 Block 2: ${block2Hex}
 
 Step 5: Splitting Keys
-  > K_enc (${profile === 'C' ? '256' : '128'}-bit AES):   ${ctx.state.kEncHex}
+  > K_enc (${profile === 'C' ? '256' : '128'}-bit AES):   ${ctx.state.kEncHex}${profile === 'C' ? '' : `\n  > ICB (initial counter block): ${ctx.state.icbHex}`}
   > K_mac (256-bit HMAC):  ${ctx.state.kMacHex}
 
-[SUCCESS] Protection Keys Derived via SoftHSM KDF (${hashName}).`
+[SUCCESS] Protection Keys Derived with the ANSI X9.63 KDF (${hashName}).`
   } catch (e) {
     delete ctx.state.kEncHex
     delete ctx.state.kMacHex

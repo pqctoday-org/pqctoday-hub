@@ -1,6 +1,6 @@
 ### AI Security & PQC: the core shift
 
-Every AI system relies on an immense data pipeline—from ingestion and storage to training and inference—secured by cryptography. When dealing with billion-parameter model weights and petabytes of training data, securing this intellectual property is paramount. We use TLS for data in transit, AES wrapped with RSA for storage, and ECDSA for signing models to ensure authenticity. Furthermore, as AI agents become autonomous, they require their own machine identities to transact securely.
+Every AI system relies on an immense data pipeline—from ingestion and storage to training and inference—secured by cryptography. When dealing with billion-parameter model weights and petabytes of training data, securing this intellectual property is paramount. We use TLS for data in transit, AES for storage, with its keys wrapped by RSA, and ECDSA for signing models to ensure authenticity. Furthermore, as AI agents become autonomous, they require their own machine identities to transact securely.
 
 ### Why AI Security & PQC matters now
 
@@ -12,4 +12,4 @@ A holistic Post-Quantum Cryptography (PQC) strategy must secure the entire AI li
 
 ### How AI Security & PQC is changing in practice
 
-AI organizations are beginning to audit their data pipelines for quantum exposure, migrating model signing to ML-DSA for long-term provenance guarantees, and designing quantum-safe authentication protocols for autonomous AI agents entering agentic commerce ecosystems.
+The practical steps for an AI organization are to audit its data pipelines for quantum exposure, plan the move of model signing to ML-DSA for long-term provenance, and design quantum-safe authentication for autonomous AI agents that make purchases.

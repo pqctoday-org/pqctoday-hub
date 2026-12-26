@@ -149,8 +149,9 @@ export const ConstrainedHandshakeVisualizer: React.FC<{ initial?: HandshakeConfi
             Model estimate with no stated error band, not a packet capture. Datagrams use the IPv6
             minimum MTU (1,280 B); radio frames assume 6LoWPAN header compression and ~
             {IEEE802154_PAYLOAD} B of payload per IEEE 802.15.4 frame (draft-ietf-iotops-7228bis,
-            size class S1). PQ EDHOC follows draft-ietf-lake-pqsuites (KEM key in message_1,
-            ciphertext in message_2).
+            size class S1). The PQ EDHOC message layout follows draft-ietf-lake-pqsuites (KEM key in
+            message_1, ciphertext in message_2). The draft defines suites with ML-KEM-512 and
+            ML-KEM-1024; other choices here are illustrations.
           </p>
         </>
       ) : (
@@ -203,9 +204,7 @@ function ProvisioningView({ kemId, sigId }: { kemId: string; sigId: string }) {
         <p className="type-small text-muted-foreground mt-2">
           Mesh Protocol 1.1 also adds certificate-based provisioning: the device&apos;s X.509
           certificate is read from provisioning records rather than trusted from an OOB value. With
-          a PQC certificate those records grow by the key and signature sizes below. A practical PQC
-          path today is out of band: bootstrap over NFC or a QR code, or over a GATT bearer with a
-          larger MTU, then provision with keys that already fit. Model estimate.
+          a PQC certificate those records grow by the key and signature sizes below. Model estimate.
         </p>
       </div>
 

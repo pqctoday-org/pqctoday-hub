@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'pqc-hw-acceleration',
   whyThisMatters:
-    'ML-DSA and SLH-DSA spend their time in completely different places, so on our KV260 board the FPGA gave +29% on ML-DSA signing and about 28× more SLH-DSA-SHAKE-128s signatures per second (13.0 against 0.46). Choosing hardware, parameter sets and hash variants for a device — or judging a vendor’s acceleration claim — needs an honest picture of where the time goes and what moving it costs.',
+    'ML-DSA and SLH-DSA spend their time differently, so on our KV260 board the FPGA gave +29% on ML-DSA signing and about 28× more SLH-DSA-SHAKE-128s signatures per second (13.0 against 0.46). Choosing hardware, parameter sets and hash variants for a device — or judging a vendor’s acceleration claim — needs an honest picture of where the time goes and what moving it costs.',
   learnSections: [
     { id: 'where-time-goes', label: 'Where the Time Goes' },
     { id: 'building-blocks', label: 'The Five Building Blocks' },

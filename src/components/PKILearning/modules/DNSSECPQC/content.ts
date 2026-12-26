@@ -13,12 +13,12 @@ export const content: ModuleContent = {
   // module's factual claims via record_module_review.py. Leave it unset
   // (see ModuleContentTypes.ts) rather than claim a review that hasn't
   // happened; ModuleReferencesTab renders nothing when it's absent.
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('RFC 4034'),
     getStandard('RFC 9364'),
-    // draft-westerbaan-dnssec-mldsa-04 — library reference_id derived from its
+    // draft-westerbaan-dnssec-mldsa-05 — library reference_id derived from its
     // own title by add_row.py, not the draft slug (verified against the CSV,
     // not guessed).
     getStandard('Module-Lattice-Digital-Signature-Algorithm-for-DNSSEC'),
@@ -54,10 +54,10 @@ export const content: ModuleContent = {
     ianaAlgorithmNumber: '18',
     ianaMnemonic: 'MLDSA44',
     cloudflareBlogDate: '2026-09-10',
-    testZone: 'dnstest.dev',
+    testZone: 'valid.mldsa44.dnstest.dev',
     cloudflareTarget:
       '~2029 (Cloudflare’s company-wide post-quantum security target, not a DNSSEC-specific completion date)',
     rootZoneRollover:
-      'Separate from Cloudflare’s roadmap: the RSA-to-RSA rollover to KSK-2024 began on 11 October 2026. ICANN’s 2 March 2026 proposal for the next, classical algorithm rollover describes ECDSA key generation in 2027 and RSA key decommissioning in 2030, subject to community feedback before execution. Verisign’s December 2023 comments describe a possible later rollover in the mid-2030s that “may well involve” post-quantum cryptography, a conditional scenario rather than an ICANN plan or forecast',
+      'Separate from Cloudflare’s roadmap: the RSA-to-RSA rollover to KSK-2024 began on 11 October 2026. ICANN’s 3 February 2026 proposal for the next, classical algorithm rollover describes ECDSA key generation in 2027 and RSA key decommissioning in 2030, and ICANN said in May 2026 that it will proceed as proposed. Verisign’s December 2023 comments describe a possible later rollover in the mid-2030s that “may well involve” post-quantum cryptography, a conditional scenario rather than an ICANN plan or forecast',
   },
 }

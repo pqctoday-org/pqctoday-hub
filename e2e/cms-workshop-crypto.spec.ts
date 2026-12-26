@@ -248,12 +248,13 @@ async function runSignDemo(
 
 async function runKemDemo(
   page: Page,
-  opts: { alg: string; useHsm: boolean }
+  opts: { alg: string; useHsm: boolean; cipher?: string }
 ): Promise<{ outcome: 'ok' | 'fail' | 'timeout'; bodyText: string }> {
   const demo = demoByHeading(page, /ML-KEM CMS encrypt \+ decrypt/i)
   await expect(demo).toBeVisible({ timeout: 30_000 })
 
   await pickAlg(page, demo.getByTestId('filter-dropdown').first(), opts.alg)
+  if (opts.cipher) await pickAlg(page, demo.getByTestId('filter-dropdown').nth(1), opts.cipher)
 
   const hsmCheckbox = demo.getByRole('checkbox', { name: /Use HSM key/i }).first()
   const checked = await hsmCheckbox.isChecked().catch(() => false)
@@ -364,6 +365,8 @@ test.describe('S/MIME & CMS Workshop — comprehensive crypto E2E', () => {
     { id: 'M4', alg: 'SLH-DSA-SHA2-128s', useHsm: false, skipIfNoProvider: false },
     { id: 'M5', alg: 'EC', useHsm: false, skipIfNoProvider: false },
     { id: 'M6', alg: 'RSA-PSS', useHsm: false, skipIfNoProvider: false },
+    { id: 'M7', alg: 'ML-DSA-87', useHsm: true, skipIfNoProvider: true },
+    { id: 'M8', alg: 'ML-DSA-44', useHsm: false, skipIfNoProvider: false },
   ] as const
 
   for (const c of SIGN_CASES) {
@@ -475,4 +478,56 @@ test.describe('S/MIME & CMS Workshop — comprehensive crypto E2E', () => {
     expect(r.bodyText).toMatch(/SignerInfos? verified —/i)
     console.log('[cms-workshop] D1 PASS — dual sign+verify')
   })
+
+  // ── Digest and key-wrap choices that differ by algorithm ────────────────────
+  // One digest covers both signers: SHA-512 with ML-DSA (RFC 9882), so the
+  // classical signer must also work with it, in software and in the HSM.
+
+  const DUAL_CASES = [
+    { id: 'D2', pqAlg: 'ML-DSA-65', clAlg: 'RSA-PSS', useHsm: false },
+    { id: 'D3', pqAlg: 'ML-DSA-65', clAlg: 'EC', useHsm: true },
+    { id: 'D4', pqAlg: 'ML-DSA-65', clAlg: 'RSA-PSS', useHsm: true },
+    { id: 'D5', pqAlg: 'SLH-DSA-SHA2-128s', clAlg: 'EC', useHsm: false },
+  ] as const
+  for (const c of DUAL_CASES) {
+    test(`${c.id}: DualSignDemo · ${c.pqAlg} + ${c.clAlg} · ${c.useHsm ? 'HSM' : 'software'}`, async ({
+      page,
+    }) => {
+      test.setTimeout(PROVIDER_INIT_TIMEOUT + PIPELINE_TIMEOUT)
+      const logs = captureConsole(page)
+      await page.goto(WORKSHOP_URL)
+      await waitForProviderInit(page)
+      if (c.useHsm && !(await isProviderRegistered(page))) {
+        test.skip(true, 'pkcs11-provider not registered')
+        return
+      }
+      const r = await runDualDemo(page, c)
+      if (r.outcome !== 'ok') fail(c.id, r.outcome, logs, r.bodyText)
+    })
+  }
+
+  // ML-KEM-768 and ML-KEM-1024 wrap the content key with AES-256 (RFC 9936),
+  // even when the content itself uses AES-128-GCM.
+  const WRAP_CASES = [
+    { id: 'K3', alg: 'ML-KEM-512', useHsm: false },
+    { id: 'K4', alg: 'ML-KEM-768', useHsm: false },
+    { id: 'K5', alg: 'ML-KEM-1024', useHsm: false },
+    { id: 'K6', alg: 'ML-KEM-1024', useHsm: true },
+  ] as const
+  for (const c of WRAP_CASES) {
+    test(`${c.id}: MLKEMEncryptDemo · ${c.alg} · aes-128-gcm · ${c.useHsm ? 'HSM' : 'software'}`, async ({
+      page,
+    }) => {
+      test.setTimeout(PROVIDER_INIT_TIMEOUT + PIPELINE_TIMEOUT)
+      const logs = captureConsole(page)
+      await page.goto(WORKSHOP_URL)
+      await waitForProviderInit(page)
+      if (c.useHsm && !(await isProviderRegistered(page))) {
+        test.skip(true, 'pkcs11-provider not registered')
+        return
+      }
+      const r = await runKemDemo(page, { ...c, cipher: 'aes-128-gcm' })
+      if (r.outcome !== 'ok') fail(c.id, r.outcome, logs, r.bodyText)
+    })
+  }
 })

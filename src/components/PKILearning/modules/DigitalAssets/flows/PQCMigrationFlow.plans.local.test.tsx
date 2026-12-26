@@ -16,7 +16,7 @@ describe('Chain post-quantum plans (as of December 2026)', () => {
     expect(screen.getByText(/not part of P2MR/)).toBeVisible()
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText(/Post-Quantum Plan \(as of 11 December 2026\)/)).toBeVisible()
+    expect(screen.getByText(/Post-Quantum Plan \(as of 23 December 2026\)/)).toBeVisible()
     expect(screen.getByText(/These are plans and targets, not adopted\s+rules/)).toBeVisible()
     expect(screen.queryByText(/approximately 2029/)).toBeNull()
 

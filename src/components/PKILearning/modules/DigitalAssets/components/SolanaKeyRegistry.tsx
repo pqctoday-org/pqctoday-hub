@@ -17,7 +17,7 @@ const STEPS = [
   {
     label: 'Protect the entry',
     detail:
-      'Changing or deleting the entry also needs a secret that a forged Ed25519 signature cannot supply. A proposed change would use an ML-DSA-44 signature for this instead.',
+      'Changing or deleting the entry also needs a signature from the registered ML-DSA-44 key, so a forged Ed25519 signature alone is not enough.',
   },
   {
     label: 'Recover, if Ed25519 breaks',
@@ -98,7 +98,7 @@ export const SolanaKeyRegistry: React.FC = () => (
     <div>
       <h3 className="type-block-title mb-2">How the Key Registry Works</h3>
       <p className="text-sm text-muted-foreground leading-relaxed">
-        The code for the recovery-key program is public. As of 21 December 2026 it calls itself a
+        The code for the recovery-key program is public. As of 22 December 2026 it calls itself a
         demo: it has not been audited and has no fixed program address. Its protocol text calls the
         first version frozen, yet a change merged on 21 December 2026 altered the key derivation and
         the registered value, so fingerprints made with the older code no longer match.
@@ -169,7 +169,8 @@ export const SolanaKeyRegistry: React.FC = () => (
         </li>
         <li>
           <strong className="text-foreground">Hardware and MPC wallets:</strong> they import keys
-          made elsewhere and protect the entry with a passphrase. Those keys need their own backup.
+          made elsewhere, and the imported ML-DSA-44 key authorizes any change to the entry. Those
+          keys need their own backup.
         </li>
         <li>
           <strong className="text-foreground">Program-derived addresses:</strong> they cannot

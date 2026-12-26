@@ -29,7 +29,7 @@ export const content: ModuleContent = {
   // lastReviewed is the owner's sign-off of 19 December 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
   version: '1.0.1',
-  lastEdited: '2026-12-19',
+  lastEdited: '2026-12-24',
 
   standards: [
     // ── FIPS 140-3 / CMVP (Path A) ──
@@ -109,6 +109,6 @@ export const content: ModuleContent = {
     workshopSummary:
       'The workshop provides three core exercises and two optional reference tools around the fictional Orrin N7 network HSM: (1) Which scheme answers the question? matches buyer and tender claims to FIPS 140-3, Common Criteria, EUCC, or PCI records; (2) Draw the certification boundary shows how placing SDKs, firmware, crypto libraries, or cloud tenant partitions inside or outside the evaluated boundary changes what a certificate covers; (3) One product, four markets builds a cross-scheme release-planning matrix; plus optional PQC change-route analysis and a synthetic evidence-exchange teaching demo.',
     relatedStandards:
-      'FIPS 140-3 and CMVP Management Manual; NIST FIPS 140-3 Implementation Guidance (IG D.S hybrid KEM conditions) and ACVP/ESV programs; FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), and RFC 10073 (Composite ML-DSA in X.509); NIST IR 8547, EO 14412, and OMB M-26-15; Common Criteria (CC:2022) and CCDB-014 Assurance Continuity; EUCC Implementing Regulation (EU) 2024/482 (as amended by 2024/3144 and 2025/2462), ECCG ACM v3 (published 3 December 2026), BSI TR-02102-1, ANSSI PQC FAQ, and eIDAS 2.0; PCI PTS HSM v5.0, KMO v1.0, P2PE, and PCI DSS v4.0.1.',
+      'FIPS 140-3 and CMVP Management Manual; NIST FIPS 140-3 Implementation Guidance (IG D.S hybrid KEM conditions) and ACVP/ESV programs; FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), and RFC 10073 (Composite ML-DSA in X.509); NIST IR 8547, EO 14412, and OMB M-26-15; Common Criteria (CC:2022) and CCDB-015 Assurance Continuity; EUCC Implementing Regulation (EU) 2024/482 (as amended by 2024/3144 and 2025/2462), ECCG ACM v3 (published 3 December 2026), BSI TR-02102-1, ANSSI PQC FAQ, and eIDAS 2.0; PCI PTS HSM v5.0, KMO v1.0, P2PE, and PCI DSS v4.0.1.',
   },
 }

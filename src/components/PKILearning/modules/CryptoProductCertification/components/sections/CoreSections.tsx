@@ -340,13 +340,14 @@ export const FourQuestions = () => (
         production site — whether its evaluator accepts it is a question to ask.
       </li>
       <li>
-        <strong>Payment processor:</strong> not device approval. Possibly enough for its PIN or P2PE
-        HSM requirement. Its own operations still need their own assessment.
+        <strong>Payment processor:</strong> not device approval. Whether it meets a PIN Security or
+        P2PE HSM requirement is set in that standard’s own text, so read the current version. Its
+        own operations still need their own assessment.
       </li>
     </ul>
     <p>
       One true sentence; four different amounts of information. The{' '}
-      <strong>Which scheme answers the question?</strong> workshop step lets you practise this with
+      <strong>Which scheme answers the question?</strong> workshop step lets you practice this with
       real procurement claims.
     </p>
     <p>
@@ -483,10 +484,10 @@ export const ScopeBeforeLevel = () => {
             cluster or customer-specific security domain (confirm in writing whether the underlying
             physical HSM hardware is unshared, because “single-tenant” alone does not prove
             dedicated physical hardware). <strong>Record check:</strong> <em>AWS CloudHSM</em> pages
-            conflict on ML-DSA in FIPS mode while citing Marvell LS2 certificate #4703
-            (classical-only; ML-DSA and ML-KEM marked non-compliant) — ask AWS in writing whether
-            your cluster runs Marvell’s separate PQC-approved #5588 firmware (16 November 2026) or
-            #4703 firmware.
+            disagree on whether ML-DSA is available in FIPS mode, and they cite Marvell LS2
+            certificate #4703 (classical-only; ML-DSA and ML-KEM marked non-compliant) — ask AWS in
+            writing whether your cluster runs Marvell’s separate PQC-approved #5588 firmware (16
+            November 2026) or #4703 firmware.
           </li>
           <li>
             <strong>1b. Single-tenant security domain on shared HSM hardware</strong> (such as{' '}
@@ -518,8 +519,8 @@ export const ScopeBeforeLevel = () => {
             <em>AWS KMS</em> documents ML-DSA keys and signing in FIPS 140-3 Level 3 HSMs while CMVP
             #4884 lists classical algorithms only (AWS-LC #5314 for ML-KEM and #5595 / #5596 for
             ML-KEM and ML-DSA are separate Level 1 software modules); <em>Google Cloud KMS</em>{' '}
-            offers PQC at the software protection level only while citing Historical FIPS 140-2
-            Level 3 (#4399) for Cloud HSM classical keys.
+            offers PQC at the software protection level only while citing #4700 (FIPS 140-3, active)
+            and #4399 (FIPS 140-2, Historical) for Cloud HSM.
           </li>
         </ul>
       </Callout>

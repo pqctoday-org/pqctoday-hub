@@ -180,7 +180,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
                   <span className="font-semibold text-foreground">Step 3: How to Act</span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Work through a phased action plan (this week, 30 days, 90 days and 6 months) with
+                  Work through a phased action plan, from your first steps to ongoing work, with
                   quick wins and success metrics for your role, and export it.
                 </p>
               </div>

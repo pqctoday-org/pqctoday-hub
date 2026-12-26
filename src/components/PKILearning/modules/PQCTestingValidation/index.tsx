@@ -40,7 +40,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'The flows are a fixed sample written for the lab, not a capture, so the right answers are known in advance. A real probe is limited to the handshake fields it can parse and to where its tap sits.',
       withYourTools:
-        'Capture one handshake on a test link with tcpdump or Wireshark, then read the group in the TLS key_share extension to see whether it is a hybrid such as X25519MLKEM768.',
+        'Capture one handshake on a test link with tcpdump or Wireshark, then read the group in the ServerHello key_share extension (the ClientHello only shows what was offered) to see whether it is a hybrid such as X25519MLKEM768.',
     },
   },
   {
@@ -55,7 +55,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         "No connection leaves the page. The eight hosts and every result are written in advance for the lab, and the risk score is this module's own scale. A real scan sees only what each server offers to that probe on that port.",
       withYourTools:
-        'Point pqcscan, or openssl s_client with -groups X25519MLKEM768, at a test server you control and note which group it negotiates and which certificate key it presents.',
+        'Point pqcscan, or openssl s_client (3.5 or later) with -groups X25519MLKEM768, at a test server you control and note the group and certificate key. That command offers only one group, so it tests support, not what a normal client would get.',
     },
   },
   {
@@ -98,7 +98,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How t-test scores for six processing stages of a masked or unmasked ML-KEM-768 or ML-DSA-65 implementation read against a leakage threshold you can move between 2.0 and 8.0, and which stages end up flagged.',
       limits:
-        'The t values are typed into the page as representative examples, and no power traces are captured or analysed. A non-specific test reacts to any data-dependent behaviour, public output included, so a flagged stage needs a specific test before it counts as a leak, and a stage below the threshold is not proof of security because masking can still leak at higher orders.',
+        'The t values are typed into the page as representative examples, and no power traces are captured or analyzed. A non-specific test reacts to any data-dependent behavior, public output included, so a flagged stage needs a specific test before it counts as a leak, and a stage below the threshold is not proof of security because masking can still leak at higher orders.',
       withYourTools:
         'Collect fixed-versus-random traces from your own board with a ChipWhisperer or a lab oscilloscope, run the t-test at each sample point, and check whether |t| exceeds 4.5 at the same sample point in two independent runs.',
     },
@@ -122,11 +122,11 @@ const PARTS: WorkshopPart[] = [
     id: 'acvp-validator',
     title: 'ACVP Workflow & Validation Tests',
     description:
-      'Watch a simulated ACVP run, then execute real known-answer and functional tests against the SoftHSMv3 WASM engine — each result labelled with its evidence class. Not an ACVTS verdict or a CAVP/CMVP certificate.',
+      'Watch a simulated ACVP run, then execute real known-answer and functional tests against the SoftHSMv3 WASM engine — each result labeled with its evidence class. Not an ACVTS verdict or a CAVP/CMVP certificate.',
     icon: FileCheck,
     frame: {
       shows:
-        'A played-back ACVP session over bundled test vector files, followed by live PKCS#11 runs on the SoftHSMv3 WebAssembly engine for ML-KEM, ML-DSA, AES-GCM, HMAC and SHA tests, each labelled with where its expected value comes from.',
+        'A played-back ACVP session over bundled test vector files, followed by live PKCS#11 runs on the SoftHSMv3 WebAssembly engine for ML-KEM, ML-DSA, AES-GCM, HMAC and SHA tests, each labeled with where its expected value comes from.',
       limits:
         'The console animation runs no cryptography and passes or fails nothing. The live panel checks results locally, so it is not an ACVTS verdict or a CAVP/CMVP certificate, and a round-trip test has no external expected value.',
       withYourTools:

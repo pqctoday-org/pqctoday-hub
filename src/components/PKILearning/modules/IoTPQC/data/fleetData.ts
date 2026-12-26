@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Fleet key-rotation model for step 5 (Fleet Key Manager). Moved from the
- * Energy & Utilities module and generalised 2026-10-01.
+ * Energy & Utilities module and generalized 2026-10-01.
  *
  * Fixes against the pre-split version:
  *  - The whole fleet was pushed through ONE shared channel, so a 2-million-meter
@@ -14,7 +14,7 @@
  *  - Security suite and rotation frequency were rendered but ignored. The suite
  *    now sets the classical baseline (and Suite 0 has no public-key exchange to
  *    migrate); the frequency sets the period the rotation must fit in.
- * Every output is a model estimate and is labelled so in the UI.
+ * Every output is a model estimate and is labeled so in the UI.
  */
 import type {
   CommTechnology,

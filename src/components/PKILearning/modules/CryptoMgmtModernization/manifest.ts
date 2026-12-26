@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'crypto-mgmt-modernization',
   whyThisMatters:
-    'Certificate outages and unmanaged keys create present-day costs. Compare a management programme’s expected savings with its costs, including a case without quantum-related benefits; the return depends on scoped work and assumptions.',
+    'Certificate outages and unmanaged keys create present-day costs. Compare a management program’s expected savings with its costs, including a case without quantum-related benefits; the return depends on scoped work and assumptions.',
   learnSections: [
     { id: 'why-now', label: 'Why Modernize Crypto Management Now' },
     { id: 'cpm-defined', label: 'CPM vs Crypto-Agility vs CryptoCOE' },
@@ -21,7 +21,7 @@ const manifest: ModuleManifest = {
     { id: 'no-regret-roi', label: 'No-Regret ROI Builder' },
     { id: 'posture-kpi', label: 'Posture KPI Dashboard Designer' },
     { id: 'management-tools-audit', label: 'Management Tools Coverage Audit' },
-    { id: 'risk-analysis-engine', label: 'Risk Analysis & Prioritisation Engine' },
+    { id: 'risk-analysis-engine', label: 'Risk Analysis & Prioritization Engine' },
     { id: 'mitigate-migrate', label: 'Implement — Mitigate or Migrate' },
     { id: 'clm-vendor-evaluator', label: 'CLM Vendor Evaluator' },
   ],

@@ -101,6 +101,15 @@ export const CLASSICAL_RSA_SIZES: Record<string, RsaSpec> = {
     signatureOrCiphertextBytes: 128,
     standard: 'RFC 8017 / EMV Book 2 (legacy SDA)',
   },
+  'RSA-1984': {
+    modulusBits: 1984,
+    rawModulusBytes: 248,
+    pkcs1PublicKeyDerBytes: 261,
+    spkiDerBytes: 285,
+    pkcs1PrivateKeyDerBytes: [1148, 1149, 1150],
+    signatureOrCiphertextBytes: 248,
+    standard: 'RFC 8017 / EMV Book 2 (248 B maximum modulus)',
+  },
   'RSA-2048': {
     modulusBits: 2048,
     rawModulusBytes: 256,

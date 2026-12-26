@@ -2,7 +2,7 @@
 
 ## Healthcare PQC: the core shift
 
-Unlike a stolen password that can be reset, biometric and genomic data (like DNA profiles, fingerprints, and iris scans) is permanent. Healthcare records archiving and retrieval services, EHR portals, and research exchanges protect these long-lived records using public-key key establishment and key wrapping (such as RSA and ECDH) alongside symmetric encryption.
+Unlike a stolen password that can be reset, biometric and genomic data (like DNA profiles, fingerprints, and iris scans) is permanent. Healthcare records archiving and retrieval services, EHR portals, and research exchanges protect these long-lived records using public-key methods to set up and wrap keys (such as RSA and ECDH) alongside symmetric encryption.
 
 ## Why Healthcare PQC matters now
 

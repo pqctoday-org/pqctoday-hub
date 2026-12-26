@@ -5,7 +5,7 @@ import { effectiveScorecardWeight, isReadinessDimension } from './scorecardCover
 
 /**
  * Fictional baseline for a sample organization part-way through its PQC
- * programme. It fills only the KPIs a learner normally types in (no catalogue
+ * program. It fills only the KPIs a learner normally types in (no catalogue
  * calculation), so the combined score and the persona weights can be explored on
  * a fresh worksheet. Every value is tagged `sample-baseline`, never as a learner
  * entry, and moving a slider replaces it with the learner's own value.

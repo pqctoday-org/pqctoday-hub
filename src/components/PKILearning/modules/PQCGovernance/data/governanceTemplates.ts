@@ -45,7 +45,7 @@ export const ESCALATION_TIERS: EscalationTier[] = [
       'Vendor unable to deliver PQC support by deadline',
       'Cross-team dependency blocking migration',
       'Budget variance > 10% on migration component',
-      'Policy exception request from business unit',
+      'Medium-risk policy exception request from business unit',
     ],
     resolutionTimelineDays: 10,
     escalatesTo: 'CISO',

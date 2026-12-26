@@ -20,7 +20,7 @@ As-of date: `2026-11-21`
 | `DA-16.8c` | `Binance-Security-Incident-Update-and-Initial-Findings-Report` | NEW                 | vendor-announced | Imported from `canonicalBinanceIncident.ts`                                              |
 | `DA-17.9`  | `ERC-7730-Structured-Data-Clear-Signing-Format`                | NEW                 | draft            | Wallet descriptor registry curators; ERC-7730 defines no expiry/revocation               |
 | `DA-13.7`  | `ERC-8176-Descriptor-Attestations-for-ERC-7730`                | NEW                 | draft            | EAS attester keys and verifier `expirationTime` / revocation checks                      |
-| `DA-17.1a` | `BIP-68`                                                       | NEW                 | standard         | Relative timelock capped at 65,535 blocks or ~388 days                                   |
+| `DA-17.1a` | `BIP-68`                                                       | NEW                 | standard         | Cap: 65,535 blocks (~455 days) or 65,535 × 512 s (~388 days)                             |
 | `DA-17.1b` | `BIP-112`                                                      | NEW                 | standard         | Consensus-enforced `OP_CHECKSEQUENCEVERIFY`                                              |
 | `DA-17.1c` | `BIP-65`                                                       | NEW                 | standard         | Absolute timelock `OP_CHECKLOCKTIMEVERIFY` for multi-year delays                         |
 | `DA-17.2`  | `BIP-379`                                                      | NEW                 | standard         | Miniscript expresses policy only; monitoring and fee-bumping sit outside                 |
@@ -30,6 +30,7 @@ As-of date: `2026-11-21`
 | `DA-17.6`  | `Luna-Backup-HSM-7-Connected-to-Luna-HSM-Client-Using-Direct`  | LINK                | vendor-shipped   | Vendor pattern: backup quorum holders & cloning-domain boundary                          |
 | `DA-17.8`  | `SLIP-0039`                                                    | LINK                | standard         | Classical Shamir share holders; rebuild-in-one-place risk at recovery                    |
 | `DA-21.1`  | `ICANN-Root-Zone-KSK-DPS-8th-Edition`                          | DELTA               | standard         | Six separated trusted roles; HSM smart cards and safes                                   |
+| `DA-21.1b` | `ICANN-Root-Zone-KSK-DPS-8th-Edition`                          | DELTA               | standard         | Tamper-evident bags for signer hardware and share holders’ credentials                   |
 | `DA-21.2`  | `CABF-TLS-BR-v2-2-9`                                           | DELTA               | standard         | Qualified Auditor witness OR full video recording + auditor report                       |
 | `DA-21.3`  | `NIST-SP-800-57-Pt2-R1`                                        | DELTA               | standard         | Split knowledge and dual control across ceremony participants                            |
 | `DA-21.3b` | `NIST SP 800-88`                                               | NEW                 | standard         | Clear, Purge (cryptographic erase), Destroy + verification records                       |
@@ -50,7 +51,7 @@ As-of date: `2026-11-21`
 | `DA-23.3b` | `NIST-SP-800-207A-A-Zero-Trust-Architecture-Model-for-Access`  | LINK                | standard         | Workload identity (mTLS/short-lived tokens) and app-level policy                         |
 | `DA-23.4`  | `NIST SP 800-53`                                               | LINK                | standard         | AC-5 Separation of Duties, AC-6 Least Privilege vocabulary                               |
 | `DA-23.5`  | `Multifactor-Quorum-Authentication`                            | NEW                 | vendor-shipped   | Vendor pattern: M-of-N HSM administrative quorum                                         |
-| `DA-24.1`  | `NIST-SP-800-57-Pt1-R5`                                        | LINK                | standard         | Backup key protection parity and separation of KEK from backup                           |
+| `DA-24.1`  | `NIST-SP-800-57-Pt1-R5`                                        | LINK                | standard         | Backup and archive storage protection; keeping the KEK apart is a lesson control         |
 | `DA-24.2`  | `NIST-SP-800-34-R1`                                            | LINK                | standard         | RTO, RPO, alternate sites, scheduled recovery testing                                    |
 | `DA-24.3`  | `ISO-22301-2019`                                               | NEW                 | standard         | Catalogue reference for BCMS vocabulary                                                  |
 | `DA-24.5`  | `Copying-AWS-CloudHSM-cluster-backups-across-AWS-Regions-AWS`  | NEW                 | vendor-shipped   | Vendor pattern: cross-region encrypted cluster backups                                   |

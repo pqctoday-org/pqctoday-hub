@@ -25,7 +25,7 @@ const METHODOLOGY_ROWS: { algo: string; tested: string; limits: string }[] = [
   {
     algo: 'ML-DSA',
     tested:
-      "ML-DSA-44 / 65 / 87: dedicated NIST ACVP-Server sigVer cases in pure mode — per set one positive and four negatives (NIST's own modified-message / modified-signature cases), asserting CKR_OK or CKR_SIGNATURE_INVALID — plus two product-authored negatives (public-key and context bit flips, labelled as not NIST) [§5d]; deterministic signing with the NIST private key imported, byte-compared to the NIST signature (one pure and one pre-hash case per set) [§5d]; key generation from the NIST seed via CKA_SEED, public key byte-compared [§5d]; verification of sigGen-derived tuples, including one non-empty-context and one pre-hash case per set [§5, §5b]; sign + verify round-trips with fresh key pairs [§6, §28]. External Mu cases run only through the vendor-defined mechanism 0x403c (not a PKCS#11 v3.2 mechanism) and show as skip rows where an engine does not advertise it.",
+      "ML-DSA-44 / 65 / 87: dedicated NIST ACVP-Server sigVer cases in pure mode — per set one positive and four negatives (NIST's own modified-message / modified-signature cases), asserting CKR_OK or CKR_SIGNATURE_INVALID — plus two product-authored negatives (public-key and context bit flips, labeled as not NIST) [§5d]; deterministic signing with the NIST private key imported, byte-compared to the NIST signature (one pure and one pre-hash case per set) [§5d]; key generation from the NIST seed via CKA_SEED, public key byte-compared [§5d]; verification of sigGen-derived tuples, including one non-empty-context and one pre-hash case per set [§5, §5b]; sign + verify round-trips with fresh key pairs [§6, §28]. External Mu cases run only through the vendor-defined mechanism 0x403c (not a PKCS#11 v3.2 mechanism) and show as skip rows where an engine does not advertise it.",
     limits:
       'hedged (randomized) signing against expected values, the internal signing interface, pre-hash functions with no PKCS#11 mechanism (SHA2-512/224, SHA2-512/256 — shown as skip rows), more than one case per upstream group.',
   },
@@ -80,7 +80,7 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
                 <h2 className="type-section-title">SoftHSMv3 WASM — Test Methodology</h2>
               </div>
               <p className="text-xs text-muted-foreground">
-                PKCS#11 v3.2 emulation exercised through several evidence layers, each labelled
+                PKCS#11 v3.2 emulation exercised through several evidence layers, each labeled
               </p>
             </div>
           </div>

@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../../embed/EmbedProvider'
 import { LESSON_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
-import { EXEC_SERVICE_CHECKLISTS } from '../data'
+import { EXEC_GUIDE_DATA, EXEC_SERVICE_CHECKLISTS } from '../data'
 import { Introduction } from './Introduction'
 
 function renderIntro() {
@@ -93,5 +93,27 @@ describe('Executive introduction: business services vs. protected assets & educa
     ]) {
       expect(hrefs, `expected link to ${href}`).toContain(href)
     }
+  })
+})
+
+describe('Executive lesson: claims stay within their sources', () => {
+  it('states Mosca’s inequality and that the arrival date is unknown', () => {
+    renderIntro()
+    expect(document.body.textContent).toMatch(/X \+ Y is more than Z/)
+    expect(document.body.textContent).toMatch(/Nobody knows Z/)
+  })
+
+  it('includes every system group of the OMB key-establishment phase', () => {
+    const bullet = bullets().find((t) => /2030 \(federal agencies\)/.test(t))
+    expect(bullet).toMatch(/highly\s+sensitive data/)
+    expect(bullet).toMatch(/particularly vulnerable/)
+  })
+
+  it('does not put a date on a quantum computer or promise an inventory in days', () => {
+    const hndl = EXEC_GUIDE_DATA.threatImpacts.find((t) => t.id === 'hndl-strategic')
+    expect(hndl?.exampleScenario).toMatch(/If a capable quantum computer/)
+    expect(hndl?.exampleScenario).not.toMatch(/In 5-10 years/)
+    const inventory = EXEC_GUIDE_DATA.quickWins.find((w) => w.id === 'qw-inventory')
+    expect(inventory?.description).not.toMatch(/in days/)
   })
 })

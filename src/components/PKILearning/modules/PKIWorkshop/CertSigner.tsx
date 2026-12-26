@@ -9,6 +9,7 @@ import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import { useCertProfile } from '@/hooks/useCertProfile'
+import { signingDigest } from './signingDigest'
 import { ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { AttributeTable } from '../../common/AttributeTable'
 import type { X509Attribute } from '../../common/types'
@@ -378,7 +379,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
             `    extendedKeyUsage = serverAuth\n` +
             `      Restricts this cert to TLS server authentication (OID 1.3.6.1.5.5.7.3.1).\n` +
             `    subjectKeyIdentifier = hash\n` +
-            `      OpenSSL's "hash" method computes a SHA-1 truncation of the SubjectPublicKeyInfo BIT STRING.\n` +
+            `      OpenSSL's "hash" method computes the SHA-1 hash of the subjectPublicKey BIT STRING.\n` +
             `      RFC 5280 §4.2.1.2 does not mandate SHA-1 — it allows any method that produces a unique identifier.\n` +
             `      OpenSSL defaults to SHA-1 for historical compatibility; the RFC is algorithm-agnostic at this point.\n` +
             `    authorityKeyIdentifier = keyid,issuer\n` +
@@ -405,7 +406,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       const subjArg = subjectParts.join('')
 
       // openssl x509 -req ...
-      let cmd = `openssl x509 -req -in ${csrFileName} -CA ${caCertFileName} -CAkey ${caKeyFileName} -CAcreateserial -out pkiworkshopcert.pem -days ${validityDays} -sha256`
+      let cmd = `openssl x509 -req -in ${csrFileName} -CA ${caCertFileName} -CAkey ${caKeyFileName} -CAcreateserial -out pkiworkshopcert.pem -days ${validityDays} -${signingDigest(caKey.algorithm)}`
 
       if (subjArg) {
         cmd += ` -subj "${subjArg}"`
@@ -576,7 +577,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
               Receive & validate
             </h3>
             <p className="text-xs text-muted-foreground mt-1 ml-11">
-              Verify CSR signature • Validate subject identity • Extract public key
+              Verify CSR signature • Extract public key (a real CA also checks identity)
             </p>
           </div>
 

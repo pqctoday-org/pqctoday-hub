@@ -117,7 +117,7 @@ export const PARTS: WorkshopPart[] = [
     icon: ScatterChart,
     frame: {
       shows:
-        'Published estimates for factoring one RSA-2048 integer, each placed by its physical-qubit count and expected runtime and coloured by hardware type, with dashed lines joining the variants of one study and a second view of how the qubit cost fell since 2010.',
+        'Published estimates for factoring one RSA-2048 integer, each placed by its physical-qubit count and expected runtime and colored by hardware type, with dashed lines joining the variants of one study and a second view of how the qubit cost fell since 2010.',
       limits:
         'Every point is a paper design under its own error rate and cycle time, so points compare only when those match. No point is a forecast of when such a machine will exist, and work that counts other resources, such as photonic resource-state generators, is listed rather than plotted.',
       withYourTools:

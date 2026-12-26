@@ -93,7 +93,7 @@ describe('CSV export', () => {
     )
     act(() => result.current.handleExportCsv())
     const { csv } = downloads[0]
-    expect(csv).toContain('algorithm catalogue rows visible under the active filters')
+    expect(csv).toContain('algorithm catalog rows visible under the active filters')
     // The cell starts with "Filters:", so the typed text cannot run as a formula.
     expect(csv).toContain('search=""=1+1""')
     expect(csv).not.toMatch(/\\"/)

@@ -41,7 +41,7 @@ export const ADVERSARY_REPORTING_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0966-07',
-          text: 'The ETSI report states that researchers developing quantum computers and new mathematical analysis always seek to minimize Z (years to break current cryptography), putting increasing pressure on managing Y (years to replace the current system with a quantum-safe one).',
+          text: 'The ETSI report says that research on quantum computers and new mathematical attacks keeps shortening Z (years until current cryptography is broken). That puts more pressure on Y (years needed to replace the current system with a quantum-safe one).',
           sourceId: 'ETSI-GR-QSC-004',
           edition: 'Quantum-Safe Cryptography; Quantum-Safe Threat Assessment, 2017-03',
           locator:
@@ -77,7 +77,7 @@ export const ADVERSARY_REPORTING_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0966-11',
-          text: "The G7 central banks' Quantum Technologies Working Group report (May 2026) proposes a shared analytical framework to inform future decisions through cooperation among central banks, public authorities, and financial stakeholders and common risk assessment frameworks.",
+          text: "The G7 central banks' Quantum Technologies Working Group report (May 2026) proposes a shared way to analyze the risk. It relies on common risk assessment frameworks and on cooperation among central banks, public authorities and financial firms.",
           sourceId: 'G7-CB-QT-Financial-2026',
           edition:
             'Preparing for Quantum Technologies: Key Considerations for Financial Sector Participants, 2026-05',

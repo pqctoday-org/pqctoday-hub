@@ -41,14 +41,14 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       badge: 'KEM',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The raw ML-KEM-768 public key is about 4.6 times the width of the RSA-2048 modulus. Measure the serialized key before sizing the application buffer. The HSM keeps this private key sensitive and non-extractable.',
+        'The raw ML-KEM-768 public key is about 4.6 times the size of the RSA-2048 modulus. Measure the serialized key before sizing the application buffer. The HSM keeps this private key sensitive and non-extractable.',
       config: { step: 0 },
     },
     {
       id: 'ml-dsa-signing',
       title: '2. ML-DSA Signing in HSM — Sign and verify with ML-DSA-65',
       description:
-        'Continue through the PKCS#11 Simulator to the signing operations (Steps 5-6). Observe the message-based signing calls (C_MessageSignInit / C_SignMessage and C_MessageVerifyInit / C_VerifyMessage) using CKM_ML_DSA. Note the hedged signing output and the 3,309 B signature size. Expand the on-prem vs cloud notes to see vendor support status.',
+        'Continue through the PKCS#11 Simulator to the signing operations (Steps 5-6). Observe the message-based signing calls (C_MessageSignInit / C_SignMessage and C_MessageVerifyInit / C_VerifyMessage) using CKM_ML_DSA. Note the hedge variant line and the 3,309 B signature size. Expand the on-prem vs cloud notes to see vendor support status.',
       badge: 'Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -74,7 +74,7 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       badge: 'Deployment',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'Cloud HSM PQC support is uneven rather than absent, and the interface differs from the standard one. AWS CloudHSM documents ML-DSA only, through vendor-defined mechanisms (CKM_CLOUDHSM_ML_DSA_KEY_PAIR_GEN, CKM_CLOUDHSM_ML_DSA) rather than the standard CKM_ML_DSA, and no ML-KEM mechanism; Google Cloud KMS lists its PQC algorithms at the software protection level only, with none for HSM keys. Keep the AWS and CMVP claims distinct: ML-DSA works in the HSM; AWS says it is available in FIPS mode on hsm2m.medium from 1 September 2026; CMVP #4703 (Marvell LS2 HSM Family, updated 12 November 2026) still lists ML-DSA and ML-KEM as non-approved services with no PQC algorithm on the certificate; and while Marvell’s separate CMVP #5588 (LS2 HSM Family module, validated 16 November 2026) now approves ML-KEM and ML-DSA, you must verify with AWS whether your cluster’s deployed firmware build matches the exact validated firmware version on #5588 rather than assuming module-family equivalence. For ML-KEM key exchange, also check which interface exposes it in the exact firmware or release you run: nShield, for example, added ML-KEM to PKCS#11 only in Security World v13.9.3.',
+        'Cloud HSM PQC support is uneven rather than absent, and the interface differs from the standard one. AWS CloudHSM documents ML-DSA only, through vendor-defined mechanisms (CKM_CLOUDHSM_ML_DSA_KEY_PAIR_GEN, CKM_CLOUDHSM_ML_DSA) rather than the standard CKM_ML_DSA, and no ML-KEM mechanism; Google Cloud KMS lists its PQC algorithms at the software protection level only, with none for HSM keys. Keep the AWS and CMVP claims distinct: ML-DSA works in the HSM; AWS says it is available in FIPS mode on hsm2m.medium from 1 September 2026; CMVP #4703 (Marvell LS2 HSM Family, updated 12 November 2026) still lists ML-DSA and ML-KEM as non-approved algorithms with no PQC algorithm on the certificate; and while Marvell’s separate CMVP #5588 (LS2 HSM Family module, validated 16 November 2026) now approves ML-KEM and ML-DSA, you must verify with AWS whether your cluster’s deployed firmware build matches the exact validated firmware version on #5588 rather than assuming module-family equivalence. For ML-KEM key exchange, also check which interface exposes it in the exact firmware or release you run: nShield, for example, added ML-KEM to PKCS#11 only in Security World v13.9.3.',
       config: { step: 1 },
     },
     {
@@ -126,8 +126,7 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand PKCS#11 PQC operations, HSM vendor selection,
           firmware migration planning, and FIPS validation. Each exercise opens the relevant
-          Workshop step &mdash; click &quot;Load &amp; Run&quot;, then follow the scenario
-          described.
+          Workshop step &mdash; click &quot;Open step&quot;, then follow the scenario described.
         </p>
       </div>
 

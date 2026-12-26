@@ -185,7 +185,7 @@ function DevModuleCertSummary() {
   return (
     <ModuleCertificationStatus
       records={data ?? []}
-      closingNote="These catalogue records are not your dependency inventory. The CI example reviews only the structured algorithm-family evidence supplied in its sample input."
+      closingNote="These catalog records are not your dependency inventory. The CI example reviews only the structured algorithm-family evidence supplied in its sample input."
     />
   )
 }
@@ -253,7 +253,7 @@ const ALG_LINK: Record<string, { algo: string } | { highlight: string }> = {
 const IMPLEMENTATION_LINKS = [
   {
     label: 'OpenSSL Studio',
-    desc: 'Live OpenSSL 3.6 CLI with PQC providers loaded',
+    desc: 'Live OpenSSL 4.1 CLI with PQC providers loaded',
     to: '/openssl',
   },
   {

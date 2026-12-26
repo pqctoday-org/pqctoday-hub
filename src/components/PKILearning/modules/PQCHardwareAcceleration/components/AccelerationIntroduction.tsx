@@ -311,8 +311,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             Instruction availability per Arm’s feature list and core manuals, Intel’s SHA Extensions
             note and LLVM’s CPU definitions. Note the asymmetry for PQC: x86 has no SHA-3/Keccak
             instruction at all, and hardware SHA-512 reached x86 only with Arrow Lake-S and Lunar
-            Lake (2024); Arm has had optional SHA-3 and SHA-512 instructions since the Armv8.2
-            extension — but the Cortex-A53 and A55 do not implement them.
+            Lake (2024); Arm made SHA-3 and SHA-512 instructions optional from Armv8.1 — but the
+            Cortex-A53 and A55 do not implement them.
           </Cited>
         </div>
       </LearnSection>
@@ -464,7 +464,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           <p>
             The Arm rows below are measured before → after changes in our engine or appliance
             images. The deployment cards then show the same current PKCS#11 workload on Ventuno Q
-            and AI X1 Pro. The coloured tag says which acceleration model is involved — and many of
+            and AI X1 Pro. The colored tag says which acceleration model is involved — and many of
             the largest wins are software dispatch and implementation work, not a new chip.
           </p>
           {(['AES', 'ML-DSA', 'SLH-DSA', 'AWS-LC (RSA)'] as const).map((area) => (
@@ -547,7 +547,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   <p className="type-small text-muted-foreground">
                     Its instruction-set evidence is separate: AES-NI/SHA-NI dispatch is verified,
                     RSA uses a measured AVX-512 IFMA path, and the tested VAES variants were
-                    rejected because they were slower.
+                    rejected: slower at 16 KiB, and no useful gain at 64 KiB to 1 MiB.
                   </p>
                 </div>
               </div>
@@ -637,7 +637,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
         <div className="space-y-4 text-sm text-foreground/80">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <div className="text-sm font-bold text-foreground">ML-DSA — vectorise it</div>
+              <div className="text-sm font-bold text-foreground">ML-DSA — vectorize it</div>
               <p className="text-xs text-muted-foreground">
                 256 coefficients all get the same treatment, which is exactly what SIMD does best,
                 inside the CPU with no transfer cost. Offload is hard: the retry loop, key decoding
@@ -697,11 +697,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           <Ours>
             Then software caught up. After our engine moved ML-DSA onto hand-written NEON assembly,
             the KV260’s A53 <em>alone</em> signed ML-DSA-65 at{' '}
-            {SIGN_BENCH_0926[1].ops.kv260.toLocaleString()}/s (2026-09-26) — about five times the
-            FPGA-assisted figure on the older engine. The FPGA’s place is the hash-heavy workload:
-            in the same run the KV260 signed SLH-DSA-SHAKE-128s {SIGN_BENCH_0926[6].ops.kv260} times
-            per second on its fabric while the faster i.MX 95 managed {SIGN_BENCH_0926[6].ops.mx95}{' '}
-            in software.
+            {SIGN_BENCH_0926[1].ops.kv260.toLocaleString()}/s (2026-09-26). That is about five times
+            the FPGA-assisted figure on the older engine. It is about three times the figure of the
+            later FPGA path. The FPGA’s place is the hash-heavy workload: in the same run the KV260
+            signed SLH-DSA-SHAKE-128s {SIGN_BENCH_0926[6].ops.kv260} times per second on its fabric
+            while the faster i.MX 95 managed {SIGN_BENCH_0926[6].ops.mx95} in software.
           </Ours>
         </div>
       </LearnSection>
@@ -782,17 +782,22 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             On the same KV260, switching the FPGA on raises SLH-DSA-SHAKE-128s signing from 0.46 to
             13.0 signatures per second (28×, 4 workers); measured one at a time, a signature takes
             2.12 seconds on the A53 and 69 milliseconds on the fabric — the difference between a
-            device that can sign on demand and one that cannot. A 4-core Cortex-A53 board with a
-            4-lane Keccak engine in its fabric signs the SHAKE “s” sets 13–15× faster than the
-            6-core Cortex-A55 i.MX 95, and reaches 84–97% of a whole Apple M4 Pro CPU (all 14 cores;
-            about 80% once the M4’s SHA-3 instructions are used, which our engine does not do yet —
-            a measured +19% on this signing). This is one FPGA engine against a laptop processor on
-            one workload: for SHA-2 SLH-DSA and ML-DSA the M4 Pro is 20–25× faster. Both halves are
-            the lesson: pick the one workload that is actually stuck, build hardware for exactly
-            that, and a small, low-power board can stand next to a laptop processor. Switching the
-            FPGA off on the same board drops it 26–31× — the whole lead is the fabric. SHA-2 sets
-            and the fast “f” sets are not routed to the fabric and run on the CPU.{' '}
-            {SLH_FPGA_0927.note}
+            device that can sign on demand and one that cannot.
+            <span className="mt-2 block">
+              A 4-core Cortex-A53 board with a 4-lane Keccak engine in its fabric signs the SHAKE
+              “s” sets 13–15× faster than the 6-core Cortex-A55 i.MX 95, and reaches 84–97% of a
+              whole Apple M4 Pro CPU (all 14 cores; about 80% once the M4’s SHA-3 instructions are
+              used, which our engine does not do yet — a measured +19% on this signing).
+            </span>
+            <span className="mt-2 block">
+              This is one FPGA engine against a laptop processor on one workload: for SHA-2 SLH-DSA
+              and ML-DSA the M4 Pro is about 20–30× faster than the KV260. Both halves are the
+              lesson: pick the one workload that is actually stuck, build hardware for exactly that,
+              and a small, low-power board can stand next to a laptop processor. Switching the FPGA
+              off on the same board drops it 26–31× — the whole lead is the fabric. SHA-2 sets and
+              the fast “f” sets are not routed to the fabric and run on the CPU.{' '}
+              {SLH_FPGA_0927.note}
+            </span>
           </Ours>
           <Ours>
             Why ML-DSA gained only +{FPGA_MLDSA.gainPct}%: the two signers could reach about{' '}
@@ -857,11 +862,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 <div className="flex justify-between text-xs gap-2">
                   <span className="font-bold text-destructive">Both at once</span>
                   <span className="font-mono text-destructive shrink-0">
-                    ~
-                    {Math.round(
-                      (CAPACITY_LIMIT.profiles[0].luts + CAPACITY_LIMIT.profiles[1].luts) / 1000
-                    )}
-                    k LUT — more than the whole chip
+                    ~{Math.round(CAPACITY_LIMIT.combinedLuts / 1000)}k LUT with one shared monitor —
+                    more than the whole chip
                   </span>
                 </div>
                 <div className="h-3 bg-destructive/60 rounded-sm" />
@@ -870,7 +872,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             <p className="text-xs text-foreground/85 leading-relaxed">
               So the KV260 carries two profiles and loads one at a time: <strong>mldsa</strong> (two
               whole-signature ML-DSA-65 signers) or <strong>hashsig</strong> (a 4-lane Keccak engine
-              for SLH-DSA-SHAKE), both with the same behaviour monitor. One command switches them
+              for SLH-DSA-SHAKE), both with the same behavior monitor. One command switches them
               live — the crypto services stop, the image is checked and loaded, the services
               restart. Whatever the loaded profile does not cover runs on the ARM cores.
             </p>
@@ -897,11 +899,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     </td>
                     {PRIMITIVES.map((pr) => (
                       <td key={pr.id} className="py-1.5 px-1 text-center">
-                        {a.hotspot === pr.id ? (
+                        {a.hotspots.includes(pr.id) ? (
                           <span
                             className="font-bold text-status-warning"
                             role="img"
-                            aria-label="dominant cost"
+                            aria-label="main cost"
                           >
                             ●
                           </span>
@@ -915,8 +917,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
               </tbody>
             </table>
             <p className="type-small text-muted-foreground mt-1">
-              ● dominant cost · ○ also used. Read down a column: an accelerator for that building
-              block helps every algorithm with a mark in it. Keccak is the most shared block in
+              ● main cost · ○ also used. Read down a column: an accelerator for that building block
+              helps every algorithm with a mark in it. Keccak is the most shared block in
               post-quantum cryptography. Standards:{' '}
               {(
                 [
@@ -1169,9 +1171,9 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   into random pieces (“shares”) that are processed separately and only recombine at
                   the end, which is designed to reduce the leakage that power and electromagnetic
                   analysis can use. How much it helps depends on the masking order (how many shares)
-                  and on the leakage model and assumptions the design was analysed and tested under;
+                  and on the leakage model and assumptions the design was analyzed and tested under;
                   it is not a blanket guarantee, and implementation flaws, attacks of a higher order
-                  than the one tested, or leakage nobody modelled can still defeat a masked design.
+                  than the one tested, or leakage nobody modeled can still defeat a masked design.
                   Every share has to be carried, refreshed with fresh randomness and recombined
                   carefully, which costs extra area, randomness and time, and the cost grows with
                   the number of shares. Being built as an ASIC does not by itself show that a design
@@ -1309,10 +1311,10 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             <Ours label="Our own evaluation (desk analysis, not measured)">
               Our i.MX95 desk study did not select or prototype PQC NPU offload. It identifies
               kernel mapping and data movement as questions to test, not a measured slowdown or
-              proof that no NPU implementation is possible. Our NPU use here is behaviour
-              monitoring. In the Models workshop, recompose the exact 23-bit example and compare a
-              missing software operator, a measured inefficient FPGA partition and loss from a
-              single-byte encoding.
+              proof that no NPU implementation is possible. Our NPU use here is behavior monitoring.
+              In the Models workshop, recompose the exact 23-bit example and compare a missing
+              software operator, a measured inefficient FPGA partition and loss from a single-byte
+              encoding.
             </Ours>
             <Cited sources={['imx95', 'tensorFhe']}>
               {CITED_FACTS.imx95Npu} {CITED_FACTS.tensorFhe}

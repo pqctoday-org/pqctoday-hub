@@ -3,8 +3,8 @@
  * Lazy loaders for the two public NIST ACVP-Server sample vector sets the
  * WS-F ACVP-format prototype pins (src/services/acvp/__fixtures__/
  * nist-acvp-server/PROVENANCE.json). Loaded with `?raw` so the learner gets
- * the exact upstream bytes: the prototype recognises a public sample only by
- * the SHA-256 of those bytes, and a re-serialised copy would not match.
+ * the exact upstream bytes: the prototype recognizes a public sample only by
+ * the SHA-256 of those bytes, and a re-serialized copy would not match.
  *
  * Dynamic imports keep the 0.6 MB (ML-KEM) and 3.1 MB (ML-DSA) prompts out of
  * the module's main chunk until a learner asks for one.

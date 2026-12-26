@@ -416,8 +416,8 @@ export const QuantumThreatMigration: React.FC = () => {
         <div className="text-sm font-bold text-foreground">Vendor PQC Timeline (assumed)</div>
         <p className="type-small text-muted-foreground mb-3">
           The years below are this module&apos;s own planning assumptions for the exercise. They are
-          not vendor commitments; no Intel, Arm, AMD or AWS date is published in the sources this
-          module holds.
+          not vendor commitments. Intel plans post-quantum attestation for TDX from the Diamond
+          Rapids Xeon, with no launch date; we found no Arm, AMD or AWS date.
         </p>
         <div className="space-y-3">
           {/* Year axis */}

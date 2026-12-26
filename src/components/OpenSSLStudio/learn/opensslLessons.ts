@@ -9,7 +9,8 @@
 // genuine nonzero exit.
 //
 // Reference byte-size observations in the prose were recorded against
-// public/wasm/openssl.wasm (OpenSSL 3.6.2, 7 Apr 2026 build) on 2026-07-24.
+// public/wasm/openssl.wasm (OpenSSL 3.6.2, 7 Apr 2026 build) on 2026-07-24;
+// the Studio has run OpenSSL 4.1.1 since the 18 Dec 2026 rebuild.
 // The key/certificate/signature comparisons capture this attempt's actual
 // successful output-file lengths rather than substituting those references. Command
 // semantics are cited to docs.openssl.org/3.6 (man1 pages) and

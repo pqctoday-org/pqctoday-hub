@@ -4,7 +4,7 @@ Public Key Infrastructure (PKI) manages the digital certificates that build trus
 
 ### Why PKI matters now
 
-Because Root Certificate Authorities can live for 20+ years, they are highly vulnerable to quantum-era signature forgery where a quantum computer could forge signatures and issue rogue certificates. Additionally, moving to quantum-safe replacements like ML-DSA introduces substantial certificate bloat (for example, an ML-DSA-65 certificate is ~5.6 KB vs ~648 B for ECDSA P-256, and ML-DSA-44 signatures are 2,420 B vs 64–72 B), breaking constrained clients.
+Because Root Certificate Authorities can live for 20+ years, they are highly vulnerable to quantum-era signature forgery where a quantum computer could forge signatures and issue rogue certificates. Additionally, moving to quantum-safe replacements like ML-DSA introduces substantial certificate bloat (for example, an ML-DSA-65 certificate is about 5,795 B against about 675 B for ECDSA P-256 in the Cert Capacity estimate, which allows 512 B for the other certificate fields, and ML-DSA-44 signatures are 2,420 B against 64–72 B). This can break constrained clients.
 
 ### What to remember from PKI
 

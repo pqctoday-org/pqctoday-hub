@@ -7,7 +7,7 @@
  * same route→metadata tables the desktop top bar reads, rather than a
  * copy. MainLayout.tsx re-imports all of them under the same names.
  */
-import type { ViewType } from './authoritativeSourcesData'
+import type { ViewType } from './trustedSourcesData'
 import type { PageId } from './userManualData'
 
 // '/compliance' is deliberately ABSENT here — ux-standard.md P10 has a MUST
@@ -23,11 +23,11 @@ export const ROUTE_VIEW_TYPE: Partial<Record<string, ViewType>> = {
   '/migrate': 'Migrate',
   '/patents': 'Patents',
   // OpenSSL Studio's own (now-removed) PageHeader call passed viewType="Library"
-  // (it reuses the Library authoritative-sources list — there is no distinct
+  // (it reuses the Library trusted-sources list — there is no distinct
   // "OpenSSL" ViewType) — preserved here so /openssl keeps its Sources button.
   '/openssl': 'Library',
   // World synthesizes Industry Landscape, Library, Threats, Timeline, Compliance, Leaders, and Migrate
-  // records; reuse the Library authoritative-sources registry view so /world has a top-bar Sources drawer.
+  // records; reuse the Library trusted-sources registry view so /world has a top-bar Sources drawer.
   '/world': 'Library',
 }
 

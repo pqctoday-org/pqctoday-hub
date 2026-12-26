@@ -1266,18 +1266,18 @@ export function useAlgorithmExplorer(
       csvPreambleLine(
         isTransition
           ? 'Educational transition guide export — candidate replacement paths for learning, not an approved-algorithm list, product validation, compliance determination, or deployment recommendation.'
-          : 'Educational algorithm catalogue export — not an approved-algorithm list, product validation, compliance determination, or deployment recommendation.'
+          : 'Educational algorithm catalog export — not an approved-algorithm list, product validation, compliance determination, or deployment recommendation.'
       ),
       csvPreambleLine(
         isTransition
           ? `Scope: ${filteredTransitions.length} of ${transitionData.length} transition guide rows visible under the active filters.`
-          : `Scope: ${filteredAlgorithms.length} of ${algorithmData.length} algorithm catalogue rows visible under the active filters.`
+          : `Scope: ${filteredAlgorithms.length} of ${algorithmData.length} algorithm catalog rows visible under the active filters.`
       ),
       csvPreambleLine(
         `Source snapshot: ${meta?.filename ?? 'not recorded'}; snapshot date: ${snapshotDate}.`
       ),
       csvPreambleLine(
-        'The snapshot date is not a row-level verification date. Row reviewer, verification method, source locator, and next-review date are not recorded in the current source catalogue.'
+        'The snapshot date is not a row-level verification date. Row reviewer, verification method, source locator, and next-review date are not recorded in the current source catalog.'
       ),
       csvPreambleLine(`Filters: ${filterLine}.`),
       csvPreambleLine(roleLine),
@@ -1285,7 +1285,7 @@ export function useAlgorithmExplorer(
         ? []
         : [
             csvPreambleLine(
-              'Legacy catalogue speed estimates are omitted because their platforms and measurement methods are not comparable.'
+              'Legacy catalog speed estimates are omitted because their platforms and measurement methods are not comparable.'
             ),
           ]),
     ]

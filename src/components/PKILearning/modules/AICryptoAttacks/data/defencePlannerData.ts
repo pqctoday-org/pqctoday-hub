@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * System profiles and layered defensive controls for Workshop Step 5 (Defence Planner).
+ * System profiles and layered defensive controls for Workshop Step 5 (Defense Planner).
  * Cross-links verified live /learn/* routes, including Custody Key Threats & Controls (LM-083).
  */
 import type { SourceClaimId } from './sourceClaims'
@@ -30,7 +30,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
     layer: 'Keys & Secrets in Software',
     controlLabel: 'Push protection + short-lived OIDC workload identity',
     addressesDelta:
-      'Blocks static secrets pre-push and eliminates long-lived CI tokens targeted by infostealers and LLM enumeration.',
+      'Blocks the secrets it detects before the push. Short-lived OIDC tokens replace the long-lived CI tokens that infostealers and LLM-driven searches look for.',
     residualRisk:
       'Developer workstations still require endpoint hardening and immediate revocation playbooks; AI-agent wallet scoping is covered in Custody Key Threats & Controls (LM-083).',
     relatedLink: {
@@ -64,7 +64,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
     addressesDelta:
       'Eliminates panics and spec mismatches in the verified subset (e.g. libcrux via hax/F*/Z3).',
     residualRisk:
-      'Compiled binaries and stack/heap zeroization remain outside the proof boundary unless separately verified. AI-written Lean 4 proofs can be kernel-checked for mathematical theorems (AI-7.8), but whether a formal statement matches the claim it formalises still needs human review.',
+      'Compiled binaries and stack/heap zeroization remain outside the proof boundary unless separately verified. AI-written Lean 4 proofs can be kernel-checked for mathematical theorems (AI-7.8), but whether a formal statement matches the claim it formalizes still needs human review.',
     relatedLink: {
       label: 'PQC Implementation Security (LM-081)',
       to: '/learn/pqc-implementation-security',
@@ -93,7 +93,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
     addressesDelta:
       'Blocks PKCS #11 wrap-export tricks and IAM policy mutation by compromised workload identities.',
     residualRisk:
-      'An HSM still executes operations requested by a legitimately stolen authorised caller identity; pair with dual control and anomaly detection. Check what each product logs: Azure Cloud HSM signs each batch of HsmOperations audit records, while Azure Key Vault Managed HSM is a separate product.',
+      'An HSM still executes operations requested by a legitimately stolen authorized caller identity; pair with dual control and anomaly detection. Check what each product logs: Azure Cloud HSM signs each batch of HsmOperations audit records, while Azure Key Vault Managed HSM is a separate product.',
     relatedLink: { label: 'HSM & PQC Operations (LM-015)', to: '/learn/hsm-pqc' },
     claimId: 'AI-5.3',
   },
@@ -124,7 +124,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
     layer: 'Open-Weight Parity Planning',
     controlLabel: 'Assume ~4–7 month open-weight parity',
     addressesDelta:
-      'Stops treating closed-model refusals as a lasting control: plan patch capacity, inventory and exposure as if attackers gain frontier-level cyber tools within months (AI-1.3).',
+      'Do not rely for long on closed models refusing harmful requests: plan patch capacity, inventory and exposure as if attackers gain frontier-level cyber tools within months (AI-1.3).',
     residualRisk:
       'A planning assumption, not a measured guarantee: AISI says the lag does not predict whether open-weight models will match the most recent frontier jumps. It does not remove the patch-capacity bottleneck (AI-3.5).',
     relatedLink: {
@@ -150,7 +150,7 @@ export const SYSTEM_PROFILES: readonly SystemProfile[] = [
       'open-weight-parity-planning',
     ],
     baselineRiskNote:
-      'Highest near-term exposure in reviewed telemetry: social engineering, developer endpoint infostealers, internal tooling pivots, and on-chain authorisation persistence.',
+      'Highest near-term exposure in reviewed telemetry: social engineering, developer endpoint infostealers, internal tooling pivots, and on-chain authorization persistence.',
   },
   {
     id: 'cloud-kms-app',
@@ -172,7 +172,7 @@ export const SYSTEM_PROFILES: readonly SystemProfile[] = [
     id: 'firmware-signer',
     name: '3. Embedded PQC Firmware Signer & Verifier',
     summary:
-      'Long-lived embedded devices running masked ML-KEM / ML-DSA firmware verification alongside an HSM build-signing root.',
+      'Long-lived embedded devices that verify ML-DSA firmware signatures and run masked ML-KEM decapsulation, alongside an HSM build-signing root.',
     recommendedOptionIds: [
       'hitl-review-patching',
       'formal-verification-bounds',
@@ -183,6 +183,6 @@ export const SYSTEM_PROFILES: readonly SystemProfile[] = [
       'open-weight-parity-planning',
     ],
     baselineRiskNote:
-      'Must pair non-exportable HSM signing roots with constant-time/masked target code evaluated beyond standard SP 800-140F baselines.',
+      'Must pair non-exportable HSM signing roots with target code whose secret-key operations are constant-time or masked and are evaluated beyond standard SP 800-140F baselines.',
   },
 ] as const

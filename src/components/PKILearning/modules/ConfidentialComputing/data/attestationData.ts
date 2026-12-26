@@ -27,9 +27,9 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
       'Intel root CA → PCK certificate (ECDSA P-256) → attestation key (AK) that signs the quote',
     signingAlgorithm: 'ECDSA P-256',
     hashAlgorithm: 'SHA-256',
-    pqcMigrationStatus: 'planned',
+    pqcMigrationStatus: 'announced',
     pqcMigrationNotes:
-      "We found no published Intel date or plan for moving DCAP attestation, which Intel documents as ECDSA based, to post-quantum algorithms. The module's own estimate is 2027, which would require PCK certificate chain re-issuance with ML-DSA keys.",
+      'Intel says SGX will not move to post-quantum attestation. For TDX, a new DICE-based attestation with ML-DSA will start with the Diamond Rapids Xeon, which has no announced launch date; Xeons already on sale will not be upgraded (Intel staff, Intel Community forum, October and November 2026).',
     steps: [
       {
         id: 'dcap-1',
@@ -95,7 +95,7 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
           'SHA-256 (AK hash check)',
         ],
         quantumVulnerable: true,
-        pqcReplacement: 'ML-DSA-65 + SHA-3-256',
+        pqcReplacement: 'ML-DSA-65',
         dataExchanged: 'Verification result (accept/reject)',
       },
       {
@@ -121,7 +121,7 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
       'CCA platform root of trust (hardware-enforced security) signing the platform token with the CCA Platform Attestation Key (CPAK)',
     signingAlgorithm: 'Not mandated (draft examples: ECDSA P-384)',
     hashAlgorithm: 'Per token claims (draft examples: SHA-256)',
-    pqcMigrationStatus: 'planned',
+    pqcMigrationStatus: 'module-estimate',
     pqcMigrationNotes:
       "We found no published Arm roadmap or date for PQC support in CCA attestation tokens. The token profile leaves the signing algorithm open, so the PQC question is which algorithm a given platform and verifier choose. The module's own estimate is ML-DSA around 2028, and it assumes initial implementations use ECDSA P-384.",
     steps: [
@@ -195,12 +195,12 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
     id: 'amd-sev-snp-attestation',
     name: 'AMD SEV-SNP Attestation',
     teeVendor: 'amd-sev-snp',
-    rootOfTrust: 'AMD VCEK Certificate (ECDSA P-384)',
+    rootOfTrust: 'AMD Root Key (RSA-4096) → AMD SEV Key → VCEK certificate (ECDSA P-384 key)',
     signingAlgorithm: 'ECDSA P-384',
     hashAlgorithm: 'SHA-384',
-    pqcMigrationStatus: 'planned',
+    pqcMigrationStatus: 'module-estimate',
     pqcMigrationNotes:
-      'AMD VCEK uses ECDSA P-384 — quantum-vulnerable. AMD has acknowledged PQC migration needs but has not published a specific timeline. VCEK is fused per-chip, requiring hardware refresh for PQC attestation keys.',
+      'AMD VCEK uses ECDSA P-384 — quantum-vulnerable. We found no published AMD date or plan for post-quantum report signing.',
     steps: [
       {
         id: 'snp-1',
@@ -247,7 +247,11 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
         actor: 'relying-party',
         description:
           'Relying Party verifies the VCEK signature on the report, validates the certificate chain to AMD Root Key, checks TCB version against minimum requirements, and evaluates the guest policy.',
-        cryptoUsed: ['ECDSA P-384 (signature + chain verification)', 'SHA-384'],
+        cryptoUsed: [
+          'ECDSA P-384 (report signature)',
+          'RSA-4096 PSS (certificate chain)',
+          'SHA-384',
+        ],
         quantumVulnerable: true,
         pqcReplacement: 'ML-DSA-87',
         dataExchanged: 'Verification result + policy decision',
@@ -261,9 +265,9 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
     rootOfTrust: 'AWS Nitro Root CA Certificate (ECDSA P-384)',
     signingAlgorithm: 'ECDSA P-384',
     hashAlgorithm: 'SHA-384',
-    pqcMigrationStatus: 'preview',
+    pqcMigrationStatus: 'none',
     pqcMigrationNotes:
-      'AWS KMS offers ML-DSA signing keys (GA June 2025), ML-KEM key specs (ML_KEM_512, ML_KEM_768, ML_KEM_1024) and hybrid post-quantum TLS (ML-KEM key exchange). AWS pages differ on the edges: the AWS KMS hybrid post-quantum TLS page says all endpoints, including FIPS 140-3 validated endpoints, in the Regions where AWS KMS is available; the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched; and the Infrastructure security in AWS KMS page says hybrid post-quantum TLS is supported in all Regions except the China Regions and is not supported on AWS GovCloud (US) FIPS endpoints, so check the endpoint and Region you use. Nitro attestation documents still use ECDSA P-384, and the attestation document PQC migration timeline is not yet public.',
+      'AWS KMS offers ML-DSA signing keys (GA June 2025), ML-KEM key specs (ML_KEM_512, ML_KEM_768, ML_KEM_1024) and hybrid post-quantum TLS (ML-KEM key exchange). AWS pages differ on the China Regions: the AWS KMS hybrid post-quantum TLS page says all endpoints, including FIPS 140-3 validated endpoints, in the Regions where AWS KMS is available; the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched; and the Infrastructure security in AWS KMS page says hybrid post-quantum TLS is supported in all Regions except the China Regions, so check the endpoint and Region you use. Nitro attestation documents still use ECDSA P-384, and the attestation document PQC migration timeline is not yet public.',
     steps: [
       {
         id: 'nitro-1',
@@ -297,9 +301,10 @@ export const ATTESTATION_FLOWS: AttestationFlow[] = [
         type: 'provision',
         actor: 'enclave',
         description:
-          'The enclave sends the attestation document to AWS KMS in the Recipient parameter of a KMS request such as Decrypt or GenerateDataKey. The parent instance forwards the traffic through a vsock proxy; the TLS connection is between the enclave and the KMS endpoint.',
+          'The enclave sends the attestation document to AWS KMS in the Recipient parameter of a KMS request such as Decrypt or GenerateDataKey. The parent instance forwards the traffic through a vsock proxy; the TLS connection is between the enclave and the KMS endpoint. Unless that connection negotiates hybrid ML-KEM key exchange, recorded traffic can be decrypted once a quantum computer can break classical key exchange.',
         cryptoUsed: ['TLS (enclave ↔ KMS endpoint, forwarded by the parent instance vsock proxy)'],
-        quantumVulnerable: false,
+        quantumVulnerable: true,
+        pqcReplacement: 'Hybrid ML-KEM TLS',
         dataExchanged: 'KMS Decrypt/GenerateDataKey request + attestation document',
       },
       {
@@ -360,7 +365,7 @@ export const MEMORY_ENCRYPTION_ENGINES: MemoryProtectionRecord[] = [
     quantumNotes:
       "A 128-bit key has about 2^64 idealized Grover iterations against 2^128 classically; this is a model margin, not a demonstrated break. AMD's SEV-SNP firmware interface documents AES-128 XEX and AES-256 XTS modes (a guest policy can require AES-256 XTS), so check which your EPYC generation uses. The RMP is an ownership check, not a quantum-vulnerable signature.",
     sealingKeyDerivation:
-      'AMD Secure Processor root key (fused) → TCB version → VM encryption key (VEK) derived per-VM via ASP key derivation',
+      'Not covered here: the per-VM encryption key managed by the AMD Secure Processor protects live VM memory and is not a sealing key',
     protectionScope: ['Full VM memory', 'Register state (VMSA)'],
   },
   {
@@ -421,10 +426,10 @@ export const TEE_HSM_INTEGRATIONS: TEEHSMIntegration[] = [
     pqcSigningAlgo: 'ML-DSA-65',
     pqcKEM: 'ML-KEM-768',
     keyProvisioningFlow:
-      'HSM generates PQC keypair → Wrapped export via TLS 1.3 channel → Enclave receives wrapped key → Unsealed with EGETKEY-derived wrapping key → Key loaded into enclave memory',
+      'HSM generates PQC keypair → Wrapped export via TLS 1.3 channel → Enclave receives wrapped key → Unwrapped with the session-derived key → Key loaded into enclave memory (may then be sealed with an EGETKEY-derived key for storage)',
     migrationComplexity: 'high',
     notes:
-      'Luna HSM firmware v7.9 has ML-KEM (FIPS 203) and ML-DSA (FIPS 204) in the core firmware (Thales). The module assumes this integration also needs the Intel DCAP attestation keys to move from ECDSA to ML-DSA, PKCS#11 v3.2 mechanisms on both sides, and a PQC-enabled Luna partition configured by the Partition Owner. The module applies it to Xeon data center deployments.',
+      'Luna HSM firmware v7.9 has ML-KEM (FIPS 203) and ML-DSA (FIPS 204) in the core firmware (Thales). SGX itself keeps ECDSA attestation (Intel plans post-quantum attestation for TDX only), so a fully post-quantum version needs TDX on Diamond Rapids or later. The module also assumes PKCS#11 v3.2 mechanisms on both sides, and a PQC-enabled Luna partition configured by the Partition Owner. The module applies it to Xeon data center deployments.',
   },
   {
     id: 'sev-snp-nshield',
@@ -460,7 +465,7 @@ export const TEE_HSM_INTEGRATIONS: TEEHSMIntegration[] = [
       'Two separate paths. Attestation-gated release is documented for AWS KMS: enclave sends its attestation document in the Recipient parameter → KMS key policy conditions are checked → result returned encrypted to the enclave public key. A PKCS#11 client of CloudHSM logs in as a crypto user with a user name and password, not with an attestation document. A broker that checks attestation before using a CloudHSM key would be a custom design that AWS does not document.',
     migrationComplexity: 'medium',
     notes:
-      'CloudHSM Client SDK 5 documents ML-DSA-44/65/87 over PKCS#11, in FIPS mode on hsm2m.medium clusters from 1 September 2026; this module has not checked CloudHSM for ML-KEM. Attestation applies to KMS requests, not to the CloudHSM PKCS#11 login; a KMS custom key store backed by CloudHSM is reached through KMS. AWS KMS offers ML-DSA signing keys, ML-KEM key specs and hybrid post-quantum TLS (the AWS KMS TLS page says all endpoints, including FIPS 140-3 validated ones; the Infrastructure security in AWS KMS page excludes the China Regions and FIPS endpoints in AWS GovCloud (US)) — this is distinct from attestation document signing, which still uses ECDSA P-384.',
+      'CloudHSM Client SDK 5 documents ML-DSA-44/65/87 over PKCS#11, in FIPS mode on hsm2m.medium clusters from 1 September 2026; its PKCS#11 key type list has no ML-KEM (checked December 2026). Attestation applies to KMS requests, not to the CloudHSM PKCS#11 login; a KMS custom key store backed by CloudHSM is reached through KMS. AWS KMS offers ML-DSA signing keys, ML-KEM key specs and hybrid post-quantum TLS (the AWS KMS TLS page says all endpoints, including FIPS 140-3 validated ones; the Infrastructure security in AWS KMS page excludes the China Regions and FIPS endpoints in AWS GovCloud (US)) — this is distinct from attestation document signing, which still uses ECDSA P-384.',
   },
   {
     id: 'tdx-marvell-pkcs11',
@@ -489,7 +494,8 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     id: 'attestation-ecdsa',
     name: 'ECDSA Attestation Chain Forgery',
     component: 'Remote Attestation',
-    currentCrypto: 'ECDSA P-256/P-384 (Intel PCK, ARM CCA token, AMD VCEK, AWS Nitro)',
+    currentCrypto:
+      'ECDSA P-256/P-384 (Intel PCK, ARM CCA token, AMD VCEK, AWS Nitro); RSA-4096 (AMD certificate chain)',
     vulnerability:
       "Shor's algorithm breaks ECDSA in polynomial time. An attacker with a CRQC can forge attestation quotes, impersonate legitimate enclaves, and bypass all trust decisions based on attestation.",
     severity: 'critical',
@@ -497,7 +503,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     pqcSolution:
       'ML-DSA-65/87 for attestation key signing. Hybrid ECDSA+ML-DSA during transition period. Certificate chain re-issuance from vendor root CAs.',
     vendorTimeline:
-      'Intel: 2027 (assumed), ARM: 2028 (assumed), AMD: 2028 (assumed), AWS: none announced',
+      'Intel: TDX from Diamond Rapids (no launch date), ARM: 2028 (assumed), AMD: 2028 (assumed), AWS: none announced',
     hndlExposure: false,
     migrationEffort: 4,
   },
@@ -513,7 +519,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     pqcSolution:
       'Check the processor’s documented sealing interface, the root-key protection and the applicable security profile. Use a supported 256-bit sealing option when the platform and policy call for it.',
     vendorTimeline:
-      "Requires next-generation CPU silicon; no Intel or AMD dates are published in the sources we hold (the module's own estimate is Intel 2027+, AMD 2028+)",
+      'Requires next-generation CPU silicon; no Intel or AMD date for post-quantum sealing is published in the sources we hold',
     hndlExposure: false,
     migrationEffort: 5,
   },
@@ -561,7 +567,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     pqcSolution:
       'ML-DSA-65/87 or SLH-DSA for firmware signing. Dual-signature (classical + PQC) during transition. Hardware root of trust must support PQC verification.',
     vendorTimeline:
-      "Requires a silicon refresh; no vendor dates are published in the sources we hold (the module's own estimate is Intel 2027+, AMD 2028+; Arm depends on the SoC vendor)",
+      "CPU firmware signing with CNSA 2.0 algorithms was near completion at Intel in March 2026. We hold no AMD date (the module's own estimate is 2028+), and Arm depends on the SoC vendor",
     hndlExposure: false,
     migrationEffort: 4,
   },

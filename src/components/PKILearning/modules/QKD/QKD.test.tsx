@@ -71,7 +71,7 @@ describe('QKDModule', () => {
     expect(screen.getAllByText(/The BB84 Protocol/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/State of the Art/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Satellite QKD/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Limitations & NIST Position/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Limitations & Agency Positions/).length).toBeGreaterThan(0)
   })
 
   it('switches to Workshop tab on click', () => {

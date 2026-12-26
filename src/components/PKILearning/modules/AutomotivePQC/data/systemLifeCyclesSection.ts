@@ -68,7 +68,7 @@ export const SYSTEM_LIFE_CYCLES_SECTION: SourcedSectionData = {
         },
         {
           id: 'K1225-10',
-          text: 'UN Regulation No. 156 requires protecting the authenticity and integrity of software updates and requires vehicle manufacturers to ensure vehicles can restore previous versions or enter a safe state after a failed or interrupted update.',
+          text: 'UN Regulation No. 156 requires protecting the authenticity and integrity of software updates and for over-the-air updates, requires vehicle manufacturers to ensure vehicles can restore previous versions or enter a safe state after a failed or interrupted update.',
           sourceId: 'UNECE-R156',
           edition:
             'UN Regulation No. 156 — Software Update and Software Update Management System, 2021-03',

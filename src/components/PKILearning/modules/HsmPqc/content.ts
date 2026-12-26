@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'hsm-pqc',
   version: '1.0.4',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-19',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),

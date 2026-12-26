@@ -115,7 +115,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               },
               {
                 level: 'Level 2',
-                desc: 'Tamper-evidence (seals, coatings). Role-based authentication. Minimum OS requirements.',
+                desc: 'Tamper-evidence (seals, coatings). Role-based authentication.',
               },
               {
                 level: 'Level 3',
@@ -263,9 +263,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
           </div>
 
           {/* Classical Mechanisms Table */}
-          <h3 className="type-block-title">Classical Mechanisms (v2.40+)</h3>
+          <h3 className="type-block-title">Classical Mechanisms</h3>
           <ResponsiveTable
-            caption="Classical PKCS#11 mechanisms from v2.40"
+            caption="Classical PKCS#11 mechanisms"
             testId="hsm-classical-mechanisms"
             head={['Mechanism', 'Code', 'Description', 'Key Size']}
             rows={classicalMechanisms.map((m) => [
@@ -674,10 +674,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 generates and uses ML-DSA keys inside the HSM through vendor-defined PKCS#11
                 mechanisms. AWS documents ML-DSA as available in FIPS mode on hsm2m.medium clusters
                 from 1 September 2026, while the NIST Security Policy for the same module (CMVP
-                #4703) lists ML-DSA and ML-KEM as non-approved services and the certificate lists no
-                PQC algorithm among its approved ones; we have not found a document that reconciles
-                the two (see the AWS CloudHSM card). Azure Dedicated HSM is a Thales Luna 7
-                appliance: Azure lists no PQC algorithm, and ML-KEM and ML-DSA come with Luna
+                #4703) lists ML-DSA and ML-KEM as non-approved algorithms and the certificate lists
+                no PQC algorithm among its approved ones; we have not found a document that
+                reconciles the two (see the AWS CloudHSM card). Azure Dedicated HSM is a Thales Luna
+                7 appliance: Azure lists no PQC algorithm, and ML-KEM and ML-DSA come with Luna
                 firmware 7.9 if the customer upgrades, after consulting Thales Support (the service
                 is retiring &mdash; no new customer onboardings); Google Cloud KMS lists its PQC
                 algorithms at the software protection level only, with none for HSM keys (AWS and
@@ -932,7 +932,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   <span className="text-muted-foreground">FIPS:</span>{' '}
                   <span className="text-foreground">
                     FIPS 140-2 Level 3 (Azure documents client software 7.2 and validated firmware
-                    7.0.3)
+                    7.0.3). FIPS 140-2 certificates have been Historical since September 2026.
                   </span>
                 </div>
               </div>
@@ -970,7 +970,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 </div>
                 <div>
                   <span className="text-muted-foreground">FIPS:</span>{' '}
-                  <span className="text-foreground">FIPS 140-2 Level 3</span>
+                  <span className="text-foreground">
+                    Google states FIPS 140-3 Level 3 or FIPS 140-2 Level 3 hardware
+                  </span>
                 </div>
               </div>
               <div className="mt-3 text-xs text-muted-foreground space-y-1">
@@ -982,9 +984,11 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   single-tenant HSM protection levels list none (page read 23 Oct 2026).
                 </p>
                 <p>
-                  <strong>Hardware:</strong> Google&apos;s Cloud HSM architecture page says Cloud
-                  HSM uses Marvell LiquidSecurity HSMs (certificate #4399) in FIPS 140-2 Level 3
-                  certified hardware security modules.
+                  <strong>Hardware:</strong> Google&apos;s Cloud HSM architecture page (updated 16
+                  Dec 2026) says Cloud HSM uses Marvell LiquidSecurity HSMs and cites certificate
+                  #4700 (firmware 2.09; FIPS 140-3, Active) and certificate #4399 (firmware 3.4;
+                  FIPS 140-2, now Historical). Neither lists ML-KEM or ML-DSA, and both name the
+                  Marvell module, not Cloud HSM.
                 </p>
               </div>
             </div>
@@ -1271,9 +1275,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 1. Algorithm certificates (CAVP, run through ACVP)
               </h4>
               <p className="text-xs text-muted-foreground">
-                NIST&apos;s ACVP specification drafts (all dated 2 October 2026) cover ML-KEM
-                (keyGen and encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen,
-                sigVer) and LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a
+                NIST&apos;s ACVP specifications (all dated 16 December 2026) cover ML-KEM (keyGen
+                and encapDecap), ML-DSA (keyGen, sigGen, sigVer), SLH-DSA (keyGen, sigGen, sigVer)
+                and LMS (keyGen, sigGen, sigVer). The CAVP overview page says what such a
                 certificate is for, and how it is tested:
               </p>
               <LabQuote source="CAVP overview page, read 23 Oct 2026">
@@ -1285,7 +1289,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 never provided to NIST or the CAVP in order to receive a validation certificate.
               </LabQuote>
               <p className="text-xs text-muted-foreground">
-                For ML-KEM the ACVP draft includes checks that an HSM rejects bad keys:
+                For ML-KEM the ACVP specification includes checks that an HSM rejects bad keys:
               </p>
               <LabQuote source="ACVP draft-celi-acvp-ml-kem-01, section 6.1">
                 For the encapsulation key check, the server will generate a potentially valid or
@@ -1600,8 +1604,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               <strong>Power failure recovery:</strong> the standard fixes the order of operations,
               not the recovery procedure. How a particular product behaves when it finds incomplete
               state after a power loss, for example whether it refuses to sign with that key until
-              an operator checks it, is product behaviour: read its Security Policy and
-              administrator guide. NIST SP 800-208 section 8.1 says:
+              an operator checks it, is product behavior: read its Security Policy and administrator
+              guide. NIST SP 800-208 section 8.1 says:
             </p>
             <LabQuote source="NIST SP 800-208, section 8.1, p. 28">
               In order to prevent the possible reuse of an OTS key, when the cryptographic module

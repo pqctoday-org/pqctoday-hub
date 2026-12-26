@@ -34,18 +34,33 @@ export const SubstationMtuBudget: React.FC = () => {
         status: 'FAIL — Exceeds Hard Real-Time / Layer 2 Constraint',
         tone: 'border-status-error/50 bg-status-error/10 text-status-error',
         icon: <AlertTriangle size={17} className="shrink-0" />,
-        guidance:
-          link.id === 'goose-l2'
-            ? `${mech.label} adds ${mech.wirePayloadBytes.toLocaleString()} B on the wire (${totalFrameBytes.toLocaleString()} B total vs. ${link.mtuBytes.toLocaleString()} B L2 Ethernet MTU). Layer 2 GOOSE/SV frames cannot fragment and must meet <${link.latencyBudgetMs} ms. Use HMAC-SHA-256 (32 B) on the protection loop and move ML-KEM-768 / ML-DSA to out-of-band GDOI/TLS key distribution.`
-            : `Estimated ${estimatedLatencyMs} ms exceeds the ${link.latencyBudgetMs} ms budget on ${link.name}. Offload asymmetric operations to session setup and use symmetric MACs per message.`,
+        guidance: isL2NoFragFail
+          ? `${mech.label} adds ${mech.wirePayloadBytes.toLocaleString()} B on the wire (${totalFrameBytes.toLocaleString()} B total vs. ${link.mtuBytes.toLocaleString()} B L2 Ethernet MTU). Layer 2 GOOSE/SV frames cannot fragment. Use a symmetric MAC such as HMAC-SHA-256 (32 B) on the protection messages, and keep post-quantum signatures for work outside the loop, such as firmware signing.`
+          : `Estimated ${estimatedLatencyMs} ms exceeds the ${link.latencyBudgetMs} ms budget on ${link.name}. Offload asymmetric operations to session setup and use symmetric MACs per message.${
+              isQuantumVulnerable ? ` ${mech.label} is also broken by Shor’s algorithm.` : ''
+            }`,
       }
     }
     if (isQuantumVulnerable) {
       return {
-        status: 'LEGACY — Fits Link Budget, but Quantum-Vulnerable',
+        status: exceedsMtu
+          ? 'LEGACY — Needs Several Frames and Is Quantum-Vulnerable'
+          : 'LEGACY — Fits Link Budget, but Quantum-Vulnerable',
         tone: 'border-status-warning/50 bg-status-warning/10 text-status-warning',
         icon: <ShieldAlert size={17} className="shrink-0" />,
-        guidance: `${mech.label} fits within the ${link.mtuBytes.toLocaleString()} B MTU and ${link.latencyBudgetMs} ms budget, but is broken by Shor’s algorithm and deprecated after 2030 under NIST IR 8547.`,
+        guidance: `${mech.label} ${
+          exceedsMtu
+            ? `needs ${fragmentsRequired} frames (${totalFrameBytes.toLocaleString()} B vs. ${link.mtuBytes.toLocaleString()} B MTU)`
+            : `fits within the ${link.mtuBytes.toLocaleString()} B MTU and ${link.latencyBudgetMs.toLocaleString()} ms budget`
+        }. It is broken by Shor’s algorithm and deprecated after 2030 under NIST IR 8547.`,
+      }
+    }
+    if (exceedsMtu && mech.category === 'symmetric-mac') {
+      return {
+        status: 'CAUTION — Multi-Frame Fragmentation Required',
+        tone: 'border-status-warning/50 bg-status-warning/10 text-status-warning',
+        icon: <AlertTriangle size={17} className="shrink-0" />,
+        guidance: `${mech.label} adds only ${mech.wirePayloadBytes} B, but with this payload the message needs ${fragmentsRequired} frames (${totalFrameBytes.toLocaleString()} B vs. ${link.mtuBytes.toLocaleString()} B MTU). A symmetric MAC is still the smallest option here; send shorter payloads to use fewer frames.`,
       }
     }
     if (exceedsMtu) {
@@ -61,14 +76,14 @@ export const SubstationMtuBudget: React.FC = () => {
         status: 'CAUTION — Key Exchange Is Not a Per-Frame Authenticator',
         tone: 'border-status-warning/50 bg-status-warning/10 text-status-warning',
         icon: <AlertTriangle size={17} className="shrink-0" />,
-        guidance: `${mech.label} fits the byte budget but is a key-encapsulation mechanism, not a per-frame message authenticator. Use it for out-of-band key distribution (GDOI / TLS) and keep a symmetric MAC such as HMAC-SHA-256 on each GOOSE/SV frame.`,
+        guidance: `${mech.label} fits the byte budget but is a key-encapsulation mechanism, not a per-frame message authenticator. Use it to set up sessions such as TLS, and keep a symmetric MAC such as HMAC-SHA-256 on each GOOSE/SV frame. GDOI group key distribution has no standard post-quantum option yet.`,
       }
     }
     return {
       status: 'PASS — Quantum-Safe & Within Link Budget',
       tone: 'border-status-success/50 bg-status-success/10 text-status-success',
       icon: <CheckCircle2 size={17} className="shrink-0" />,
-      guidance: `${mech.label} fits in a single ${link.mtuBytes.toLocaleString()} B frame (${totalFrameBytes.toLocaleString()} B total) and completes in ~${estimatedLatencyMs} ms (within the ${link.latencyBudgetMs} ms budget). Pair symmetric MACs with PQC-protected key distribution.`,
+      guidance: `${mech.label} fits in a single ${link.mtuBytes.toLocaleString()} B frame (${totalFrameBytes.toLocaleString()} B total) and completes in ~${estimatedLatencyMs} ms (within the ${link.latencyBudgetMs} ms budget). Keys for symmetric MACs still need a quantum-safe way to reach each device.`,
     }
   })()
 
@@ -96,7 +111,7 @@ export const SubstationMtuBudget: React.FC = () => {
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="text-xs font-bold text-foreground">{profile.name}</span>
                     <span className="type-code font-mono text-primary">
-                      MTU {profile.mtuBytes} B · &lt;{profile.latencyBudgetMs} ms
+                      MTU {profile.mtuBytes} B · ≤{profile.latencyBudgetMs} ms
                     </span>
                   </div>
                   <p className="type-small font-normal text-muted-foreground mt-1">
@@ -224,7 +239,8 @@ export const SubstationMtuBudget: React.FC = () => {
             {estimatedLatencyMs} ms
           </p>
           <p className="type-small text-muted-foreground mt-1">
-            Budget: &lt;{link.latencyBudgetMs} ms
+            Budget: ≤{link.latencyBudgetMs.toLocaleString()} ms. Compute time is assumed, not
+            measured.
           </p>
         </div>
         <div className="rounded-2xl border border-border bg-card p-4">

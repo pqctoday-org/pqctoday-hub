@@ -196,7 +196,7 @@ describe('OpenPGP persistent symmetric keys draft and the ACVP LMS specification
     const item = byId('ACVP-LMS-JSON-Specification')
     expect(item.documentTitle).toBe('ACVP LMS JSON Specification')
     expect(item.downloadUrl).toBe('https://pages.nist.gov/ACVP/draft-celi-acvp-lms.html')
-    expect(item.lastUpdateDate).toBe('2026-10-02')
+    expect(item.lastUpdateDate).toBe('2026-12-16')
     expect(item.shortDescription).toContain('draft-celi-acvp-lms-01')
     expect(item.moduleIds).toEqual(
       expect.arrayContaining(['acvp-lab-workflow', 'stateful-signatures'])

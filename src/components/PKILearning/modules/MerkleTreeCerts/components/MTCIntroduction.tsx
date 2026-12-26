@@ -65,7 +65,7 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     actor: 'Other public CAs',
     gains: 'A route to quantum-resistant trust in Chrome once applications open.',
     builds:
-      'A new way of issuing: logs, checkpoints, cosigners, and an ACME-based issuance service. At first, only organisations that ran a usable CT log before 1 February 2026 may apply. When applications open to other CAs, each must first run a trusted mirroring cosigner for a set period before its own CA cosigners are considered.',
+      'A new way of issuing: logs, checkpoints, cosigners, and an ACME-based issuance service. At first, only organizations that ran a usable CT log before 1 February 2026 may apply. When applications open to other CAs, each must first run a trusted mirroring cosigner for a set period before its own CA cosigners are considered.',
     source: {
       label: 'Chrome Quantum-resistant Root Program Policy v1.0.0',
       href: 'https://googlechrome.github.io/chromerootprogram/cqrp/policy/',
@@ -99,8 +99,8 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     builds:
       'Its own logs, cosigners and landmark distribution if it adopts MTC. Chrome’s policy keeps a simpler path: for private PKIs, Chrome supports ML-DSA X.509 certificates in TLS 1.3 as of Chrome 150.',
     source: {
-      label: 'CQRP policy v1.0.0; draft-gray-plants-mtc-deploy-use-cases-01',
-      href: 'https://datatracker.ietf.org/doc/draft-gray-plants-mtc-deploy-use-cases/',
+      label: 'CQRP policy v1.0.0; draft-ietf-plants-mtc-deploy-use-cases-01',
+      href: 'https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/',
     },
   },
   {
@@ -108,10 +108,10 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     gains:
       'Little from landmarks unless they can stay in sync; they can still use standalone certificates.',
     builds:
-      'Landmark storage that grows over time: a device validating certificates over a ten-year window must keep every landmark from that period; the same draft proposes landmark rebasing and re-anchoring to limit this. Devices that cannot be updated (“frozen devices”) need not implement MTC; a log monitor can watch their classical certificates instead.',
+      'Possibly growing landmark storage: a device may have to keep landmarks for the certificates it validates, so storage depends on how long a period it covers and how often landmarks are published. The same draft suggests landmark rebasing to reduce this. Devices that cannot be updated (“frozen devices”) need not implement MTC; a log monitor can watch their classical certificates instead.',
     source: {
-      label: 'draft-gray-plants-mtc-deploy-use-cases-01 §3.6.4, §3.7.1–§3.7.3',
-      href: 'https://datatracker.ietf.org/doc/draft-gray-plants-mtc-deploy-use-cases/',
+      label: 'draft-ietf-plants-mtc-deploy-use-cases-01 §3.6.4, §3.7.1–§3.7.2',
+      href: 'https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/',
     },
   },
   {
@@ -119,7 +119,7 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     gains:
       'The same smaller post-quantum handshakes. Mozilla says Merkle Tree Certificates are “the right path forward for post-quantum authentication on the web”; Microsoft says Edge is working towards supporting them in early 2027.',
     builds:
-      'MTC verification, landmark updates and a trust policy in their own root programs: Microsoft is working with its Trusted Root Program and CAs, and Mozilla promises roadmap details “in coming weeks”. Meanwhile Firefox already supports post-quantum authentication for organisations running private certificate infrastructures.',
+      'MTC verification, landmark updates and a trust policy in their own root programs: Microsoft is working with its Trusted Root Program and CAs, and Mozilla promises roadmap details “in coming weeks”. Meanwhile Firefox already supports post-quantum authentication for organizations running private certificate infrastructures.',
     source: {
       label: 'Microsoft Edge blog, 4 Dec 2026; Mozilla blog, 3 Dec 2026',
       href: 'https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/',
@@ -160,8 +160,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
           Post-quantum digital signatures are dramatically larger than their classical counterparts.
-          This model uses a raw <InlineTooltip term="ECDSA">ECDSA</InlineTooltip> P-256 signature
-          input of <strong>64 B</strong>, an <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip>{' '}
+          This model counts an <InlineTooltip term="ECDSA">ECDSA</InlineTooltip> P-256 signature as{' '}
+          <strong>64 B</strong>, while an <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip>{' '}
           signature is <strong>2,420 B</strong> &mdash; an increase of{' '}
           <strong>about 38&times;</strong>. In a typical TLS handshake the server sends a leaf and
           one intermediate certificate (two public keys and two certificate signatures; the root is
@@ -237,7 +237,10 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
                 log) and the two <strong>subtrees</strong> that cover the new entries &mdash; a
                 handful of signatures however many certificates were added. External{' '}
                 <strong>cosigners</strong> check that the log only grew and add their own
-                signatures; each relying party decides which cosigners it requires. For{' '}
+                signatures; each relying party decides which cosigners it requires. A subtree is a
+                run of consecutive log entries that forms a smaller Merkle tree of its own, written
+                [start, end): from entry start up to, but not including, entry end. Two subtrees are
+                enough to cover any batch of new entries. For{' '}
                 <strong>landmark-relative certificates</strong>, no cosignatures are needed when the
                 relying party has already synchronized and trusts the relevant subtree; the TLS
                 CertificateVerify signature is still sent.
@@ -252,9 +255,10 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               <div className="text-sm font-bold text-foreground">Distribute Inclusion Proofs</div>
               <p className="text-xs text-muted-foreground">
                 Each certificate holder receives a compact <strong>inclusion proof</strong>: the
-                chain of sibling hashes from their leaf up to a signed subtree. Its size depends
-                only on how large that subtree is: 384 B for a standalone certificate&apos;s subtree
-                of around 3,000 certificates (12 hashes &times; 32 B).
+                chain of sibling hashes from their leaf up to a signed subtree. Its size depends on
+                the size of that subtree and the position of the leaf, not on the signature
+                algorithm: 384 B for a standalone certificate&apos;s subtree of around 3,000
+                certificates (12 hashes &times; 32 B).
               </p>
             </div>
           </div>
@@ -276,7 +280,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
 
         {/* ASCII-style tree diagram */}
         <div className="bg-muted/50 rounded-lg p-4 border border-border font-mono text-xs overflow-x-auto">
-          <div className="text-center text-primary font-bold mb-1">Root Hash (signed by CA)</div>
+          <div className="text-center text-primary font-bold mb-1">Subtree Hash (signed by CA)</div>
           <div className="text-center text-muted-foreground mb-1">
             &darr;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&darr;
           </div>
@@ -334,8 +338,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
             <div className="text-sm font-bold text-warning mb-1">Authenticating Party</div>
             <p className="text-xs text-muted-foreground">
-              TLS servers that receive their certificate assertion + inclusion proof from the CA and
-              present them during the TLS handshake. Sends the Certificate and CertificateVerify
+              TLS servers that get their certificate, with its inclusion proof, from the CA and
+              present it during the TLS handshake. They send the Certificate and CertificateVerify
               messages.
             </p>
           </div>
@@ -367,7 +371,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
           The draft defines two kinds of certificate. Every MTC deployment has standalone
-          certificates; landmark-relative ones are an optional size optimisation. A server that uses
+          certificates; landmark-relative ones are an optional size optimization. A server that uses
           a landmark-relative certificate SHOULD keep the matching standalone certificate alongside
           it (§6.4), SHOULD send the landmark-relative one only when the client signals it holds
           that landmark, and SHOULD prefer it when both would work (§8.2):
@@ -377,9 +381,10 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <div className="text-sm font-bold text-primary mb-1">Standalone Certificate</div>
             <p className="text-xs text-muted-foreground">
               Contains an inclusion proof <em>plus</em> enough subtree signatures (from the CA and
-              external cosigners) to meet the relying party&apos;s requirements. Works without any
-              predistributed state &mdash; the relying party verifies those signatures at connection
-              time. Can be issued with minimal processing delay.
+              external cosigners) to meet the relying party&apos;s requirements. The relying party
+              needs the cosigners&apos; public keys but no predistributed subtrees &mdash; it
+              verifies those signatures at connection time. Can be issued with minimal processing
+              delay.
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
@@ -388,9 +393,9 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               Contains an inclusion proof to a predistributed landmark subtree and needs{' '}
               <strong>no signatures</strong> (it may still carry some, for example GREASE
               cosignatures). Relying parties pre-sync trusted landmark subtrees in the background.
-              Maximal size savings, but it requires an up-to-date client and becomes usable only
-              after the next landmark is allocated (the draft&apos;s example, and Chrome&apos;s
-              policy for 7-day certificates, is about one landmark an hour).
+              It gives the biggest size savings, but it requires an up-to-date client and becomes
+              usable only after the next landmark is allocated (the draft&apos;s example, and
+              Chrome&apos;s policy for 7-day certificates, is about one landmark an hour).
             </p>
           </div>
         </div>
@@ -489,7 +494,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             A <strong>public CA</strong> is trusted by default because browsers and operating
             systems ship its root, so it must follow their root programs. For post-quantum trust in
             Chrome, that path runs through MTC: Chrome&apos;s quantum-resistant root store only
-            supports MTCs. A <strong>private CA</strong> serves one organisation, which installs the
+            supports MTCs. A <strong>private CA</strong> serves one organization, which installs the
             root on its own machines and sets its own rules. For private PKIs, Chrome already
             supports ordinary X.509 certificates with ML-DSA keys and signatures (Chrome 150), and
             Firefox supports post-quantum authentication for private certificate infrastructures, so
@@ -705,11 +710,11 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
                 &bull; 27 February 2026: Chrome publishes its three-phase MTC plan and an MTC-only
                 quantum-resistant root store
               </li>
-              <li>&bull; March 2026 (IETF 125): early results of the experiment presented</li>
               <li>&bull; 3 June 2026: Let&apos;s Encrypt commits to MTCs</li>
               <li>
                 &bull; August 2026: the experiment winds down. Cloudflare reports landmark MTCs 9%
-                faster at median than a classical chain, mostly from leaving out the intermediate
+                faster at median than a classical chain, mostly from leaving out the intermediate.
+                The test used classical signatures, not post-quantum ones
               </li>
               <li>
                 &bull; 29 September 2026: Cloudflare announces its own CA with MTC issuance,

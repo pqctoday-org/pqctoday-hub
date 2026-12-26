@@ -10,4 +10,4 @@ Quantum computers will eventually break today's public-key cryptography (RSA, EC
 
 ## The Key Takeaway
 
-The same key can show up four different ways — an HSM handle, a certificate thumbprint, a line of source code, a network handshake — and the trick to recognizing it's all one key is a "fingerprint" computed from the key itself. Once everything is found, named consistently, and tied to a key you can trace, software can automatically flag what's quantum-safe and what still needs to change.
+The same key can show up in different places (an HSM, a certificate, a cloud key service, a network handshake), each with its own label for it. To recognize that it is one key, compare a "fingerprint" computed from the public key itself. Once everything is found, named consistently and tied to a key you can trace, software can flag what's quantum-safe and what still needs to change.

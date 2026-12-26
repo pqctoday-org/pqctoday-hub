@@ -67,7 +67,7 @@ export function certCoverageText(
     case 'earlier_release':
       return {
         covers,
-        sentence: `Covers an earlier release than the catalogue's latest${release ? ` (${release})` : ''}`,
+        sentence: `Covers an earlier release than the catalog's latest${release ? ` (${release})` : ''}`,
         limited: true,
       }
     case 'platform_specific':
@@ -79,7 +79,7 @@ export function certCoverageText(
         limited: true,
       }
     case 'same_release':
-      return { covers, sentence: 'Matches the catalogue release', limited: false }
+      return { covers, sentence: 'Matches the catalog release', limited: false }
     default:
       return { covers, sentence: null, limited: false }
   }

@@ -40,13 +40,16 @@ describe('acvp-lab-workflow sources', () => {
     for (const s of all) expect(s.url, s.id).toMatch(/^https:\/\//)
   })
 
-  it('records the current published protocol draft and immutable example snapshot', () => {
+  it('records the current published protocol document and immutable example snapshot', () => {
     expect(SOURCES.acvpSpec.revision).toBe(
-      'draft-ietf-acvp-spec-01, 30 October 2026 (Internet-Draft; current published edition). Reproducible protocol examples remain pinned to usnistgov/ACVP @ d13c633.'
+      'document name draft-ietf-acvp-spec-01, used by ACVP testing in production (NIST re-dates the live page when it republishes it: dated 16 December 2026 as read on 23 December 2026). Reproducible protocol examples remain pinned to usnistgov/ACVP @ d13c633.'
     )
     expect(content.narratives.acvpSpecRevision).toBe(SOURCES.acvpSpec.revision)
-    expect(SOURCES.acvpMlDsaCurrent.revision).toContain('published 2026-10-30')
-    expect(SOURCES.acvpMlDsaCurrent.revision).toContain('not a final standard')
+    expect(SOURCES.acvpMlDsaCurrent.revision).toContain('draft-celi-acvp-ml-dsa-01')
+    expect(SOURCES.acvpMlDsaCurrent.revision).toContain('in production')
+    // ACVP testing is live at NIST; only the document name says "draft"
+    for (const s of [SOURCES.acvpSpec, SOURCES.acvpMlDsaCurrent])
+      expect(s.revision, s.id).not.toMatch(/internet-draft|final standard/i)
   })
 
   it('usnistgov sources are pinned to a full commit, never a branch', () => {
@@ -116,10 +119,10 @@ describe('acvp-lab-workflow concept checks', () => {
 })
 
 describe('acvp-lab-workflow review status', () => {
-  it('shows the owner sign-off of 1 November 2026 and is not marked as a draft (owner decisions, 22 Oct to 1 Nov 2026)', () => {
-    expect(REVIEW_STATUS.state).toBe('owner-signed-off')
+  it('keeps the owner sign-off of 1 November 2026, says later edits are not covered, and is not marked as a draft', () => {
+    expect(REVIEW_STATUS.state).toBe('updated-since-review')
     expect(REVIEW_STATUS.label).toBe(
-      'Reviewed and signed off by the PQC Today owner on 1 November 2026'
+      'Owner review recorded on 1 November 2026. Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
     )
     expect(REVIEW_STATUS.label).not.toMatch(/draft/i)
     expect(manifest.workInProgress).toBeUndefined()
@@ -140,7 +143,7 @@ describe('acvp-lab-workflow ACVP vs module boundary & certificate cross-check ga
 
   it('includes the five suggested certificate checks and rejects sample Hub exports as certification evidence', () => {
     expect(PRODUCTION_CERTIFICATE_CROSSCHECK_CHECKLIST).toEqual([
-      'Certificate or module number and status (active, historical or revoked)',
+      'Certificate or module number and, for a module certificate, its status (active, historical or revoked)',
       'Exact module or product name and version',
       'Tested operational environment or evaluated configuration (CMVP Security Policy; CC certification report)',
       'CAVP algorithm certificate numbers for the algorithms you rely on',

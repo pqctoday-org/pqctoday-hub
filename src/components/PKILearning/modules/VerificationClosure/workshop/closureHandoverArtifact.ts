@@ -24,7 +24,7 @@ export const CAPABILITIES: Capability[] = [
 ]
 
 export const CRITERIA = [
-  { id: 'maturity', label: 'Maturity ≥ Level 4 across domains' },
+  { id: 'maturity', label: 'Maturity target set by your program is met' },
   { id: 'tier1', label: 'Tier-1 systems 100% verified' },
   { id: 'tier2', label: 'Tier-2 sample verified, failures cleared' },
   { id: 'residual', label: 'Residual risk accepted by SteerCo (owner + re-eval date)' },

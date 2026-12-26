@@ -19,8 +19,8 @@ software, and keys.
   illustrative assumption of about **$11M** per outage and 86% annual incidence; these are the
   module's own assumptions, not sourced figures.
 - A DigiCert-commissioned Forrester study **modeled a 312% return over three years** for a
-  composite programme combining several benefit types. This is not measured pure labour savings
-  or a promised return for another organisation. The workshop lets you compare explicit costs
+  composite program combining several benefit types. This is not measured pure labour savings
+  or a promised return for another organization. The workshop lets you compare explicit costs
   and benefit assumptions, including a case without quantum-related benefits.
 
 ## How it's different from "crypto agility"
@@ -55,8 +55,8 @@ then wrap it in an annual Plan-Do-Check-Act cycle for strategy and budget.
 - Track FIPS 140-3 validation status for both libraries and HSMs
 - Model ROI with and without a quantum threat
 - Pick the KPIs your board needs to see
-- Audit management-tool coverage, prioritise CBOM risks, and decide between migration and a compensating gateway
-- Practise evaluating fictional CLM platform profiles on PQC readiness criteria
+- Audit management-tool coverage, prioritize CBOM risks, and decide between migration and a compensating gateway
+- Practice evaluating fictional CLM platform profiles on PQC readiness criteria
 
 ## Cryptographic Management Modernization: the core shift
 

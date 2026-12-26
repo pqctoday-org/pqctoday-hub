@@ -267,7 +267,7 @@ export const EncryptionMechanisms: React.FC = () => {
               <p className="text-xs text-muted-foreground">
                 These are three separate things: the idealized iteration count above, NIST&apos;s
                 category definition, and the concrete runtime and cost of an attack, which depend on
-                circuit depth, error correction, parallelism and hardware and are not modelled here.
+                circuit depth, error correction, parallelism and hardware and are not modeled here.
                 Whether a key size is acceptable is a policy choice about how long the data must
                 stay protected and what risk you accept; this calculator does not give a safe or
                 unsafe verdict.

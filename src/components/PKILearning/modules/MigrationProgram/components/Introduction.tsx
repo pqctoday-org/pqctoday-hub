@@ -111,9 +111,9 @@ const Step1ProgramAndFramework: React.FC = () => (
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
-          Aligned with CISA and <InlineTooltip term="NIST IR 8547">NIST</InlineTooltip> migration
-          guidance, this structured framework serves as the foundation for enterprise PQC migration
-          programs. Each phase builds on the previous and has clear deliverables.
+          Drawing on CISA and <InlineTooltip term="NIST IR 8547">NIST</InlineTooltip> migration
+          guidance, this planning model is a foundation for enterprise PQC migration programs. Each
+          phase builds on the previous and has clear deliverables.
         </p>
         <div className="space-y-2">
           {[

@@ -64,7 +64,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The five phases of card personalization and how the certificate chain and card authentication data grow when RSA is replaced by ML-DSA-44 or FN-DSA, with reported findings from real cards.',
       limits:
-        "The phases and byte sizes come from fixed reference tables, and the Card and Terminal columns are size-based judgements, not measured limits. The card findings are other authors' results with their own caveats.",
+        "The phases and byte sizes come from fixed reference tables, and the Card and Terminal columns are size-based judgments, not measured limits. The card findings are other authors' results with their own caveats.",
       withYourTools:
         'Check the free memory and certificate storage limits of the card profile you issue against the chain sizes shown for each algorithm.',
     },
@@ -79,7 +79,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Where the token provisioning sequences of three Token Service Provider architectures and the mobile wallets depend on classical public-key steps, and where a PQC replacement would have to go.',
       limits:
-        'The sequences are fictional teaching models and assume classical key establishment and certificates at every TLS-labelled step. They are not verified production protocols of the named providers, and the counts are modelled step boundaries, not attack probabilities.',
+        'The sequences are fictional teaching models and assume classical key establishment and certificates at every TLS-labeled step. They are not verified production protocols of the named providers, and the counts are modeled step boundaries, not attack probabilities.',
       withYourTools:
         'For one token flow you run, list the negotiated TLS groups and the certificate and signature algorithms at each hop from your own captures or provider documents.',
     },
@@ -94,7 +94,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How a DUKPT key derivation tree and a key injection ceremony work, and which PQC algorithms fit the resource limits of each terminal type.',
       limits:
-        'The terminal types, the ceremony steps and the resource figures are fixed reference data. They are size-based judgements, not measurements of any terminal model or a certification result.',
+        'The terminal types, the ceremony steps and the resource figures are fixed reference data. They are size-based judgments, not measurements of any terminal model or a certification result.',
       withYourTools:
         'Ask your terminal vendor for the free flash, RAM and certificate storage of one terminal model and compare them with the key and signature sizes in the table.',
     },
@@ -109,7 +109,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Ten payment components placed by severity and migration effort, with their harvest-now-decrypt-later exposure and the order their recorded prerequisites imply.',
       limits:
-        'Severity, effort and prerequisite links are illustrative sample judgements. The dependency depth is a chain length, not a schedule or a critical path, and the 2030 and 2035 markers are NIST IR 8547 dates, not a payments mandate.',
+        'Severity, effort and prerequisite links are illustrative sample judgments. The dependency depth is a chain length, not a schedule or a critical path, and the 2030 and 2035 markers are NIST IR 8547 dates, not a payments mandate.',
       withYourTools:
         'List the payment components you actually run and set their prerequisites, then compare your ordering with the dependency depth shown here.',
     },
@@ -139,7 +139,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Which financial-sector bodies publish PQC direction, such as BIS, G7 CEG, CMORG, Europol QSFF, FS-ISAC, MAS and DORA, filtered by jurisdiction, with the source document for each.',
       limits:
-        'It is a catalogue of what this module has read, not a complete or current legal list, and several items are guidance rather than binding rules. The newer documents named at the end are listed, not summarised.',
+        'It is a catalogue of what this module has read, not a complete or current legal list, and several items are guidance rather than binding rules. The newer documents named at the end are listed, not summarized.',
       withYourTools:
         'Open the source for each body that applies to your jurisdiction and record which requirements bind you and which are advice.',
     },

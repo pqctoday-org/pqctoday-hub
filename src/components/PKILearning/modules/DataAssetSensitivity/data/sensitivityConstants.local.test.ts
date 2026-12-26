@@ -9,6 +9,9 @@ import {
   getPqcRecommendation,
   PROTOCOL_SUPPORT_NOTE,
   scoreAsset,
+  computeAssetHndlRiskYear,
+  formatHndlThreshold,
+  getPriorityBand,
   type AssetType,
   type SensitivityTier,
 } from './sensitivityConstants'
@@ -153,5 +156,49 @@ describe('regulatory applicability is stated before obligations are assigned', (
         expect(r.frameworkSays).not.toMatch(/\bmust be treated as High\b/)
       }
     }
+  })
+})
+
+describe('scoring agrees with what the lesson says about signing keys and indefinite needs', () => {
+  const rootCa = DEFAULT_ASSETS.find((a) => a.id === 'asset-3')!
+  const tlsCerts = DEFAULT_ASSETS.find((a) => a.id === 'asset-2')!
+
+  it('leaves the HNDL part out for a signing-only asset, so a root CA can rate Critical', () => {
+    const scored = scoreAsset(rootCa, DEFAULT_SCORING_WEIGHTS, 2034)
+    // (100×30 + 95×25 + 60×25) / 80
+    expect(scored.compositeScore).toBe(86)
+    expect(getPriorityBand(scored.compositeScore).label).toBe('Critical')
+  })
+
+  it('gives a signing-only asset no key-encapsulation algorithm or key-exchange hybrid', () => {
+    for (const asset of [rootCa, tlsCerts, { ...rootCa, complianceFlags: [] }]) {
+      const rec = scoreAsset(asset, DEFAULT_SCORING_WEIGHTS, 2034).pqcRecommendation
+      expect(rec.kem).toBeNull()
+      expect(rec.signature).toMatch(/DSA/)
+      expect(rec.hybrid).not.toMatch(/MLKEM|ML-KEM|X25519/)
+    }
+  })
+
+  it('has no threshold year for an indefinite confidentiality need, and scores it as exposed', () => {
+    const asset = {
+      ...DEFAULT_ASSETS[0],
+      retentionPeriod: 'indefinite' as const,
+    }
+    expect(computeAssetHndlRiskYear(asset, 2034)).toBeNull()
+    expect(formatHndlThreshold(asset, 2034)).toBe('No threshold year (always exposed)')
+    expect(scoreAsset(asset, DEFAULT_SCORING_WEIGHTS, 2034).hndlScore).toBe(100)
+  })
+
+  it('rates the hospital record scenario on the same tier as the hospital conflict case', () => {
+    const scenario = CLASSIFICATION_SCENARIOS.find((c) => c.id === 'cls-01')!
+    const conflict = CONFLICT_SCENARIOS.find((c) => c.id === 'con-01')!
+    expect(scenario.correctTier).toBe(conflict.correctTier)
+  })
+
+  it('suggests for the High meter key the sets the module maps to High key material', () => {
+    const meter = CONFLICT_SCENARIOS.find((c) => c.id === 'con-05')!
+    expect(meter.pqcImplication).toMatch(/ML-KEM-768/)
+    expect(meter.pqcImplication).toMatch(/ML-DSA-65/)
+    expect(meter.pqcImplication).not.toMatch(/ML-KEM-512|ML-DSA-44/)
   })
 })

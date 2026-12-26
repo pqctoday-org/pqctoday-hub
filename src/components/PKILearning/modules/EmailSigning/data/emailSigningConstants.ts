@@ -164,7 +164,7 @@ export const SMIME_CERT_EXTENSIONS: CertExtension[] = [
     name: 'keyUsage',
     oid: '2.5.29.15',
     critical: true,
-    signingValue: 'digitalSignature, nonRepudiation',
+    signingValue: 'digitalSignature (nonRepudiation optional)',
     encryptionValue:
       'keyEncipherment (RSA) / keyAgreement (ECDH); for ML-KEM, keyEncipherment only, if keyUsage is present (RFC 9935 §5)',
     description:
@@ -254,7 +254,7 @@ export const RECIPIENT_INFO_COMPARISON: RecipientInfoField[] = [
   {
     field: 'Ciphertext Field',
     classicalValue: 'encryptedKey (RSA ciphertext)',
-    pqcValue: 'kemct (KEM ciphertext / encapsulated key)',
+    pqcValue: 'kemct (KEM ciphertext) and encryptedKey (the wrapped CEK)',
   },
   {
     field: 'Algorithm ID',
@@ -345,8 +345,8 @@ export const CMS_SIGNED_DATA_STRUCTURE: ASN1Node = {
           children: [
             {
               label: 'AlgorithmIdentifier',
-              oid: '2.16.840.1.101.3.4.2.1',
-              value: 'SHA-256',
+              oid: '2.16.840.1.101.3.4.2.1 / 2.16.840.1.101.3.4.2.3',
+              value: 'SHA-256 (ECDSA) / SHA-512 (ML-DSA)',
               highlight: 'common',
             },
           ],
@@ -376,7 +376,11 @@ export const CMS_SIGNED_DATA_STRUCTURE: ASN1Node = {
               children: [
                 { label: 'version', value: '1', highlight: 'common' },
                 { label: 'sid', value: 'issuerAndSerialNumber', highlight: 'common' },
-                { label: 'digestAlgorithm', value: 'SHA-256', highlight: 'common' },
+                {
+                  label: 'digestAlgorithm',
+                  value: 'SHA-256 (ECDSA) / SHA-512 (ML-DSA)',
+                  highlight: 'common',
+                },
                 {
                   label: 'signedAttrs',
                   children: [

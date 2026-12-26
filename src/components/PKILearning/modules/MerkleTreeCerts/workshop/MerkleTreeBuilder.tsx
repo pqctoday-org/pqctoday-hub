@@ -35,11 +35,11 @@ const MERKLE_KAT_SPECS: KatTestSpec[] = [
   },
   {
     id: 'merkle-tree-sign',
-    useCase: 'Tree root certificate signing (ML-DSA-44)',
+    useCase: 'Signing a Merkle tree hash (ML-DSA-44)',
     standard: 'FIPS 204',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/204/final',
     kind: { type: 'mldsa-functional', variant: 44 },
-    message: 'Merkle tree root certificate hash for IETF PLANTS WG batch signing',
+    message: 'Merkle tree hash, signed as a test message',
   },
 ]
 
@@ -242,9 +242,9 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
 
       <p className="text-xs text-muted-foreground">
         Each leaf binds the exact generated subject public SPKI through its recomputed SHA-256
-        digest, plus the displayed metadata in an escaped version1 tuple. Subject keys are separate
-        from the CA signing key. This is an internal teaching encoding, not standard MTC wire format
-        or proof of key possession.
+        digest, plus the displayed metadata, in a simple format made for this lesson. Subject keys
+        are separate from the CA signing key. This is an internal teaching encoding, not standard
+        MTC wire format or proof of key possession.
       </p>
       {error && (
         <ToolOutput
@@ -463,8 +463,9 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
               {levels[levels.length - 1][0].hash}
             </div>
             <p className="type-small text-muted-foreground mt-1">
-              This builder computes an unsigned root. In the MTC model, the root is signed by the CA
-              &mdash; one PQ signature covers all {certs.length} certificates in the batch.
+              This builder computes an unsigned root. In the MTC model, the CA signs a checkpoint of
+              its log and the subtrees that cover new entries: a few signatures, however many
+              certificates were added.
             </p>
           </div>
 
@@ -480,8 +481,9 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
                 up unchanged (marked &uarr;) instead of being hashed with a copy of itself. This is
                 the Merkle tree of RFC 9162 that{' '}
                 <span className="font-mono">draft-ietf-plants-merkle-tree-certs</span> uses for its
-                issuance logs, so the root here is the one a real log would publish. Proofs for
-                leaves on the short right edge need fewer sibling hashes.
+                issuance logs. A real log hashes a different entry format, so its root would differ
+                from the one shown here. Proofs for leaves on the short right edge need fewer
+                sibling hashes.
               </p>
             </div>
           )}

@@ -83,7 +83,7 @@ Put this in the new section or in **What We Built on Arm**, renamed to **What We
 | ECDSA P-256 / X25519                 | The selected Rust implementations do not gain an AWS-LC IFMA path merely because the CPU exposes it                                  |
 | ML-KEM / ML-DSA                      | Benchmark the actual dispatch; do not infer AVX-512 usage from CPU flags alone                                                       |
 
-Link the failure register entries `X1-ISA-001` and `X1-ISA-002`. Rejected optimisations are valuable learning evidence and must remain visible rather than being silently removed.
+Link the failure register entries `X1-ISA-001` and `X1-ISA-002`. Rejected optimizations are valuable learning evidence and must remain visible rather than being silently removed.
 
 ### 3. Keep the FPGA teaching separate and correct
 
@@ -123,7 +123,7 @@ The step should provide:
 1. **Operation selector** — ECDSA, X25519, ML-DSA, ML-KEM, hybrid signature, hybrid KEM.
 2. **Measurement selector** — one worker / whole platform.
 3. **Accessible ranked table first** — fastest to slowest, with TPS, time/op, worker count, core description, scaling ratio, and a visible `CPU PKCS#11` badge.
-4. **Optional bar chart** — derived from the same typed data; do not make colour the only identifier.
+4. **Optional bar chart** — derived from the same typed data; do not make color the only identifier.
 5. **Scaling explanation** — report `N×` measured scaling and classify it only as `near-linear`, `sub-linear`, or `not comparable` using documented rules. It must not call a 12-vCPU X1 VM “12 identical physical cores.”
 6. **Provenance drawer** — run date, harness/revision, evidence path, and caveats for the selected result.
 7. **Comparison guardrail** — no result may carry an `FPGA`, `NPU`, GPU, AVX-512, or “accelerated” badge unless the evidence record supplies that exact claim.
@@ -182,9 +182,9 @@ Add focused tests beside the new data/component for:
 - no `TBC`, missing provenance, or derived rank stored as input data;
 - rank order is deterministic and descending by throughput;
 - scaling is calculated from the matching operation/platform profiles;
-- KV260 Scenario 39 data is labelled CPU-only;
+- KV260 Scenario 39 data is labeled CPU-only;
 - historical FPGA values remain in `measurements.ts` unchanged;
-- the X1 rejected-optimisation wording cannot be rendered as an enabled acceleration.
+- the X1 rejected-optimization wording cannot be rendered as an enabled acceleration.
 
 Run at minimum the targeted Vitest tests, then `npm run lint` for changed source and the relevant TypeScript/build check. Run the complete gate only when the broader worktree is ready, because it builds the full Hub and runs unrelated suites.
 
@@ -201,4 +201,4 @@ The update is complete only when:
 
 ## Deliberately out of scope
 
-Do not add unmeasured X1 Radeon 890M/XDNA, Ventuno GPU/NPU, or generic KV260 FPGA numbers to the common matrix. They need their own workload contract, runner, evidence, and a separately labelled experiment before they can appear in this learning module.
+Do not add unmeasured X1 Radeon 890M/XDNA, Ventuno GPU/NPU, or generic KV260 FPGA numbers to the common matrix. They need their own workload contract, runner, evidence, and a separately labeled experiment before they can appear in this learning module.

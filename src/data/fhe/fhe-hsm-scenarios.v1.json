@@ -121,7 +121,7 @@
           "data": "decrypting",
           "deployment": true,
           "engineStatus": "engine",
-          "api": "Decrypt with DecryptionNoiseMode NOISE_FLOODING_DECRYPT"
+          "api": "Decrypt · flooding noise for third-party releases"
         },
         {
           "id": "release-result",

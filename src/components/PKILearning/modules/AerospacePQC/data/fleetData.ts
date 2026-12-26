@@ -98,7 +98,7 @@ export const AIRCRAFT_TYPES: AircraftType[] = [
     pqcUpgradeFeasibility: 'retrofit',
     fleetSizeEstimate: 950,
     notes:
-      'ALIS/ODIN mission systems use high-bandwidth Fibre Channel. Legacy 1553 interfaces for weapon stores and external pods. Type 1 crypto via embedded COMSEC. Service life extends to 2070+.',
+      'Mission systems use high-bandwidth Fibre Channel. Legacy 1553 interfaces for weapon stores and external pods. Type 1 crypto via embedded COMSEC. Service life extends to 2070+.',
   },
   {
     id: 'c-130j',

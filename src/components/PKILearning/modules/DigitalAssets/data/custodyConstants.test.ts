@@ -69,3 +69,17 @@ describe('custody architecture: secret sharing statements', () => {
     expect(cold.migrationNotes).toMatch(/distributed-signing/i)
   })
 })
+
+describe('custody architecture: post-quantum readiness statements', () => {
+  it('does not offer on-chain ML-DSA signing as available for hot wallets', () => {
+    const hot = byId('hot-wallet').pqcThreat
+    expect(hot.migrationReadiness).toBe('not-ready')
+    expect(hot.migrationNotes).toMatch(/once the chain accepts a post-quantum signature/i)
+  })
+
+  it('names current HSM and phone support', () => {
+    expect(everything).not.toMatch(/Azure Dedicated HSM/)
+    expect(everything).not.toMatch(/2025-2027/)
+    expect(everything).toMatch(/Android 17 Keystore supports ML-DSA-65 and ML-DSA-87/)
+  })
+})

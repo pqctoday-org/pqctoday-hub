@@ -2,7 +2,7 @@
 import { OPENBAO_SIGNING_RECIPE } from './openBaoSigningContract'
 import { getCatalogStatus, type CatalogAvailability } from '@/data/catalogStatus'
 
-export type SecretsProviderPqcStatus = 'ga' | 'preview' | 'planned' | 'none'
+export type SecretsProviderPqcStatus = 'ga' | 'partial' | 'planned' | 'none' | 'undocumented'
 
 export type SecretType =
   | 'api-key'
@@ -72,6 +72,8 @@ export interface CloudSecretsProvider {
   dynamicSecrets: boolean
   kubernetesIntegration: string
   fipsMode: boolean
+  /** Shown instead of the FIPS tick or cross when a yes/no answer would overstate the source. */
+  fipsNote?: string
   roadmapNote: string
 }
 
@@ -131,7 +133,7 @@ export const SECRET_CATEGORIES: SecretCategory[] = [
     atRestRisk:
       'Private keys stored in vault or HSM need a key-protection mechanism the product actually supports; a post-quantum wrapping option applies only where the vault or HSM documents one. PKCS#12 bundles encrypted with legacy algorithms (3DES, RC4) are immediately vulnerable.',
     mitigationStrategy:
-      "Issue hybrid ML-DSA-65 + ECDSA P-256 certificates for all TLS endpoints. Store private keys in HSMs (confirm the module's validated configuration and its post-quantum mechanism support). Automate rotation via ACME/cert-manager.",
+      "For private PKI, plan ML-DSA certificates; public CAs still issue only RSA and ECDSA certificates. Store private keys in HSMs (confirm the module's validated configuration and its post-quantum mechanism support). Automate rotation via ACME/cert-manager.",
     exampleProducts: ['cert-manager', 'Vault PKI Engine', 'AWS ACM', 'Sectigo'],
   },
   {
@@ -141,11 +143,11 @@ export const SECRET_CATEGORIES: SecretCategory[] = [
     description:
       'Private keys used to sign software packages, firmware images, container images, and legal documents. Compromise enables supply chain attacks via forged signatures on malicious artifacts.',
     pqcRisk: 'critical',
-    hndlExposure: 'immediate',
+    hndlExposure: 'none',
     transitRisk:
-      'Signing operations performed over unprotected channels expose the signature to HNDL. An attacker harvesting signed artifacts today can forge new signatures after recovering the private key.',
+      'Signatures carry no harvest-now-decrypt-later risk: nothing confidential is recorded. The risk is forgery: once a CRQC can derive the private key from the public key, an attacker can sign new artifacts that verify.',
     atRestRisk:
-      'Code signing keys stored in software keystores (JKS, PKCS#12) with RSA/ECDSA are directly at risk from CRQC offline attacks. HSM storage is mandatory for critical signing keys.',
+      'A CRQC could derive an RSA or ECDSA private key from its public key, wherever the private key is stored, so the algorithm has to change. Keeping critical signing keys in an HSM still protects them against theft today.',
     mitigationStrategy:
       'Migrate all signing operations to ML-DSA-87 (FIPS 204 Level 5) for long-term artifacts. Use Sigstore for keyless signing with short-lived certificates (ECDSA P-256 today; ML-DSA is a proposed future upgrade). Store root signing keys in HSMs.',
     exampleProducts: ['Sigstore/Cosign', 'Vault Transit', 'AWS Signer', 'DigiCert ONE'],
@@ -177,9 +179,9 @@ export const SECRET_CATEGORIES: SecretCategory[] = [
     transitRisk:
       'OAuth tokens are bearer credentials — a harvested token is usable until expiry. Short TTLs (1h) significantly reduce HNDL risk. The signing key compromise is the greater long-term concern.',
     atRestRisk:
-      'OAuth signing keys (JWKs) stored in vault must be protected with ML-KEM wrapping. Refresh tokens with long TTLs (30-90 days) represent a higher risk than short-lived access tokens.',
+      'OAuth signing keys (JWKs) stored in a vault need key protection you have checked: AES wrapping is not broken by a quantum computer, so only an asymmetric wrapping step needs replacing, where the product supports it. Refresh tokens with long TTLs (30-90 days) represent a higher risk than short-lived access tokens.',
     mitigationStrategy:
-      'Migrate OAuth signing to ML-DSA-65 (FIPS 204). Enforce 1h max TTL for access tokens. Use ML-DSA-signed JWTs (algorithm: "ML-DSA-65" in JOSE header). Rotate signing keys every 30 days.',
+      'Move OAuth signing to ML-DSA-65 (FIPS 204) where your provider supports it. Enforce 1h max TTL for access tokens. Use ML-DSA-signed JWTs (algorithm: "ML-DSA-65" in JOSE header). Rotate signing keys every 30 days.',
     exampleProducts: ['Keycloak', 'Auth0', 'AWS Cognito', 'Azure AD B2C', 'Okta'],
   },
   {
@@ -207,11 +209,11 @@ export const SECRET_CATEGORIES: SecretCategory[] = [
     pqcRisk: 'critical',
     hndlExposure: 'immediate',
     transitRisk:
-      "Seed phrases transmitted electronically over any channel (even encrypted) are vulnerable to long-term harvest. The secp256k1 keys derived from BIP-32 HD wallets are directly broken by Shor's algorithm.",
+      "A seed phrase sent over a channel with quantum-vulnerable key exchange can be recorded now and decrypted later. The secp256k1 keys derived from BIP-32 HD wallets are directly broken by Shor's algorithm.",
     atRestRisk:
-      'BIP-39 seed phrases encrypted with AES-256 but derived from an ECDH/RSA key exchange are vulnerable. Hardware wallet storage is essential; seed backup encryption must use ML-KEM-1024.',
+      'BIP-39 seed phrases encrypted with AES-256 but derived from an ECDH/RSA key exchange are vulnerable. Hardware wallet storage is essential; if a seed backup is protected by a public-key step, move that step to ML-KEM-1024 where the product supports it.',
     mitigationStrategy:
-      "This module's advice: Store seed phrases in FIPS 140-3 Level 3 HSMs with ML-KEM-1024 wrapping for backup. Consider MPC/TSS wallets that eliminate single-point seed phrase exposure. Monitor BIP-360 (proposed PQC wallet standard, not yet formally published) progress.",
+      "This module's advice: Store seed phrases in FIPS 140-3 Level 3 HSMs with ML-KEM-1024 wrapping for backup where the HSM supports it. Consider MPC/TSS wallets that eliminate single-point seed phrase exposure. Follow BIP-360, a published draft for a new Bitcoin output type (P2MR); it adds no post-quantum signature.",
     exampleProducts: ['Fireblocks', 'Anchorage Digital', 'Ledger Enterprise', 'Copper ClearLoop'],
   },
 ]
@@ -275,7 +277,7 @@ vault kv get -format=json -mount=sample-secrets fictional-envelope
     description:
       "HMAC-SHA256 is based on symmetric cryptography and is not broken by Shor's algorithm.",
     apiExample: `# HMAC-SHA256 — no algorithm change needed
-vault write transit/keys/hmac-key type=hmac
+vault write transit/keys/hmac-key type=hmac key_size=32
 vault write transit/hmac/hmac-key \\
   input=$(base64 <<< "message to authenticate") \\
   algorithm=sha2-256
@@ -294,7 +296,7 @@ export const ROTATION_POLICIES: RotationPolicy[] = [
     maxTTL: '180 days',
     renewalWindow: '14 days before expiry',
     pqcConsideration:
-      "This module's advice: API keys with TTL > 10 years have high HNDL risk. Post-2026, reduce to 30 days as CRQC timelines compress. Check whether the vault's key-protection steps are asymmetric; a symmetric KEK needs no ML-KEM.",
+      "This module's advice: the longer an API key lives, the more likely it still works when a recorded session is decrypted, so keep the lifetime short. Check whether the vault's key-protection steps are asymmetric; a symmetric KEK needs no ML-KEM.",
     complianceFramework: 'PCI DSS v4.0.1 Req. 8.6.3',
     automationTool: 'Vault Dynamic Secrets + Vault Agent',
   },
@@ -305,7 +307,7 @@ export const ROTATION_POLICIES: RotationPolicy[] = [
     maxTTL: '24 hours',
     renewalWindow: '1 hour before expiry (auto-renew)',
     pqcConsideration:
-      'Dynamic credentials eliminate HNDL risk for credential theft. The DB connection itself (TLS) still needs ML-KEM upgrade. Use Vault database engine with lease management.',
+      'Short-lived dynamic credentials remove the later-reuse risk of the credential itself. Data in a recorded database session still needs hybrid post-quantum key exchange (ML-KEM). Use Vault database engine with lease management.',
     complianceFramework: 'NIST SP 800-57 Part 1 Rev. 5',
     automationTool: 'Vault Database Secrets Engine',
   },
@@ -316,7 +318,7 @@ export const ROTATION_POLICIES: RotationPolicy[] = [
     maxTTL: '90 days',
     renewalWindow: '30 days before expiry',
     pqcConsideration:
-      'Hybrid ML-DSA-65 + ECDSA P-256 certs are 6x larger. Automation is critical — manual rotation at scale is infeasible. cert-manager + Vault PKI engine handles lifecycle automatically.',
+      'ML-DSA certificates are much larger than ECDSA ones, so test size limits. Automate renewal, because rotating certificates by hand does not scale. Both cert-manager and the Vault PKI engine support ML-DSA keys for private PKI.',
     complianceFramework: "CA/Browser Forum Baseline Requirements, Let's Encrypt",
     automationTool: 'cert-manager + Vault PKI Engine + ACME',
   },
@@ -338,7 +340,7 @@ export const ROTATION_POLICIES: RotationPolicy[] = [
     maxTTL: '90 days',
     renewalWindow: '7 days before expiry',
     pqcConsideration:
-      "AES-256-GCM DEKs are not broken by Shor's algorithm; only an asymmetric wrapping step needs a post-quantum replacement. Rotating the KEK is a re-wrap operation (decrypt the DEK with the old KEK, wrap it with the new one) and needs no data re-encryption, whereas rotating the DEK itself means re-encrypting the data. Use the rotation operations your KMS or vault documents.",
+      "AES-256-GCM DEKs are not broken by Shor's algorithm; only an asymmetric wrapping step needs a post-quantum replacement. Moving a DEK to a new KEK is a re-wrap operation (decrypt the DEK with the old KEK, wrap it with the new one) and needs no data re-encryption, whereas rotating the DEK itself means re-encrypting the data. Rotating a KEK does not always re-wrap existing DEKs: AWS KMS key rotation, for example, leaves the data keys it already generated unchanged. Check what your KMS or vault documents.",
     complianceFramework: 'NIST SP 800-57 Part 1, FIPS 140-3',
     automationTool: 'AWS KMS Key Rotation / Google Cloud KMS / Azure Key Vault',
   },
@@ -350,7 +352,7 @@ export const ROTATION_POLICIES: RotationPolicy[] = [
     renewalWindow: 'Tokens: auto-refresh; Keys: 7 days before expiry',
     pqcConsideration:
       'Access token TTL of 1h means HNDL risk is low for individual tokens. The signing key is the critical component — migrate to ML-DSA-65 and keep jwks_uri cached for up to 24h to handle rotation lag.',
-    complianceFramework: 'RFC 9700 (OAuth 2.0 Security BCP), IETF JOSE PQC',
+    complianceFramework: 'RFC 9700 (OAuth 2.0 Security BCP), RFC 9964 (ML-DSA for JOSE)',
     automationTool: 'Keycloak / Auth0 Key Rotation / Vault OIDC Provider',
   },
 ]
@@ -365,6 +367,7 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
     pqcAlgorithms: [
       'ML-DSA (Enterprise transit sign/verify)',
       'SLH-DSA (Enterprise transit sign/verify)',
+      'ML-DSA (PKI secrets engine, from Vault 2.2.0)',
       'ML-KEM (no transit key type documented)',
     ],
     encryptionAtRest: 'AES-256-GCM with Shamir Secret Sharing for unseal keys',
@@ -375,7 +378,7 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
     kubernetesIntegration: 'vault-agent-injector / Vault Secrets Operator (VSO)',
     fipsMode: true,
     roadmapNote:
-      'The Vault transit documentation lists ml-dsa, slh-dsa and hybrid sign/verify key types as Enterprise features. No ML-KEM transit key type or PQC seal support is documented, and we found none announced.',
+      'The Vault transit documentation lists ml-dsa, slh-dsa and hybrid sign/verify key types as Enterprise features, and Vault 2.2.0 added ML-DSA keys to the PKI secrets engine. No ML-KEM transit key type or PQC seal support is documented yet. In 2024 HashiCorp announced plans to add all three NIST algorithms to transit.',
   },
   {
     id: 'aws-secrets-manager',
@@ -399,7 +402,7 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
   {
     id: 'azure-key-vault',
     name: 'Microsoft Azure',
-    product: 'Azure Key Vault (Managed HSM)',
+    product: 'Azure Key Vault (vaults for secrets; Managed HSM for keys)',
     type: 'cloud',
     catalogName: 'Azure Managed HSM',
     pqcAlgorithms: ['None — RSA-HSM / EC-HSM / oct-HSM key types only (no NIST PQC)'],
@@ -412,7 +415,7 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
       'Azure Key Vault Provider for Secrets Store CSI Driver / External Secrets Operator',
     fipsMode: true,
     roadmapNote:
-      "Checked on 1 November 2026 against Microsoft's Managed HSM documentation: it lists only RSA-HSM, EC-HSM and oct-HSM key types, and no ML-KEM or ML-DSA key type. Microsoft's SymCrypt and CNG post-quantum support is covered separately in its quantum-safe program roadmap. Catalog: none.",
+      "Secrets are stored in Key Vault vaults; Managed HSM holds keys only. Checked on 23 December 2026 against Microsoft's documentation: it lists no ML-KEM or ML-DSA key type (Managed HSM offers RSA-HSM, EC-HSM and oct-HSM). Microsoft's SymCrypt and CNG post-quantum support is covered separately in its quantum-safe program roadmap.",
   },
   {
     id: 'gcp-secret-manager',
@@ -424,11 +427,12 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
       'None in Secret Manager itself; Cloud KMS offers ML-DSA, SLH-DSA and ML-KEM, generally available per Google’s 28 July 2026 announcement',
     ],
     encryptionAtRest: 'Google-managed keys with AES-256, optionally Cloud KMS CMEK',
-    encryptionInTransit: 'TLS 1.3 (ML-KEM hybrid via BoringSSL/Chrome TLS)',
+    encryptionInTransit: 'TLS 1.3 (hybrid ML-KEM key exchange when the client supports it)',
     envelopeEncryption: true,
     dynamicSecrets: false,
     kubernetesIntegration: 'External Secrets Operator + GCP provider / Config Connector',
     fipsMode: false,
+    fipsNote: 'Relies on validated modules',
     roadmapNote:
       'Cloud KMS PQC keys (ML-DSA, SLH-DSA and ML-KEM, generally available) are for your own signing and key-encapsulation use.',
   },
@@ -438,16 +442,17 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
     product: 'Secret Server (Privileged Access)',
     type: 'hybrid',
     catalogName: 'Delinea Secret Server',
-    pqcAlgorithms: ['CRYSTALS-Kyber-1024 (QuantumLock, opt-in, shipping since Mar 2024)'],
+    pqcAlgorithms: ['ML-KEM-1024 (QuantumLock, opt-in, off by default)'],
     encryptionAtRest:
-      'AES-256 with DoubleLock; QuantumLock wraps the DoubleLock key with Kyber-1024 (opt-in) instead of RSA-2048',
+      'AES-256 with DoubleLock; QuantumLock can protect the private key for a secret with ML-KEM-1024 (opt-in) instead of RSA-2048',
     encryptionInTransit: 'TLS 1.2/1.3',
     envelopeEncryption: true,
     dynamicSecrets: true,
-    kubernetesIntegration: 'Delinea Kubernetes Connector (DKAP)',
-    fipsMode: true,
+    kubernetesIntegration: 'External Secrets Operator',
+    fipsMode: false,
+    fipsNote: 'No validation listed',
     roadmapNote:
-      "Verified 2026-06-19: Secret Server ships QuantumLock 'Quantum Safe Encryption' (industry-first, Mar 2024) using CRYSTALS-Kyber-1024 to protect the DoubleLock private key — opt-in (RSA-2048 by default). Native shipping PQC, so catalog: available.",
+      'Checked 24 December 2026: QuantumLock uses RSA-2048 by default, or ML-KEM-1024 when Quantum Safe Encryption is turned on. It first shipped in March 2024. Older documentation and the user interface call the algorithm Kyber-1024.',
   },
 ]
 
@@ -456,18 +461,18 @@ export const CLOUD_SECRETS_PROVIDERS: CloudSecretsProvider[] = [
 // product catalog. Map catalog availability → this module's display vocabulary.
 const AVAIL_TO_PQC: Record<CatalogAvailability, SecretsProviderPqcStatus> = {
   available: 'ga',
-  partial: 'preview',
+  partial: 'partial',
   roadmap: 'planned',
   // Pre-shared-key-only is not PQC support: treated like a roadmap item.
   psk: 'planned',
   none: 'none',
-  unverified: 'planned',
+  unverified: 'undocumented',
 }
 
 /** Headline PQC status for a secrets provider, derived live from the central catalog. */
 export function getProviderPqcStatus(p: CloudSecretsProvider): SecretsProviderPqcStatus {
   const status = getCatalogStatus(p.catalogName)
-  return status ? AVAIL_TO_PQC[status.availability] : 'planned'
+  return status ? AVAIL_TO_PQC[status.availability] : 'undocumented'
 }
 
 export const GITLAB_VAULT_SAMPLE_SETUP = `#!/bin/sh
@@ -536,7 +541,7 @@ EOT
 # Pod annotation for auto-injection
 # vault.hashicorp.com/agent-inject: "true"
 # vault.hashicorp.com/role: "my-app-role"
-# vault.hashicorp.com/agent-inject-secret-config: "database/creds/my-role"`,
+# vault.hashicorp.com/agent-inject-secret-db-credentials: "database/creds/my-role"`,
   },
   {
     id: 'github-actions-oidc',
@@ -566,12 +571,16 @@ jobs:
             database/creds/readonly username | DB_USER ;
             database/creds/readonly password | DB_PASS
 
-# This module's projection, not a HashiCorp statement: Vault policy (hypothetical ML-DSA signed JWT validation):
+# Matching Vault JWT role (auth method configured for GitHub's issuer):
 # vault write auth/jwt/role/github-ci-role \\
-#   bound_subject="repo:org/repo:ref:refs/heads/main" \\
+#   role_type="jwt" \\
+#   bound_subject="repo:OWNER@OWNER-ID/REPO@REPO-ID:ref:refs/heads/main" \\
 #   bound_audiences="vault.example.com" \\
 #   user_claim="sub" \\
-#   ttl=15m`,
+#   token_policies="ci-deploy" \\
+#   token_ttl=15m
+# Repositories created before 15 July 2026 keep the older subject,
+# repo:OWNER/REPO:ref:refs/heads/main, unless they opted in to the new one.`,
   },
   {
     id: 'gitlab-ci-tokens',
@@ -608,17 +617,17 @@ fetch-secrets:
       'Terraform uses the Vault provider to read secrets at plan/apply time. HCP Terraform integrates with Vault via Vault-backed dynamic credentials, generating short-lived cloud provider credentials (AWS STS, GCP tokens, Azure SPs) for each Terraform run.',
     pqcReady: false,
     recommendation:
-      'Never store Vault tokens in Terraform state. Use Vault dynamic credentials for cloud provider auth — eliminates static cloud API keys in CI. Enable state encryption with a PQC-backed KMS key. terraform_remote_state should use ML-KEM-encrypted backends.',
+      'Never store Vault tokens in Terraform state. Use Vault dynamic credentials for cloud provider auth — eliminates static cloud API keys in CI. Secrets read through data sources are saved in state and plan files: encrypt state with the backend’s AES-256 encryption, restrict access to it, and use TLS with hybrid key exchange where the backend offers it.',
     codeSnippet: `# main.tf — Vault provider with dynamic credentials
 terraform {
   required_providers {
-    vault = { source = "hashicorp/vault" version = "~> 4.0" }
+    vault = { source = "hashicorp/vault", version = "~> 5.0" }
   }
 }
 
 provider "vault" {
   address = var.vault_addr
-  # Auth via AWS IAM or Kubernetes SA — no static token
+  # Add an auth_login block here (AWS IAM or Kubernetes); without one the provider needs a token
 }
 
 # Read static secret
@@ -640,9 +649,8 @@ provider "aws" {
   token      = data.vault_aws_access_credentials.deploy.security_token
 }
 
-# PQC note: Vault token auth to provider should use
-# ML-DSA-signed JWT (transit ML-DSA is an Enterprise
-# key type in the Vault documentation)`,
+# Secrets read through data sources are saved in the state file
+# and in plan files. Protect both.`,
   },
 ]
 
@@ -655,7 +663,8 @@ export const HNDL_RISK_LABELS: Record<PQCRiskLevel, string> = {
 
 export const PQC_STATUS_LABELS: Record<SecretsProviderPqcStatus, string> = {
   ga: 'GA',
-  preview: 'Preview',
+  partial: 'Partial',
   planned: 'Planned',
-  none: 'Via KMS',
+  none: 'None documented',
+  undocumented: 'Not documented',
 }

@@ -35,7 +35,7 @@ const ENCRYPTION_STEPS: {
   },
   {
     id: 'encap',
-    label: '3. Key Exchange',
+    label: '3. Protect the CEK',
     descriptions: {
       classical:
         "RSA-OAEP: The CEK is directly encrypted with the recipient's RSA public key. The ciphertext goes into KeyTransRecipientInfo.encryptedKey.",

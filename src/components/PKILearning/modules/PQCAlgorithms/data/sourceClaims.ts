@@ -40,7 +40,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-A35': {
     id: 'ALG-A35',
-    text: 'NIST SP 800-108 Rev. 1 specifies approved pseudorandom-function key-derivation families—including counter mode and feedback mode using HMAC, CMAC, or KMAC—for deriving additional symmetric keys from a shared key-derivation key.',
+    text: 'NIST SP 800-108 Rev. 1 specifies approved pseudorandom-function key-derivation families—including counter mode and feedback mode using HMAC or CMAC, and a separate KDF using KMAC—for deriving additional symmetric keys from a shared key-derivation key.',
     sourceId: 'NIST-SP-800-108-R1',
     edition: 'Recommendation for Key Derivation Using Pseudorandom Functions, 2022-08',
     locator: 'Section 1 Introduction and Section 4 Key Derivation Functions, PDF pages 9-12',
@@ -113,7 +113,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-H05': {
     id: 'ALG-H05',
-    text: 'NIST IR 8413 explains that the learning with errors (LWE) problem for public-key encryption relates quantum security to the worst-case hardness of finding short vectors in lattices, known as the approximate Shortest Vector Problem (SVP).',
+    text: 'NIST IR 8413 explains that Regev asymptotically related the quantum security of his encryption scheme, based on learning with errors (LWE), to the worst-case hardness of finding short vectors in lattices, known as the approximate Shortest Vector Problem (SVP).',
     sourceId: 'NIST IR 8413',
     edition: 'Status Report on the Third Round of the NIST Post-Quantum Cryptography, 2022-07',
     locator: 'Section 3.2.3 Lattice-based (PDF p. 32)',
@@ -601,7 +601,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-H01': {
     id: 'ALG-H01',
-    text: 'NIST IR 8547 gives its document number as NIST IR 8547, lists its publication date as October 2026, and records NIST Editorial Review Board approval on 2026-10-21.',
+    text: 'NIST IR 8547 is dated October 2026. The NIST Editorial Review Board approved it on October 21, 2026.',
     sourceId: 'NIST IR 8547',
     edition: 'Transition to Post-Quantum Cryptography Standards, 2026-10',
     locator: 'Title page and Publication History (PDF pp. 2-3)',
@@ -622,7 +622,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-E17': {
     id: 'ALG-E17',
-    text: 'The NSA CNSA 2.0 FAQ document is dated October 2026 and marked as Version 2.2 in its page footer.',
+    text: 'The NSA CNSA 2.0 FAQ is Version 2.2, dated October 2026.',
     sourceId: 'NSA CNSA 2.0 FAQ',
     edition: 'CNSA 2.0 Frequently Asked Questions, 2026-10',
     locator: 'Footer, p. 1',
@@ -657,28 +657,29 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-G19': {
     id: 'ALG-G19',
-    text: 'BSI TR-02102-1 identifies itself as Version 2026-01, dated January 23, 2026, and its version-history table lists 23.01.2026 in the Date column for version 2026-01.',
+    text: 'BSI TR-02102-1, Version 2026-01, is dated January 23, 2026.',
     sourceId: 'BSI TR-02102-1',
     edition: 'Cryptographic Mechanisms: Recommendations and Key Lengths, 2026-01',
     locator: 'Cover page and version history table, pages 1-2',
   },
   'ALG-G01': {
     id: 'ALG-G01',
-    text: 'BSI TR-02102-1 recommends ML-KEM with the parameter sets ML-KEM-768 and ML-KEM-1024, corresponding to NIST Security Strength Categories 3 and 5, for long-term protection of confidential information.',
+    text: 'BSI TR-02102-1 recommends ML-KEM with the parameter sets ML-KEM-768 and ML-KEM-1024, corresponding to NIST Security Strength Categories 3 and 5, for long-term protection of confidential information. BSI recommends it only in hybrid form, combined with a classical method.',
     sourceId: 'BSI TR-02102-1',
     edition: 'Cryptographic Mechanisms: Recommendations and Key Lengths, 2026-01',
-    locator: 'Section 2.4.3 ML-KEM Key Agreement, Table 2.7, page 38',
+    locator:
+      'Section 2.4.3 ML-KEM Key Agreement, Table 2.7, page 38; hybrid use: remarks before Section 2.2, page 26',
   },
   'ALG-G04': {
     id: 'ALG-G04',
-    text: 'BSI TR-02102-1 recommends the hedged variant of ML-DSA with parameter sets ML-DSA-65 and ML-DSA-87, corresponding to NIST Security Strength Categories 3 and 5.',
+    text: 'BSI TR-02102-1 recommends the hedged variant of ML-DSA with parameter sets ML-DSA-65 and ML-DSA-87, corresponding to NIST Security Strength Categories 3 and 5. BSI recommends it only in a hybrid signature together with a classical scheme.',
     sourceId: 'BSI TR-02102-1',
     edition: 'Cryptographic Mechanisms: Recommendations and Key Lengths, 2026-01',
-    locator: 'Section 5.3.4.2 ML-DSA, Table 5.7, page 55',
+    locator: 'Section 5.3.4.2 ML-DSA, Table 5.7, page 55; hybrid use: Section 5.3.4, page 54',
   },
   'ALG-G21': {
     id: 'ALG-G21',
-    text: "ANSSI's follow-up paper, titled ANSSI views on the Post-Quantum Cryptography transition, states a date of December 21, 2023 on its first page.",
+    text: "ANSSI's follow-up paper, titled ANSSI views on the Post-Quantum Cryptography transition, is dated December 21, 2023.",
     sourceId: 'ANSSI PQC Follow-up Paper',
     edition: 'ANSSI Views on Post-Quantum Cryptography Transition (2023 Follow-up), 2023-12',
     locator: 'Title page, page 1',
@@ -697,9 +698,18 @@ export const SOURCE_CLAIMS = {
     edition: 'ANSSI Views on Post-Quantum Cryptography Transition (2023 Follow-up), 2023-12',
     locator: 'Section 2 Post-quantum algorithms, pages 3-4',
   },
+  'ALG-G23': {
+    id: 'ALG-G23',
+    text: 'ANSSI’s guide ANSSI-PG-083 (version 3.00, March 2026) states that ML-KEM and ML-DSA used without hybridisation do not meet its security rules, whatever the parameter set, so each must be combined with a classical mechanism; SLH-DSA may be used on its own.',
+    sourceId: 'ANSSI-PG-083-v3-2026',
+    edition:
+      'Règles et recommandations concernant le choix et le dimensionnement des mécanismes cryptographiques, version 3.00, 2026-03',
+    locator:
+      'Section 2.2.2 Encapsulation de clé et chiffrement asymétrique and Section 2.2.3 Signature numérique, pages 35-37',
+  },
   'ALG-G22': {
     id: 'ALG-G22',
-    text: 'The UK NCSC white paper states that it was originally published in November 2023, updated in August 2024, and published on 14 August 2024.',
+    text: 'The UK NCSC white paper was first published in November 2023 and updated on 14 August 2024.',
     sourceId: 'UK-NCSC-PQC-Whitepaper-2024',
     edition: 'NCSC White Paper — Next Steps in Preparing for Post-Quantum Cryptography, 2024-08',
     locator: 'Document metadata block, page 9',

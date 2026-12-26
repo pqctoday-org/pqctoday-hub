@@ -122,7 +122,7 @@ export const AssessWizardScreen: React.FC<AssessWizardScreenProps> = ({
             id: 'reference-estates',
             level: 'related' as const,
             title: 'No estate of your own to describe?',
-            summary: 'Assess a documented example organisation instead',
+            summary: 'Assess a documented example organization instead',
             content: offer,
           },
         ]

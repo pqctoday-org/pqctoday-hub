@@ -30,6 +30,8 @@ function SupportStatusIcon({ status }: { status: SupportStatusKey }) {
   if (status === 'partial') return <Clock size={12} className="text-primary inline" />
   if (status === 'roadmap')
     return <AlertTriangle size={12} className="text-status-warning inline" />
+  if (status === 'not-stated')
+    return <HelpCircle size={12} className="text-muted-foreground inline" />
   return <XCircle size={12} className="text-status-error inline" />
 }
 
@@ -88,7 +90,7 @@ export const VendorMigrationMatrix: React.FC = () => {
         </div>
         <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div className="type-stat text-primary">{readinessBreakdown.beta}</div>
-          <div className="type-small text-muted-foreground">Beta / Preview</div>
+          <div className="type-small text-muted-foreground">Partial</div>
         </div>
         <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div className="type-stat text-status-warning">{readinessBreakdown.roadmap}</div>
@@ -235,7 +237,7 @@ export const VendorMigrationMatrix: React.FC = () => {
                               <strong className="text-foreground">{vendor.certSizeLimit}</strong>
                             </span>
                             <span>
-                              FIPS:{' '}
+                              FIPS 140 (classical algorithms):{' '}
                               <strong
                                 className={
                                   vendor.fipsCompliant ? 'text-status-success' : 'text-status-error'

@@ -76,7 +76,7 @@ export const PHASE_LABELS: Record<BB84Phase, string> = {
   complete: 'Protocol Complete',
 }
 
-/** QBER threshold above which we abort (Eve detected) */
+/** QBER threshold above which we abort (no secret key can be guaranteed) */
 const QBER_THRESHOLD = 0.11
 
 /** Fraction of sifted key bits used for QBER estimation */

@@ -49,7 +49,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The captured handshake bytes for the classical and PQC cases, the bytes a certificate-only substitution saves, and the handshake bandwidth at a rate you set.',
       limits:
-        'The bandwidth is the selected capture or modelled variant total multiplied by one of the preset rates, covering handshake-layer bytes only, without record protection or transport framing. The capacity figures on the page are illustrative and state no benchmark conditions, so they are not a sizing guide.',
+        'The bandwidth is the selected capture or modeled variant total multiplied by one of the preset rates, covering handshake-layer bytes only, without record protection or transport framing. The capacity figures on the page are illustrative and state no benchmark conditions, so they are not a sizing guide.',
       withYourTools:
         'Read the new-handshake rate from the gateway metrics or access log, multiply it by the captured total for your mode, and compare the result with the capacity of the link the gateway uses.',
     },
@@ -63,7 +63,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A phased rollout schedule for the edge nodes and certificates you enter, with the planned days, the daily renewal rate and the assumed leaf size ratio, and the renewal evidence check for a sample ML-DSA-65 ACME renewal.',
       limits:
-        'The schedule is a teaching template, not a measure of exposure or proof that a rollout finished, and preparation days come on top of the rollout days. Leaf sizes are illustrative and the staging CA record is fictional, so the evidence check shows what to verify, not that a CA issued anything; empty batches keep template time and need adapting.',
+        'The schedule is a teaching template, not a measure of exposure or proof that a rollout finished, and preparation days come on top of the rollout days. Leaf sizes are illustrative and the staging CA record is fictional, so the evidence check shows what to verify, not that a CA issued anything; a batch with no nodes still takes its planned days, so adapt the plan.',
       withYourTools:
         'Run one ACME renewal of an ML-DSA-65 leaf against your staging CA with the exact CA profile, enrollment client and relying party you use, then confirm a staging client completes a handshake with the new leaf, check the intended log separately when policy requires public logging, and only then set the batch size for the next nodes.',
     },
@@ -77,7 +77,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Which gateway products you pick are in production, planned or without a roadmap for PQC key exchange, with a gap list and a migration order for the selected products.',
       limits:
-        'The status, version and FIPS fields are the module recorded vendor claims, not checked against the product or a certificate. The migration order sorts strictly by category (CDN, load balancer, WAF, reverse proxy, API gateway, SASE), with production-ready products first, and the readiness score weights planned products at 0.3.',
+        'The status, version and FIPS fields are the module recorded vendor claims, not checked against the product or a certificate. The migration order sorts strictly by category (CDN, load balancer, WAF, reverse proxy, API gateway, SASE), with production-ready products first, and the readiness score weights planned products at 0.3. Every product listed is now recorded as production, so any selection scores 100%; read the notes for the conditions.',
       withYourTools:
         'For each gateway you run, read the vendor release notes for the PQC version in the table, and look up the vendor FIPS validated module in the NIST CMVP search before you rely on the FIPS field.',
     },

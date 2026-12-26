@@ -86,8 +86,8 @@ describe('Signing check outcome attribution', () => {
         <FirmwareSigningLab onComplete={vi.fn()} />
       </MemoryRouter>
     )
-    expect(screen.getByText('5,243 years')).toBeVisible()
-    expect(screen.getByText('524,288')).toBeVisible()
+    expect(screen.getByText('10,486 years')).toBeVisible()
+    expect(screen.getByText('1,048,576')).toBeVisible()
     run()
     expect(await screen.findByTestId('kat-skip-count')).toHaveTextContent('3 not tested')
     expect(screen.getByTestId('kat-pass-count')).not.toHaveClass('text-status-success')
@@ -97,8 +97,8 @@ describe('Signing check outcome attribution', () => {
     expect(screen.queryByTestId('kat-pass-count')).not.toBeInTheDocument()
     expect(screen.getByTestId('kat-run-status')).toHaveTextContent('the checks could not run')
     fireEvent.change(screen.getAllByRole('slider')[0], { target: { value: '400' } })
-    // Independent LMS h20 arithmetic: 2^20 / 400 = 2621.44 years, displayed rounded.
-    expect(screen.getByText('2,621 years')).toBeVisible()
+    // Two HSMs, each with its own LMS h20 key: 2^20 / (400 / 2) = 5242.88 years, displayed rounded.
+    expect(screen.getByText('5,243 years')).toBeVisible()
     expect(screen.queryByText('Controlled unavailable engine')).not.toBeInTheDocument()
   })
 

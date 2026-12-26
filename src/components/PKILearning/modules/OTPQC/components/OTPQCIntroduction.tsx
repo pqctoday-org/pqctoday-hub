@@ -246,8 +246,8 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             cryptographic security mechanisms according to internationally recognized and proven
             security practices and recommendations.&rdquo; That wording names no algorithm or PQC.
             IEC 62443-3-3 (SR 4.3) is not among the documents we hold, so its wording is not
-            described here. On the CR 4.3 wording, PQC enters through risk assessment and
-            procurement rather than through the requirement text.
+            described here. Because CR 4.3 names no algorithm, PQC has to come in through risk
+            assessment and procurement, not through the requirement text.
           </div>
           <div
             className="overflow-x-auto"
@@ -297,8 +297,8 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Zones say what is at stake; they do not say how an attacker gets there. OT is reached
-            along three paths, and each needs a different fix. Step 2 of the workshop tags every
+            Zones say what is at stake; they do not say how an attacker gets there. Attackers reach
+            OT by three paths, and each needs a different fix. Step 2 of the workshop tags every
             conduit with its path.
           </p>
           <div
@@ -344,17 +344,17 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               tone="bg-primary/5 border-primary/20"
             >
               <p>
-                The most common way in starts on the business network: a phished laptop, stolen
+                A common way in starts on the business network: a phished laptop, stolen
                 credentials, then a pivot through the DMZ into site operations and supervisory
-                control. CISA notes that OT may be exposed to a quantum computer precisely
-                &ldquo;due to connectivity or association with IT platforms&rdquo; and their
-                identity and access management (<LibLink id="US-CISA-PQC-OT-2024">CISA</LibLink>).
-                Corporate PKI, identity providers and Active Directory trust vouch for every hop, so
-                a CRQC that forges them makes lateral movement quiet. Migrating the IT side is part
-                of protecting OT. NIST SP 800-82r3 asks for separate OT accounts and a monitored DMZ
-                &ldquo;to avoid compromises that allow attackers to pivot to the OT
-                environment&rdquo; (<LibLink id="NIST SP 800-82 Rev. 3">SP 800-82r3</LibLink>; see
-                also{' '}
+                control. CISA says OT may be vulnerable to a quantum computer &ldquo;in rare
+                critical instances&rdquo;, through its links with IT platforms or its own use of
+                public-key cryptography, including for identity and access management (
+                <LibLink id="US-CISA-PQC-OT-2024">CISA</LibLink>). Corporate PKI, identity providers
+                and Active Directory trust vouch for every hop, so a CRQC that forges them makes
+                lateral movement quiet. Migrating the IT side is part of protecting OT. NIST SP
+                800-82r3 asks for separate OT accounts and a monitored DMZ &ldquo;to avoid
+                compromises that allow attackers to pivot to the OT environment&rdquo; (
+                <LibLink id="NIST SP 800-82 Rev. 3">SP 800-82r3</LibLink>; see also{' '}
                 <LibLink id="CISA-OT-Primary-Mitigations-2025">
                   CISA&rsquo;s primary OT mitigations
                 </LibLink>
@@ -401,13 +401,14 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           <div className="bg-muted/50 rounded-lg p-4 border border-border text-xs space-y-1">
             <p className="text-foreground font-bold">Worked example: Ukraine, December 2015</p>
             <p className="text-muted-foreground">
-              One incident used all three paths (
+              One incident used paths A and B (
               <LibLink id="CISA-IR-ALERT-H-16-056-01">CISA IR-ALERT-H-16-056-01</LibLink>). Spear
-              phishing put BlackEnergy malware on the companies&rsquo; networks, where it was
-              probably used to obtain legitimate credentials (A). The attackers then operated
-              breakers remotely through VPN connections and ICS client software (B). They also
-              rendered serial-to-Ethernet devices at substations inoperable by corrupting their
-              firmware (C).
+              phishing put BlackEnergy malware on the companies&rsquo; networks, where it may have
+              been used to obtain legitimate credentials (A). The attackers then operated breakers
+              remotely through VPN connections and ICS client software (B). They also corrupted the
+              firmware of serial-to-Ethernet devices at substations, leaving them inoperable: an
+              attack that starts remotely can reach field equipment. The alert does not report
+              anyone on site, so path C was not shown.
             </p>
           </div>
         </div>
@@ -421,9 +422,11 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Most OT protocols already protect their real-time messages with{' '}
+            Where OT protocols protect their real-time messages, they mostly use{' '}
             <strong>symmetric</strong> crypto — HMAC, GMAC, AES key wrap — which a quantum computer
-            does not break. The exposure sits in the public-key parts around them: certificates, key
+            does not break. A message code like this proves who sent a message and that it was not
+            changed; it does not hide the content. Many installations still have no such protection.
+            The quantum exposure sits in the public-key parts around it: certificates, key
             distribution and TLS handshakes.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -433,7 +436,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
                   IEC 62351-6
                 </LibLink>{' '}
                 (2020) protects GOOSE and Sampled Values with profiles that include HMAC-SHA256 and
-                AES-GMAC. Group keys come from a key distribution centre over GDOI (IEC 62351-9,{' '}
+                AES-GMAC. Group keys come from a key distribution center over GDOI (IEC 62351-9,{' '}
                 <LibLink id="RFC-8052">RFC 8052</LibLink>) — not from RSA certificates. MMS uses TLS
                 per IEC 62351-3. IEC 62351-3:2023 adds a TLS 1.3 profile and now lists the mandatory
                 TLS 1.2 cipher suites itself; it profiles conventional TLS cipher suites and does
@@ -468,20 +471,23 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
                 <LibLink id="PI-PROFINET-Security-Whitepaper-V105-2019">PROFINET</LibLink> defines
                 Security Class 1 (robustness, e.g. signed GSD files), Class 2 (integrity and
                 authenticity via device certificates and a MAC over cyclic frames) and Class 3 (adds
-                confidentiality).
+                confidentiality of the traffic itself). The 2019 white paper is a release candidate.
               </p>
             </Card>
             <Card title="Modbus/TCP Security and BACnet/SC">
               <p>
-                Modbus/TCP Security wraps Modbus in mutual TLS; plain Modbus has no security at all.{' '}
-                <LibLink id="ASHRAE-135-2016-Addendum-bj">BACnet/SC</LibLink> runs building
-                automation over TLS 1.3 WebSockets with elliptic-curve crypto only.
+                Modbus/TCP Security wraps Modbus in mutual TLS; plain Modbus has no security at all.
+                It also allows cipher suites with no encryption (
+                <LibLink id="SAND2022-1118">SAND2022-1118</LibLink>), so check that traffic is
+                actually encrypted. <LibLink id="ASHRAE-135-2016-Addendum-bj">BACnet/SC</LibLink>{' '}
+                runs building automation over TLS 1.3 WebSockets, typically with elliptic-curve
+                certificates.
               </p>
             </Card>
             <Card title="DLMS/COSEM (metering)">
               <p>
-                Suite 0 is AES-GCM-128 only; Suite 1 adds ECDH/ECDSA P-256 and AES key wrap; Suite 2
-                uses P-384 and AES-GCM-256. None of them uses RSA.
+                Suite 0 uses AES-128 only, with no public-key cryptography; Suite 1 adds ECDH/ECDSA
+                P-256; Suite 2 uses P-384 and AES-GCM-256. None of them uses RSA.
               </p>
             </Card>
           </div>
@@ -541,16 +547,17 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             <strong>TT6, 3 ms or less</strong> (
             <LibLink id="Torres-ICREPQ-2024-341">Torres et al., ICREPQ 2024</LibLink>, Table I,
             which tabulates the classes). IEC 61869-9 defines Sampled Value rates including{' '}
-            <strong>4,000, 4,800 and 14,400 samples per second</strong> — a frame every {sv(4000)},{' '}
-            {sv(4800)} and {sv(14400)} µs (
-            <LibLink id="Chen-Sensors-2020-20-7345">Chen et al., Sensors 2020</LibLink>).
+            <strong>4,000, 4,800 and 14,400 samples per second</strong> — samples {sv(4000)},{' '}
+            {sv(4800)} and {sv(14400)} µs apart. One Ethernet frame can carry several samples: the
+            preferred 4,800 and 14,400 profiles both send 2,400 frames a second, one about every 417
+            µs (<LibLink id="Chen-Sensors-2020-20-7345">Chen et al., Sensors 2020</LibLink>).
           </p>
           <p>
             That is why <strong>PQC stays out of the trip path</strong>. A{' '}
             {lmsH20Bytes.toLocaleString()}
             -byte LMS or {mldsa87Bytes.toLocaleString()} B ML-DSA-87 signature on every GOOSE frame
-            is neither needed nor practical: the symmetric MAC is already quantum-safe. The PQC work
-            goes into key distribution, firmware and the boundary.
+            is neither needed nor practical: where a symmetric MAC is in use, it is already
+            quantum-safe. The PQC work goes into key distribution, firmware and the boundary.
           </p>
           <p>
             Time sync matters too. Substation PTP uses the IEC 61850-9-3 power profile, and its
@@ -596,7 +603,8 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           <ul className="list-disc pl-5 space-y-1 text-xs">
             <li>
               <strong>NERC CIP-010-4 R1.6</strong> requires verifying the software source and
-              integrity before a baseline change on high and medium impact systems (
+              integrity before a baseline change on high and medium impact systems, when the
+              software source provides a way to do so (
               <LibLink id="NERC-CIP-010-4">CIP-010-4</LibLink>) — firmware integrity lives here, not
               in CIP-007.
             </li>
@@ -666,8 +674,9 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               the IKEv2 key derivation, so that, where the two ends share a long secret key, the
               exchange is quantum secure without waiting for new key-exchange algorithms. RFC 9370
               lets IKEv2 add a post-quantum key exchange alongside the classical (EC)DH one. As of
-              21 August 2026 (version 12), post-quantum signature authentication for IKEv2 was
-              specified in an IETF Internet-Draft, draft-ietf-ipsecme-ikev2-pqc-auth.
+              23 December 2026, post-quantum signature authentication for IKEv2 is specified in an
+              IETF Internet-Draft, draft-ietf-ipsecme-ikev2-pqc-auth (version 12), approved and
+              waiting for publication as an RFC.
             </li>
             <li>
               <strong>IIoT platforms</strong> — gateways and cloud connectors belong on their own
@@ -697,9 +706,9 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
         icon={<Building2 size={24} className="text-primary" />}
       >
         <div className="space-y-4 text-sm text-foreground/80">
-          <Card title="Energy — substations, control centres, pipelines">
+          <Card title="Energy — substations, control centers, pipelines">
             <p>
-              IEC 61850 substations, DNP3 and IEC 104 telecontrol, ICCP between control centres. In
+              IEC 61850 substations, DNP3 and IEC 104 telecontrol, ICCP between control centers. In
               North America NERC CIP applies: CIP-005-7 for remote access, CIP-010-4 for software
               integrity, and <LibLink id="NERC-CIP-012-2">CIP-012-2</LibLink> — effective 2026-07-01
               — which protects confidentiality, integrity and availability of real-time data between
@@ -728,7 +737,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           </Card>
           <Card title="Rail and transit">
             <p>
-              In this module&apos;s typical figures, signalling has a 25–40-year life. The Applied
+              In this module&apos;s typical figures, signaling has a 25–40-year life. The Applied
               Quantum PQC Migration Framework says any change to OT cryptography must go through
               safety case recertification in many jurisdictions. ERTMS/ETCS distributes keys through
               a Key Management Centre specified in{' '}

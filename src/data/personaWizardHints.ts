@@ -742,7 +742,7 @@ export const PERSONA_STEP_HINTS: Record<PersonaId, Record<string, PersonaStepHin
       hint: "Select the frameworks your buyers will cite, then read each source's milestones separately: an inventory milestone, an advisory target and a validation obligation are different things. Only a source that sets a validation obligation (CAVP algorithm validation or a CMVP module certificate) makes a certificate listing a requirement, so check which one the buyer's source asks for. Certification lead times are long.",
     },
     migration: {
-      hint: 'Answer for the product line rather than the whole organisation: has PQC work started inside the module?',
+      hint: 'Answer for the product line rather than the whole organization: has PQC work started inside the module?',
     },
     'use-cases': {
       hint: 'Pick the use cases the module serves. Key establishment is exposed to harvest-now, decrypt-later today; signing and firmware signing are exposed once signatures can be forged.',

@@ -43,9 +43,9 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'Visa Token Service (VTS)',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (CDA)', 'RSA-1024 (legacy DDA)'],
+      offlineAuth: ['RSA, up to 1984 bits (CDA)', 'RSA-1024 (legacy DDA)'],
       onlineAuth: ['3DES DUKPT', 'AES DUKPT (migration)'],
-      keyManagement: ['RSA-2048 key transport', 'ECDSA P-256 (newer terminals)'],
+      keyManagement: ['RSA-2048 key transport'],
       ecommerce: [
         'TLS 1.2/1.3 ((EC)DHE key exchange, RSA/ECDSA certificate signatures)',
         '3-D Secure 2.x (signing details unverified)',
@@ -140,9 +140,9 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'Mastercard Digital Enablement Service (MDES)',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (CDA)', 'RSA-1024 (legacy DDA)'],
+      offlineAuth: ['RSA, up to 1984 bits (CDA)', 'RSA-1024 (legacy DDA)'],
       onlineAuth: ['3DES DUKPT', 'AES DUKPT (adoption growing)'],
-      keyManagement: ['RSA-2048 key transport', 'ECDSA P-256'],
+      keyManagement: ['RSA-2048 key transport'],
       ecommerce: [
         'TLS 1.2/1.3 ((EC)DHE key exchange, RSA/ECDSA certificate signatures)',
         '3-D Secure 2.x (signing details unverified)',
@@ -174,7 +174,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     pqcInitiatives: [
       'Launched a Quantum Security and Communications project in 2021',
       'Built a cloud virtual network to test NIST candidate PQC algorithms between simulated businesses',
-      'Tested whether existing network hardware could add PQC through software updates and separately modelled QKD',
+      'Tested whether existing network hardware could add PQC through software updates and separately modeled QKD',
       'Published "Migration to Post-Quantum Cryptography" guidance for financial institutions in 2025',
       'Paper frames HNDL as the central driver and compares PQC against Quantum Key Distribution (QKD), favoring PQC for deployability',
       'Cites Cloudflare’s internet-wide TLS 1.3 PQC adoption data (~2% of connections by March 2024, reaching double digits by end of 2024) as evidence of momentum — an industry-wide figure the paper quotes, not a claim about Mastercard’s own network',
@@ -260,7 +260,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'American Express Token Service (EST)',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (CDA)'],
+      offlineAuth: ['RSA, up to 1984 bits (CDA)'],
       onlineAuth: ['3DES DUKPT', 'AES DUKPT'],
       keyManagement: ['RSA-2048 key transport'],
       ecommerce: [
@@ -307,7 +307,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       tokenization:
         'Not scored: the page names a token platform but gives no figure or source for its reach.',
       pqcReadiness:
-        'Score 1: an internal readiness programme only, with no network-specific public plan.',
+        'Score 1: an internal readiness program only, with no network-specific public plan.',
       regulatoryPressure:
         'Not scored: no network-specific regulatory evidence is shown on this page.',
       legacyBurden:
@@ -347,7 +347,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'UnionPay Online Payment (UPOP) Token Service',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (CDA)', 'SM2 (China national standard)'],
+      offlineAuth: ['RSA, up to 1984 bits (CDA)', 'SM2 (China national standard)'],
       onlineAuth: ['3DES DUKPT', 'SM4 (China national standard)'],
       keyManagement: ['RSA-2048 key transport', 'SM2 key exchange'],
       ecommerce: ['TLS 1.2/1.3 RSA/SM2', 'UnionPay 3DS-like protocol'],
@@ -433,7 +433,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     tokenizationPlatform: 'Discover Network Token Service',
     emvcoMember: true,
     currentCrypto: {
-      offlineAuth: ['RSA-2048 (DDA primarily)'],
+      offlineAuth: ['RSA, up to 1984 bits (DDA primarily)'],
       onlineAuth: ['3DES DUKPT'],
       keyManagement: ['RSA-2048 key transport'],
       ecommerce: [

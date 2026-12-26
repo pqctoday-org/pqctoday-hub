@@ -153,19 +153,19 @@ function FilingYearChart({ patents, onFilter, selectedYear = null }: Props) {
           <span>
             {peakCount > 0 && (
               <>
-                {yearRows.counted.toLocaleString('en-GB')} catalogue record
+                {yearRows.counted.toLocaleString('en-GB')} catalog record
                 {yearRows.counted === 1 ? '' : 's'} with filing year. The largest single-year count
                 is {peakCount.toLocaleString('en-GB')} ({peakYears}).{' '}
               </>
             )}
             {yearRows.excluded > 0 && (
               <>
-                {yearRows.excluded.toLocaleString('en-GB')} selected catalogue record
+                {yearRows.excluded.toLocaleString('en-GB')} selected catalog record
                 {yearRows.excluded === 1 ? ' has' : 's have'} no usable filing year and{' '}
                 {yearRows.excluded === 1 ? 'is' : 'are'} excluded from the chart.{' '}
               </>
             )}
-            Selected catalogue records only; not a census of patent filings.
+            Selected catalog records only; not a census of patent filings.
           </span>
           {yearRows.excluded > 0 && (
             <RoleButton
@@ -196,7 +196,7 @@ function AssigneesChart({ patents, onFilter }: Props) {
     <ChartPanel
       title="Top assignees"
       hideTitle={false}
-      aside={`${assignees.length.toLocaleString('en-GB')} organisations`}
+      aside={`${assignees.length.toLocaleString('en-GB')} organizations`}
       layout="bars"
       bars={assignees.slice(0, 8).map(({ label, value }) => ({ label, value }))}
       table={{

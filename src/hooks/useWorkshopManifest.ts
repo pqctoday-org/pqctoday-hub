@@ -141,7 +141,7 @@ export function useWorkshopManifest(region: WorkshopRegion | null): UseWorkshopM
     loadFlow(activeFile, flowRetryToken > 0 || retryToken > 0)
       .then((flow) => {
         if (!flow || flow.id !== activeId)
-          throw new Error('Selected workshop content does not match its catalogue entry.')
+          throw new Error('Selected workshop content does not match its catalog entry.')
         if (!cancelled)
           setHydrated({
             file: activeFile,

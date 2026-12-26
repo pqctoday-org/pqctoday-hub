@@ -21,7 +21,7 @@ export const content: ModuleContent = {
   version: '1.1.0',
   // lastReviewed set by record_module_review.py: owner review, 1 Oct 2026,
   // clean (revisions.jsonl review_only entry). Never edit it by hand.
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -83,6 +83,6 @@ export const content: ModuleContent = {
     certificates:
       'Read what a certificate covers before its level. Under FIPS 140-3, algorithm testing (CAVP), Modules In Process (MIP), and full module validation are three distinct stages — and a validated certificate covers only the specific module version and tested operational environment listed on it, not PQC algorithms added in a later release.',
     words:
-      'Avoid "quantum-proof" and "unbreakable": no cryptography is proven unbreakable. NIST approves algorithms, not products. Say which standard a product implements, from which version, and point to the evidence.',
+      'Avoid "quantum-proof" and "unbreakable": no public-key cryptography is proven unbreakable. NIST approves algorithms, not products. Say which standard a product implements, from which version, and point to the evidence.',
   },
 }

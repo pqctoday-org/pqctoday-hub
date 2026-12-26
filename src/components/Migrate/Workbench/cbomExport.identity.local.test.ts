@@ -100,7 +100,7 @@ describe('recorded identity hints are distinct from current catalogue lookup', (
     expect(example.currentCatalogueCandidates?.byName).toEqual([])
     expect(example.currentCatalogueCandidates?.byRecordedId).toHaveLength(1)
     expect(example.catalogueMetadataContext).toContain(
-      'Current supplied catalogue snapshot; not installed or selection-time versions'
+      'Current supplied catalog snapshot; not installed or selection-time versions'
     )
   })
   it('retains every current/former-name candidate without silently taking the last Map winner', () => {

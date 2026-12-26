@@ -255,7 +255,7 @@ export const SHOR_TIER_DEFS: Record<ShorTier, ShorTierDef> = {
     short: 'Unscored',
     color: 'text-muted-foreground',
     bg: 'bg-muted/30 border-border',
-    blurb: 'No recognised algorithm token to grade; review manually.',
+    blurb: 'No recognized algorithm token to grade; review manually.',
   },
 }
 

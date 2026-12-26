@@ -111,14 +111,14 @@ export const ALGORITHM_EXPLANATIONS: Record<string, AlgorithmExplanation> = {
     plain:
       'BLS signatures, on the BLS12-381 curve, can be added together so that many signers produce one short signature. Ethereum’s validators rely on this.',
     whyItMattersForPqc:
-      'They are pairing-based and broken by a quantum computer, and we found no standardised post-quantum scheme that aggregates the same way (checked 13 Nov 2026).',
+      'They are pairing-based and broken by a quantum computer, and we found no standardized post-quantum scheme that aggregates the same way (checked 13 Nov 2026).',
     diagram: sign('BLS'),
   },
   KZG: {
     plain:
       'A KZG commitment is a short value that locks in a whole polynomial, so a prover can later show what the polynomial gives at any point without revealing the rest. Ethereum uses KZG commitments over the BLS12-381 curve to vouch for the data blobs that rollups post.',
     whyItMattersForPqc:
-      'KZG relies on elliptic-curve pairings, which a quantum computer breaks, and no standardised post-quantum polynomial commitment exists yet; hash-based commitments are the research direction.',
+      'KZG relies on elliptic-curve pairings, which a quantum computer breaks, and no standardized post-quantum polynomial commitment exists yet; hash-based commitments are the research direction.',
     diagram: {
       inputs: ['polynomial (the data)', 'public setup parameters'],
       combiner: 'KZG commitment',
@@ -197,7 +197,7 @@ export const ALGORITHM_EXPLANATIONS: Record<string, AlgorithmExplanation> = {
     plain:
       'Streamlined NTRU Prime (sntrup761) is a lattice-based key encapsulation mechanism. NIST did not take it forward, but OpenSSH uses it in its default hybrid key exchange with X25519.',
     whyItMattersForPqc:
-      'It is a post-quantum KEM in wide real-world use through SSH, alongside the standardised ML-KEM.',
+      'It is a post-quantum KEM in wide real-world use through SSH, alongside the standardized ML-KEM.',
     diagram: kem('NTRU Prime'),
   },
 

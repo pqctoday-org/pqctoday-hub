@@ -152,7 +152,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
 
             <ClaimLine id={scenario.remediation.claimId} chip="Primary reference" />
 
-            <ReadingNote title="Rule G1 authority assumption">{scenario.g1Note}</ReadingNote>
+            <ReadingNote title="Authority assumption">{scenario.g1Note}</ReadingNote>
           </div>
         ) : null}
       </div>

@@ -219,7 +219,7 @@ const TREE: PhaseTree = {
     },
     {
       title: 'Ignore migration feasibility',
-      why: 'Prioritising systems that cannot migrate yet wastes effort on unmigrable targets.',
+      why: 'Prioritizing systems that cannot migrate yet wastes effort on unmigrable targets.',
     },
     {
       title: 'Produce the QRA once and freeze it',

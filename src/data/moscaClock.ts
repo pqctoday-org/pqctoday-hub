@@ -69,7 +69,7 @@ export const SECTORS: SimSector[] = [
     id: 'telecom',
     label: 'Telecom',
     shelfLifeYears: 7,
-    hint: 'subscriber + signalling data',
+    hint: 'subscriber + signaling data',
     provenance: 'planning',
   },
   {

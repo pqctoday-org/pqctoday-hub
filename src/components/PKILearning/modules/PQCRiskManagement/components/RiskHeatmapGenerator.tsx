@@ -1194,9 +1194,9 @@ export function EducationalGuide({
               ) : (
                 <>
                   <strong>Reading direction:</strong> Scan from top-right (urgent) to bottom-left
-                  (lower relative score under this model). Multiple entries in one cell indicate a
-                  systemic risk &mdash; an algorithm or threat vector affecting many assets
-                  simultaneously.
+                  (lower relative score under this model). Multiple entries in one cell only have
+                  the same likelihood and impact ratings; check whether they also share an algorithm
+                  or dependency.
                 </>
               )}
             </p>

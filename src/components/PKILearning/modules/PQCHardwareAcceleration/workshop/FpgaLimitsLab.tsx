@@ -48,7 +48,7 @@ const RESOURCES = [
     total: FPGA_DEVICE.dsp.toLocaleString(),
     plain:
       'A hard-wired multiply-and-add block (about 27 × 18 bits). Much faster and smaller than a multiplier built from LUTs — ideal for NTT butterflies and neural networks, useless for Keccak, which never multiplies.',
-    ours: 'One ML-DSA signer: 27. The whole SLH-DSA engine: 11. The behaviour monitor (a neural network): 50.',
+    ours: 'One ML-DSA signer: 27. The whole SLH-DSA engine: 11. The behavior monitor (a neural network): 50.',
   },
   {
     name: 'Block RAM (BRAM)',
@@ -69,7 +69,7 @@ const RESOURCES = [
     total: 'a few',
     plain:
       'Circuits that make the clock frequencies the design runs on, by multiplying and dividing a reference clock. Only certain ratios are possible, so you rarely get exactly the frequency you ask for.',
-    ours: 'Asking for 150 MHz gave 142.857 MHz. The SLH-DSA engine runs on its own 240 MHz clock while the monitor keeps 142.857 MHz.',
+    ours: 'Asking for 150 MHz gave 142.857 MHz. The SLH-DSA engine runs on its own 240 MHz clock while the monitor, built for 142.857 MHz, runs at 100 MHz on the board.',
   },
   {
     name: 'Routing (the wiring)',
@@ -464,7 +464,7 @@ export const FpgaLimitsLab: React.FC = () => {
             Bars are to scale against the whole chip ({FPGA_DEVICE.luts.toLocaleString()} LUTs).
             “Routed” = the real placed-and-wired cost; “HLS estimate” = the synthesis tool’s
             estimate before placement. Blue: building block · green: whole operation · amber:
-            plumbing · grey: whole image.
+            plumbing · gray: whole image.
           </p>
         </div>
         <ul className="text-xs text-foreground/85 space-y-1 list-disc pl-4">

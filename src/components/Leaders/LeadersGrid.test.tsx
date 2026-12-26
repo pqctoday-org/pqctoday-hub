@@ -162,7 +162,7 @@ describe('LeadersGrid (Community)', () => {
   it('the table view shows a real table whose rows open the viewer', () => {
     renderAt('?view=table')
     expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(
-      expect.arrayContaining(['Name', 'Organisation', 'Country', 'Category'])
+      expect.arrayContaining(['Name', 'Organization', 'Country', 'Category'])
     )
   })
 })

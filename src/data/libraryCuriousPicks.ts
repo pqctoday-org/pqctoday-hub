@@ -34,7 +34,7 @@ export const LIBRARY_CURIOUS_PICKS: readonly LibraryCuriousPick[] = [
     referenceId: 'CISA-Quantum-Readiness-Roadmap',
     label: 'CISA / NSA / NIST — Quantum-Readiness',
     blurb:
-      'A short U.S. government factsheet in plain language: why quantum computing matters for encryption, and the first steps an organisation takes (inventory, vendor questions, a migration roadmap). Guidance, not a rule.',
+      'A short U.S. government factsheet in plain language: why quantum computing matters for encryption, and the first steps an organization takes (inventory, vendor questions, a migration roadmap). Guidance, not a rule.',
   },
   {
     referenceId: 'FIPS 203',

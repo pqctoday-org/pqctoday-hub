@@ -231,7 +231,7 @@ export const TRAINING_LEVELS: TrainingLevel[] = [
     audience:
       'All workstream participants, security engineers, architects, application developers with cryptographic touchpoints',
     content:
-      'Algorithm overview (ML-KEM, ML-DSA, SLH-DSA, FN-DSA), hybrid deployment mechanics, CBOM concepts, risk-assessment methodology, crypto-agility design patterns.',
+      'Algorithm overview (ML-KEM, ML-DSA, SLH-DSA, and FN-DSA, whose FIPS 206 is not yet published), hybrid deployment mechanics, CBOM concepts, risk-assessment methodology, crypto-agility design patterns.',
     outcome: 'A team that can execute Phase 1–3 activities without constant expert supervision.',
   },
   {
@@ -267,11 +267,15 @@ export const CHAMPION_PLATFORMS = [
 
 export type ChampionPlatform = (typeof CHAMPION_PLATFORMS)[number]
 
-/** Skills-matrix domains (p. 162): a domain with no name against it is a risk. */
+/**
+ * Skills-matrix domains (v2.1 p. 162): a domain with no name against it is a risk.
+ * `addedInV3` marks the domains that version 3.0 (pp. 213–214) adds.
+ */
 export interface SkillDomain {
   domain: string
   primaryRoles: string
   proficiencyTarget: string
+  addedInV3?: boolean
 }
 
 export const SKILL_DOMAINS: SkillDomain[] = [
@@ -310,5 +314,19 @@ export const SKILL_DOMAINS: SkillDomain[] = [
     primaryRoles: 'OT security, embedded engineers',
     proficiencyTarget:
       'Can apply gateway and compensating-control patterns within safety constraints.',
+  },
+  {
+    domain: 'Crypto-agility engineering and rehearsal',
+    primaryRoles: 'Crypto-Agility workstream owner, platform engineers',
+    proficiencyTarget:
+      'Can carry out a rehearsed algorithm change on a Tier-1 (most critical) system within the planned time window and keep the list of agility mechanisms current.',
+    addedInV3: true,
+  },
+  {
+    domain: 'Cryptographic record ownership',
+    primaryRoles: 'Cryptographic Record owner, CBOM platform team',
+    proficiencyTarget:
+      'Can keep the CBOM queryable, up to date and reconciled to the agreed coverage scope.',
+    addedInV3: true,
   },
 ]

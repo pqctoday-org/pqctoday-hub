@@ -3,6 +3,7 @@
  * The optional props the Learn tabs and quiz added to the shared parts. Each is new and optional:
  * without it a part renders as it did, so these also pin the default.
  */
+import { useState } from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
@@ -361,6 +362,62 @@ describe('CheckYourself', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Correct.')
     fireEvent.click(screen.getByRole('button', { name: 'See results' }))
     expect(onFinish).toHaveBeenCalled()
+  })
+  it('renders monochrome-distinguishable ✓ Correct and ✗ Incorrect badges, announces wrong picks, and transfers focus on Check answer and Next question', () => {
+    const second: CheckQuestion = {
+      id: 'q-next',
+      prompt: 'Second question prompt?',
+      options: [
+        { id: 'a', label: 'First option' },
+        { id: 'b', label: 'Second option' },
+      ],
+      correctId: 'b',
+      explanation: 'Second explanation.',
+    }
+    const ControlledQuiz = () => {
+      const [idx, setIdx] = useState(0)
+      const [picked, setPicked] = useState<Record<string, string[]>>({})
+      const [checked, setChecked] = useState<Record<string, boolean>>({})
+      return (
+        <CheckYourself
+          questions={[single, second]}
+          controller={{
+            index: idx,
+            onIndexChange: setIdx,
+            picked,
+            onPick: (q, ids) => setPicked((p) => ({ ...p, [q.id]: ids })),
+            checked,
+            onCheck: (q) => setChecked((c) => ({ ...c, [q.id]: true })),
+          }}
+        />
+      )
+    }
+    render(<ControlledQuiz />)
+    const wrongRadio = screen.getByRole('radio', { name: 'B' })
+    const rightRadio = screen.getByRole('radio', { name: 'A' })
+    fireEvent.click(wrongRadio)
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+
+    // Do not place unsupported aria-invalid on role="radio"; expose accessible descriptions + live status instead.
+    expect(wrongRadio).not.toHaveAttribute('aria-invalid')
+    expect(wrongRadio).toHaveAccessibleDescription('Selected, incorrect answer')
+    expect(rightRadio).toHaveAccessibleDescription('Correct answer')
+    expect(screen.getByText('✓ Correct')).toBeInTheDocument()
+    expect(screen.getByText('✗ Incorrect')).toBeInTheDocument()
+
+    const status = screen.getByRole('status')
+    expect(status).toHaveTextContent('Not quite. Because. You selected B; correct answer: A.')
+    // Focus transfers cleanly to feedback banner after "Check answer" unmounts (never drops to document.body).
+    expect(document.body).not.toHaveFocus()
+    expect(status).toHaveFocus()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next question' }))
+    expect(screen.getByText('Question 2 of 2')).toBeInTheDocument()
+    expect(document.body).not.toHaveFocus()
+    const nextHeader = screen.getByTestId('check-question-header')
+    expect(nextHeader).toHaveAttribute('data-question-focus')
+    expect(nextHeader).toHaveTextContent('Second question prompt?')
+    expect(nextHeader).toHaveFocus()
   })
 })
 

@@ -261,7 +261,7 @@ export function ProgressTab({
       <LanesChart
         title="Deadlines"
         hideTitle={false}
-        aside="Compare dates stated by sources associated with the selected profile. A past or upcoming date does not determine your organisation's implementation status."
+        aside="Compare dates stated by sources associated with the selected profile. A past or upcoming date does not determine your organization's implementation status."
         rows={laneRows}
         yearFrom={yearFrom}
         yearTo={yearTo}

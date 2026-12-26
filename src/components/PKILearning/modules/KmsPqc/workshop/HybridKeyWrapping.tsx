@@ -101,7 +101,7 @@ gcloud kms decapsulate --version=1 --key=pqc-kem-key \\
   --keyring=my-ring --location=global \\
   --ciphertext-file=ct.bin --shared-secret-file=ss.bin
 
-# Quantum-safe key IMPORT (Preview, SOFTWARE level) uses HPKE instead
+# Quantum-safe key IMPORT (SOFTWARE level) uses HPKE instead
 # (method HPKE_KEM_ML_KEM_768_HKDF_SHA256_AES_256_GCM, lowercase and hyphenated):
 gcloud kms import-jobs create my-import-job \\
   --location=global --keyring=my-ring \\
@@ -121,7 +121,7 @@ gcloud kms decapsulate --version=1 --key=xwing-key \\
   --keyring=my-ring --location=global \\
   --ciphertext-file=ct.bin --shared-secret-file=ss.bin
 
-# Quantum-safe key IMPORT with X-Wing (Preview):
+# Quantum-safe key IMPORT with X-Wing:
 gcloud kms import-jobs create my-import-job \\
   --location=global --keyring=my-ring \\
   --import-method=hpke-kem-xwing-hkdf-sha256-aes-256-gcm \\
@@ -150,7 +150,7 @@ az keyvault key import \\
 // Native ML-KEM key types are not in the Key Vault API.
 // SymCrypt supports ML-KEM internally.
 // Symmetric AES-256 keys are quantum-resistant for symmetric wrapping;
-// oct-HSM keys are a Managed HSM key type, not a vault key type:
+// oct-HSM keys are available in Premium vaults and Managed HSM:
 az keyvault key create \\
   --hsm-name my-managed-hsm \\
   --name aes-wrapping-key \\
@@ -175,7 +175,7 @@ const PROVIDER_WRAP_NOTES: Record<string, Partial<Record<WrapMode, string>>> = {
   },
   'gcp-kms': {
     classical: 'RSA-based import methods are not quantum-safe.',
-    pqc: 'The HPKE import methods are the quantum-safe path in this table, in Preview and for software-protected keys only.',
+    pqc: 'The HPKE import methods are the quantum-safe path in this table, for software-protected keys only.',
   },
   'azure-kv': {
     classical:
@@ -581,7 +581,7 @@ export const HybridKeyWrapping: React.FC = () => {
               <tr className="border-b border-border">
                 <th className="text-left py-2 px-2 text-muted-foreground font-medium">Mode</th>
                 <th className="text-right py-2 px-2 text-muted-foreground font-medium">
-                  Illustrated Byte Count (Scope Varies)
+                  Bytes shown (what is counted varies)
                 </th>
                 <th className="text-center py-2 px-2 text-muted-foreground font-medium">
                   Quantum-Safe

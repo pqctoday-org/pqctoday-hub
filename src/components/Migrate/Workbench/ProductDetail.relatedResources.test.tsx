@@ -172,7 +172,7 @@ describe('ProductDetail certificate coverage', () => {
     const list = screen.getByRole('list', { name: 'What each certificate covers' })
     const row = within(list).getByRole('listitem')
     expect(row).toHaveTextContent(`FIPS 140-3 #5266: ${JUNOS}`)
-    expect(row).toHaveTextContent("Covers an earlier release than the catalogue's latest (25.4R1)")
+    expect(row).toHaveTextContent("Covers an earlier release than the catalog's latest (25.4R1)")
   })
 
   it('marks a limited certificate with an icon and text, not colour alone', () => {
@@ -186,7 +186,7 @@ describe('ProductDetail certificate coverage', () => {
   it.each([
     ['platform_specific', 'Covers named hardware platforms only'],
     ['module_of_product', 'Covers a validated module the product uses, not the whole product'],
-    ['same_release', 'Matches the catalogue release'],
+    ['same_release', 'Matches the catalog release'],
   ] as const)('says "%s" in plain words', (relationship, sentence) => {
     certsByProduct.set(ID, [cert({ certCovers: 'Some module', certRelationship: relationship })])
     renderDetail(product())
@@ -198,7 +198,7 @@ describe('ProductDetail certificate coverage', () => {
     renderDetail(product())
     expect(screen.getByRole('listitem')).toHaveTextContent(JUNOS)
     expect(screen.queryByTestId('cert-coverage-sentence')).not.toBeInTheDocument()
-    expect(screen.queryByText(/Matches the catalogue release/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Matches the catalog release/)).not.toBeInTheDocument()
   })
 
   it('a relationship with no covers text still shows its sentence under the certificate number', () => {

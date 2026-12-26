@@ -86,9 +86,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           </p>
           <p className="type-small text-muted-foreground italic">
             <strong>RFC 9794</strong> standardizes terminology for hybrid schemes &mdash;
-            distinguishing &ldquo;composite&rdquo; (single OID, both-must-verify) from
-            &ldquo;non-composite&rdquo; (parallel independent algorithms) and establishing naming
-            conventions such as &ldquo;PQ/T&rdquo; (Post-Quantum / Traditional).
+            distinguishing &ldquo;composite&rdquo; (exposed as one interface of the same type as its
+            components) from &ldquo;non-composite&rdquo; (components stay separate, in their usual
+            formats) and establishing naming conventions such as &ldquo;PQ/T&rdquo; (Post-Quantum /
+            Traditional).
           </p>
         </div>
       </section>
@@ -170,7 +171,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               Infrastructure security in AWS KMS
             </a>{' '}
             page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China
-            Regions and does not support it on AWS GovCloud (US) FIPS endpoints.
+            Regions.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <h3 className="type-block-title mb-3">How X25519MLKEM768 Works</h3>
@@ -211,7 +212,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             Even if X25519 is broken by a quantum computer, ML-KEM-768 provides quantum resistance.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-            <h4 className="type-block-title">Choosing a KEM Parameter Set (NIST SP 800-227)</h4>
+            <h4 className="type-block-title">Choosing a KEM Parameter Set (FIPS 203)</h4>
             <p className="text-xs text-muted-foreground">
               FIPS 203 (§8) approves three ML-KEM parameter sets, each mapped to a NIST security
               category matching the strength of a given AES key size. Pick the set by threat model,
@@ -292,8 +293,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 P-384 implementations are more widely available (RFC 10024 §5). SP 800-227 §4.6.2
                 (September 2025) relaxes the ordering rule: its key combiner is approved when at
                 least one shared secret, in any position, comes from an approved scheme. Swapping
-                order silently breaks interop. Order does not add security, but binding to a known
-                order prevents cross-protocol confusion.
+                order silently breaks interop. The order itself adds no security, but a fixed, known
+                order keeps one protocol’s key from being mistaken for another’s.
               </li>
               <li>
                 <strong>HKDF vs KMAC.</strong> SP 800-56C permits either an HMAC-based extractor
@@ -302,9 +303,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               </li>
               <li>
                 <strong>Dual-PRF assumption.</strong> The combined secret stays safe as long as{' '}
-                <em>either</em> input looks uniform to the attacker &mdash; so a future break of
-                ML-KEM or of X25519 alone does not break the session key. This is why the classical
-                half is kept during the transition.
+                <em>either</em> input still looks random to the attacker &mdash; so a future break
+                of ML-KEM or of X25519 alone does not break the session key. This is why the
+                classical half is kept during the transition.
               </li>
               <li>
                 <strong>Domain separation is strongly recommended.</strong> SP 800-227 §4.6.3 says a
@@ -403,9 +404,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               <div className="text-xs font-bold text-foreground mb-1">Performance</div>
               <p className="text-xs text-muted-foreground">
                 The dominant cost is the larger key_share payload, not computation. Chrome reported
-                about a 4% slowdown in TLS handshake time, larger on slow connections (as cited by
-                Cloudflare, October 2025). AWS measured a 0.05% throughput drop for KMS calls that
-                reuse connections, and 2.3% when every request opens a new handshake (April 2025).
+                a 4% longer median TLS handshake on desktop with Kyber, before ML-KEM, larger on
+                slow connections (as cited by Cloudflare, October 2025). AWS measured a 0.05%
+                throughput drop for KMS calls that reuse connections, and 2.3% when every request
+                opens a new handshake (April 2025).
               </p>
             </div>
           </div>
@@ -510,7 +512,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               <p className="text-xs text-muted-foreground">
                 Correct results alone do not show that an implementation protects its secrets.
                 Attackers may learn information by measuring execution time or observing memory
-                access. Constant-time techniques help prevent these behaviours from revealing secret
+                access. Constant-time techniques help prevent these behaviors from revealing secret
                 values; they do not mean every call takes exactly the same number of milliseconds.
                 NIST recommends appropriate protections against these attacks. Their effectiveness
                 depends on the implementation and the device running it.
@@ -732,8 +734,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 <Link to="/learn/mls-group-messaging" className="text-primary underline">
                   MLS Group Messaging
                 </Link>{' '}
-                module). Its post-quantum cipher suites (draft-ietf-mls-pq-ciphersuites-08) have
-                been sent to the IESG with a request for publication.
+                module). Its post-quantum cipher suites (draft-ietf-mls-pq-ciphersuites) are under
+                review by the IESG (December 2026).
               </li>
               <li>
                 <strong>
@@ -1258,7 +1260,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                   the composite’s prefixed input. The ML-DSA component also requires the composite
                   context. X.509 verification rejects a stripped component because the signed data
                   still names the composite algorithm. The validator must support that composite
-                  OID.
+                  OID. Never reuse a component key, on its own or in another composite key: RFC
+                  10073 (§9.3) says key reuse MUST be avoided.
                 </p>
               </div>
             </div>
@@ -1361,10 +1364,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  <strong>draft-ietf-lamps-pq-composite-kem-23</strong> puts an ML-KEM key and a
-                  classical KEM key (X25519, ECDH, RSA) under one OID, ML-KEM component first.
-                  Encapsulation runs both and combines the shared secrets. Approved by the IESG and
-                  awaiting publication as an RFC; not backward compatible.
+                  <strong>draft-ietf-lamps-pq-composite-kem</strong> (revision 24) puts an ML-KEM
+                  key and a classical KEM key (X25519, ECDH, RSA) under one OID, ML-KEM component
+                  first. Encapsulation runs both and combines the shared secrets. Approved by the
+                  IESG and awaiting publication as an RFC; not backward compatible.
                 </p>
               </div>
             </div>
@@ -1435,8 +1438,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             ready (RFC 9909). Composite (RFC 10073) requires both parties to support it &mdash; best
             suited to closed PKI. Alt-Sig works with legacy verifiers via extensions. Related Certs
             (RFC 9763) keeps the classical certificate fully usable on its own. Watchlist: FN-DSA
-            (planned FIPS 206, not yet final) has an IETF certificate draft whose OIDs are still
-            TBD; composite KEM will enable hybrid key encapsulation in S/MIME once published.
+            (planned FIPS 206, not yet final): the IETF certificate draft for it, with OIDs still
+            TBD, expired on 21 November 2026; composite KEM will enable hybrid key encapsulation in
+            S/MIME once published.
           </p>
         </div>
       </ReaderSection>

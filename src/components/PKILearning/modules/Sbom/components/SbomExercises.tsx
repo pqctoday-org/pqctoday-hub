@@ -24,9 +24,9 @@ const EXERCISES: SbomExercise[] = [
     id: 'spdx-vs-vex',
     title: '1. Format Choice Under Mixed Customer Requirements',
     prompt:
-      'Your org is standardised on SPDX for license compliance, but a new client demands VEX-linked vulnerability data. Does that force a format migration, or can you keep both?',
+      'Your org is standardized on SPDX for license compliance, but a new client demands VEX-linked vulnerability data. Does that force a format migration, or can you keep both?',
     observe:
-      'Compare how CycloneDX and SPDX represent the same component in Step 1. SPDX excels at license and provenance workflows, while CycloneDX has native VEX/vulnerability linkage — and many generators emit both formats from the same build.',
+      'Compare how CycloneDX and SPDX represent the same component in Step 1. SPDX excels at license and provenance workflows, while CycloneDX can embed VEX data in the BOM — and many generators emit both formats from the same build.',
     selfCheck:
       'A strong answer avoids an all-or-nothing rewrite: check whether your build pipeline can emit CycloneDX alongside SPDX (or attach OpenVEX/CSAF documents to your SPDX artifacts) and verify that both outputs carry consistent purl identifiers and hashes.',
     step: 0,
@@ -40,7 +40,7 @@ const EXERCISES: SbomExercise[] = [
     observe:
       'CycloneDX uses component.supplier.name, component.purl, component.hashes[], and component.licenses[], while SPDX uses supplier, externalRefs[] (purl), checksums[], and licenseDeclared. Dependency graphs live at the document level, and neither base component entry describes cryptographic algorithms or key lengths.',
     selfCheck:
-      'Confirm you can locate supplier, version, purl, hash, and license in both JSON excerpts and explain why cryptographic properties require CycloneDX’s CBOM extension (covered in the CBOM module) rather than a plain SBOM.',
+      'Confirm you can locate supplier, version, purl, hash, and license in both JSON excerpts and explain why cryptographic properties need CycloneDX’s cryptographic-asset components, the CBOM model covered in the CBOM module, rather than a plain software component entry.',
     step: 0,
     cta: 'Compare formats & fields',
   },
@@ -52,7 +52,7 @@ const EXERCISES: SbomExercise[] = [
     observe:
       'In Step 2 (Generation Tool Picker), compare container-image scanners with ecosystem-native generators (Python and Maven). Image scanners inspect OS packages and installed layers, whereas build-time generators see lock files and exact build-time dependencies.',
     selfCheck:
-      'Check that your plan combines a container-image generator with build-time Python/Maven SBOM output (or verifies that one tool covers all layers), standardises on one output format for downstream ingestion, and verifies supplier, version, hash, and dependency fields in your actual build.',
+      'Check that your plan combines a container-image generator with build-time Python/Maven SBOM output (or verifies that one tool covers all layers), standardizes on one output format for downstream ingestion, and verifies supplier, version, hash, and dependency fields in your actual build.',
     step: 1,
     cta: 'Pick generation tools',
   },

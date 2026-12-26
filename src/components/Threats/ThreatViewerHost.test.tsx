@@ -96,14 +96,12 @@ describe('ThreatViewerHost — Detection & Response (UX-1 / UX-2)', () => {
     renderDialog(threat({}))
     expect(screen.getByText('Hybrid Downgrade Detection')).toBeInTheDocument()
     expect(screen.getByText('Cryptographic Drift Monitoring')).toBeInTheDocument()
-    expect(screen.getByText('Enhanced HNDL-Indicator Detection')).toBeInTheDocument()
+    expect(
+      screen.getByText('Exfiltration Detection Weighted by Confidentiality Horizon')
+    ).toBeInTheDocument()
     expect(screen.queryByText('Certificate Lifecycle Anomalies')).not.toBeInTheDocument()
     expect(
       screen.getByText(/Applied Quantum PQC Migration Framework v3\.0, p\. 218/)
-    ).toBeInTheDocument()
-    // UC5's v3.0 heading is named so a reader can find it in the document.
-    expect(
-      screen.getByText(/Exfiltration Detection Weighted by Confidentiality Horizon/)
     ).toBeInTheDocument()
   })
 

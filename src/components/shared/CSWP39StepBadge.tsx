@@ -7,7 +7,7 @@ const STEP_LABELS: Record<CSWP39StepId, string> = {
   govern: 'Govern',
   inventory: 'Inventory',
   'identify-gaps': 'Identify Gaps',
-  prioritise: 'Prioritise',
+  prioritise: 'Prioritize',
   implement: 'Implement',
 }
 

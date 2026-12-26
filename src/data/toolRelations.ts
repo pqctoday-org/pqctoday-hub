@@ -68,7 +68,7 @@ export function playgroundToolRelations(toolId: string): RelatedEntry[] {
   const mid = self.moduleLink.startsWith('/learn/') ? moduleIdFromToolLink(self.moduleLink) : null
   const mod = mid ? MANIFESTS.find((m) => m.id === mid) : undefined
   if (mod)
-    push({ to: `/learn/${mod.id}`, title: mod.title, reason: 'The module this tool practises' })
+    push({ to: `/learn/${mod.id}`, title: mod.title, reason: 'The module this tool practices' })
   const live = WORKSHOP_TOOLS.filter((t) => !t.sandbox && !t.wip)
   const sameCat = live.filter((t) => t.category === self.category)
   for (const t of neighbours(sameCat, toolId, 2))

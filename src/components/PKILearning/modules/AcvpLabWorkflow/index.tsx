@@ -51,7 +51,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         "A full round trip on a public NIST sample: save prompt.json, run it on a real ML-KEM or ML-DSA engine in the browser, compare response.json with NIST's expectedResults.json, and audit evidence.json.",
       limits:
-        'The local comparison only works because NIST published the expected answers for this sample. A match is evidence for this vector set, these parameters and this engine build, not an ACVTS verdict or a CAVP certificate. Answers that needed test-only inputs are counted and labelled apart.',
+        'The local comparison only works because NIST published the expected answers for this sample. A match is evidence for this vector set, these parameters and this engine build, not an ACVTS verdict or a CAVP certificate. Answers that needed test-only inputs are counted and labeled apart.',
       withYourTools:
         "Run the same saved prompt.json through your own implementation's test harness, then diff its response against the published expectedResults.json and record the engine build you used.",
     },

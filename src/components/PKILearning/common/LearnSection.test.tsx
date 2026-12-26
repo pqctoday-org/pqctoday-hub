@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Locks the deep-link + learn-path behaviour added 2026-07-30.
+ * Locks the deep-link + learn-path behavior added 2026-07-30.
  *
  * The bug this guards against already happened once: LearnStepper's docstring
  * advertised `#section-id` deep links for months while no code read the URL at

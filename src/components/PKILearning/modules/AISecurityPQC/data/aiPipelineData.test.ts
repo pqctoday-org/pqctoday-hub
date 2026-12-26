@@ -25,4 +25,10 @@ describe('AI pipeline HNDL flags', () => {
         .sort()
     ).toEqual(['encrypt', 'encrypt', 'key-wrap'])
   })
+
+  it('flags the ECDH-keyed response channel as it flags other ECDH-keyed encryption', () => {
+    const out = stages.find((s) => s.id === 'rag-output')
+    expect(out?.quantumVulnerable).toBe(true)
+    expect(out?.hndlExposure).toBe(true)
+  })
 })

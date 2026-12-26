@@ -27,7 +27,7 @@ export const AUTOMOTIVE_FUNCTIONS: AutomotiveFunctionProfile[] = [
     maxVerificationMs: 10,
     failMode: 'fail-operational',
     failModeDescription:
-      'Example assumption: braking keeps working even if cryptographic verification fails. A real function\u2019s fail behaviour, and any redundancy it needs, come from its own hazard analysis and safety goals, not from the ASIL letter alone.',
+      'Example assumption: braking keeps working even if cryptographic verification fails. A real function\u2019s fail behavior, and any redundancy it needs, come from its own hazard analysis and safety goals, not from the ASIL letter alone.',
     quantumRisk:
       'Forged ECU firmware could alter braking behavior. Secure boot forgery is the primary attack vector.',
     pqcConstraint:

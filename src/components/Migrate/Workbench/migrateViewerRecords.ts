@@ -10,7 +10,7 @@ import { productIndustryFacts } from '@/data/dimensionFacts'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { productSupportWord } from './productStatus'
-import { productsForVendor } from './workbenchCatalog'
+import { productsForVendor, shippedPqcProducts } from './workbenchCatalog'
 import { roadmapVendorName } from './workbenchCatalog'
 import { vendorSupportWord } from './roadmapEntries'
 
@@ -31,12 +31,23 @@ export function vendorViewerRecord(vendorId: string, parts: VendorRecordParts = 
   const vendor = vendorMap.get(vendorId)
   const roadmaps = roadmapByVendorId.get(vendorId) ?? []
   const products = productsForVendor(vendorId)
+  // A vendor with no roadmap row is still reviewed when its PQC products are: their verified
+  // catalogue rows (and the proof they cite) stand as the vendor's provenance.
+  const shipped =
+    roadmaps.length === 0
+      ? shippedPqcProducts(vendorId).filter(
+          (p) => /^verified/i.test(p.verificationStatus || '') && clean(p.lastVerifiedDate)
+        )
+      : []
   const verified =
-    roadmaps
-      .map((r) => r.lastVerifiedDate)
+    (roadmaps.length > 0
+      ? roadmaps.map((r) => r.lastVerifiedDate)
+      : shipped.map((p) => p.lastVerifiedDate)
+    )
       .filter(Boolean)
       .sort()
       .at(-1) ?? null
+  const sourceHref = roadmaps[0]?.roadmapUrl ?? shipped.map((p) => clean(p.proofUrl)).find(Boolean)
   const facts: ViewerFact[] = []
   if (clean(vendor?.hqCountry)) facts.push({ key: 'hq_country', value: vendor!.hqCountry })
   if (clean(vendor?.vendorType)) facts.push({ key: 'vendor_type', value: vendor!.vendorType })
@@ -51,7 +62,7 @@ export function vendorViewerRecord(vendorId: string, parts: VendorRecordParts = 
     status: { family: 'support', word: vendorSupportWord(products) },
     title: roadmapVendorName(vendorId),
     summary: clean(roadmaps[0]?.coverageNotes),
-    provenance: { reviewed: verified !== null, verified, sourceHref: roadmaps[0]?.roadmapUrl },
+    provenance: { reviewed: verified !== null, verified, sourceHref },
     facts,
     detail: parts.detail,
     sourceAndTrust: parts.sourceAndTrust,

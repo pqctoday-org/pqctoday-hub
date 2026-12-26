@@ -124,7 +124,7 @@ export const KriCascadeBuilder: React.FC = () => {
       md += '\n'
     }
     if (boardReds.length > 0) {
-      md += `> **Board intervention flagged:** ${boardReds.map((k) => k.name).join(', ')}.\n`
+      md += `> **Board-level KRIs in breach:** ${boardReds.map((k) => k.name).join(', ')}.\n`
     }
     return md
   }, [krisByLevel, statusOf, boardReds])
@@ -147,7 +147,7 @@ export const KriCascadeBuilder: React.FC = () => {
         Assign each Key Risk Indicator to a cascade level and set its current status. Use the level
         buttons to move a KRI between board, CISO, and operational reporting; click the status pill
         to cycle on track &rarr; watch &rarr; breach. Every level needs at least one indicator, and
-        a board KRI in breach trips the board-intervention threshold.
+        a board KRI in breach is flagged for the board.
       </p>
 
       <div className="space-y-5">
@@ -234,9 +234,9 @@ export const KriCascadeBuilder: React.FC = () => {
         <div className="flex items-start gap-2 p-3 rounded-lg bg-status-error/10 border border-status-error/30 text-sm">
           <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
           <div>
-            <p className="font-medium text-foreground">Board intervention threshold tripped</p>
+            <p className="font-medium text-foreground">Board-level KRI in breach</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              A board-level KRI in breach requires board notification, not just a SteerCo review:{' '}
+              Report it to the board and follow that indicator&apos;s own trigger:{' '}
               {boardReds.map((k) => k.name).join(', ')}.
             </p>
           </div>

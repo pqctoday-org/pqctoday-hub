@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ROUTE_VIEW_TYPE, ROUTE_PAGE_ID, pageIdForNestedRoute } from '@/data/routePageMeta'
-import type { ViewType } from '@/data/authoritativeSourcesData'
+import type { ViewType } from '@/data/trustedSourcesData'
 import type { PageId } from '@/data/userManualData'
 import { FAQ_DATA } from '@/components/FAQ/faqData'
 

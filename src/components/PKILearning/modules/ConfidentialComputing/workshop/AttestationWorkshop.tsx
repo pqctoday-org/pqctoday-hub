@@ -402,8 +402,9 @@ export const AttestationWorkshop: React.FC = () => {
         <p className="text-xs text-muted-foreground">
           <strong>Note:</strong> Attestation flows are simplified for educational purposes. Real
           implementations include additional error handling, retry logic, certificate caching, and
-          collateral management. PQC replacements are based on vendor roadmaps and NIST FIPS 203/204
-          standards.
+          collateral management. The PQC replacements shown are this lesson&apos;s suggestions,
+          based on NIST FIPS 203/204. Intel plans ML-DSA attestation for TDX, not for SGX; we found
+          no published plan from AMD, Arm or AWS.
         </p>
       </div>
 

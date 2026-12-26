@@ -73,7 +73,7 @@ export const AsOf = () => (
   </span>
 )
 
-/** UNVERIFIED items stay labelled (plan r2 §0, build spec §6.1). */
+/** UNVERIFIED items stay labeled (plan r2 §0, build spec §6.1). */
 export const OpenQuestion = ({ children }: { children: ReactNode }) => (
   <div
     className="flex items-start gap-2 rounded-lg border border-status-info/30 bg-status-info/10 p-3 text-sm"
@@ -307,7 +307,7 @@ export const CcModel = () => (
 
     <Callout tone="current" title="Use CC:2022 R1 with its mandatory errata">
       <p>
-        A current evaluation baseline is not the five CC:2022 R1 documents alone. The Common
+        A current evaluation baseline is more than the five CC:2022 R1 documents. The Common
         Criteria portal marks the applicable CC:2022 and CEM errata and interpretations as
         mandatory; this module was checked against the portal&apos;s v1.2 package on 16 October
         2026. Record that errata version in the evaluation baseline and re-check it before starting
@@ -342,7 +342,7 @@ export const CcModel = () => (
       head={['Term', 'What it means', 'Where it comes from']}
       rows={[
         [
-          'Assets, threats, organisational security policies (OSPs), assumptions',
+          'Assets, threats, organizational security policies (OSPs), assumptions',
           'The security problem the product addresses, and what it assumes about its environment',
           'Security problem definition in the ST or PP',
         ],
@@ -359,7 +359,7 @@ export const CcModel = () => (
         [
           'Security Target (ST)',
           'The product-specific claims: threats, objectives, requirements, and how the TOE meets them',
-          'Written by the developer; a sanitised version is published',
+          'Written by the developer; a sanitized version is published',
         ],
         [
           'Protection Profile (PP)',
@@ -422,7 +422,7 @@ export const CcModel = () => (
       <Code>FCS_CKM</Code> (key management) and <Code>FCS_COP</Code> (cryptographic operation) —
       iterated once per algorithm or operation. A PP can constrain them. The EN 419221-5 HSM PP, for
       example, requires algorithms “approved for the identified purpose” and tells the ST author to
-      consult the relevant national body. Schemes add their own rules: ANSSI, for example, analysed
+      consult the relevant national body. Schemes add their own rules: ANSSI, for example, analyzed
       TrustWay Proteccio’s mechanisms against its own cryptographic guide.{' '}
       <strong>Under EUCC:</strong> the ECCG Agreed Cryptographic Mechanisms play this role (see the
       EUCC path).
@@ -472,7 +472,7 @@ export const CcModel = () => (
         ],
         [
           'CCRA participants',
-          'Authorising members issue certificates; consuming members only recognise them',
+          'Authorizing members issue certificates; consuming members only recognize them',
           'Recognition covers EAL1–2 plus ALC_FLR, or collaborative PPs (next section)',
         ],
       ]}
@@ -609,13 +609,13 @@ export const CcEalDecoding = () => (
     </P>
     <Quote cite="ANSSI certificate ANSSI-CC-2025/09, translated from French">
       EAL4 augmented (ADV_IMP.2, ALC_CMC.5, ALC_DVS.2, ALC_FLR.3, AVA_VAN.5), conformant to the
-      protection profile NF EN 419221-5:2018 … Within the CCRA, this certificate is recognised at
+      protection profile NF EN 419221-5:2018 … Within the CCRA, this certificate is recognized at
       the level EAL2 augmented with FLR.3.
     </Quote>
     <P>
       That last sentence is the second lesson. The CCRA’s mutual recognition stops at EAL2 plus the
       ALC_FLR family (or at collaborative PPs). Above that, recognition depends on other agreements.
-      For this certificate that was SOG-IS, whose European agreement recognised higher levels for
+      For this certificate that was SOG-IS, whose European agreement recognized higher levels for
       “hardware devices with security boxes” — and SOG-IS stopped issuing certificates on 27
       February 2026 (
       <SourceCite id="SOGIS-Certificate-Issuance-Ceased-2026" label="SOG-IS notice" />, read{' '}
@@ -644,7 +644,7 @@ export const CcEalDecoding = () => (
         <li>the TOE name, version and evaluated configuration;</li>
         <li>the scheme, certificate identifier, date and validity;</li>
         <li>
-          who recognises it (the CCRA or another arrangement) and at what level; for an EUCC
+          who recognizes it (the CCRA or another arrangement) and at what level; for an EUCC
           certificate, also its EUCC assurance level.
         </li>
       </ul>
@@ -691,7 +691,7 @@ export const CcLifecycle = () => (
         the certificate and a public certification report.
       </li>
       <li>
-        <strong>Publication:</strong> the sanitised ST, certificate and report appear on the
+        <strong>Publication:</strong> the sanitized ST, certificate and report appear on the
         scheme’s site and the CC portal.
       </li>
       <li>
@@ -716,7 +716,7 @@ export const CcLifecycle = () => (
           'Evaluated configuration, usage restrictions, crypto analysis notes, recognition scope',
         ],
         [
-          'Security Target (sanitised)',
+          'Security Target (sanitized)',
           'Yes',
           'The claims: threats, SFRs including the algorithm iterations, TOE boundary',
         ],
@@ -800,7 +800,7 @@ export const CcLifecycle = () => (
       3.1 R5 platform certificates in a composite evaluation. PP maintainers must move their PPs to
       CC:2022; new or updated PPs published after 30 June 2024 must use CC:2022. All three
       certificates in this path’s workshop use CC 3.1 R5. <strong>Under EUCC:</strong> a separate
-      EUCC rule allows CC 3.1 R5 certificates until 31 December 2027 (see the EUCC path).
+      EUCC rule lets certificates be issued on CC 3.1 R5 until 31 December 2027 (see the EUCC path).
     </P>
 
     <P>
@@ -827,9 +827,14 @@ export const CcLifecycle = () => (
         “preferably rely on agreed cryptographic mechanisms”. The version that applies today, ECCG
         ACM v3, lists post-quantum mechanisms; the ACM is a guideline rather than a legal list. CIR
         2025/2462 defines minor and major changes, and the certification body decides which applies.
-        An EUCC carve-out keeps older protection profiles (CC 3.1 revisions 1–4) usable where eIDAS,
-        Decision 2016/650 or the tachograph rules require them, with no end date (see the EUCC
-        path).
+        ENISA’s{' '}
+        <SourceCite
+          id="ENISA-EUCC-Assurance-Continuity-Change-Scenarios"
+          label="change-scenarios guideline"
+        />{' '}
+        (v1, October 2025) classes adding post-quantum support as a major change. An EUCC carve-out
+        keeps older protection profiles (CC 3.1 revisions 1–4) usable where eIDAS, Decision 2016/650
+        or the tachograph rules require them, with no end date (see the EUCC path).
       </p>
     </Callout>
 
@@ -923,7 +928,7 @@ export const CcContinuity = () => (
             </li>
             <li>
               <strong>18 May 2020:</strong> its maintenance report identified the published EN
-              419221-5:2018 E v1.0 as the maintained profile. The report describes standardisation
+              419221-5:2018 E v1.0 as the maintained profile. The report describes standardization
               edits, editorial fixes and replacing “must” with “shall”. ANSSI judged their impact
               minor.
             </li>
@@ -999,7 +1004,7 @@ export const EuccScheme = () => (
       <li>technical domains and listed Protection Profiles (Annexes I and II);</li>
       <li>the ECCG Agreed Cryptographic Mechanisms, including the post-quantum rules;</li>
       <li>
-        certification bodies authorised under EU law, no self-assessment, and at most five years’
+        certification bodies authorized under EU law, no self-assessment, and at most five years’
         validity;
       </li>
       <li>its own change rules;</li>
@@ -1051,7 +1056,7 @@ export const EuccScheme = () => (
         ],
         [
           <SourceCite key="3144" id="CIR-EU-2024-3144-EUCC-Amendment" label="CIR (EU) 2024/3144" />,
-          'Made CC and CEM (CC:2022) the evaluation standards; allowed CC 3.1 R5 certificates until 31 December 2027; kept CC 3.1 R1–R4 PPs usable where eIDAS (910/2014), Decision 2016/650 or the tachograph regulation require them.',
+          'Made CC and CEM (CC:2022) the evaluation standards; allowed certificates to be issued on CC 3.1 R5 until 31 December 2027; kept CC 3.1 R1–R4 PPs usable where eIDAS (910/2014), Decision 2016/650 or the tachograph regulation require them.',
         ],
         [
           <SourceCite key="2462" id="CIR-EU-2025-2462-EUCC-Amendment" label="CIR (EU) 2025/2462" />,
@@ -1063,10 +1068,9 @@ export const EuccScheme = () => (
     <Callout tone="current" title="New supporting guidance — November 2026">
       <p>
         ENISA published version 1 of its{' '}
-        <SourceCite
-          id="EUCC-Guidelines-on-Cryptography"
-          label="CSP-based evaluation guidance for secure elements"
-        />{' '}
+        <ExtLink href="https://certification.enisa.europa.eu/publications/eucc-guidelines-csp-based-evaluation-context-secure-elements_en">
+          CSP-based evaluation guidance for secure elements
+        </ExtLink>{' '}
         in November 2026. It describes how to evaluate an application that relies on a certified
         cryptographic service provider (CSP), including composition evidence, a representative CSP
         platform, and the application’s use of CSP services. ENISA labels it a guideline supporting
@@ -1117,15 +1121,15 @@ export const EuccScheme = () => (
     <H3>Who does what under EUCC</H3>
     <ul className="list-disc space-y-1 pl-5 text-sm text-foreground/90">
       <li>
-        <strong>ITSEF</strong> — an accredited lab; it needs national authorisation to evaluate at
+        <strong>ITSEF</strong> — an accredited lab; it needs national authorization to evaluate at
         level “high”.
       </li>
       <li>
-        <strong>Certification body</strong> — accredited (and, for “high”, authorised). It can be a
+        <strong>Certification body</strong> — accredited (and, for “high”, authorized). It can be a
         government body or a commercial one.
       </li>
       <li>
-        <strong>National cybersecurity certification authority (NCCA)</strong> — authorises and
+        <strong>National cybersecurity certification authority (NCCA)</strong> — authorizes and
         supervises.
       </li>
       <li>
@@ -1211,7 +1215,7 @@ export const EuccScheme = () => (
       issued 3 December 2025) shows the fields to look for: “EUCC Level: Substantial”; AVA_VAN level
       1; package “EAL1 augmented with ALC_FLR.2 and ASE_SPD.1”; the collaborative PP for network
       devices v3.0e; CC 3.1 Revision 5 (allowed until 31 December 2027); ITSEF SGS Brightsight; CB
-      TrustCB B.V., a commercial body authorised by the Dutch RDI; five-year validity. The Decode
+      TrustCB B.V., a commercial body authorized by the Dutch RDI; five-year validity. The Decode
       the certificate claim step on the Common Criteria and EUCC paths decodes it in full.
     </P>
 
@@ -1487,7 +1491,7 @@ export const PpEn4192215 = () => (
     <P>
       The CEN edition of the standard is sold by CEN members and is not used here. The certified
       draft v0.15 is public on the CC portal, and ANSSI’s maintenance report records that the move
-      to v1.0 changed only standardisation text, editorial details and “shall” for “must”. Short
+      to v1.0 changed only standardization text, editorial details and “shall” for “must”. Short
       excerpts below are from that public v0.15.
     </P>
 
@@ -1506,14 +1510,14 @@ export const PpEn4192215 = () => (
       sealing, certificate issuance and revocation, time stamping and authentication, and may
       support key backup. It is not, in general, aware of the context in which a function is used —
       enforcing sole control of a signing key is the client application’s job, with the TOE’s
-      authorisation mechanisms.
+      authorization mechanisms.
     </P>
 
     <H3>Threats and policies, in outline</H3>
     <P>
       Threats include key disclosure (<Code>T.KeyDisclose</Code>), key derivation, key modification,
       key misuse and overuse, disclosure or modification of client data, and TOE malfunction. One
-      organisational policy matters most for PQC:
+      organizational policy matters most for PQC:
     </P>
     <Quote
       cite={
@@ -1525,8 +1529,8 @@ export const PpEn4192215 = () => (
     </Quote>
     <P>
       The PP names no algorithms. The ST author consults the relevant national body; the PP points
-      to ETSI TS 119 312 and the SOG-IS crypto catalogue as examples. Under EUCC today that role
-      falls to the ECCG Agreed Cryptographic Mechanisms (next section).
+      to ETSI TS 119 312 and the SOG-IS crypto catalog as examples. Under EUCC today that role falls
+      to the ECCG Agreed Cryptographic Mechanisms (next section).
     </P>
 
     <H3>How EUCC interprets its physical protection</H3>
@@ -1541,7 +1545,7 @@ export const PpEn4192215 = () => (
     <ul className="list-disc space-y-1 pl-5 text-sm text-foreground/90">
       <li>
         The PP’s environment objective <Code>OE.ENV</Code> places the TOE in a protected environment
-        where only authorised administrators have physical access.
+        where only authorized administrators have physical access.
       </li>
       <li>
         So <Code>FPT_PHP</Code> is met if the ISO/IEC 19790 physical-security requirements for
@@ -1634,7 +1638,10 @@ export const PpSecurityIc = () => (
         ['Developed by', 'Infineon, NXP, STMicroelectronics and Thales; sponsored by Eurosmart'],
         ['Criteria', 'CC:2022 Revision 1 (evaluated with CEM:2022)'],
         ['Assurance', 'EAL4 augmented with ALC_DVS.2, ALC_FLR.2 and AVA_VAN.5 (the minimum)'],
-        ['Certified', 'by BSI, 25 February 2026; valid until 24 February 2036'],
+        [
+          'Certified',
+          'by BSI, 25 February 2026 (valid until 24 February 2036); also certified under the EUCC scheme as EUCC-3087-2026-0008, listed on the Common Criteria portal with the date 23 September 2026',
+        ],
         ['Conformance', 'Strict'],
       ]}
     />
@@ -1649,7 +1656,7 @@ export const PpSecurityIc = () => (
     </P>
     <P>
       Beyond the core PP, five optional functional packages can be claimed in any combination:
-      Authentication of the Security IC, Loader 1 (secured environment only), Loader 2 (authorised
+      Authentication of the Security IC, Loader 1 (secured environment only), Loader 2 (authorized
       users only), Cryptographic Services, and Address-based Access Control.
     </P>
 
@@ -1821,10 +1828,10 @@ const SecurityTargetExample = () => (
           update signatures.
         </li>
         <li>
-          The classical half keeps its existing ECDSA or RSA iteration. ACM v3 says lattice
-          mechanisms should be combined with a classical one, and that a hybrid signature can be a
-          concatenation of signatures that must all verify. The excerpt does not show how the hybrid
-          signature itself is claimed; see the note after the two panels.
+          The classical half keeps its existing ECDSA or RSA iteration. ACM v3 says ML-DSA should be
+          combined with a classical signature, and that a hybrid signature can be a concatenation of
+          signatures that must all verify. The excerpt does not show how the hybrid signature itself
+          is claimed; see the note after the two panels.
         </li>
       </ul>
 
@@ -1883,6 +1890,11 @@ const SecurityTargetExample = () => (
           preserve IND-CCA security, and its example also takes the ciphertexts, the encapsulation
           keys and a domain separator. SP 800-227 says that the FixedInfo input of SP 800-56C can
           carry such inputs, which is why the excerpt lists them.
+        </li>
+        <li>
+          This example uses the two-step method. ACM v3 recommends the SP 800-227 combiners built on
+          the one-step method of SP 800-56C (Note 30), so a design that follows that recommendation
+          would use the one-step form.
         </li>
         <li>
           The FIPS 140-3 route asks for two related design choices: a fixed set of combinations and
@@ -2039,9 +2051,9 @@ const Avavan5Panel = () => (
         <P>
           <strong>How High is counted.</strong> The CEM scores an attack on five factors: elapsed
           time, expertise, knowledge of the TOE, window of opportunity and equipment. The CEM
-          example table is read by the attack potential an attack needed: 20 to 24 points is High
-          and 25 or more is beyond High, and the CEM’s own worked case says an attack scenario of 21
-          points that breaks the TOE fails AVA_VAN.5. The CEM says its values may need to be
+          example table gives the strength of attacker that a given attack needs: 20 to 24 points is
+          High and 25 or more is beyond High, and the CEM’s own worked case says an attack scenario
+          of 21 points that breaks the TOE fails AVA_VAN.5. The CEM says its values may need to be
           adjusted for the technology type, and that the evaluator should seek guidance from the
           evaluation authority. For AVA_VAN.5 it also points to guidance for special technical areas
           that is relevant for the national scheme.
@@ -2088,10 +2100,10 @@ const Avavan5Panel = () => (
         />
 
         <P>
-          The CEM table says what attack potential an attack needed. The two domain tables say which
-          attacker the TOE resists. In the CEM, AVA_VAN.5 stands for a TOE resistant to attackers
-          with High attack potential, whose residual vulnerabilities can only be exploited by
-          attackers with beyond-High potential. The three top rows therefore describe different
+          The CEM table says how strong an attacker a given attack needs. The two domain tables say
+          which attacker the TOE resists. In the CEM, AVA_VAN.5 stands for a TOE resistant to
+          attackers with High attack potential, whose residual vulnerabilities can only be exploited
+          by attackers with beyond-High potential. The three top rows therefore describe different
           things and are not three starting points of one scale. <MA />
         </P>
 
@@ -2126,7 +2138,7 @@ const Avavan5Panel = () => (
           <strong>Scope check before planning tests.</strong> Before rating an attack path, the
           evaluator determines whether it is applicable and reachable under the TOE boundary, the
           interfaces, the assumptions and the operational environment. <MA /> EN 419 221-5 assumes a
-          protected environment that limits physical access to authorised administrators. Its OE.Env
+          protected environment that limits physical access to authorized administrators. Its OE.Env
           also lists inspections that detect attempts to reach side-channels, and protection against
           emanation attacks. The profile’s refinement of AVA_VAN.5 says that the protection which
           FPT_PHP.1 and FPT_PHP.3 must give against physical attacks is equivalent to the assessment
@@ -2141,7 +2153,7 @@ const Avavan5Panel = () => (
           power-consumption analysis as done through an external interface of the TOE, emanation
           analysis as done with an antenna outside the security-box boundary, and timing analysis as
           usually possible through the external interfaces. For an HSM under that profile, logical
-          attacks reachable through interfaces, including timing and error behaviour seen from
+          attacks reachable through interfaces, including timing and error behavior seen from
           outside, therefore remain relevant. <MA /> A profile that names power, emanation or fault
           attacks as threats puts them in scope: the Security IC Platform profile, for example,
           names inherent and forced information leakage as threats. The texts do not say how these
@@ -2362,7 +2374,14 @@ const ExampleLimitsNote = () => (
           The security-box document describes power and emanation analysis as done from outside the
           security box. The texts do not say whether power, electromagnetic and fault attacks on the
           new cryptographic code are tested under AVA_VAN.5, under the Level 3 physical testing, or
-          not at all.
+          not at all. ENISA’s{' '}
+          <SourceCite
+            id="ENISA-EUCC-Assurance-Continuity-Change-Scenarios"
+            label="change-scenarios guideline"
+          />{' '}
+          (v1, October 2025) says re-evaluation after adding post-quantum support may include
+          side-channel and fault injection tests if the implementation changes or new primitives are
+          added; it does not say how this applies under this profile.
         </li>
         <li>
           <strong>
@@ -2417,7 +2436,7 @@ export const EuccPqcToday = () => (
           57). SLH-DSA: the parameter sets at security levels 3 and 5 (Note 53).
         </li>
         <li>
-          <strong>Hybridisation of lattice schemes:</strong> “LWE or MLWE based cryptographic
+          <strong>Hybridization of lattice schemes:</strong> “LWE or MLWE based cryptographic
           mechanisms shouldn’t be used in a standalone way to provide the intended security
           functionality, but should be combined with a well established classical cryptomechanism.”
           (ACM v3, Note 41) For signatures, concatenating signatures that must all verify is
@@ -2426,9 +2445,15 @@ export const EuccPqcToday = () => (
           62).
         </li>
         <li>
-          <strong>Hash-based signatures:</strong> hybridisation optional — “they can be used in a
+          <strong>Hash-based signatures:</strong> hybridization optional — “they can be used in a
           standalone way, hybridization with a classically secure digital signature is not required”
           (Note 54). The state of LMS/XMSS is critical data to protect against replay (Note 55).
+        </li>
+        <li>
+          <strong>Key combiners:</strong> the agreed and recommended ways to join the secrets of a
+          hybrid key exchange are the NIST KEM combiners (SP 800-227, Section 4.6.2), and CatKDF and
+          CasKDF from ETSI. Among the NIST combiners, ACM v3 recommends those built on the one-step
+          key derivation of SP 800-56C (Note 30).
         </li>
         <li>
           <strong>Classical asymmetric:</strong> where quantum resistance is required, RSA and
@@ -2451,7 +2476,7 @@ export const EuccPqcToday = () => (
         [
           'ML-KEM-512 standalone',
           'Not as recommended',
-          'Not a recommended parameter set, and lattice schemes should not be standalone',
+          'Not a recommended parameter set, and lattice-based KEMs shall be combined with a classical mechanism',
         ],
         [
           'ML-DSA-65 or -87 alongside ECDSA or RSA',
@@ -2461,7 +2486,7 @@ export const EuccPqcToday = () => (
         [
           'SLH-DSA at security level 3 or 5, standalone',
           'Aligned at mechanism/parameter level',
-          'Hash-based: hybridisation optional',
+          'Hash-based: hybridization optional',
         ],
         [
           'LMS for firmware signing',
@@ -2512,7 +2537,7 @@ export const EuccPqcToday = () => (
           the end of July 2026) and is the applicable version; v2 is archived.
         </li>
         <li>
-          <strong>ENISA hybridisation report</strong> (
+          <strong>ENISA hybridization report</strong> (
           <SourceCite id="ENISA-Hybridization-Standardisation-Status" label="30 April 2026" />) maps
           hybrid standards to ACM v2 but says it “does not establish a recommendation”.
         </li>
@@ -2525,7 +2550,7 @@ export const EuccPqcToday = () => (
       </ul>
     </Callout>
 
-    <Callout tone="warn" title="Two shortcuts to avoid">
+    <Callout tone="warn" title="Two shortcuts to check">
       <p>
         “NIST approved it, so EUCC accepts it as-is” — no: ACM is the EU’s own list and prefers
         larger parameters and hybrids. “ACM v3 is out, so follow it” — yes since 3 December 2026;
@@ -2573,7 +2598,7 @@ const ROLE_STYLE: Record<MapEntry['role'], string> = {
 
 const ROLE_LABEL: Record<MapEntry['role'], string> = {
   authorizing: 'CCRA authorizing — issues certificates',
-  consuming: 'CCRA consuming — recognises, does not issue',
+  consuming: 'CCRA consuming — recognizes, does not issue',
   outside: 'Uses the CC text outside the CCRA — no mutual recognition',
 }
 
@@ -2668,7 +2693,7 @@ export const CcRegionalSchemes = () => (
 
     <Callout
       tone="key"
-      title="The CCRA recognises the evaluation; collaborative PPs leave room for national cryptographic refinements"
+      title="The CCRA recognizes the evaluation; collaborative PPs leave room for national cryptographic refinements"
     >
       <p>
         The 2014 arrangement says collaborative PPs “shall not contain requirements that have a
@@ -2687,7 +2712,7 @@ export const CcRegionalSchemes = () => (
 
     <H3>Who takes part — the coverage map</H3>
     <P>
-      36 countries take part in the CCRA: 18 issue certificates and 18 only recognise them. EU
+      36 countries take part in the CCRA: 18 issue certificates and 18 only recognize them. EU
       member states are bound by EUCC whatever their CCRA role. China, Russia and Kazakhstan use the
       Common Criteria text in their own national standards, outside the arrangement.
     </P>
@@ -2716,8 +2741,8 @@ export const CcRegionalSchemes = () => (
       (validation or an approved-mechanism list), a <strong>lighter national method</strong>{' '}
       (France’s CSPN, Germany’s BSZ, Spain’s LINCE, Japan’s ST confirmation), and a{' '}
       <strong>procurement or legal mandate</strong> that turns a certificate into a condition of
-      sale (NIAP’s Product Compliant List, Australia’s ISM, Spain’s CPSTIC catalogue; the EUCC
-      scheme itself is voluntary-based, per ENISA).
+      sale (NIAP’s Product Compliant List, Australia’s ISM, Spain’s CPSTIC catalog; the EUCC scheme
+      itself is voluntary-based, per ENISA).
     </P>
 
     <H3>Post-quantum positions — where a scheme or its government has published one</H3>
@@ -2767,7 +2792,7 @@ export const CcRegionalSchemes = () => (
       ])}
     />
     <P>
-      The same criteria, no mutual recognition: a certificate from these schemes is not recognised
+      The same criteria, no mutual recognition: a certificate from these schemes is not recognized
       by CCRA members, and a CCRA certificate does not replace their national certification.
     </P>
 
@@ -2789,7 +2814,7 @@ export const CcRegionalSchemes = () => (
 export const CcRegionalReference = () => (
   <div className="space-y-4" data-as-of={REGIONAL_AS_OF}>
     <P>
-      Per-scheme detail behind the regional-schemes section: what each scheme recognises, what it
+      Per-scheme detail behind the regional-schemes section: what each scheme recognizes, what it
       adds on top of Common Criteria, and its post-quantum position, each with its source.
     </P>
     {REGIONS.map((region) => {

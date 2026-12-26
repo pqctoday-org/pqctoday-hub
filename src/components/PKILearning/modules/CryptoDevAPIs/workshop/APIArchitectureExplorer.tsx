@@ -161,7 +161,8 @@ const APICard: React.FC<APICardProps> = ({
               <div>
                 <h4 className="type-eyebrow mb-1">Origin &amp; Year</h4>
                 <p className="text-sm text-muted-foreground">
-                  {api.origin} ({api.yearIntroduced})
+                  {api.origin}
+                  {api.yearIntroduced ? ` (${api.yearIntroduced})` : ''}
                 </p>
               </div>
             </div>

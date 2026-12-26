@@ -316,7 +316,7 @@
     "id": "ietf-plants-working-group",
     "term": "IETF PLANTS Working Group",
     "acronym": "PLANTS",
-    "definition": "The IETF working group responsible for standardizing Merkle Tree Certificates and related post-quantum PKI infrastructure. Adopted draft-ietf-plants-merkle-tree-certs in January 2026.",
+    "definition": "The IETF working group responsible for standardizing Merkle Tree Certificates and related post-quantum PKI infrastructure. Adopted draft-ietf-plants-merkle-tree-certs in February 2026.",
     "relatedModule": "/learn/merkle-tree-certs",
     "complexity": "intermediate",
     "category": "organization"

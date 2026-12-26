@@ -69,7 +69,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
                 the model suggests earlier investigation. It is not a measured risk probability,
                 audit grade, or external benchmark. The model applies editorial category weights by
                 industry profile; open the calculation details to inspect the exact weights.
-                Selected framework rows with nearer dates add more modelled regulatory pressure, but
+                Selected framework rows with nearer dates add more modeled regulatory pressure, but
                 selection does not establish legal applicability.
               </p>
             </div>
@@ -104,7 +104,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
                 </span>{' '}
                 Adversaries may capture encrypted data today for later decryption. The model
                 compares the reported confidentiality lifetime with an explicit planning horizon. A
-                jurisdiction milestone may provide an earlier planning target, but it is labelled
+                jurisdiction milestone may provide an earlier planning target, but it is labeled
                 separately from the uncertain CRQC estimate.
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">

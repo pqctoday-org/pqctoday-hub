@@ -4,8 +4,9 @@ export const CERT_MANAGER_SAMPLE = {
   sourceCommit: 'fcecd8377a59b44d1daf4b9ac1401eaa2a6f76b0',
   sourceUrl:
     'https://github.com/cert-manager/cert-manager/tree/fcecd8377a59b44d1daf4b9ac1401eaa2a6f76b0',
-  stage: 'Unreleased snapshot; MLDSAPrivateKeys alpha feature',
-  stableBoundary: 'Released cert-manager v1.21.3 does not support this ML-DSA request.',
+  stage: 'Pre-release snapshot; MLDSAPrivateKeys alpha feature',
+  stableBoundary:
+    'Released cert-manager v1.21.3 does not support this ML-DSA request. Version 1.22.0 added ML-DSA as an alpha feature; this sample was tested on an earlier snapshot, not on 1.22.0.',
   controllerGate: '--feature-gates=MLDSAPrivateKeys=true',
   webhookGate: '--feature-gates=MLDSAPrivateKeys=true',
 } as const

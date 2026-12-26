@@ -350,7 +350,7 @@ export const BinarySigning: React.FC = () => {
         <h3 className="type-section-title mb-2">Binary Signing with ML-DSA</h3>
         <p className="text-sm text-muted-foreground">
           Explore the signing sequence and example output sizes in the illustrative walkthrough, or
-          generate sample keys, hash the sample message, then sign and check its signature using the
+          generate sample keys, then sign the sample message and check its signature using the
           browser engine in live mode.
         </p>
       </div>
@@ -394,8 +394,8 @@ export const BinarySigning: React.FC = () => {
           },
           {
             id: 'sign',
-            label: 'Digest & Sign Artifact',
-            standard: 'SHA-256 + ML-DSA Sign',
+            label: 'Sign Artifact',
+            standard: 'ML-DSA Sign (FIPS 204)',
             state: signatureResult ? 'done' : keyPair ? 'current' : 'next',
             detail: 'Detached signature binds release binary to signer identity',
           },
@@ -417,7 +417,7 @@ export const BinarySigning: React.FC = () => {
           {
             plain: 'Fingerprint of the file',
             engineering: 'SHA-256 digest (32 B)',
-            note: 'Condensed input hashed before or alongside signing',
+            note: 'Shown separately; ML-DSA here signs the message itself',
           },
           {
             plain: 'Trusted verifier root',

@@ -255,7 +255,7 @@ function ModuleVisualTabBody({
     return <EmptyState thing="visual summary" reason="not-recorded" />
   }
   const explainer = readExplainer(text)
-  const alt = infographicAltText(moduleId)
+  const alt = infographicAltText(moduleId, activePosterVariant)
   const sampleNote = INFOGRAPHIC_SAMPLE_ASSUMPTIONS[moduleId] // eslint-disable-line security/detect-object-injection
   const figureShown = failedSrc !== src
 

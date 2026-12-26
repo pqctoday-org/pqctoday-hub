@@ -31,7 +31,7 @@ const bins = () =>
     pqc: number
     classical: number
   }[]
-describe('Filing-year chart counts its plotted catalogue scope', () => {
+describe('Filing-year chart counts its plotted catalog scope', () => {
   it('distinguishes known-year records from missing or invalid years in headline and series', () => {
     render(
       <PatentsFilingYearChart
@@ -44,9 +44,9 @@ describe('Filing-year chart counts its plotted catalogue scope', () => {
         ]}
       />
     )
-    expect(screen.getByText(/2 catalogue records with filing year/)).toHaveTextContent('2020–2021')
+    expect(screen.getByText(/2 catalog records with filing year/)).toHaveTextContent('2020–2021')
     expect(
-      screen.getByText(/3 selected catalogue records have no usable filing year/)
+      screen.getByText(/3 selected catalog records have no usable filing year/)
     ).toBeInTheDocument()
     expect(bins()).toEqual([
       { year: 2020, pqc: 1, classical: 0 },
@@ -56,12 +56,12 @@ describe('Filing-year chart counts its plotted catalogue scope', () => {
   })
   it('keeps all-unplottable selected records visible as unknown rather than hiding the chart scope', () => {
     render(<PatentsFilingYearChart patents={[sample(0)]} />)
-    expect(screen.getByText(/0 catalogue records with filing year/)).toBeInTheDocument()
+    expect(screen.getByText(/0 catalog records with filing year/)).toBeInTheDocument()
     expect(
-      screen.getByText(/1 selected catalogue record has no usable filing year/)
+      screen.getByText(/1 selected catalog record has no usable filing year/)
     ).toBeInTheDocument()
     expect(
-      screen.getByText('No usable filing years in the selected catalogue records.')
+      screen.getByText('No usable filing years in the selected catalog records.')
     ).toBeInTheDocument()
     expect(screen.queryByLabelText('Plotted year bins')).not.toBeInTheDocument()
   })
@@ -69,7 +69,7 @@ describe('Filing-year chart counts its plotted catalogue scope', () => {
     render(
       <PatentsFilingYearChart patents={[sample(2020, true), sample(2020), sample(2022, true)]} />
     )
-    expect(screen.getByText(/3 catalogue records with filing year/)).toBeInTheDocument()
+    expect(screen.getByText(/3 catalog records with filing year/)).toBeInTheDocument()
     expect(bins()).toEqual([
       { year: 2020, pqc: 1, classical: 1 },
       { year: 2021, pqc: 0, classical: 0 },

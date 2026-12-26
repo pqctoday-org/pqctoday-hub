@@ -36,7 +36,10 @@ export const MigrationPlanningExercise: React.FC = () => {
         <h3 className="type-section-title mb-2">Migration Planning</h3>
         <p className="text-sm text-muted-foreground">
           Walk through the 7-phase PQC migration framework. Each phase includes specific tasks,
-          framework alignment, and estimated timelines aligned with NIST IR 8547 and NSA CNSA 2.0.
+          framework alignment, and estimated timelines. The durations are this module&apos;s
+          teaching estimates. NIST IR 8547 gives the dates for deprecating (after 2030) and
+          disallowing (after 2035) quantum-vulnerable algorithms; NSA CNSA 2.0 dates apply to U.S.
+          national security systems.
         </p>
       </div>
 

@@ -171,14 +171,14 @@ export const PQC_SOFTWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Deterministic, hedged and randomized execution paths',
-    why: 'Each variant is a distinct behaviour to document, test and self-test.',
+    why: 'Each variant is a distinct behavior to document, test and self-test.',
   },
   {
     change: 'New approved-mode service definitions and APIs',
     why: 'A service is what the Security Policy or Security Target lists; new services change the evaluated interface.',
   },
   {
-    change: 'Updated power-up and conditional self-tests, pairwise-consistency behaviour',
+    change: 'Updated power-up and conditional self-tests, pairwise-consistency behavior',
     why: 'FIPS 140-3 Implementation Guidance 10.3.A (last modified 20 November 2026) covers PQC self-tests, including the stored-seed PCT rule introduced on 19 August 2026.',
   },
   {
@@ -187,7 +187,7 @@ export const PQC_SOFTWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Hybrid, classical and PQC negotiation and failure paths',
-    why: 'Downgrade and fallback behaviour becomes security-relevant.',
+    why: 'Downgrade and fallback behavior becomes security-relevant.',
   },
   {
     change: 'Constant-time and memory-handling work for new mathematical structures',
@@ -277,7 +277,7 @@ export const PQC_SCHEME_TABLE: SchemePqcRow[] = [
   {
     scheme: 'EUCC',
     current:
-      'The applicable ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026) lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS and LMS as recommended, and recommends ML-KEM-768/1024 and ML-DSA-65/87. Its rules on combining them with classical algorithms are in the hybrid table below. This is guidance: it does not make PQC mandatory (and only SLH-DSA security levels 3 and 5 are agreed).',
+      'The applicable ECCG Agreed Cryptographic Mechanisms v3 (published 3 December 2026) lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS and LMS as recommended, and recommends ML-KEM-768/1024 and ML-DSA-65/87. Its rules on combining them with classical algorithms are in the hybrid table below. This is guidance: it does not make PQC mandatory ; for SLH-DSA, only security levels 3 and 5 are agreed.',
     currentSources: [SHARED_SOURCES.acm3],
     planning:
       'ACM v3 is now the applicable version (published 3 December 2026 after public review); v2 is archived. ENISA’s hybridisation report (30 April 2026) and the NIS Cooperation Group roadmap v1.1 are guidance, not EUCC mandates.',
@@ -348,9 +348,9 @@ export const THREE_CLOCKS: { clock: string; drives: string }[] = [
 
 export const AGILE_ARCHITECTURE: string[] = [
   'Define a small, stable certified cryptographic boundary, and keep unrelated product code outside it.',
-  'Expose algorithm identifiers, parameter sets, approved-mode policy, dependencies and failure behaviour explicitly — not behind marketing names.',
+  'Expose algorithm identifiers, parameter sets, approved-mode policy, dependencies and failure behavior explicitly — not behind marketing names.',
   'Keep a machine-readable inventory linking source and build identity, algorithm test results, entropy source, operational environment, service, self-test, evidence artifact and certificate claim.',
-  'Separate being able to plug in an algorithm provider from being authorised to use it in the certified configuration.',
+  'Separate being able to plug in an algorithm provider from being authorized to use it in the certified configuration.',
   'Pre-build ACVP clients and test harnesses; archive reproducible vector responses, build provenance and regression results.',
   'Design hardware and software variants as a product series with a common evaluated baseline and controlled differences.',
   'Keep a change-impact map from code, hardware and configuration changes to FIPS evidence, CC evaluation activities, EUCC continuity classes and PCI modules.',
@@ -449,7 +449,7 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
         then: 'ALG may fit — “Code or configuration changes are not permitted.”',
       },
       {
-        ask: 'Are the security changes under 30% in each of five categories — functions / algorithms, SSPs, services, self-tests, FSM states — assessed separately?',
+        ask: 'Are the security changes under 30% overall, with none of the five categories (functions / algorithms, SSPs, services, self-tests, FSM states) above 30%?',
         then: 'UPDT is the candidate. The lab justifies it; the CMVP may decide it is a Full Submission.',
       },
       { ask: 'None of the above?', then: 'Full Submission (FS): a new validation baseline.' },
@@ -480,7 +480,7 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
     steps: [
       {
         ask: 'Is the change minor under the amended EUCC rules (CIR 2025/2462)?',
-        then: 'A maintenance report, and “no new certificate shall be issued”; a subset evaluation or partial ETR is optional.',
+        then: 'A maintenance report, and “no new certificate shall be issued”; if the security measures of the development environment change, the certification body may ask for a subset evaluation.',
       },
       {
         ask: 'Is it major — a new primitive changing the ST, cryptographic SFRs, key management or attack potential?',
@@ -612,7 +612,7 @@ export const MANDATE_LABEL: Record<MarketDeadlineRow['mandate'], string> = {
  * (who and which systems), function (key establishment, signatures, inventory) or provision.
  */
 export const MANDATE_SCOPE_NOTE =
-  'A binding label describes the instrument behind the date. It applies only to the organisations, systems and functions that instrument covers (for example key establishment or signatures), under the provision that sets the date. Whether it reaches the fictional anchor customers is an assumption of this scenario, not something the timeline row proves; open the Timeline row for the instrument and its scope.'
+  'A binding label describes the instrument behind the date. It applies only to the organizations, systems and functions that instrument covers (for example key establishment or signatures), under the provision that sets the date. Whether it reaches the fictional anchor customers is an assumption of this scenario, not something the timeline row proves; open the Timeline row for the instrument and its scope.'
 
 /**
  * Market / policy deadlines, read at runtime from the Hub timeline facts —
@@ -936,7 +936,7 @@ export const CHANGE_CASES: ChangeCase[] = [
     detail: 'A timing leak in the existing ECDSA code is fixed. No new features.',
     likely: ['bounded'],
     explanation:
-      'Under the CMVP, a fix without new features or cryptography is what the CVE route is for — as long as nothing else is bundled in. Under Common Criteria and EUCC, a change made to resolve an exploitable vulnerability is listed as a major change.',
+      'Under the CMVP, a fix without new features or cryptography is what the CVE route is for — as long as nothing else is bundled in. Under EUCC, a change made to resolve an exploitable vulnerability is a major change; under other Common Criteria schemes a bug fix may be major or minor.',
     fips: {
       affected: 'The affected algorithm code (algorithm retesting may be needed) and regression.',
       candidates: 'CVE — changes “shall not introduce new features or cryptography”.',
@@ -1097,7 +1097,7 @@ export interface PackageIssue {
   issue: string
 }
 
-/** Mock completeness / consistency validation (no evaluator judgement). */
+/** Mock completeness / consistency validation (no evaluator judgment). */
 export function validatePackages(
   packages: readonly EvidencePackage[],
   fixed: ReadonlySet<string>
@@ -1802,7 +1802,7 @@ export function capstoneMarkdown(s: CapstoneState, generatedAt: string): string 
   const lines: string[] = [
     `# Capstone — One product, four markets (${ANCHOR_DISPLAY_NAME})`,
     '',
-    `> Practitioner orientation — not laboratory training. ${NOT_LAB_REVIEWED} Product and versions are fictional. Generated ${generatedAt}; module facts as of ${AS_OF_ISO}.`,
+    `> Practitioner orientation — not laboratory training. ${NOT_LAB_REVIEWED} Product and versions are fictional. Generated ${generatedAt}; module facts as of ${AS_OF_ISO}, unless a newer date is shown.`,
     '',
     `**Chosen scheme:** ${PATH_LABEL[s.path]}`,
     '',
@@ -2021,7 +2021,7 @@ export const stepExercises: Record<string, StepExercise> = {
       'Only that the data arrived and was well-formed',
     ],
     answer: 2,
-    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgement, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
+    why: 'An acknowledgement is an automated result about the payload. Sufficiency needs evaluator judgment, attestation is the lab’s act, and only the authority decides — machine-readable exchange removes round trips, not those roles.',
   },
 }
 

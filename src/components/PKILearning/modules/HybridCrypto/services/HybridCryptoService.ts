@@ -162,7 +162,7 @@ export class GenerationCancelledError extends Error {
 }
 
 /**
- * Tracks the current stage of a run: reports it, honours cancellation, and
+ * Tracks the current stage of a run: reports it, honors cancellation, and
  * yields to the event loop so the UI repaints between expensive HSM calls.
  * Errors are prefixed with the stage they happened in.
  */
@@ -1439,7 +1439,7 @@ export class HybridCryptoService {
   }
 
   /**
-   * Composite KEM certificate (draft-ietf-lamps-pq-composite-kem-23):
+   * Composite KEM certificate (draft-ietf-lamps-pq-composite-kem-24):
    * id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58), subjectPublicKey =
    * mlkem768PK (1184 B) ‖ x25519PK (32 B), ML-KEM first. Both keys live in the
    * playground HSM; the certificate is issued by the ML-DSA-65 workshop CA.

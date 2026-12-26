@@ -85,9 +85,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <Satellite size={16} className="text-status-error" /> Space Segment
               </h3>
               <p className="text-xs text-muted-foreground">
-                Command/telemetry encrypted with AES + RSA/ECDH key exchange. Satellites{' '}
-                <strong>cannot be physically accessed</strong> post-launch. Crypto must be
-                provisioned pre-launch for 15&ndash;20 year GEO missions.
+                Many missions protect the space link with pre-loaded symmetric keys (CCSDS). Where
+                RSA or ECDH key exchange is used on the link, recorded traffic is exposed to later
+                decryption. Satellites <strong>cannot be physically accessed</strong> post-launch.
+                Crypto must be provisioned pre-launch for 15&ndash;20 year GEO missions.
               </p>
             </div>
           </div>
@@ -100,11 +101,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <p className="text-xs text-muted-foreground">
                   Adversaries can intercept encrypted satellite command uplinks and telemetry
                   downlinks today. With a future <InlineTooltip term="CRQC">CRQC</InlineTooltip>,
-                  they could decrypt command sequences and forge authenticated commands &mdash;
-                  potentially taking control of communications satellites, GPS constellations, or
-                  military reconnaissance platforms. A GEO satellite launched in 2028 with RSA-2048
-                  key exchange will still be operating in 2043, which may be after a
-                  cryptographically relevant quantum computer exists.
+                  they could decrypt them. Separately, a CRQC could forge commands to a satellite
+                  that still trusts an RSA or ECDSA key, and so take control of it. A GEO satellite
+                  launched in 2028 with RSA-2048 key exchange will still be operating in 2043, which
+                  may be after a cryptographically relevant quantum computer exists.
                 </p>
               </div>
             </div>
@@ -121,8 +121,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             Aviation communication protocols were designed with classical cryptography &mdash; or no
-            cryptography at all. PQC signatures and key exchanges are 10&ndash;50x larger than their
-            classical counterparts, creating fundamental compatibility problems:
+            cryptography at all. PQC signatures and key exchanges are tens of times larger than
+            their classical counterparts, creating fundamental compatibility problems:
           </p>
 
           <div className="overflow-x-auto">
@@ -208,11 +208,13 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </div>
 
           <p>
-            Only <strong>ARINC 664/AFDX</strong> (modern Ethernet-based avionics bus in A350, B787)
-            can accommodate PQC overhead. Legacy protocols require{' '}
-            <strong>gateway-mediated PQC</strong>: a quantum-safe appliance terminates the legacy
-            session and re-wraps traffic in <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>
-            -protected channels.
+            Of these, only <strong>ARINC 664/AFDX</strong> (modern Ethernet-based avionics bus in
+            A350, B787) comfortably accommodates PQC overhead; CPDLC is marginal. Legacy protocols
+            require <strong>gateway-mediated PQC</strong>: a quantum-safe appliance terminates the
+            legacy session and sends the traffic on through{' '}
+            <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>
+            -protected channels. The link from the unchanged equipment to the gateway stays as it
+            was.
           </p>
 
           <p>
@@ -277,9 +279,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                   <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> signing, for example, the
                   private-key seed K only feeds the signature&apos;s masking randomness (FIPS 204,
                   Algorithm 7), so a flip there need not invalidate signatures, whereas a flip in
-                  the other private-key components would be expected to make signatures fail
-                  verification (FIPS 204, Algorithm 8). A signer can catch the second case by
-                  verifying its own output before releasing it.
+                  the secret vector s1 would be expected to make signatures fail verification (FIPS
+                  204, Algorithm 8). For the other private-key components it depends on the size of
+                  the change. A signer can catch signatures that fail by verifying its own output
+                  before releasing it.
                 </p>
               </div>
             </div>
@@ -488,7 +491,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <tr>
                   <td className="py-2 px-3 font-bold text-muted-foreground">D/E</td>
                   <td className="py-2 px-3">Minor / No effect</td>
-                  <td className="py-2 px-3">Review only / None</td>
+                  <td className="py-2 px-3">Requirements testing and reviews / None</td>
                   <td className="py-2 px-3">&lt;$500K, 3&ndash;6 mo</td>
                 </tr>
               </tbody>
@@ -496,16 +499,16 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <EstimateNote
               className="mt-2"
               what="the certification cost and duration band per DAL level."
-              basis="Order-of-magnitude figures from public avionics programme experience; no certification authority publishes a tariff."
+              basis="Order-of-magnitude figures from public avionics program experience; no certification authority publishes a tariff."
             />
           </div>
 
           <p>
-            EASA&rsquo;s AMC 20-42 (airworthiness information security risk assessment) recognises
+            EASA&rsquo;s AMC 20-42 (airworthiness information security risk assessment) recognizes
             three EUROCAE/RTCA document pairs as acceptable means of compliance: ED-202A /{' '}
             <InlineTooltip term="DO-326A">DO-326A</InlineTooltip> (Airworthiness Security Process
-            Specification), ED-203A / DO-356 (Airworthiness Security Methods and Considerations) and
-            ED-204 / DO-355 (Information Security Guidance for Continuing Airworthiness, which
+            Specification), ED-203A / DO-356A (Airworthiness Security Methods and Considerations)
+            and ED-204 / DO-355 (Information Security Guidance for Continuing Airworthiness, which
             covers security after the product enters service). Compliance with the AMC is not
             mandatory: an applicant may use an alternative means of compliance that EASA accepts.
             The assessment it describes applies to new products and to changes to a product.
@@ -550,8 +553,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
               <h3 className="type-block-title mb-2">Civil Crypto (EAR)</h3>
               <p className="text-xs text-muted-foreground mb-2">
                 ECCN 5A002/5D002: PQC libraries in commercial avionics. License Exception ENC (15
-                CFR 740.17) covers most civil deployments, but requires BIS classification ruling
-                for novel algorithms.
+                CFR 740.17) can cover civil deployments if its conditions are met; some items need a
+                classification request to BIS first.
               </p>
               <TagChip className="px-2 py-0.5 rounded border bg-status-warning/15 text-status-warning border-status-warning/30">
                 License Exception Available
@@ -560,11 +563,11 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </div>
 
           <p>
-            <strong>Sovereignty mandates</strong> compound the problem: France (ANSSI) requires
-            national crypto evaluation for military platforms. Germany (BSI) mandates independent
-            validation. An aircraft manufacturer cannot ship a single global PQC firmware build
-            &mdash; each destination may require different algorithm configurations, key management
-            regimes, and compliance evidence.
+            <strong>Sovereignty mandates</strong> compound the problem: countries set their own
+            evaluation and approval rules for the cryptography in military platforms. An aircraft
+            manufacturer may not be able to ship a single global PQC firmware build &mdash; each
+            destination may require different algorithm configurations, key management regimes, and
+            compliance evidence.
           </p>
         </div>
       </LearnSection>
@@ -577,7 +580,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            The fundamental crypto challenge: aerospace equipment service lives (20&ndash;55 years)
+            The fundamental crypto challenge: aerospace equipment service lives (15&ndash;55 years)
             span the entire quantum transition. An aircraft delivered in 2025 with RSA-2048 may
             still be flying in 2055, which may be after a cryptographically relevant quantum
             computer exists.
@@ -621,7 +624,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 <tr>
                   <td className="py-2 px-3 font-medium text-foreground">GEO Satellite</td>
                   <td className="text-right py-2 px-3">15&ndash;20 yr</td>
-                  <td className="py-2 px-3">AES-256 + RSA/ECDH</td>
+                  <td className="py-2 px-3">AES-256; pre-loaded keys or RSA/ECDH</td>
                   <td className="py-2 px-3 text-status-error">Pre-launch provisioning only</td>
                 </tr>
               </tbody>
@@ -702,6 +705,14 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </p>
 
           <p>
+            For signing software and firmware, CNSA 2.0 also allows the hash-based signature schemes
+            LMS and XMSS (NIST SP 800-208). It does not allow their multi-tree forms HSS and XMSS
+            <sup>MT</sup> (so the HSS-format LMS size shown earlier is not the NSS form), and it
+            does not approve SLH-DSA. The FAQ calls firmware signatures more urgent, because the
+            algorithm that checks firmware is often hard to change later.
+          </p>
+
+          <p>
             For the implementation, the same FAQ says quantum-resistant algorithms should be
             implemented in NSS mission systems as NIAP-validated products, or in accordance with
             other implementation-specific guidance, and that this typically includes requiring
@@ -710,10 +721,8 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
           </p>
 
           <p>
-            The aerospace supply chain compounds this: crypto ASICs for military satellites must be
-            fabricated at DMEA-accredited trusted foundries (12&ndash;18 month qualification).
-            Counterfeit part detection (SAE AS6171) can leverage PQC-signed component authentication
-            certificates for supply chain integrity.
+            The supply chain matters too: PQC-signed component certificates can help check that
+            parts are genuine.
           </p>
         </div>
       </LearnSection>

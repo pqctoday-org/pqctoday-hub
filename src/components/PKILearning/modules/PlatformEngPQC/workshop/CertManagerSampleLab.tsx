@@ -56,7 +56,7 @@ export function CertManagerSampleLab() {
           {CERT_MANAGER_SAMPLE.sourceCommit}
         </a>
         . Build the controller, webhook and chart from that same snapshot; enable MLDSAPrivateKeys
-        on both processes. Do not apply these values to a released stable chart and expect ML-DSA
+        on both processes. Do not apply these values to a 1.21 or earlier chart and expect ML-DSA
         issuance.
       </p>
       <p className="text-sm text-muted-foreground">

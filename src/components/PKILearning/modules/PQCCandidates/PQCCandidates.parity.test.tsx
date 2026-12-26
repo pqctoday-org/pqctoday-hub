@@ -3,7 +3,7 @@
  * Render-parity golden test for the PQCCandidates ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
  * PQCCandidates adopts <ModuleShell>, proving the conversion is
- * behaviour-preserving.
+ * behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -23,7 +23,7 @@ describe('PQCCandidates render parity', () => {
     )
     // header title (renders the literal "&" — JSX entity in source only)
     expect(
-      screen.getByRole('heading', { name: 'PQC Candidates & Standardisation Lifecycle' })
+      screen.getByRole('heading', { name: 'PQC Candidates & Standardization Lifecycle' })
     ).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
     expect(document.querySelector('[data-page-part="decision"]')).toHaveTextContent(/\w{4}/)

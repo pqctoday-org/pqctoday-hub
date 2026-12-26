@@ -17,7 +17,7 @@ export type FlowKind = 'classical' | 'hpke' | 'aws-mlkem' | 'aws-hybrid'
 export type Actor = 'third-party' | 'provider' | 'application'
 export type KeyLocation = 'inside-hsm' | 'in-transit' | 'caller-memory'
 export type QuantumSafe = 'yes' | 'no' | 'not-applicable'
-export type Availability = 'documented' | 'preview' | 'candidate'
+export type Availability = 'documented' | 'candidate'
 
 export const KEY_LOCATION_LABEL: Record<KeyLocation, string> = {
   'inside-hsm': 'Inside an HSM',
@@ -33,7 +33,7 @@ export const QUANTUM_SAFE_LABEL: Record<QuantumSafe, string> = {
 
 export const AVAILABILITY_LABEL: Record<Availability, string> = {
   documented: 'Documented by the provider',
-  preview: 'Preview, documented by the provider',
+
   candidate: 'Not offered by this provider — candidate design',
 }
 
@@ -99,7 +99,7 @@ export const PROVIDER_CLAIMS: readonly ProviderClaim[] = [
     id: 'Google-Cloud-KMS-Quantum-Safe-Key-Import',
     providerId: 'gcp',
     sentence:
-      'Google Cloud KMS quantum-safe key import, in Preview, wraps imported key material with HPKE using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
+      'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
   },
   {
     id: 'Google-Cloud-KMS-Key-Import',
@@ -149,7 +149,7 @@ export const PROVIDERS: readonly ProviderInfo[] = [
   {
     id: 'aws',
     name: 'AWS KMS',
-    note: 'AWS\u2019s readiness page lists hybrid post-quantum key exchange for AWS KMS on FIPS and non-FIPS endpoints in commercial and US GovCloud Regions, while its AWS KMS infrastructure security page says hybrid post-quantum TLS is not supported on FIPS endpoints in AWS GovCloud (US). Check the current AWS pages for your Region before relying on post-quantum TLS there.',
+    note: 'AWS\u2019s readiness page lists hybrid post-quantum key exchange for AWS KMS on FIPS and non-FIPS endpoints in commercial and US GovCloud Regions, and its AWS KMS infrastructure security page says hybrid post-quantum TLS is supported in all Regions except the China Regions. Check the current AWS pages for your Region before relying on post-quantum TLS there.',
     claimIds: [
       'AWS-KMS-Import-Wrapping-Keys',
       'AWS-KMS-Post-Quantum-Keys',
@@ -561,13 +561,13 @@ export const FLOWS: readonly ExchangeFlow[] = [
     id: 'gcp-hpke',
     providerId: 'gcp',
     kind: 'hpke',
-    tabLabel: 'HPKE (Preview)',
+    tabLabel: 'HPKE import',
     title: 'Google Cloud KMS: quantum-safe key import with HPKE',
-    availability: 'preview',
+    availability: 'documented',
     summary:
       'The client runs HPKE Seal toward the public key of an import job and sends enc ‖ ciphertext.',
     verdict:
-      'The wrap is protected by a post-quantum KEM. The documents list this for software-protected keys only, as Preview, and only with pre-wrapped keys, so check the current state before relying on it.',
+      'The wrap is protected by a post-quantum KEM. The documents list this for software-protected keys only, and only with pre-wrapped keys.',
     claimIds: ['Google-Cloud-KMS-Quantum-Safe-Key-Import', 'Google-Cloud-KMS-Release-Notes'],
     steps: hpkeSteps('Google Cloud KMS', 'ImportJob', [
       'importMethod = the suite you choose below',

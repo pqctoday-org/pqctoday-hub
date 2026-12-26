@@ -8,6 +8,7 @@ import {
   generateJwsKeyPair,
   isSoftHsmSupported,
   signJWS,
+  es256CompactLength,
   toAkpJwk,
   verifyJWS,
   type JwsBackend,
@@ -266,7 +267,7 @@ export const PQCJWTSigning: React.FC = () => {
           >
             draft-ietf-cose-sphincs-plus-10
           </a>{' '}
-          and composite codes{' '}
+          (a later revision, -13, is approved by the IESG but not yet an RFC) and composite codes{' '}
           <a
             href="https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/"
             target="_blank"
@@ -602,23 +603,16 @@ export const PQCJWTSigning: React.FC = () => {
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-muted-foreground">ES256 JWT (estimated)</span>
+                <span className="text-muted-foreground">ES256 JWT (same payload)</span>
                 <span className="font-mono text-foreground">
-                  ~
-                  {(
-                    signedJwt.headerB64.length +
-                    signedJwt.payloadB64.length +
-                    Math.ceil((ES256_SIG_BYTES * 4) / 3) +
-                    2
-                  ).toLocaleString()}{' '}
-                  chars
+                  {es256CompactLength(signedJwt.payloadB64.length).toLocaleString()} chars
                 </span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div
                   className="bg-warning/60 h-3 rounded-full transition-all"
                   style={{
-                    width: `${Math.max(5, ((signedJwt.headerB64.length + signedJwt.payloadB64.length + Math.ceil((ES256_SIG_BYTES * 4) / 3)) / signedJwt.token.length) * 100)}%`,
+                    width: `${Math.max(5, (es256CompactLength(signedJwt.payloadB64.length) / signedJwt.token.length) * 100)}%`,
                   }}
                 />
               </div>

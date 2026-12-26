@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the HsmPqc ModuleShell conversion (A2 pilot).
  * Captured against the PRE-conversion module; must stay green after HsmPqc
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'

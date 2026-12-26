@@ -29,7 +29,7 @@ export const THREAT_ENVIRONMENT_SECTION: SourcedSectionData = {
     },
     {
       heading: 'Encrypted Data and Quantum Risk Assessment',
-      bridge: 'The next topic is encrypted data in quantum risk assessment.',
+      bridge: 'Encrypted data faces a quantum threat of its own.',
       sentences: [
         {
           id: 'S0804-05',
@@ -75,7 +75,7 @@ export const THREAT_ENVIRONMENT_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0804-11',
-          text: 'ENISA Threat Landscape 2025 reports analyzing 4 875 incidents from open sources, anonymized EU Member State data, and ENISA Cyber Partnership Programme members, while noting that voluntary and open-source reporting is incomplete.',
+          text: 'ENISA Threat Landscape 2025 reports analyzing 4 875 incidents from open sources, anonymized EU Member State data, and ENISA Cyber Partnership Program members, while noting that voluntary and open-source reporting is incomplete.',
           sourceId: 'ENISA-Threat-Landscape-2025',
           edition: 'ENISA Threat Landscape 2025, 2025-10',
           locator: 'Section 2 Methodology, PDF p. 8',

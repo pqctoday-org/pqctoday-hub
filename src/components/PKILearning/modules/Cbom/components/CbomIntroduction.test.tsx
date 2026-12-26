@@ -71,7 +71,9 @@ describe('CBOM introduction: attestation', () => {
     )
     expect(t).toMatch(/chain validates to a trust anchor you accept and nothing in it is revoked/)
     expect(t).toMatch(/bound to the specific public key/)
-    expect(t).toMatch(/only the first key-description extension in the chain can be trusted/)
+    expect(t).toMatch(
+      /only the key-description extension nearest the root of the chain can be trusted/
+    )
   })
 
   it('separates HSM residency from the export and backup configuration and asks what a sample proves', () => {

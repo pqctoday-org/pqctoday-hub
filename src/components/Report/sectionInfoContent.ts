@@ -266,7 +266,7 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
       {
         label: 'Country (Step 2)',
         detail:
-          'Adds a separately labelled jurisdiction planning milestone when one is available. It does not change the site-wide CRQC planning assumption used by the HNDL/HNFL illustration.',
+          'Adds a separately labeled jurisdiction planning milestone when one is available. It does not change the site-wide CRQC planning assumption used by the HNDL/HNFL illustration.',
       },
       {
         label: 'Algorithms (Step 3)',
@@ -326,7 +326,7 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
   algorithmMigration: {
     title: 'Candidate Algorithm Transitions',
     summary:
-      'Maps each selected primitive to candidate PQC transitions and modelled complexity. The correct choice depends on function, protocol, security category, interoperability and authority.',
+      'Maps each selected primitive to candidate PQC transitions and modeled complexity. The correct choice depends on function, protocol, security category, interoperability and authority.',
     wizardInputs: [
       {
         label: 'Algorithms (Step 3)',
@@ -345,7 +345,7 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
       {
         label: 'Compliance (Step 5)',
         detail:
-          'Selected sources recorded with PQC requirements increase modelled urgency; applicability requires separate verification.',
+          'Selected sources recorded with PQC requirements increase modeled urgency; applicability requires separate verification.',
       },
     ],
     scoringPrinciples: [
@@ -573,10 +573,10 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
       'Migration Cost = (Algorithm Base + Infrastructure Base) \u00d7 Vendor \u00d7 Migration Status \u00d7 Agility \u00d7 Team Size. Floor: $50K.',
       'Algorithm Base = Vulnerable algorithm count \u00d7 $30K \u00d7 system scale multiplier.',
       'Infrastructure Base = sum of per-layer costs for selected layers (Hardware $120K, Security Stack $80K, OS $60K, Network $50K, Application $40K, Database $35K, Cloud $30K).',
-      'Illustrative avoided-cost scenario = editable scenario probability \u00d7 industry baseline \u00d7 planning horizon. The initial probability is a model seed derived from half the priority index and capped at 50%; it is not a measured breach probability.',
-      'Compliance Savings = compliance penalty per incident \u00d7 number of PQC-mandating frameworks. Penalty seeded from the highest framework-specific baseline.',
-      'Net ROI = ((Avoided Breach Cost + Compliance Savings \u2212 Migration Cost) / Migration Cost) \u00d7 100%.',
-      'Payback Period = Migration Cost / (Total Benefit / 12 months).',
+      'Avoided Quantum Breach Loss = the extra loss that later quantum decryption adds to a breach \u00d7 editable breach probability \u00d7 the chance that a quantum computer able to do it exists within the horizon \u00d7 planning horizon. Ordinary breach losses are left out, because they happen with or without a migration. Sample scope: 5 years of personal data, 30% of it harvested. The initial breach probability is a model seed derived from half the priority index and capped at 50%; it is not a measured breach probability.',
+      'Compliance Savings = compliance penalty per incident \u00d7 number of PQC-mandating frameworks \u00d7 an assumed 10% yearly incident rate \u00d7 planning horizon. Penalty seeded from the highest framework-specific baseline.',
+      'Net ROI = ((Avoided Loss \u2212 Total Cost) / Total Cost) \u00d7 100%. Avoided Loss = Avoided Quantum Breach Loss + Compliance Savings. Total Cost = Migration Cost + yearly operating cost \u00d7 planning horizon.',
+      'Payback Period = Migration Cost / ((yearly Avoided Loss \u2212 yearly operating cost) / 12). It shows N/A when the yearly cost is higher than the yearly benefit.',
     ],
     personaEffects: [
       {
@@ -662,12 +662,12 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
   qra: {
     title: 'Quantum Readiness Learning Worksheet',
     summary:
-      'Organizes your self-reported assessment answers into five planning views: executive summary, answer-derived attention map, program ownership, prioritised backlog with role owners, and regulatory source mapping.',
+      'Organizes your self-reported assessment answers into five planning views: executive summary, answer-derived attention map, program ownership, prioritized backlog with role owners, and regulatory source mapping.',
     wizardInputs: [
       {
         label: 'All completed wizard inputs',
         detail:
-          'Feeds the priority index, urgency tier, domain attention map (comprehensive track), prioritised backlog, and selected framework mapping.',
+          'Feeds the priority index, urgency tier, domain attention map (comprehensive track), prioritized backlog, and selected framework mapping.',
       },
       {
         label: 'Program Ownership fields',

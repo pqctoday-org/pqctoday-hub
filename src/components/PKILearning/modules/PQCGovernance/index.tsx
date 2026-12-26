@@ -20,7 +20,7 @@ const PARTS: WorkshopPart[] = [
     icon: Users,
     frame: {
       shows:
-        'A role-by-activity RACI grid for a PQC programme, opened with sample Accountable and Responsible assignments, with a count of how many activities lack exactly one Accountable role.',
+        'A role-by-activity RACI grid for a PQC program, opened with sample Accountable and Responsible assignments, with a count of how many activities lack exactly one Accountable role.',
       limits:
         'The starting assignments are one illustrative arrangement, and the NIST framework paper prescribes no particular grid. Completing or exporting the matrix assigns no real authority or sign-off.',
       withYourTools:
@@ -48,7 +48,7 @@ const PARTS: WorkshopPart[] = [
     icon: BarChart3,
     frame: {
       shows:
-        'A weighted governance score built from KPI values for a sample organisation, with weights that change by persona and a total withheld until enough of the weight has a value.',
+        'A weighted governance score built from KPI values for a sample organization, with weights that change by persona and a total withheld until enough of the weight has a value.',
       limits:
         'The values are ones you or the sample baseline enter, not measurements, and the 70 percent coverage rule is a Hub display choice. A high score shows entered numbers, not verified readiness.',
       withYourTools:

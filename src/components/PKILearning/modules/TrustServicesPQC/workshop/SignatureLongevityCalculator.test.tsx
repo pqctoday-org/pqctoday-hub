@@ -20,9 +20,17 @@ describe('Signature Longevity Calculator', () => {
     fireEvent.click(screen.getByRole('button', { name: /30y/ }))
     const t = text()
     expect(t).toMatch(/Illustrative scenario, not a prediction/)
-    expect(t).toMatch(/signed in 2026 with RSA-2048 or ECDSA P-256, needed until 2056/)
+    expect(t).toMatch(/signed in 2026 with RSA-3072 or ECDSA P-256, needed until 2056/)
     expect(t).toMatch(/one policy cutoff, 2035 \(NIST IR 8547/)
     expect(t).toMatch(/runs past the assumed policy cutoff/)
+  })
+
+  it('states the ETSI rule that classical signatures are not used alone, in both outcomes', () => {
+    render(<SignatureLongevityCalculator />)
+    for (const name of [/7y/, /30y/]) {
+      fireEvent.click(screen.getByRole('button', { name }))
+      expect(text()).toMatch(/RSA and ECDSA are not used alone/)
+    }
   })
 
   it('renews the active archive protection before it becomes unacceptable', () => {

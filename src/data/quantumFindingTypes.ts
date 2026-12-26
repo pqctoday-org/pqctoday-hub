@@ -40,7 +40,7 @@ export const QUANTUM_QUESTIONS: readonly QuantumQuestionMeta[] = [
   {
     number: 14,
     group: 'C',
-    question: 'Is it certified, validated or standardised, and against what?',
+    question: 'Is it certified, validated or standardized, and against what?',
   },
   { number: 15, group: 'D', question: 'What limitation or barrier does it state?' },
   { number: 16, group: 'D', question: 'Is the claim independently confirmed?' },

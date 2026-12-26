@@ -18,7 +18,7 @@ export interface ModuleCompletionCardProps {
   variant?: 'module' | 'path'
   /** Module title, or the Journey/persona name for the path variant. */
   title: string
-  /** The learner's current belt (name + colours from BELT_RANKS). */
+  /** The learner's current belt (name + colors from BELT_RANKS). */
   belt: { name: string; color: string; textColor: string }
   /** Current awareness score. */
   score: number

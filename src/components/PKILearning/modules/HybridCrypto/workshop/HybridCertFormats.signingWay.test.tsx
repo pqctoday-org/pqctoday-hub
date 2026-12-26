@@ -6,7 +6,7 @@
 //   after 3.3   generateCompositeCertOneCall (one combined key, one CKM_COMP_SIG call)
 // As in the profile-picker test, the assertion is on WHICH service method
 // receives the call and with WHICH profile: rendered text stayed correct in
-// the bug that file guards against while the behaviour was wrong.
+// the bug that file guards against while the behavior was wrong.
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, it, expect, vi, beforeEach } from 'vitest'

@@ -149,7 +149,7 @@ export interface SigningPlanInputs {
   use: SigningUse
   /** signatures per year across the whole key */
   signaturesPerYear: number
-  /** HSMs / sites the key's state is split across (stateful only) */
+  /** signing HSMs / sites (stateful only) */
   statePartitions: number
   /** years the key must keep signing */
   serviceYears: number
@@ -165,8 +165,10 @@ export const DEFAULT_SIGNING_PLAN: SigningPlanInputs = {
 
 export interface SigningPlanResult {
   scheme: SigningScheme
-  /** signatures available to each partition */
+  /** signatures available to each HSM */
   perPartitionCapacity: number
+  /** public keys every verifying device must accept */
+  publicKeyCount: number
   /** years until the busiest partition runs out (Infinity for stateless) */
   yearsToExhaustion: number
   coversServiceLife: boolean
@@ -180,7 +182,17 @@ const ECDSA_P256_SIG = getAlgorithm('ECDSA P-256').signatureOrCiphertextBytes
 export function planSigning(inputs: SigningPlanInputs): SigningPlanResult {
   const scheme = getScheme(inputs.scheme)
   const partitions = scheme.stateful ? Math.max(1, Math.round(inputs.statePartitions)) : 1
-  const perPartitionCapacity = scheme.stateful ? Math.floor(scheme.capacity / partitions) : Infinity
+  // NIST SP 800-208 forbids exporting one-time keys, so one LMS or XMSS tree cannot be split
+  // between HSMs: each HSM holds its own key. Two-level HSS can give each HSM its own whole
+  // bottom trees under one top-level key.
+  const multiTree = scheme.id.startsWith('hss')
+  const separateKeys = scheme.stateful && !multiTree && partitions > 1
+  const treeSize = multiTree ? Math.sqrt(scheme.capacity) : 1
+  const perPartitionCapacity = !scheme.stateful
+    ? Infinity
+    : separateKeys
+      ? scheme.capacity
+      : Math.floor(scheme.capacity / treeSize / partitions) * treeSize
   // Load spread evenly across partitions.
   const perPartitionRate = inputs.signaturesPerYear / partitions
   const yearsToExhaustion =
@@ -200,7 +212,10 @@ export function planSigning(inputs: SigningPlanInputs): SigningPlanResult {
     )
   if (scheme.stateful && partitions > 1)
     warnings.push(
-      'Each HSM gets its own disjoint range of one-time keys. Restoring an HSM from an old backup would reuse indices — NIST SP 800-208 requires that state never be cloned or rolled back.'
+      (separateKeys
+        ? `NIST SP 800-208 forbids exporting one-time keys, so two HSMs cannot share one ${scheme.family === 'XMSS' ? 'XMSS' : 'LMS'} tree. Each of the ${partitions} HSMs holds its own key, and every device must accept all ${partitions} public keys.`
+        : 'Each HSM holds its own bottom trees, signed by the top-level tree, so no one-time key ever leaves an HSM.') +
+        ' Restoring an HSM from an old backup would reuse one-time keys — NIST SP 800-208 requires that state never be cloned or rolled back.'
     )
   if (scheme.cnsa2 === 'not-cnsa')
     warnings.push(
@@ -212,6 +227,7 @@ export function planSigning(inputs: SigningPlanInputs): SigningPlanResult {
   return {
     scheme,
     perPartitionCapacity,
+    publicKeyCount: separateKeys ? partitions : 1,
     yearsToExhaustion,
     coversServiceLife,
     extraBytesVsEcdsa: scheme.signatureBytes - ECDSA_P256_SIG,

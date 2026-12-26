@@ -146,7 +146,7 @@ export interface RegionalScheme {
   region: Region
   scheme: string
   role: string
-  /** what a certificate from this scheme is recognised for */
+  /** what a certificate from this scheme is recognized for */
   recognition: string
   additions: { kind: AdditionKind; text: string }[]
   /** the published post-quantum position, or null when none was found */
@@ -230,7 +230,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
         text: 'ECCG Agreed Cryptographic Mechanisms — a guideline the evaluation relies on, not an annex of the regulation.',
       },
     ],
-    pqc: 'ECCG ACM v3 (published 3 December 2026) agrees ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, LMS and XMSS; lattice-based schemes "shouldn\'t be used in a standalone way" — hybrid with a classical mechanism.',
+    pqc: 'ECCG ACM v3 (published 3 December 2026) lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, LMS and XMSS as agreed; lattice-based KEMs shall, and ML-DSA signatures should, be combined with a classical mechanism.',
     sources: [
       {
         label: 'Regulation (EU) 2024/482',
@@ -264,13 +264,13 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     id: 'fr-anssi',
     country: 'France',
     region: 'Europe',
-    scheme: 'ANSSI certification centre',
+    scheme: 'ANSSI certification center',
     role: 'CCRA authorizing; EU (EUCC)',
     recognition: 'CCRA and EUCC; formerly SOG-IS up to EAL7 in both technical domains.',
     additions: [
       {
         kind: 'method',
-        text: 'CSPN — a first-level, fixed-time national certification, mutually recognised with Germany’s BSZ.',
+        text: 'CSPN — a first-level, fixed-time national certification, mutually recognized with Germany’s BSZ.',
       },
       {
         kind: 'procurement',
@@ -278,7 +278,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
       },
       { kind: 'crypto', text: 'ANSSI’s cryptographic mechanisms guide (PG-083 v3).' },
     ],
-    pqc: 'Hybridisation is required in the cryptographic evaluation behind a security visa; ANSSI aims to introduce PQC obligations for product qualification from 2027; in early October 2025 it issued its first two certifications for products with post-quantum cryptography (Thales, Samsung).',
+    pqc: 'Hybridization is required in the cryptographic evaluation behind a security visa; ANSSI aims to introduce PQC obligations for product qualification from 2027; in early October 2025 it issued its first two certifications for products with post-quantum cryptography (Thales, Samsung).',
     sources: [
       { label: 'ANSSI PQC FAQ', libraryId: 'ANSSI-PQC-FAQ-2025' },
       { label: 'ANSSI PG-083 v3', libraryId: 'ANSSI-PG-083-v3-2026' },
@@ -298,9 +298,9 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
       },
       {
         kind: 'procurement',
-        text: 'The CPSTIC catalogue of products approved for systems under Spain’s National Security Framework (ENS).',
+        text: 'The CPSTIC catalog of products approved for systems under Spain’s National Security Framework (ENS).',
       },
-      { kind: 'crypto', text: 'Authorised mechanisms in CCN-STIC 221.' },
+      { kind: 'crypto', text: 'Authorized mechanisms in CCN-STIC 221.' },
     ],
     pqc: 'CCN-STIC 221 includes ML-KEM, FrodoKEM, ML-DSA and hybrid modes; CCN-TEC 009 sets a phased transition in which hybrids stay until about 2030 or later.',
     sources: [
@@ -349,7 +349,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
         text: 'Evaluation labs are licensed only after a trial evaluation.',
       },
     ],
-    pqc: 'NSM urges all organisations to address the quantum threat by 2030.',
+    pqc: 'NSM urges all organizations to address the quantum threat by 2030.',
     sources: [
       {
         label: 'NSM — quantum migration',
@@ -364,7 +364,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     region: 'Europe',
     scheme: 'NCSC',
     role: 'CCRA consuming since 2019',
-    recognition: 'Recognises CCRA certificates; no longer issues them.',
+    recognition: 'Recognizes CCRA certificates; no longer issues them.',
     additions: [
       {
         kind: 'method',
@@ -461,11 +461,11 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     region: 'Asia-Pacific',
     scheme: 'Singapore Common Criteria Scheme (CSA)',
     role: 'CCRA authorizing',
-    recognition: 'CCRA-recognised evaluations; other cases case by case.',
+    recognition: 'CCRA-recognized evaluations; other cases case by case.',
     additions: [
       {
         kind: 'protection-profiles',
-        text: 'Prefers collaborative PPs, CSA national PPs or CSA-endorsed PPs. (Cybersecurity Labelling is a separate, non-CC scheme.)',
+        text: 'Prefers collaborative PPs, CSA national PPs or CSA-endorsed PPs. (Cybersecurity Labeling is a separate, non-CC scheme.)',
       },
     ],
     pqc: 'CSA Quantum-Safe Handbook (July 2026) — guidance, with deadlines for Critical Information Infrastructure (CII) owners: a quantum-safe migration plan submitted to CSA by 31 March 2027, procurement that supports quantum-safe algorithms or is quantum-safe ready from 1 January 2028, and migration across CII completed by 31 December 2031. No CC-scheme-specific rule.',
@@ -512,7 +512,7 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     region: 'Asia-Pacific',
     scheme: 'NCSC (GCSB)',
     role: 'CCRA consuming',
-    recognition: 'Recognises CCRA certificates; agencies are directed to AISEP.',
+    recognition: 'Recognizes CCRA certificates; agencies are directed to AISEP.',
     additions: [],
     pqc: 'NZISM v3.9: no post-quantum cryptographic systems are yet approved for use; agencies should prepare.',
     sources: [{ label: 'NZISM v3.9', libraryId: 'NZISM-V3-9' }],
@@ -548,12 +548,12 @@ export const OUTSIDE_CCRA: readonly OutsideCcra[] = [
       'GB/T 18336.1 to GB/T 18336.5-2024 (Parts 1 and 3 identical to ISO/IEC 15408-1 and 15408-3:2022) and GB/T 30270-2024 (identical to ISO/IEC 18045:2022)',
     body: 'China Information Technology Security Evaluation Center (CNITSEC)',
     additions:
-      'Listed network critical equipment and specialised cybersecurity products need security certification or security testing by a qualified body before sale (Cybersecurity Law; GB 42250 for specialised cybersecurity products); commercial cryptography is governed separately by the Cryptography Law, with testing mandatory only for listed products.',
+      'Listed network critical equipment and specialized cybersecurity products need security certification or security testing by a qualified body before sale (Cybersecurity Law; GB 42250 for specialized cybersecurity products); commercial cryptography is governed separately by the Cryptography Law, with testing mandatory only for listed products.',
     pqc: 'A national call for next-generation (post-quantum) public-key algorithms opened in February 2025. No national PQC standard is published yet.',
     sources: [
       { label: 'Cryptography Law', libraryId: 'China-Cryptography-Law-2019-NPC' },
       {
-        label: 'GB/T 18336 (national standards catalogue)',
+        label: 'GB/T 18336 (national standards catalog)',
         url: 'https://std.samr.gov.cn/',
       },
     ],
@@ -564,7 +564,7 @@ export const OUTSIDE_CCRA: readonly OutsideCcra[] = [
     body: 'FSTEC (certification of information-protection means); cryptography under the FSB',
     additions:
       'FSTEC certifies against its own six-level “trust level” scale; cryptography is regulated separately, by the FSB, with GOST algorithms from technical committee TC 26.',
-    pqc: 'A March 2024 TC 26 news item says developers at Kryptonit created the code-based mechanism “Kodieum”, then going through drafting of standardisation recommendations before open publication; we found no later TC 26 item in the documents we hold.',
+    pqc: 'A March 2024 TC 26 news item says developers at Kryptonit created the code-based mechanism “Kodieum”, then going through drafting of standardization recommendations before open publication; we found no later TC 26 item in the documents we hold.',
     sources: [
       { label: 'TC 26 — post-quantum mechanism', libraryId: 'tc26-Kodieum-Kryptonit-PQ-Mechanism' },
     ],
@@ -574,7 +574,7 @@ export const OUTSIDE_CCRA: readonly OutsideCcra[] = [
     standard: 'ST RK ISO/IEC 15408 (national adoption)',
     body: 'Accredited conformity-assessment bodies',
     additions:
-      'Under Order No. 152/NK (22 April 2020), software entered in the register of trusted software and electronic-industry products needs a certificate of conformity to ST RK ISO/IEC 15408-3 at trust level 4 or higher, or a test act issued by the authorised body.',
+      'Under Order No. 152/NK (22 April 2020), software entered in the register of trusted software and electronic-industry products needs a certificate of conformity to ST RK ISO/IEC 15408-3 at trust level 4 or higher, or a test act issued by the authorized body.',
     pqc: null,
     sources: [
       {

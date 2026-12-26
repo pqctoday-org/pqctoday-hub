@@ -23,7 +23,7 @@ export const AIR_GAPPED_VAULT_SECTION: SourcedSectionData = {
           id: 'S0929-03',
           text: 'In the ICANN Root Zone KSK DPS, no part of the HSM signer system connects to any communications network, while the production network is logically separated from other components to block access outside defined application processes.',
           sourceId: 'ICANN-Root-Zone-KSK-DPS-8th-Edition',
-          edition: 'DNSSEC Practice Statement for the Root Zone KSK Operator, 8th Edition, 2025-04',
+          edition: 'DNSSEC Practice Statement for the Root Zone KSK Operator, 9th Edition, 2026-10',
           locator:
             'Section 5.6 (Network security controls); web-extracted text without PDF page numbers',
         },
@@ -61,7 +61,7 @@ export const AIR_GAPPED_VAULT_SECTION: SourcedSectionData = {
           id: 'S0929-06',
           text: 'In the ICANN Root Zone KSK DPS, zone signing key requests arrive over a TLS client-side authenticated web server on the production network and are transferred manually to the signer system on removable media.',
           sourceId: 'ICANN-Root-Zone-KSK-DPS-8th-Edition',
-          edition: 'DNSSEC Practice Statement for the Root Zone KSK Operator, 8th Edition, 2025-04',
+          edition: 'DNSSEC Practice Statement for the Root Zone KSK Operator, 9th Edition, 2026-10',
           locator:
             'Section 5.6 (Network security controls); web-extracted text without PDF page numbers',
         },
@@ -69,7 +69,7 @@ export const AIR_GAPPED_VAULT_SECTION: SourcedSectionData = {
           id: 'S0929-07',
           text: "Under the ICANN Root Zone KSK DPS, the operator verifies a key signing request's hash out of band before entering it into the signer system, which then validates its signature and parameters before signing.",
           sourceId: 'ICANN-Root-Zone-KSK-DPS-8th-Edition',
-          edition: 'DNSSEC Practice Statement for the Root Zone KSK Operator, 8th Edition, 2025-04',
+          edition: 'DNSSEC Practice Statement for the Root Zone KSK Operator, 9th Edition, 2026-10',
           locator:
             'Section 6.7 (Verification of zone signing key set); web-extracted text without PDF page numbers',
         },

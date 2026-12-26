@@ -485,7 +485,7 @@ export function MyWorkPanel({
         </div>
         <div className="flex flex-col justify-between gap-1">
           <Eyebrow>Command Center</Eyebrow>
-          <p className="text-sm font-semibold text-foreground">Programme sequencing &amp; zones</p>
+          <p className="text-sm font-semibold text-foreground">Program sequencing &amp; zones</p>
           <StoryButton
             variant="quiet"
             onClick={() => open('/business')}

@@ -89,8 +89,8 @@ export function OperationsWorkedChecks() {
           Apply A success and B failure: 2 recorded, 1 remaining. Repeating A does not count twice.
           A failed B stays pending until a valid correlated result arrives. In your own tooling,
           retain per-item outcomes, checkpoints and retries; a duration metric cannot supply a
-          backlog count. These authored responses do not prove ciphertext validity or a real
-          migration.
+          backlog count. These responses were written for the exercise, so they do not prove
+          ciphertext validity or a real migration.
         </p>
         <Link className="text-primary underline" to="/learn/kms-pqc?tab=workshop&step=4">
           Open the maintained KMS migration commands
@@ -102,7 +102,7 @@ export function OperationsWorkedChecks() {
         </h2>
         <p className="text-sm">
           This existing signing scenario requires a new HSM-held ML-DSA-65 private key. Select an
-          authored response to test the decision. An audit trail records an event; it cannot make a
+          prepared response to test the decision. An audit trail records an event; it cannot make a
           software key HSM-held.
         </p>
         <div className="flex flex-wrap gap-2">

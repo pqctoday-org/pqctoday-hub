@@ -13,7 +13,7 @@ const renderIntro = () =>
   )
 
 describe("QuantumThreatsIntroduction: Grover's bound on AES-128", () => {
-  it('shows the 64-bit figure as an idealised query bound, not an unqualified rejection', () => {
+  it('shows the 64-bit figure as an idealized query bound, not an unqualified rejection', () => {
     renderIntro()
     const row = screen.getByRole('row', { name: /^AES-128/ })
     expect(row).toHaveTextContent('64-bit')

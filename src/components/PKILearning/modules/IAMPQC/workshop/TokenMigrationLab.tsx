@@ -37,7 +37,7 @@ import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import type { HsmFamily } from '@/components/Playground/hsm/HsmContext'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
-import { formatBytes, formatDuration, formatRatio, formatSessionTime } from '@/lib/format'
+import { formatBytes, formatRatio, formatSessionTime } from '@/lib/format'
 
 const IAM_KAT_SPECS: KatTestSpec[] = [
   {
@@ -674,7 +674,7 @@ export const TokenMigrationLab: React.FC = () => {
           <h3 className="type-block-title">Size Impact Analysis</h3>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="type-stat">{displayedSigBytes.toLocaleString()}</div>
             <div className="type-small text-muted-foreground">Raw signature bytes</div>
@@ -688,10 +688,6 @@ export const TokenMigrationLab: React.FC = () => {
               {formatRatio(displayedSigBytes, rs256Size)}
             </div>
             <div className="type-small text-muted-foreground">vs RS256 (256 B)</div>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="type-stat">{formatDuration(algoData.timingMs, 'ms')}</div>
-            <div className="type-small text-muted-foreground">Signing time (est.)</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="type-stat">
@@ -798,7 +794,7 @@ export const TokenMigrationLab: React.FC = () => {
               <li>&bull; Binary (CBOR-encoded)</li>
               <li>&bull; Smaller envelope overhead</li>
               <li>&bull; RFC 9964 (ML-DSA for JOSE and COSE)</li>
-              <li>&bull; Used in ISO 18013-5 mDL</li>
+              <li>&bull; COSE signatures secure ISO 18013-5 mDL data</li>
             </ul>
           </div>
           <div className="bg-muted/40 rounded-lg p-3 border border-border">

@@ -119,7 +119,7 @@ const Step1ThreeRoles: React.FC = () => (
               <div className="font-medium text-foreground">Examples:</div>
               <div>
                 &bull; <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip> (US federal
-                procurement rule)
+                procurement rule; it is also a standard)
               </div>
               <div>
                 &bull; <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> (NSA NSS mandate)
@@ -279,7 +279,7 @@ const Step2GovVsNonGov: React.FC = () => (
                 { body: 'BSI', role: 'Germany: TR-02102 series', region: '🇩🇪' },
                 {
                   body: 'ANSSI',
-                  role: 'France: phased PQC transition guidance; no blanket hybridisation mandate',
+                  role: 'France: phased PQC guidance; hybridization mandatory inside the regulated perimeter',
                   region: '🇫🇷',
                 },
                 {
@@ -293,7 +293,7 @@ const Step2GovVsNonGov: React.FC = () => (
                   role: 'Korea: set up the KpqC research group behind the KpqC competition',
                   region: '🇰🇷',
                 },
-                { body: 'OSCCA/NGCC', role: 'China: SM algorithm mandate', region: '🇨🇳' },
+                { body: 'OSCCA', role: 'China: SM algorithm mandate', region: '🇨🇳' },
               ].map((item) => (
                 <div key={item.body} className="flex items-start gap-2 py-3">
                   <span className="shrink-0">{item.region}</span>
@@ -331,7 +331,7 @@ const Step2GovVsNonGov: React.FC = () => (
                 },
                 {
                   body: '3GPP SA3',
-                  role: '5G security standards, PQC transition study (TR 33.938)',
+                  role: '5G security standards; TR 33.938 is its cryptographic inventory for 5G',
                 },
                 { body: 'OASIS', role: 'PKCS#11 v3.2 (HSM PQC support)' },
                 { body: 'W3C', role: 'Web standards (relevant for EUDI Wallet formats)' },
@@ -362,7 +362,7 @@ const Step2GovVsNonGov: React.FC = () => (
         <div className="divide-y divide-border">
           <div className="py-3">
             <div className="text-sm font-bold text-foreground mb-1">
-              🇨🇳 China — OSCCA/NGCC: SM Algorithms
+              🇨🇳 China — OSCCA: SM Algorithms
             </div>
             <p className="text-xs text-muted-foreground">
               China&apos;s Office of State Commercial Cryptography Administration (OSCCA) mandates
@@ -381,8 +381,7 @@ const Step2GovVsNonGov: React.FC = () => (
               Standard proposals for the two KEMs have been submitted and the two signature
               algorithms are under review; no standardization date is published. The July 2023
               national master plan (NIS and the Ministry of Science and ICT) targets 2035 for
-              spreading PQC. Korean telecom operators may require support for KpqC algorithms
-              alongside FIPS 203/204/205.
+              spreading PQC.
             </p>
           </div>
           <div className="py-3">
@@ -424,7 +423,7 @@ const Step3GlobalRegional: React.FC = () => (
             {
               name: 'ISO/IEC JTC 1/SC 27',
               role: 'Information security standards',
-              pqc: 'ISO/IEC 14888-4 (hash-based sigs), ISO/IEC 18033-2 Amd 2 (Classic McEliece, FrodoKEM)',
+              pqc: 'ISO/IEC 14888-4 (hash-based sigs), ISO/IEC 18033-2 Amd 2 (Classic McEliece, FrodoKEM, ML-KEM)',
               members: `${SC27_MEMBERS.participating} participating and ${SC27_MEMBERS.observing} observing national bodies (${SC27_MEMBERS.source}, read ${SC27_MEMBERS.readOn})`,
             },
             {
@@ -442,7 +441,7 @@ const Step3GlobalRegional: React.FC = () => (
             {
               name: '3GPP SA3',
               role: '5G and mobile security',
-              pqc: 'TR 33.938 (Study on Preparing for Transition to PQC in 3GPP)',
+              pqc: 'TR 33.938 (3GPP Cryptographic Inventory, 5G System), an input to PQC planning',
               members: `${THREEGPP_MEMBERSHIP.summary} (${THREEGPP_MEMBERSHIP.source}, read ${THREEGPP_MEMBERSHIP.readOn})`,
             },
           ].map((item) => (
@@ -498,7 +497,7 @@ const Step3GlobalRegional: React.FC = () => (
             region: 'Germany & France',
             bodies: [
               'BSI — TR-02102 series (technical guidelines: recommendations on cryptographic mechanisms)',
-              'ANSSI — PQC position papers; phased hybridisation guidance, not a blanket regulated-perimeter mandate',
+              'ANSSI — PQC position papers and FAQ; hybridization is mandatory inside the French regulated perimeter (classified and Restricted Distribution data, vital information systems, ANSSI-certified or qualified products) and recommended elsewhere',
             ],
           },
           {
@@ -514,8 +513,9 @@ const Step3GlobalRegional: React.FC = () => (
             region: 'Asia-Pacific',
             bodies: [
               'NIS / NSR (Korea) — KpqC competition, HAETAE/AIMer/SMAUG-T/NTRU+',
-              'AIST/METI (Japan) — CRYPTREC cipher list, PQC guidance',
-              'OSCCA/NGCC (China) — SM2/SM3/SM4 mandate, parallel PQC track',
+              'Digital Agency, MIC and METI (Japan) — CRYPTREC cipher list, PQC guidance',
+              'OSCCA (China) — SM2/SM3/SM4 mandate',
+              'ICCS (China) — NGCC program, which has run a call for next-generation algorithms',
               'MAS (Singapore) — Technology Risk Management (TRM) guidelines',
             ],
           },
@@ -564,8 +564,8 @@ const Step4AppPagesGuide: React.FC = () => (
             <Link to="/compliance" className="text-primary hover:underline font-medium">
               /compliance page
             </Link>{' '}
-            tracks 48+ PQC compliance frameworks. Each framework maps directly to a body covered in
-            this module.
+            tracks more than 190 active frameworks. Many of them map to a body covered in this
+            module, for example:
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -625,12 +625,16 @@ const Step4AppPagesGuide: React.FC = () => (
               </tbody>
             </table>
           </div>
+          <p className="text-xs text-muted-foreground">
+            The Compliance page uses shorter labels for two of these: it shows ECCG/ENISA for EUCC
+            and European Commission for eIDAS 2.0.
+          </p>
           <Link
             to="/compliance"
             className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
           >
             <ExternalLink size={14} />
-            Explore all 48+ frameworks in the Compliance Tracker
+            Explore all the frameworks in the Compliance Tracker
           </Link>
         </div>
       </section>
@@ -650,50 +654,55 @@ const Step4AppPagesGuide: React.FC = () => (
             <Link to="/migrate" className="text-primary hover:underline font-medium">
               /migrate page
             </Link>{' '}
-            shows PQC readiness for products across 7 infrastructure layers. Each product&apos;s
-            FIPS validation badge maps to a specific certification body and program.
+            shows PQC readiness for products across nine infrastructure layers. A FIPS badge appears
+            only where a certification record backs it.
           </p>
           <div className="space-y-3">
             <div className="bg-status-success/5 rounded-lg p-3 border border-status-success/20">
               <div className="flex items-center gap-2 mb-1">
                 <CheckCircle2 size={14} className="text-status-success" />
-                <span className="font-semibold text-sm text-foreground">
-                  FIPS Validated (green badge)
-                </span>
+                <span className="font-semibold text-sm text-foreground">FIPS 140-3</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                The product has a CMVP certificate. FIPS 140-3 certificates are the current ones:
-                FIPS 140-2 certificates moved to the CMVP Historical list on 21/22 September 2026;
-                CMVP supports the purchase and use of historical-list modules for existing systems.
-                Check the certificate status on the official NIST CMVP database.
+                The product holds a FIPS 140-3 module certificate from the CMVP. Open the product to
+                see whether that certificate covers the PQC algorithms or classical ones only, and
+                check its status on the official NIST CMVP database.
               </p>
             </div>
             <div className="bg-status-warning/5 rounded-lg p-3 border border-status-warning/20">
               <div className="flex items-center gap-2 mb-1">
                 <AlertTriangle size={14} className="text-status-warning" />
-                <span className="font-semibold text-sm text-foreground">Partial (amber badge)</span>
+                <span className="font-semibold text-sm text-foreground">FIPS 140-3 in process</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Covers FedRAMP authorization, WebTrust audit, or FIPS-mode operation — partial
-                certification evidence but not a full CMVP certificate.
+                NIST lists the module as in process. No certificate has been issued yet.
+              </p>
+            </div>
+            <div className="bg-status-info/5 rounded-lg p-3 border border-status-info/20">
+              <div className="flex items-center gap-2 mb-1">
+                <FileCheck size={14} className="text-status-info" />
+                <span className="font-semibold text-sm text-foreground">CAVP only</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                The algorithms are CAVP-validated. That is a prerequisite for a module certificate,
+                not a certificate.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2 mb-1">
                 <Lock size={14} className="text-muted-foreground" />
-                <span className="font-semibold text-sm text-foreground">No (gray badge)</span>
+                <span className="font-semibold text-sm text-foreground">No badge</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                No CMVP certificate found. The product may claim PQC support but has not undergone
-                formal certification.
+                No FIPS 140-3 record is linked to the product. That is not proof that none exists.
               </p>
             </div>
           </div>
           <div className="p-3">
             <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">Also shown:</strong> CC certification badges
-              (Common Criteria CCRA / EUCC) and CAVP algorithm validation (algorithm-level, below
-              module-level). These link back to ENISA (EUCC) and NIST CAVP respectively.
+              <strong className="text-foreground">Also shown:</strong> where the product has them,
+              its Common Criteria certificates and its CAVP algorithm certificates (algorithm-level,
+              below module-level).
             </p>
           </div>
           <Link
@@ -719,8 +728,7 @@ const Step4AppPagesGuide: React.FC = () => (
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <p>
-            Here is how NIST IR 8547, CMVP, and CNSA 2.0 work together in a single procurement
-            scenario:
+            Here is how FIPS 203, CMVP, and CNSA 2.0 work together in a single procurement scenario:
           </p>
           <div className="divide-y divide-border">
             {[
@@ -752,7 +760,7 @@ const Step4AppPagesGuide: React.FC = () => (
                 n: 5,
                 title: 'Agency procurement requires CMVP certificate',
                 body: 'Procurement',
-                desc: 'Federal agency buyers verify the product uses a module with an active CMVP certificate whose approved-algorithm list includes ML-KEM (with the parameter set they need, e.g. ML-KEM-1024 for CNSA 2.0), used in its validated configuration. The certificate states one overall security level for the module; it does not assign a level to each algorithm.',
+                desc: 'Federal agency buyers verify the product uses a module with an active CMVP certificate whose approved-algorithm list includes ML-KEM (with the parameter set they need, e.g. ML-KEM-1024 for CNSA 2.0), used in its validated configuration. For National Security Systems a commercial product also needs NIAP validation (or an NSA risk determination). The certificate states one overall security level for the module; it does not assign a level to each algorithm.',
               },
             ].map((step) => (
               <div key={step.n} className="flex gap-3 py-3">
@@ -828,9 +836,10 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 output: 'PQC algorithm profiles for COSE headers (ML-DSA, SLH-DSA for IoT).',
               },
               {
-                wg: 'SSH WG',
+                wg: 'SSHM (Secure Shell Maintenance) WG',
                 role: 'SSH key exchange PQC',
-                output: 'Hybrid ML-KEM/X25519 key exchange for SSH protocol.',
+                output:
+                  'RFC 10042 (August 2026, Informational): hybrid key exchange for SSH that combines ML-KEM with elliptic-curve Diffie-Hellman, including ML-KEM with X25519.',
               },
             ].map((item) => (
               <div key={item.wg} className="py-3">
@@ -914,13 +923,13 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 n: 1,
                 icon: '🧩',
                 t: 'Body Classifier',
-                d: 'Classify 12 organizations by type, scope, and authority. Color-coded feedback per attribute.',
+                d: 'Classify 12 bodies, frameworks and rules by type, scope, and authority. Color-coded feedback per attribute.',
               },
               {
                 n: 2,
                 icon: '🔍',
                 t: 'Organization Explorer',
-                d: 'Deep-dive into 12 key bodies — founding, decision-making, PQC outputs, and library references.',
+                d: 'Deep-dive into 12 bodies — founding, decision-making, PQC outputs, and library references.',
               },
               {
                 n: 3,

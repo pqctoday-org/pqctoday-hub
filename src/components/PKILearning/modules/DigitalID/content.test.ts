@@ -31,7 +31,7 @@ describe('DigitalID content: qualified signature teaching', () => {
 })
 
 describe('DigitalID content: privacy and roadmap statements', () => {
-  it('does not say selective disclosure enforces GDPR minimisation by construction', () => {
+  it('does not say selective disclosure enforces GDPR minimization by construction', () => {
     const concepts = content.narratives.keyConcepts
     expect(concepts).not.toMatch(/by construction, not policy/i)
     expect(concepts).toMatch(/depends on what the verifier asks for and why/i)

@@ -92,7 +92,7 @@ export interface PaymentNetwork {
   /** What the network or its owner has said or demonstrated publicly. */
   pqcStance: string
   pqcInitiatives: string[]
-  /** Public next steps, or a clearly labelled inference when no network plan is published. */
+  /** Public next steps, or a clearly labeled inference when no network plan is published. */
   pqcTimeline: string
   evidenceBasis: string
   officialSources: PaymentNetworkSource[]

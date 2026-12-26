@@ -84,12 +84,12 @@ export function OpenSSLDigestPractice({
             Run digest command
           </RoleButton>
           <a
-            href="https://docs.openssl.org/3.6/man1/openssl-dgst/#options"
+            href="https://docs.openssl.org/4.1/man1/openssl-dgst/#options"
             target="_blank"
             rel="noopener noreferrer"
             className="text-sm text-primary underline"
           >
-            OpenSSL 3.6 digest options
+            OpenSSL 4.1 digest options
           </a>
         </div>
         {outcome && (

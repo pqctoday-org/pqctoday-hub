@@ -60,7 +60,9 @@ export interface ProbeResult {
 
 /**
  * Asks the runtime whether it offers each algorithm: SubtleCrypto.supports() where the runtime
- * has it, otherwise an attempt to generate a key (a NotSupportedError means no).
+ * has it, otherwise an attempt to generate a key. A NotSupportedError means no. For a KEM, a
+ * TypeError also means no: a runtime without the draft rejects the unknown key usage
+ * "decapsulateBits" before it looks at the algorithm name.
  */
 export async function probeGroup(group: ProbeGroup): Promise<ProbeResult[]> {
   const s = subtle()
@@ -81,15 +83,19 @@ export async function probeGroup(group: ProbeGroup): Promise<ProbeResult[]> {
       out.push({ name, support: ok, how: 'supports()' })
       continue
     }
+    const isKem = group.id.endsWith('kem')
     try {
-      const usages = group.id.endsWith('kem') ? ['decapsulateBits'] : ['sign']
+      const usages = isKem ? ['decapsulateBits'] : ['sign']
       await s.generateKey({ name } as AlgorithmIdentifier, false, usages as KeyUsage[])
       out.push({ name, support: 'yes', how: 'generateKey' })
     } catch (e) {
       const err = e as { name?: string }
       out.push({
         name,
-        support: err?.name === 'NotSupportedError' ? 'no' : 'unknown',
+        support:
+          err?.name === 'NotSupportedError' || (isKem && err?.name === 'TypeError')
+            ? 'no'
+            : 'unknown',
         how: 'generateKey',
       })
     }
@@ -136,7 +142,7 @@ export interface PqcPath {
 export interface SlhOps {
   /** Key pair from SK.seed || SK.prf || PK.seed (48 bytes). */
   fromSeed: (seed: Uint8Array) => Promise<{ publicKey: Uint8Array; secretKey: Uint8Array }>
-  /** Deterministic signing: the randomiser is PK.seed, as FIPS 205 defines for that variant. */
+  /** Deterministic signing: the randomizer is PK.seed, as FIPS 205 defines for that variant. */
   signDeterministic: (
     secretKey: Uint8Array,
     message: Uint8Array,

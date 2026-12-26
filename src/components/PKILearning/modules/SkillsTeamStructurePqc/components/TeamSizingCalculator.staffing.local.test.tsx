@@ -55,8 +55,8 @@ for (const surface of ['learn', 'business'] as const)
         if (production) fireEvent.click(screen.getByRole('radio', { name: /Production rollout/ }))
         if (ot) fireEvent.click(screen.getByRole('switch', { name: 'OT in scope' }))
         const allocation = screen.getByRole('region', { name: 'Staffing allocation' })
-        expect(within(allocation).getByText('Allocated programme FTE:')).toHaveTextContent(
-          `Allocated programme FTE: ${expected}`
+        expect(within(allocation).getByText('Allocated program FTE:')).toHaveTextContent(
+          `Allocated program FTE: ${expected}`
         )
         const sum = ALLOCATION_ROLE_ORDER.filter((id) => id !== 'exec-sponsor').reduce(
           (total, id) => total + Math.round(Number((row(id) as HTMLInputElement).value) * 100),
@@ -67,14 +67,14 @@ for (const surface of ['learn', 'business'] as const)
         fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
         await waitFor(() => expect(writeText).toHaveBeenCalled())
         const markdown = writeText.mock.calls[0][0]
-        expect(markdown).toContain(`Allocated programme total: ${expected} FTE`)
+        expect(markdown).toContain(`Allocated program total: ${expected} FTE`)
         for (const id of ALLOCATION_ROLE_ORDER.filter((id) => id !== 'exec-sponsor'))
           expect(markdown).toContain(
             `| ${ROLE_CROSSWALK[id].label} | ${(row(id) as HTMLInputElement).value} |`
           )
         expect(addExecutiveDocument).toHaveBeenCalled()
         const saved = addExecutiveDocument.mock.calls.at(-1)![0]
-        expect(saved.data).toContain(`Allocated programme total: ${expected} FTE`)
+        expect(saved.data).toContain(`Allocated program total: ${expected} FTE`)
         expect(saved.inputs.allocationDraft.context).toContain(String(n))
         expect(saved.type).toBe(surface === 'learn' ? 'team-sizing-plan' : 'skills-team-plan')
       }
@@ -89,8 +89,8 @@ for (const surface of ['learn', 'business'] as const)
         ['vendor-lead', '0.83'],
       ] as const)
         fireEvent.change(row(id), { target: { value } })
-      expect(screen.getByText('Allocated programme FTE:')).toHaveTextContent(
-        'Allocated programme FTE: 10'
+      expect(screen.getByText('Allocated program FTE:')).toHaveTextContent(
+        'Allocated program FTE: 10'
       )
       fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
       await waitFor(() => expect(writeText).toHaveBeenCalled())
@@ -100,8 +100,8 @@ for (const surface of ['learn', 'business'] as const)
       fireEvent.change(estate(), { target: { value: '600' } })
       expect(row('security-eng')).toHaveValue(0.8)
       expect(screen.getByText('Sample allocations reset for changed inputs.')).toBeInTheDocument()
-      expect(screen.getByText('Allocated programme FTE:')).toHaveTextContent(
-        'Allocated programme FTE: 2.2'
+      expect(screen.getByText('Allocated program FTE:')).toHaveTextContent(
+        'Allocated program FTE: 2.2'
       )
     })
     it('does not export or flush stale valid data after a required allocation becomes empty', async () => {
@@ -118,8 +118,8 @@ for (const surface of ['learn', 'business'] as const)
       await new Promise((resolve) => setTimeout(resolve, 900))
       expect(addExecutiveDocument).not.toHaveBeenCalled()
       fireEvent.change(row('qrpm'), { target: { value: '0' } })
-      expect(screen.getByText('Allocated programme FTE:')).toHaveTextContent(
-        'Allocated programme FTE: 1.7'
+      expect(screen.getByText('Allocated program FTE:')).toHaveTextContent(
+        'Allocated program FTE: 1.7'
       )
     })
     it('restores an edited saved allocation, and preserves legacy input without allocation rows', () => {
@@ -142,8 +142,8 @@ for (const surface of ['learn', 'business'] as const)
       ]
       const view = mount()
       expect(row('qrpm')).toHaveValue(0.75)
-      expect(screen.getByText('Allocated programme FTE:')).toHaveTextContent(
-        'Allocated programme FTE: 2.45'
+      expect(screen.getByText('Allocated program FTE:')).toHaveTextContent(
+        'Allocated program FTE: 2.45'
       )
       view.unmount()
       const legacyInputs = { ...(documents[0].inputs as Record<string, unknown>) }
@@ -151,8 +151,8 @@ for (const surface of ['learn', 'business'] as const)
       documents[0] = { ...documents[0], inputs: legacyInputs }
       mount()
       expect(row('qrpm')).toHaveValue(0.5)
-      expect(screen.getByText('Allocated programme FTE:')).toHaveTextContent(
-        'Allocated programme FTE: 2.2'
+      expect(screen.getByText('Allocated program FTE:')).toHaveTextContent(
+        'Allocated program FTE: 2.2'
       )
     })
     it('shows an all-zero allocation as an exportable unstaffed draft', async () => {
@@ -163,14 +163,14 @@ for (const surface of ['learn', 'business'] as const)
         (id) => id !== 'exec-sponsor' && id !== 'ot-specialist'
       ))
         fireEvent.change(row(id), { target: { value: '0' } })
-      expect(screen.getByText('Allocated programme FTE:')).toHaveTextContent(
-        'Allocated programme FTE: 0'
+      expect(screen.getByText('Allocated program FTE:')).toHaveTextContent(
+        'Allocated program FTE: 0'
       )
-      expect(screen.getByText('Unstaffed draft: no incremental FTE allocated.')).toBeInTheDocument()
+      expect(screen.getByText('No staff added yet.')).toBeInTheDocument()
       fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
       await waitFor(() => expect(writeText).toHaveBeenCalled())
-      expect(writeText.mock.calls[0][0]).toContain('Allocated programme total: 0 FTE')
-      expect(writeText.mock.calls[0][0]).toContain('Unstaffed draft: no incremental FTE allocated.')
+      expect(writeText.mock.calls[0][0]).toContain('Allocated program total: 0 FTE')
+      expect(writeText.mock.calls[0][0]).toContain('No staff added yet.')
     })
     it('does not turn a malformed saved allocation into a fabricated zero plan', () => {
       documents = [
@@ -193,8 +193,8 @@ for (const surface of ['learn', 'business'] as const)
       if (surface === 'learn') expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull()
       else expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled()
       fireEvent.click(screen.getByRole('button', { name: 'Reset sample allocations' }))
-      expect(screen.getByText('Allocated programme FTE:')).toHaveTextContent(
-        'Allocated programme FTE: 2.2'
+      expect(screen.getByText('Allocated program FTE:')).toHaveTextContent(
+        'Allocated program FTE: 2.2'
       )
     })
   })
@@ -203,5 +203,5 @@ it('keeps the existing Simulation sample document consistent with the same model
   const document = REAL_DOC_GENERATORS['skills-team-plan']?.('financial')
   expect(document?.data).toContain('Allocated delivery: 4.8 FTE')
   expect(document?.data).toContain('Allocated coordination: 2.5 FTE')
-  expect(document?.data).toContain('Allocated programme total: 7.3 FTE')
+  expect(document?.data).toContain('Allocated program total: 7.3 FTE')
 })

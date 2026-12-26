@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Step 5 — Fleet Key Manager (moved from Energy & Utilities' Smart Meter Key
- * Manager and generalised to device fleets, 2026-10-01). See data/fleetData.ts
+ * Manager and generalized to device fleets, 2026-10-01). See data/fleetData.ts
  * for the model and the fixes it carries.
  */
 import React, { useMemo, useState } from 'react'

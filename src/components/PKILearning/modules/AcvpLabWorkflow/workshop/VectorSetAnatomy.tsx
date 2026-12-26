@@ -142,10 +142,11 @@ export const VectorSetAnatomy: React.FC = () => {
               <strong className="text-foreground">How to choose for each group.</strong> Read the
               function and the test case fields. A standard PKCS#11 v3.2 call can carry inputs such
               as a key, a ciphertext, a message or a signature. It cannot carry a value the module
-              normally chooses for itself, and it has no call for the key checks. For ML-KEM
-              encapsulation the test supplies <code>m</code>, the random input NIST fixes so the
-              answer is repeatable, but the standard encapsulate call takes it from the module’s own
-              random generator and has no input for it. So that group is ‘Unsupported through
+              normally chooses for itself, and it has no call for the key checks or for an ML-DSA
+              external μ (<code>mu</code>, a digest of the message computed outside the module). For
+              ML-KEM encapsulation the test supplies <code>m</code>, the random input NIST fixes so
+              the answer is repeatable, but the standard encapsulate call takes it from the module’s
+              own random generator and has no input for it. So that group is ‘Unsupported through
               standard PKCS#11’. Choose ‘Some tests execute’ only when a group mixes both kinds of
               case.
             </p>
@@ -226,8 +227,8 @@ export const VectorSetAnatomy: React.FC = () => {
                     {o.unsupported > 0 ? (
                       <p className="text-foreground/80" data-testid={`tg-${g.tgId}-step3`}>
                         This is the standard PKCS#11 v3.2 path only. Step 3 answers these tests
-                        through the engines&rsquo; labelled test-only inputs or values computed
-                        outside the engine.
+                        through the engines&rsquo; labeled test-only inputs, values computed outside
+                        the engine or the vendor-defined external-&mu; mechanism.
                       </p>
                     ) : null}
                     {o.unsupported === 0 ? (

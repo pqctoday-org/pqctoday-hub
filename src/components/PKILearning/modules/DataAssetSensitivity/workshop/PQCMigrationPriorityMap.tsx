@@ -7,7 +7,7 @@ import { Expander, TagChip } from '@/components/grammar'
 import {
   getPriorityBand,
   formatConfidentialityPeriod,
-  computeAssetHndlRiskYear,
+  formatHndlThreshold,
   SENSITIVITY_TIERS,
   RETENTION_CONFIGS,
   ASSET_TYPES,
@@ -101,7 +101,7 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
                       earliestDeadline.year <= 2027 ? 'text-status-error' : 'text-status-warning'
                     }
                   >
-                    Deadline: {earliestDeadline.year} ({earliestDeadline.name})
+                    Deadline: {earliestDeadline.label} ({earliestDeadline.name})
                   </span>
                 )}
               </div>
@@ -176,7 +176,9 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
               </span>
               <p className="text-xs text-muted-foreground">
                 {scored.migrationEffort === 'high'
-                  ? 'Requires application-level changes and data re-encryption'
+                  ? scored.pqcRecommendation.kem
+                    ? 'Requires application-level changes and data re-encryption'
+                    : 'Requires application-level changes and new signing keys'
                   : scored.migrationEffort === 'medium'
                     ? 'Configuration and library updates needed'
                     : 'Pipeline update — low application impact'}
@@ -228,6 +230,7 @@ export const PQCMigrationPriorityMap: React.FC<PQCMigrationPriorityMapProps> = (
       `Illustrative quantum-threat year assumption: ${crqcYear}`,
       `Scoring weights (%): sensitivity ${weights.sensitivity}, retention ${weights.retention}, compliance ${weights.compliance}, confidentiality window ${weights.hndlWindow}`,
       'Scores are educational planning estimates, not predictions of a quantum computer or proof of protection.',
+      'For a signing-only asset the confidentiality window is left out and the other weights are scaled to 100%.',
       'Confidentiality period follows the [NIST security life of data](https://csrc.nist.gov/glossary/term/security_life_of_data) concept. The threshold assumes a captured copy under quantum-vulnerable protection.',
       '',
       '## Priority Summary',
@@ -245,9 +248,7 @@ export const PQCMigrationPriorityMap: React.FC<PQCMigrationPriorityMapProps> = (
       lines.push(`### ${i + 1}. ${s.name} — Score: ${s.compositeScore} (${band.label})`)
       lines.push(`- **Sensitivity:** ${s.sensitivityTier} | **Retention:** ${s.retentionPeriod}`)
       lines.push(`- **Confidentiality period:** ${formatConfidentialityPeriod(s)}`)
-      lines.push(
-        `- **HNDL threshold year:** ${computeAssetHndlRiskYear(s, crqcYear) ?? 'Not applicable'}`
-      )
+      lines.push(`- **HNDL threshold year:** ${formatHndlThreshold(s, crqcYear)}`)
       lines.push(`- **Current encryption:** ${s.currentEncryption}`)
       if (s.pqcRecommendation.kem) lines.push(`- **PQC KEM:** ${s.pqcRecommendation.kem}`)
       if (s.pqcRecommendation.signature)
@@ -358,7 +359,7 @@ export const PQCMigrationPriorityMap: React.FC<PQCMigrationPriorityMapProps> = (
       <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <h4 className="type-block-title">Recommended Next Steps</h4>
         <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
-          <li>Start with Critical-band assets — initiate PQC migration project within 6 months</li>
+          <li>Start with Critical-band assets, then High: plan their PQC migration first</li>
           <li>
             Validate compliance deadlines on the{' '}
             <Link to="/compliance" className="text-primary hover:underline">

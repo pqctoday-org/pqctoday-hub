@@ -25,7 +25,7 @@ describe('AbstractionLayerDemo sample checks', () => {
   it('does not attribute an ML-DSA-65 check to CNSA 2.0, which specifies ML-DSA-87', () => {
     const { specs } = renderPanelProps()
     const mldsa65 = specs.filter(
-      (s) => s.kind.type === 'mldsa-functional' && 'variant' in s.kind && s.kind.variant === 65
+      (s) => s.kind.type === 'mldsa-sigver-nist' && 'variant' in s.kind && s.kind.variant === 65
     )
     expect(mldsa65.length).toBeGreaterThan(0)
     for (const s of mldsa65) {
@@ -38,7 +38,9 @@ describe('AbstractionLayerDemo sample checks', () => {
     const { specs, authorityNote } = renderPanelProps()
     for (const s of specs) {
       if (/CNSA/i.test(s.standard ?? '')) {
-        expect(s.kind.type === 'mldsa-functional' && 'variant' in s.kind && s.kind.variant).toBe(87)
+        expect(s.kind.type === 'mldsa-sigver-nist' && 'variant' in s.kind && s.kind.variant).toBe(
+          87
+        )
       }
     }
     // the panel-level note may mention CNSA 2.0 only to say what it specifies, never as the authority
@@ -50,5 +52,16 @@ describe('AbstractionLayerDemo sample checks', () => {
     const { authorityNote, label } = renderPanelProps()
     expect(authorityNote).toMatch(/not cryptographic-module validation/i)
     expect(label).not.toMatch(/known answer/i)
+  })
+
+  it('compares every known-answer check with a published vector, never a fresh round trip', () => {
+    const { specs } = renderPanelProps()
+    expect(specs.map((s) => s.kind.type)).toEqual([
+      'mldsa-sigver-nist',
+      'slhdsa-sigver',
+      'ecdsa-sigver',
+      'sha3-256-hash',
+      'sha3-512-hash',
+    ])
   })
 })

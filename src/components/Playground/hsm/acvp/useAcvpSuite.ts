@@ -425,7 +425,7 @@ export function useAcvpSuite() {
         addLog(
           `[id:${r.id}] ${r.algorithm} · ${r.testCase}\n` +
             `  Source: ${m.origin} · ${m.source.path} · ${m.source.commit}\n` +
-            `  Expected behaviour: ${m.expected}${m.expectedRv ? ` · ${m.expectedRv}` : ''}${m.expectedReason ? ` · ${m.expectedReason}` : ''}\n` +
+            `  Expected behavior: ${m.expected}${m.expectedRv ? ` · ${m.expectedRv}` : ''}${m.expectedReason ? ` · ${m.expectedReason}` : ''}\n` +
             `  Observed: ${r.status === 'skip' ? 'NOT RUN — no computed value' : (m.observed ?? r.details)}\n` +
             `  Case verdict: ${r.status.toUpperCase()} · ${r.details}`
         )

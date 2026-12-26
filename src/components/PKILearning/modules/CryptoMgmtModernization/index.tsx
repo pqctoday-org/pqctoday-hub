@@ -40,13 +40,13 @@ const PARTS: WorkshopPart[] = [
     icon: Gauge,
     frame: {
       shows:
-        'Where you place your own organisation on a 1-to-4 scale across five pillars and four asset classes (certificates, libraries, software, keys), shown on a radar chart with your weakest area and an example CSWP.39-style tier.',
+        'Where you place your own organization on a 1-to-4 scale across five pillars and four asset classes (certificates, libraries, software, keys), shown on a radar chart with your weakest area and an example CSWP.39-style tier.',
       limits:
         'Every rating is your own unverified self-report, and the starting ratings are examples, not an assessment. The tier is your average mapped by a Hub rule, not a NIST tier assessment, and the cross-framework labels are not equivalences.',
       withYourTools:
         'Pick one asset class and check each rating against evidence you can open, such as the certificate inventory export or the last scan report, then lower any rating you cannot back.',
     },
-    cswp39Step: 'Govern · §5.1 — assess crypto posture baseline',
+    cswp39Step: 'Govern · §5 — assess crypto posture baseline',
   },
   {
     id: 'inventory-lifecycle',
@@ -62,7 +62,7 @@ const PARTS: WorkshopPart[] = [
       withYourTools:
         'Pull three recently completed certificate or key remediations from your ticket system, record the hours from the same start event to the same completion event, and compute their mean.',
     },
-    cswp39Step: 'Inventory · §5.2 — CLM operational loop',
+    cswp39Step: 'Inventory · §5 — CLM operational loop',
   },
   {
     id: 'library-cbom-builder',
@@ -78,7 +78,7 @@ const PARTS: WorkshopPart[] = [
       withYourTools:
         "Export an SBOM from one of your builds, list its cryptographic libraries with their versions, and look up each library's validation entry on the NIST CMVP search page.",
     },
-    cswp39Step: 'Inventory · §5.2 — asset-centric CBOM',
+    cswp39Step: 'Inventory · §5 — asset-centric CBOM',
   },
   {
     id: 'no-regret-roi',
@@ -94,7 +94,7 @@ const PARTS: WorkshopPart[] = [
       withYourTools:
         'Replace the default outage cost, incident rate and staffing with figures from your own finance and incident records, then check whether the case still holds with the quantum stream switched off.',
     },
-    cswp39Step: 'Govern · §5.1 — business case for the program',
+    cswp39Step: 'Govern · §5 — business case for the program',
   },
   {
     id: 'posture-kpi',
@@ -110,7 +110,7 @@ const PARTS: WorkshopPart[] = [
       withYourTools:
         'Pick three of the KPIs and confirm your own tools can produce each one today, for example a count of certificates expiring within 30 days from your CLM export.',
     },
-    cswp39Step: 'Prioritise · §5.4 — KPI framework for the Risk Analysis Engine',
+    cswp39Step: 'Prioritize · §5 — KPI framework for the Risk Analysis Engine',
   },
   {
     id: 'management-tools-audit',
@@ -126,13 +126,13 @@ const PARTS: WorkshopPart[] = [
       withYourTools:
         'For each category, name the tool you run and count the systems it actually reaches within one inventory scope, then enter those counts in place of the sample ratings.',
     },
-    cswp39Step: 'Identify Gaps · §5.3 — tool coverage audit',
+    cswp39Step: 'Identify Gaps · §5 — tool coverage audit',
   },
   {
     id: 'risk-analysis-engine',
-    title: 'Step 7: Risk Analysis & Prioritisation Engine',
+    title: 'Step 7: Risk Analysis & Prioritization Engine',
     description:
-      'Score CBOM assets from Step 3 on FIPS status, ESV status, PQC readiness, and EoL. Output: prioritised remediation queue (Critical → Low).',
+      'Score CBOM assets from Step 3 on FIPS status, ESV status, PQC readiness, and EoL. Output: prioritized remediation queue (Critical → Low).',
     icon: BarChart3,
     frame: {
       shows:
@@ -142,7 +142,7 @@ const PARTS: WorkshopPart[] = [
       withYourTools:
         "Take the cryptographic modules in your own inventory and check each one's certificate status on the NIST CMVP site before you trust any rank.",
     },
-    cswp39Step: 'Prioritise · §5.4 — risk-ranked asset queue',
+    cswp39Step: 'Prioritize · §5 — risk-ranked asset queue',
   },
   {
     id: 'mitigate-migrate',
@@ -167,7 +167,7 @@ const PARTS: WorkshopPart[] = [
     id: 'clm-vendor-evaluator',
     title: 'Step 9: CLM Vendor Evaluator',
     description:
-      'Interactive scorecard for practising how to evaluate fictional CLM platform profiles on PQC readiness criteria.',
+      'Interactive scorecard for practicing how to evaluate fictional CLM platform profiles on PQC readiness criteria.',
     icon: CheckCircle2,
     frame: {
       shows:
@@ -177,7 +177,7 @@ const PARTS: WorkshopPart[] = [
       withYourTools:
         'Ask each vendor you are evaluating to show, in its release documentation for your version, ACME or EST automation, HSM support and hybrid certificate issuance, and keep those answers beside this scorecard.',
     },
-    cswp39Step: 'Govern · §5.1 — Vendor readiness',
+    cswp39Step: 'Govern · §5 — Vendor readiness',
   },
 ]
 

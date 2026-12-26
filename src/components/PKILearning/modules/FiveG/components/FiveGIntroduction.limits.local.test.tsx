@@ -42,12 +42,14 @@ describe('FiveGIntroduction identity privacy', () => {
 
   it('distinguishes current SUCI standards from active Release 20 study work', () => {
     const text = introText()
-    expect(text).toMatch(/TR 33\.703\), which is under change control/)
+    expect(text).toMatch(/TR 33\.703\s+\(V20\.1\.0, September 2026\)/)
+    expect(text).toMatch(/at least one\s+post-quantum-only and at least one hybrid SUCI profile/)
+    expect(text).not.toMatch(/under change control/)
     expect(text).toMatch(/Post-quantum Cryptography Migration for SUCI/)
-    expect(text).toMatch(/not an adopted post-quantum SUCI profile/)
+    expect(text).toMatch(/study conclusion is not yet a\s+profile you can implement/)
     expect(text).toMatch(/TR 33\.703 status/)
     expect(text).toMatch(/SUCI migration work item/)
-    expect(text).toMatch(/Release 20 V20\.3\.0 version/)
+    expect(text).toMatch(/later Release 20 V20\.3\.0 \(September 2026\)/)
     expect(text).toMatch(/current TS 33\.501 version record/)
   })
 

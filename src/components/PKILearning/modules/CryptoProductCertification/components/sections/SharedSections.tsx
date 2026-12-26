@@ -64,7 +64,7 @@ export const PqcImpact = () => (
       {PQC_CENTRAL_ANSWER}
     </blockquote>
     <p>
-      The algorithms themselves are standardised: ML-KEM in{' '}
+      The algorithms themselves are standardized: ML-KEM in{' '}
       <SourceLink source={SHARED_SOURCES.fips203} label="FIPS 203" />, ML-DSA in{' '}
       <SourceLink source={SHARED_SOURCES.fips204} label="FIPS 204" /> and SLH-DSA in{' '}
       <SourceLink source={SHARED_SOURCES.fips205} label="FIPS 205" />. A standard tells you what an
@@ -181,19 +181,20 @@ export const PqcImpact = () => (
     </div>
 
     <p>
-      Three distinct observations matter here. First, <strong>EUCC has PQC guidance</strong>: the
-      applicable ECCG ACM v3 (<SourceLink source={SHARED_SOURCES.acm3} />) already names the PQC
-      mechanisms and parameter sets (its hybrid rules are in the table below). Do not turn that
-      guidance into a blanket legal requirement; check the applicable scheme rules, PP and Security
-      Target. Second, <strong>FIPS 140-3 certificates with PQC already exist</strong>: six active
-      Level 3 HSM certificates (#5282, #5450, #5497, #5503, #5567 and #5588, checked 13 December
-      2026) approve ML-KEM and ML-DSA, so “no validated PQC module exists” is false (
+      Three points matter here. First, <strong>EUCC has PQC guidance</strong>: the applicable ECCG
+      ACM v3 (<SourceLink source={SHARED_SOURCES.acm3} />) already names the PQC mechanisms and
+      parameter sets (its hybrid rules are in the table below). Do not turn that guidance into a
+      blanket legal requirement; check the applicable scheme rules, PP and Security Target. Second,{' '}
+      <strong>FIPS 140-3 certificates with PQC already exist</strong>: six active Level 3 HSM
+      certificates (#5282, #5450, #5497, #5503, #5567 and #5588, checked 13 December 2026) approve
+      ML-KEM and ML-DSA, so “no validated PQC module exists” is false (
       <SourceLink source={SHARED_SOURCES.cmvpValidated} />
       ). However, vendor cloud documentation and CMVP records still diverge — for example AWS KMS
       documents ML-DSA on Level 3 HSMs while #4884 lists classical algorithms only, AWS CloudHSM
       cites classical-only #4703 alongside Marvell’s PQC-approved #5588, and Google Cloud KMS runs
-      PQC in software only while citing Historical FIPS 140-2 #4399 for Cloud HSM. Third,{' '}
-      <strong>PCI names no PQC algorithm or date</strong> in its standards: the listing notation
+      PQC in software only while citing #4700 (FIPS 140-3, active) and #4399 (FIPS 140-2,
+      Historical) for Cloud HSM. Third,{' '}
+      <strong>the PCI pages cited here name no PQC algorithm or date</strong>: the listing notation
       says only that PQC support exists (
       <SourceLink source={SHARED_SOURCES.ptsListing} />
       ), and the public PCI DSS v4.0.1 announcement states no PQC algorithm, parameter set or
@@ -263,8 +264,8 @@ export const PqcImpact = () => (
       Hash-based signatures are the exception almost everywhere: they may stand alone.
     </p>
     <p className="text-xs text-muted-foreground">
-      How to build a hybrid signature has now been standardised: IETF Composite ML-DSA (ML-DSA
-      paired with RSA, ECDSA, Ed25519 or Ed448) was published as RFC 10073 in November 2026 (
+      There is now a standard for building a hybrid signature: IETF Composite ML-DSA (ML-DSA paired
+      with RSA, ECDSA, Ed25519 or Ed448) was published as RFC 10073 in November 2026 (
       <SourceLink source={SHARED_SOURCES.compositeMlDsa} label="RFC 10073" />; tracked in ENISA’s{' '}
       <SourceLink source={SHARED_SOURCES.enisaHybrid} label="hybridisation status report" />
       ). Neither the FIPS 140-3 Implementation Guidance nor the ECCG mechanisms (v3) names it yet.
@@ -432,7 +433,7 @@ export const HybridScope = () => (
       A hybrid key establishment is not one line on a certificate. IG D.S sets five conditions, and
       they are evidenced in different places: CAVP certificates, the Security Policy and the lab’s
       own review. Several of them no algorithm test can show.{' '}
-      <ModuleAnalysisNote>(Module analysis, summarising the table below.)</ModuleAnalysisNote>
+      <ModuleAnalysisNote>(Module analysis, summarizing the table below.)</ModuleAnalysisNote>
     </p>
     <p>
       The FIPS 140-3 Implementation Guidance (
@@ -623,7 +624,7 @@ export const AgilityLatency = () => (
         claimed configuration.
       </li>
       <li>
-        <strong>Minimise recertification scope:</strong> stable boundaries, evidence reuse and the
+        <strong>Minimize recertification scope:</strong> stable boundaries, evidence reuse and the
         scheme’s legitimate change path.
       </li>
       <li>
@@ -688,8 +689,8 @@ export const AgilityLatency = () => (
     </div>
     <p className="text-xs text-muted-foreground">
       Route definitions: CMVP Management Manual v2.8 (20 November 2026) §7.1; CCDB-015 v3.1 (29
-      February 2024) and CIR (EU) 2025/2462 (checked 24 September 2026). Link to the live documents
-      rather than memorising the tables — they change.
+      February 2024) and CIR (EU) 2025/2462 (these two checked 24 September 2026). Link to the live
+      documents rather than memorizing the tables — they change.
     </p>
 
     <H3>What “keeping the certificate valid” means, by scheme</H3>
@@ -716,10 +717,10 @@ export const AgilityLatency = () => (
 
     <H3>The honest conclusion</H3>
     <p>
-      Recent improvements reduce avoidable friction for the card-payment device program: minor
-      changes that do not affect security can be handled by submitting documentation to the lab,
-      while changes that do affect security requirements still need another evaluation. NIST
-      describes its CMVP automation work as in progress.
+      Recent improvements reduce avoidable friction for card-payment devices: minor changes that do
+      not affect security can be handled by submitting documentation to the lab, while changes that
+      do affect security requirements still need another evaluation. NIST describes its CMVP
+      automation work as in progress.
     </p>
     <p>
       So the goal is not “the certificate never changes”. It is{' '}
@@ -863,9 +864,12 @@ export const NewPlatform = () => (
       not meet the stated assumptions, the change is “Always major regardless of the assurance level
       – requires re-evaluation”. A move between near-identical operating system releases is rated
       Minor; a change from Intel to Arm hardware is rated Major because of “Changes in boot chain,
-      memory model, crypto acceleration”. And a migration that causes “measurable changes to timing
-      or resource behaviour” is “Always major at AVA_VAN.4 and 5, due to side-channel attacks”; at
-      lower assurance levels it “may be minor if no impact is shown”.
+      memory model, crypto acceleration”. For a platform outside the TOE (the product being
+      evaluated), a migration that causes “measurable changes to timing or resource behaviour” is
+      “Always major at AVA_VAN.4 and 5, due to side-channel attacks”; at lower assurance levels it
+      “may be minor if no impact is shown”. Where the platform is inside the TOE, as an HSM’s own
+      hardware normally is, a change in timing or resource behavior is “Always major from AVA_VAN.2
+      upward”.
     </p>
 
     <p>
@@ -1084,7 +1088,7 @@ export const TransitionDeadlines = () => {
         without shortcutting CMVP validation routes. The payment processor and the secure-element
         manufacturer have no row of their own: payment requirements come from PCI SSC and the brands
         (the v5.0 announcement and the listing definitions name no PQC deadline, <AsOf />
-        ), and the chip maker inherits the deadlines of the programmes it sells into.
+        ), and the chip maker inherits the deadlines of the programs it sells into.
       </p>
 
       <H3>Scheme clocks</H3>
@@ -1227,9 +1231,9 @@ export const ChangeRoutesDetail = () => (
         indicator)”. “Code or configuration changes are not permitted.”
       </li>
       <li>
-        <strong>UPDT</strong> — “less than 30% of security changes”, assessed separately in each of
-        five categories: functions / algorithms, SSPs, services, self-tests, FSM states. The CMVP
-        may decide the change is a Full Submission.
+        <strong>UPDT</strong> — security changes under 30% overall, with none of five categories
+        (functions / algorithms, SSPs, services, self-tests, FSM states) above 30% on its own. The
+        CMVP may decide the change is a Full Submission.
       </li>
       <li>
         <strong>CVE</strong> — vulnerability and security-relevant maintenance fixes; changes “shall
@@ -1366,7 +1370,7 @@ export const ElectronicExchange = () => (
         ). It speeds up algorithm testing, not module validation.
       </li>
       <li>
-        <strong>Specialised validation API.</strong> The ESV server accepts entropy-source and RBG
+        <strong>Specialized validation API.</strong> The ESV server accepts entropy-source and RBG
         submissions through a protocol “based on ACVP” (
         <SourceLink source={SHARED_SOURCES.esv} />
         ). A reusable entropy validation avoids repeating that work in every module submission.
@@ -1389,7 +1393,7 @@ export const ElectronicExchange = () => (
       <p>
         Machine-readable evidence can reduce transcription, completeness errors, duplicate data and
         review handling time. It does not prove the evidence is sufficient, remove evaluator
-        judgement, expand a certificate’s scope, or turn a draft protocol into an approved
+        judgment, expand a certificate’s scope, or turn a draft protocol into an approved
         validation.
       </p>
     </Callout>
@@ -1412,7 +1416,7 @@ export const ElectronicExchange = () => (
       2026).
     </p>
 
-    <H3>A future-facing model — clearly labelled as one</H3>
+    <H3>A future-facing model — clearly labeled as one</H3>
     <ol className="space-y-1">
       {[
         [

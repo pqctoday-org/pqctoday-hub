@@ -50,7 +50,7 @@ const TakeawaysTable: React.FC<{ rows: readonly ControlRow[] }> = ({ rows }) => 
           <th className="p-2.5 font-semibold">EU (MiCA + DORA)</th>
           <th className="p-2.5 font-semibold">HK (SFC)</th>
           <th className="p-2.5 font-semibold">Insurer Asks (Market Practice)</th>
-          <th className="p-2.5 font-semibold">Auditor Tests (Market Practice)</th>
+          <th className="p-2.5 font-semibold">Example Auditor Tests (Lesson’s Analysis)</th>
           <th className="p-2.5 font-semibold">Example Evidence</th>
         </tr>
       </thead>
@@ -114,10 +114,11 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
           <p>
             This module teaches how to evaluate a digital-asset custody architecture, read primary
             regulatory texts with their applicability gates, and interpret custody insurance, audit
-            reports, and proof-of-reserves statements. Every regulatory, insurance, and audit cell
-            below either cites an admitted Library document with its edition/as-of date or
-            explicitly states <strong>&ldquo;not stated&rdquo;</strong>. Completing this module does
-            not certify a deployed system or constitute legal advice.
+            reports, and proof-of-reserves statements. Every regulatory and insurance cell below
+            either cites a document in the Library, with its edition or date, or explicitly states{' '}
+            <strong>&ldquo;not stated&rdquo;</strong>. The auditor tests are examples from this
+            lesson&rsquo;s own analysis, not text quoted from an assurance standard. Completing this
+            module does not certify a deployed system or constitute legal advice.
           </p>
           <p className="text-xs">
             <strong>Related Hub resources:</strong> See the{' '}
@@ -138,7 +139,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </Link>{' '}
             for general SOC 2 and insurance context; and{' '}
             <Link to="/learn/digital-assets" className="text-primary hover:underline">
-              Digital Assets (LM-045)
+              Digital Assets
             </Link>{' '}
             for foundational blockchain curves and HSM certification quotes (linked, not repeated).
           </p>
@@ -163,9 +164,9 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <p className="text-sm text-muted-foreground">
                 Use these six evaluation patterns to test a vendor’s &ldquo;policy enforced in
                 hardware&rdquo; claim. Each pattern states a strong answer, acceptable alternatives,
-                residual risks, and the Rule G1 authority check (who can change the enforcing
-                policy, code or configuration, and what quorum gates that change) — never a
-                one-size-fits-all mandate.
+                residual risks, and the authority check (who can change the enforcing policy, code
+                or configuration, and what quorum gates that change) — never a one-size-fits-all
+                mandate.
               </p>
             </div>
           </div>
@@ -206,7 +207,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                           {q.residualRisk}
                         </p>
                         <p className="text-foreground bg-status-info/10 border border-status-info/30 rounded p-2">
-                          <strong className="text-status-info">Rule G1 check:</strong> {q.g1Check}
+                          <strong className="text-status-info">Authority check:</strong> {q.g1Check}
                         </p>
                       </div>
                     </div>
@@ -321,7 +322,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <div className="flex items-center gap-2">
                 <AlertTriangle size={16} className="text-status-warning" aria-hidden="true" />
                 <h3 className="type-block-title">
-                  Instrument-Type Gate: US Federal Accounting &amp; Permissibility Context Band
+                  US federal context: accounting and permission rules, not custody controls
                 </h3>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -345,31 +346,30 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
           {/* Algorithm-neutral vs architecture-neutral negative verdict + PQ link */}
           <ReaderSubsection
             subsectionId="algorithm-neutral"
-            title="Algorithm-neutral vs architecture-neutral across held texts"
+            title="Algorithm-neutral and architecture-neutral rules"
           >
-            <AnalysisLine
-              id="DA-18.14"
-              title="Algorithm-neutral vs architecture-neutral across held texts"
-            />
+            <AnalysisLine id="DA-18.14" title="Algorithm-neutral and architecture-neutral rules" />
           </ReaderSubsection>
 
           <ReaderSubsection subsectionId="quantum-supervisory-roadmaps">
             <div className="space-y-3">
               <h3 className="type-block-title flex items-center gap-2">
                 <BookOpen size={15} className="text-primary" aria-hidden="true" />
-                Quantum-Specific Supervisory Roadmaps (Optional Further Reading — Module B §8c)
+                Quantum-Specific Supervisory Roadmaps (Optional Further Reading — Custody PQC
+                Migration)
               </h3>
               <p className="text-xs text-muted-foreground">
                 General custody rulebooks rarely specify post-quantum algorithms today.
                 Quantum-specific supervisory roadmaps — NIST IR 8547, BIS Paper 158, the MAS Quantum
-                Advisory, and the HKMA Fintech Promotion Blueprint — are taught in Module B §8c
-                (optional further reading; nothing in Module C depends on Module B).
+                Advisory, and the HKMA Fintech Promotion Blueprint — are taught in Custody PQC
+                Migration (optional further reading; nothing in Custody Governance &amp; Assurance
+                depends on Custody PQC Migration).
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                <ClaimLine id="DA-18.14-pq-nist" chip="Optional · Module B §8c" />
-                <ClaimLine id="DA-18.14-pq-bis" chip="Optional · Module B §8c" />
-                <ClaimLine id="DA-18.14-pq-mas" chip="Optional · Module B §8c" />
-                <ClaimLine id="DA-18.14-pq-hkma" chip="Optional · Module B §8c" />
+                <ClaimLine id="DA-18.14-pq-nist" chip="Optional · Custody PQC Migration" />
+                <ClaimLine id="DA-18.14-pq-bis" chip="Optional · Custody PQC Migration" />
+                <ClaimLine id="DA-18.14-pq-mas" chip="Optional · Custody PQC Migration" />
+                <ClaimLine id="DA-18.14-pq-hkma" chip="Optional · Custody PQC Migration" />
               </div>
             </div>
           </ReaderSubsection>
@@ -440,10 +440,10 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               </h3>
               <p className="text-sm text-muted-foreground">
                 Key-ceremony procedures and the evidence they generate are owned by{' '}
-                <strong>Module A2 §5g</strong>; this section focuses strictly on what auditors and
-                insurers request or conclude from that evidence. For long-term cryptographic
-                evidence durability under quantum timelines, see Module B (optional further
-                reading).
+                <strong>Custody Key Lifecycle Operations</strong>; this section focuses strictly on
+                what auditors and insurers request or conclude from that evidence. For long-term
+                cryptographic evidence durability under quantum timelines, see Custody PQC Migration
+                (optional further reading).
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -502,8 +502,8 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <p className="text-sm text-muted-foreground">
                 Compact reference mapping each custody control across representative regulatory
                 anchors (EU MiCA/DORA &amp; HK SFC shown; compare all 8 profiles side by side in
-                W11), insurer questions (market practice), auditor tests (market practice), and
-                typical evidence artifacts.
+                W11), insurer questions (market practice), example auditor tests (this
+                lesson&rsquo;s analysis), and typical evidence artifacts.
               </p>
             </div>
           </div>

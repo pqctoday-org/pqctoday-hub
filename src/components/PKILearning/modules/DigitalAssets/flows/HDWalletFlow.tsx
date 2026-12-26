@@ -377,7 +377,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
             label: 'HNFL Threat',
             value: '⚠ Harvest Now, Forge Later',
             description:
-              'Public keys are permanently recorded on-chain. Adversaries can harvest them today and forge signatures once a CRQC is available. Addresses that have never spent funds (keys not yet revealed) are safer.',
+              'Public keys are permanently recorded on-chain. Adversaries can harvest them today and forge signatures once a CRQC is available. Bitcoin hashed-key (P2PKH, P2WPKH) and Ethereum addresses that have never sent are safer; Taproot outputs and Solana wallets are exposed from the start.',
           },
         ],
       },
@@ -724,10 +724,11 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         '    PQ signatures are a separate proposal; SHRINCS is a draft hash-based candidate.\n' +
         '  • Ethereum: EIP-7932 (Draft) proposes a registry of signature algorithms for native accounts (hard fork); ERC-4337 smart accounts can verify other schemes in contract code; the Ethereum Foundation plan targets the first half of 2027.\n' +
         '  • Solana: a planned native program (target Q1 2027) lets wallets pre-register post-quantum recovery keys.\n' +
-        '  • All three require protocol-level changes (soft-fork or hard-fork).\n\n' +
+        '  • Native support needs protocol-level changes (soft-fork or hard-fork); Ethereum smart accounts can start without one.\n\n' +
         'HNFL Risk (Harvest Now, Forge Later):\n' +
         '  • Public keys are permanently on-chain.\n' +
-        "  • Addresses that haven't spent (keys unexposed) are safer.\n" +
+        '  • Bitcoin hashed-key (P2PKH, P2WPKH) and Ethereum addresses that have never sent are safer.\n' +
+        '  • Taproot outputs and Solana wallets are exposed from the start.\n' +
         '  • Reusing addresses exposes the public key — increases risk.'
     }
 

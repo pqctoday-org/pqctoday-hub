@@ -97,7 +97,7 @@ export function NiceCoveragePanel({
         title={
           <span className="min-w-0 text-sm font-normal text-muted-foreground">
             <span className="font-semibold text-foreground">NICE skills:</span> teaches{' '}
-            {taught.length} · practise {practised.length}
+            {taught.length} · practice {practised.length}
             {roleSummary ? <> · roles: {roleSummary}</> : null}
           </span>
         }
@@ -106,7 +106,7 @@ export function NiceCoveragePanel({
         {open ? (
           <div className="space-y-4 border-t border-border pt-3">
             <StatementList heading="Teaches" ids={taught} text={text} />
-            <StatementList heading="Practise (in the Workshop)" ids={practised} text={text} />
+            <StatementList heading="Practice (in the Workshop)" ids={practised} text={text} />
             {areas.length > 0 ? (
               <div className="min-w-0">
                 <h3 className="type-block-title">Competency areas</h3>

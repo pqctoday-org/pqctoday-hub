@@ -47,7 +47,7 @@ describe('SocImplementationPqc use cases are unchanged by the move to the shared
       {
         id: 'hndl-indicator',
         code: 'UC-5',
-        title: 'Enhanced HNDL-Indicator Detection',
+        title: 'Exfiltration Detection Weighted by Confidentiality Horizon',
         summary:
           'Exfiltration monitoring reweighted by data longevity: sustained transfers from 10+ year secrecy segments and bulk archival access by unusual accounts. Depends on information-governance data classification.',
         severity: 'High',
@@ -61,7 +61,7 @@ describe('SocImplementationPqc use cases are unchanged by the move to the shared
       ['crypto-drift', 'Use Case 2 — Cryptographic Drift Monitoring'],
       ['cert-lifecycle-anomalies', 'Use Case 3 — Certificate Lifecycle Anomalies'],
       ['tnfl-signature-integrity', 'Use Case 4 — TNFL & Signature Integrity Monitoring'],
-      ['hndl-indicator', 'Use Case 5 — Enhanced HNDL-Indicator Detection'],
+      ['hndl-indicator', 'Use Case 5 — Exfiltration Detection Weighted by Confidentiality Horizon'],
     ])
   })
 })

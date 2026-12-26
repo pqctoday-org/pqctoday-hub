@@ -146,7 +146,7 @@ export const SectorExposureHero = ({
               </p>
               <p className="mt-1 type-small leading-relaxed text-muted-foreground">
                 The full catalog spans {total} records across many sectors. It does not mean every
-                record applies to your organisation.
+                record applies to your organization.
               </p>
             </div>
           )}

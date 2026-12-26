@@ -11,6 +11,7 @@
       "definition": { "type": "string", "minLength": 10 },
       "plainDefinition": { "type": "string" },
       "plainDefinitionAcronym": { "type": "string" },
+      "plainIntuition": { "type": "string" },
       "technicalNote": { "type": "string" },
       "relatedModule": { "type": "string" },
       "module_ids": {

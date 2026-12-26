@@ -74,7 +74,7 @@ export const CRYPTO_TOOLTIPS = {
   slip0010: {
     title: 'SLIP-0010',
     description:
-      "HD wallet key derivation standard for Ed25519 (and other curves). Unlike BIP-32 which was designed for secp256k1, SLIP-0010 supports Ed25519 by using HMAC-SHA512 with hardened derivation only (all path components must use hardened indices, e.g. m/44'/501'/0'/0'). Solana wallets use path m/44'/501'/0'/0' per SLIP-0044. The 64 B HMAC output is split: left 32 B → Ed25519 seed (private scalar), right 32 B → chain code for further derivation.",
+      "HD wallet key derivation standard for Ed25519 (and other curves). Unlike BIP-32 which was designed for secp256k1, SLIP-0010 supports Ed25519 by using HMAC-SHA512 with hardened derivation only (all path components must use hardened indices, e.g. m/44'/501'/0'/0'). Solana wallets use path m/44'/501'/0'/0' per SLIP-0044. The 64 B HMAC output is split: left 32 B → Ed25519 private key (seed; the signing scalar is derived from it by SHA-512), right 32 B → chain code for further derivation.",
   },
 
   // Signatures
@@ -96,7 +96,7 @@ export const CRYPTO_TOOLTIPS = {
   eddsa: {
     title: 'EdDSA',
     description:
-      'Edwards-curve Digital Signature Algorithm. Used by Solana. Faster than ECDSA. It derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defences.',
+      'Edwards-curve Digital Signature Algorithm. Used by Solana. Faster than ECDSA. It derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defenses.',
   },
 
   // Ethereum Specific
@@ -201,7 +201,7 @@ export const CRYPTO_TOOLTIPS = {
   p2pkh: {
     title: 'P2PKH (Pay-to-Public-Key-Hash)',
     description:
-      'Legacy Bitcoin address format starting with "1". The address is a hash of the public key (SHA-256 then RIPEMD-160), encoded with Base58Check. Most common address type, supported by all wallets.',
+      'Legacy Bitcoin address format starting with "1". The address is a hash of the public key (SHA-256 then RIPEMD-160), encoded with Base58Check. The original (legacy) address type.',
   },
 
   // Custody & Institutional

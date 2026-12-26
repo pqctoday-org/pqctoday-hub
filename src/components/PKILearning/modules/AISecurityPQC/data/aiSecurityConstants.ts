@@ -226,7 +226,8 @@ export interface PrivacyTechProfile {
   description: string
   performanceOverhead: string
   pqcRelevance: string
-  quantumSafe: boolean
+  /** Short quantum-status badge; it must not say more than pqcRelevance does. */
+  verdict: string
   maturity: 'production' | 'emerging' | 'research'
   useCases: string[]
 }

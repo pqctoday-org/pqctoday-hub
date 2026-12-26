@@ -11,7 +11,7 @@
 
 export interface EcpPractice {
   id: string
-  group: 'Threat' | 'DRM system' | 'Platform' | 'Operator' | 'Certification'
+  group: 'Threat' | 'DRM system' | 'Platform' | 'End-to-End' | 'Operator' | 'Certification'
   title: string
   text: string
   where: string
@@ -28,7 +28,7 @@ export const ECP_PRACTICES: EcpPractice[] = [
     id: 'hack-one-hack-all',
     group: 'Threat',
     title: '“Hack one, hack all”',
-    text: 'ECP describes ripping software as enabled by two “hack one, hack all” scenarios. Breaking protection on one device, for example a PC and drive combination or a mobile streaming device, breaks it on a wide class of devices.',
+    text: 'ECP says that “hack one, hack all” weaknesses make ripping software possible. In one of them, breaking protection on one device, for example a PC and drive combination or a mobile streaming device, breaks it on a wide class of devices.',
     where: 'Problems/Threats',
   },
   {
@@ -75,14 +75,14 @@ export const ECP_PRACTICES: EcpPractice[] = [
   },
   {
     id: 'watermark',
-    group: 'Platform',
+    group: 'End-to-End',
     title: 'Forensic watermarking',
     text: 'ECP asks that the system be able to securely forensically mark video at the server and/or client to recover information necessary to address breaches.',
     where: 'End-to-End System Specifications, “Forensic Watermarking”',
   },
   {
     id: 'dev-production',
-    group: 'Platform',
+    group: 'End-to-End',
     title: 'Development code stays off production units',
     text: 'ECP asks that development code be securely prevented from running on production units, for example by revoking the signing certificate or by using a different root certificate and hardware root of trust.',
     where: 'End-to-End System Specifications',
@@ -121,6 +121,7 @@ export const ECP_GROUPS: EcpPractice['group'][] = [
   'Threat',
   'DRM system',
   'Platform',
+  'End-to-End',
   'Operator',
   'Certification',
 ]

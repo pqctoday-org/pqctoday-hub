@@ -62,7 +62,7 @@ it.each(['classical_only', 'pqc_only'] as const)(
         onNavigate={() => undefined}
       />
     )
-    expect(screen.getByText('Hub catalogue analysis score')).toBeVisible()
+    expect(screen.getByText('Hub catalog analysis score')).toBeVisible()
     expect(screen.getByText('82')).toBeVisible()
     expect(screen.getByText(/Half of this Hub score/)).toHaveTextContent(
       'it does not establish patent validity, enforceability, licensing terms or IP value'

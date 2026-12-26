@@ -5,7 +5,7 @@ import type { SourcedSectionData } from '@/components/PKILearning/common/Sourced
 export const SYSTEMS_ENGINEERING_PRACTICE_SECTION: SourcedSectionData = {
   id: 'systems-engineering-practice',
   title: 'Systems engineering principles and practices',
-  lead: 'This section introduces systems engineering principles and practices across the system life cycle, covering requirements, architecture, dependencies, change control, maintenance, and retirement. It is intended for programme and systems engineers involved in cryptographic modernisation.',
+  lead: 'This section introduces systems engineering principles and practices across the system life cycle, covering requirements, architecture, dependencies, change control, maintenance, and retirement. It is intended for program and systems engineers involved in cryptographic modernization.',
   nice: [{ id: 'K0928', statement: 'Knowledge of systems engineering principles and practices' }],
   blocks: [
     {
@@ -27,7 +27,7 @@ export const SYSTEMS_ENGINEERING_PRACTICE_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0928-03',
-          text: "NIST SP 800-37 states that controls are allocated consistently with the organisation's enterprise, security, and privacy architectures to help balance security and privacy protections with the system's mission-based function.",
+          text: "NIST SP 800-37 states that controls are allocated consistently with the organization's enterprise, security, and privacy architectures to help balance security and privacy protections with the system's mission-based function.",
           sourceId: 'NIST SP 800-37',
           edition: 'Risk Management Framework for Information Systems and Organizations, 2018-12',
           locator: 'PDF p. 72',
@@ -84,14 +84,14 @@ export const SYSTEMS_ENGINEERING_PRACTICE_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0928-10',
-          text: 'NIST SP 800-53 notes that controlling system maintenance applies to all component maintenance by local or nonlocal entities, and that organisations consider supply chain-related risks associated with replacement components.',
+          text: 'NIST SP 800-53 notes that controlling system maintenance applies to all component maintenance by local or nonlocal entities, and that organizations consider supply chain-related risks associated with replacement components.',
           sourceId: 'NIST SP 800-53',
           edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2020-09',
           locator: 'PDF p. 190',
         },
         {
           id: 'K0928-11',
-          text: 'NIST CSWP 39 states that when systems reach end-of-life and their cryptographic components no longer comply with organisational cryptographic policies, the organisation implements defined mitigation strategies and begins the replacement process.',
+          text: 'NIST CSWP 39 states that when systems reach end-of-life and their cryptographic components no longer comply with organizational cryptographic policies, the organization implements defined mitigation strategies and begins the replacement process.',
           sourceId: 'NIST CSWP 39',
           edition: 'Considerations for Achieving Crypto Agility: Strategies and Practices, 2026-06',
           locator: 'Section 5.3 Technology Supply Chains, PDF p. 30',

@@ -9,7 +9,7 @@ const STEPS: { id: CSWP39StepId; number: number; title: string }[] = [
   { id: 'govern', number: 1, title: 'Govern' },
   { id: 'inventory', number: 2, title: 'Inventory' },
   { id: 'identify-gaps', number: 3, title: 'Identify Gaps' },
-  { id: 'prioritise', number: 4, title: 'Prioritise' },
+  { id: 'prioritise', number: 4, title: 'Prioritize' },
   { id: 'implement', number: 5, title: 'Implement' },
 ]
 

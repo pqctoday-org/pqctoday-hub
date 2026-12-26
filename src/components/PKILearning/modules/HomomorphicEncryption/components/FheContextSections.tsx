@@ -191,7 +191,7 @@ export const FheUseCasesSection: React.FC = () => (
         &ldquo;for now, FHE is more suited to needs requiring a response measured in seconds rather
         than milliseconds&rdquo;. And a legal or trust barrier keeps the data from being shared in
         the clear, such as cross-border rules on financial data or a service that must not learn
-        what a user looks up. The UK NCSC advises organisations to &ldquo;first consider whether
+        what a user looks up. The UK NCSC advises organizations to &ldquo;first consider whether
         traditional cryptography will solve your data processing problem&rdquo;.
       </p>
     </div>
@@ -315,7 +315,7 @@ export const FheCostSection: React.FC = () => (
       <p className="text-xs text-muted-foreground">
         <strong>Reading these numbers:</strong> each speedup is measured against that paper&apos;s
         own baseline, often a single CPU thread, so the figures cannot be compared with each other
-        or multiplied together. DARPA&apos;s DPRIVE programme set the goal of bringing FHE
+        or multiplied together. DARPA&apos;s DPRIVE program set the goal of bringing FHE
         &ldquo;within a factor of ten of unencrypted computations&rdquo;; none of the sources above
         shows that goal met.
       </p>
@@ -564,7 +564,7 @@ export const FheMarketBox: React.FC = () => (
   <div className="space-y-2">
     <h3 className="type-block-title">How FHE is positioned among privacy technologies</h3>
     <p className="type-small text-status-warning">
-      Market figures are analyst estimates, labelled with the firm, the page date and the base year.
+      Market figures are analyst estimates, labeled with the firm, the page date and the base year.
       Firms use different scopes and years; the figures are not comparable across firms or rows.
     </p>
     <div className="overflow-x-auto">
@@ -653,8 +653,8 @@ export const FheStandardsSection: React.FC = () => (
           (2018) is a community standard for parameter selection.
         </li>
         <li>
-          <strong>Data protection:</strong> encryption is not anonymisation. The EDPB&apos;s draft
-          anonymisation guidelines (02/2026, paragraph 91) say &ldquo;encryption is, by its very
+          <strong>Data protection:</strong> encryption is not anonymization. The EDPB&apos;s draft
+          anonymization guidelines (02/2026, paragraph 91) say &ldquo;encryption is, by its very
           nature, intended to be reversible and differs from anonymisation&rdquo;, and that it is
           important to assess whether those with access to the data could still decrypt it
           &ldquo;with means reasonably likely to be used&rdquo;, even without the key today (not

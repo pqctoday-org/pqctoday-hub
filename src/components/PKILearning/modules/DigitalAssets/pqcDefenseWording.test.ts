@@ -77,3 +77,34 @@ describe('LM-045 DigitalAssets PQC Defense Part 3 wording accuracy', () => {
     expect(conceptsGlossarySrc).toMatch(/until replaced or cleared/i)
   })
 })
+
+describe('DigitalAssets exposure and readiness wording', () => {
+  const flow = normalize(
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
+    readFileSync(resolve(MODULE_DIR, 'flows/HDWalletFlow.tsx'), 'utf8')
+  )
+  const solana = normalize(
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
+    readFileSync(resolve(MODULE_DIR, 'flows/SolanaFlow.tsx'), 'utf8')
+  )
+
+  it('states Bitcoin exposure in BTC with source and date, including Taproot', () => {
+    expect(pqcMigrationFlowSrc).not.toMatch(/\$718/)
+    expect(pqcMigrationFlowSrc).toContain(
+      'About 6.9 million BTC, a third of supply (Project Eleven, Feb 2026)'
+    )
+    expect(pqcMigrationFlowSrc).toContain('P2PK and Taproot (P2TR) outputs')
+    expect(pqcMigrationFlowSrc).not.toMatch(/UTXO set is immutable/)
+    expect(pqcMigrationFlowSrc).toMatch(/BIP-361 \(Draft/)
+  })
+
+  it('does not call every unspent address unexposed', () => {
+    expect(flow).not.toMatch(/keys unexposed|keys not yet revealed/)
+    expect(flow).toContain('Taproot outputs and Solana wallets are exposed from the start')
+  })
+
+  it('states the Solana account limit of 64', () => {
+    expect(solana).not.toMatch(/~250/)
+    expect(solana).toContain('up to the limit of 64')
+  })
+})

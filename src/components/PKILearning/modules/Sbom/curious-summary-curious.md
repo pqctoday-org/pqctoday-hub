@@ -10,4 +10,4 @@ When a package has a reported security flaw, a current SBOM can help teams searc
 
 ## The Key Takeaway
 
-An SBOM lists software components. A VEX statement records a product's status for a vulnerability and supporting rationale; neither one alone proves exploitability. A Cryptography Bill of Materials (CBOM) is another useful input for finding cryptographic assets, alongside scanners, certificate and key inventories, runtime observation, and manual investigation. It is not a complete inventory by itself or a mandatory output built only from an SBOM.
+An SBOM lists software components. A VEX statement records a product's status for a vulnerability, to help decide what to check first; neither one alone proves exploitability. A Cryptography Bill of Materials (CBOM) is another useful input for finding cryptographic assets, alongside scanners, certificate and key inventories, runtime observation, and manual investigation. It is not a complete inventory by itself or a mandatory output built only from an SBOM.

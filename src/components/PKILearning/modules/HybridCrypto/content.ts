@@ -12,7 +12,7 @@ export const content: ModuleContent = {
   moduleId: 'hybrid-crypto',
   version: '1.4.1',
   lastReviewed: '2026-12-19',
-  lastEdited: '2026-12-19',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -25,12 +25,12 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-227'), // KEM recommendations
     getStandard('NIST-FIPS140-3-IG-PQC'), // CMVP IG D.S: when a hybrid KEM is an approved service (Hybrid KEM Construction callout)
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'), // Composite ML-DSA
-    getStandard('draft-ietf-lamps-pq-composite-kem-23'), // Composite ML-KEM (draft -23, RFC Editor queue since 2026-10-12; supersedes -22)
+    getStandard('draft-ietf-lamps-pq-composite-kem-24'), // Composite ML-KEM (draft -24, 4 December 2026; supersedes -23)
     getStandard('RFC-9763'), // Related Certificates
     getStandard('RFC 9629'), // CMS KEMRecipientInfo — how a KEM certificate key is used
     getStandard('RFC-9936'), // ML-KEM in CMS
     getStandard('draft-bonnell-lamps-chameleon-certs-07'), // Chameleon Certificates — expired individual draft, historical design
-    getStandard('draft-ietf-lamps-fn-dsa-certificates-00'), // FN-DSA in X.509 — watchlist, OIDs TBD
+    getStandard('draft-ietf-lamps-fn-dsa-certificates-00'), // FN-DSA in X.509 — watchlist, expired draft, OIDs TBD
     getStandard('RFC-9925'), // Unsigned certificates — Advanced example
     getStandard('draft-ietf-lamps-certdiscovery-06'), // Certificate Discovery — Advanced example, OIDs TBD
     // DECLARED 2026-08-22 by writeback_module_declarations.py: documents this
@@ -204,12 +204,12 @@ export const content: ModuleContent = {
     nistRecommendation:
       'NIST SP 800-227 describes how to combine key-establishment mechanisms securely (§4.6). A suitably designed classical/PQC combination can retain security if one component remains secure.',
     certFormatExplain:
-      'Seven certificate formats make up the main comparison — five that carry signature keys and two that carry KEM (encryption) keys. Signature formats: Pure PQC (ML-DSA, RFC 9881), Pure PQC (SLH-DSA, RFC 9909), Composite (single OID, both-must-verify, RFC 10073), Alt-Sig (a PQC key and signature in X.509 extensions, ITU-T X.509 (2019)), and Related Certificates (RFC 9763: a new certificate carries a hash of an existing one). KEM formats: Pure PQC KEM (ML-KEM, RFC 9935) and Composite KEM (draft-ietf-lamps-pq-composite-kem-23, in the RFC Editor queue). The subject key and the certificate signature are independent: an ML-KEM key cannot sign, so a KEM certificate is always signed by a separate signing-capable CA. Only Alt-Sig and the classical certificate of a Related Certificates pair remain verifiable by a validator that does not understand PQC; composite is not backward compatible. Two Advanced examples sit outside the main comparison: Certificate Discovery (draft-ietf-lamps-certdiscovery-06, an active draft whose OIDs are still TBD, so its encoding is illustrative) and the RFC 9925 unsigned certificate (no issuer signature, never valid in a certification path). Chameleon certificates (an expired individual draft, never adopted by the LAMPS working group) are shown separately as a historical design.',
+      'Seven certificate formats make up the main comparison — five that carry signature keys and two that carry KEM (encryption) keys. Signature formats: Pure PQC (ML-DSA, RFC 9881), Pure PQC (SLH-DSA, RFC 9909), Composite (single OID, both-must-verify, RFC 10073), Alt-Sig (a PQC key and signature in X.509 extensions, ITU-T X.509 (2019)), and Related Certificates (RFC 9763: a new certificate carries a hash of an existing one). KEM formats: Pure PQC KEM (ML-KEM, RFC 9935) and Composite KEM (draft-ietf-lamps-pq-composite-kem, revision 24, in the RFC Editor queue). The subject key and the certificate signature are independent: an ML-KEM key cannot sign, so a KEM certificate is always signed by a separate signing-capable CA. Only Alt-Sig and the classical certificate of a Related Certificates pair remain verifiable by a validator that does not understand PQC; composite is not backward compatible. Two Advanced examples sit outside the main comparison: Certificate Discovery (draft-ietf-lamps-certdiscovery-06, an active draft whose OIDs are still TBD, so its encoding is illustrative) and the RFC 9925 unsigned certificate (no issuer signature, never valid in a certification path). Chameleon certificates (an expired individual draft, never adopted by the LAMPS working group) are shown separately as a historical design.',
     compositeSigSize: '~3,379 B (3,309 B ML-DSA-65 + 64 B ECDSA P-256 + 6 B of encoding)',
     altSigSize:
       '~5.2 KiB added by the extensions (1,952 B ML-DSA-65 public key + 3,309 B ML-DSA-65 signature, plus encoding)',
     relatedStandards:
-      'Planned FIPS 206 (FN-DSA), cited above as a future pure-PQC signature format, remains in development with no published public draft or final text. This hub cites the distinct Falcon v1.2 candidate specification without presenting it as FIPS 206. The LAMPS working group has started draft-ietf-lamps-fn-dsa-certificates for FN-DSA in X.509, but its OIDs are still TBD, so no deployable FN-DSA certificate exists yet.',
+      'Planned FIPS 206 (FN-DSA), cited above as a future pure-PQC signature format, remains in development with no published public draft or final text. This hub cites the distinct Falcon v1.2 candidate specification without presenting it as FIPS 206. The LAMPS draft for FN-DSA certificates in X.509 (draft-ietf-lamps-fn-dsa-certificates, revision 00) expired on 21 November 2026 with its OIDs still TBD, so no deployable FN-DSA certificate exists yet.',
     hpkeDefinition:
       "HPKE (RFC 9180) is a public-key encryption scheme built from three swappable components — a KEM, a KDF, and an AEAD — combined through a standard KeySchedule so any KEM/KDF/AEAD triple, plus one of four RFC 9180 modes (Base, PSK, Auth, AuthPSK), yields an interoperable construction. The successor of RFC 9180, draft-ietf-hpke-hpke-06, removes the Auth and AuthPSK modes. The IETF Datatracker lists it in the RFC Editor queue (state on 8 November 2026). The draft is dated 29 October 2026 and adds a framework for single-stage KDFs. It is not itself a hybrid-vs-classical choice: RFC 9180's own KEM registry is all-classical (DHKEM over P-256/P-384/P-521/X25519/X448). The PQC angle comes from draft-ietf-hpke-pq, which registers PQ and PQ/T hybrid KEM IDs (pure ML-KEM, and MLKEM768-X25519 / MLKEM768-P256 / MLKEM1024-P384 hybrids) that plug into the exact same KeySchedule and Seal/Open — still an Internet-Draft (working-group draft, revision -05 of 6 July 2026), not yet an RFC.",
     hpkeUseCases:

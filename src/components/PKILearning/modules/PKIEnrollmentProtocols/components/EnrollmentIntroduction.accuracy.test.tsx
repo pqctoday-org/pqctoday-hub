@@ -14,7 +14,7 @@ describe('PKI enrollment source and support scope', () => {
     )
 
     expect(
-      screen.getByText(/Composite ML-KEM document is still an Internet-Draft: revision 23/i)
+      screen.getByText(/Composite ML-KEM document is still an Internet-Draft: revision 24/i)
     ).toBeInTheDocument()
     expect(
       screen.getByText(/submitted to the RFC Editor queue as a Proposed Standard/i)

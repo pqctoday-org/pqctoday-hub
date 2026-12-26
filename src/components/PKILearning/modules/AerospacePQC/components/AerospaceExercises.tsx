@@ -47,11 +47,11 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
       title:
         '2. GEO Satellite PQC Link Budget — Calculate handshake overhead for geostationary orbit',
       description:
-        'Configure the illustrative GEO model with a 10 Mbps data rate, the rate a typical Ka-band terminal might reach (the model takes the data rate, not the band). Compare its classical and ML-KEM byte estimates and its 600 ms RTT assumption. Select Solar Minimum, then Solar Maximum, and compare the modelled refresh upper bound and handshake count.',
+        'Configure the illustrative GEO model with a 10 Mbps data rate, the rate a typical Ka-band terminal might reach (the model takes the data rate, not the band). Compare its classical and ML-KEM byte estimates and its 600 ms RTT assumption. Select Solar Minimum, then Solar Maximum, and compare the modeled refresh upper bound and handshake count.',
       badge: 'Satellite',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Both classical and PQC exchanges use the same three-round assumption: 3 x 600 ms gives a 1.8-second modelled propagation term. This term does not include transmission or processing time. Solar maximum multiplies the assumed SEU rate by 10; inspect the current refresh upper bound and handshakes per day rather than substituting fixed 4-8-hour intervals. These are model assumptions, not a measured TLS handshake or an operational key-rotation prescription.',
+        'Both classical and PQC exchanges use the same three-round assumption: 3 x 600 ms gives a 1.8-second modeled propagation term. This term does not include transmission or processing time. Solar maximum multiplies the assumed SEU rate by 10; inspect the current refresh upper bound and handshakes per day rather than substituting fixed 4-8-hour intervals. These are model assumptions, not a measured TLS handshake or an operational key-rotation prescription.',
       config: { step: 1 },
     },
     {
@@ -115,7 +115,7 @@ export const AerospaceExercises: React.FC<ExercisesProps> = ({
           Work through these scenarios to explore avionics protocol constraints, satellite link
           budgets, certification costs, fleet interoperability, export controls, and mission
           lifecycle planning. Each exercise opens the matching Workshop step &mdash; click
-          &quot;Load &amp; Run&quot; to begin.
+          &quot;Open step&quot; to begin.
         </p>
       </div>
 

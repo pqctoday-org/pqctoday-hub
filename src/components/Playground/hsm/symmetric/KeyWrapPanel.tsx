@@ -221,7 +221,7 @@ const MECH_INFO: MechInfo[] = [
     },
     gcp: {
       supported: false,
-      note: 'ML-KEM-768/1024 and X-Wing are a KEM key purpose (Preview in the release notes since 23 Sep 2025; the 28 Jul 2026 blog post says GA). Quantum-safe key import with HPKE is in Preview since 6 Aug 2026 for software keys; it is not this composed ECDH + ML-KEM + AES-KW pattern.',
+      note: 'ML-KEM-768/1024 and X-Wing are a KEM key purpose (Preview in the release notes since 23 Sep 2025; the 28 Jul 2026 blog post says GA). Quantum-safe key import with HPKE is GA since 17 Dec 2026 for software keys; it is not this composed ECDH + ML-KEM + AES-KW pattern.',
     },
     azure: {
       supported: false,

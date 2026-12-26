@@ -23,7 +23,7 @@ interface ModuleMigrateTabProps {
   itemFilter?: (item: SoftwareItem) => boolean
 }
 
-/** The support chip (family 10): the level's word is always shown, colour only repeats it. */
+/** The support chip (family 10): the level's word is always shown, color only repeats it. */
 function SupportChip({ pqcSupport }: { pqcSupport: string }) {
   return <Chip family="support" word={pqcSupportLevel(pqcSupport)} />
 }
@@ -123,7 +123,7 @@ export function ModuleMigrateTab({ moduleId, itemFilter }: ModuleMigrateTabProps
           : 'PQC-ready tools and products relevant to this module.'}{' '}
         All items are also available in the{' '}
         {/* `underline`, not `hover:underline`: this link sits inside a
-            paragraph, so colour alone is not a sufficient affordance
+            paragraph, so color alone is not a sufficient affordance
             (axe link-in-text-block / WCAG 1.4.1). */}
         <Link to={catalogHref} className="text-primary underline">
           Migrate Catalog

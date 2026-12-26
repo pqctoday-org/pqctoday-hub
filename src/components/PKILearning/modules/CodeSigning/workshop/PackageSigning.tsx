@@ -24,6 +24,39 @@ function generateHex(bytes: number): string {
   return result
 }
 
+/** Red Hat's ML-DSA-87+Ed448 RPM signatures use SHA-512; the RSA example keeps SHA-256. */
+function signatureHash(mode: SigningModeId): string {
+  return mode === 'classical' ? 'SHA-256' : 'SHA-512'
+}
+
+function signingSteps(mode: SigningModeId): string[] {
+  const digest = `Computing ${signatureHash(mode)} digest of RPM payload...`
+  if (mode === 'hybrid') {
+    return [
+      digest,
+      'Generating ML-DSA-87 signature over digest...',
+      'Generating Ed448 signature over digest...',
+      'Building composite signature header...',
+      'Attaching OpenPGP v6 signature tags...',
+      'Writing signed RPM header...',
+    ]
+  }
+  if (mode === 'pqc') {
+    return [
+      digest,
+      'Generating ML-DSA-87 signature over digest...',
+      'Attaching OpenPGP v6 signature tag...',
+      'Writing signed RPM header...',
+    ]
+  }
+  return [
+    digest,
+    'Generating RSA-4096 signature over digest...',
+    'Attaching RPM signature tag (RPMSIGTAG_RSA)...',
+    'Writing signed RPM header...',
+  ]
+}
+
 export const PackageSigning: React.FC = () => {
   const [selectedMode, setSelectedMode] = useState<SigningModeId>('hybrid')
   const [signingResult, setSigningResult] = useState<SigningResult | null>(null)
@@ -37,29 +70,7 @@ export const PackageSigning: React.FC = () => {
     setSigningResult(null)
     setCurrentStep(0)
 
-    const steps =
-      selectedMode === 'hybrid'
-        ? [
-            'Computing SHA-256 digest of RPM payload...',
-            'Generating ML-DSA-87 signature over digest...',
-            'Generating Ed448 signature over digest...',
-            'Building composite signature header...',
-            'Attaching OpenPGP v6 signature tags...',
-            'Writing signed RPM header...',
-          ]
-        : selectedMode === 'pqc'
-          ? [
-              'Computing SHA-256 digest of RPM payload...',
-              'Generating ML-DSA-87 signature over digest...',
-              'Attaching OpenPGP v6 signature tag...',
-              'Writing signed RPM header...',
-            ]
-          : [
-              'Computing SHA-256 digest of RPM payload...',
-              'Generating RSA-4096 signature over digest...',
-              'Attaching RPM signature tag (RPMSIGTAG_RSA)...',
-              'Writing signed RPM header...',
-            ]
+    const steps = signingSteps(selectedMode)
 
     // Animate through steps
     for (let i = 0; i < steps.length; i++) {
@@ -157,7 +168,7 @@ export const PackageSigning: React.FC = () => {
         </div>
         <div className="mt-3 text-xs text-muted-foreground">
           Signature size: <span className="font-mono">{activeMode.sigSize.toLocaleString()}</span> B
-          &middot; Verification: {activeMode.verifyTime} &middot; Compatibility:{' '}
+          &middot; Verification: {activeMode.verifyTime} (indicative) &middot; Compatibility:{' '}
           {activeMode.compatible}
         </div>
       </div>
@@ -187,29 +198,7 @@ export const PackageSigning: React.FC = () => {
         <div className="rounded-2xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">Signing Progress</h4>
           <div className="space-y-2">
-            {(selectedMode === 'hybrid'
-              ? [
-                  'Computing SHA-256 digest of RPM payload...',
-                  'Generating ML-DSA-87 signature over digest...',
-                  'Generating Ed448 signature over digest...',
-                  'Building composite signature header...',
-                  'Attaching OpenPGP v6 signature tags...',
-                  'Writing signed RPM header...',
-                ]
-              : selectedMode === 'pqc'
-                ? [
-                    'Computing SHA-256 digest of RPM payload...',
-                    'Generating ML-DSA-87 signature over digest...',
-                    'Attaching OpenPGP v6 signature tag...',
-                    'Writing signed RPM header...',
-                  ]
-                : [
-                    'Computing SHA-256 digest of RPM payload...',
-                    'Generating RSA-4096 signature over digest...',
-                    'Attaching RPM signature tag (RPMSIGTAG_RSA)...',
-                    'Writing signed RPM header...',
-                  ]
-            ).map((step, idx) => (
+            {signingSteps(selectedMode).map((step, idx) => (
               <div
                 key={idx}
                 className={`flex items-center gap-2 text-sm transition-opacity ${
@@ -267,7 +256,7 @@ export const PackageSigning: React.FC = () => {
               </div>
               <div className="bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground space-y-1">
                 <div className="text-muted-foreground">
-                  # rpm --query --qf &apos;%&#123;SIGPGP&#125;\n&apos;
+                  # rpm --query --qf &apos;%&#123;OPENPGP&#125;\n&apos;
                 </div>
                 <div>
                   <span className="text-primary">Header Tag:</span>{' '}
@@ -277,7 +266,7 @@ export const PackageSigning: React.FC = () => {
                   <span className="text-primary">Algorithm:</span> {signingResult.mode.algorithm}
                 </div>
                 <div>
-                  <span className="text-primary">Hash:</span> SHA-256
+                  <span className="text-primary">Hash:</span> {signatureHash(selectedMode)}
                 </div>
                 <div>
                   <span className="text-primary">Signature:</span>
@@ -332,7 +321,9 @@ export const PackageSigning: React.FC = () => {
                 <th className="text-left p-2 text-muted-foreground font-medium">Mode</th>
                 <th className="text-left p-2 text-muted-foreground font-medium">Algorithm</th>
                 <th className="text-right p-2 text-muted-foreground font-medium">Sig Size</th>
-                <th className="text-right p-2 text-muted-foreground font-medium">Verify Time</th>
+                <th className="text-right p-2 text-muted-foreground font-medium">
+                  Verify Time (indicative)
+                </th>
                 <th className="text-left p-2 text-muted-foreground font-medium">Compatibility</th>
               </tr>
             </thead>
@@ -370,8 +361,10 @@ export const PackageSigning: React.FC = () => {
           realistic signature sizes. Red Hat signs RPM packages in RHEL 10.1 with a hybrid
           ML-DSA-87+Ed448 key and keeps the RSA signature in the package: systems that understand
           the RPM 6 header format verify both, and older systems validate only the RSA signature.
-          Red Hat describes RHEL as the first and currently only major Linux distribution to achieve
-          this.
+          Signing your own packages this way with Sequoia PGP is a Technology Preview in RHEL, which
+          Red Hat does not intend for production use. Red Hat describes RHEL as the first and
+          currently only major Linux distribution to sign its packages with hybrid post-quantum
+          keys.
         </p>
       </div>
     </div>

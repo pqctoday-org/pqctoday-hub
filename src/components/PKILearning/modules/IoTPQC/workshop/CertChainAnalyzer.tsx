@@ -5,7 +5,7 @@
  * FIXED 2026-10-01: each certificate now carries its ISSUER's signature
  * (RFC 5280 §4.1.1.3), the root is shown as stored-not-sent (RFC 9846 §4.5.1),
  * mitigations are delivery modes with their own caveats instead of stacked
- * percentages, C509 is an option, and Merkle Tree Certificates are modelled as
+ * percentages, C509 is an option, and Merkle Tree Certificates are modeled as
  * an inclusion proof with the relying-party condition spelled out.
  */
 import React, { useMemo, useState } from 'react'

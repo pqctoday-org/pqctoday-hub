@@ -278,7 +278,7 @@ export const PQCSupportMatrix: React.FC = () => {
       {activeTab === 'runtimes' && (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Standardised PQC primitives in each language runtime or library, with the backend each
+            Standardized PQC primitives in each language runtime or library, with the backend each
             one depends on. Primitive availability and protocol (TLS, X.509) support are listed
             separately because they often ship in different releases. Table reviewed{' '}
             {TABLE_REVIEW_DATE}.

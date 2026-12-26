@@ -114,8 +114,8 @@ export const ActivePQCScanner: React.FC = () => {
         <ScanSearch size={16} className="text-primary mt-0.5 shrink-0" />
         <p className="text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">Simulating:</span> pqcscan (Anvil Secure)
-          active endpoint probe. Sends TLS/SSH/IKEv2 handshake to each target and inspects
-          negotiated algorithms.{' '}
+          active endpoint probe. Sends a TLS or SSH handshake to each target and inspects negotiated
+          algorithms. pqcscan does not scan IKEv2: the IKEv2 row stands for a separate IKE probe.{' '}
           <span className="text-status-warning">
             Active mode — connection attempts made to each target.
           </span>

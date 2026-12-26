@@ -52,7 +52,7 @@ const COMPARISON: TrackRow[] = [
   },
   {
     label: 'Sequencing rule',
-    kem: 'Lead. Prioritise by data secrecy-lifetime vs. Mosca window.',
+    kem: 'Lead. Prioritize with the Mosca window: how long the data must stay secret plus how long migration takes, compared with when a CRQC may arrive.',
     sig: 'Plan in parallel. Sequence by signature lifetime, PKI interoperability, implementation and HSM readiness.',
   },
 ]
@@ -100,7 +100,7 @@ export const TwoTrackSequencing: React.FC = () => (
           different drivers, different clocks, and different standards readiness. Confusing them
           leads programs either to over-invest early in signatures (where the threat is gated on a{' '}
           <InlineTooltip term="CRQC">CRQC</InlineTooltip> that does not yet exist) or to
-          under-prioritise confidentiality (where the{' '}
+          under-prioritize confidentiality (where the{' '}
           <InlineTooltip term="HNDL">Harvest-Now-Decrypt-Later</InlineTooltip> clock is already
           running).
         </p>
@@ -113,7 +113,7 @@ export const TwoTrackSequencing: React.FC = () => (
             accent="border-primary/30 bg-primary/5"
             bullets={[
               'Migrate key establishment first: TLS, VPN/IPsec, stored-data key wrapping.',
-              'Prioritise by data secrecy-lifetime — long-lived secrets are already exposed.',
+              'Prioritize by data secrecy-lifetime — long-lived secrets are already exposed.',
               'ML-KEM (FIPS 203) is standardized. RFC 10024 specifies PQ/T hybrid key agreement for TLS 1.3; endpoint support and deployment readiness still need to be checked.',
             ]}
           />
@@ -168,9 +168,10 @@ export const TwoTrackSequencing: React.FC = () => (
         </table>
       </div>
       <p className="text-xs text-muted-foreground mt-3">
-        Rule of thumb: <strong>lead with KEM</strong> ordered by data secrecy-lifetime, run
-        signatures in parallel gated on PKI readiness, and never block the confidentiality track
-        waiting on signature ecosystem readiness (PKI, HSM, and relying-party support).
+        Rule of thumb: <strong>lead with KEM</strong> starting with the data that must stay secret
+        longest. Run the signature track in parallel, moving each step forward only when the PKI is
+        ready for it. Never hold up the key exchange track while you wait for signature support in
+        the PKI, the HSMs and the systems that verify signatures.
       </p>
     </section>
 

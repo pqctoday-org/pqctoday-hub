@@ -17,7 +17,6 @@
  * page changes with it, or it does not change at all.
  */
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import { Link } from 'react-router'
 import { SlidersHorizontal, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -54,13 +53,7 @@ export function PersonalizationSection() {
   const adaptation = describePersonaAdaptation(shown)
 
   return (
-    <motion.div
-      id="personalization"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.05 }}
-      className="glass-panel p-4 md:p-6"
-    >
+    <div id="personalization" className="glass-panel p-4 md:p-6">
       <div className="mb-4 flex items-center gap-3">
         <SlidersHorizontal className="shrink-0 text-primary" size={24} aria-hidden="true" />
         <h2 className="type-section-title flex-1 text-heading">How this hub adapts to you</h2>
@@ -140,11 +133,11 @@ export function PersonalizationSection() {
           value={`the ${adaptation.algorithmsLanding.tab} view, filtered to ${adaptation.algorithmsLanding.filterSummary}`}
         />
         <Row
-          label="Compliance emphasises"
+          label="Compliance emphasizes"
           value={
             adaptation.emphasisedFrameworks.length > 0
               ? `${adaptation.emphasisedFrameworks.join(', ')} — the rest of the landscape stays reachable, collapsed.`
-              : 'No framework is emphasised over another for this role.'
+              : 'No framework is emphasized over another for this role.'
           }
         />
         <Row
@@ -195,6 +188,6 @@ export function PersonalizationSection() {
           </Link>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

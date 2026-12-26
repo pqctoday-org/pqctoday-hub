@@ -8,8 +8,8 @@ const manifest: ModuleManifest = {
   learnSections: [
     { id: 'os-crypto-landscape', label: 'OS Cryptography: Where PQC Fits in the System Stack' },
     { id: 'system-tls', label: 'System-Wide TLS Policy: OpenSSL, CNG, and GnuTLS' },
-    { id: 'ssh-host-keys', label: 'SSH Host Key Migration to ML-DSA-65' },
-    { id: 'package-signing', label: 'Package Manager Signing: RPM/DEB Migration to ML-DSA' },
+    { id: 'ssh-host-keys', label: 'SSH Host Keys: Planning the Move to ML-DSA' },
+    { id: 'package-signing', label: 'Package Manager Signing: Post-Quantum Paths for RPM and DEB' },
     { id: 'fips-mode', label: 'FIPS Mode, OS Hardening, and PQC Compatibility' },
   ],
   workshopSteps: [
@@ -21,7 +21,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'ssh-keys',
-    text: 'Migrate SSH host keys to ML-DSA-65 in step 3: the sshd_config changes and the known_hosts roll-out across a fleet are laid out in order.',
+    text: 'Plan the move to post-quantum SSH host keys in step 3: the sshd_config changes and the known_hosts roll-out across a fleet are laid out in order.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.OSPQCModule })),

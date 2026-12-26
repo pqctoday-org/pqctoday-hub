@@ -179,7 +179,7 @@ for (const width of [1280, 390]) {
       .locator('[data-fixed-line="expander"]')
       .filter({ has: page.getByText('Read the exact Security Target scope', { exact: true }) })
     await sample.locator(':scope > button[aria-expanded]').click()
-    await sample.getByRole('button', { name: 'Example 12' }).click()
+    await sample.getByRole('button', { name: 'Example 10' }).click()
     await expect(sample).toContainText('15.25.19744.00')
     await sample.getByLabel('Not established by the reviewed evidence').check()
     await sample.getByRole('button', { name: 'Check interpretation' }).click()

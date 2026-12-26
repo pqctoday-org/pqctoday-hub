@@ -39,7 +39,7 @@ describe('roadmap events sit in the quarter of the dates they name', () => {
     for (const e of finalNames) expect(quarterIndex(e.date)).toBeGreaterThanOrEqual(2024 * 4 + 2)
   })
 
-  it('pre-standard algorithm support is labelled as such', () => {
+  it('pre-standard algorithm support is labeled as such', () => {
     const early = ROADMAP_EVENTS.filter((e) => quarterIndex(e.date) < 2024 * 4 + 2)
     for (const e of early.filter((x) => /Kyber|Dilithium|SPHINCS/.test(x.event))) {
       expect(e.event, e.event).toMatch(/finalist|pre-standard|before the standards/i)

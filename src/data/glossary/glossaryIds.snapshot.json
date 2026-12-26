@@ -734,5 +734,7 @@
   "incd",
   "pki-consortium",
   "european-commission",
-  "g7-ceg"
+  "g7-ceg",
+  "module-lwe",
+  "short-integer-solution"
 ]

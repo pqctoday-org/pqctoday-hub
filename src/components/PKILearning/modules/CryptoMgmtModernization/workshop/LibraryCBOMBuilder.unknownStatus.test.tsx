@@ -49,11 +49,20 @@ describe('SBOM inventory export: components with no catalogue record', () => {
 
   it('keeps the catalogue statuses of a component that matches a record', () => {
     const lib = CRYPTO_LIBRARIES.find((l) => l.id === 'openssl-3.5')!
-    paste([{ name: 'OpenSSL', version: '3.5.0' }])
+    paste([{ name: 'OpenSSL', version: '3.5.9' }])
     const [item] = lastExport()
     expect(item.fipsStatus).toBe(lib.fipsStatus)
     expect(item.esvStatus).toBe(lib.esvStatus)
     expect(item.fipsStatus).not.toBe('unknown')
+  })
+})
+
+describe('SBOM inventory export: a version the certificate does not name', () => {
+  it('exports "unknown" for OpenSSL 3.5.0 and says why', () => {
+    paste([{ name: 'OpenSSL', version: '3.5.0' }])
+    const [item] = lastExport()
+    expect(item.fipsStatus).toBe('unknown')
+    expect(item.notes).toMatch(/Version 3\.5\.0 is not a module version on the certificate/)
   })
 })
 

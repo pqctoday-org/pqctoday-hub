@@ -31,9 +31,9 @@ interface SectorMigrationRoadmapProps {
 }
 
 const ORG_OPTIONS: { id: OrgSize; label: string }[] = [
-  { id: 'small', label: `Small programme (${SITES_PER_YEAR.small} sites/yr)` },
-  { id: 'medium', label: `Medium programme (${SITES_PER_YEAR.medium} sites/yr)` },
-  { id: 'large', label: `Large programme (${SITES_PER_YEAR.large} sites/yr)` },
+  { id: 'small', label: `Small program (${SITES_PER_YEAR.small} sites/yr)` },
+  { id: 'medium', label: `Medium program (${SITES_PER_YEAR.medium} sites/yr)` },
+  { id: 'large', label: `Large program (${SITES_PER_YEAR.large} sites/yr)` },
 ]
 const BUDGET_OPTIONS: { id: BudgetLevel; label: string }[] = [
   { id: 'constrained', label: 'Constrained (×1.4 duration)' },
@@ -80,7 +80,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
   return (
     <div className="space-y-6">
       <p className="text-sm text-foreground/80">
-        Build a multi-year plan for one sector. Phases are coloured by what drives them — red for
+        Build a multi-year plan for one sector. Phases are colored by what drives them — red for
         forgery (signing roots), amber for HNDL (boundaries) — and any phase that ends after your
         CRQC planning year is flagged. Model estimate; no costs are shown because none could be
         sourced.
@@ -88,7 +88,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
 
       <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-4 flex items-center gap-2">
-          <Building2 size={16} className="text-primary" /> Organisation
+          <Building2 size={16} className="text-primary" /> Organization
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
@@ -105,7 +105,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
             />
           </div>
           <div>
-            <span className="block text-xs text-muted-foreground mb-1">Programme capacity</span>
+            <span className="block text-xs text-muted-foreground mb-1">Program capacity</span>
             <FilterDropdown
               noContainer
               selectedId={inputs.orgSize}
@@ -238,7 +238,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
             <p className="type-stat">{summary.totalMonths} months</p>
           </div>
           <div>
-            <p className="type-small text-muted-foreground">Programme ends</p>
+            <p className="type-small text-muted-foreground">Program ends</p>
             <p className="type-stat">{summary.finishYear}</p>
           </div>
           <div>

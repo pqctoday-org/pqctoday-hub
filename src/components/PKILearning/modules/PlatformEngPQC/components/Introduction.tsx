@@ -71,7 +71,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 Weakened by Grover&apos;s
               </div>
               <ul className="space-y-1 text-xs text-muted-foreground">
-                <li>• AES-128 → 64-bit effective security</li>
+                <li>• AES-128 → smaller margin, still NIST security category 1</li>
                 <li>• SHA-256 → 128-bit pre-image security</li>
                 <li>• HMAC-SHA-256 → still safe (128-bit)</li>
                 <li>• AES-256 → 128-bit effective (safe)</li>
@@ -105,6 +105,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               is available. Even if your certificates expire in 90 days, the data they protected may
               remain sensitive for 10–20 years. This makes TLS key exchange (ECDHE) the most
               critical asset to migrate, ahead of signing keys.
+            </p>
+            <p className="text-sm text-muted-foreground mt-2">
+              Check what is already negotiated. Kubernetes 1.33+ (with clients built on Go 1.24+)
+              and Linkerd 2.19+ use the hybrid group X25519MLKEM768 by default. Istio 1.27+ offers
+              it through its <code>pqc</code> compliance policy.
             </p>
           </div>
         </CollapsibleSection>
@@ -178,8 +183,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
           <p className="text-sm text-muted-foreground">
             Use a <InlineTooltip term="CBOM">Cryptographic Bill of Materials (CBOM)</InlineTooltip>{' '}
-            scanner (Syft, OCI manifest scan, or custom Prometheus queries) to produce a
-            machine-readable inventory of every algorithm OID in your running cluster.
+            to keep a machine-readable inventory. No single tool lists every algorithm in a running
+            cluster: combine image scans (for example Syft output) with certificate checks and
+            observed TLS handshakes.
           </p>
         </CollapsibleSection>
       </div>
@@ -194,8 +200,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Container image signatures anchor the entire supply chain trust model. If the signing
             key is broken, every image in your registry can be forged. Current tools —
             <InlineTooltip term="cosign">cosign</InlineTooltip> and{' '}
-            <InlineTooltip term="Notation">Notation</InlineTooltip> — use ECDSA P-256, which
-            Shor&apos;s algorithm breaks in polynomial time.
+            <InlineTooltip term="Notation">Notation</InlineTooltip> — commonly use ECDSA P-256
+            (Notation also supports RSA-PSS). Shor&apos;s algorithm breaks both.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -206,7 +212,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <div>
                   Signature size: <span className="font-mono text-foreground">64 B</span>
                 </div>
-                <div>OCI format: COSE Sign1 / JWS</div>
+                <div>Format: Notation uses JWS or COSE; cosign uses a Sigstore bundle</div>
                 <div className="text-status-error font-medium">
                   Quantum-vulnerable — Shor&apos;s breaks P-256
                 </div>
@@ -219,9 +225,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <div>
                   Signature size: <span className="font-mono text-foreground">3,309 B</span>
                 </div>
-                <div>OCI format: COSE Sign1 (PQC profile)</div>
+                <div>Format: no ML-DSA image-signing profile is documented for either tool</div>
                 <div className="text-status-success font-medium">
-                  Quantum-safe — NIST standardised 2024
+                  Quantum-safe — NIST standardized 2024
                 </div>
               </div>
             </div>
@@ -259,7 +265,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <span>
                 <strong className="text-foreground">SLH-DSA for SBOMs</strong> — stateless
                 hash-based signatures preferred for long-lived attestation documents (20+ year
-                validity). See the{' '}
+                validity). SLH-DSA is not part of CNSA 2.0, so US national security systems cannot
+                use it for this. See the{' '}
                 <Link to="/learn/sbom" className="text-primary hover:underline">
                   SBOM module
                 </Link>{' '}
@@ -269,11 +276,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div className="flex items-start gap-2">
               <ArrowRight size={14} className="text-primary shrink-0 mt-0.5" />
               <span>
-                <strong className="text-foreground">Docker Content Trust (DCT)</strong> — being
-                fully retired with the Notary v1 service (shutdown date: 8 December 2026, now past;
-                the upstream Notary v1 codebase is no longer maintained). Docker names
-                Sigstore/Cosign and Notation as the alternatives; its guidance says nothing about
-                post-quantum signatures.
+                <strong className="text-foreground">Docker Content Trust (DCT)</strong> — retired
+                with the Notary v1 service (shutdown date: 8 December 2026; the upstream Notary v1
+                codebase is no longer maintained). Docker names Sigstore/Cosign and Notation as the
+                alternatives; its guidance says nothing about post-quantum signatures.
               </span>
             </div>
           </div>
@@ -288,40 +294,40 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         >
           <p className="text-muted-foreground">
             Infrastructure-as-Code tools bake classical cryptography into defaults that persist for
-            years without active change. Terraform, Helm, and cert-manager all default to RSA-2048
-            or ECDSA P-256 — every resource provisioned without explicit PQC configuration is a
+            years without active change. Terraform, Helm, and cert-manager all default to classical
+            keys (RSA or ECDSA) — every resource provisioned without explicit PQC configuration is a
             quantum-vulnerable asset.
           </p>
 
           <div className="space-y-3">
             {[
               {
-                tool: 'cert-manager ClusterIssuer',
+                tool: 'cert-manager Certificate',
                 problem:
-                  'Default key type is RSA-2048. Every cert issued from this root is quantum-vulnerable.',
-                fix: 'The cert-manager Certificate privateKey.algorithm field accepts RSA, ECDSA or Ed25519 only; obtain ML-DSA certificates from an issuer that supports them, for example Vault PKI or EJBCA.',
+                  'The default private key is RSA-2048, so a certificate that doesn’t set another algorithm is quantum-vulnerable.',
+                fix: 'cert-manager 1.22 adds ML-DSA as an alpha feature for its SelfSigned and CA issuers (feature gate MLDSAPrivateKeys, off by default). Otherwise obtain ML-DSA certificates from an issuer that supports them, for example Vault PKI or EJBCA.',
               },
               {
                 tool: 'HashiCorp Vault PKI role',
                 problem: 'Default key_type=rsa, key_bits=2048. All pipeline auth certs use RSA.',
-                fix: 'Set key_type=ml-dsa-44 in Vault PKI role (planned — monitor Vault PQC roadmap).',
+                fix: 'Vault 2.2.0+ PKI supports ML-DSA: set key_type=ml-dsa and parameter_set=ml-dsa-44 in the role, under an ML-DSA issuing CA.',
               },
               {
                 tool: 'nginx-ingress Helm chart',
                 problem:
-                  'Default ssl-ecdh-curve=X25519:P-256. All HTTPS sessions use ECDHE key exchange.',
-                fix: 'Add X25519MLKEM768 to ssl-ecdh-curve. This provides ML-KEM hybrid key exchange.',
+                  'Default ssl-ecdh-curve is "auto": the OpenSSL build picks the groups. A build older than 3.5 offers only classical key exchange.',
+                fix: 'List X25519MLKEM768 first in ssl-ecdh-curve. The community ingress-nginx controller was retired in March 2026 (no more security fixes), so plan its replacement and set the same group there.',
               },
               {
                 tool: 'Terraform (AWS ACM)',
                 problem:
                   'aws_acm_certificate defaults to RSA_2048. The certificate key is an authentication (forgery) risk; the ALB/CloudFront TLS key exchange is the HNDL target.',
-                fix: 'Enable PQC TLS policy at ALB level for hybrid key exchange (check AWS docs for current policy name).',
+                fix: 'On the ALB, select a post-quantum TLS policy such as ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09. ACM certificate requests offer RSA and ECDSA keys only; ML-DSA certificates come from AWS Private CA.',
               },
               {
                 tool: 'kubeconfig client certs',
                 problem:
-                  'CI/CD deploy certs are ECDSA P-256 (a forgery risk). The ECDHE key exchange in kubectl sessions is the harvest-now-decrypt-later target.',
+                  'CI/CD deploy certs are ECDSA P-256 (a forgery risk). The key exchange in kubectl sessions is the harvest-now-decrypt-later target; Kubernetes 1.33+ already uses the hybrid group when the client supports it.',
                 fix: 'Rotate to an ML-DSA-44 client certificate from an ML-DSA-capable issuer (for example Vault PKI or EJBCA).',
               },
             ].map((item) => (
@@ -348,9 +354,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Policy-as-Code ensures that quantum-vulnerable algorithm choices are caught at admission
             time — before resources enter the cluster. Both{' '}
             <InlineTooltip term="OPA (Open Policy Agent)">OPA Gatekeeper</InlineTooltip> and{' '}
-            <InlineTooltip term="Kyverno">Kyverno</InlineTooltip> can block RSA/ECDSA algorithm OIDs
-            in cert-manager Certificate resources, Ingress TLS annotations, and image signature
-            attestations.
+            <InlineTooltip term="Kyverno">Kyverno</InlineTooltip> can block RSA and ECDSA in
+            cert-manager Certificate resources and check Ingress TLS annotations. Blocking classical
+            image signatures is a target state, because the signing tools have to support
+            post-quantum signatures first.
           </p>
 
           <div className="space-y-2 text-sm text-muted-foreground">
@@ -359,16 +366,18 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <span>
                 <strong className="text-foreground">OPA admission policy (Rego v1)</strong> —
                 evaluates cert-manager Certificate.spec.privateKey.algorithm; rejects anything other
-                than the pinned MLDSA profile in Step 4 (an alpha sample: released cert-manager does
-                not yet accept it).
+                than the pinned MLDSA profile in Step 4 (an alpha sample: cert-manager added ML-DSA
+                as an alpha feature in 1.22).
               </span>
             </div>
             <div className="flex items-start gap-2">
               <ArrowRight size={14} className="text-primary shrink-0 mt-0.5" />
               <span>
-                <strong className="text-foreground">Kyverno ClusterPolicy</strong> — verifyImages
-                rule requires ML-DSA-65 cosign or Notation signature on all Pods in production
-                namespace. Blocks unsigned or ECDSA-only images.
+                <strong className="text-foreground">Kyverno ImageValidatingPolicy</strong> — a
+                target state, not a working rule today: a policy that accepts only images with an
+                ML-DSA-65 cosign signature. Kyverno 1.20 no longer runs the older ClusterPolicy
+                format. No current Cosign, Notation or Kyverno release documents ML-DSA image
+                signature verification.
               </span>
             </div>
             <div className="flex items-start gap-2">
@@ -386,8 +395,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <ArrowRight size={14} className="text-primary shrink-0 mt-0.5" />
               <span>
                 <strong className="text-foreground">Rollout strategy</strong> — deploy in Audit mode
-                first (validationFailureAction: Audit), baseline violations for 2 weeks, then switch
-                to Enforce after remediation window.
+                first (in Kyverno, validationActions: [Audit]), record violations for 2 weeks, then
+                switch to Deny after the remediation window.
               </span>
             </div>
           </div>
@@ -521,10 +530,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </div>
 
           <p className="text-sm text-muted-foreground">
-            <strong className="text-foreground">Key insight:</strong> Phases 1 and 2 (Root CA + TLS
-            Key Exchange) address HNDL directly and should begin immediately, regardless of your
-            CRQC timeline estimate. Even if a CRQC is 15 years away, encrypted traffic recorded
-            today will be decryptable once it arrives.
+            <strong className="text-foreground">Key insight:</strong> Phase 2 (TLS key exchange)
+            addresses HNDL: even if a CRQC is 15 years away, traffic recorded today with classical
+            key exchange will be decryptable once it arrives. Phase 1 (root CA) addresses future
+            forgery. Both depend only on the inventory, so they can run side by side; start both
+            early.
           </p>
 
           <div className="flex flex-wrap gap-2 mt-2">

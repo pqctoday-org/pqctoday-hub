@@ -53,3 +53,21 @@ describe('MLS lesson: combiner and software-token custody', () => {
     expect(text).toMatch(/still exist in that process/i)
   })
 })
+
+describe('MLS lesson: who re-keys what, and what the provider runs', () => {
+  it('says a Commit refreshes the filtered direct path', () => {
+    expect(chapter('treekem')).toMatch(/filtered direct path/i)
+  })
+
+  it('does not list ML-KEM as still to be wired, and says ML-DSA is not', () => {
+    const text = chapter('pq-roadmap')
+    expect(text).toMatch(/already runs ML-KEM-768/i)
+    expect(text).toMatch(/ML-DSA\) are not wired/i)
+    expect(text).not.toMatch(/without re-keying/i)
+  })
+
+  it('explains KeyPackage, Welcome and ReInit', () => {
+    const text = chapter('what-is-mls')
+    for (const term of ['KeyPackages', 'Welcome', 'ReInit']) expect(text).toContain(term)
+  })
+})

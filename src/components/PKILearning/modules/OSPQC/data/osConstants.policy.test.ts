@@ -21,7 +21,7 @@ describe('RHEL crypto-policies row in the system TLS policy table', () => {
 describe('Ubuntu row in the system TLS policy table', () => {
   const ubuntu = SYSTEM_TLS_POLICIES.find((p) => p.id === 'ubuntu-openssl')!
 
-  it('is labelled for both Ubuntu releases, so the 26.04 path is reachable', () => {
+  it('is labeled for both Ubuntu releases, so the 26.04 path is reachable', () => {
     expect(ubuntu.os).toBe('Ubuntu 24.04 / 26.04 LTS')
   })
 

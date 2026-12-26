@@ -133,8 +133,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             depends on how long the device and its trust anchors stay in the field. NSA&apos;s CNSA
             2.0 FAQ (v2.2, p.13) notes that in many firmware-signing cases the validation algorithm
             is not easily updated, so firmware-signing algorithms are &ldquo;frequently locked in
-            for the life of a system&rdquo;. Harvest-now-decrypt-later applies to confidentiality,
-            such as the TLS key exchange that carries remote attestation, not to signatures.
+            for the life of a system&rdquo;. For National Security Systems the same FAQ sets the
+            dates: new acquisitions must use CNSA 2.0 by January 1, 2027, equipment that cannot
+            support it must be phased out by December 31, 2030, and CNSA 2.0 is mandated by December
+            31, 2031, each unless otherwise noted (p.17&ndash;18). It adds that, &ldquo;starting in
+            2027, no new product for NSS should have a burned-in root of trust relying on a non-QR
+            primitive&rdquo; (p.24; QR means quantum-resistant). Harvest-now-decrypt-later applies
+            to confidentiality, such as the TLS key exchange that carries remote attestation, not to
+            signatures.
           </p>
         </div>
 
@@ -186,11 +192,27 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
         <p>
           The <strong>db size impact</strong> is a key operational concern: a minimal self-signed
-          ML-DSA-65 X.509 certificate is about <strong>5.5 KB</strong> (5,538 B) against about{' '}
-          <strong>0.8 KB</strong> (809 B) for RSA-2048, measured with OpenSSL 3.6.3. Certificates
-          with more fields are larger. Secure Boot variable storage is platform-specific; firmware
-          reports it through QueryVariableInfo() (UEFI 2.11 section 8.2.4). A full PQC db migration
-          may require platform NVRAM reallocation — verify UEFI NVRAM capacity before planning.
+          ML-DSA-65 X.509 certificate is about <strong>5,538 B</strong> against about{' '}
+          <strong>809 B</strong> for RSA-2048, measured with OpenSSL 3.6.3. Certificates with more
+          fields are larger. Secure Boot variable storage is platform-specific; firmware reports it
+          through QueryVariableInfo() (UEFI 2.11 section 8.2.4). A full PQC db migration may require
+          platform NVRAM reallocation — verify UEFI NVRAM capacity before planning.
+        </p>
+
+        <p>
+          KEK and db certificates are being replaced now, for a reason unrelated to post-quantum
+          algorithms: Microsoft&rsquo;s 2011 Secure Boot certificates began expiring in June 2026,
+          and 2023 certificates take their place. Devices without the new ones still start and run,
+          but can no longer receive new protections for the early boot process (
+          <a
+            href="https://support.microsoft.com/help/5062710"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            Microsoft: Windows Secure Boot certificate expiration and CA updates
+          </a>
+          ).
         </p>
 
         {/* Boot chain visual */}
@@ -356,12 +378,35 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
             Dual-Signature Hybrid Pattern
           </div>
           <p className="text-xs text-muted-foreground">
-            During the transition period, firmware images can carry both an RSA-2048 and ML-DSA-65
-            signature. Legacy systems that do not support ML-DSA fall back to RSA verification. New
-            systems validate the ML-DSA signature. This dual-signature approach requires careful
-            UEFI variable budget planning — the combined overhead is approximately 3,565 B (3,309 B
-            ML-DSA-65 + 256 B RSA-2048 ≈ 3,565 B) per signed component; with an RSA-4096 second
-            signature it is about 3,821 B (3,309 B + 512 B).
+            One possible transition pattern is a firmware image that carries both an RSA-2048 and an
+            ML-DSA-65 signature: systems that cannot check ML-DSA verify the RSA one, and newer
+            systems verify the ML-DSA one. UEFI Secure Boot does not offer this today: the UEFI 2.11
+            Secure Boot rules use RSA to authorize changes to the Secure Boot variables and name no
+            ML-DSA, so it waits for specification and firmware support. Some vendors already
+            dual-sign their own firmware updates (Dell states classical plus LMS). This
+            dual-signature approach requires careful UEFI variable budget planning — the combined
+            overhead is 3,565 B (3,309 B ML-DSA-65 + 256 B RSA-2048) per signed component; with an
+            RSA-4096 second signature it is about 3,821 B (3,309 B + 512 B).
+          </p>
+        </div>
+
+        <div className="p-4 space-y-2">
+          <h3 className="type-block-title">What Microsoft plans for Windows</h3>
+          <p className="text-xs text-muted-foreground">
+            ML-DSA-65 is this lesson&apos;s example, not the Windows choice. Microsoft&apos;s{' '}
+            <a
+              href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/pqc-uefi-secure-boot-requirements-windows-devices?view=windows-11"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline underline-offset-2"
+            >
+              guidance for device makers
+            </a>{' '}
+            (updated 10 December 2026) says systems must plan to support the composite signature
+            MLDSA87-ECDSA-P384-SHA512, and that ML-DSA on its own is not a substitute. It asks for
+            at least 256 KB of UEFI variable storage and a maximum variable size of at least 128 KB.
+            Microsoft plans to add the capability in its 2027 Windows feature update, off by
+            default, and targets the 2028 release to make it the default on qualifying new devices.
           </p>
         </div>
 
@@ -385,11 +430,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           <div className="p-3 space-y-2">
             <h4 className="type-block-title">1. The verifier: algorithm tests (CAVP)</h4>
             <p className="text-xs text-muted-foreground">
-              NIST&apos;s ACVP specification drafts include signature verification for ML-DSA
-              (ML-DSA / sigVer / FIPS204) and for LMS (LMS / sigVer). Both use the test type AFT
-              (algorithm functional test). For LMS:
+              NIST&apos;s ACVP specifications include signature verification for ML-DSA (ML-DSA /
+              sigVer / FIPS204) and for LMS (LMS / sigVer). Both use the test type AFT (algorithm
+              functional test). For LMS:
             </p>
-            <LabQuote source="ACVP draft-celi-acvp-lms-01, 2 October 2026">
+            <LabQuote source="ACVP draft-celi-acvp-lms-01, 16 December 2026">
               The ACVP server generates a series of signatures to communicate to the IUT. The IUT is
               REQUIRED to determine the validity of the signature given the tree structure, key, and
               message.
@@ -399,7 +444,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               part of the signature (commitment, z or hint); each changed version is not a valid
               signature. The same specification says what ACVP does not test:
             </p>
-            <LabQuote source="ACVP draft-celi-acvp-ml-dsa-01, 2 October 2026, section 6.2.2">
+            <LabQuote source="ACVP draft-celi-acvp-ml-dsa-01, 16 December 2026, section 6.2.2">
               An ACVP server will not test the zeroization of intermediate values, security strength
               of the deterministic random bit generators (DRBGs), or incorrect length signatures or
               public keys.
@@ -882,7 +927,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               </p>
               <p>
                 Source: <LibCite std={TPM_PART_1}>TCG TPM 2.0 Library v185, Part 1</LibCite>{' '}
-                (sections on Platform Configuration Registers and on initialisation).
+                (sections on Platform Configuration Registers and on initialization).
               </p>
             </div>
             <div className="p-3 text-xs text-muted-foreground space-y-1">
@@ -1025,7 +1070,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               title: 'Firmware Update Pipeline',
               icon: Route,
               description:
-                'Automated firmware update systems (iDRAC, iLO, iSUM) must validate ML-DSA signatures before applying updates. Update catalogs and manifests must use ML-DSA-65 throughout.',
+                'Update systems need to verify a post-quantum signature before applying an update. Dell and HPE state LMS for their firmware; ML-DSA is another option.',
             },
             {
               title: 'Attestation at Scale',
@@ -1057,14 +1102,14 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                   'Catalog all firmware signing keys, identify platforms, assess UEFI NVRAM capacity, engage OEM vendors for PQC timelines.',
               },
               {
-                phase: 'Phase 2: Dual-Signature Deployment (2026–2027)',
+                phase: 'Phase 2: Dual-Signature Preparation (2026–2027)',
                 description:
-                  'Deploy firmware with hybrid RSA + ML-DSA signatures. Begin PK/KEK/db migration on new platforms. EDK2 OVMF for lab validation.',
+                  'Use post-quantum firmware-update signing where your vendor already offers it (Dell and HPE state LMS). Test a hybrid RSA + ML-DSA boot chain in the lab, for example with EDK2 OVMF development builds. Production use and PK/KEK/db migration wait for UEFI specification and firmware support.',
               },
               {
                 phase: 'Phase 3: Full PQC (2027–2030)',
                 description:
-                  'Retire RSA-only firmware signing. Complete PK/KEK/db migration on all production platforms. Enable ML-DSA-only mode once legacy systems are retired.',
+                  'As specification and firmware support allow, retire RSA-only firmware signing and complete PK/KEK/db migration on all production platforms. Enable ML-DSA-only mode once legacy systems are retired.',
               },
             ].map((p) => (
               <div key={p.phase} className="flex items-start gap-3 p-3">

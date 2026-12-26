@@ -509,7 +509,7 @@ export const MigrationRiskMatrix: React.FC = () => {
               {[
                 {
                   year: 2025,
-                  label: 'PCI DSS 4.0 in force (Mar 2025)',
+                  label: 'PCI DSS v4.0.1 new requirements apply (31 Mar 2025)',
                   color: 'text-status-warning',
                 },
                 { year: 2030, label: 'RSA/ECC deprecated after 2030', color: 'text-status-error' },

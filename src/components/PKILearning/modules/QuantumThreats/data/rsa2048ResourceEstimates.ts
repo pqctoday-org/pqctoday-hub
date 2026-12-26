@@ -469,7 +469,7 @@ export const RSA2048_ESTIMATES: RsaResourceEstimate[] = [
  * physical qubit cost of factoring 2048 bit RSA integers". Values from the plotting script in
  * the paper's Zenodo upload (doi:10.5281/zenodo.15347487); they match Gidney & Ekerå (2019)
  * Table 2.
- * Runtimes are not normalised there, so this series has no time axis.
+ * Runtimes are not normalized there, so this series has no time axis.
  */
 export const RSA2048_QUBIT_HISTORY: { year: number; label: string; physicalQubits: number }[] = [
   { year: 2010, label: 'Jones et al.', physicalQubits: 620e6 },

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { computeVendorScorecards } from './VendorScorecardBuilder'
+import { computeVendorScorecards, DIMENSIONS, resolveProductNames } from './VendorScorecardBuilder'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 
 const item = (productId: string, vendorName: string): SoftwareItem =>
@@ -65,5 +65,16 @@ describe('computeVendorScorecards (per-vendor, not blended)', () => {
     })
     expect(unassessed.overall).toBeNull()
     expect(zero.overall).toBe(0)
+  })
+})
+
+describe('FIPS 140-3 tick', () => {
+  const fips = DIMENSIONS.find((d) => d.id === 'fips-validation')!
+
+  it('does not count a certificate held only by a separate edition of the product', () => {
+    const [awsLc] = resolveProductNames(['aws-lc'])
+    const [bcJava] = resolveProductNames(['bouncy-castle-java'])
+    expect(fips.autoDetect!(awsLc)).toBe(true)
+    expect(fips.autoDetect!(bcJava)).toBe(false)
   })
 })

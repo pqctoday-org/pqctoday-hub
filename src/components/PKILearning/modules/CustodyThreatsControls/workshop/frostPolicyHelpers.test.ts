@@ -27,6 +27,22 @@ describe('W1 blind vs clear signing helpers', () => {
   })
 })
 
+describe('W1 Bybit-pattern payload', () => {
+  it('reads as a transfer and is caught by its operation field', () => {
+    const attack = buildW1Payload('delegatecall-upgrade')
+    expect(attack.calldataHex.slice(0, 10)).toBe(
+      buildW1Payload('transfer').calldataHex.slice(0, 10)
+    )
+    expect(attack.method).toBe('transfer(address,uint256)')
+    expect(attack.operation).toBe(1)
+    expect(evaluateW1Policy(attack, 'parse-and-policy').allowedToSign).toBe(false)
+    // The same bytes sent as a plain call are not flagged as a delegatecall.
+    expect(
+      evaluateW1Policy({ ...attack, operation: 0 }, 'parse-only').decoded.isDelegatecallOrUpgrade
+    ).toBe(false)
+  })
+})
+
 describe('W2 quorum gate helpers', () => {
   const baseProposal = {
     txId: 'TX-101',
@@ -141,6 +157,23 @@ describe('W4 combination builder & W6 agent wallet scope', () => {
     expect(full.blockedCount).toBe(4)
   })
 
+  it('blocks the signing-service pattern on in-boundary policy, not on MPC', () => {
+    const base = {
+      accountProfile: 'exchange-hot' as const,
+      hasInBoundaryPolicyHsm: false,
+      hasMpcSeparateDomains: false,
+      hasEnclaveCosigner: false,
+      hasAttestedApproverDisplay: false,
+      hasTimelockAndExpiry: false,
+    }
+    const binance = (sel: typeof base) =>
+      evaluateControlCombination(sel).incidentStatuses.find((s) => s.id === 'binance-api')?.blocked
+    expect(binance({ ...base, hasInBoundaryPolicyHsm: true })).toBe(true)
+    expect(binance({ ...base, hasEnclaveCosigner: true })).toBe(true)
+    expect(binance({ ...base, hasMpcSeparateDomains: true })).toBe(false)
+    expect(evaluateControlCombination(base).residualRisks[0]).toContain('nothing in the signer')
+  })
+
   it('emits conditional W4 Rule G1 assumptions for MPC and in-boundary policy HSM toggles', () => {
     const baseOnly = evaluateControlCombination({
       accountProfile: 'treasury',
@@ -196,7 +229,18 @@ describe('W4 combination builder & W6 agent wallet scope', () => {
       credentialTtlMinutes: 30,
       keyLocation: 'enclave-or-hsm',
     })
-    expect(unblocked.find((o) => o.id === 'prompt-injected-payee')?.stopped).toBe(false)
+    // The allowlist alone refuses a payee that is not on it.
+    expect(unblocked.find((o) => o.id === 'prompt-injected-payee')?.stopped).toBe(true)
+
+    const noGate = evaluateAgentScope({
+      perTxCapUsd: 5000,
+      dailyCapUsd: 2000,
+      allowlistEnforcedInSigner: false,
+      humanApprovalAboveUsd: 5000,
+      credentialTtlMinutes: 30,
+      keyLocation: 'enclave-or-hsm',
+    })
+    expect(noGate.find((o) => o.id === 'prompt-injected-payee')?.stopped).toBe(false)
   })
 
   it('stops all 3 agent mistakes when enclave/HSM isolation, allowlist, tight caps, and short TTL are set', () => {

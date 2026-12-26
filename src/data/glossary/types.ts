@@ -14,6 +14,11 @@ export interface GlossaryTerm {
   plainDefinition?: string
   /** The plain-language definition shown when the reader looks the term up by its acronym, where it is worded differently. */
   plainDefinitionAcronym?: string
+  /**
+   * Optional two-sentence plain-English spatial or physical intuition shown ahead of formal mathematical
+   * definitions on core cryptography and lattice/hash/code-based glossary entries.
+   */
+  plainIntuition?: string
   technicalNote?: string
   /**
    * The link a visitor follows from the term: a Learn lesson path (`/learn/...`) or another page

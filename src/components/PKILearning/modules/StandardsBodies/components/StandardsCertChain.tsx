@@ -94,7 +94,7 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        Each scenario below is one chain from algorithm standard to certification programme to
+        Each scenario below is one chain from algorithm standard to certification program to
         compliance mandate, with its three links shown in mixed order. For each link, decide which
         job it does. You get feedback straight away, and a link you place correctly can be opened to
         read why. When all three are placed, the chain falls into order.

@@ -69,6 +69,32 @@ describe('Platform migration planner: rollback guidance', () => {
   })
 })
 
+describe('Platform migration planner: admission rollback', () => {
+  it('asks questions that Yes and No can answer', () => {
+    openRollbackTree()
+    answer('Yes')
+    expect(text()).toMatch(
+      /Is the failure on key exchange \(ML-KEM\), not certificate validation\?/
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
+    answer('No')
+    answer('Yes')
+    expect(text()).toMatch(
+      /Is the failure "no valid signature" \(rather than "wrong algorithm"\)\?/
+    )
+  })
+
+  it('patches the image policy with a merge patch, which custom resources require', () => {
+    openRollbackTree()
+    answer('No')
+    answer('Yes')
+    answer('No')
+    expect(text()).toMatch(
+      /kubectl patch imagevalidatingpolicy require-pqc-image-signature --type=merge -p/
+    )
+  })
+})
+
 describe('Platform migration planner: certificate monitoring wording', () => {
   it('inventories certificate algorithms from a documented source instead of prescribing exporter alert rules', () => {
     render(<PlatformMigrationPlanner />)

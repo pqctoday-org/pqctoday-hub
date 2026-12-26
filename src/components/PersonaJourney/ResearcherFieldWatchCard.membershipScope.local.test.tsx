@@ -48,14 +48,14 @@ describe('unique reference aggregate retains category detail', () => {
     render(<ResearcherFieldWatchCard />)
     expect(screen.getByTestId('corpus-deprecated')).toHaveTextContent('1 record')
     expect(screen.getByTestId('field-watch-punchline')).toHaveTextContent(
-      'Unique Hub catalogue records marked deprecated: 1.'
+      'Unique Hub catalog records marked deprecated: 1.'
     )
     expect(screen.getByText(/Each reference ID counts once/)).toBeVisible()
     expect(summary.fields.map((f) => f.deprecatedCount)).toEqual([1, 1])
     expect(summary.topics[0].deprecatedCount).toBe(1)
     expect(screen.getByTestId('corpus-deprecated')).not.toHaveTextContent('docs')
     expect(
-      screen.getByText(/Hub catalogue status is not evidence of a scientific retraction/)
+      screen.getByText(/Hub catalog status is not evidence of a scientific retraction/)
     ).toBeVisible()
   })
 

@@ -1061,7 +1061,7 @@ export const HybridCertFormats: React.FC = () => {
           {CURRENT_HYBRID_CERT_FORMATS.map(renderFormatCard)}
         </div>
 
-        {/* Advanced examples — specialised or illustrative, generated on request */}
+        {/* Advanced examples — specialized or illustrative, generated on request */}
         {ADVANCED_HYBRID_CERT_FORMATS.length > 0 && (
           <section aria-labelledby="advanced-examples-heading" className="space-y-3">
             <div>
@@ -1069,7 +1069,7 @@ export const HybridCertFormats: React.FC = () => {
                 Advanced examples
               </h3>
               <p className="text-xs text-muted-foreground">
-                Specialised mechanisms that are not part of Generate All: Certificate Discovery (an
+                Specialized mechanisms that are not part of Generate All: Certificate Discovery (an
                 active draft whose OIDs are not assigned yet, so its encoding here is illustrative)
                 and the RFC 9925 unsigned certificate (a container that is never valid in a
                 certification path).

@@ -267,8 +267,7 @@ export const JWEEncryption: React.FC = () => {
           >
             draft-ietf-jose-hpke-encrypt-22
           </a>{' '}
-          (RFC Editor queue, editing in progress as of December 2026) defines how HPKE carries a
-          JWE, and{' '}
+          (in the RFC Editor queue as of December 2026) defines how HPKE carries a JWE, and{' '}
           <a
             href="https://www.ietf.org/archive/id/draft-ietf-jose-hpke-pq-pqt-02.txt"
             target="_blank"
@@ -277,14 +276,15 @@ export const JWEEncryption: React.FC = () => {
           >
             draft-ietf-jose-hpke-pq-pqt-02
           </a>{' '}
-          registers the ML-KEM suites used here. This workshop checks its examples against revision
-          -02 (25 October 2026), an active JOSE working-group Internet-Draft. Compared with -01,
-          that revision adds references for the KEM serialization and drops the sentence preferring
-          hybrid suites; the HPKE-8, -9, -10, -12 and -13 parameters and the published examples are
-          unchanged. All operations run real crypto in your browser, and the code is checked against
-          the examples published in that draft. Because it is still an Internet-Draft rather than a
-          published RFC, algorithm identifiers could still change before final publication. An
-          earlier direct-KEM design (draft-ietf-jose-pqc-kem-06) was dropped for JOSE in 2026.
+          defines the ML-KEM suites used here, which IANA has not registered yet. This workshop
+          checks its examples against revision -02 (25 October 2026), an active JOSE working-group
+          Internet-Draft. Compared with -01, that revision adds references for the KEM serialization
+          and drops the sentence preferring hybrid suites; the HPKE-8, -9, -10, -12 and -13
+          parameters and the published examples are unchanged. All operations run real crypto in
+          your browser, and the code is checked against the examples published in that draft.
+          Because it is still an Internet-Draft rather than a published RFC, algorithm identifiers
+          could still change before final publication. An earlier direct-KEM design
+          (draft-ietf-jose-pqc-kem-06) no longer covers JOSE.
         </p>
       </div>
 

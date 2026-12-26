@@ -13,9 +13,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'iot-pqc',
-  lastReviewed: '2026-10-01',
+  lastReviewed: '2026-12-24',
   version: '2.0.1',
-  lastEdited: '2026-11-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     // The yardstick first: RFC 7228 defines Classes 0-2 and the 7228bis draft

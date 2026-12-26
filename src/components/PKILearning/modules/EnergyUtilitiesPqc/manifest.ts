@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'energy-utilities-pqc',
   whyThisMatters:
-    'Protection-relay GOOSE/SV frames cannot carry asymmetric PQC signatures inside a 4 ms tripping window, and field IEDs/smart meters stay deployed for 15–25 years — utilities must separate real-time symmetric data planes from PQC-protected key distribution and gateway boundaries.',
+    'PQC signatures do not fit in one protection-relay GOOSE/SV frame, a trip message must arrive within 3 ms, and field IEDs/smart meters stay deployed for 15–25 years — utilities must separate real-time symmetric data planes from key distribution and gateway boundaries that need post-quantum protection.',
   learnSections: [
     { id: 'grid-threat-model', label: 'Grid Threat Model & Assets' },
     { id: 'substation-and-scada', label: 'Substation & SCADA Protocols' },

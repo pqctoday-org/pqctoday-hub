@@ -60,9 +60,20 @@ describe('Compliance Strategy: country table', () => {
     const text = stepText('audit')
     expect(text).toMatch(/MAS\/TCRS\/2024\/01 \(20 February 2024\)/)
     expect(text).toMatch(/28 July 2026 MAS said it will issue supervisory expectations/)
-    expect(text).toMatch(/draft Quantum-Safe Migration Handbook \(version 0\.1, 23 October 2025\)/)
-    expect(text).toMatch(/voluntary and not prescriptive/)
+    expect(text).toMatch(/Version 1 of the Quantum-Safe Migration Handbook \(16 July 2026\)/)
+    expect(text).toMatch(/informational and not mandatory or prescriptive/)
+    expect(text).toMatch(/proposal is not yet final and would not be legally binding/)
+    expect(text).not.toMatch(/had not yet been issued|draft Quantum-Safe Migration Handbook/)
     expect(text).not.toMatch(/No hard mandate yet/)
+  })
+
+  it('states the dated French and Israeli items with who they bind', () => {
+    const text = stepText('audit')
+    expect(text).toMatch(
+      /from 2027 for the most critical products and from 2028 for other products/
+    )
+    expect(text).toMatch(/initial quantum preparedness plan.*by January 2026/)
+    expect(text).not.toMatch(/No PQC deadline found: the INCD/)
   })
 
   it('does not give the Czech Republic a 2027 deadline or a first-in-the-EU claim', () => {

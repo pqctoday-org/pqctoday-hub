@@ -21,7 +21,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'vendor-scorecard',
-    text: 'Select your products in step 1, then score two vendors on the same PQC readiness dimensions in the Vendor Scorecard and compare the totals.',
+    text: 'Select your products in Migrate (step 1 lists them), then score two vendors on the same PQC readiness dimensions in the Vendor Scorecard and compare the totals.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.VendorRiskModule })),

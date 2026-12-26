@@ -55,7 +55,7 @@ export interface CryptoMechanismFamily {
    */
   replaces?: string[]
   /**
-   * Classical families with NO standardised PQC successor say why, so the
+   * Classical families with NO standardized PQC successor say why, so the
    * driftguard's "every classical asymmetric family is replaced" rule can
    * admit them explicitly rather than by omission (BLS, Schnorr).
    */
@@ -285,7 +285,7 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     // invented; the CycloneDX family value carries the identity instead.
     oids: [],
     noReplacementReason:
-      'No standardised PQC successor for pairing-based aggregate signatures; chains using BLS are researching lattice aggregation, none is on a standards track.',
+      'No standardized PQC successor for pairing-based aggregate signatures; chains using BLS are researching lattice aggregation, none is on a standards track.',
   },
   {
     // Added 2026-12-08 for KZG (Kate-Zaverucha-Goldberg) polynomial commitments, the pairing-based
@@ -301,7 +301,7 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     cycloneDxFamilies: [],
     oids: [],
     noReplacementReason:
-      'No standardised PQC successor for pairing-based polynomial commitments; hash-based commitments (as in FRI and STARK proofs) are the research direction, and none is on a standards track.',
+      'No standardized PQC successor for pairing-based polynomial commitments; hash-based commitments (as in FRI and STARK proofs) are the research direction, and none is on a standards track.',
   },
   {
     // Added 2026-08-16 — Polkadot/Substrate's default account-signing scheme
@@ -330,7 +330,7 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     // not an IETF/NIST curve registration.
     oids: [],
     noReplacementReason:
-      'Schnorr/sr25519 have no standardised PQC successor; the practical successor is a signature-scheme change (ML-DSA/SLH-DSA) at the chain level, which the chain rows claim directly.',
+      'Schnorr/sr25519 have no standardized PQC successor; the practical successor is a signature-scheme change (ML-DSA/SLH-DSA) at the chain level, which the chain rows claim directly.',
   },
   {
     // Added 2026-08-16 — confirmed real via the industry-landscape gap

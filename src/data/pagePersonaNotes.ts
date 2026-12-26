@@ -39,7 +39,7 @@ export type PagePersonaNotes = Record<PersonaId, string>
 export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
   '/': {
     executive:
-      'Pick Executive and choose the question — mandate, risk, roadmap, deadlines, evidence or the whole programme — each board leads with your next step, and the cards and proof behind it are one click away under "More for this question".',
+      'Pick Executive and choose the question — mandate, risk, roadmap, deadlines, evidence or the whole program — each board leads with your next step, and the cards and proof behind it are one click away under "More for this question".',
     grc: 'Pick GRC and choose the question — what applies, what is already proven, the controls, the risk register, vendor assurance or what "done" means — before any tool asks you for an inventory.',
     developer:
       'Pick Developer and choose the question: the pilot board runs a real hybrid ML-KEM + X25519 key exchange in this tab in minutes; the others cover parameter sets, inventory, sizes, deadlines and closure.',
@@ -58,21 +58,21 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
       'Licensing exposure is part of vendor risk: the "Top assignee" view shows who has filed the most claims over the implementations your suppliers ship.',
     grc: 'A patent filing is dated evidence of prior work; "Filing activity over time" shows when each family of claims was first written down.',
     developer:
-      'Filter to "Core invention" and "PQC only" to see the constructions that carry real claims before you standardise your own envelope or hybrid format.',
+      'Filter to "Core invention" and "PQC only" to see the constructions that carry real claims before you standardize your own envelope or hybrid format.',
     architect:
       'Use "Map to FIPS 203/4/5" to see which patents touch the standards you are designing against; hybrid schemes have their own filter.',
     researcher:
       'The "Corpus scope" control switches between all filings and the core-invention set; each patent opens with its claims, not just its abstract.',
     'cert-engineer':
       'Use "Map to FIPS 203/4/5" to see which filings touch the algorithms a module implements; licensing is a question for the vendor, not for the lab.',
-    ops: 'Patents change nothing you operate today; the licensing angle you need rides on the vendors in the migration catalogue.',
+    ops: 'Patents change nothing you operate today; the licensing angle you need rides on the vendors in the migration catalog.',
     curious:
       'A patent is a public description of an invention with a date on it — this is where the post-quantum ideas were first written down, searchable by title, assignee or number.',
   },
   '/leaders': {
     executive:
       'Use the category and organization filters to find relevant profiles, then open their cited resources; inclusion and profile counts are not influence or endorsement rankings.',
-    grc: 'Filter by country, region and category to see which people and organisations are represented in the current evidence-linked directory, then verify any role claim at its source.',
+    grc: 'Filter by country, region and category to see which people and organizations are represented in the current evidence-linked directory, then verify any role claim at its source.',
     developer:
       'Use Standards and Open Source Maintainer to find cited authorship and project links; confirm current maintainer roles and releases at the linked source.',
     architect:
@@ -80,14 +80,14 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
     researcher:
       'Entries show cited resources and, where available, when profile sources were last checked; absence from this curated directory proves nothing about a person or contribution.',
     'cert-engineer':
-      'Government and Industry Vendor profiles link to agency and vendor publications; the directory lists few certification-programme or laboratory profiles, so confirm certificates, status, scope, and effective versions in the official registers.',
+      'Government and Industry Vendor profiles link to agency and vendor publications; the directory lists few certification-program or laboratory profiles, so confirm certificates, status, scope, and effective versions in the official registers.',
     ops: 'Use Industry Vendor and Open Source Maintainer to locate support and release sources, then confirm the exact product, version, platform, and distribution you operate.',
     curious:
       'This is a curated, evidence-linked introduction to people appearing in post-quantum sources—not a complete census, ranking, or endorsement list.',
   },
   '/explore': {
     executive:
-      'Start with "Understand the Threat" and "Assess Your Risk"; the page is organised by question, not by department.',
+      'Start with "Understand the Threat" and "Assess Your Risk"; the page is organized by question, not by department.',
     grc: 'The "Compliance Landscape" and "Global Migration Timeline" cards put every framework and deadline in one place.',
     developer:
       'Jump to "Try the Playground": the hands-on tools, grouped by what each one exercises.',
@@ -168,7 +168,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
       'No vendor pays for placement: "What sponsorship buys, and what it does not" states the rule in writing.',
     grc: '"Conflict-of-interest disclosure" and "Requests to modify content" state how conflicts and change requests are handled.',
     developer:
-      '"Inclusion and assessment criteria" is the rule behind every product row: it is in the catalogue because published evidence supports it.',
+      '"Inclusion and assessment criteria" is the rule behind every product row: it is in the catalog because published evidence supports it.',
     architect:
       'The policy is why a "PQC-ready" claim on this site links to its proof; the assessment criteria are stated here.',
     researcher:
@@ -184,7 +184,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
     grc: 'Sponsorship is disclosed, and "Where your sponsorship goes" lists what it funds; the compliance data is not influenced by it.',
     developer:
       'The site is open source; sponsorship is one way to support it, contributing code is another.',
-    architect: 'Sponsorship does not change catalogue positions or algorithm assessments.',
+    architect: 'Sponsorship does not change catalog positions or algorithm assessments.',
     researcher:
       'The tiers and what each funds are listed here, so a reader can judge any perceived conflict.',
     'cert-engineer':
@@ -197,7 +197,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
       "The site gives information, not legal or compliance advice; decisions remain yours and your counsel's.",
     grc: 'The License and Third-Party Content sections say what you may reuse and how to attribute it; check them before putting tables in an audit file.',
     developer:
-      'The source code licence is AGPL-3.0-only, and nothing in these terms restricts the rights it grants.',
+      'The source code license is AGPL-3.0-only, and nothing in these terms restricts the rights it grants.',
     architect:
       'Simulations and tools are educational; the Cryptographic Disclaimer says production designs need your own validation.',
     researcher:
@@ -220,7 +220,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
     researcher:
       'Under "Risk Score", "How this was calculated" lists each category\'s score, weight and points; the info button "How this report works" opens the methodology behind every section.',
     'cert-engineer':
-      'Your view opens Assessment Profile and CBOM — the algorithm inventory — beside Algorithm Migration Priority and Compliance Impact; programme sections are collapsed, not removed.',
+      'Your view opens Assessment Profile and CBOM — the algorithm inventory — beside Algorithm Migration Priority and Compliance Impact; program sections are collapsed, not removed.',
     ops: 'Your view opens "Migration Roadmap" (Phase 1: Immediate, Phase 2: Short-term, Phase 3: Long-term), "Migration Toolkit" — products from the Migrate catalog matching your infrastructure — and "Algorithm Migration Priority".',
     curious:
       'With no assessment yet, "See an example report" shows a finished one before you start; your own report shows "Recommended Actions (Top 3)" and a three-step roadmap rather than the full plan.',
@@ -259,8 +259,8 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
   },
   '/learn': {
     executive:
-      '"Recommended order" opens on "Essentials" — the core modules that unlock your "Capstone Quiz"; in "All modules" the "Governance & Risk" track chip narrows the catalogue to the leadership and GRC modules.',
-    grc: '"Recommended order" opens on your Essentials in order — PQC 101, risk, data sensitivity, PQC GRC, compliance, governance, vendors, closure; in "All modules" the "Governance & Risk" track chip narrows the catalogue to them, and the "Workforce view" button maps modules to NICE work roles.',
+      '"Recommended order" opens on "Essentials" — the core modules that unlock your "Capstone Quiz"; in "All modules" the "Governance & Risk" track chip narrows the catalog to the leadership and GRC modules.',
+    grc: '"Recommended order" opens on your Essentials in order — PQC 101, risk, data sensitivity, PQC GRC, compliance, governance, vendors, closure; in "All modules" the "Governance & Risk" track chip narrows the catalog to them, and the "Workforce view" button maps modules to NICE work roles.',
     developer:
       '"All modules" has a search ("try \'TLS\' or \'HSM\'"), track chips such as Protocols, Software Infrastructure and Hardware Infrastructure, and a "Shortest first" sort.',
     architect:
@@ -293,7 +293,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
       'The “What one high-assurance profile specifies” box explains that CNSA 2.0 names ML-KEM-1024 and ML-DSA-87 for US National Security Systems without presenting that profile as a universal federal mandate.',
     grc: 'The Transition Guide lists candidate PQC migration paths, region, publication status, and transition timing. It is educational evidence—not a compliance determination—so confirm applicability in the primary policy and product documentation.',
     developer:
-      'Detailed Comparison sorts objective size and RAM fields, labels heterogeneous catalogue performance text as illustrative, and includes a same-harness hardware case study. Validation › “Known-answer checks” runs pinned vectors in your browser.',
+      'Detailed Comparison sorts objective size and RAM fields, labels heterogeneous catalog performance text as illustrative, and includes a same-harness hardware case study. Validation › “Known-answer checks” runs pinned vectors in your browser.',
     architect:
       'The Protocol Support tab tracks each protocol across pure-KEM, hybrid-KEM, pure-Sig and hybrid-Sig, each marked RFC, Draft, Experimental or None, with filters for OSS, commercial and live deployment.',
     researcher:
@@ -347,10 +347,10 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
     researcher:
       'Your lens opens on Data-Centric Risk Management with the Risk Register and Risk Treatment Plan cards; "NIST CSWP.39 — by document section" lists the plan by section, and the accordion at the bottom quotes NIST CSWP 39\'s definition.',
     'cert-engineer':
-      "The Command Center plans a migration programme, which this role does not run; the Vendor Scorecard is the tool that touches certificates — a supplier's claims scored against what they can prove.",
+      "The Command Center plans a migration program, which this role does not run; the Vendor Scorecard is the tool that touches certificates — a supplier's claims scored against what they can prove.",
     ops: 'Your lens opens on the Migration zone with the Migration Roadmap card first, the Deployment Playbook under Mitigation and the KPI Tracker under Data-Centric Risk Management; "Your next steps" at the top ranks what to do next.',
     curious:
-      'This page is a worked example of a migration programme; a banner names the roles it is built for, and the "How does NIST CSWP 39 define crypto agility?" accordion at the bottom is the plain definition to start from.',
+      'This page is a worked example of a migration program; a banner names the roles it is built for, and the "How does NIST CSWP 39 define crypto agility?" accordion at the bottom is the plain definition to start from.',
   },
   '/timeline': {
     executive:
@@ -363,7 +363,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
     researcher:
       'Switch regions to compare recorded policy activity and source coverage—not migration pace—and use the source table and source-check dates to inspect the evidence behind each row.',
     'cert-engineer':
-      'Use country and source filters to find certification-policy records, then verify programme, module boundary, effective version, and official register; these dates are not certificate requirements by themselves.',
+      'Use country and source filters to find certification-policy records, then verify program, module boundary, effective version, and official register; these dates are not certificate requirements by themselves.',
     ops: 'Treat Migration and Deadline rows as planning signals. Calendar exports are year-level reminder windows, not exact cutover dates or proof that a milestone applies to your fleet.',
     curious:
       '"What is recorded for your country?" identifies the next published milestone in the dataset; open its source to learn who and what it covers.',

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Parallel PQC standardisation tracks running outside the NIST process.
+ * Parallel PQC standardization tracks running outside the NIST process.
  * Survey-level entries for all bodies; drill-down detail for the most
  * active three (KpqC, CACR, ISO/IEC).
  */
 
 export type BodyDepth = 'drill-down' | 'survey'
-export type ProcessStage = 'open-call' | 'evaluation' | 'finalists' | 'standardised' | 'monitoring'
+export type ProcessStage = 'open-call' | 'evaluation' | 'finalists' | 'standardized' | 'monitoring'
 
 export interface StandardsBody {
   id: string
@@ -36,7 +36,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     stage: 'finalists',
     role: 'National PQC algorithm competition run by the KpqC Research Group (established 2021), which is a selection process rather than a standards body.',
     detail:
-      'The KpqC Research Group (established in 2021; its organisation page lists a centre head from the National Security Research Institute, NSR, as director) announced the national competition on 25 November 2021, and Round 1 ran from November 2022 to November 2023. The final results were announced on 16 January 2025, with a pointer to the National Intelligence Service (NIS) website notice: NTRU+ and SMAUG-T (KEMs) and AIMer and HAETAE (signatures). Selection by the competition is not the same as a published national standard: in its 22 April 2026 notice the research group says Korean Standard (KS) proposals have been submitted for the two KEMs, proposals for the two signatures are still being reviewed, and the algorithms may change during standardisation. HAETAE and AIMer were also submissions to the NIST additional-signature process (Round 1).',
+      'The KpqC Research Group (established in 2021; its organization page lists a center head from the National Security Research Institute, NSR, as director) announced the national competition on 25 November 2021, and Round 1 ran from November 2022 to November 2023. The final results were announced on 16 January 2025, with a pointer to the National Intelligence Service (NIS) website notice: NTRU+ and SMAUG-T (KEMs) and AIMer and HAETAE (signatures). Selection by the competition is not the same as a published national standard: in its 22 April 2026 notice the research group says Korean Standard (KS) proposals have been submitted for the two KEMs, proposals for the two signatures are still being reviewed, and the algorithms may change during standardization. HAETAE and AIMer were also submissions to the NIST additional-signature process (Round 1).',
     url: 'https://www.kpqc.or.kr/',
     nistRelation: 'parallel',
   },
@@ -48,7 +48,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     stage: 'finalists',
     role: 'Chinese Association for Cryptologic Research national PQC contest, complemented by OSCCA standards work.',
     detail:
-      'CACR, a research organisation rather than a standardisation body, ran a competition beginning in 2018 that covered both symmetric and asymmetric algorithms, aiming to prompt new post-quantum designs rather than to standardise new schemes.',
+      'CACR, a research organization rather than a standardization body, ran a competition beginning in 2018 that covered both symmetric and asymmetric algorithms, aiming to prompt new post-quantum designs rather than to standardize new schemes.',
     url: 'https://www.cacrnet.org.cn/',
     nistRelation: 'parallel',
   },
@@ -57,7 +57,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     name: 'ISO/IEC JTC 1 / SC 27',
     region: 'International',
     depth: 'drill-down',
-    stage: 'standardised',
+    stage: 'standardized',
     role: 'International standards body adopting NIST PQC outputs as ISO/IEC standards.',
     detail:
       'SC 27 / WG 2 is integrating NIST PQC algorithms into the ISO/IEC 18033 (encryption) and ISO/IEC 14888 (digital signatures) families. ISO/IEC 14888-4 was published in June 2024 and covers stateful signature mechanisms with appendix whose security rests on the properties of the hash function beneath them.',
@@ -72,9 +72,9 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     region: 'Japan',
     depth: 'survey',
     stage: 'monitoring',
-    role: 'Japanese government cryptographic algorithm evaluation programme.',
+    role: 'Japanese government cryptographic algorithm evaluation program.',
     detail:
-      'CRYPTREC maintains the e-Government Recommended Ciphers List and monitors PQC developments. Expected to add NIST PQC algorithms to the monitored list once domestic implementation guidance is mature.',
+      'CRYPTREC maintains the e-Government Recommended Ciphers List and studies PQC. It runs no PQC competition of its own.',
     url: 'https://www.cryptrec.go.jp/en/',
     nistRelation: 'aligned',
   },
@@ -119,10 +119,10 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     name: 'BSI (Germany)',
     region: 'Germany',
     depth: 'survey',
-    stage: 'standardised',
+    stage: 'standardized',
     role: 'German federal IT security agency; publishes Technical Guidelines (TR-02102) covering recommended algorithms.',
     detail:
-      'BSI maintains a conservative position — recommends hybrid PQC + classical combinations and continues to list FrodoKEM as an acceptable lattice-conservative KEM fallback alongside ML-KEM. On 1 October 2026, BSI published a notice advising against new use of Classic McEliece in new developments following 2026 structural-attack progress on binary Goppa codes (while reporting no practical attack on TR-02102-1 parameter sets and keeping Classic McEliece in TR-02102-1 until its next revision, pointing new projects to FrodoKEM, ML-KEM, or HQC once standardized). TR-02102-1 is a recommendation to developers of new cryptographic systems; BSI names other BSI documents as binding for certain applications.',
+      'BSI maintains a conservative position — recommends hybrid PQC + classical combinations and continues to list FrodoKEM as an acceptable, more conservative lattice KEM alongside ML-KEM. On 1 October 2026, BSI published a notice advising against new use of Classic McEliece in new developments following 2026 structural-attack progress on binary Goppa codes (while reporting no practical attack on TR-02102-1 parameter sets and keeping Classic McEliece in TR-02102-1 until its next revision, pointing new projects to FrodoKEM, ML-KEM, or HQC once standardized). TR-02102-1 is a recommendation to developers of new cryptographic systems; BSI names other BSI documents as binding for certain applications.',
     url: 'https://www.bsi.bund.de/EN/Topics/Cryptography/cryptography_node.html',
     nistRelation: 'overlay',
   },
@@ -131,7 +131,7 @@ export const WORLDWIDE_BODIES: StandardsBody[] = [
     name: 'ANSSI (France)',
     region: 'France',
     depth: 'survey',
-    stage: 'standardised',
+    stage: 'standardized',
     role: 'French national cybersecurity agency; strongly recommends hybrid PQC and makes it mandatory only inside its regulated perimeter.',
     detail:
       'ANSSI position: post-quantum algorithms have had too little scrutiny to be deployed without the assurance hybrid (classical + PQC) provides, so it strongly recommends hybrid wherever post-quantum protection is deployed, except for hash-based signatures (SLH-DSA, XMSS, LMS). ANSSI says that, to date, its PQC guidance has no regulatory force by itself; hybrid is mandatory only inside the regulated perimeter (classified and Diffusion Restreinte data, vital-infrastructure systems, product qualification). Published guidance describes the hybrid modes it recommends and the migration phases.',

@@ -30,9 +30,9 @@ describe('DNSSEC deployment roadmap: root zone rollover', () => {
     expect(t).toMatch(
       /generate an ECDSA Root KSK in 2027 and complete decommissioning the RSA key in 2030/
     )
-    expect(t).toMatch(/it is a proposal, not a completed or final deployment schedule/)
+    expect(t).toMatch(/the dates can still move/)
     expect(t).toMatch(/RSA-to-RSA rollover to KSK-2024 began on 11 October 2026/)
-    expect(t).toMatch(/this proposal does not make the root post-quantum/)
+    expect(t).toMatch(/this plan does not make the root post-quantum/)
     expect(t).toMatch(/Possible later PQ rollover/)
   })
 })

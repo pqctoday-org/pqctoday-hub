@@ -44,7 +44,7 @@ describe('AwsKmsPolicyLab', () => {
     expect(screen.getByText(/Statement 3: restrict.*kms:KeySpec/)).toBeInTheDocument()
   })
 
-  it('the optional ML-KEM snippet alone is recognised as the optional pattern', () => {
+  it('the optional ML-KEM snippet alone is recognized as the optional pattern', () => {
     render(<AwsKmsPolicyLab />)
     fireEvent.click(screen.getByRole('button', { name: 'Insert optional ML-KEM snippet' }))
     const v = validateKmsPqcPolicy((screen.getByLabelText(EDITOR) as HTMLTextAreaElement).value)

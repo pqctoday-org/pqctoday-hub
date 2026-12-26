@@ -13,6 +13,7 @@ const context = (macTagHex: string | undefined): FiveGService =>
     state: {
       kEncHex: '01'.repeat(16),
       kMacHex: '02'.repeat(16),
+      icbHex: '03'.repeat(16),
       encryptedMSINHex: '1234',
       macTagHex,
       supi: '310260123456789',

@@ -26,10 +26,23 @@ export function getThreatRecordType(threat: { recordType?: ThreatRecordType }): 
   return threat.recordType ?? 'threat scenario'
 }
 
+export const DEFAULT_THREAT_RECORD_TYPE: ThreatRecordType = 'threat scenario'
+
 export function parseThreatRecordType(value: string | null): ThreatRecordType | null {
   return THREAT_RECORD_TYPES.includes(value as ThreatRecordType)
     ? (value as ThreatRecordType)
     : null
+}
+
+/**
+ * Resolve `?type=` for `/threats`:
+ * - `'all'` (case-insensitive) -> `null` (all record types)
+ * - valid `ThreatRecordType` -> that `ThreatRecordType`
+ * - absent / unknown -> `DEFAULT_THREAT_RECORD_TYPE` (`'threat scenario'`)
+ */
+export function resolveThreatRecordTypeParam(value: string | null): ThreatRecordType | null {
+  if (value && value.trim().toLowerCase() === 'all') return null
+  return parseThreatRecordType(value) ?? DEFAULT_THREAT_RECORD_TYPE
 }
 
 export const THREAT_RECORD_TYPE_LABELS: Record<ThreatRecordType, string> = {

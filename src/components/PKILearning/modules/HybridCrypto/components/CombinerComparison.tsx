@@ -42,7 +42,7 @@ const ROWS: CombinerRow[] = [
       'The same shape as X-Wing: the traditional ciphertext and public key are hashed, with a label per algorithm.',
     scope:
       'Twelve pairings with RSA-OAEP, ECDH (P-256, P-384, P-521, Brainpool), X25519 and X448, for X.509 and CMS.',
-    refId: 'draft-ietf-lamps-pq-composite-kem-23',
+    refId: 'draft-ietf-lamps-pq-composite-kem-24',
     refLabel: 'Composite ML-KEM -23',
   },
   {
@@ -132,8 +132,8 @@ export const CombinerComparison: React.FC = () => (
         </li>
         <li>
           <strong className="text-foreground">Its security claim.</strong> If SHA3-256, SHA3-512 and
-          SHAKE-256 are modelled as random oracles, X-Wing&apos;s IND-CCA security is bounded by
-          that of ML-KEM-768 and the gap-CDH security of Curve25519.
+          SHAKE-256 are modeled as random oracles, X-Wing&apos;s IND-CCA security is bounded by that
+          of ML-KEM-768 and the gap-CDH security of Curve25519.
         </li>
         <li>
           <strong className="text-foreground">Binding.</strong> The draft states that X-Wing binds
@@ -156,7 +156,7 @@ export const CombinerComparison: React.FC = () => (
           interchangeable&rdquo;: the one difference is that X-Wing generates both private keys from
           the same seed, while composite ML-KEM assumes independently generated components, for
           example separately validated ones. An X-Wing implementation counts as compliant composite
-          ML-KEM, but not the other way round.
+          ML-KEM, but the reverse might not hold.
         </li>
       </ul>
     </div>

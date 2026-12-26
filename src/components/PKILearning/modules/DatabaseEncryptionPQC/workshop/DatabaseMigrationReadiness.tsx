@@ -42,7 +42,7 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
     category: 'inventory',
     label: 'External KMS integration configured',
     description:
-      'KMIP 2.0 connection established from database servers to external KMS (Thales/HashiCorp/AWS). Connectivity tested with PING and LOCATE operations.',
+      'KMIP connection established from database servers to an external key manager that offers a KMIP endpoint (AWS KMS does not). Connectivity tested.',
     priority: 'high',
   },
   // Technical
@@ -51,7 +51,7 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
     category: 'technical',
     label: 'PQC-capable KMS available',
     description:
-      'Thales CipherTrust Manager (ML-KEM on its web interface from v2.20.0), AWS KMS (ML-DSA signing keys, ML-KEM key specs and hybrid post-quantum TLS, but RSA import wrapping keys (SM2 wrapping keys in the China Regions only)), or Azure Managed HSM with PQC support provisioned and accessible from all database hosts.',
+      'Thales CipherTrust Manager (ML-KEM on its web interface from v2.20.0), AWS KMS (ML-DSA signing keys, ML-KEM key specs and hybrid post-quantum TLS, but RSA import wrapping keys (SM2 wrapping keys in the China Regions only)), or another KMS whose vendor documents PQC support, provisioned and accessible from all database hosts.',
     priority: 'critical',
   },
   {
@@ -65,9 +65,9 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
   {
     id: 'tde-reencrypt',
     category: 'technical',
-    label: 'TDE re-encryption tested in non-prod',
+    label: 'TDE protector change tested in non-prod',
     description:
-      'Online TDE re-encryption with new ML-KEM-wrapped DEK tested on non-production replica. Performance impact measured and documented.',
+      'Protector change, restore and rollback tested on a non-production replica (with ML-KEM only where the product documents it). Performance impact measured and documented.',
     priority: 'high',
   },
   {
@@ -100,7 +100,7 @@ const CHECKLIST_ITEMS: ChecklistItem[] = [
     category: 'compliance',
     label: 'Migration window scheduled',
     description:
-      'Maintenance windows booked for online re-encryption of high-risk databases. Change management approval obtained. Rollback procedure documented.',
+      'Maintenance windows booked for the protector change, and any data rewrite, on high-risk databases. Change management approval obtained. Rollback procedure documented.',
     priority: 'medium',
   },
 ]

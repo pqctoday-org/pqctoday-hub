@@ -66,7 +66,7 @@ describe('NavigateDetailPanel — products listed under a trusted source', () =>
     expect(
       screen.getByRole('heading', {
         level: 3,
-        name: /^Products whose catalogue entry cites this source/,
+        name: /^Products whose catalog entry cites this source/,
       })
     ).toBeInTheDocument()
     expect(

@@ -35,10 +35,10 @@ export const SCENARIOS: Scenario[] = [
     id: 'verify-vs-sign',
     title: '1. What can a Class 1 device verify — and sign?',
     description:
-      'The Algorithm Explorer opens on Class 1, "Device verifies signatures", stack-optimised builds. Read the summary, then switch the build to speed-optimised, then switch the role to "Device signs".',
+      'The Algorithm Explorer opens on Class 1, "Device verifies signatures", stack-optimized builds. Read the summary, then switch the build to speed-optimized, then switch the build back to stack-optimized and the role to "Device signs".',
     badge: 'Algorithms',
     observe:
-      'Verifying with stack builds: ECDSA, LMS and FN-DSA-512 fit; XMSS and all three ML-DSA sets are tight (ML-DSA-44 peaks at 6,444 B, 63% of 10 KiB). With speed builds every ML-DSA set is too large (ML-DSA-44 needs 12,644 B). Signing: FN-DSA-512 turns red — 41,952 B of stack and ~104 KB of code — while ML-DSA-44 is still tight. Devices verify; signing belongs on a server.',
+      'Verifying with stack builds: ECDSA, LMS and FN-DSA-512 fit; XMSS and all three ML-DSA sets are tight (ML-DSA-44 peaks at 6,444 B, 63% of 10 KiB). With speed builds every ML-DSA set is too large (ML-DSA-44 needs 12,644 B). Signing with stack builds: FN-DSA-512 turns red — 41,952 B of stack and ~104 KB of code — while ML-DSA-44 is still tight (10,060 B, 98% of 10 KiB). Devices verify; signing belongs on a server.',
     config: { step: 0, classIdx: 1, role: 'verify', build: 'stack' },
   },
   {
@@ -48,7 +48,7 @@ export const SCENARIOS: Scenario[] = [
       'Firmware Signing opens with the smart meter and LMS. Once the live HSM is ready, sign and verify the manifest. Then pick ML-DSA-44 and sign again. Read the CNSA 2.0 line and the verification ranking.',
     badge: 'Firmware',
     observe:
-      'LMS produces a 2,512 B signature that verifies, the one-bit-tampered manifest is rejected, and the token’s remaining-signature counter (where the engine publishes one) reads one less than 1,024. Signature plus SUIT/COSE is about 0.97% of the 256 KiB update (≈0.8 s of NB-IoT downlink). ML-DSA-44 gives 2,420 B and is not accepted by CNSA 2.0 (only ML-DSA-87 or LMS/XMSS are). In the ranking LMS is fifth: FN-DSA-512, ECDSA, ML-DSA-44 and ML-DSA-65 verify in fewer cycles.',
+      'LMS produces a 2,512 B signature that verifies, the one-bit-tampered manifest is rejected, and the token’s remaining-signature counter (where the engine publishes one) reads one less than 1,024. Signature plus SUIT/COSE is about 0.97% of the 256 KiB update (≈0.8 s of NB-IoT downlink). ML-DSA-44 gives 2,420 B and is not accepted by CNSA 2.0 (only ML-DSA-87 or LMS/XMSS are). In the ranking LMS is fifth: FN-DSA-512, ECDSA, ML-DSA-44 and ML-DSA-65 verify in fewer cycles in these benchmarks, where LMS is measured on reference C code and the others on optimized builds.',
     config: { step: 1, deviceId: 'smart-meter', algId: 'lms' },
   },
   {
@@ -58,7 +58,7 @@ export const SCENARIOS: Scenario[] = [
       'Constrained Handshake opens on ML-KEM-768 with ML-DSA-44. Compare the two panels, then switch to X25519 + ECDSA P-256 for the classical baseline.',
     badge: 'Protocols',
     observe:
-      'DTLS 1.3 with an ML-DSA-44 chain is about 13,146 B: 13 IPv6 datagrams and 171 IEEE 802.15.4 frames, 9.6× the 1,374 B classical handshake. EDHOC with credentials by reference needs about 7,141 B (92 frames) because no certificate chain is sent. Classically EDHOC is about 216 B against 1,374 B. Tick "send credentials by value" to see EDHOC lose that advantage.',
+      'DTLS 1.3 with an ML-DSA-44 chain is about 13,146 B: 13 IPv6 datagrams and 171 IEEE 802.15.4 frames, 9.6× the 1,374 B classical handshake. EDHOC with credentials by reference needs about 7,141 B (92 frames) because no certificate chain is sent. The EDHOC draft has no ML-KEM-768 suite, so that figure is an illustration. Classically EDHOC is about 216 B against 1,374 B. Tick "send credentials by value" to see EDHOC lose that advantage.',
     config: { step: 2, view: 'handshake', kemId: 'ml-kem-768', sigId: 'ml-dsa-44' },
   },
   {
@@ -68,7 +68,7 @@ export const SCENARIOS: Scenario[] = [
       'Certificate Chain opens with all three levels on ML-DSA-65 and a 10 KiB RAM budget. Then try each delivery mode. Finally set the root to ML-DSA-87 and the other two to ML-DSA-44.',
     badge: 'Certificates',
     observe:
-      'The full chain sends 11,122 B (leaf + intermediate; the root stays on the device) — more than the 10 KiB budget. In this model, compression saves only about 300 B (the model assumes half of the non-key, non-signature bytes in each certificate compress; RFC 8879 states no fraction, and PQC keys and signatures are high-entropy, which limits how much compression can help) and C509 320 B. A raw public key needs 1,982 B, an MTC with a 20-level proof 2,892 B — each with its own trust caveat — and resumption sends nothing. With an ML-DSA-87 root the intermediate grows to 6,239 B, because it carries the root’s 4,627 B signature.',
+      'The full chain sends 11,122 B (leaf + intermediate; the root stays on the device) — more than the 10 KiB budget. In this model, compression saves only about 300 B (the model assumes half of the non-key, non-signature bytes in each certificate compress; RFC 8879 states no fraction, and PQC keys and signatures are high-entropy, which limits how much compression can help) and C509 320 B. A raw public key needs 1,982 B, an MTC with a 20-level proof 2,892 B — each works only under certain trust conditions — and resumption sends nothing. With an ML-DSA-87 root the intermediate grows to 6,239 B, because it carries the root’s 4,627 B signature.',
     config: {
       step: 3,
       rootAlg: 'ml-dsa-65',
@@ -85,7 +85,7 @@ export const SCENARIOS: Scenario[] = [
       'Constrained Handshake opens on the BLE Mesh & Matter provisioning view with ML-KEM-768 and ML-DSA-44. Compare with X25519 + ECDSA P-256, and try the X25519MLKEM768 hybrid.',
     badge: 'BLE Mesh · Matter',
     observe:
-      'Today a P-256 provisioning key is 3 PB-ADV segments. An ML-KEM-768 public key would take 52 segments and its ciphertext 48 (the hybrid: 54 and 49), close to the 64-segment, 1,469 B transaction limit — and the Library has no source for a PQC provisioning algorithm in Mesh Protocol 1.1. For Matter, an ML-DSA-44 DAC + PAI chain is 8,064 B (about 7 IPv6-MTU messages) versus 856 B with ECDSA. Out-of-band bootstrap (NFC, QR) or a larger GATT MTU is the practical path.',
+      'Today a P-256 provisioning key is 3 PB-ADV segments. An ML-KEM-768 public key would take 52 segments and its ciphertext 48 (the hybrid: 54 and 49), close to the 64-segment, 1,469 B transaction limit — and Mesh Protocol 1.1 defines no PQC provisioning algorithm. For Matter, an ML-DSA-44 DAC + PAI chain is 8,064 B (about 7 IPv6-MTU messages) versus 856 B with ECDSA. ',
     config: { step: 2, view: 'provisioning', kemId: 'ml-kem-768', sigId: 'ml-dsa-44' },
   },
   {
@@ -95,7 +95,7 @@ export const SCENARIOS: Scenario[] = [
       'The Fleet Key Manager opens on its default fleet: 2M smart meters, 1,000 per collector, G3-PLC, ML-KEM-768, standard HSM. Then switch the HSM to high-throughput, the baseline to Suite 0, and the link to LoRaWAN.',
     badge: 'Fleet keys',
     observe:
-      'Each collector finishes its radio exchanges in about 16 minutes (2,472 B per meter, 7.5× today’s 328 B), but the head-end HSM needs about 1.1 hours for 4 million operations — in this model the HSM is the bottleneck (the radio figure leaves out signature bytes, so it is an incomplete comparison). A high-throughput HSM moves the bottleneck back to the network. Suite 0 has no public-key exchange to break. LoRaWAN raises the warning that its air interface has no public-key key establishment at all.',
+      'Each collector finishes its exchanges over the power line in about 16 minutes (2,472 B per meter, 7.5× today’s 328 B), but the head-end HSM needs about 1.1 hours for 4 million operations — in this model the HSM is the bottleneck (the link figure leaves out signature bytes, so it is an incomplete comparison). A high-throughput HSM moves the bottleneck back to the network. Suite 0 has no public-key exchange to break. LoRaWAN raises the warning that its air interface has no public-key key establishment at all.',
     config: { step: 4 },
   },
   {
@@ -134,7 +134,7 @@ export const IoTPQCExercises: React.FC<IoTPQCExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Each exercise opens one workshop step with its settings loaded. The expected observations
-          are the numbers that step computes — benchmark-based fits and model estimates, labelled as
+          are the numbers that step computes — benchmark-based fits and model estimates, labeled as
           such in the workshop.
         </p>
       </div>

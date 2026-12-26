@@ -65,7 +65,7 @@ const ROLE_READINGS: Record<PersonaId, RoleReading> = {
     note: (row) =>
       row.requirementCount > 0
         ? `${row.requirementCount} extracted requirement${row.requirementCount === 1 ? '' : 's'} from ${row.requirementSources.length} cited source${row.requirementSources.length === 1 ? '' : 's'}`
-        : 'No practices extracted yet — compare the catalogue entry with the primary source',
+        : 'No practices extracted yet — compare the catalog entry with the primary source',
   },
 
   architect: {
@@ -101,7 +101,7 @@ const ROLE_READINGS: Record<PersonaId, RoleReading> = {
   'cert-engineer': {
     // Same ordering as developer — the schemes a module is tested and
     // certified under lead — framed for the person running the evaluation.
-    framing: 'Certification schemes first — the programmes a module is tested and certified under.',
+    framing: 'Certification schemes first — the programs a module is tested and certified under.',
     rank: (row) =>
       (isCertificationScheme(row) ? 0 : expectsPqc(row) ? 1000 : 2000) - row.requirementCount,
     note: (row) =>
@@ -119,7 +119,7 @@ const ROLE_READINGS: Record<PersonaId, RoleReading> = {
 
   curious: {
     framing:
-      'Which sources may matter to an organisation like the example, and what evidence says so.',
+      'Which sources may matter to an organization like the example, and what evidence says so.',
     // Clearest case first: a named regulator, then whatever is best explained.
     // A flat mandatory/not test tied inside the mandatory band, which is where
     // a newcomer spends their attention.
@@ -129,7 +129,7 @@ const ROLE_READINGS: Record<PersonaId, RoleReading> = {
       (row.framework.notes ? 0.5 : 0),
     note: (row) =>
       row.tier === 'mandatory'
-        ? 'The catalogue records a binding basis for the source’s stated scope'
+        ? 'The catalog records a binding basis for the source’s stated scope'
         : row.tier === 'advisory'
           ? 'A global standard for your sector — widely adopted, not enforced on you'
           : null,

@@ -18,11 +18,11 @@ const PARTS: WorkshopPart[] = [
     icon: Ruler,
     frame: {
       shows:
-        'How the signature sizes of RSA-2048, ECDSA P-256, Ed25519, ML-DSA-44 and SLH-DSA-SHA2-128s compare with a 1,232-byte conservative DNS UDP limit, and that both post-quantum options are over it.',
+        'How the signature sizes of RSA-2048, ECDSA P-256, Ed25519, ML-DSA-44 and SLH-DSA-SHA2-128s compare with a 1,232 B conservative DNS UDP limit, and that both post-quantum options are over it.',
       limits:
         "The sizes are the Hub's fixed figures for one parameter set of each algorithm, and the limit is one common conservative value, not what your resolver advertises. A real DNS answer also carries other records, so a signature that fits does not mean the whole answer fits.",
       withYourTools:
-        'Run dig +dnssec +bufsize=1232 on one of your own signed zones and look for the tc flag in the reply header, then repeat with +tcp to see the full size.',
+        'Run dig +dnssec +bufsize=1232 +ignore on one of your own signed zones and look for the tc flag in the reply header (+ignore stops dig retrying over TCP by itself). A classically signed answer usually fits, so no tc flag is expected. Then repeat with +tcp to see the full size.',
     },
   },
   {
@@ -33,7 +33,7 @@ const PARTS: WorkshopPart[] = [
     icon: GitCompareArrows,
     frame: {
       shows:
-        'Which levels of a root, .dev and dnstest.dev chain are post-quantum today and which would be at full deployment, and a real ML-DSA-44 signature check on a published signed MX answer.',
+        'Which levels of a root, .dev and valid.mldsa44.dnstest.dev chain are post-quantum today and which would be at full deployment, and a real ML-DSA-44 signature check on a published signed MX answer.',
       limits:
         'The chain is a simplified three-level picture, not a verified map of every delegation. The ML-DSA-44 verification runs for real in the browser against one published test vector with a fixed 2015 clock, while the UDP truncation, TCP retry and resolver flags are simulated.',
       withYourTools:
@@ -49,9 +49,9 @@ const PARTS: WorkshopPart[] = [
       shows:
         "Which steps of Cloudflare's stated post-quantum DNSSEC roadmap are done, and how that differs from ICANN's classical root KSK algorithm rollover proposal and the later post-quantum rollover scenario.",
       limits:
-        "The roadmap status is a fixed snapshot from Cloudflare's 10 September 2026 post and ICANN's 2 March 2026 proposal. It does not update itself, and the 2029 target is Cloudflare's own and not a forecast for the whole DNS.",
+        "The roadmap status is a fixed snapshot from Cloudflare's 10 September 2026 post and ICANN's 3 February 2026 proposal. It does not update itself, and the 2029 target is Cloudflare's own and not a forecast for the whole DNS.",
       withYourTools:
-        'Run dig +short DS for your own zone and read the algorithm number in the second field, then ask your registrar whether it can publish a DS record for algorithm 18.',
+        'Run dig +short DS for your own zone and read the algorithm number in the second field, then ask your registrar whether it can submit a DS record for algorithm 18 to the registry.',
     },
   },
 ]

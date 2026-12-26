@@ -149,7 +149,7 @@ export const V32_LESSONS: Pkcs11LessonV32[] = [
     notes: [
       'CKO_PROFILE is a real object, findable with the exact same C_FindObjects call used for keys — no special-case API.',
       'Session validation flags describe the last completed operation under the validation rules that apply to the module (PKCS#11 v3.2 §4.15.3.1). Zero does not establish the absence of a module certificate; a set flag does not establish product certification.',
-      'This sample build performs no validation-authority checks, so the value it returns is sample behaviour, not a CMVP record.',
+      'This sample build performs no validation-authority checks, so the value it returns is sample behavior, not a CMVP record.',
     ],
     whyItMatters:
       'Use profile and mechanism discovery for API capabilities. For a FIPS validation claim, separately check the exact module, version, operational environment and approved configuration against its CMVP certificate and security policy.',

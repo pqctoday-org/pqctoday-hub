@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable testing-library/no-node-access -- finds a table row by its data attribute */
 /**
- * Behaviour of the three workshop steps with the OpenSSL service replaced by a stand-in that
+ * Behavior of the three workshop steps with the OpenSSL service replaced by a stand-in that
  * returns fixed bytes. The real tool is exercised by the local test of the same name.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'

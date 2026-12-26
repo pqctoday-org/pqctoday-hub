@@ -86,7 +86,7 @@ const XMSSMT_SETS: Array<{ id: string; label: string; ckp: number; layers: numbe
  * sets (Tables 14/16, n=32/24 rather than RFC 8391's n=64) and approves those.
  *
  * The signature scheme here is XMSS; these are the hash functions it is
- * parameterised by (SP 800-208 §1 profiles LMS, HSS, XMSS and XMSSMT — those
+ * parameterized by (SP 800-208 §1 profiles LMS, HSS, XMSS and XMSSMT — those
  * are the schemes, and CKM_XMSS is the PKCS#11 signing mechanism).
  */
 const XMSS_PARAM_SET_APPROVAL: Record<XMSSHash, { note: string; approved: boolean }> = {

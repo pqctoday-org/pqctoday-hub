@@ -604,7 +604,7 @@
     "id": "do-326a",
     "term": "DO-326A",
     "definition": "Airworthiness Security Process Specification. The FAA/EASA standard for addressing cybersecurity threats to airborne systems, requiring threat assessment and security controls for type certification.",
-    "technicalNote": "DO-326A mandates that cryptographic protections be evaluated against evolving threats including quantum computing. Aircraft manufacturers must demonstrate PQC readiness as part of the airworthiness security risk assessment.",
+    "technicalNote": "DO-326A sets out an airworthiness security process: assess the threats, then choose and check protections. It does not itself require post-quantum cryptography.",
     "relatedModule": "/learn/aerospace-pqc",
     "complexity": "advanced",
     "category": "standard",

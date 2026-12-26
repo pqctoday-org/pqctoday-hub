@@ -70,14 +70,14 @@ for (const [moduleId, step, scenario, correct] of cases) {
         await expect(allocation).toHaveCount(1)
         await page.getByRole('switch', { name: 'OT in scope' }).click()
         await allocation.getByRole('button', { name: 'Reset sample allocations' }).click()
-        await expect(allocation.getByText('Allocated programme FTE:')).toHaveText(
-          'Allocated programme FTE: 6.5'
+        await expect(allocation.getByText('Allocated program FTE:')).toHaveText(
+          'Allocated program FTE: 6.5'
         )
         await allocation
           .getByRole('spinbutton', { name: /PMO Analyst allocated FTE/i })
           .fill('1.25')
-        await expect(allocation.getByText('Allocated programme FTE:')).toHaveText(
-          'Allocated programme FTE: 7'
+        await expect(allocation.getByText('Allocated program FTE:')).toHaveText(
+          'Allocated program FTE: 7'
         )
         await expect(allocation.getByText('Delivery:')).toHaveText(
           'Delivery: 4 FTE + coordination: 3 FTE'

@@ -11,29 +11,41 @@ import { Play, RotateCcw, ShieldCheck, ShieldAlert, AlertCircle, ExternalLink } 
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { HsmProvider, useHsmContext } from '@/components/Playground/hsm/HsmContext'
-import { sshEngine, type SshHandshakeResult } from '@/wasm/openssh'
+import { sshEngine, type SshHandshakeResult, type SshHostKeyAlg } from '@/wasm/openssh'
 import { SshOperationChecks } from '@/components/Playground/hsm/SshOperationChecks'
 import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import {
   SSH_KEX_SIZES,
+  type SSHAuthKeyType,
   type SSHKexAlgorithm,
 } from '@/components/PKILearning/common/protocolHandshakes/sshConstants'
 import { RoleButton } from '@/components/grammar'
 
 interface Props {
   algorithm: SSHKexAlgorithm
+  /** Host and user key type chosen in the parent simulator. */
+  hostKey: SSHAuthKeyType
 }
 
-/** Map the data-layer algorithm id to what the engine runs. This step's engine runs
- *  X25519 and every ML-KEM method on the token; it has no sntrup761, so that method shows its
- *  specification sizes here and runs in the Playground's real OpenSSH program. */
-function algoToMode(
-  algo: SSHKexAlgorithm
-): 'classical' | 'pqc' | 'spec-only' | Exclude<SSHKexAlgorithm, 'sntrup761x25519-sha512'> {
-  if (algo === 'curve25519-sha256') return 'classical'
-  if (algo === 'mlkem768x25519-sha256') return 'pqc'
-  if (algo === 'sntrup761x25519-sha512') return 'spec-only'
-  return algo
+/** The key the token sample signs with, and why when it differs from the choice.
+ *  The classical sample only has Ed25519, and the engine has no composite signature. */
+function sampleSigningKey(
+  algo: SSHKexAlgorithm,
+  chosen: SSHAuthKeyType
+): { key: SshHostKeyAlg; reason?: string } {
+  if (algo === 'curve25519-sha256') {
+    return chosen === 'ssh-ed25519'
+      ? { key: chosen }
+      : { key: 'ssh-ed25519', reason: 'The classical sample can only sign with ssh-ed25519.' }
+  }
+  if (chosen === 'ssh-mldsa44-ed25519') {
+    return {
+      key: 'ssh-mldsa-44',
+      reason:
+        'The sample cannot make the composite ssh-mldsa44-ed25519 signature, so it uses the same ML-DSA parameter set on its own.',
+    }
+  }
+  return { key: chosen }
 }
 
 /** Share names as each spec writes them: RFC 8731 uses Q_C / Q_S; RFC 10042 and
@@ -84,26 +96,27 @@ function CompareCell({
   )
 }
 
-function RunnerInner({ algorithm }: Props) {
+function RunnerInner({ algorithm, hostKey }: Props) {
   const { moduleRef, hSessionRef, isReady, autoInit } = useHsmContext()
   const [phase, setPhase] = useState<'idle' | 'initializing' | 'running' | 'done' | 'error'>('idle')
   const [result, setResult] = useState<SshHandshakeResult | null>(null)
   const [errorMsg, setErrorMsg] = useState<string>()
 
   const runGeneration = useRef(0)
-  const mode = algoToMode(algorithm)
+  const signing = sampleSigningKey(algorithm, hostKey)
   const sizes = SSH_KEX_SIZES.find((s) => s.id === algorithm)
 
-  // Reset live result whenever the user picks a different algorithm.
+  // Reset live result whenever the user picks a different algorithm or key type.
   useEffect(() => {
     runGeneration.current++
     setResult(null)
     setErrorMsg(undefined)
     setPhase('idle')
-  }, [algorithm])
+  }, [algorithm, hostKey])
 
   const run = useCallback(async () => {
-    if (mode === 'spec-only') return
+    // The token sample has no sntrup761 KEM.
+    if (algorithm === 'sntrup761x25519-sha512') return
     const generation = ++runGeneration.current
     setResult(null)
     setErrorMsg(undefined)
@@ -120,9 +133,7 @@ function RunnerInner({ algorithm }: Props) {
       if (generation !== runGeneration.current) return
       sshEngine.bindHsm({ module: moduleRef.current, hSession: hSessionRef.current })
       setPhase('running')
-      const r = await sshEngine.runHandshake(
-        mode === 'classical' || mode === 'pqc' ? mode : { kex: mode, hostKey: 'ssh-mldsa-65' }
-      )
+      const r = await sshEngine.runHandshake({ kex: algorithm, hostKey: signing.key })
       if (generation !== runGeneration.current) return
       // The engine reports a failed handshake in the result, not by throwing.
       if (!r.connection_ok && !r.operation_checks)
@@ -134,7 +145,7 @@ function RunnerInner({ algorithm }: Props) {
       setErrorMsg(translateCryptoError(err instanceof Error ? err.message : String(err)))
       setPhase('error')
     }
-  }, [autoInit, hSessionRef, isReady, mode, moduleRef])
+  }, [algorithm, autoInit, hSessionRef, isReady, moduleRef, signing.key])
 
   const handleReset = useCallback(() => {
     runGeneration.current++
@@ -146,7 +157,7 @@ function RunnerInner({ algorithm }: Props) {
 
   if (!sizes) return null
 
-  if (mode === 'spec-only') {
+  if (algorithm === 'sntrup761x25519-sha512') {
     return (
       <div className="rounded-lg border border-border/40 bg-muted/30 p-4 space-y-2">
         <div className="flex items-center gap-2">
@@ -171,7 +182,7 @@ function RunnerInner({ algorithm }: Props) {
   }
 
   const isRunning = phase === 'initializing' || phase === 'running'
-  const labels = shareLabels(mode === 'classical')
+  const labels = shareLabels(algorithm === 'curve25519-sha256')
   const runLabel =
     phase === 'initializing'
       ? 'Initializing softhsmv3…'
@@ -223,6 +234,11 @@ function RunnerInner({ algorithm }: Props) {
           </Button>
         </div>
       </div>
+
+      <p className="type-small text-muted-foreground">
+        Signing key in this sample: <span className="font-mono text-foreground">{signing.key}</span>
+        .{signing.reason ? ` ${signing.reason}` : null}
+      </p>
 
       {(errorMsg || result?.error) && (
         <div className="flex items-start gap-2 px-2.5 py-1.5 rounded bg-status-error/10 border border-status-error/30 text-status-error text-xs">

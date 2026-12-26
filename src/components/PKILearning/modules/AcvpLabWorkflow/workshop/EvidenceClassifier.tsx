@@ -39,7 +39,7 @@ export const EvidenceClassifier: React.FC = () => {
         <p className="text-foreground/80">
           Each card is an observation from a test log. Pick the one evidence class it supports — or
           “Not test evidence” if nothing it describes compares an output with an expected value or
-          behaviour. The answer shows the highest claim-ladder rung and the only wording the
+          behavior. The answer shows the highest claim-ladder rung and the only wording the
           observation permits.
         </p>
         <div className="mt-3 flex items-center justify-between gap-2">

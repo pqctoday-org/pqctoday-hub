@@ -198,8 +198,8 @@ export function KeyCorrelator() {
             SPKI SHA-256 fingerprint (normalized DER encoding). Matching canonical SPKI hashes show
             the same public key, while private-key copy count, hardware residency and control at a
             location still require attestation or a signature check. Symmetric keys (such as the
-            wrapped AES-256 KEK) have no public half; a 3 B KCV has 24-bit collision risk and is
-            only a sanity check.
+            AES-256 key that an RSA key wraps) have no public half; a 3 B KCV has 24-bit collision
+            risk and is only a sanity check.
           </p>
         </div>
       )}

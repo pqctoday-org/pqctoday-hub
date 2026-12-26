@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { BreachCostModel } from './BreachCostModel'
 import { computeBreachCosts, hndlMultiplier } from '@/utils/breachCostModel'
 
-// Labelled probability fixtures, not a survey or prediction. Actual helper is
+// Labeled probability fixtures, not a survey or prediction. Actual helper is
 // unchanged; only its probability context and reader baseline are supplied.
 vi.mock('@/utils/crqcProbability', async (original) => ({
   ...(await original<typeof import('@/utils/crqcProbability')>()),

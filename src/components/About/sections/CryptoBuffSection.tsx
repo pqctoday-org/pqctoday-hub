@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { motion } from 'framer-motion'
 import { Globe, BookOpen, ExternalLink, BookMarked } from 'lucide-react'
 import { Expander } from '@/components/grammar'
 import { CRYPTO_BUFF_SITES, CRYPTO_BUFF_BOOKS } from '../aboutData'
@@ -7,12 +6,7 @@ import { CRYPTO_BUFF_SITES, CRYPTO_BUFF_BOOKS } from '../aboutData'
 export function CryptoBuffSection() {
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.44 }}
-        className="glass-panel p-4 md:p-6"
-      >
+      <div className="glass-panel p-4 md:p-6">
         <div className="flex items-center gap-3 mb-4">
           <BookOpen className="text-primary shrink-0" size={24} />
           <div>
@@ -91,22 +85,17 @@ export function CryptoBuffSection() {
             ))}
           </div>
         </Expander>
-      </motion.div>
+      </div>
 
       {/* AI Acknowledgment */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.46 }}
-        className="glass-panel p-4 md:p-6 text-center"
-      >
+      <div className="glass-panel p-4 md:p-6 text-center">
         <h3 className="type-block-title mb-2 text-heading">AI Technology Acknowledgment</h3>
         <p className="text-muted-foreground text-sm max-w-2xl mx-auto">
           This site is developed, documented, validated and deployed using advanced AI technologies
           including Google Antigravity, ChatGPT, Claude AI, Perplexity, and Gemini Pro. While the
           presented information has been manually curated, it may still contain inaccuracies.
         </p>
-      </motion.div>
+      </div>
     </>
   )
 }

@@ -104,7 +104,10 @@ export const V2XChannelLoadPanel: React.FC = () => {
               <span className="font-bold">Model limits:</span> only signature bytes are counted. The
               BSM payload, IEEE 1609.2 headers, the certificate or certificate digest attached to
               messages, and MAC/PHY/CSMA contention overhead are all ignored — so a real channel
-              congests well below the point flagged here.
+              congests well below the point flagged here. Keys and certificates add to it: ETSI TR
+              103 949 (Table 8, NIST level 5) estimates about 11,782 B for a message carrying the
+              public key and its certificate signature with Dilithium (the basis of ML-DSA), or
+              4,353 B with Falcon, before any payload.
             </p>
             <p>
               <span className="font-bold">DSRC vs C-V2X:</span> 6 Mbps is the 802.11p (DSRC /

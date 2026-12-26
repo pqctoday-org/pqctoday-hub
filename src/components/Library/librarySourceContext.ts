@@ -27,7 +27,7 @@ export function citedRfcNumber(
   return match ? Number(match[1]) : null
 }
 
-/** Source publication/review process is separate from the catalogue's trust or review score.
+/** Source publication/review process is separate from the catalog's trust or review score.
  * A non-academic record's peer_reviewed flag never becomes academic peer review here. */
 export function sourceReviewContext(item: SourceRecord): SourceReviewContext {
   const rfc = citedRfcNumber(item)
@@ -81,7 +81,7 @@ export function sourceReviewContext(item: SourceRecord): SourceReviewContext {
     return {
       label: /informational/i.test(item.documentStatus) ? 'Informational RFC' : 'RFC publication',
       detail:
-        'An RFC number identifies a published document. Its stream and status determine whether it represents IETF consensus or Standards Track; the catalogue review flag does not establish either.',
+        'An RFC number identifies a published document. Its stream and status determine whether it represents IETF consensus or Standards Track; the catalog review flag does not establish either.',
     }
   }
   if (item.documentType === 'Research Paper') {
@@ -89,13 +89,13 @@ export function sourceReviewContext(item: SourceRecord): SourceReviewContext {
       return {
         label: 'Academic peer review recorded',
         detail:
-          'The catalogue records academic peer review for this paper. Evaluate its methods, assumptions and results; publication does not validate every implementation or deployment.',
+          'The catalog records academic peer review for this paper. Evaluate its methods, assumptions and results; publication does not validate every implementation or deployment.',
       }
     if (item.peerReviewed === 'partial')
       return {
         label: 'Partial academic review recorded',
         detail:
-          'The catalogue records partial review. Check which version and parts were reviewed before transferring confidence to other results or implementations.',
+          'The catalog records partial review. Check which version and parts were reviewed before transferring confidence to other results or implementations.',
       }
     return {
       label: /arxiv\.org\//i.test(item.downloadUrl) ? 'Research preprint' : 'Research paper',
@@ -113,12 +113,12 @@ export function sourceReviewContext(item: SourceRecord): SourceReviewContext {
     return {
       label: 'Standards publication',
       detail:
-        'Read the named publisher, edition and document status for its requirements and applicability. A catalogue review flag is not academic peer review or product certification.',
+        'Read the named publisher, edition and document status for its requirements and applicability. A catalog review flag is not academic peer review or product certification.',
     }
   return {
     label: item.documentType || 'Source document',
     detail:
-      'Use the publisher’s document type, scope and status. The catalogue’s checking and trust metadata describe this record, not academic peer review or standards adoption.',
+      'Use the publisher’s document type, scope and status. The catalog’s checking and trust metadata describe this record, not academic peer review or standards adoption.',
   }
 }
 

@@ -47,6 +47,17 @@ describe('SLHDSAComparison', () => {
     expect(rowOf('Max signatures')[1]).toBe('Up to 2^H (H = 5, 10, 15, 20 or 25)')
   })
 
+  it('names reuse as the state risk and keeps SLH-DSA to low-frequency signing', () => {
+    render(<SLHDSAComparison />)
+    const [, lms, xmss] = rowOf('State management risk')
+    for (const cell of [lms, xmss]) {
+      expect(cell).toMatch(/reusing a leaf index lets an attacker forge/)
+      expect(cell).toMatch(/running out stops signing/)
+    }
+    expect(rowOf('Best use cases')[3]).toBe('Low-frequency signing: roots, code signing, firmware')
+    expect(rowOf('Signing speed')[3]).not.toMatch(/ms|~1s/)
+  })
+
   it('says HSS and XMSS^MT are not allowed and SLH-DSA is not approved for NSS', () => {
     render(<SLHDSAComparison />)
     const [, lms, xmss, slhdsa] = rowOf('CNSA 2.0')

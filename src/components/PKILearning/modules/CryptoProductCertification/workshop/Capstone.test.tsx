@@ -285,7 +285,7 @@ describe('Shared author sections and steps render', () => {
     expect(screen.queryByTestId('draft-pending')).not.toBeInTheDocument()
   })
 
-  it('EvidenceExchange is labelled as a teaching model', () => {
+  it('EvidenceExchange is labeled as a teaching model', () => {
     renderStep(<EvidenceExchange />)
     expect(screen.getByTestId('exchange-disclaimer')).toHaveTextContent(
       /not an official submission format for NIST, a CC certification scheme \(including EUCC\), or PCI SSC/

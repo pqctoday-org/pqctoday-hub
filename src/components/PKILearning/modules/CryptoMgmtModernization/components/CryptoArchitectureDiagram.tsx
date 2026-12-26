@@ -5,7 +5,7 @@ import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
 /**
  * Crypto Architecture Diagram builder — CSWP.39 §5.4.
  *
- * Form-driven capture of the organisation's cryptographic architecture
+ * Form-driven capture of the organization's cryptographic architecture
  * (applications, libraries, HSMs, protocols, key stores, certificate
  * authorities) and the dependencies between them. Output is a structured
  * markdown document plus an embedded Mermaid graph block so the artifact
@@ -240,7 +240,7 @@ export function buildMarkdown(
 ): string {
   let md = '# Crypto Architecture\n\n'
   md +=
-    "*Documents the organisation's cryptographic architecture per NIST CSWP.39 §5.4 — " +
+    "*Documents the organization's cryptographic architecture per NIST CSWP.39 §5.4 — " +
     'libraries, HSMs, protocols, key stores, and certificate authorities, with their ' +
     'inter-dependencies.*\n\n'
 
@@ -355,7 +355,7 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
   const [copied, setCopied] = useState(false)
 
   // The theme in effect (the visitor's choice, else the device's scheme), so the
-  // diagram's node colours match the rest of the app.
+  // diagram's node colors match the rest of the app.
   const themeState = useEffectiveTheme()
 
   const markdown = useMemo(() => buildMarkdown(components, themeState), [components, themeState])

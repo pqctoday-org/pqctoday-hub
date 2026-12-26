@@ -59,6 +59,17 @@ describe('DeploymentPlaybook — roadmap output chaining', () => {
   })
 })
 
+describe('DeploymentPlaybook — compliance check wording', () => {
+  it('says CNSA 2.0 covers national security systems and X25519MLKEM768 does not meet it', () => {
+    render(<DeploymentPlaybook />)
+    expect(
+      screen.getByText(
+        /CNSA 2\.0 covers national security systems only.*X25519MLKEM768 does not meet it/i
+      )
+    ).toBeInTheDocument()
+  })
+})
+
 describe('DeploymentPlaybook — checklist persistence', () => {
   beforeEach(() => {
     mockExecutiveDocuments = []

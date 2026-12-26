@@ -3,7 +3,7 @@
  * Render-parity golden test for the CryptoMgmtModernization ModuleShell
  * conversion (A2 hard tail). Captured against the PRE-conversion module; must
  * stay green after it adopts <ModuleShell> (learnRaw + visual + cswp39Step +
- * FC-held cbomAssets), proving the conversion is behaviour-preserving.
+ * FC-held cbomAssets), proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'

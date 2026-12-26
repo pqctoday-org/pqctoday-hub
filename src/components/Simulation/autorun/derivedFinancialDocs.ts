@@ -148,13 +148,14 @@ function sectorFinancials(sector: DemoSector): SectorFinancials {
 
   const migrationCost = s.systems * s.costPerProduct
   const annualOpex = migrationCost * 0.15
-  // quantumMultiplier derived from the same probability-weighted model (not a
-  // flat assumed amplification) so this ROI figure can't drift from the
-  // Breach Scenario Simulator's own numbers.
+  // Only the extra, probability-weighted quantum loss counts as a saving:
+  // ordinary breaches happen with or without a migration. The factor comes from
+  // the breach model above, so this figure can't drift from the Breach Scenario
+  // Simulator's own numbers.
   const breachSavings = computeAnnualBreachSavings({
     breachBaseline: baseline,
     breachProbabilityPct: BREACH_PROB_PCT,
-    quantumMultiplier: breach.classicalALE > 0 ? breach.quantumALE / breach.classicalALE : 1,
+    quantumMultiplier: breach.classicalALE > 0 ? breach.quantumALE / breach.classicalALE - 1 : 0,
   })
   const complianceSavings = computeAnnualComplianceSavings({
     frameworkCount: s.frameworks,
@@ -253,13 +254,13 @@ export function deriveRoiDoc(sector: DemoSector): DemoDoc {
       `| Capital expenditure (${s.systems} systems) | ${fmt(cur, f.migrationCost)} |`,
       `| Annual operating cost | ${fmt(cur, f.annualOpex)} |`,
       `| ${HORIZON_YEARS}-year total cost | ${fmt(cur, roi.totalCost)} |`,
-      `| Annual breach-avoidance benefit | ${fmt(cur, f.breachSavings)} |`,
+      `| Annual avoided quantum breach loss | ${fmt(cur, f.breachSavings)} |`,
       `| Annual compliance benefit | ${fmt(cur, f.complianceSavings)} |`,
       `| NPV @ ${Math.round(DISCOUNT_RATE * 100)}% | ${fmt(cur, roi.npv ?? 0)} |`,
       `| ${HORIZON_YEARS}-year ROI | ${Math.round(roi.roiPercent)}% |`,
       `| Payback | ${isFinite(roi.paybackMonths) ? `${Math.round(roi.paybackMonths)} months` : 'n/a'} |`,
       '',
-      'Derived from the ROI Calculator (bottom-up capex + breach-avoidance + compliance, discounted to NPV). Pair with your finance model before committing capital.'
+      'Derived from the ROI Calculator (bottom-up capex, avoided quantum breach loss and compliance, discounted to NPV). Pair with your finance model before committing capital.'
     ),
   }
 }
@@ -325,9 +326,9 @@ export function deriveBoardDeck(sector: DemoSector): DemoDoc {
         ? `1. **Scope and findings:** ${BOARD_SAMPLE_SCOPE}`
         : '1. **Scope and findings:** identify the business services and protected assets in scope, accountable owners, inventory gaps and legacy or supplier dependencies. Establish which services can pilot rather than assuming estate-wide readiness.',
       `2. **Preliminary costing:** ${inputs.systems} systems, ${fmt('$', inputs.itBudgetAnnual)} annual IT budget and a ${inputs.horizonYears}-year planning horizon. Currency: USD. The IT budget is not the migration budget. Cost Model Explorer gives a bottom-up teaching estimate of ${fmt('$', comparison.bottomUp)} and a budget-anchored estimate of ${fmt('$', comparison.parametric)}. Its simulated P10–P90 range is ${fmt('$', comparison.monteCarlo.p10)}–${fmt('$', comparison.monteCarlo.p90)}, conditional on that model's sample assumptions; it is not a forecast or a combined confidence interval across methods.`,
-      '3. **The ask:** consider programme approval only after reconciling scope, supplier pricing, dependencies, uncertainty and alternatives. Propose funding releases at review gates. No model output automatically becomes an approved budget.',
+      '3. **The ask:** consider program approval only after reconciling scope, supplier pricing, dependencies, uncertainty and alternatives. Propose funding releases at review gates. No model output automatically becomes an approved budget.',
       '4. **Future delivery conditions:** pilot success and rollback criteria, infrastructure capability, supplier commitments, verification requirements and ongoing crypto-agility must be planned before delivery funding is released. The sample does not claim these activities are complete.',
-      `5. **Deadline scope:** ${EO_DEADLINE_CLAUSE}. The 2030/2031 dates concern specified US federal-agency high-value assets and high-impact systems, excluding national-security systems. They do not automatically apply to a private organisation. Establish applicable jurisdiction, system scope and contractual requirements separately.`,
+      `5. **Deadline scope:** ${EO_DEADLINE_CLAUSE}. The 2030/2031 dates concern specified US federal-agency high-value assets and high-impact systems, excluding national-security systems. They do not automatically apply to a private organization. Establish applicable jurisdiction, system scope and contractual requirements separately.`,
       '',
       'Optional deeper study: ROI, breach and delay models use additional assumptions. No regulatory penalty or contract-loss cost is included by default. If an ROI scenario has negative NPV or payback beyond its evaluation horizon, challenge assumptions, scope and alternatives; these figures do not justify automatic approval. Establish non-financial justifications separately.',
       '',

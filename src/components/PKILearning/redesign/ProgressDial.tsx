@@ -3,7 +3,7 @@ import { CheckCircle2, Circle, Flag } from 'lucide-react'
 import type { PathProgress } from './learnRedesign.helpers'
 
 /**
- * Compact SVG donut summarising path progress, with a legend for done / to-go /
+ * Compact SVG donut summarizing path progress, with a legend for done / to-go /
  * checkpoints. Uses semantic tokens via currentColor + status utility classes so
  * it tracks the theme rather than hard-coded hex.
  */

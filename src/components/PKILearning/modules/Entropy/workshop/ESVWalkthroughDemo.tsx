@@ -163,10 +163,10 @@ export const ESVWalkthroughDemo: React.FC = () => {
 
             <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
               <p className="text-xs text-foreground/80">
-                <strong>Key requirement:</strong> The model must include a stochastic analysis
-                showing how physical randomness propagates through each stage. Failure modes (e.g.,
-                bias under temperature extremes, stuck-at faults) must be documented with
-                mitigations.
+                <strong>Key requirement:</strong> The documentation must say where the
+                unpredictability comes from and argue why the source delivers the stated entropy. A
+                stochastic model may support that argument. Failure modes (e.g., bias under
+                temperature extremes, stuck-at faults) must be documented with mitigations.
               </p>
             </div>
           </div>

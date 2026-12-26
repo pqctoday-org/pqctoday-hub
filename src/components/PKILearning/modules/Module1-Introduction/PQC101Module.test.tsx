@@ -43,7 +43,7 @@ describe('PQC101Module: signature risk and the healthcare example', () => {
     const { container } = renderModule()
     fireEvent.click(screen.getByText("What's Changing"))
     expect(flat(container)).toMatch(
-      /HQC \(NIST Round 4 selection, IR 8545\); Classic McEliece \(Round 4 finalist, not selected by NIST\)/
+      /HQC \(NIST Round 4 selection, IR 8545\); Classic McEliece \(Round 4 candidate, not selected by NIST\)/
     )
     fireEvent.click(screen.getByText('The Timeline'))
     expect(flat(container)).toMatch(/NIST finalizes IR 8547 \(October 2026\)/)

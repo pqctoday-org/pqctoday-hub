@@ -256,7 +256,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
           <p className="type-small text-muted-foreground mb-2">
             Generate two key pairs via SoftHSMv3: the CA&apos;s, which signs checkpoints and
             subtrees, and an external cosigner&apos;s, which signs only after checking the log grew
-            append-only. In a real deployment the cosigner is a different organisation with its own
+            append-only. In a real deployment the cosigner is a different organization with its own
             key. This sample starts with ML-DSA-65 (NIST Category 3). Choose the parameter set for
             the applicable certificate profile, security policy and relying-party support; this
             starting selection is not a universal CA recommendation.

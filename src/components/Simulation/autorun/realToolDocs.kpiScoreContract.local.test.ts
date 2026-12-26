@@ -99,7 +99,7 @@ describe('Simulation actual KPI document score-state contract', () => {
       const document = dashboard('financial')
       expect(document).toContain('# Illustrative future board reporting pack')
       expect(document).toContain(
-        "not the organisation's current delivery progress, measured readiness or approved targets"
+        "not the organization's current delivery progress, measured readiness or approved targets"
       )
       expect(sampleRow(document)).toContain(kind === 'zero' ? '| 0/100 |' : '_not yet scored_')
       expectNoFabricatedFallback(document)

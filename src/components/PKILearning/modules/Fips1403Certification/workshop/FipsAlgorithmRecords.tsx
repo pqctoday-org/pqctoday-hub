@@ -431,7 +431,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
         <p className="text-sm text-foreground/80">
           A certificate for a module and a certificate for its algorithms are different records.
-          Practise reading both for the same operation.
+          Practice reading both for the same operation.
         </p>
         <p className="text-sm text-foreground/80">
           A CMVP certificate lists algorithms, and each entry carries a reference such as A5631.

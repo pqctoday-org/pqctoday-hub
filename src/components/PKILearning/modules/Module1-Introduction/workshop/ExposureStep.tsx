@@ -11,7 +11,7 @@ import { LESSON_TEXT } from '../data/lessonText'
 
 const TEXT = LESSON_TEXT.workshop.exposure
 
-const fill = (template: string, values: Record<string, number>) =>
+const fill = (template: string, values: Record<string, number | string>) =>
   template.replace(/\{(\w+)\}/g, (whole, key: string) =>
     key in values ? String(values[key as keyof typeof values]) : whole
   )
@@ -67,7 +67,10 @@ export const ExposureStep = ({ onComplete }: { onComplete: () => void }) => {
 
   const gap = exposureGap(secrecy, migration, arrival)
   const exposed = gap > 0
-  const values = { gap, secrecy, migration, arrival }
+  // No data is exposed for longer than it has to stay secret.
+  const exposedYears = Math.min(secrecy, gap)
+  const years = `${exposedYears} ${exposedYears === 1 ? 'year' : 'years'}`
+  const values = { years, secrecy, migration, arrival }
   const total = Math.max(secrecy + migration, arrival, 1)
 
   return (

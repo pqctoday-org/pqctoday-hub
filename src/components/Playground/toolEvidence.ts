@@ -32,7 +32,7 @@ export const BROWSER_TOOL_EVIDENCE: Record<string, ToolEvidenceProfile> = {
   'cacp-kmip': {
     primary: 'real-crypto',
     secondary: 'protocol-model',
-    summary: 'Real in-browser HSM and KMIP operations inside a modelled control-plane workflow.',
+    summary: 'Real in-browser HSM and KMIP operations inside a modeled control-plane workflow.',
     certificationBoundary: true,
   },
   'hsm-capacity': {
@@ -53,7 +53,7 @@ export const BROWSER_TOOL_EVIDENCE: Record<string, ToolEvidenceProfile> = {
     primary: 'real-crypto',
     secondary: 'protocol-model',
     summary:
-      'Real wrapping, key encapsulation and authenticated encryption in the browser inside a modelled provider flow; no cloud service is called.',
+      'Real wrapping, key encapsulation and authenticated encryption in the browser inside a modeled provider flow; no cloud service is called.',
   },
   'token-migration': {
     primary: 'real-crypto',
@@ -76,7 +76,7 @@ export const BROWSER_TOOL_EVIDENCE: Record<string, ToolEvidenceProfile> = {
   'lms-hss': {
     primary: 'real-crypto',
     secondary: 'protocol-model',
-    summary: 'Real signature operations with a modelled state-management and recovery workflow.',
+    summary: 'Real signature operations with a modeled state-management and recovery workflow.',
   },
   'hybrid-sigs': {
     primary: 'real-crypto',
@@ -89,7 +89,7 @@ export const BROWSER_TOOL_EVIDENCE: Record<string, ToolEvidenceProfile> = {
   'tee-channel': {
     primary: 'protocol-model',
     secondary: 'real-crypto',
-    summary: 'A modelled enclave channel whose cryptographic primitives execute in-browser.',
+    summary: 'A modeled enclave channel whose cryptographic primitives execute in-browser.',
   },
   'tls-simulator': {
     primary: 'protocol-model',
@@ -112,7 +112,7 @@ export const BROWSER_TOOL_EVIDENCE: Record<string, ToolEvidenceProfile> = {
     primary: 'protocol-model',
     secondary: 'real-crypto',
     summary:
-      'A modelled 5G SUCI workflow using real cryptographic primitives on synthetic subscriber data.',
+      'A modeled 5G SUCI workflow using real cryptographic primitives on synthetic subscriber data.',
   },
   'mls-group-messaging': {
     primary: 'protocol-model',
@@ -185,7 +185,7 @@ export const BROWSER_TOOL_EVIDENCE: Record<string, ToolEvidenceProfile> = {
     primary: 'protocol-model',
     secondary: 'real-crypto',
     summary:
-      'A modelled digital-identity lifecycle with real browser cryptography; no government wallet conformance is tested.',
+      'A modeled digital-identity lifecycle with real browser cryptography; no government wallet conformance is tested.',
     certificationBoundary: true,
   },
   'bitcoin-flow': {

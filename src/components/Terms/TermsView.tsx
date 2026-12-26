@@ -74,7 +74,7 @@ export function TermsView() {
               </p>
               <p>
                 The source code in the Platform&apos;s GitHub repositories is not governed by these
-                Terms. Your rights to use, copy, modify and distribute it come from its licence
+                Terms. Your rights to use, copy, modify and distribute it come from its license
                 (section 2), and these Terms add no conditions to it.
               </p>
             </NumberedSection>
@@ -83,7 +83,7 @@ export function TermsView() {
               <p>
                 The Platform&apos;s source code is licensed under the{' '}
                 <strong>GNU Affero General Public License v3.0 (AGPL-3.0-only)</strong>, with a
-                commercial licence on request. The full license text is available in the{' '}
+                commercial license on request. The full license text is available in the{' '}
                 <a
                   href="https://github.com/pqctoday-org/pqctoday-hub/blob/main/LICENSE"
                   target="_blank"
@@ -134,7 +134,7 @@ export function TermsView() {
               title="Export Compliance and Sanctions"
             >
               <div className="space-y-4">
-                <NoticeLine text="Encryption export controls depend on the item, its distribution and the parties and destinations involved. An open-source licence and export authorization are separate questions." />
+                <NoticeLine text="Encryption export controls depend on the item, its distribution and the parties and destinations involved. An open-source license and export authorization are separate questions." />
                 <div>
                   <h3 className="type-block-title mb-1">
                     4.1 Classification and public availability
@@ -209,7 +209,7 @@ export function TermsView() {
                       OFAC’s current Syria-related program information
                     </a>
                     . This section is a notice about the law, not a condition of the software
-                    licence.
+                    license.
                   </p>
                 </div>
               </div>

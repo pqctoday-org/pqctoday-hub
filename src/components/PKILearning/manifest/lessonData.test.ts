@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * The lessons data file (`src/data/learn_modules_*.csv`, read through
- * `learnModules.generated.ts`) is the one place every organising field of a
+ * `learnModules.generated.ts`) is the one place every organizing field of a
  * Learn lesson lives. These tests keep it that way:
  *  - one row per manifest and one manifest per row;
  *  - no manifest carries a field that now lives in the data file;
@@ -84,7 +84,7 @@ describe('lessons data file: generated records', () => {
     ).not.toThrow()
   })
 
-  it('give every track a badge colour, and every colour a track', () => {
+  it('give every track a badge color, and every color a track', () => {
     const tracks = new Set(LEARN_MODULES.map((row) => row.track).filter((t) => t !== undefined))
     expect([...Object.keys(TRACK_COLORS)].sort()).toEqual([...tracks].sort())
   })
@@ -365,7 +365,12 @@ describe('the move changed nothing a page shows', () => {
   // catalog description (evidence date) and the PQC candidates description (HAWK withdrawn).
   const AI_ATTACKS_DESCRIPTION = {
     was: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-11-21.',
-    now: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-12-05.',
+    now: 'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesized risks as of 2026-12-05.',
+  }
+  // Plain wording: the SOC description names the fifth use case in words instead of "HNDL indicators".
+  const socWording = (text: string): string => {
+    expect(text).toContain('HNDL indicators')
+    return text.replace('HNDL indicators', 'theft of long-lived data')
   }
   const PQC_CANDIDATES_DESCRIPTION = {
     was: 'How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026) across four math families, and the worldwide parallel tracks (KpqC, CACR, ISO/IEC).',
@@ -394,7 +399,12 @@ describe('the move changed nothing a page shows', () => {
     return v
   }
   const now = withoutAdded(captureLessonFacts()) as ReturnType<typeof captureLessonFacts>
-  const before = withoutAdded(golden) as Record<string, unknown>
+  // The site moved to US spelling (24 December 2026); two descriptions changed with it.
+  const before = JSON.parse(
+    JSON.stringify(withoutAdded(golden))
+      .replaceAll('standardised', 'standardized')
+      .replaceAll('observed behaviour', 'observed behavior')
+  ) as Record<string, unknown>
   const expectedFacts = (key: string): unknown => {
     const expected = structuredClone(before[key]) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
     for (const [id, { minutes, version }] of Object.entries(NEW_SECTION_LESSONS)) {
@@ -422,10 +432,14 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4252) expected[id] += 1
       for (const id of REVISED_IN_4253) expected[id] += 1
       for (const id of REVISED_IN_4254) expected[id] += 1
+      // 4.256.0 corrected every lesson, so each version goes up by one.
+      for (const id of Object.keys(expected)) if (id !== 'quiz') expected[id] += 1
     }
     if (key === 'catalog') {
       expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)
       expected['ai-crypto-attacks'].description = AI_ATTACKS_DESCRIPTION.now
+      const soc = expected['soc-implementation-pqc']
+      soc.description = socWording(soc.description)
     }
     if (key === 'taxonomy') {
       for (const [id, { was, now: changed }] of Object.entries(TAXONOMY_CORRECTIONS_4250)) {
@@ -541,6 +555,8 @@ describe('the move changed nothing a page shows', () => {
     const candidatesMeta = expected['/learn/pqc-candidates'] as { description?: string }
     expect(candidatesMeta.description).toBe(PQC_CANDIDATES_DESCRIPTION.was)
     candidatesMeta.description = PQC_CANDIDATES_DESCRIPTION.now
+    const socMeta = expected['/learn/soc-implementation-pqc'] as { description?: string }
+    socMeta.description = socWording(socMeta.description ?? '')
     expect(now.routeMeta).toEqual(expected)
   })
 

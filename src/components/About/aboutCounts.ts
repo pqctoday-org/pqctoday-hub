@@ -3,7 +3,7 @@ import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
 import { patentsData } from '@/data/patentsData'
 import { softwareData } from '@/data/migrateData'
-import { authoritativeSources } from '@/data/authoritativeSourcesData'
+import { trustedSources } from '@/data/trustedSourcesData'
 import { libraryData } from '@/data/libraryData'
 import { vendors } from '@/data/vendorData'
 import { ALGORITHM_COUNT_ESTIMATE } from '@/data/landingCounts.generated'
@@ -17,7 +17,7 @@ export const CATALOG_COUNT = softwareData.length
 export const PATENT_COUNT = patentsData.length
 
 /** The four figures of the About page's "What the hub holds" tiles. */
-export const SOURCE_COUNT = authoritativeSources.length
+export const SOURCE_COUNT = trustedSources.length
 export const LIBRARY_COUNT = libraryData.length
 export const ALGORITHM_COUNT = ALGORITHM_COUNT_ESTIMATE
 export const VENDOR_COUNT = vendors.length

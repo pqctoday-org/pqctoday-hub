@@ -17,7 +17,7 @@ const PARTS: WorkshopPart[] = [
     icon: BarChart3,
     frame: {
       shows:
-        'How a fixed set of post-quantum migration Key Risk Indicators splits across the board, CISO and operational levels, and how one board indicator in breach trips the board-intervention flag.',
+        'How a fixed set of post-quantum migration Key Risk Indicators splits across the board, CISO and operational levels, and how one board indicator in breach is flagged for the board.',
       limits:
         'The indicators, thresholds and cadences are a sample framework, and the statuses are values you set by hand, not data from any system. The thresholds depend on your sector and regulators.',
       withYourTools:

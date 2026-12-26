@@ -684,7 +684,7 @@ export function PolicyGraphView({
       if (contextBefore.identity !== contextAfter.identity)
         throw new Error('Loaded policy context changed during the run')
       if (!engineDR || !['Allow', 'Deny', 'Rekey'].includes(engineDR.kind))
-        throw new Error('Engine returned no recognised result')
+        throw new Error('Engine returned no recognized result')
       if (!mounted.current || generation.current !== runGeneration) return
       engineDR = JSON.parse(JSON.stringify(engineDR)) as DryRunResult
       setEngineVerdict(engineDR)

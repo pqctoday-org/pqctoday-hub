@@ -110,7 +110,7 @@ const README = (cfg: VpnConfigExport) => `# PQC VPN Configuration Bundle
 
 > **Notice — ${EDUCATION_NOTICE}**
 >
-> This bundle is a teaching artefact. The pre-shared keys in it were handled by a
+> This bundle is a teaching artifact. The pre-shared keys in it were handled by a
 > web page and are not secrets; the peer certificates are self-signed by a
 > simulated, unaudited token. Do not install this configuration on a host that
 > carries real traffic, and do not reuse any key it contains.
@@ -184,7 +184,7 @@ ${keySection(cfg)}
   existing Digital Signature method (RFC 7427), as set out in
   draft-ietf-ipsecme-ikev2-pqc-auth (RFC Editor queue); no new IANA assignment
   is needed. Composite certificates follow RFC 10073; their use in IKEv2 is not
-  yet standardised.
+  yet standardized.
 
 Generated ${new Date().toISOString()}.
 `

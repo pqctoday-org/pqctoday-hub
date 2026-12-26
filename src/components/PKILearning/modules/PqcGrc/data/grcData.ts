@@ -204,7 +204,8 @@ export const KRIS: Kri[] = [
     level: 'operational',
     cadence: 'Weekly',
     answers: 'Is governance drifting?',
-    threshold: 'Any exception > 6 months old, or without a remediation plan, triggers escalation.',
+    threshold:
+      'Sample rule, stricter than the framework’s: any exception > 6 months old, or without a remediation plan, triggers escalation.',
     audience: 'GRC',
   },
   {
@@ -249,7 +250,7 @@ export const RISK_TOLERANCES: RiskTolerance[] = [
     dimension: 'TNFL exposure tolerance',
     statement:
       'This module’s advice: All production software and firmware signing will use ' +
-      'quantum-resistant signatures (SP 800-208 hash-based or ML-DSA).',
+      'quantum-resistant signatures (SP 800-208 hash-based, ML-DSA or SLH-DSA) by end of 2027.',
     target:
       'All CA signing keys PQC-capable, with hybrid or PQC issuance available, by end of 2029.',
   },

@@ -31,7 +31,7 @@ describe('language features are not taught as constant-time or native-code guara
     expect(rust).toMatch(/best-effort/i)
   })
 
-  it('Go does not claim blanket constant-time behaviour for the standard library', () => {
+  it('Go does not claim blanket constant-time behavior for the standard library', () => {
     const go = allText(language('go'))
     expect(go).not.toMatch(/Excellent standard library crypto/i)
     expect(go).toMatch(/per primitive and platform/i)

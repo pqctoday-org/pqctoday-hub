@@ -3457,6 +3457,36 @@
       "replacedAt": "2026-12-21T12:04:07.997213+00:00",
       "replacedBy": "evidence replacement",
       "replaceReason": "Repointed to OSFI 11 Dec 2026 PQC supervisory letter"
+    },
+    {
+      "refId": "SAUDI-NCA-NATIONAL-CRYPTOGRAPH",
+      "filename": "SAUDI-NCA-NATIONAL-CRYPTOGRAPH.pdf",
+      "sizeBytes": 1402177,
+      "contentType": "application/pdf",
+      "url": "https://cdn.nca.gov.sa/api/public/cms/files/a97b87a7-6e9b-420b-b353-a2da2c0dedd0_NCS-2-en_13-12-2026-.pdf",
+      "sha256": "d3c540425fae64b7c5a3f5f735154a478e58b0e20a08c4a3349d95a498aefa71",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T13:36:14.289428+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "SAUDI-NCA-NATIONAL-CRYPTOGRAPH.pdf",
+      "status": "downloaded"
+    },
+    {
+      "refId": "SAMA-CIRCULAR-482021280-OPERAT",
+      "filename": "SAMA-CIRCULAR-482021280-OPERAT.html",
+      "sizeBytes": 67848,
+      "contentType": "text/html",
+      "url": "https://rulebook.sama.gov.sa/en/enhancement-operational-resilience-address-quantum-computing-risks",
+      "sha256": "e4c8c077903ed91af6439f370f89ecf3663a6ea996aa9f9312da34a9cc0ae7e4",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-22T13:36:14.472331+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "MATCH",
+      "file": "SAMA-CIRCULAR-482021280-OPERAT.html",
+      "status": "downloaded"
     }
   ],
   "blocked": {

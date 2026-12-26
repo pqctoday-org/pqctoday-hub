@@ -143,7 +143,7 @@ describe('ResearcherFieldWatchCard', () => {
     render(<ResearcherFieldWatchCard />)
     // 2 active rows (the deprecated one is excluded), 1 of them uncategorised.
     expect(screen.getByTestId('field-watch-other-share')).toHaveTextContent(
-      /^50% of the 2 active documents \(1\) have no recognised algorithm family/
+      /^50% of the 2 active documents \(1\) have no recognized algorithm family/
     )
   })
 
@@ -161,7 +161,7 @@ describe('ResearcherFieldWatchCard', () => {
 
     expect(screen.getByTestId('corpus-deprecated')).toHaveTextContent('1 record')
     expect(screen.getByTestId('field-watch-punchline')).toHaveTextContent(
-      'Unique Hub catalogue records marked deprecated: 1.'
+      'Unique Hub catalog records marked deprecated: 1.'
     )
     expect(screen.getByTestId('field-watch-punchline')).not.toHaveTextContent(
       'Nothing in the fields you follow was retracted.'
@@ -175,7 +175,7 @@ describe('ResearcherFieldWatchCard', () => {
 
     expect(screen.getByTestId('corpus-deprecated')).toHaveTextContent('2 records')
     expect(screen.getByTestId('field-watch-punchline')).toHaveTextContent(
-      'Unique Hub catalogue records marked deprecated: 2.'
+      'Unique Hub catalog records marked deprecated: 2.'
     )
   })
 
@@ -183,7 +183,7 @@ describe('ResearcherFieldWatchCard', () => {
     resetStore({ followedFields: ['qkd-quantum'] }) // no fixture row maps here
     render(<ResearcherFieldWatchCard />)
     expect(screen.getByTestId('field-watch-punchline')).toHaveTextContent(
-      'Unique Hub catalogue records marked deprecated: 0.'
+      'Unique Hub catalog records marked deprecated: 0.'
     )
   })
 

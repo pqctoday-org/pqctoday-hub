@@ -11,7 +11,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'energy-utilities-pqc',
   version: '1.0.0',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -54,7 +54,8 @@ export const content: ModuleContent = {
 
   deadlines: [
     {
-      label: 'FIPS 140-2 moved to Historical status; new acquisitions require FIPS 140-3',
+      label:
+        'FIPS 140-2 moved to Historical status; federal agencies should not use these modules in new systems',
       year: 2026,
       source: 'NIST CMVP (Sept 2026)',
     },
@@ -64,7 +65,8 @@ export const content: ModuleContent = {
       source: 'EU NIS Cooperation Group PQC Roadmap v1.1',
     },
     {
-      label: 'EO 14412 / OMB M-26-15: PQC key establishment on covered federal civilian systems',
+      label:
+        'EO 14412 / OMB M-26-15: PQC key establishment on federal high-value assets and high-impact systems',
       year: EO_14412.keyEstablishment ?? 2030,
       source: 'EO 14412 & OMB M-26-15 (June 2026)',
     },
@@ -74,12 +76,14 @@ export const content: ModuleContent = {
       source: 'NIST IR 8547 (final, Oct 2026)',
     },
     {
-      label: 'EO 14412 / OMB M-26-15: PQC digital signatures on covered federal civilian systems',
+      label:
+        'EO 14412 / OMB M-26-15: PQC digital signatures on federal high-value assets and high-impact systems',
       year: EO_14412.digitalSignatures,
       source: 'EO 14412 & OMB M-26-15 (June 2026)',
     },
     {
-      label: 'NIST: disallow classical public-key cryptography; EU Roadmap full transition target',
+      label:
+        'NIST: disallow classical public-key cryptography; EU Roadmap: as many systems as practically feasible',
       year: NIST_DEPRECATION.disallowClassical,
       source: 'NIST IR 8547 (final, Oct 2026) & EU PQC Roadmap v1.1',
     },
@@ -91,11 +95,11 @@ export const content: ModuleContent = {
     gridThreatModel:
       'Power grids combine harvest-now-decrypt-later (HNDL) confidentiality exposure on long-lived control-center and topology data with high-consequence integrity and availability risks on firmware signing and telecontrol authentication. Always distinguish operational grid services (such as the SCADA telemetry/control service, AMI head-end collection service, and substation firmware-update service) from protected assets (long-lived grid topology records, customer metering histories, and field IED root-of-trust keys).',
     substationAndScada:
-      'IEC 62351 secures IEC 61850 substation communications, but GOOSE and Sampled Values (SV) protection-relay frames operate under strict <4 ms real-time latency budgets and ~1,500 B Ethernet MTUs where 2,420 B ML-DSA-44 signatures cannot sit in the tripping loop. Instead, substations keep symmetric HMAC-SHA-256 / AES-256-GCM on the real-time data plane while migrating out-of-band key distribution (GDOI RFC 8052 / TLS 1.3 RFC 9846 + RFC 10024) and SCADA WAN gateways (IKEv2 RFC 9370) to hybrid PQC. Similarly, DNP3-SA (IEEE 1815) uses symmetric HMAC-SHA-256 per-message authentication with PQC-protected update-key distribution.',
+      'IEC 62351 secures IEC 61850 substation communications, but GOOSE and Sampled Values (SV) protection-relay frames have a 3 ms transfer-time limit for trip messages (IEC 61850-5) and ~1,500 B Ethernet MTUs where 2,420 B ML-DSA-44 signatures cannot sit in the tripping loop. Instead, substations keep symmetric MACs (AES-GMAC or HMAC-SHA-256) on the real-time data plane and move MMS TLS sessions (TLS 1.3 RFC 9846 + RFC 10024) and SCADA WAN gateways (IKEv2 RFC 9370, with ML-KEM per draft-ietf-ipsecme-ikev2-mlkem, approved and awaiting RFC publication) to hybrid PQC. GDOI group key distribution (RFC 8052) has no standard post-quantum option yet, and IEC 62351 has no post-quantum profile yet. Similarly, DNP3-SA (IEEE 1815) authenticates critical operations with HMAC, with update-key distribution protected by PQC channels.',
     amiAndFieldLifecycles:
-      'Field Intelligent Electronic Devices (IEDs), Remote Terminal Units (RTUs), smart meters (DLMS/COSEM over RF-mesh or NB-IoT), and DER inverters remain in service for 15–25 years — often exceeding Mosca transition horizons before their next scheduled hardware refresh. Utilities must separate multi-decade hardware replacement cycles from interim compensating controls: PQC-capable substation and head-end VPN gateways, symmetric session-key rotation, and stateful hash-based firmware verification (LMS-SHA256 / NIST SP 800-208) or ML-DSA-44/65 where flash and RAM permit.',
+      'Field Intelligent Electronic Devices (IEDs), Remote Terminal Units (RTUs), smart meters (DLMS/COSEM over RF-mesh or NB-IoT), and DER inverters remain in service for 15–25 years — often longer than the time left to migrate before their next scheduled hardware refresh. Utilities must separate multi-decade hardware replacement cycles from interim compensating controls: PQC-capable substation and head-end VPN gateways, symmetric session-key rotation, and stateful hash-based firmware verification (LMS-SHA256 / NIST SP 800-208) or ML-DSA-44/65 where flash and RAM permit.',
     regulatoryAndMigration:
-      'Regulatory obligations in energy are layered rather than uniform. NERC CIP (CIP-005, CIP-007, CIP-010, CIP-011, CIP-012, CIP-013) governs North American Bulk Electric System (BES) cyber security controls and supply-chain risk management without setting a standalone PQC algorithm deadline. In the EU, the NIS2 Directive establishes cybersecurity risk-management duties for critical energy entities and does not set a fixed PQC deadline; 2030/2035 transition targets come from the non-binding EU NIS Cooperation Group PQC Roadmap v1.1. US federal power marketing administrations and covered federal civilian systems follow EO 14412 and OMB M-26-15 alongside NIST IR 8547 (final October 2026).',
+      'Regulatory obligations in energy are layered rather than uniform. NERC CIP (CIP-005, CIP-007, CIP-010, CIP-011, CIP-012, CIP-013) governs North American Bulk Electric System (BES) cyber security controls and supply-chain risk management without setting a standalone PQC algorithm deadline. In the EU, the NIS2 Directive establishes cybersecurity risk-management duties for critical energy entities and does not set a fixed PQC deadline; 2030/2035 transition targets come from the non-binding EU NIS Cooperation Group PQC Roadmap v1.1. The high-value assets and high-impact systems of US federal civilian agencies, such as power marketing administrations, follow EO 14412 and OMB M-26-15 alongside NIST IR 8547 (final October 2026).',
     workshopSummary:
       'Four interactive steps: (1) Grid Protocol Mapper across Substation, SCADA Control Center, AMI Smart-Meter Mesh, and DER/Inverter Edge; (2) Substation MTU & Latency Budget Lab comparing ECDSA P-256, RSA-2048, ML-KEM-768, ML-DSA-44, and HMAC-SHA-256 across IEC 62351, DNP3-SA, and RF-mesh links; (3) Field Asset Lifecycle & Mosca-Window Planner for 15–25 year IEDs, RTUs, and smart meters; (4) Grid Evidence Scope Checklist enforcing Yes/No/Unknown triage where unanswered vendor items never mean low exposure.',
     relatedStandards:

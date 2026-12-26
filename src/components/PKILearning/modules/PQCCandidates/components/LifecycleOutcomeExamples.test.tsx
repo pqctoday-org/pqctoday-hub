@@ -87,7 +87,7 @@ describe('lifecycle outcome worked examples', () => {
     )
   })
 
-  it('appears in the Standardisation Lifecycle workshop step', () => {
+  it('appears in the Standardization Lifecycle workshop step', () => {
     render(
       <MemoryRouter>
         <StandardizationLifecycle initialCandidateId="hawk" />

@@ -50,7 +50,7 @@ export const ClaimSorter: React.FC = () => {
               </h3>
               <p className="text-sm text-muted-foreground">
                 Classify each statement by evidence maturity (<code>demonstrated</code>,{' '}
-                <code>reported</code>, or <code>hypothesised</code>) and target scope:{' '}
+                <code>reported</code>, or <code>hypothesized</code>) and target scope:{' '}
                 <code>full</code> (a complete production target), <code>reduced</code>{' '}
                 (round-reduced, sparse-secret or test-range variants), <code>conceptual</code> (an
                 asymptotic result with no practical attack at standard parameters), or{' '}

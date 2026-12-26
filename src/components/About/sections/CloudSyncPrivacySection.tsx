@@ -1,16 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { motion } from 'framer-motion'
 import { Cloud } from 'lucide-react'
 
 export function CloudSyncPrivacySection() {
   return (
-    <motion.div
-      id="cloud-sync-privacy"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-      className="glass-panel p-4 md:p-6"
-    >
+    <div id="cloud-sync-privacy" className="glass-panel p-4 md:p-6">
       <div className="flex items-center gap-3 mb-4">
         <Cloud className="text-primary shrink-0" size={24} />
         <h2 className="type-section-title text-heading">Google Drive Sync &mdash; Privacy Terms</h2>
@@ -89,6 +82,6 @@ export function CloudSyncPrivacySection() {
           and cannot read, modify, or delete any of your regular Drive files.
         </p>
       </div>
-    </motion.div>
+    </div>
   )
 }

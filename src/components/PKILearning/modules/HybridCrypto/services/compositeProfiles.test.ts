@@ -354,7 +354,7 @@ describe('EC point encoding (draft §4.1)', () => {
 })
 
 describe('fail-closed contract', () => {
-  it('treats an unrecognised composite OID as invalid, never as a pass', async () => {
+  it('treats an unrecognized composite OID as invalid, never as a pass', async () => {
     const { der } = await mintCert(COMPOSITE_PROFILE_MLDSA44_ECDSA_P256_SHA256)
     const cert = AsnConvert.parse(der, Certificate)
     cert.signatureAlgorithm.algorithm = '1.3.6.1.5.5.7.6.53' // a real draft OID we do not implement

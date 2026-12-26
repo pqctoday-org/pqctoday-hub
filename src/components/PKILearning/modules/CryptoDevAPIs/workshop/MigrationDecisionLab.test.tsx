@@ -45,9 +45,11 @@ describe('MigrationDecisionLab wizard', () => {
   it('routes Node.js 24+ through the wizard to its side-by-side Before/After diff and decision guidance', () => {
     render(<MigrationDecisionLab />)
     fireEvent.click(screen.getByRole('button', { name: 'Node.js / TypeScript' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Node.js 24+ (node:crypto / node:tls)' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Node.js 24.7.0+ (node:crypto / node:tls)' })
+    )
     expect(
-      screen.getByText('Node.js 24+: Native node:crypto ML-KEM, ML-DSA & Hybrid TLS')
+      screen.getByText('Node.js 24.7.0+: Native node:crypto ML-KEM, ML-DSA & Hybrid TLS')
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /View full migration path/ }))
     expect(screen.getByText('Before (Classical)')).toBeInTheDocument()

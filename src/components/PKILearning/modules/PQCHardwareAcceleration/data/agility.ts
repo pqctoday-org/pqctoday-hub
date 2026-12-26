@@ -20,7 +20,7 @@ export const PRIMITIVES: Primitive[] = [
     id: 'keccak',
     label: 'Keccak (SHA-3 / SHAKE)',
     accelerators:
-      'Armv8.2 SHA-3 instructions (M4-class cores); SIMD running several states side by side; FPGA/ASIC Keccak cores',
+      'Arm SHA-3 instructions (M4-class cores); SIMD running several states side by side; FPGA/ASIC Keccak cores',
   },
   {
     id: 'ntt',
@@ -54,8 +54,8 @@ export interface AlgorithmUse {
   algorithm: string
   kind: 'PQC signature' | 'PQC KEM' | 'Classical' | 'Symmetric'
   uses: PrimitiveId[]
-  /** the primitive that dominates its run time */
-  hotspot: PrimitiveId
+  /** the primitives that take most of its run time */
+  hotspots: PrimitiveId[]
   note: string
 }
 
@@ -64,49 +64,49 @@ export const ALGORITHM_USES: AlgorithmUse[] = [
     algorithm: 'ML-KEM (FIPS 203)',
     kind: 'PQC KEM',
     uses: ['ntt', 'keccak'],
-    hotspot: 'keccak',
+    hotspots: ['keccak'],
     note: 'NTT over q = 3,329 (7 layers); SHAKE128 grows the public matrix, SHA3-256/512 and SHAKE256 hash the rest.',
   },
   {
     algorithm: 'ML-DSA (FIPS 204)',
     kind: 'PQC signature',
     uses: ['ntt', 'keccak'],
-    hotspot: 'keccak',
+    hotspots: ['ntt', 'keccak'],
     note: 'NTT over q = 8,380,417 (8 layers); SHAKE128/256 for matrix expansion, sampling and hashing, inside a retry loop.',
   },
   {
     algorithm: 'SLH-DSA-SHAKE (FIPS 205)',
     kind: 'PQC signature',
     uses: ['keccak'],
-    hotspot: 'keccak',
+    hotspots: ['keccak'],
     note: 'SHAKE256 for every hash — about two million Keccak permutations per 128s signature.',
   },
   {
     algorithm: 'SLH-DSA-SHA2 (FIPS 205)',
     kind: 'PQC signature',
     uses: ['sha2'],
-    hotspot: 'sha2',
+    hotspots: ['sha2'],
     note: 'SHA-256 at category 1; SHA-512 for some functions at categories 3 and 5.',
   },
   {
     algorithm: 'Falcon (planned FN-DSA / FIPS 206)',
     kind: 'PQC signature',
     uses: ['fft', 'keccak'],
-    hotspot: 'fft',
+    hotspots: ['fft'],
     note: 'Floating-point FFT sampling for signing (hard to accelerate safely) plus SHAKE256 hashing.',
   },
   {
     algorithm: 'RSA / ECDSA / ECDH',
     kind: 'Classical',
     uses: ['bignum', 'sha2'],
-    hotspot: 'bignum',
+    hotspots: ['bignum'],
     note: 'Still in every hybrid deployment during migration.',
   },
   {
     algorithm: 'AES-GCM, SHA-2 hashing',
     kind: 'Symmetric',
     uses: ['aes', 'sha2'],
-    hotspot: 'aes',
+    hotspots: ['aes'],
     note: 'Carries the traffic once a PQC key exchange has run.',
   },
 ]
@@ -134,7 +134,7 @@ export const AGILITY_STRATEGIES: AgilityStrategy[] = [
   {
     title: 'Always keep a software path for every algorithm',
     plain:
-      'Hardware is an optimisation, never the only implementation: if the accelerator is missing, busy or does not know the parameter set, the CPU does the work.',
+      'Hardware is an optimization, never the only implementation: if the accelerator is missing, busy or does not know the parameter set, the CPU does the work.',
     ours: 'Our engine falls back to ARM when the FPGA is busy or absent, and verification always stays on ARM. Every accelerated result is checked against the software path.',
   },
   {
@@ -169,6 +169,8 @@ export const CAPACITY_LIMIT = {
       bram: null as number | null,
     },
   ],
+  /** Both profiles together: 94,630 + 64,582, with the shared 5,167-LUT monitor counted once. */
+  combinedLuts: 154_045,
   plain:
-    'An FPGA has a fixed amount of logic and memory. Our ML-DSA image alone uses 81% of the KV260’s logic and 95% of its on-chip memory; the SLH-DSA image uses 55% of the logic. Together they would need roughly 159k LUTs on a 117k-LUT chip — so they cannot be loaded at the same time. Every extra algorithm you want in hardware makes this worse, which is what forces a loading model: swap whole images (profiles), swap slots (partial reconfiguration), or keep only small shared building blocks resident.',
+    'An FPGA has a fixed amount of logic and memory. Our ML-DSA image alone uses 81% of the KV260’s logic and 95% of its on-chip memory; the SLH-DSA image uses 55% of the logic. Together they would need roughly 154k LUTs, even counting the monitor once, on a 117k-LUT chip — so they cannot be loaded at the same time. Every extra algorithm you want in hardware makes this worse, which is what forces a loading model: swap whole images (profiles), swap slots (partial reconfiguration), or keep only small shared building blocks resident.',
 }

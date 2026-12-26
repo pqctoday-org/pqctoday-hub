@@ -17,7 +17,7 @@ export function CatalogReleaseCheck({ version }: { version: string }) {
     >
       <div className="space-y-2">
         <p>
-          Catalogue release <strong>{recorded}</strong>
+          Catalog release <strong>{recorded}</strong>
         </p>
         <label htmlFor={id} className="block font-medium">
           Deployed version
@@ -28,7 +28,7 @@ export function CatalogReleaseCheck({ version }: { version: string }) {
             ? 'Enter the version string reported by the application.'
             : candidate === recorded
               ? 'Release label matches. Check the linked evidence for your build, enabled provider and protocol profile.'
-              : 'Different release. This catalogue record leaves support for the deployed version unverified.'}
+              : 'Different release. This catalog record leaves support for the deployed version unverified.'}
         </p>
       </div>
     </Expander>

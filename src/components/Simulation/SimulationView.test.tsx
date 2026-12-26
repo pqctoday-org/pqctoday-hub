@@ -129,7 +129,7 @@ describe('SimulationView (Mission Control)', () => {
     expect(screen.getByText('Q-Day')).toBeInTheDocument()
     expect(screen.getAllByText(/Game funds/).length).toBeGreaterThan(0)
     expect(
-      screen.getByText(/These are not currency and do not represent programme funding/)
+      screen.getByText(/These are not currency and do not represent program funding/)
     ).toBeInTheDocument()
     expect(screen.getByTitle(/Illustrative game funds/)).toHaveTextContent('game units')
     expect(screen.getByTitle(/Illustrative game funds/)).not.toHaveTextContent('€')

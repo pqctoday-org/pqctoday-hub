@@ -42,7 +42,7 @@ describe('TEE threat model: the guarantee rests on a trusted layer', () => {
   })
 })
 
-describe('sealing keys: upgrade behaviour depends on the sealing policy', () => {
+describe('sealing keys: upgrade behavior depends on the sealing policy', () => {
   it('does not say every enclave version change loses sealed data', () => {
     const { container } = renderIntro()
     openSection('Memory Encryption')

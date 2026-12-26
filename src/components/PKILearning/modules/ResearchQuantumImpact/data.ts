@@ -19,13 +19,13 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: 'Already at risk (HNDL)',
       exampleScenario:
-        'A pharmaceutical company\u2019s phase-3 clinical trial data is encrypted with RSA-2048 and must stay confidential for 25 years. An adversary recording it today can decrypt it once a CRQC exists. In the Global Risk Institute\u2019s Quantum Threat Timeline Report 2025, a clear majority of the 26 experts surveyed put a CRQC within 15 years at least as likely as not \u2014 inside that confidentiality window.',
+        'A pharmaceutical company\u2019s phase-3 clinical trial data is encrypted under keys protected with RSA-2048 and must stay confidential for 25 years. An adversary recording it today can decrypt it once a CRQC exists. In the Global Risk Institute\u2019s Quantum Threat Timeline Report 2025, a clear majority of the 26 experts surveyed put a CRQC within 15 years at least as likely as not \u2014 inside that confidentiality window.',
     },
     {
       id: 'academic-publishing',
       title: 'Publication & Peer Review Integrity',
       description:
-        'Digital signatures on academic publications, peer reviews, and grant proposals will need PQC-resistant verification.',
+        'Digital signatures on academic publications, peer reviews, and grant proposals will need post-quantum algorithms to stay verifiable.',
       severity: 'high',
       timeframe: 'When a CRQC exists',
       exampleScenario:
@@ -39,13 +39,13 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
       severity: 'high',
       timeframe: 'Recorded traffic at risk now (HNDL)',
       exampleScenario:
-        'Your university\u2019s HPC cluster uses SSH with ECDH key exchange for researcher access. A quantum-capable adversary could intercept and later decrypt all data transmitted to and from the cluster, including unpublished results.',
+        'Your university\u2019s HPC cluster uses SSH with ECDH key exchange for researcher access. A quantum-capable adversary could intercept and later decrypt all data transmitted to and from the cluster, including unpublished results. The fix is in the key exchange, not the host keys: OpenSSH 10.0 and later use the hybrid mlkem768x25519-sha256 by default when both ends support it, so check what your cluster negotiates.',
     },
     {
       id: 'emerging-research',
       title: 'Emerging PQC Research Opportunities',
       description:
-        'Active research areas include side-channel attacks on PQC, lattice-based cryptanalysis, hybrid formal verification, and QKD integration.',
+        'Active research areas include side-channel attacks on PQC, lattice cryptanalysis, formal verification of hybrid protocols, and QKD integration.',
       severity: 'medium',
       timeframe: 'Ongoing',
       exampleScenario:

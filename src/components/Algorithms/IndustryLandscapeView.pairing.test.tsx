@@ -121,7 +121,7 @@ describe('mechanism lens — replacement chips', () => {
     view.unmount()
     renderAt('&mechanism=BLS')
     expect(screen.getByTestId('lens-no-replacement')).toHaveTextContent(
-      /No standardised PQC successor/
+      /No standardized PQC successor/
     )
   })
 

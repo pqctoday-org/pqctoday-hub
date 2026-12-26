@@ -15,7 +15,7 @@ describe('data asset introduction: GDPR scope', () => {
 
     const text = document.body.textContent ?? ''
     expect(text).toContain(
-      'Personal data where GDPR Art. 3 applies (for example offering goods or services to, or monitoring the behaviour of, people in the EU)'
+      'Personal data where GDPR Art. 3 applies (for example offering goods or services to, or monitoring the behavior of, people in the EU)'
     )
     expect(text).not.toContain('EU resident PII')
   })

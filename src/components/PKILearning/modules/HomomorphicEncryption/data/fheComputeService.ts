@@ -84,11 +84,11 @@ export const COMPUTE_SERVICE = {
 export const COMPUTE_SERVICE_ROWS: { topic: string; value: string }[] = [
   {
     topic: 'What it computes',
-    value: `A logistic-regression credit-risk score for ${COMPUTE_SERVICE.slots} customers per request, on encrypted data only. The model was fitted on the ${COMPUTE_SERVICE.dataset}; the sigmoid is replaced by a cubic, so the program is ${COMPUTE_SERVICE.multiplications} multiplications deep and needs no refresh (bootstrapping).`,
+    value: `A logistic-regression credit-risk score for up to ${COMPUTE_SERVICE.slots} customers per request, one in each slot, on encrypted data only. The model was fitted on the ${COMPUTE_SERVICE.dataset}; the sigmoid is replaced by a cubic, so the program is ${COMPUTE_SERVICE.multiplications} multiplications deep and needs no refresh (bootstrapping).`,
   },
   {
     topic: 'Accuracy',
-    value: `On ${COMPUTE_SERVICE.heldOutRows} held-out rows the encrypted scores rank customers like the plaintext model: AUC ${COMPUTE_SERVICE.aucEncrypted} encrypted against ${COMPUTE_SERVICE.aucPlaintext} in plaintext, and the same decision on all ${COMPUTE_SERVICE.slots} slots. The cubic itself differs from the exact sigmoid by up to 0.104, so a score is a risk index, not a calibrated probability.`,
+    value: `On ${COMPUTE_SERVICE.heldOutRows} held-out rows the encrypted scores rank customers like the plaintext model: AUC ${COMPUTE_SERVICE.aucEncrypted} encrypted against ${COMPUTE_SERVICE.aucPlaintext} in plaintext, and the same decision as the plaintext cubic on all ${COMPUTE_SERVICE.slots} slots (99.0 % agreement with the exact-sigmoid model at a 0.5 threshold). The cubic itself differs from the exact sigmoid by up to 0.104, so a score is a risk index, not a calibrated probability.`,
   },
   {
     topic: 'Speed',
@@ -351,4 +351,4 @@ export const TFHE_LOAN_ROWS: { topic: string; value: string }[] = [
 ]
 
 export const TFHE_LOAN_LIMITS =
-  'Limits: test PKI, one tenant, one run; the rules are illustrative, not a lender’s credit policy; TFHE-rs is used here for non-commercial purposes only (BSD-3-Clause-Clear with no patent grant; Zama states commercial use requires its patent licence). It is the first published run under the corrected HSM engine, whose TFHE parameter fingerprint begins e3219e9e.'
+  'Limits: test PKI, one tenant, one run; the rules are illustrative, not a lender’s credit policy; TFHE-rs is used here for non-commercial purposes only (BSD-3-Clause-Clear with no patent grant; Zama states commercial use requires its patent license). It is the first published run under the corrected HSM engine, whose TFHE parameter fingerprint begins e3219e9e.'

@@ -37,7 +37,7 @@ export const DefencePlanner: React.FC = () => {
             <Shield size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="type-block-title">Step 5: Layered Defence Planner</h3>
+            <h3 className="type-block-title">Step 5: Layered Defense Planner</h3>
             <p className="text-sm text-muted-foreground">
               Choose one of the three sample systems and select controls across layers to inspect
               which evidenced AI-era risk deltas are mitigated and what residual risk remains.

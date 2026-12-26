@@ -545,7 +545,7 @@ export const ChangelogView = () => {
               <p className="type-small text-foreground">
                 This is the engineering record of every change to the site — useful if you want to
                 check that it is actively maintained, and not somewhere you need to read. The{' '}
-                <span className="font-semibold">Revisions</span> feed summarises what changed in the
+                <span className="font-semibold">Revisions</span> feed summarizes what changed in the
                 content itself, which is usually the question behind the question.
               </p>
             )}

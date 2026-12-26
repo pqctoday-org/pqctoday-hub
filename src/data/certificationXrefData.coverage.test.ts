@@ -34,17 +34,17 @@ describe('certCoverageText', () => {
       certCoverageText({ certCovers: JUNOS_COVERS, certRelationship: 'earlier_release' }, '25.4R1')
     ).toEqual({
       covers: JUNOS_COVERS,
-      sentence: "Covers an earlier release than the catalogue's latest (25.4R1)",
+      sentence: "Covers an earlier release than the catalog's latest (25.4R1)",
       limited: true,
     })
   })
 
   it('leaves the release out of the sentence when the catalogue records none', () => {
     expect(certCoverageText({ certRelationship: 'earlier_release' }, '').sentence).toBe(
-      "Covers an earlier release than the catalogue's latest"
+      "Covers an earlier release than the catalog's latest"
     )
     expect(certCoverageText({ certRelationship: 'earlier_release' }).sentence).toBe(
-      "Covers an earlier release than the catalogue's latest"
+      "Covers an earlier release than the catalog's latest"
     )
   })
 
@@ -58,7 +58,7 @@ describe('certCoverageText', () => {
       limited: true,
     })
     expect(certCoverageText({ certRelationship: 'same_release' })).toMatchObject({
-      sentence: 'Matches the catalogue release',
+      sentence: 'Matches the catalog release',
       limited: false,
     })
   })

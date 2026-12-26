@@ -181,7 +181,7 @@ export const ComplianceImpactSection = ({
                   </>
                 ) : (
                   <>
-                    it applies only to the systems or organisations its own text names. Check
+                    it applies only to the systems or organizations its own text names. Check
                     whether yours are covered
                   </>
                 )}
@@ -250,8 +250,8 @@ export const ComplianceImpactSection = ({
         {bindingDataPresent() ? (
           <>
             {sample
-              ? '. Binding means a law, regulation or enforceable rule that applies to organisations like the sample; guidance and drafts are issued by a body in its country but nobody is required to follow them. A selected framework that binds only within a scope its country and sector fall outside is marked Binding for others. A framework marked Binding for its scope binds only the systems or organisations its own text names. A framework marked Not yet classified has not been reviewed for this yet.'
-              : '. Binding means a law, regulation or enforceable rule that applies to organisations like yours; guidance and drafts are issued by a body in your country but nobody is required to follow them. A framework you selected that binds only within a scope your country and sector fall outside is marked Binding for others. A framework marked Binding for its scope binds only the systems or organisations its own text names; check whether yours are covered. A framework marked Not yet classified has not been reviewed for this yet.'}
+              ? '. Binding means a law, regulation or enforceable rule that applies to organizations like the sample; guidance and drafts are issued by a body in its country but nobody is required to follow them. A selected framework that binds only within a scope its country and sector fall outside is marked Binding for others. A framework marked Binding for its scope binds only the systems or organizations its own text names. A framework marked Not yet classified has not been reviewed for this yet.'
+              : '. Binding means a law, regulation or enforceable rule that applies to organizations like yours; guidance and drafts are issued by a body in your country but nobody is required to follow them. A framework you selected that binds only within a scope your country and sector fall outside is marked Binding for others. A framework marked Binding for its scope binds only the systems or organizations its own text names; check whether yours are covered. A framework marked Not yet classified has not been reviewed for this yet.'}
           </>
         ) : (
           <>

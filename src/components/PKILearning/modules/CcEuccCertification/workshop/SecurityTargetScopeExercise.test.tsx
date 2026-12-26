@@ -59,7 +59,7 @@ it('corrects a whole-target overclaim and clears the verdict between source reco
 it('grounds the TPM firmware-update verdict in the matching Infineon target', () => {
   render(<SecurityTargetScopeExercise />)
   fireEvent.click(screen.getByText('Read the exact Security Target scope'))
-  fireEvent.click(screen.getByRole('button', { name: 'Example 12' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Example 10' }))
   expect(screen.getByText(/15\.25\.19744\.00/)).toBeVisible()
   expect(screen.getByRole('link', { name: /39–40/ })).toHaveAttribute(
     'href',

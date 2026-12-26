@@ -286,9 +286,9 @@ export const FRAMEWORK_PHASES: Record<PhaseId, FrameworkPhase> = {
     surfaces: ['/assess', '/business', '/report'],
     crosswalk: {
       nistCsf: ['ID.RA-01', 'ID.RA-04', 'ID.RA-05', 'GV.RM-02'],
-      pqcc: 'Baseline Understanding (Activity 2.3 — prioritise critical assets by risk, HNDL / HNFL)',
+      pqcc: 'Baseline Understanding (Activity 2.3 — prioritize critical assets by risk, HNDL / HNFL)',
       etsiTr103619:
-        'Stage 2 — Migration-plan preparation (prioritisation; the TR itself puts risk quantification in Stage 1, Annex A.1.1)',
+        'Stage 2 — Migration-plan preparation (prioritization; the TR itself puts risk quantification in Stage 1, Annex A.1.1)',
       dutchHandbook: 'Diagnosis (risk analysis closes this step, per the handbook’s own structure)',
     },
   },
@@ -395,7 +395,7 @@ export const FRAMEWORK_PHASES: Record<PhaseId, FrameworkPhase> = {
     surfaces: ['/learn', '/business', '/migrate'],
     crosswalk: {
       nistCsf: ['PR.IR-01', 'PR.PS-02', 'PR.IR-04'],
-      pqcc: 'Planning and Execution (modernise infrastructure & validate performance)',
+      pqcc: 'Planning and Execution (modernize infrastructure & validate performance)',
       etsiTr103619: 'Stage 3 — Migration execution (infrastructure)',
       dutchHandbook: 'Execution (infrastructure readiness)',
     },

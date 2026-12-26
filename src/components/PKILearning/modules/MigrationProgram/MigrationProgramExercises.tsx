@@ -40,7 +40,7 @@ const EXERCISES = [
     prompt:
       'Your civilian federal agency must submit an annual prioritized inventory of quantum-vulnerable systems to ONCD and CISA under M-23-02, unless superseding guidance changes that cadence. It must also prepare and submit its PQC Migration Plan under OMB M-26-15. You have 200 systems across 15 departments with varying levels of crypto maturity. Create a KPI dashboard that tracks inventory quality and migration progress at department and agency levels, and define escalation criteria for departments falling behind schedule. National security systems are outside these OMB memo requirements.',
     workshopHint:
-      'Use the KPI Tracker (Step 3) to model the 6 weighted dimensions at agency level. Add department-level milestones in the Roadmap Builder (Step 1). Escalation thresholds and gate criteria are covered in the Deployment Playbook (Step 4).',
+      'Use the KPI Tracker (Step 3) to model the weighted KPIs at agency level. Add department-level milestones in the Roadmap Builder (Step 1). Escalation thresholds and gate criteria are covered in the Deployment Playbook (Step 4).',
     selfCheck:
       'Confirm your KPI design tracks both inventory completeness/quality (not just raw counts) and migration execution across all 15 departments, distinguishes civilian agency OMB M-23-02/M-26-15 reporting from national security system rules, and sets explicit red/amber escalation triggers with named owners.',
   },

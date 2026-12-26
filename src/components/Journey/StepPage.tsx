@@ -102,7 +102,7 @@ export function StepPage({ objective, stepId }: { objective: Objective; stepId: 
           <p className="text-sm text-muted-foreground">
             {retiredEntry(step.resourceTag)
               ? `This step was retired. ${cardShown ? 'What changed and what you can do about it is above. ' : ''}Your other steps are unaffected.`
-              : 'This step is not in the catalogue any more. Your other steps are unaffected.'}
+              : 'This step is not in the catalog any more. Your other steps are unaffected.'}
           </p>
         )}
       </StickerCard>

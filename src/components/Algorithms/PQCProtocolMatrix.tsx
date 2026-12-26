@@ -1176,7 +1176,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
       title="PQC Protocol Support Matrix"
       aside={tools}
       info={intro}
-      caption="PQC protocol support heatmap: standardisation stage of each protocol for pure KEM, hybrid KEM, pure signature and hybrid signature, with reviewed deployment evidence and playground tools"
+      caption="PQC protocol support heatmap: standardization stage of each protocol for pure KEM, hybrid KEM, pure signature and hybrid signature, with reviewed deployment evidence and playground tools"
       columns={columns}
       rows={filteredRows}
       getTag={protocolTag}
@@ -1506,9 +1506,9 @@ function StageLegend() {
           </li>
         </ol>
         <p>
-          The 0–7 colours track exactly this order (IESG review correctly outranks IETF Last Call).
+          The 0–7 colors track exactly this order (IESG review correctly outranks IETF Last Call).
           Non-IETF rows — OASIS PKCS#11 / KMIP, Signal, Sigstore — sit off this ladder and use the
-          coarse RFC / Draft / Exp colours instead.
+          coarse RFC / Draft / Exp colors instead.
         </p>
       </div>
     </div>

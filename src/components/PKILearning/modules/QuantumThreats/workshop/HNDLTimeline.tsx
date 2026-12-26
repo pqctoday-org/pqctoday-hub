@@ -184,8 +184,9 @@ export const HNDLTimeline: React.FC<{ initialDataLifetime?: number }> = ({
             <p className="type-small text-muted-foreground mt-2">
               <strong>Fast-clock CRQCs</strong> (superconducting, photonic) arriving first enable
               &quot;on-spend&quot; interception of unconfirmed transactions. Slow-clock CRQCs
-              (trapped ion, neutral atom) enable &quot;at-rest&quot; attacks on archived ciphertext
-              — the HNDL threat modeled here.{' '}
+              (trapped ion, neutral atom) may at first manage only &quot;at-rest&quot; attacks on
+              public keys that stay exposed for a long time. Recorded traffic (HNDL, modeled here)
+              is a related but separate risk.{' '}
               <a
                 href="https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf"
                 target="_blank"

@@ -55,7 +55,7 @@ describe('CatalogScopeNote', () => {
   it('says the catalogue is curated and not exhaustive', () => {
     render(<CatalogScopeNote items={['available', 'none'].map(item)} />)
     expect(
-      screen.getByText(/curated catalogue of 2 products — not an exhaustive/)
+      screen.getByText(/curated catalog of 2 products — not an exhaustive/)
     ).toBeInTheDocument()
   })
 

@@ -64,7 +64,7 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
         <div className="flex-1 min-w-0">
           <h4 className="type-block-title">No assessment run yet</h4>
           <p className="text-xs text-muted-foreground mt-0.5">
-            A sample risk assessment helps organise risk inputs and framework review prompts.
+            A sample risk assessment helps organize risk inputs and framework review prompts.
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">{frameworkReviewText}</p>
         </div>

@@ -35,7 +35,7 @@ const SCENARIOS: Scenario[] = [
     prompt:
       'In Step 2 (ML-DSA Sign and Verify), generate an ML-DSA-65 key pair and sign the same message twice in hedged mode, then switch to deterministic mode and sign twice again. Next, add a context string, sign, and verify against a modified message or a different context string to inform your signing policy and domain-separation design.',
     selfCheck:
-      'In hedged mode (the FIPS 204 default), signing the same message twice produces different valid signatures because fresh randomness is mixed in to harden against side-channel and fault attacks; deterministic mode reproduces identical bytes. Verification fails whenever either the message or the context string differs from what was signed, showing how context strings prevent cross-protocol signature replay. Never reuse throwaway workshop keys outside this page.',
+      'In hedged mode (the FIPS 204 default), signing the same message twice produces different valid signatures because fresh randomness is mixed in to harden against side-channel and fault attacks; deterministic mode reproduces identical bytes. Verification fails whenever either the message or the context string differs from what was signed, showing how distinct context strings can keep a signature made for one protocol from being accepted in another. Never reuse throwaway workshop keys outside this page.',
   },
   {
     id: 'protocol-size-budgets',

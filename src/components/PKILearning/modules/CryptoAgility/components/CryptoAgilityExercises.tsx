@@ -51,7 +51,7 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       badge: 'Architecture',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'Each anti-pattern would require code changes across multiple services to migrate. The provider model centralizes the algorithm choice in configuration.',
+        'Each anti-pattern would require code changes across multiple services to migrate. The provider model moves the algorithm choice into configuration.',
       config: { step: 0, backend: 'hybrid' },
     },
     {
@@ -62,7 +62,7 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       badge: 'CBOM',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'The majority of asymmetric algorithms (RSA, ECDSA, ECDH, Ed25519) are quantum-vulnerable. Symmetric algorithms (AES-256) and hashes (SHA-256) are generally safe. This is typical — most enterprises have 60-70% vulnerable assets (our estimate, not a survey figure).',
+        'The majority of asymmetric algorithms (RSA, ECDSA, ECDH, Ed25519) are quantum-vulnerable. Symmetric algorithms (AES-256) and hashes (SHA-256) are generally safe.',
       config: { step: 1 },
     },
     {
@@ -80,7 +80,7 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
       id: 'full-migration',
       title: '5. Complete Migration Walkthrough',
       description:
-        'Walk through all 7 phases of the migration framework. Mark each phase complete as you go. Notice how the phases align with NIST IR 8547 and NSA CNSA 2.0 timelines.',
+        'Walk through all 7 phases of the migration framework. Mark each phase complete as you go. The phases and durations are this module\u2019s teaching model. NIST IR 8547 gives the dates for deprecating (after 2030) and disallowing (after 2035) quantum-vulnerable algorithms.',
       badge: 'Full Plan',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
@@ -100,8 +100,8 @@ export const CryptoAgilityExercises: React.FC<CryptoAgilityExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand crypto agility, CBOM scanning, and PQC
-          migration planning. Each exercise pre-configures the Workshop &mdash; click &quot;Load
-          &amp; Run&quot; to begin.
+          migration planning. Each exercise pre-configures the Workshop &mdash; click the &quot;Open
+          step&quot; button on a card to begin.
         </p>
       </div>
 

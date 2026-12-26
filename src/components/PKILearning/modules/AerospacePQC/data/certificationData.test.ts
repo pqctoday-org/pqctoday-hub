@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { CERTIFICATION_AUTHORITIES, DAL_DESCRIPTIONS } from './certificationData'
+import { AVIONICS_SYSTEMS, CERTIFICATION_AUTHORITIES, DAL_DESCRIPTIONS } from './certificationData'
 
 const byId = (id: string) => CERTIFICATION_AUTHORITIES.find((a) => a.id === id)!
 
@@ -26,6 +26,20 @@ describe('design assurance level descriptions', () => {
     expect(DAL_DESCRIPTIONS.A.description).toMatch(
       /all statements, all decisions and all conditions/
     )
+  })
+})
+
+describe('level D and EFB statements', () => {
+  it('keeps requirements-based testing at level D, with no structural coverage', () => {
+    expect(DAL_DESCRIPTIONS.D.description).toMatch(/requirements-based testing and reviews/)
+    expect(DAL_DESCRIPTIONS.D.description).not.toMatch(/analysis only/)
+    expect(DAL_DESCRIPTIONS.D.coverage).toBe('No structural coverage')
+  })
+
+  it('does not require DO-178C of an EFB by class', () => {
+    const efb = AVIONICS_SYSTEMS.find((s) => s.id === 'efb')!
+    expect(efb.description).not.toMatch(/Class 2\/3/)
+    expect(efb.description).toMatch(/portable EFB needs no airworthiness approval/)
   })
 })
 

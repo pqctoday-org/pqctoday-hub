@@ -10,7 +10,8 @@ import { getStandard } from '@/data/standardsRegistry'
 import { SOURCE_CLAIMS } from './data/sourceClaims'
 import { content } from './content'
 import { STATUS_GROUPS } from './data/statusMapData'
-import { SIGNATURE_CHOICES } from './data/provenanceData'
+import { SIGNATURE_CHOICES, VERIFICATION_CHECKS } from './data/provenanceData'
+import { CHAIN_LINKS } from './data/chainData'
 import {
   MAX_KEYS,
   TUF_ROLES,
@@ -18,7 +19,13 @@ import {
   normaliseRole,
   uptaneOutcome,
 } from './data/updateFrameworkData'
-import { CURRENT_ALGORITHM, NEW_ALGORITHMS, rawRows, rawSum } from './data/transitionData'
+import {
+  CURRENT_ALGORITHM,
+  NEW_ALGORITHMS,
+  compositeSpecified,
+  rawRows,
+  rawSum,
+} from './data/transitionData'
 
 const SOURCES = import.meta.glob(
   ['./components/*.tsx', './workshop/*.tsx', './data/*.ts', '!./data/sourceClaims.ts'],
@@ -74,6 +81,38 @@ describe('status map and provenance matrix', () => {
       for (const ids of Object.values(c.cells))
         // eslint-disable-next-line security/detect-object-injection
         for (const id of ids ?? []) expect(SOURCE_CLAIMS[id], `${c.id}: ${id}`).toBeDefined()
+  })
+})
+
+describe('what the steps may say', () => {
+  it('lists the subject and predicate checks of SLSA Step 1', () => {
+    expect(VERIFICATION_CHECKS.map((c) => c.id)).toEqual([
+      'builder',
+      'signature',
+      'parameters',
+      'subject',
+      'predicate',
+    ])
+  })
+
+  it('calls a composite with ECDSA P-256 specified only where RFC 10073 defines one', () => {
+    expect(CURRENT_ALGORITHM).toBe('ECDSA P-256')
+    expect(
+      NEW_ALGORITHMS.filter((a) => compositeSpecified(a.registryId)).map((a) => a.label)
+    ).toEqual(['ML-DSA-44', 'ML-DSA-65'])
+  })
+
+  it('states what a partial-verification ECU still checks', () => {
+    expect(uptaneOutcome('director', false).claims).toContain('SC-3.11')
+  })
+
+  it('names the ETSI parameter-set limit where SLH-DSA-SHA2-128s is offered', () => {
+    expect(NEW_ALGORITHMS.find((a) => a.label === 'SLH-DSA-SHA2-128s')?.claims).toContain('SC-2.11')
+    expect(SOURCE_CLAIMS['SC-2.11'].text).toContain('not SLH-DSA-SHA2-128s')
+  })
+
+  it('points the registry and log link at no section, since none reads it', () => {
+    expect(CHAIN_LINKS.find((l) => l.id === 'log')?.here).toBeNull()
   })
 })
 

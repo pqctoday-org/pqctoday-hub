@@ -142,8 +142,9 @@ import {
   threatTouchesProtocol,
 } from '../../data/threatProtocolLens'
 import {
+  DEFAULT_THREAT_RECORD_TYPE,
   getThreatRecordType,
-  parseThreatRecordType,
+  resolveThreatRecordTypeParam,
   THREAT_RECORD_TYPE_LABELS,
   THREAT_RECORD_TYPES,
   type ThreatRecordType,
@@ -302,7 +303,7 @@ export const ThreatsDashboard: React.FC<{
     () => searchParams.get('class') ?? 'All'
   )
   const [selectedRecordType, setSelectedRecordType] = useState<ThreatRecordType | null>(() =>
-    parseThreatRecordType(searchParams.get('type'))
+    resolveThreatRecordTypeParam(searchParams.get('type'))
   )
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
   // UX-4: a sector filter used to hide every Cross-Industry record (NIST IR
@@ -400,7 +401,7 @@ export const ThreatsDashboard: React.FC<{
     const idParam = threatIdParam(searchParams)
     const nextCrit = criticalityParam(searchParams)
     const nextClass = searchParams.get('class') ?? 'All'
-    const nextRecordType = parseThreatRecordType(searchParams.get('type'))
+    const nextRecordType = resolveThreatRecordTypeParam(searchParams.get('type'))
     const nextQ = searchParams.get('q') ?? ''
     const nextSort = threatSortFieldParam(searchParams.get('sort'))
     const nextDir = threatSortDirParam(searchParams.get('dir'), searchParams.get('sort'))
@@ -504,8 +505,9 @@ export const ThreatsDashboard: React.FC<{
           next.delete('criticality')
           if (cls !== 'All') next.set('class', cls)
           else next.delete('class')
-          if (recordType) next.set('type', recordType)
-          else next.delete('type')
+          if (recordType === null) next.set('type', 'all')
+          else if (recordType === DEFAULT_THREAT_RECORD_TYPE) next.delete('type')
+          else next.set('type', recordType)
           if (q) next.set('q', q)
           else next.delete('q')
           // The default order (severity, most urgent first) has no key; any other order names both.
@@ -881,6 +883,7 @@ export const ThreatsDashboard: React.FC<{
   const undoWidenRef = useRef<{
     params: string
     selectedIndustries: string[]
+    selectedRecordType: ThreatRecordType | null
     personaScopeExtra: string | null
     myThreatsSessionOff: boolean
     protocolLens: string | null
@@ -926,7 +929,7 @@ export const ThreatsDashboard: React.FC<{
         CRITICALITY_LEVELS
       ),
       threatClass: searchParams.get('class'),
-      recordType: parseThreatRecordType(searchParams.get('type')),
+      recordType: resolveThreatRecordTypeParam(searchParams.get('type')),
       query: searchParams.get('q') ?? '',
       onlyMine: showOnlyThreats ? myThreats : null,
       tierExcludes:
@@ -947,6 +950,7 @@ export const ThreatsDashboard: React.FC<{
     undoWidenRef.current = {
       params: searchParams.toString(),
       selectedIndustries,
+      selectedRecordType,
       personaScopeExtra,
       myThreatsSessionOff,
       protocolLens,
@@ -967,7 +971,7 @@ export const ThreatsDashboard: React.FC<{
         next.delete('class')
       } else if (ex === 'record-type') {
         setSelectedRecordType(null)
-        next.delete('type')
+        next.set('type', 'all')
       } else if (ex === 'q') {
         setSearchQuery('')
         next.delete('q')
@@ -1018,6 +1022,7 @@ export const ThreatsDashboard: React.FC<{
     setDeepLinkNotice(null)
     if (!snap) return
     setSelectedIndustries(snap.selectedIndustries)
+    setSelectedRecordType(snap.selectedRecordType)
     setPersonaScopeExtra(snap.personaScopeExtra)
     setMyThreatsSessionOff(snap.myThreatsSessionOff)
     setProtocolLens(snap.protocolLens)
@@ -1092,7 +1097,7 @@ export const ThreatsDashboard: React.FC<{
     setSelectedIndustries([])
     setSelectedCriticality('All')
     setSelectedClass('All')
-    setSelectedRecordType(null)
+    setSelectedRecordType(DEFAULT_THREAT_RECORD_TYPE)
     setSearchQuery('')
     setProtocolLens(null)
     setIncludeCrossIndustry(false)
@@ -1103,7 +1108,7 @@ export const ThreatsDashboard: React.FC<{
       industry: [],
       criticality: 'All',
       threatClass: 'All',
-      recordType: null,
+      recordType: DEFAULT_THREAT_RECORD_TYPE,
       q: '',
       protocol: null,
       cross: false,
@@ -1115,11 +1120,18 @@ export const ThreatsDashboard: React.FC<{
   }
   const clearAllFilters = () => clearFilters(false)
 
+  const recordTypeFilterLabel =
+    selectedRecordType === DEFAULT_THREAT_RECORD_TYPE
+      ? null
+      : selectedRecordType === null
+        ? 'Record type: All record types'
+        : `Record type: ${THREAT_RECORD_TYPE_LABELS[selectedRecordType]}`
+
   const activeFilterWords = [
     selectedIndustries.length > 0 ? `Industry: ${selectedIndustries.join(', ')}` : null,
     selectedCriticality !== 'All' ? `Severity: ${selectedCriticality}` : null,
     selectedClass !== 'All' ? `Class: ${selectedClass.toUpperCase()}` : null,
-    selectedRecordType ? `Record type: ${THREAT_RECORD_TYPE_LABELS[selectedRecordType]}` : null,
+    recordTypeFilterLabel,
     searchQuery ? `Search: ${searchQuery}` : null,
     protocolLens ? `Protocol: ${protocolLens}` : null,
     selectedNice ? `NICE area: ${selectedNice}` : null,
@@ -1147,7 +1159,15 @@ export const ThreatsDashboard: React.FC<{
     },
   })
   const glanceTiles: StatTile[] = [
-    severityTile('all', 'All', 'catalogue records'),
+    severityTile(
+      'all',
+      'All',
+      selectedRecordType === 'threat scenario'
+        ? 'threat scenarios'
+        : selectedRecordType
+          ? THREAT_RECORD_TYPE_LABELS[selectedRecordType].toLowerCase()
+          : 'catalog records'
+    ),
     ...(['Critical', 'High'] as const)
       .filter((w) => CRITICALITY_LEVELS.includes(w))
       .map((w) => severityTile(severitySlug(w), w, w)),
@@ -1409,6 +1429,12 @@ export const ThreatsDashboard: React.FC<{
       </span>
     </p>
   )
+  const listTitle =
+    selectedRecordType === 'threat scenario'
+      ? 'Threat scenarios'
+      : selectedRecordType
+        ? THREAT_RECORD_TYPE_LABELS[selectedRecordType]
+        : 'All catalog records'
   const listBlock = (
     <div className="flex flex-col gap-2">
       {!simEmbed && (
@@ -1430,7 +1456,7 @@ export const ThreatsDashboard: React.FC<{
       {tierLegend}
       {viewMode === 'table' ? (
         <DataTable
-          title="All catalog records"
+          title={listTitle}
           hideTitle={false}
           aside={listTools}
           columns={threatColumns}
@@ -1446,7 +1472,7 @@ export const ThreatsDashboard: React.FC<{
         />
       ) : (
         <RecordList
-          title="All catalog records"
+          title={listTitle}
           hideTitle={false}
           aside={listTools}
           rows={filteredAndSortedData}
@@ -1642,6 +1668,39 @@ export const ThreatsDashboard: React.FC<{
   // ── The left column: the groups with counts; the same groups sit in the Filters sheet on a phone ──
   const facetGroups: FacetColumnGroup[] = [
     {
+      id: 'record-type',
+      title: 'Record type',
+      active: selectedRecordType !== DEFAULT_THREAT_RECORD_TYPE,
+      items: [
+        {
+          id: 'All',
+          label: 'All record types',
+          count: facetCounts.allType,
+          pressed: selectedRecordType === null,
+          onToggle: () => {
+            setSelectedRecordType(null)
+            syncFiltersToUrl({ recordType: null })
+          },
+        },
+        ...THREAT_RECORD_TYPES.map((type) => ({
+          id: type,
+          // `type` comes from the governed ThreatRecordType tuple.
+          label: THREAT_RECORD_TYPE_LABELS[type], // eslint-disable-line security/detect-object-injection
+          count: facetCounts.byType.get(type) ?? 0,
+          pressed: selectedRecordType === type,
+          onToggle: (on: boolean) => {
+            const next = on
+              ? type
+              : type === DEFAULT_THREAT_RECORD_TYPE
+                ? null
+                : DEFAULT_THREAT_RECORD_TYPE
+            setSelectedRecordType(next)
+            syncFiltersToUrl({ recordType: next })
+          },
+        })),
+      ],
+    },
+    {
       id: 'class',
       title: 'Class',
       active: selectedClass !== 'All',
@@ -1667,35 +1726,6 @@ export const ThreatsDashboard: React.FC<{
             setSelectedClass(next)
             syncFiltersToUrl({ threatClass: next })
             logEvent('Threats', 'Filter Class', next)
-          },
-        })),
-      ],
-    },
-    {
-      id: 'record-type',
-      title: 'Record type',
-      active: selectedRecordType !== null,
-      items: [
-        {
-          id: 'All',
-          label: 'All record types',
-          count: facetCounts.allType,
-          pressed: selectedRecordType === null,
-          onToggle: () => {
-            setSelectedRecordType(null)
-            syncFiltersToUrl({ recordType: null })
-          },
-        },
-        ...THREAT_RECORD_TYPES.map((type) => ({
-          id: type,
-          // `type` comes from the governed ThreatRecordType tuple.
-          label: THREAT_RECORD_TYPE_LABELS[type], // eslint-disable-line security/detect-object-injection
-          count: facetCounts.byType.get(type) ?? 0,
-          pressed: selectedRecordType === type,
-          onToggle: (on: boolean) => {
-            const next = on ? type : null
-            setSelectedRecordType(next)
-            syncFiltersToUrl({ recordType: next })
           },
         })),
       ],
@@ -1830,14 +1860,14 @@ export const ThreatsDashboard: React.FC<{
           },
         ]
       : []),
-    ...(selectedRecordType
+    ...(recordTypeFilterLabel
       ? [
           {
             id: 'record-type',
-            label: `Record type: ${THREAT_RECORD_TYPE_LABELS[selectedRecordType]}`,
+            label: recordTypeFilterLabel,
             onClear: () => {
-              setSelectedRecordType(null)
-              syncFiltersToUrl({ recordType: null })
+              setSelectedRecordType(DEFAULT_THREAT_RECORD_TYPE)
+              syncFiltersToUrl({ recordType: DEFAULT_THREAT_RECORD_TYPE })
             },
           },
         ]
@@ -1948,7 +1978,7 @@ export const ThreatsDashboard: React.FC<{
       decision={PILOT_THREATS.decision}
       takeaway={PILOT_THREATS.takeaway}
       titleClassName="page-title"
-      count={{ value: threatsData.length, unit: 'catalogue records' }}
+      count={{ value: threatsData.length, unit: 'catalog records' }}
       forYou={forYou}
     />
   )
@@ -1965,7 +1995,7 @@ export const ThreatsDashboard: React.FC<{
               <span className="font-semibold text-foreground">What is in this catalog?</span>{' '}
               Educational records drawn from threat scenarios, policy milestones, implementation
               weaknesses and migration guidance. A record is not automatically an observed attack, a
-              prediction, or a requirement for your organisation; open its Evidence section to see
+              prediction, or a requirement for your organization; open its Evidence section to see
               what the cited source actually supports.
             </p>
             <p>

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Link } from 'react-router'
 import { Info } from 'lucide-react'
 import { getStandard } from '@/data/standardsRegistry'
+import { InlineCitationBadge } from '@/components/PKILearning/common/SourcedSection'
 import {
   SOURCE_CLAIMS,
   type ClaimMaturity,
@@ -16,10 +16,15 @@ const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }
     label: 'Standard',
     className: 'bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border',
   },
-  draft: {
-    label: 'Draft',
-    className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
+  published: {
+    label: 'Published spec',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
   },
+  guidance: {
+    label: 'Guidance',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
+  },
+  draft: { label: 'Draft', className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border' },
   research: {
     label: 'Research',
     className: 'bg-primary/15 text-primary border-primary/40',
@@ -66,19 +71,20 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boo
           </TagChip>
         ) : null}
       </div>
-      <p className="text-sm text-foreground">{claim.text}</p>
-      <p className="text-xs text-muted-foreground mt-1">
-        Source:{' '}
-        <Link to={std.deepLink} className="text-primary hover:underline">
-          {claim.edition}
-        </Link>
-        , {claim.locator}
+      <p className="type-body leading-relaxed text-foreground">
+        <span>{claim.text}</span>{' '}
+        <InlineCitationBadge
+          sourceId={claim.sourceId}
+          edition={claim.edition}
+          locator={claim.locator}
+          deepLink={std.deepLink}
+        />
       </p>
     </div>
   )
 }
 
-/** Lesson analysis, Rule G1 authority assumptions, or negative-claim framing. */
+/** Lesson analysis, authority assumptions, or negative-claim framing. */
 export const ReadingNote: React.FC<{ title?: string; children: React.ReactNode }> = ({
   title = 'Authority assumptions & framing',
   children,

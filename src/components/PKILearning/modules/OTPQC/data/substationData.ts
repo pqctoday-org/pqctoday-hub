@@ -109,7 +109,7 @@ export interface SubstationZone {
 export const SUBSTATION_ZONES: SubstationZone[] = [
   {
     id: 'wan-iccp',
-    name: 'WAN / control-centre links',
+    name: 'WAN / control-center links',
     description: 'SCADA and ICCP traffic leaving the substation over the utility WAN.',
     protocols: ['IEC 60870-5-104', 'DNP3/TCP', 'ICCP/TASE.2', 'IPsec'],
     currentCrypto: 'TLS 1.2 / IKEv2 with ECDHE or RSA and X.509',
@@ -179,7 +179,7 @@ export const SUBSTATION_ZONES: SubstationZone[] = [
   },
   {
     id: 'time-sync',
-    name: 'Time synchronisation (PTP)',
+    name: 'Time synchronization (PTP)',
     description: 'IEEE 1588 power profile (IEC 61850-9-3) for SV and protection timing.',
     protocols: ['IEEE 1588-2019', 'IEC 61850-9-3'],
     currentCrypto: 'Usually none; Annex P group-key authentication where enabled',
@@ -306,7 +306,7 @@ export const EQUIPMENT_LIFECYCLES: EquipmentLifecycle[] = [
   },
   {
     id: 'rail-signalling',
-    name: 'Rail signalling / interlocking',
+    name: 'Rail signaling / interlocking',
     typicalLifeYears: [25, 40],
     note: 'In many jurisdictions a crypto change goes through safety case recertification.',
   },

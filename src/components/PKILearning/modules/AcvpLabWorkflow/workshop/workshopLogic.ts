@@ -17,7 +17,10 @@ export interface GroupOutcome {
   actual: Prediction
 }
 
-/** Pure: per-group outcome of the prototype's execution plan. */
+const EXTERNAL_MU_REASON =
+  'PKCS#11 v3.2 has no mechanism that takes the external μ these tests supply. This HSM answers them with a vendor-defined mechanism, which is not part of the standard.'
+
+/** Pure: per-group outcome of the prototype's execution plan, for standard PKCS#11 v3.2 calls. */
 export const groupOutcomes = (items: PlanItem[]): Map<number, GroupOutcome> => {
   const out = new Map<number, GroupOutcome>()
   for (const it of items) {
@@ -28,10 +31,18 @@ export const groupOutcomes = (items: PlanItem[]): Map<number, GroupOutcome> => {
       reasons: [],
       actual: 'executes' as Prediction,
     }
-    if (it.kind === 'execute') g.execute++
+    // The key is about standard PKCS#11 v3.2: a test the plan runs through a vendor-defined
+    // mechanism (external μ) is not answerable that way.
+    const reason =
+      it.kind !== 'execute'
+        ? it.reason
+        : 'vendorDefined' in it.op && it.op.vendorDefined
+          ? EXTERNAL_MU_REASON
+          : null
+    if (reason === null) g.execute++
     else {
       g.unsupported++
-      if (!g.reasons.includes(it.reason)) g.reasons.push(it.reason)
+      if (!g.reasons.includes(reason)) g.reasons.push(reason)
     }
     out.set(it.tgId, g)
   }

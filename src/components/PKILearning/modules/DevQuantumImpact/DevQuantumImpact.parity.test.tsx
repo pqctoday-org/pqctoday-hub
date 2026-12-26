@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the DevQuantumImpact ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
- * DevQuantumImpact adopts <ModuleShell>, proving behaviour preservation.
+ * DevQuantumImpact adopts <ModuleShell>, proving behavior preservation.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'

@@ -63,9 +63,11 @@ measure; reporting-only budget utilization is excluded from both score and score
 withheld until at least 70% of the weight of the KPIs that can be scored has
 entered or calculated sample values; KPIs marked data unavailable are left out of that total. Missing rows remain visible and never improve the result by disappearing. This 70% coverage threshold is a Hub worksheet display rule, not a NIST-prescribed maturity or readiness criterion.
 
-The KPI set follows the Applied Quantum framework's Board-Level KPI Pack —
-Coverage, Trust, Inventory, Vendors, and Agility, each with year-1/2/3 targets
-(see Program Foundations · Metrics, KPIs & Reporting). Catalog-wide figures are
+The KPI rows are this worksheet's own set, chosen and weighted by role. They are
+not the five KPIs of the Applied Quantum framework's Board-Level KPI Pack —
+Coverage, Trust, Inventory, Vendors, and Agility — which has its own year-1/2/3
+targets (see the framework's Metrics, KPIs & Reporting section).
+Catalog-wide figures are
 shown only as an educational comparison and never enter the organization score.
 `
 

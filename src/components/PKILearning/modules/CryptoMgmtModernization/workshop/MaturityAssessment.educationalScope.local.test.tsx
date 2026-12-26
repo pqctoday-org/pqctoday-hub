@@ -26,6 +26,12 @@ describe('sample subjective ratings', () => {
       screen.getByText('Existing illustrative cross-framework labels — not equivalences')
     ).toBeInTheDocument()
   })
+  it('labels a self-rating of 2.0 as the module cross-walk does', () => {
+    render(<MaturityAssessment />)
+    for (const button of screen.getAllByRole('button', { name: '2' })) fireEvent.click(button)
+    expect(screen.getByText('PQ-Ready')).toBeInTheDocument()
+    expect(screen.getByText('Level 3 · Defined')).toBeInTheDocument()
+  })
   it('preserves the average callback but does not claim an achieved tier from maximum clicks', () => {
     const onOutput = vi.fn()
     render(<MaturityAssessment onOutput={onOutput} />)

@@ -43,7 +43,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
       id: 'basic-rsa',
       title: '1. Basic RSA Handshake',
       description:
-        'Run a standard TLS 1.3 handshake with RSA-2048 certificates and X25519 key exchange — the baseline configuration used by most websites today.',
+        'Run a standard TLS 1.3 handshake with RSA-2048 certificates and X25519 key exchange — a classical baseline.',
       badge: 'Classical',
       observe:
         'Record the baseline handshake byte count the simulator reports — you will compare it against every subsequent scenario. Note the RSA signature in the CertificateVerify message.',
@@ -148,7 +148,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'Maximum post-quantum configuration: ML-DSA-87 certificates with ML-KEM-1024 key exchange. See the full cost of a quantum-safe TLS connection.',
       badge: 'Full PQC',
       observe:
-        'This will have the largest handshake overhead. Compare the total bytes with Scenario 1 to quantify the PQC migration cost.',
+        'This will have the largest handshake overhead of the first four scenarios. Compare the total bytes with Scenario 1 to quantify the PQC migration cost.',
       apply: () => {
         setClientConfig({
           trustSelection: 'sample-default',
@@ -315,10 +315,10 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
       id: 'cipher-negotiation',
       title: '9. Cipher Suite Negotiation',
       description:
-        'The client offers the four TLS 1.3 cipher suites the simulator supports; the server accepts only TLS_AES_128_GCM_SHA256. Observe which cipher is selected and why. Then swap the scenario to understand server-preference ordering.',
+        'The client offers the four TLS 1.3 cipher suites the simulator supports; the server accepts only TLS_AES_128_GCM_SHA256. Observe which cipher is selected and why. Then add a second suite on the server to see whose order counts.',
       badge: 'Negotiation',
       observe:
-        'The negotiated cipher in the result banner should be TLS_AES_128_GCM_SHA256 — the only cipher the server accepts, regardless of client ordering. This shows that the server controls cipher selection in TLS 1.3. To test ordering: add a second cipher to the server (e.g. TLS_AES_256_GCM_SHA384 first) and re-run to see which wins.',
+        "The negotiated cipher in the result banner should be TLS_AES_128_GCM_SHA256 — the only cipher the server accepts, so neither side's order matters here. To test ordering: add TLS_AES_256_GCM_SHA384 to the server and re-run. Unless the server is set to prefer its own order, the client's order decides, so expect TLS_AES_256_GCM_SHA384, first in the client's list.",
       apply: () => {
         setClientConfig({
           trustSelection: 'sample-default',

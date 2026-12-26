@@ -168,7 +168,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                           {modeInfo.label}
                         </span>
                         <span className="type-small text-muted-foreground">
-                          &times;{count} logical profiles
+                          &times;{count} keys
                         </span>
                       </div>
                       <p className="text-xs text-muted-foreground mb-2">{level.description}</p>
@@ -182,13 +182,13 @@ export const KeyHierarchyDesigner: React.FC = () => {
                             ? config.mode === 'classical'
                               ? 'RSA-4096'
                               : config.mode === 'hybrid'
-                                ? 'RSA-4096 + ML-KEM-1024 constituent material'
-                                : 'ML-KEM-1024 constituent material'
+                                ? 'RSA-4096 + ML-KEM-1024 key material'
+                                : 'ML-KEM-1024 key material'
                             : config.mode === 'classical'
                               ? 'RSA-3072'
                               : config.mode === 'hybrid'
-                                ? 'P-256 + ML-KEM-768 constituent material'
-                                : 'ML-KEM-768 constituent material'}
+                                ? 'P-256 + ML-KEM-768 key material'
+                                : 'ML-KEM-768 key material'}
                       </div>
                       <div className="flex gap-4 type-small text-muted-foreground mt-1">
                         <span>
@@ -287,9 +287,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
                     <span className="text-xs font-bold text-foreground">
                       {level.name.split('(')[0].trim()}
                     </span>
-                    <span className="type-small text-muted-foreground">
-                      ({count} logical profiles)
-                    </span>
+                    <span className="type-small text-muted-foreground">({count} keys)</span>
                   </div>
                   <div className="flex items-center gap-2 type-small">
                     <span className="text-destructive">

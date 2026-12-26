@@ -91,7 +91,7 @@ const featureSlides: Slide[] = [
     icon: Globe,
     title: 'Migration Timeline',
     description:
-      'See selected government milestones on one chart. Each is labelled by its source and by whether it is a binding mandate, guidance or a target; coverage is curated, so check the source for your country and sector.',
+      'See selected government milestones on one chart. Each is labeled by its source and by whether it is a binding mandate, guidance or a target; coverage is curated, so check the source for your country and sector.',
     route: '/timeline',
     path: '/timeline',
     essential: true,

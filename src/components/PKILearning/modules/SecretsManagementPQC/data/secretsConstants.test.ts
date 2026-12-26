@@ -6,6 +6,7 @@ import {
   ROTATION_POLICIES,
   SECRET_CATEGORIES,
   getProviderPqcStatus,
+  PQC_STATUS_LABELS,
 } from './secretsConstants'
 import { isInCatalog, getCatalogStatus } from '@/data/catalogStatus'
 
@@ -22,9 +23,10 @@ describe('Secrets providers derive PQC status from the central catalog', () => {
     for (const p of CLOUD_SECRETS_PROVIDERS) {
       const avail = getCatalogStatus(p.catalogName)?.availability
       const status = getProviderPqcStatus(p)
-      expect(['ga', 'preview', 'planned', 'none']).toContain(status)
+      expect(['ga', 'partial', 'planned', 'none', 'undocumented']).toContain(status)
       if (avail === 'available') expect(status).toBe('ga')
-      if (avail === 'partial') expect(status).toBe('preview')
+      if (avail === 'partial') expect(status).toBe('partial')
+      if (avail === 'unverified') expect(status).toBe('undocumented')
       if (avail === 'roadmap') expect(status).toBe('planned')
       if (avail === 'none') expect(status).toBe('none')
     }
@@ -97,5 +99,39 @@ describe('CI/CD integration patterns: External Secrets Operator', () => {
     expect(k8s?.recommendation).not.toMatch(/KMS provider with ML-KEM support/i)
     expect(k8s?.recommendation).toMatch(/creates Kubernetes Secrets that are stored in etcd/i)
     expect(k8s?.recommendation).toMatch(/shared memory volume/i)
+  })
+})
+
+describe('claims a source has to support', () => {
+  it('does not present a missing or unknown catalog status as a plan or another service', () => {
+    expect(PQC_STATUS_LABELS.none).toBe('None documented')
+    expect(PQC_STATUS_LABELS.undocumented).toBe('Not documented')
+    expect(PQC_STATUS_LABELS.partial).toBe('Partial')
+  })
+
+  it('rates signing keys as forgery risk, not harvest-now-decrypt-later', () => {
+    expect(category('signing-keys').hndlExposure).toBe('none')
+    expect(category('signing-keys').pqcRisk).toBe('critical')
+    expect(category('signing-keys').transitRisk).toMatch(/risk is forgery/)
+  })
+
+  it('writes a GitHub OIDC role Vault accepts as a JWT role', () => {
+    const sample = PIPELINE_INTEGRATION_PATTERNS.find((p) => p.id === 'github-actions-oidc')!
+    expect(sample.codeSnippet).toContain('role_type="jwt"')
+    expect(sample.codeSnippet).toContain('token_policies=')
+    expect(sample.codeSnippet).toContain('repo:OWNER@OWNER-ID/REPO@REPO-ID:ref:refs/heads/main')
+  })
+
+  it('renders the Kubernetes secret to the same file the template names', () => {
+    const sample = PIPELINE_INTEGRATION_PATTERNS.find((p) => p.id === 'kubernetes-vault-agent')!
+    expect(sample.codeSnippet).toContain('destination = "/vault/secrets/db-credentials"')
+    expect(sample.codeSnippet).toContain('agent-inject-secret-db-credentials:')
+  })
+
+  it('does not promise an ML-KEM Terraform backend or an ML-DSA login token', () => {
+    const everything = JSON.stringify(PIPELINE_INTEGRATION_PATTERNS)
+    expect(everything).not.toMatch(/ML-KEM-encrypted backends|PQC-backed KMS/)
+    expect(everything).not.toMatch(/ML-DSA-signed JWT/)
+    expect(everything).toContain('saved in state and plan files')
   })
 })

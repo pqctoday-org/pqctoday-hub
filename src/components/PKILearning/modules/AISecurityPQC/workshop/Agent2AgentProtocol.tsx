@@ -60,11 +60,12 @@ function computeMetrics(
     custom: 6000,
   }
 
-  // KEM ciphertext sizes
+  // Both KEM messages of a handshake: the client's encapsulation key (or hybrid share)
+  // and the server's ciphertext (or share). FIPS 203 Table 3; RFC 10024.
   const kemSize: Record<SessionKEM, number> = {
-    'ml-kem-768': 1088,
-    'ml-kem-1024': 1568,
-    'hybrid-ml-kem-x25519': 1120,
+    'ml-kem-768': 1184 + 1088,
+    'ml-kem-1024': 1568 + 1568,
+    'hybrid-ml-kem-x25519': 1216 + 1120,
   }
 
   // Auth overhead
@@ -130,7 +131,7 @@ function computeMetrics(
 
 // Classical baseline for comparison
 const CLASSICAL_METRICS: Omit<ProtocolMetrics, 'quantumSafe'> = {
-  handshakeBytes: 4500 + 32 + 800, // TLS + X25519 + ECDSA mTLS
+  handshakeBytes: 4500 + 32 + 32 + 800, // TLS + both X25519 shares + ECDSA mTLS
   perMessageOverheadBytes: 64 + 200, // ECDSA sig + JSON
   handshakeLatencyMs: 8,
   securityLevel: 0,

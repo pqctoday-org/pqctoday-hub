@@ -804,70 +804,52 @@ export interface ThresholdConfig {
 
 export interface CrvSizeRow {
   id: string
-  levels: number
   label: string
-  paramBasis: string
-  twoOfThree: string
-  threeOfFive: string
-  fiveOfTen: string
+  basis: string
+  w4: string
+  w8: string
   practical: boolean
 }
 
 /**
- * Illustrative Common Reference Value (CRV) scaling model for Haystack threshold stateful
- * hash-based signatures (Kelsey, Lucks & Lang, Communications in Cryptology, 2025).
+ * Common Reference Value (CRV) sizes for Haystack threshold stateful hash-based signatures
+ * (Kelsey, Lang & Lucks, Communications in Cryptology, 2025).
  *
- * Source facts reported by Kelsey, Lucks & Lang:
- * - Typical single-tree LMS parameters (e.g., H = 20, 2^20 = 1,048,576 leaves) require a
- *   published CRV of roughly 0.1 to 10 GiB across small coalition counts (fewer than ~100
- *   coalitions; 5-of-10 has C = 252 coalitions and leaves ~4,161 signatures per coalition).
- * - Applying the construction to multi-level HSS hypertrees (L >= 2) or stateless HBS generally
- *   requires an impractically large setup and reference string.
- *
- * The per-coalition cells below are an illustrative proportional scaling model (2^H leaves × C
- * coalitions) positioned within that reported 0.1–10 GiB envelope — not per-configuration
- * measurements published in the paper.
+ * Table 1 of the paper gives the size for 2^15 one-time keys with 3 signers per coalition.
+ * "The size of the CRV scales linearly with the number of one-time keys", so the 2^20 row is
+ * Table 1 multiplied by 32. The size does not grow with the number of coalitions.
  */
 export const CRV_SIZE_TABLE: CrvSizeRow[] = [
   {
-    id: 'lms-h15',
-    levels: 1,
-    label: 'LMS single-tree (H=15, W=4/8)',
-    paramBasis: 'Illustrative 2^-5 leaf-count scaling from H=20 (32,768 leaves)',
-    twoOfThree: '~4–10 MiB (est.)',
-    threeOfFive: '~15–35 MiB (est.)',
-    fiveOfTen: '~250–350 MiB (est.)',
+    id: 'lms-h15-n24',
+    label: 'LMS single tree, 32,768 keys, 192-bit hash',
+    basis: 'Measured by the authors (Table 1)',
+    w4: '0.6 GiB',
+    w8: '4.9 GiB',
     practical: true,
   },
   {
-    id: 'lms-h20',
-    levels: 1,
-    label: 'LMS single-tree (H=20, W=4/8)',
-    paramBasis:
-      'Illustrative C-coalition split within paper’s ~0.1–10 GiB range (1,048,576 leaves)',
-    twoOfThree: '~0.1–0.3 GiB (est.)',
-    threeOfFive: '~0.5–1.0 GiB (est.)',
-    fiveOfTen: '~8–10 GiB (est.)',
+    id: 'lms-h15-n32',
+    label: 'LMS single tree, 32,768 keys, 256-bit hash',
+    basis: 'Measured by the authors (Table 1)',
+    w4: '1.1 GiB',
+    w8: '8.5 GiB',
     practical: true,
   },
   {
-    id: 'hss-l2',
-    levels: 2,
-    label: 'HSS 2-level (L=2 hypertree)',
-    paramBasis: 'Multi-tree correction tables per sub-tree and coalition',
-    twoOfThree: 'Impractical',
-    threeOfFive: 'Impractical',
-    fiveOfTen: 'Impractical',
-    practical: false,
+    id: 'lms-h20-n32',
+    label: 'LMS single tree, 1,048,576 keys, 256-bit hash',
+    basis: 'Table 1 multiplied by 32',
+    w4: '~35 GiB',
+    w8: '~272 GiB',
+    practical: true,
   },
   {
-    id: 'hss-l3',
-    levels: 3,
-    label: 'HSS 3+ levels (L ≥ 3)',
-    paramBasis: 'Exponential multi-level hypertree state',
-    twoOfThree: 'Impractical',
-    threeOfFive: 'Impractical',
-    fiveOfTen: 'Impractical',
+    id: 'hss',
+    label: 'HSS or XMSS^MT (several levels of trees)',
+    basis: 'The authors’ NIST slides: “not really practical”',
+    w4: 'Impractical',
+    w8: 'Impractical',
     practical: false,
   },
 ]

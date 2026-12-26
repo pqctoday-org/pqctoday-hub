@@ -25,9 +25,9 @@ for (const width of [1280, 390]) {
       const submit = form.getByRole('button', { name: 'Run digest command' })
       const result = form.getByRole('status')
       const error = form.getByRole('alert')
-      await expect(form.getByRole('link', { name: 'OpenSSL 3.6 digest options' })).toHaveAttribute(
+      await expect(form.getByRole('link', { name: 'OpenSSL 4.1 digest options' })).toHaveAttribute(
         'href',
-        'https://docs.openssl.org/3.6/man1/openssl-dgst/#options'
+        'https://docs.openssl.org/4.1/man1/openssl-dgst/#options'
       )
       await expect(command).toHaveValue(`openssl dgst -sha256 ${file}`)
       await expect(submit).toBeEnabled({ timeout: 25_000 })

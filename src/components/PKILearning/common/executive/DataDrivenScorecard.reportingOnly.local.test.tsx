@@ -82,7 +82,7 @@ describe('reporting measures cannot buy readiness', () => {
       expect(budget).toHaveValue(value)
       expect(screen.getByTestId('kpi-overall-score')).toHaveTextContent(/^50 \/ 100/)
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Customise Weights' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Customize Weights' }))
     expect(
       within(screen.getByTestId('kpi-dim-budget')).queryByRole('slider')
     ).not.toBeInTheDocument()

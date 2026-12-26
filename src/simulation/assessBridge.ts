@@ -272,7 +272,7 @@ const STEP_LABEL: Record<string, string> = {
   govern: 'Govern',
   inventory: 'Inventory',
   'identify-gaps': 'Identify-gaps',
-  prioritise: 'Prioritise',
+  prioritise: 'Prioritize',
   implement: 'Implement',
 }
 
@@ -317,7 +317,7 @@ export function serializeAssessReport(r: AssessmentResult): string {
     lines.push(`- **Quantum exposure:** ${d.quantumExposure}`)
     lines.push(`- **Migration complexity:** ${d.migrationComplexity}`)
     lines.push(`- **Regulatory pressure:** ${d.regulatoryPressure}`)
-    lines.push(`- **Organisational readiness:** ${d.organizationalReadiness}`)
+    lines.push(`- **Organizational readiness:** ${d.organizationalReadiness}`)
   }
   if (r.boosts?.length) {
     lines.push('')

@@ -253,7 +253,7 @@ describe('Paired postprocessing sample controller', () => {
     expect(screen.getByRole('button', { name: 'Compute bounded sample output' })).toBeDisabled()
     click('Compute bounded sample output')
     expect(sample.digest).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('status')).toHaveTextContent('operation is settling')
+    expect(screen.getByRole('status')).toHaveTextContent('calculation is still running')
     await act(async () => {
       pending.resolve(new Uint8Array(32).buffer)
       await pending.promise

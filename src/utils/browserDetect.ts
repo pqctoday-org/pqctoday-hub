@@ -80,7 +80,7 @@ export function detectBrowser(userAgent?: string): BrowserSupport {
       supported: false,
       name: 'Firefox',
       reason:
-        'Firefox has divergent SharedArrayBuffer + COEP/COOP behaviour that we have not verified against the strongSwan WASM build. Please use Chrome, Edge, or Brave.', // sab-optional: message text
+        'Firefox has divergent SharedArrayBuffer + COEP/COOP behavior that we have not verified against the strongSwan WASM build. Please use Chrome, Edge, or Brave.', // sab-optional: message text
     }
   }
   if (isSafari) {

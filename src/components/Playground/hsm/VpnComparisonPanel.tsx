@@ -300,7 +300,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
           ML-KEM key exchange uses IANA-assigned IKEv2 KE Methods 35/36/37 (ML-KEM-512/768/1024);
           ML-DSA authentication needs no new number: it uses the existing Digital Signature method
           of RFC 7427, as set out in draft-ietf-ipsecme-ikev2-pqc-auth (in the RFC Editor queue).
-          The same draft covers SLH-DSA. ML-DSA X.509 certificate OIDs are standardised in RFC 9881.
+          The same draft covers SLH-DSA. ML-DSA X.509 certificate OIDs are standardized in RFC 9881.
           A composite ML-DSA signature stays quantum-safe as long as its ML-DSA half holds; the
           certificate format is RFC 10073, and its use in IKEv2 is an early working-group draft
           (draft-ietf-ipsecme-pq-hybrid-auth). PSK authentication is symmetric and therefore

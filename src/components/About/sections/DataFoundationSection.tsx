@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
 import { Database } from 'lucide-react'
 import { buildDataFoundation, totalModuleMinutes } from '../aboutData'
 import { timelineData, timelineMetadata } from '@/data/timelineData'
@@ -11,7 +10,7 @@ import { softwareData, softwareMetadata } from '@/data/migrateData'
 import { threatsData, threatsMetadata } from '@/data/threatsData'
 import { leadersData, leadersMetadata } from '@/data/leadersData'
 import { quizQuestions } from '@/data/quizDataLoader'
-import { authoritativeSources, sourcesMetadata } from '@/data/authoritativeSourcesData'
+import { trustedSources, sourcesMetadata } from '@/data/trustedSourcesData'
 import { patentsData, patentsMetadata } from '@/data/patentsData'
 import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
@@ -96,7 +95,7 @@ export function DataFoundationSection() {
       threats: threatsData.length,
       leaders: leadersData.length,
       quiz: quizQuestions.length,
-      sources: authoritativeSources.length,
+      sources: trustedSources.length,
       modules: MODULE_COUNT,
       patents: patentsData.length,
       vendors: vendors.length,
@@ -131,12 +130,7 @@ export function DataFoundationSection() {
   const latestUpdate = formatLastUpdate(latestCatalogueDate())
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.25 }}
-      className="glass-panel p-4 md:p-6"
-    >
+    <div className="glass-panel p-4 md:p-6">
       <div className="flex items-center gap-3 mb-2">
         <Database className="text-primary shrink-0" size={24} />
         <div>
@@ -167,10 +161,10 @@ export function DataFoundationSection() {
         </div>
         <span className="text-xs text-muted-foreground">
           {latestUpdate
-            ? `Catalogue data last updated ${latestUpdate}`
-            : 'Catalogue data freshness unavailable'}
+            ? `Catalog data last updated ${latestUpdate}`
+            : 'Catalog data freshness unavailable'}
         </span>
       </div>
-    </motion.div>
+    </div>
   )
 }

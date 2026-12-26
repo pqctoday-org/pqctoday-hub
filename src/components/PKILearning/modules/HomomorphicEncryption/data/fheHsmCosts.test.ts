@@ -110,3 +110,16 @@ describe('FHE + HSM per-step cost data', () => {
     expect(k.bytes).toBeLessThanOrEqual(high * 2)
   })
 })
+
+describe('FHE compute cost wording', () => {
+  const notes = Object.values(FHE_STEP_COSTS)
+    .flat()
+    .map((c) => `${c.computeShort} ${c.note}`)
+    .join('\n')
+
+  it('does not say bootstrapping needs a GPU or quote an unattributed GPU time', () => {
+    expect(notes).not.toMatch(/GPU-class/)
+    expect(notes).not.toMatch(/40–330/)
+    expect(notes).toMatch(/Jung et al\., TCHES 2021/)
+  })
+})

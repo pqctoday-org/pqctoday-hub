@@ -500,7 +500,7 @@ function App() {
                   sections={[
                     { title: 'Do this first' },
                     { title: 'CSWP.39 view of this report' },
-                    { title: 'Prioritised backlog' },
+                    { title: 'Prioritized backlog' },
                   ]}
                 />
               }

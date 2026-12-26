@@ -13,7 +13,7 @@ describe('Crypto Agility current source wording', () => {
     )
     const text = (document.body.textContent ?? '').replace(/\s+/g, ' ')
     expect(text).toMatch(/NIST's current crypto-agility white paper is CSWP 39-upd1/)
-    expect(text).toMatch(/Chrome reported about a 4% TLS handshake slowdown/)
+    expect(text).toMatch(/Chrome reported a 4% longer median TLS handshake/)
     expect(text).toMatch(/seven-phase migration framework is informed by/)
     expect(text).toMatch(/teaching model, not a seven-step sequence prescribed by those sources/)
     expect(text).toMatch(/Keyfactor AgileSec/)

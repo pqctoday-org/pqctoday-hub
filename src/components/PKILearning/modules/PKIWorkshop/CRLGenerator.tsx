@@ -8,6 +8,7 @@ import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { getCryptoErrorHint } from '@/utils/cryptoErrorHint'
+import { signingDigest } from './signingDigest'
 
 interface CRLGeneratorProps {
   onComplete: () => void
@@ -226,7 +227,7 @@ default_ca = my_ca
 [ my_ca ]
 database = index.txt
 crlnumber = crlnumber
-default_md = sha256
+default_md = ${signingDigest(caKey.algorithm)}
 default_crl_days = 30
 preserve = no
 crl_extensions = crl_ext
@@ -309,7 +310,7 @@ authorityKeyIdentifier = keyid:always
             prev +
             `  thisUpdate: the time this CRL was issued by the CA\n` +
             `  nextUpdate: the deadline by which the CA will issue a new CRL\n` +
-            `    If a relying party holds no CRL newer than nextUpdate, it must treat the CRL as expired and fetch a fresh one.\n` +
+            `    Once the nextUpdate time has passed, the CRL is stale and the relying party should get a newer one.\n` +
             (revokedEntries.length > 0
               ? `  Revoked Certificates: each entry has a serial number, revocation date, and reason code\n` +
                 `    This is what a relying party checks: if the cert's serial appears here, reject it.\n\n`

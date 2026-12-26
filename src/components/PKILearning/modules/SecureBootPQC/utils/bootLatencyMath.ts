@@ -29,8 +29,8 @@ export interface BootVerifyAlgorithm {
  *
  * - ECDSA P-256: optimized Cortex-M4 assembly verifies in ~0.98 M cycles;
  *   portable C libraries land at 1–2 M. The model uses the optimized figure.
- * - RSA-3072: Oryx Embedded benchmark on STM32G4 — 149 ms at 170 MHz,
- *   i.e. 149e-3 × 170e6 ≈ 25.3 M cycles.
+ * - RSA-3072: Oryx Embedded benchmark on STM32F4 — 25.3 ms at 180 MHz,
+ *   i.e. 25.3e-3 × 180e6 ≈ 4.55 M cycles. (Its older STM32G4 page, library 2.5.0, lists 149 ms at 170 MHz.)
  * - ML-DSA-44: pqm4 benchmark (m4f implementation), ~1.42 M cycles.
  * - LMS H10/W4: Cortex-M4 measurement from IACR ePrint 2020/470, ~2.66 M.
  *   Sizes are plain LMS (RFC 8554, LMS_SHA256_M32_H10 + LMOTS_SHA256_N32_W4):
@@ -50,9 +50,10 @@ export const BOOT_VERIFY_ALGORITHMS: BootVerifyAlgorithm[] = [
     name: 'RSA-3072',
     sigBytes: 384,
     pubBytes: 384,
-    verifyCycles: 25_330_000,
+    verifyCycles: 4_554_000,
     sizeSource: 'RFC 8017 (3072-bit modulus)',
-    cycleSource: 'Oryx Embedded, STM32G4: 149 ms @ 170 MHz ≈ 25.3 M cycles',
+    cycleSource:
+      'Oryx Embedded, STM32F4: 25.3 ms @ 180 MHz ≈ 4.55 M cycles (its older STM32G4 page lists 149 ms @ 170 MHz)',
   },
   {
     name: 'ML-DSA-44',

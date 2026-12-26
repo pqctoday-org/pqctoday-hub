@@ -206,6 +206,18 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
         </div>
       )}
 
+      {eeKeyAlgorithm?.startsWith('ML-KEM-') && (
+        <div className="rounded border border-status-warning/30 bg-status-warning/10 p-3 text-sm text-status-warning flex items-start gap-2">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+          <span>
+            With an ML-KEM key, this sample sends <code>raVerified</code> from the requester and
+            checks no proof of possession. RFC 9810 forbids an end entity to use{' '}
+            <code>raVerified</code>. A real request uses <code>POPOPrivKey</code> with{' '}
+            <code>encrCert</code> or <code>challengeResp</code>.
+          </span>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1 min-w-0">
           <label htmlFor="cmp-ir-subject" className="text-sm font-medium text-foreground">

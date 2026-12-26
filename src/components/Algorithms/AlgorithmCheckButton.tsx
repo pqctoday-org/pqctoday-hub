@@ -127,8 +127,8 @@ function ExactAlgorithmCheck({ algorithm }: AlgorithmCheckButtonProps) {
                       from generated sample attributes)
                     </span>
                     <span className="block">
-                      Binary encoding measurements; catalogue encoding is unspecified, so no
-                      key-size match is inferred.
+                      Binary encoding measurements; catalog encoding is unspecified, so no key-size
+                      match is inferred.
                     </span>
                   </span>
                 )

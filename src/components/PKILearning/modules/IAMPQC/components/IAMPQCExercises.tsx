@@ -46,11 +46,11 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
       id: 'token-signing-migration',
       title: '2. Token Signing Migration',
       description:
-        'Use the Token Migration Lab to compare RS256, ES256, and the three ML-DSA variants side-by-side. Click "Sign Token" for each algorithm and observe the signature size difference. Note how the JWT header "alg" field changes — and why relying parties need updated JWKS validation.',
+        'Use the Token Migration Lab to compare RS256, ES256, and the three ML-DSA variants side-by-side. Click "Sign" (or "Show signature illustration") for each algorithm and observe the signature size difference. Note how the JWT header "alg" field changes — and why relying parties need updated JWKS validation.',
       badge: 'Token Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'ML-DSA-65 signature (3,309 B) is ~13x larger than RS256 (256 B) and ~52x larger than ES256 (64 B). ML-DSA signing is fast (typically a few milliseconds, well under most network round trips), but the token size increase can impact HTTP Authorization header limits. Check your load balancer max header size.',
+        'ML-DSA-65 signature (3,309 B) is ~13x larger than RS256 (256 B) and ~52x larger than ES256 (64 B). Measure signing time on your own hardware; the token size increase can also affect HTTP Authorization header limits. Check your load balancer max header size.',
       config: { step: 1 },
     },
     {
@@ -61,7 +61,7 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
       badge: 'Directory',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        "The Active Directory quantum exposure is PKINIT key delivery (Diffie-Hellman or RSA, RFC 4556): breaking a captured exchange yields that client's reply key and TGT session key, not the KRBTGT key a Golden Ticket needs. AS-REP roasting, Golden Ticket key theft and NTLM credential exposure are classical weaknesses, not quantum threats. Microsoft Entra ID issues long-lived refresh tokens; unlike access-token JWTs these are opaque, encrypted artifacts (not RSA-signed), so the main quantum exposure is the TLS transport and the RSA/ECDSA-signed access tokens (JWTs) minted from them.",
+        "The Active Directory quantum exposure is PKINIT key delivery (Diffie-Hellman or RSA, RFC 4556): breaking a captured exchange yields that client's reply key and TGT session key, which also open the recorded traffic keyed from them after the ticket has expired. That is still not the KRBTGT key a Golden Ticket needs. AS-REP roasting, Golden Ticket key theft and NTLM credential exposure are classical weaknesses, not quantum threats. Microsoft Entra ID issues long-lived refresh tokens; unlike access-token JWTs these are opaque, encrypted artifacts (not RSA-signed), so the main quantum exposure is the TLS transport and the RSA/ECDSA-signed access tokens (JWTs) minted from them.",
       config: { step: 2 },
     },
     {
@@ -112,7 +112,7 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
           Work through these scenarios to master IAM PQC migration: audit cryptographic exposure,
           migrate token signing, analyze directory services, evaluate vendors, design a zero trust
           roadmap, and bridge legacy apps with an identity proxy. Each exercise opens the matching
-          Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

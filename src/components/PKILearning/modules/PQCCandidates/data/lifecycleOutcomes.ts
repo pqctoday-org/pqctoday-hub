@@ -82,7 +82,7 @@ export const LIFECYCLE_OUTCOME_EXAMPLES: LifecycleOutcomeExample[] = [
     steps: [
       {
         date: 'Jun 2026',
-        text: 'Classic McEliece is standardised at ISO/IEC in June 2026, and the BSI’s TR-02102-1 has recommended it since 2020, currently with selected parameter sets and for hybrid use only.',
+        text: 'Classic McEliece is standardized at ISO/IEC in June 2026, and the BSI’s TR-02102-1 has recommended it since 2020, currently with selected parameter sets and for hybrid use only.',
       },
       {
         date: '1 Oct 2026',
@@ -103,4 +103,4 @@ export const LIFECYCLE_OUTCOME_EXAMPLES: LifecycleOutcomeExample[] = [
 
 /** Plain-language contrast between the two outcomes. */
 export const LIFECYCLE_OUTCOME_DIFFERENCE =
-  'Withdrawn means the authors took their scheme out of the selection process, so it will not be standardised there; for HAWK the authors also say it is insecure and should not be used. An advisory against new use is different: the scheme stays in a published standard or guideline, but a national body tells you not to start new work with it, and the guideline’s next revision settles its place.'
+  'Withdrawn means the authors took their scheme out of the selection process, so it will not be standardized there; for HAWK the authors also say it is insecure and should not be used. An advisory against new use is different: the scheme stays in a published standard or guideline, but a national body tells you not to start new work with it, and the guideline’s next revision settles its place.'

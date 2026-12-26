@@ -29,7 +29,7 @@ const PARTS: WorkshopPart[] = [
     id: 'spec-vs-quantum',
     frame: {
       shows:
-        "For each of four editions (AACS, CI Plus, MovieLabs ECP, C2PA), the public-key mechanisms the lesson draws from it, the symmetric and hash primitives, and a yes or no on whether the edition's own text mentions quantum computing.",
+        "For each of four editions (AACS, CI Plus, MovieLabs ECP, C2PA), the public-key mechanisms the lesson draws from it, the symmetric and hash primitives, and what the edition's own text says about quantum computing.",
       limits:
         'Each answer describes one named edition of one document. It says nothing about what any vendor or standards body plans, and it does not cover other editions or later generations of the same scheme.',
       withYourTools:
@@ -44,7 +44,7 @@ const PARTS: WorkshopPart[] = [
     id: 'provenance-algorithm-check',
     frame: {
       shows:
-        'Whether each candidate signature algorithm, including ML-DSA-65, is on the allowed list for new claim signatures in C2PA Technical Specification 2.4, plus the other pieces a new signature would touch: COSE documents, trust list, revocation and timestamps.',
+        'Whether each candidate signature algorithm, including ML-DSA-65, is on the allowed list for new claim signatures in C2PA Technical Specification 2.5, plus the other pieces a new signature touches: COSE documents, trust list, revocation and timestamps.',
       limits:
         "Every verdict is a lookup in one specification edition's allowed list, with no rating and no timeline for any change. A listed algorithm says nothing about whether a given tool or validator in your workflow supports it.",
       withYourTools:
@@ -52,7 +52,7 @@ const PARTS: WorkshopPart[] = [
     },
     title: 'Step 3: Provenance Algorithm Check',
     description:
-      'Pick a signature algorithm and see whether C2PA 2.4 allows it for new claim signatures, together with the COSE documents and trust-chain pieces a post-quantum signature would also touch.',
+      'Pick a signature algorithm and see whether C2PA 2.5 allows it for new claim signatures, together with the COSE documents and trust-chain pieces a post-quantum signature also touches.',
     icon: Stamp,
   },
 ]
@@ -60,7 +60,7 @@ const PARTS: WorkshopPart[] = [
 export const MediaDrmPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
-    description="The AACS key ladder, CI Plus conditional access, the MovieLabs ECP specification, streaming licenses and C2PA Content Credentials, read from the editions and set against NIST IR 8547."
+    description="The AACS key ladder, CI Plus content control, the MovieLabs ECP specification, streaming licenses and C2PA Content Credentials: what each published edition says, compared with NIST IR 8547."
     learn={(api) => <MediaDrmIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (
       <MediaDrmExercises

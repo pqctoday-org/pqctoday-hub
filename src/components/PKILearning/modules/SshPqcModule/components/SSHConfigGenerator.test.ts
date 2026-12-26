@@ -37,7 +37,8 @@ describe('SSH config generator', () => {
     for (const c of all) {
       const kex = /^\s*KexAlgorithms\s+(\S+)/m.exec(c.text)?.[1] ?? ''
       if (c.mode === 'classical') expect(kex).not.toMatch(/mlkem|sntrup/)
-      if (c.mode === 'hybrid')
+      if (c.mode === 'hybrid' || c.mode === 'hybrid-keys')
+        // OpenSSH 9.0 to 9.8 peers know the NTRU method only by the suffixed name.
         expect(kex).toBe(
           'mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256'
         )

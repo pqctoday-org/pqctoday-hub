@@ -62,7 +62,7 @@ export function ActionItemsSection({ metrics, cap }: ActionItemsSectionProps) {
       <CardGrid
         title="Next steps"
         hideTitle={false}
-        aside="Personalised to your industry, persona, and assessment so far."
+        aside="Personalized to your industry, persona, and assessment so far."
         cards={cards}
       />
       {(hiddenCount > 0 || (expanded && cap !== undefined && allItems.length > cap)) && (

@@ -127,7 +127,7 @@
     "term": "EMV",
     "acronym": "EMV",
     "definition": "Europay/Mastercard/Visa, the global standard for chip-based payment card authentication. Uses RSA and ECC signatures that are quantum-vulnerable.",
-    "technicalNote": "Over 14 billion EMV cards are in circulation globally. Offline authentication relies on RSA/ECC signatures vulnerable to quantum forgery.",
+    "technicalNote": "Over 15.6 billion EMV cards are in circulation globally. Offline authentication relies on RSA/ECC signatures vulnerable to quantum forgery.",
     "relatedModule": "/learn/emv-payment-pqc",
     "complexity": "intermediate",
     "category": "protocol",
@@ -328,7 +328,7 @@
     "id": "cmp",
     "term": "CMP",
     "acronym": "CMP",
-    "definition": "Certificate Management Protocol (RFC 4210), used for managing X.509 certificates including enrollment, updates, and revocation. PQC support via RFC 9810.",
+    "definition": "Certificate Management Protocol (RFC 9810, which replaced RFC 4210), used for managing X.509 certificates including enrollment, updates, and revocation. RFC 9810 adds support for certificates with KEM keys.",
     "relatedModule": "/library?ref=RFC 9810",
     "complexity": "advanced",
     "category": "protocol",
@@ -425,8 +425,8 @@
   {
     "id": "envelopeddata",
     "term": "EnvelopedData",
-    "definition": "A CMS structure for encrypted content using key transport (RSA) or key agreement (ECDH). Being superseded by AuthEnvelopedData with KEM-based encryption for PQC.",
-    "technicalNote": "Traditional EnvelopedData uses RSA key transport, which is vulnerable to quantum attacks. RFC 9629 defines KEMRecipientInfo as the PQC replacement.",
+    "definition": "A CMS structure for encrypted content using key transport (RSA) or key agreement (ECDH). For post-quantum use, recipients are added with key encapsulation (KEM) instead.",
+    "technicalNote": "Classical recipients use RSA key transport or ECDH key agreement, both vulnerable to quantum attacks. RFC 9629 adds KEMRecipientInfo, a new recipient type that ML-KEM can use (RFC 9936).",
     "relatedModule": "/learn/email-signing",
     "complexity": "intermediate",
     "category": "protocol"
@@ -770,7 +770,7 @@
     "term": "Messaging Layer Security",
     "acronym": "MLS",
     "definition": "IETF group-messaging protocol (RFC 9420, July 2023) that scales end-to-end encryption to large groups using TreeKEM. Products implement it in different versions and modes; confirm support and scope in each vendor's own documentation before relying on it.",
-    "technicalNote": "Post-quantum cipher suites are proposed in draft-ietf-mls-pq-ciphersuites (revision 07, November 2026; an Internet-Draft submitted to the IESG for publication, not yet an RFC): ML-KEM, alone or combined with a traditional elliptic-curve KEM, with either traditional or ML-DSA signatures. A separate draft, draft-ietf-mls-combiner (an amortized post-quantum combiner), has expired.",
+    "technicalNote": "Post-quantum cipher suites are proposed in draft-ietf-mls-pq-ciphersuites (revision 09, December 2026; an Internet-Draft submitted to the IESG for publication, not yet an RFC): ML-KEM, alone or combined with a traditional elliptic-curve KEM, with either traditional or ML-DSA signatures. A separate draft, draft-ietf-mls-combiner (an amortized post-quantum combiner), has expired.",
     "relatedModule": "/learn/mls-group-messaging",
     "complexity": "intermediate",
     "category": "protocol"
@@ -778,7 +778,7 @@
   {
     "id": "treekem",
     "term": "TreeKEM",
-    "definition": "The asynchronous ratcheting tree at the heart of MLS. Members are leaves of a binary tree; each branch holds a shared secret derived from its children, so Add / Remove / Update operations only touch the O(log N) nodes on the affected path.",
+    "definition": "The asynchronous ratcheting tree at the heart of MLS. Members are leaves of a binary tree; each branch holds a key pair set by a member below it, so an update usually changes only the nodes on the path from that member to the root (about log N of them in a full tree).",
     "technicalNote": "TreeKEM uses HPKE (RFC 9180) to encrypt path updates between members and provides both forward secrecy and post-compromise security.",
     "relatedModule": "/learn/mls-group-messaging",
     "complexity": "advanced",

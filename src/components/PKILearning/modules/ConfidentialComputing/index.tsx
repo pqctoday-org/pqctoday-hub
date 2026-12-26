@@ -52,7 +52,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How the memory encryption engines of the compared TEE platforms protect memory and what each one covers, and the idealized Grover key-search cost for AES-128, AES-192 and AES-256.',
       limits:
-        'The Grover figure is the idealized 2^(n/2) iteration count, an illustration and not a prediction: it ignores the long circuit depth and the fault-tolerant quantum computer a real attack would need. Engine behaviour also varies with CPU generation and firmware.',
+        'The Grover figure is the idealized 2^(n/2) iteration count, an illustration and not a prediction: it ignores the long circuit depth and the fault-tolerant quantum computer a real attack would need. Engine behavior also varies with CPU generation and firmware.',
       withYourTools:
         "Look up which memory encryption mode and AES key width your own confidential-VM hosts use, in the vendor documentation or the platform's attestation report, and compare them with this table.",
     },
@@ -61,7 +61,7 @@ const PARTS: WorkshopPart[] = [
     id: 'tee-hsm-channel',
     title: 'Step 4: TEE-HSM Trusted Channel',
     description:
-      'Design mutual attestation and PQC key provisioning between TEE enclaves and HSMs.',
+      'Design mutual authentication and PQC key provisioning between TEE enclaves and HSMs.',
     icon: Link2,
     frame: {
       shows:

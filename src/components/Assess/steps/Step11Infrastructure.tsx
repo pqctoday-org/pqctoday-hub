@@ -515,7 +515,7 @@ const Step11Infrastructure = ({
           className="type-small text-primary hover:underline flex items-center gap-1"
         >
           <ArrowRight size={12} aria-hidden="true" />
-          Explore PQC migration catalogue
+          Explore PQC migration catalog
         </Link>
       </div>
     </div>

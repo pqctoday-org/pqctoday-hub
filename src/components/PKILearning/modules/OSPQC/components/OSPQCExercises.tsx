@@ -50,25 +50,25 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
       badge: 'TLS',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Windows Server 2025 has begun shipping X25519MLKEM768 support through its 2025-2026 servicing updates (verify the exact build/KB and whether it is on by default in your image).',
+        'Windows Server 2025 added X25519MLKEM768 support in update KB5099536, and it is off by default.',
       config: { step: 1 },
     },
     {
       id: 'ssh-migration',
       title: '3. SSH Host Key Migration',
       description:
-        'Walk through the 4-step SSH host key migration wizard: generate an ML-DSA-65 host key, update sshd_config to advertise both classical and PQC keys, update client known_hosts, and verify client compatibility. Check the client compatibility matrix to understand which SSH clients support the new ssh-mldsa65 key type.',
+        'Walk through the 4-step SSH host key migration wizard: generate a post-quantum host key, update sshd_config to advertise both classical and PQC keys, update client known_hosts, and verify client compatibility. Check the client compatibility matrix to see which SSH clients support post-quantum host keys or key exchange.',
       badge: 'SSH',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'ML-DSA-65 host keys are 1,952 B public / 3,309 B signature — vs Ed25519 at 32 B / 64 B. The ML-DSA SSH host key types named in this lesson come from Internet-Drafts, which are not standards, so this lesson keeps Ed25519 host keys as a fallback. For session encryption a hybrid key exchange has been available longer: sntrup761x25519-sha512 initially, by default since OpenSSH 9.0 (April 2022), and then the ML-KEM-based mlkem768x25519-sha256, added in OpenSSH 9.9 and made the new default in OpenSSH 10.0 (April 2025).',
+        'ML-DSA-65 host keys are 1,952 B public / 3,309 B signature — vs Ed25519 at 32 B / 64 B. The ML-DSA SSH host key types named in this lesson come from Internet-Drafts, which are not standards, so this lesson keeps Ed25519 host keys as a fallback. For session encryption a hybrid key exchange has been available longer: sntrup761x25519-sha512@openssh.com initially, by default since OpenSSH 9.0 (April 2022), and then the ML-KEM-based mlkem768x25519-sha256, added in OpenSSH 9.9 and made the new default in OpenSSH 10.0 (April 2025).',
       config: { step: 2 },
     },
     {
       id: 'package-signing',
       title: '4. Package Signing Migration',
       description:
-        'Compare RPM and DEB package signing workflows between classical GPG (RSA-4096) and PQC (ML-DSA-65). Step through each signing and verification command for both formats. Examine the repository trust chain from root signing key down to individual package verification.',
+        'Compare classical GPG (RSA-4096) signing with post-quantum paths: a hybrid ML-DSA-87 + Ed448 signature for RPM, and a lab-only ML-DSA-65 detached signature for DEB. Step through the signing and verification commands. Examine the repository trust chain from root signing key down to individual package verification.',
       badge: 'Packages',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
@@ -100,7 +100,7 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master OS-level PQC migration — from crypto component
           inventory to FIPS compatibility analysis. Each exercise opens the matching Workshop step
-          &mdash; click &quot;Load &amp; Run&quot; to begin.
+          &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

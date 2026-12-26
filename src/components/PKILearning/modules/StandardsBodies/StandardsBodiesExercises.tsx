@@ -14,7 +14,7 @@ const EXERCISES = [
     badge: 'Certification',
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     scenario:
-      "Your HSM vendor sells products to US federal agencies, EU government entities, and a Korean telecom. For each market: (1) US: Which certification program must your FIPS 203/204/205 implementation pass? Which body administers it, and which body wrote the underlying standard? (2) EU: If the customer requires CC-based certification, which EU scheme applies? Which body issues EUCC certificates, and which body maintains the Agreed Cryptographic Mechanisms (ACM) list? (3) Korea: Which national PQC competition produced Korea's approved algorithms? Which government institutions set up the research group that ran the competition, and which algorithms were selected?",
+      'Your HSM vendor sells products to US federal agencies, EU government entities, and a Korean telecom. For each market: (1) US: Which certification program must your FIPS 203/204/205 implementation pass? Which body administers it, and which body wrote the underlying standard? (2) EU: If the customer requires CC-based certification, which EU scheme applies? Which body issues EUCC certificates, and which body maintains the Agreed Cryptographic Mechanisms (ACM) list? (3) Korea: Which national PQC competition selected Korea’s algorithms? Which government institutions set up the research group that ran the competition, and which algorithms were selected?',
     hint: 'Use the Organization Explorer (Step 2) to research each body, and the Coverage Grid (Step 4) to map which certification bodies operate in each region.',
     checklist: [
       'US: FIPS 140-3 module validation administered by CMVP (joint NIST/CSE) with CAVP algorithm validation (via ACVP) for NIST-authored FIPS 203/204/205.',
@@ -51,7 +51,7 @@ const EXERCISES = [
       'CNSA 2.0: NSA (governmental) — mandatory for US National Security Systems (FAQ v2.2: new acquisitions Jan 2027, phase-out Dec 2030, mandated Dec 2031); references FIPS 203 (ML-KEM-1024), FIPS 204 (ML-DSA-87), and SP 800-208 (LMS/XMSS).',
       'ETSI TS 103 744: ETSI TC CYBER (non-governmental) — normative technical specification ("shall") for hybrid key establishment (e.g., ECDH + ML-KEM), binding only when invoked by law, scheme, or contract.',
       'NIS2 Directive: European Parliament & Council (governmental) — EU Directive transposed into national law; Art. 24 lets Member States require EUCC-certified products, rather than mandating them directly.',
-      'ANSSI PQC Position Paper: ANSSI (governmental) — phased hybridisation guidance/roadmap, not a blanket legal mandate for a defined perimeter (hash-based signatures excluded from systematic hybridisation).',
+      'ANSSI PQC Position Paper: ANSSI (governmental) — phased hybridization roadmap, not in itself a regulatory obligation; ANSSI’s FAQ says hybridization is mandatory inside the French regulated perimeter (no systematic hybridization recommended for hash-based signatures).',
     ],
     step: 0,
   },

@@ -20,7 +20,7 @@ export const ControlBoundaryDiagram: React.FC = () => {
           Interactive Boundary Map: Where Parsing, Policy &amp; Signing Sit
         </h3>
         <span className="text-xs text-muted-foreground">
-          Select a combination to inspect G1 assumptions
+          Select a combination to inspect authority assumptions
         </span>
       </div>
 
@@ -173,7 +173,7 @@ export const ControlBoundaryDiagram: React.FC = () => {
           </ul>
         </div>
         <div className="pt-3 md:pt-0 md:pl-3">
-          <p className="font-semibold text-foreground mb-1">Authority Assumptions (Rule G1)</p>
+          <p className="font-semibold text-foreground mb-1">Authority assumptions</p>
           <p className="text-muted-foreground">{selected.g1Assumptions}</p>
         </div>
         <div className="pt-3 md:pt-0 md:pl-3">
@@ -204,7 +204,7 @@ export const MpcHsmVariantDiagram: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="type-block-title">
-          §5b Variant Inspector: Where the Share Executes &amp; What Attacker Access Yields
+          Variant Inspector: Where the Share Executes &amp; What Attacker Access Yields
         </h3>
       </div>
 
@@ -329,8 +329,7 @@ export const MpcHsmVariantDiagram: React.FC = () => {
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        <strong className="text-foreground">Rule G1 Authority Assumptions:</strong>{' '}
-        {v.g1Assumptions}
+        <strong className="text-foreground">Authority Assumptions:</strong> {v.g1Assumptions}
       </p>
     </div>
   )

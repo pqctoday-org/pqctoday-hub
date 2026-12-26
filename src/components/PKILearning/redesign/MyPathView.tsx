@@ -304,7 +304,10 @@ export const MyPathView = ({
   const checkpointRows =
     tier === 'full' && summary ? summary.phases.filter((p) => p.categories.length > 0) : []
 
-  const stageIds = stage?.ids ?? []
+  // On a role's curated Essentials track (4–11 modules total), list every non-empty stage together
+  // on one screen so learners see all of their role Essentials without clicking stage pills.
+  const showAllStages = Boolean(personaId && tier === 'essentials')
+  const displayedGroups = showAllStages ? visibleGroups : stage ? [stage] : []
   const switchOptions = persona
     ? [
         { value: 'essentials', label: `Essentials ${formatHours(persona.essentialsMinutes)}` },
@@ -457,10 +460,22 @@ export const MyPathView = ({
                   unit: g.ids.length === 1 ? 'module' : 'modules',
                 }))}
                 currentId={String(stageN)}
-                onSelect={(id) => setPickedStage(Number(id))}
+                onSelect={(id) => {
+                  const n = Number(id)
+                  setPickedStage(n)
+                  if (showAllStages) {
+                    requestAnimationFrame(() => {
+                      document
+                        .getElementById(`learn-stage-${n}`)
+                        ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+                    })
+                  }
+                }}
               />
               <p className="type-small text-muted-foreground">
-                The current stage lists its modules below; finished modules show a tick.
+                {showAllStages
+                  ? 'All stages of your Essentials are listed below; finished modules show a tick.'
+                  : 'The current stage lists its modules below; finished modules show a tick.'}
               </p>
               {personaId && (
                 <div>
@@ -475,36 +490,43 @@ export const MyPathView = ({
               {personaId && pathSkipsPqcBasics(personaId) && <NewToPqcNote />}
             </div>
           </BlockFrame>
-          {stage && (
-            <RecordList
-              title={stage.stage.name}
-              aside="modules in this stage"
-              initialSize={12}
-              rows={stageIds}
-              emptyThing="modules in this stage"
-              toRow={(id) => ({
-                tag: id,
-                title: MODULE_CATALOG[id]?.title ?? id,
-                ladderOrder: true,
-                ...moduleRichRow(id, {
-                  state: modules[id],
-                  saved: savedModules.includes(id),
-                  onToggleSaved: toggleSaved,
-                  onOpenReviews: (id) =>
-                    navigate(`/revisions?domain=module&entity=${encodeURIComponent(id)}`),
-                  lead: 'roles',
-                }),
-                chips: isDone(id) ? (
-                  <Chip family="category" word="Done" />
-                ) : modules[id]?.status === 'in-progress' ? (
-                  <Chip family="category" word="In progress" />
-                ) : id === resumeId ? (
-                  <Chip family="category" word="Next" />
-                ) : undefined,
-              })}
-              onOpen={openModule}
-            />
-          )}
+          {displayedGroups.map((group) => (
+            <div
+              key={group.stage.n}
+              id={`learn-stage-${group.stage.n}`}
+              data-stage-group={group.stage.n}
+              className="scroll-mt-20"
+            >
+              <RecordList
+                title={group.stage.name}
+                aside="modules in this stage"
+                initialSize={12}
+                rows={group.ids}
+                emptyThing="modules in this stage"
+                toRow={(id) => ({
+                  tag: id,
+                  title: MODULE_CATALOG[id]?.title ?? id,
+                  ladderOrder: true,
+                  ...moduleRichRow(id, {
+                    state: modules[id],
+                    saved: savedModules.includes(id),
+                    onToggleSaved: toggleSaved,
+                    onOpenReviews: (id) =>
+                      navigate(`/revisions?domain=module&entity=${encodeURIComponent(id)}`),
+                    lead: 'roles',
+                  }),
+                  chips: isDone(id) ? (
+                    <Chip family="category" word="Done" />
+                  ) : modules[id]?.status === 'in-progress' ? (
+                    <Chip family="category" word="In progress" />
+                  ) : id === resumeId ? (
+                    <Chip family="category" word="Next" />
+                  ) : undefined,
+                })}
+                onOpen={openModule}
+              />
+            </div>
+          ))}
           {frame.isPhone && pathDepth}
           {frame.isPhone && progressTiles}
           {frame.isPhone && catalogNotice}

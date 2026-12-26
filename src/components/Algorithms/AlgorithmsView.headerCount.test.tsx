@@ -45,7 +45,7 @@ describe('Algorithms header count', () => {
       await screen.findByText(`${catalogue.length.toLocaleString('en-GB')} algorithms`)
     ).toBeInTheDocument()
     expect(screen.getByTestId('catalogue-row-counts')).toHaveTextContent(
-      `${catalogue.length} catalogue rows shown`
+      `${catalogue.length} catalog rows shown`
     )
   })
 })

@@ -790,7 +790,7 @@ export const REAL_DOC_GENERATORS: Partial<
       title: 'PQC Governance KPI Dashboard',
       data:
         (isExecutiveBankOverview(sector)
-          ? "# Illustrative future board reporting pack\n\nSample indicators for discussing post-approval reporting. These figures are not the organisation's current delivery progress, measured readiness or approved targets.\n\n"
+          ? "# Illustrative future board reporting pack\n\nSample indicators for discussing post-approval reporting. These figures are not the organization's current delivery progress, measured readiness or approved targets.\n\n"
           : '') +
         buildKpiDashboardMarkdown(
           dimensions,
@@ -811,7 +811,7 @@ export const REAL_DOC_GENERATORS: Partial<
         isExecutiveBankOverview(sector) ? bankRoadmapMilestones() : ROADMAP_DEFAULT_MILESTONES,
         []
       ) +
-      '\n\nRegulatory applicability: sector and country alone do not establish an obligation. Assess jurisdiction, system scope and contracts separately; reference dates are not automatically binding programme deadlines.' +
+      '\n\nRegulatory applicability: sector and country alone do not establish an obligation. Assess jurisdiction, system scope and contracts separately; reference dates are not automatically binding program deadlines.' +
       (isExecutiveBankOverview(sector) ? `\n\n${BANK_CASE_NOTE}` : ''),
   }),
 

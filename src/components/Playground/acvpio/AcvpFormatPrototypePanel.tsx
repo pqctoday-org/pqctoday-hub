@@ -199,7 +199,7 @@ export const AcvpFormatPrototypePanel = ({
         Supports exactly two pinned vector-set types:{' '}
         {PINNED_SCHEMAS.map((s) => `${s.algorithm} / ${s.mode} / ${s.revision}`).join(' and ')}.
         Executed: every group of both. Some answers use standard PKCS#11 v3.2 calls. Five kinds do
-        not, and each is labelled in evidence.json and below: ML-KEM encapsulation receives
+        not, and each is labeled in evidence.json and below: ML-KEM encapsulation receives
         NIST&rsquo;s random value m through a test-only engine extension (outside testing, FIPS 203
         has the module sample m itself); ML-DSA internal-interface cases that supply NIST&rsquo;s μ
         use the vendor-defined (not PKCS#11 v3.2) mechanism CKM_ML_DSA_EXTERNAL_MU with that μ;

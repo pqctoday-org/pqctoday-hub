@@ -64,4 +64,14 @@ describe('selected agent security properties', () => {
       screen.getByText(/No handshake, authentication, signature or interoperability check/)
     ).toBeInTheDocument()
   })
+
+  it('counts both KEM messages in the handshake size', () => {
+    render(<Agent2AgentProtocol />)
+    // 4500 + (1184 + 1088) + 6600 = 13,372 B
+    expect(screen.getByText('13.1 KiB')).toBeInTheDocument()
+    select('KEM:', 'ML-KEM-1024')
+    expect(screen.getByText('13.9 KiB')).toBeInTheDocument()
+    select('KEM:', 'Hybrid ML-KEM + X25519')
+    expect(screen.getByText('13.1 KiB')).toBeInTheDocument()
+  })
 })

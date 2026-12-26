@@ -14,8 +14,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'code-signing',
   version: '1.0.1',
-  lastReviewed: '2026-08-23',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     // Added 2026-08-22. This module states "CNSA 2.0 mandates LMS/XMSS for firmware
@@ -39,6 +39,7 @@ export const content: ModuleContent = {
     getStandard('RFC 8554'),
     getStandard('RFC 8391'),
     getStandard('RFC 9580'),
+    getStandard('RFC 9980'), // ML-DSA-87+Ed448 composite signatures in OpenPGP
     getStandard('RFC 5280'),
     // DECLARED 2026-08-23: this module labels a hashing mechanism it describes as conforming to FIPS 180-4
     // (the Secure Hash Standard) and cited nothing for it. Found by

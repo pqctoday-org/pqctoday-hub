@@ -23,7 +23,7 @@ export const STACK_MIGRATION_DIFFS: readonly StackMigrationDiff[] = [
     runtimeFloor: 'Go 1.24+ (crypto/mlkem, crypto/tls); Go 1.27+ for crypto/mldsa',
     language: 'Go',
     summary:
-      'Replace symmetric X25519 ECDH with crypto/mlkem and unblock hybrid X25519MLKEM768 negotiation in crypto/tls.',
+      'Replace X25519 ECDH with crypto/mlkem and let crypto/tls negotiate hybrid X25519MLKEM768.',
     sizeImpact:
       'ML-KEM-768: 1,184 B encapsulation key, 1,088 B ciphertext, 32 B shared secret (vs 32 B X25519 public key).',
     beforeTitle: 'Before (Classical X25519 + Pinned Classical TLS)',
@@ -33,7 +33,7 @@ export const STACK_MIGRATION_DIFFS: readonly StackMigrationDiff[] = [
     "crypto/tls"
 )
 
-// Classical symmetric key agreement
+// Classical key agreement
 priv, err := ecdh.X25519().GenerateKey(rand.Reader)
 if err != nil { return err }
 shared, err := priv.ECDH(peerPub)
@@ -57,7 +57,8 @@ senderSecret, ciphertext := ek.Encapsulate() // 32 B secret, 1,088 B ct
 receiverSecret, err := dk.Decapsulate(ciphertext)
 if err != nil { return err }
 
-// Hybrid TLS 1.3: prepend X25519MLKEM768 (or leave nil for Go 1.24+ default)
+// Hybrid TLS 1.3: include X25519MLKEM768 (Go 1.24+ ignores list order),
+// or leave CurvePreferences nil for the default
 tlsCfg := &tls.Config{
     MinVersion:       tls.VersionTLS13,
     CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519, tls.CurveP256},
@@ -65,9 +66,9 @@ tlsCfg := &tls.Config{
     apiCapability:
       'Pure Go stdlib with zero cgo. Go 1.24+ negotiates X25519MLKEM768 by default whenever CurvePreferences is nil, and crypto/mlkem provides ML-KEM-768 and ML-KEM-1024.',
     interopCaveats:
-      'Keep tls.X25519 after tls.X25519MLKEM768 so classical-only peers fall back cleanly. Do not assume ML-KEM-512 (omitted from crypto/mlkem) or stdlib ML-DSA on Go < 1.27.',
+      'Go 1.24+ ignores the order of CurvePreferences; keep tls.X25519 in the list so classical-only peers can still connect. Do not assume ML-KEM-512 (omitted from crypto/mlkem) or stdlib ML-DSA on Go < 1.27.',
     verificationBoundary:
-      'Compiling this diff does not prove your services negotiate X25519MLKEM768 through corporate proxies or satisfy FIPS 140-3 requirements. Assert tls.ConnectionState.CurveID in staging tests and verify GOFIPS140 scope separately.',
+      'Compiling this diff does not prove your services negotiate X25519MLKEM768 through corporate proxies or satisfy FIPS 140-3 requirements. Assert tls.ConnectionState.CurveID (Go 1.25 or later) in staging tests and verify GOFIPS140 scope separately.',
   },
   {
     id: 'openssl',
@@ -125,18 +126,18 @@ SSL_CTX_set1_groups_list(ssl_ctx, "X25519MLKEM768:X25519:P-256");`,
   },
   {
     id: 'nodejs',
-    stackLabel: 'Node.js 24+',
-    runtimeFloor: 'Node.js 24+ (OpenSSL 3.5+ native KEM/DSA); 24.5.0+ default X25519MLKEM768 TLS',
+    stackLabel: 'Node.js 24.7+',
+    runtimeFloor: 'Node.js 24.7+ (native ML-KEM/ML-DSA); 24.5.0+ default X25519MLKEM768 TLS',
     language: 'TypeScript',
     summary:
-      'Move from symmetric createECDH / SHA-256 ECDSA to native node:crypto encapsulate/decapsulate and null-digest ML-DSA-65, plus hybrid node:tls groups.',
+      'Move from createECDH / SHA-256 ECDSA to native node:crypto encapsulate/decapsulate and null-digest ML-DSA-65, plus hybrid node:tls groups.',
     sizeImpact:
       'ML-KEM-768: 1,088 B ciphertext, 32 B sharedKey. ML-DSA-65: 3,309 B signature (4,412 base64url chars in JWTs).',
     beforeTitle: 'Before (Classical ECDH + ECDSA + Pinned Classical TLS)',
     beforeCode: `import { createECDH, generateKeyPairSync, sign, verify } from 'node:crypto'
 import tls from 'node:tls'
 
-// Symmetric ECDH key exchange
+// ECDH key exchange
 const ecdh = createECDH('prime256v1')
 ecdh.generateKeys()
 const shared = ecdh.computeSecret(peerPubBytes)
@@ -150,7 +151,7 @@ const valid = verify('sha256', message, publicKey, sig)
 
 // Classical-only ecdhCurve blocks hybrid TLS
 const server = tls.createServer({ key, cert, ecdhCurve: 'X25519:P-256' })`,
-    afterTitle: 'After (Node.js 24+ Native node:crypto + Hybrid node:tls)',
+    afterTitle: 'After (Node.js 24.7+ Native node:crypto + Hybrid node:tls)',
     afterCode: `import {
   generateKeyPairSync,
   encapsulate,
@@ -177,11 +178,11 @@ const server = tls.createServer({
   ecdhCurve: 'X25519MLKEM768:X25519:P-256',
 })`,
     apiCapability:
-      'Node.js 24+ exposes OpenSSL 3.5+ ML-KEM and ML-DSA natively in node:crypto without third-party native addons. Node 24.5.0+ (and backported 22.20.0+) defaults to X25519MLKEM768 in node:tls.',
+      'Node.js 24.7+ exposes OpenSSL 3.5+ ML-KEM and ML-DSA natively in node:crypto without third-party native addons. Node 24.5.0+ (and backported 22.20.0+) defaults to X25519MLKEM768 in node:tls.',
     interopCaveats:
       'ML-KEM decapsulation uses implicit rejection: corrupted ciphertext returns a pseudorandom 32 B Buffer instead of throwing, so always authenticate ciphertext or check the AEAD tag before using recovered keys.',
     verificationBoundary:
-      'This diff does not confirm your production containers run Node 24+ / OpenSSL 3.5+, that @types/node matches runtime overloads, or that HTTP cookie/header budgets fit 3,309 B ML-DSA-65 JWT signatures.',
+      'This diff does not confirm your production containers run Node 24.7+ / OpenSSL 3.5+, that @types/node matches runtime overloads, or that HTTP cookie/header budgets fit 3,309 B ML-DSA-65 JWT signatures.',
   },
   {
     id: 'java',

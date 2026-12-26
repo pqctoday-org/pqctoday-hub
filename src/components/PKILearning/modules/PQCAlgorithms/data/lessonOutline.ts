@@ -230,7 +230,7 @@ export const LESSON_OUTLINE: OutlineSection[] = [
         heading: 'ANSSI',
         panel: 'none',
         bridge: 'Next is the published position of ANSSI.',
-        claims: ['ALG-G21', 'ALG-G11', 'ALG-G12'],
+        claims: ['ALG-G21', 'ALG-G11', 'ALG-G12', 'ALG-G23'],
       },
       {
         heading: 'UK NCSC',

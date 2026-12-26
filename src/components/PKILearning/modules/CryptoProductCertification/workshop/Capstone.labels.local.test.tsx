@@ -56,7 +56,7 @@ describe('capstone qualifies its existing advisory heuristics', () => {
       )
     ).not.toBeInTheDocument()
   })
-  it('preserves the three uniquely labelled release fields from the integrated accessibility repair', () => {
+  it('preserves the three uniquely labeled release fields from the integrated accessibility repair', () => {
     renderCapstone()
     const fields = screen.getAllByRole('textbox', { name: /^Planned route and timing — / })
     expect(fields).toHaveLength(3)

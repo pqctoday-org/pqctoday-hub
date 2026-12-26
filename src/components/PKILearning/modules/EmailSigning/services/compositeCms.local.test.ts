@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
-import { compositeProfileByOid, verifyClassical } from './compositeCms'
+import { AsnConvert } from '@peculiar/asn1-schema'
+import { ContentInfo, SignedData } from '@peculiar/asn1-cms'
+import { buildCompositeCmsSignedData, compositeProfileByOid, verifyClassical } from './compositeCms'
+import { certificateDer } from './emailArtifactMeasurements'
+import emailSamples from '../data/emailSizeSamples.json'
 import { DRAFT_RAW_VECTORS, DRAFT_VECTOR_MESSAGE } from '../../HybridCrypto/data/externalVectors'
 import { buildCompositeMessageRepresentative } from '../../HybridCrypto/services/certBuilder'
 
@@ -37,4 +41,26 @@ describe('email composite traditional hash against official raw vectors', () => 
       expect(await verifyClassical(profile, pk, sig, changed)).toBe(false)
     }
   )
+})
+
+describe('composite CMS digest identifiers (RFC 10082: the pre-hash of the profile)', () => {
+  it.each([
+    ['1.3.6.1.5.5.7.6.37', '2.16.840.1.101.3.4.2.1'], // MLDSA44 RSA2048-PSS, SHA-256
+    ['1.3.6.1.5.5.7.6.45', '2.16.840.1.101.3.4.2.3'], // MLDSA65 ECDSA-P256, SHA-512
+    ['1.3.6.1.5.5.7.6.49', '2.16.840.1.101.3.4.2.3'], // MLDSA87 ECDSA-P384, SHA-512
+  ])('%s declares %s', async (oid, digestOid) => {
+    const profile = compositeProfileByOid(oid)!
+    // Stand-in signatures and certificate: only the CMS identifiers are inspected.
+    const der = await buildCompositeCmsSignedData(
+      profile,
+      certificateDer(emailSamples.samples[0].certPem),
+      new Uint8Array([1]),
+      async () => new Uint8Array(profile.mldsaSigBytes),
+      async () => new Uint8Array(64)
+    )
+    const ci = AsnConvert.parse(der.slice().buffer, ContentInfo)
+    const data = AsnConvert.parse(ci.content, SignedData)
+    expect([...data.digestAlgorithms].map((a) => a.algorithm)).toEqual([digestOid])
+    expect(data.signerInfos[0].digestAlgorithm.algorithm).toBe(digestOid)
+  })
 })

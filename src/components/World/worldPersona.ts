@@ -23,7 +23,7 @@ export const BUILDING_SECTOR_NOUN: Record<string, string> = {
   'digital-asset-exchange-custody-vault': 'digital-asset custody and on-chain signing',
   'office-tower-every-organisation': 'shared enterprise PKI, TLS, VPN and messaging',
   'data-centre': 'cloud, KMS, backup and HSM',
-  'government-defence-building': 'government, defence and national-security',
+  'government-defence-building': 'government, defense and national-security',
   'hospital-pharmacy': 'clinical EHR, medical-device and pharmaceutical',
   'shop-till-card': 'payment-card, POS terminal and retail checkout',
   'software-company': 'software supply-chain, SSH and crypto-library',

@@ -15,7 +15,7 @@ workshop_steps: 5
 - Vendor architectures (Intel SGX/TDX, ARM TrustZone/CCA, AMD SEV/SEV-SNP, RISC-V Keystone, AWS Nitro Enclaves)
 - Remote attestation flows (DCAP, CCA Realm, SEV-SNP VCEK, Nitro PCR)
 - Memory encryption engines (TME-MK, SME/SEV, TrustZone crypto) and sealing key derivation
-- TEE-HSM trusted channel design (mutual attestation, TLS channel binding, PKCS#11 over attested channel)
+- TEE-HSM trusted channel design (mutual authentication, TLS channel binding, PKCS#11 over attested channel)
 - Quantum threat analysis (ECDSA attestation chain vulnerability, Grover impact on AES, migration priorities)
 
 ## Workshop
@@ -23,7 +23,7 @@ workshop_steps: 5
 1. TEE Architecture Explorer — Compare 7 TEE platforms by isolation, encryption, attestation, and PQC readiness
 2. Attestation Workshop — Attestation flow stepper with quantum vulnerability highlighting, plus a browser check of a recorded AMD SEV-SNP report from an open-source project (certificate chain, report signature, measurement, challenge replay and tampering, each reported separately)
 3. Encryption Mechanisms — Memory encryption engine comparison, sealing key derivation, Grover impact calculator
-4. TEE-HSM Trusted Channel — Design mutual attestation and PQC key provisioning between TEE and HSM, with a sample signed statement that binds the recipient key, a single-use challenge and the ciphertext digest (simulated, not a vendor quote)
+4. TEE-HSM Trusted Channel — Design mutual authentication and PQC key provisioning between TEE and HSM, with a sample signed statement that binds the recipient key, a single-use challenge and the ciphertext digest (simulated, not a vendor quote)
 5. Quantum Threat Migration — Threat severity matrix, vendor PQC timeline, migration priority planner
 
 ## Key Standards

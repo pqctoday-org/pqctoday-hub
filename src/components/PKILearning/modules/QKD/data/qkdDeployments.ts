@@ -35,13 +35,9 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     yearStarted: 2017,
     distance: '2,000 km',
     description:
-      "World's longest terrestrial QKD network linking Beijing, Jinan, Hefei, and Shanghai with 32 trusted relay nodes. Used for government and financial communications.",
-    source: 'https://doi.org/10.1038/nature23655',
-    highlights: [
-      'Longest terrestrial QKD link',
-      '32 trusted relay nodes',
-      'Government + banking use',
-    ],
+      'Terrestrial QKD network of about 2,000 km linking Beijing, Jinan, Hefei, and Shanghai with 32 trusted relay nodes. Used for government and financial communications.',
+    source: 'https://doi.org/10.1038/s41586-020-03093-8',
+    highlights: ['2,000 km fiber backbone', '32 trusted relay nodes', 'Government + banking use'],
   },
   {
     id: 'cn-micius-satellite',
@@ -51,11 +47,11 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     operator: 'Chinese Academy of Sciences (CAS)',
     operatorType: 'Research',
     technology: 'Satellite',
-    status: 'Operational',
+    status: 'Completed',
     yearStarted: 2016,
     distance: '7,600 km (ground-to-ground via satellite)',
     description:
-      'First quantum communication satellite (Mozi/Micius). Demonstrated intercontinental QKD between China and Austria via satellite relay in 2017.',
+      'First quantum communication satellite (Mozi/Micius). Demonstrated intercontinental QKD between China and Austria via satellite relay in 2017. It re-entered the atmosphere in January 2026.',
     source: 'https://doi.org/10.1103/PhysRevLett.120.030501',
     highlights: [
       'First quantum satellite',
@@ -76,7 +72,7 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     distance: '~90 km (metro ring)',
     description:
       'One of the earliest metropolitan QKD networks, connecting government offices in Jinan with quantum-secured communications.',
-    source: 'https://doi.org/10.1364/OE.22.021739',
+    source: 'https://doi.org/10.1038/s41586-020-03093-8',
     highlights: ['Early metro QKD network', 'Government communications'],
   },
   // Europe
@@ -129,7 +125,7 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     distance: '~50 km',
     description:
       'Metropolitan QKD network in Madrid integrating multiple QKD vendors on existing Telefonica fiber infrastructure. Part of EuroQCI national program.',
-    source: 'https://doi.org/10.1109/JLT.2023.3346750',
+    source: 'https://doi.org/10.1038/s41534-024-00873-2',
     highlights: ['Multi-vendor integration', 'Existing telecom fiber', 'EuroQCI national node'],
   },
   // UK
@@ -145,9 +141,9 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     yearStarted: 2022,
     distance: '~120 km',
     description:
-      "Commercial QKD trial on BT's live fiber network connecting data centers in London and Cambridge. Demonstrated QKD coexisting with classical data traffic on the same fiber.",
+      "Commercial QKD trial on BT's live fiber network connecting business sites across London. Demonstrated QKD coexisting with classical data traffic on the same fiber.",
     source:
-      'https://newsroom.bt.com/bt-and-toshiba-launch-worlds-first-commercial-quantum-secured-metro-network/',
+      'https://newsroom.bt.com/bt-and-toshiba-launch-first-commercial-trial-of-quantum-secured-communication-services/',
     highlights: [
       'Commercial telecom fiber',
       'QKD + classical data coexistence',
@@ -175,15 +171,14 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     name: 'QKDSat',
     country: 'United Kingdom',
     region: 'Europe',
-    operator: 'ESA / Craft Prospect',
+    operator: 'ESA / Honeywell UK',
     operatorType: 'Research',
     technology: 'Satellite',
     status: 'Planned',
     yearStarted: 2023,
     description:
       'ESA-supported UK industry satellite QKD mission aiming to deliver quantum key distribution as a service from orbit.',
-    source:
-      'https://www.esa.int/Applications/Connectivity_and_Secure_Communications/QKDSat_Secure_communication_via_quantum_cryptography',
+    source: 'https://www.esa.int/articles/qkdsat-secure-communication-via-quantum-cryptography',
     highlights: ['Commercial QKD-as-a-service', 'ESA partnership', 'UK industry-led'],
   },
   // Asia (non-China)
@@ -234,7 +229,7 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     status: 'Completed',
     yearStarted: 2014,
     description:
-      'Small Optical Communication Satellite (SOCRATES) carrying the SOTA laser terminal. Demonstrated space-to-ground quantum-limited communication from LEO in 2016.',
+      'Space Optical Communications Research Advanced Technology Satellite (SOCRATES) carrying the SOTA laser terminal. Demonstrated space-to-ground quantum-limited communication from LEO in 2016.',
     source: 'https://doi.org/10.1038/nphoton.2017.107',
     highlights: [
       'Microsatellite platform',
@@ -254,7 +249,7 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     yearStarted: 2019,
     description:
       'CubeSat (3U) that demonstrated generation of polarization-entangled photon pairs in low-Earth orbit. Proved miniaturized entangled-photon sources can operate in the space environment.',
-    source: 'https://doi.org/10.1364/OPTICA.381684',
+    source: 'https://doi.org/10.1364/OPTICA.387306',
     highlights: [
       'CubeSat form factor',
       'Entangled photon pairs in orbit',
@@ -290,7 +285,7 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     distance: 'up to ~100 km (~70 km with load)',
     description:
       'QKD field trial securing financial communications over deployed fiber in the New York metropolitan area. Demonstrated QKD for blockchain network protection.',
-    source: 'https://www.jpmorgan.com/technology/technology-blog/quantum-key-distribution',
+    source: 'https://arxiv.org/abs/2202.07764',
     highlights: ['Financial sector use case', 'NYC metro fiber', 'Blockchain protection trial'],
   },
   {
@@ -335,11 +330,12 @@ export const QKD_DEPLOYMENTS: QKDDeployment[] = [
     technology: 'Fiber',
     status: 'Operational',
     yearStarted: 2022,
-    distance: '111 km (Chicago area)',
+    distance: '200 km (Chicago area)',
     description:
       'Major terrestrial quantum network in the US connecting UChicago, Argonne National Laboratory, and other partners. Demonstrated multi-node quantum entanglement distribution.',
-    source: 'https://chicagoquantum.org/',
-    highlights: ['111 km entanglement network', 'Multi-institution', 'National lab integration'],
+    source:
+      'https://news.uchicago.edu/story/chicago-expands-and-activates-quantum-network-taking-steps-toward-secure-quantum-internet',
+    highlights: ['200 km of fiber, six nodes', 'Multi-institution', 'National lab integration'],
   },
 ]
 

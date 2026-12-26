@@ -96,7 +96,7 @@ export function CatalogScopeNote({ items }: { items: SoftwareItem[] }) {
   const hasPopulations = c.pqcRelevant + c.baseline > 0
   return (
     <p className="mb-4 text-xs text-muted-foreground">
-      A curated catalogue of {c.total} products — not an exhaustive list of the market.{' '}
+      A curated catalog of {c.total} products — not an exhaustive list of the market.{' '}
       {hasPopulations ? (
         <>
           {c.pqcRelevant} PQC-relevant products ({c.relevant.available} available ·{' '}
@@ -119,7 +119,7 @@ export function CatalogScopeNote({ items }: { items: SoftwareItem[] }) {
         </>
       ) : (
         <>
-          PQC support in this catalogue: {c.available} available · {c.partial} partial
+          PQC support in this catalog: {c.available} available · {c.partial} partial
           {c.psk > 0
             ? ` · ${c.psk} pre-shared key (PSK) only, not counted as PQC support`
             : ''} · {c.planned} planned or on a roadmap · {c.none} none · {c.unknown} not yet

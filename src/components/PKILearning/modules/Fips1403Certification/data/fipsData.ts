@@ -26,6 +26,9 @@ import type { ExerciseItem } from '@/components/PKILearning/modules/CryptoProduc
 export const FIPS_AS_OF = '2026-09-24'
 export const FIPS_AS_OF_LABEL = '24 September 2026'
 
+/** The day four of those facts were rechecked: standard edition, FIPS 140-2 list, SP 1800-40B status, level tables. */
+export const FIPS_FACTS_RECHECKED = '2026-12-24'
+
 /** Retrieval date of the Hub's verified Level 3 PQC HSM certificate cohort (`compliance-data.json`). */
 export const PQC_LEVEL3_COHORT_AS_OF = '2026-12-13'
 export const PQC_LEVEL3_COHORT_AS_OF_LABEL = '13 December 2026'
@@ -431,7 +434,7 @@ export const CMVP_ROUTES: readonly CmvpRoute[] = [
     code: 'UPDT',
     name: 'Update',
     section: '7.1.10',
-    when: 'Security-relevant changes of less than 30 % — assessed separately in each of five categories: functions/algorithms, SSPs, services, self-tests, FSM states. Must meet current guidance.',
+    when: 'Security-relevant changes under 30 % overall, with none of five categories (functions/algorithms, SSPs, services, self-tests, FSM states) above 30 %. Must meet current guidance.',
     certificate: 'New',
     codeChanges: '< 30 %',
     sunset: '5 years (2 years if interim)',
@@ -562,7 +565,7 @@ export const PLANNER_SCENARIOS: readonly PlannerScenario[] = [
     id: 'cloud-partition',
     title: 'Multi-tenant cloud service (tenant partition)',
     situation:
-      'The same HSMs run in Orrin’s data centres. An EU trust service provider rents a tenant partition and asks: “What FIPS level is my partition?”',
+      'The same HSMs run in Orrin’s data centers. An EU trust service provider rents a tenant partition and asks: “What FIPS level is my partition?”',
     requiredIn: ['appliance-hardware', 'firmware', 'crypto-library', 'tenant-partition'],
     requiredOut: ['client-sdk'],
     widening: ['network-service'],
@@ -658,7 +661,7 @@ export const PLANNER_SCENARIOS: readonly PlannerScenario[] = [
       {
         text: 'A Level 4 HSM is the most secure choice for every deployment.',
         ok: false,
-        why: 'Levels answer different threat models; they are not a ranking to maximise.',
+        why: 'Levels answer different threat models; they are not a ranking to maximize.',
       },
       {
         text: 'Orrin N7 is equivalent to EAL4+.',
@@ -682,7 +685,7 @@ export const BOUNDARY_NOTES: Readonly<
   },
   firmware: {
     missing:
-      'The firmware implements the HSM’s services and self-tests. Leave it out and the module has no defined behaviour.',
+      'The firmware implements the HSM’s services and self-tests. Leave it out and the module has no defined behavior.',
     wronglyIn: 'HSM firmware runs in the appliance, not on the customer’s host.',
     widened: 'Inside the boundary.',
   },
@@ -708,11 +711,11 @@ export const BOUNDARY_NOTES: Readonly<
   },
   'tenant-partition': {
     missing:
-      'In a multi-tenant cloud HSM, partitioning is enforced by security-relevant firmware inside the hardware enclosure (ISO/IEC 19790 §7.2). Excluding it leaves tenant role and SSP separation outside the validated boundary — and a partition never gets a FIPS level of its own.',
+      'In this teaching model of a multi-tenant cloud HSM, partitioning is enforced by security-relevant firmware inside the hardware enclosure. Excluding it leaves tenant role and SSP separation outside the validated boundary — and a partition has no certificate or level of its own.',
     wronglyIn:
       'Tenant partitions live in HSM firmware inside an appliance enclosure, not inside a host software library.',
     widened:
-      'Partitioning is implemented by firmware inside the hardware enclosure (ISO/IEC 19790 §7.2) and described under §7.4 roles/services and §7.9 SSP access in the Security Policy. If a single-tenant appliance firmware build omits partitioning, omit it; if compiled into the firmware image, it stays inside the hardware boundary.',
+      'In this teaching model, partitioning is implemented by firmware inside the hardware enclosure and described under §7.4 roles/services and §7.9 SSP access in the Security Policy. If a single-tenant appliance firmware build omits partitioning, omit it; if compiled into the firmware image, it stays inside the hardware boundary.',
   },
 }
 
@@ -768,7 +771,7 @@ export const ROUTE_OPTIONS: readonly {
 }[] = [
   {
     id: 'updt-fs',
-    label: 'UPDT if each of the five change ratios stays under 30 %, otherwise FS',
+    label: 'UPDT if changes stay under 30 % overall and no category exceeds 30 %, otherwise FS',
     ok: true,
     why: 'Adding PQC can change the module’s algorithms, key handling, services and self-tests. The lab assesses those changes and proposes the appropriate submission route. CMVP reviews that proposal and may require a full submission.',
   },
@@ -1530,12 +1533,12 @@ export const stepExercises: Record<string, StepExercise> = {
       'A customer’s PQC deadline is close, so Orrin N7 adds ML-KEM and ML-DSA to its already-validated HSM firmware. Which CMVP route does the planner accept?',
     options: [
       'TRNS — the deadline makes it an algorithm transition',
-      'UPDT if each of the five change ratios stays under 30 %, otherwise a Full Submission',
+      'UPDT if changes stay under 30 % overall and no category exceeds 30 %, otherwise a Full Submission',
       'ALG — it only adds algorithms',
       'CVE — it closes a quantum vulnerability',
     ],
     answer: 1,
-    why: 'Route eligibility comes from the Management Manual, not the calendar: new approved algorithms, services and self-tests are security-relevant changes (UPDT under 30 % per category, else FS). TRNS needs a published CMVP transition, ALG allows no code change, and CVE may not add cryptography.',
+    why: 'Route eligibility comes from the Management Manual, not the calendar: new approved algorithms, services and self-tests are security-relevant changes (UPDT if under 30 % overall and no category above 30 %, else FS). TRNS needs a published CMVP transition, ALG allows no code change, and CVE may not add cryptography.',
   },
   'fips-140-3-certification/fips-algorithm-records': {
     prompt:
@@ -1563,7 +1566,7 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'FIPS 140-3 (2019) is unchanged, Level 3 included; it names ISO/IEC 19790:2012/Cor.1:2015 and 24759:2017, and the CMVP’s FIPS 140-3 Standards page lists no 2025 ISO edition',
     source: SECTIONS_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: FIPS_FACTS_RECHECKED,
     recheck:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/fips-140-3-standards',
   },
@@ -1598,14 +1601,14 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'Per-area Security Levels tables of the Security Policies for certificates #5497, #5450, #5281 and #5314',
     source: DATA_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: FIPS_FACTS_RECHECKED,
     recheck: CMVP_SEARCH_URL,
   },
   {
     id: 'cert-module-fips-140-2-historical',
     claim: 'All FIPS 140-2 validations moved to the CMVP Historical list on 21/22 September 2026',
     source: SECTIONS_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: FIPS_FACTS_RECHECKED,
     recheck: 'https://csrc.nist.gov/Projects/FIPS-140-3-Transition-Effort',
   },
   {
@@ -1621,7 +1624,7 @@ export const FIPS_FRESHNESS_CLAIMS: FreshnessClaim[] = [
     claim:
       'NIST SP 1800-40B is still an Initial Public Draft (April 2026; comments closed 1 June 2026) covering first (full) submissions only',
     source: SECTIONS_SOURCE,
-    asOf: FIPS_AS_OF,
+    asOf: FIPS_FACTS_RECHECKED,
     recheck: 'https://www.nccoe.nist.gov/automation-nist-cryptographic-module-validation-program',
   },
   // Workshop step "Read the algorithm records": two modules, each read on its own day. The items

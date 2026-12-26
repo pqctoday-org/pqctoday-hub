@@ -196,7 +196,7 @@ export const CLAIM_COST_THIN_SAMPLE_THRESHOLD = 50
 export const BREACH_COST_BASIS_NOTE = {
   ibm:
     'IBM Cost of a Data Breach: estimated TOTAL cost of a breach to the ' +
-    'organisation, including detection, response, lost business and fines. ' +
+    'organization, including detection, response, lost business and fines. ' +
     'Cited but unverified — the per-sector figures are behind a registration wall.',
   netDiligence:
     'NetDiligence Cyber Claims Study - 2025 Report (Figure 2, N=8,936): what cyber-insurance claims actually ' +

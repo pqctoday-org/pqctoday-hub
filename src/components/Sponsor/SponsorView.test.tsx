@@ -76,7 +76,7 @@ describe('SponsorView', () => {
       expect(links).toHaveLength(1)
       expect(links[0]).toHaveAttribute(
         'href',
-        `mailto:${SPONSORSHIP_EMAIL}?subject=Sponsorship%20enquiry`
+        `mailto:${SPONSORSHIP_EMAIL}?subject=Sponsorship%20inquiry`
       )
       expect(links[0].className).toBe(roleButtonClass('primary'))
     })
@@ -88,7 +88,7 @@ describe('SponsorView', () => {
       const href = screen.getByRole('link', { name: 'Send enquiry' }).getAttribute('href') ?? ''
       expect(href.startsWith(`mailto:${SPONSORSHIP_EMAIL}?subject=`)).toBe(true)
       expect(decodeURIComponent(href.split('subject=')[1])).toBe(
-        'Sponsorship enquiry - Patron tier'
+        'Sponsorship inquiry - Patron tier'
       )
       expect(href).toBe(sponsorEnquiryHref('Patron'))
     })

@@ -578,7 +578,7 @@ export const CAPSTONE_WORKED_FIELDS: readonly WorkedCapstoneField[] = [
     artifact: 2,
     paths: 'all',
     answer: 'does-not-answer',
-    why: 'No payment-card personalisation requirement is stated for this fictional manufacturer; do not invent one.',
+    why: 'No payment-card personalization requirement is stated for this fictional manufacturer; do not invent one.',
     sourceSymbols: [
       'src/components/PKILearning/modules/CryptoProductCertification/data/coreData.ts#CUSTOMER_APPLICABILITY',
       'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts#REFERENCE_MATRIX',

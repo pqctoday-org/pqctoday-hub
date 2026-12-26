@@ -299,10 +299,10 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
           </h3>
         </div>
         <p className="text-xs text-muted-foreground">
-          GOOSE, SV and DNP3 SAv5 protect each message with HMAC-SHA-256, and DNP3 SAv5 wraps its
-          session and update keys with AES Key Wrap. These are the primitives that stay — so these
-          are the ones worth testing. Each test runs in the in-browser SoftHSM against a published
-          answer.
+          Where protection is deployed, GOOSE and SV can use HMAC-SHA-256 and DNP3 SAv5 uses it, and
+          DNP3 SAv5 wraps its session and update keys with AES Key Wrap. These are the primitives
+          that stay — so these are the ones worth testing. Each test runs in the in-browser SoftHSM
+          against a published answer.
         </p>
       </div>
       <KatValidationPanel

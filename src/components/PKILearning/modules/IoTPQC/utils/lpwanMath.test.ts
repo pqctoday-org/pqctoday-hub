@@ -80,7 +80,7 @@ describe('loraTimeOnAirSeconds', () => {
     expect(loraTimeOnAirSeconds(235)).toBeCloseTo((8 + 4.25 + 348) * (128 / 125_000), 9)
   })
 
-  it('SF12 is far slower than SF7 and uses low-data-rate optimisation', () => {
+  it('SF12 is far slower than SF7 and uses low-data-rate optimization', () => {
     expect(loraTimeOnAirSeconds(64, 12)).toBeGreaterThan(20 * loraTimeOnAirSeconds(64, 7))
   })
 })

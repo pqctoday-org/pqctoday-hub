@@ -36,9 +36,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
         <p className="text-foreground/80 leading-relaxed">
           Blockchains are fundamentally cryptographic systems. Every transaction is authorized by a{' '}
           <InlineTooltip term="Digital Signature">digital signature</InlineTooltip>, every address
-          is derived from a public key through hash functions, and every wallet generates its keys
-          from elliptic curve mathematics. There is no central authority — cryptography alone
-          establishes ownership and prevents fraud.
+          is derived from a public key (Bitcoin and Ethereum hash it; Solana uses the key itself),
+          and every wallet generates its keys from elliptic curve mathematics. There is no central
+          authority — cryptography alone establishes ownership and prevents fraud.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
           <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
@@ -60,7 +60,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-warning mb-1">Address Derivation</div>
             <ul className="text-xs text-muted-foreground space-y-1">
-              <li>Addresses are hashes of public keys</li>
+              <li>Bitcoin and Ethereum hash the public key; Solana&apos;s address is the key</li>
               <li>Each chain uses a different derivation pipeline</li>
               <li>HD wallets generate unlimited addresses from one seed</li>
             </ul>
@@ -111,7 +111,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
               random source or derive it deterministically from the key and message (RFC 6979).
               Ed25519 EdDSA always derives its nonce deterministically from the key and message (RFC
               8032), so a weak random number generator at signing time cannot repeat a nonce.
-              Neither scheme is immune to implementation flaws: both still need defences against
+              Neither scheme is immune to implementation flaws: both still need defenses against
               side-channel leaks.
             </p>
           </div>
@@ -205,9 +205,10 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             <span className="text-muted-foreground font-mono text-xs mt-0.5">4.</span>
             <span className="text-foreground/80">
               <strong className="text-accent">Ethereum special case</strong> — ECDSA signatures
-              include a <CryptoTerm term="recoveryParam" /> per EIP-155, allowing the signer&apos;s
-              public key (and therefore address) to be recovered from the signature itself. This is
-              why Ethereum transactions don&apos;t need to include the sender&apos;s public key.
+              include a <CryptoTerm term="recoveryParam" />, allowing the signer&apos;s public key
+              (and therefore address) to be recovered from the signature itself. This is why
+              Ethereum transactions don&apos;t need to include the sender&apos;s public key. EIP-155
+              also puts the chain ID into v, to stop replay on another chain.
             </span>
           </div>
         </div>

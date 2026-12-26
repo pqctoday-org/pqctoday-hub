@@ -2,7 +2,7 @@
 /**
  * SimulationView — the PQC-migration "Mission Control" console.
  *
- * A serious-game over the existing hub: pick an organisation profile, race the
+ * A serious-game over the existing hub: pick an organization profile, race the
  * Mosca clock (X+Y>Z), and climb the framework's phases up a 0–4 maturity ladder
  * — staffing/briefing an AI team and choosing sound vs trap "next moves". A
  * conductor over the hub: every resource is a real Command-Center tool /
@@ -343,7 +343,7 @@ function getLandingMinutes(): { walkthrough: number; intro: number } {
   return landingMinutes
 }
 
-/** sourceInputKey of a result loaded from the sample organisation, not an assessment. */
+/** sourceInputKey of a result loaded from the sample organization, not an assessment. */
 const SEAT_SEED_DEFAULT = 'executive'
 
 // Event-time clock at module scope so it stays out of the component render body
@@ -372,13 +372,13 @@ const MOBILE_SIGNAL_NOTES: Record<string, string> = {
   'Program maturity':
     'The weakest domain across the framework’s own 0–4 ladder — not a percentage of what this simulation happens to offer.',
   'Program complete':
-    'Every phase cleared to the top band this simulation ships. That is scenario completion, not certified organisational maturity.',
+    'Every phase cleared to the top band this simulation ships. That is scenario completion, not certified organizational maturity.',
   'Quantum-exposed value':
-    'Illustrative: modelled from the assessment catalogue at a default org scale, not measured for your organisation.',
+    'Illustrative: modeled from the assessment catalog at a default org scale, not measured for your organization.',
   'Years to act (Mosca)':
     'Shelf life (X) + migration time (Y) against time remaining (Z). The horizon is a planning anchor, not a published date.',
   'Game funds':
-    'Illustrative game units earned through Phase 0 activities. These are not currency and do not represent programme funding.',
+    'Illustrative game units earned through Phase 0 activities. These are not currency and do not represent program funding.',
   Turn: 'The run’s current reporting period. Recurring criteria need it to advance.',
 }
 
@@ -1285,7 +1285,7 @@ export function SimulationView() {
   // read-only Assess → Sim bridge: offer to import a completed assessment as the
   // Phase-0 scoping artifact (data only; the sim's gate still decides it counts).
   const assessSnap = useAssessSnapshot()
-  // The sample organisation is loaded as an assessment result (loadSampleOrg), so a
+  // The sample organization is loaded as an assessment result (loadSampleOrg), so a
   // snapshot alone does not mean the reader assessed anything; the marker says which.
   const sampleRun = useAssessmentResultStore((s) => s.sourceInputKey === SAMPLE_ORG_KEY)
   const ownAssessment = !!assessSnap && !sampleRun
@@ -1362,7 +1362,7 @@ export function SimulationView() {
     [assessSnap]
   )
   // Jurisdiction: the real country name to DISPLAY + the archetype code the
-  // mechanics use, and whether the country is a 1:1 modelled jurisdiction.
+  // mechanics use, and whether the country is a 1:1 modeled jurisdiction.
   const assessJurisdiction = useMemo(
     () => (assessSnap ? simJurisdictionFromAssess(assessSnap.result) : null),
     [assessSnap]
@@ -1707,7 +1707,7 @@ export function SimulationView() {
     })
     return app.present && app.matchesWorld
   }
-  // A document of this type exists but was saved for a different organisation
+  // A document of this type exists but was saved for a different organization
   // profile (e.g. the sample), so it does not count for this run. Said on
   // screen, because otherwise a step just looks un-done for no reason.
   const artifactOtherWorld = (t?: ExecutiveDocumentType) => {
@@ -1866,12 +1866,12 @@ export function SimulationView() {
   const jur = JURISDICTION_RULES[country]
   // Merged profile line (2026-08-02) — ORG/JURISDICTION/SECTOR were 3 separate
   // read-only dials for facts that are all "from your assessment" and none
-  // clickable; combined into one line. Their individual tooltips (the modelled-
+  // clickable; combined into one line. Their individual tooltips (the modeled-
   // archetype note + the assessment-industry mapping) both survive, joined.
   const profileTitle = [
     'Org size, jurisdiction and sector — sourced from your assessment.',
     assessJurisdiction && !assessJurisdiction.exact
-      ? `${assessJurisdiction.displayName} isn't modelled 1:1 — sim rules use the ${assessJurisdiction.countryCode} archetype.`
+      ? `${assessJurisdiction.displayName} isn't modeled 1:1 — sim rules use the ${assessJurisdiction.countryCode} archetype.`
       : undefined,
     assessSnap?.result.assessmentProfile?.industry
       ? `Mapped from your assessment industry: ${assessSnap.result.assessmentProfile.industry}.`
@@ -3843,7 +3843,7 @@ export function SimulationView() {
           <div className="flex flex-wrap items-center gap-1.5">
             <div
               title={profileTitle}
-              aria-label={`Profile: ${sizeOpt.label}, ${assessJurisdiction?.displayName ?? country}, ${sectorOpt.label}. ${ownAssessment ? 'From your assessment.' : 'Sample data, not your organisation.'}`}
+              aria-label={`Profile: ${sizeOpt.label}, ${assessJurisdiction?.displayName ?? country}, ${sectorOpt.label}. ${ownAssessment ? 'From your assessment.' : 'Sample data, not your organization.'}`}
               className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted/40 py-1.5 pl-3 pr-1.5"
             >
               <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
@@ -4081,7 +4081,7 @@ export function SimulationView() {
                       ? ` • Regulatory due date ${regulatoryDueYear} — a dated obligation, not a forecast.` +
                         (deadlineScopeFor(country)
                           ? ` Scope: ${deadlineScopeFor(country)!.appliesTo} (${deadlineScopeFor(country)!.force}, ${deadlineScopeFor(country)!.authority}).`
-                          : ' Scope not recorded for this jurisdiction — do not assume it binds this organisation.')
+                          : ' Scope not recorded for this jurisdiction — do not assume it binds this organization.')
                       : ' • Regulatory due date: none on file for this jurisdiction — which is not the same as having no deadline.') +
                     ` Currently binding: the ${bindingHorizon === 'regulatory' ? 'regulatory due date' : 'threat horizon'}.` +
                     ' Mosca: migrate when shelf life (X) + migration time (Y) exceeds the time remaining (Z).'
@@ -4106,7 +4106,7 @@ export function SimulationView() {
               </span>
             </div>
             <div
-              title={`Illustrative game funds — ${availableBudgetM} available (earned ${budgetSecured}, spent ${spentBudgetM}, target ${budgetTarget}). Game units are not currency and do not represent programme funding.`}
+              title={`Illustrative game funds — ${availableBudgetM} available (earned ${budgetSecured}, spent ${spentBudgetM}, target ${budgetTarget}). Game units are not currency and do not represent program funding.`}
               className="flex flex-col gap-px px-2.5 py-1.5 text-left"
             >
               <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
@@ -4506,13 +4506,13 @@ export function SimulationView() {
                     activityEmbed?.artifactType === 'kpi-dashboard' && (
                       <p className="mb-3 rounded-lg border border-primary/30 p-3 text-sm text-muted-foreground">
                         Illustrative future board reporting pack. The sample indicators are for
-                        discussing reporting requirements, not the organisation’s current delivery
+                        discussing reporting requirements, not the organization’s current delivery
                         progress or measured readiness.
                       </p>
                     )}
                   {/* W6.1/W6.2 — explicit simulation context. An embedded hub
                     resource is a general tool: it does not know which run
-                    opened it, which organisation the run is about, or what the
+                    opened it, which organization the run is about, or what the
                     phase wanted from it. State all of that here rather than
                     mutating the user's real profile stores to fake it. */}
                   <div className="mb-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
@@ -4573,7 +4573,7 @@ export function SimulationView() {
                     <div className="glass-panel p-6" data-testid="executive-proposal-preview">
                       <p className="mb-4 text-xs text-muted-foreground">
                         Worked-example proposal for discussion. Open Board Pitch separately to
-                        practise editing a proposal.
+                        practice editing a proposal.
                       </p>
                       <MarkdownView content={activityEmbed.previewData} />
                     </div>
@@ -5165,7 +5165,7 @@ export function SimulationView() {
                             {phaseUnsupported.length > 0 && (
                               <p className="mb-2 rounded-md border border-border bg-muted/40 px-2 py-1.5 text-sim-micro leading-snug text-muted-foreground">
                                 <span className="font-bold text-foreground">
-                                  Not practised in this simulation:
+                                  Not practiced in this simulation:
                                 </span>{' '}
                                 {phaseUnsupported
                                   .map((c) => `L${c.level} — ${c.criterion}`)
@@ -5805,10 +5805,10 @@ export function SimulationView() {
 
                       NAMING: the two rows below deliberately do NOT both say
                       "readiness". `readiness.pct` (computeReadiness) is the grounded
-                      fraction of vulnerable connections actually migrated — labelled
+                      fraction of vulnerable connections actually migrated — labeled
                       "Estate migrated". `readinessTrend` (projectReadiness) is the
                       ASSESSMENT's org-readiness score projected forward by in-sim
-                      maturity — labelled "Org readiness". They were ambiguous while
+                      maturity — labeled "Org readiness". They were ambiguous while
                       sitting in separate cards; adjacent they would mislead. */}
                           <div className="rounded-xl border border-border bg-card p-4 md:col-span-2">
                             <Eyebrow className="mb-2 block">Vital signs</Eyebrow>
@@ -5901,7 +5901,7 @@ export function SimulationView() {
                                 <p className="text-sim-micro leading-snug text-muted-foreground">
                                   No policy is assumed, so none of the exposure above is treated as
                                   covered. Switch this on to model a hypothetical policy — it does
-                                  not reduce quantum risk, it only transfers part of the modelled
+                                  not reduce quantum risk, it only transfers part of the modeled
                                   financial loss.
                                 </p>
                               )}
@@ -6493,7 +6493,7 @@ export function SimulationView() {
       {pendingDifficulty && (
         <SimConfirmDialog
           title={`Start a new run on ${pendingDifficulty[0]!.toUpperCase()}${pendingDifficulty.slice(1)}?`}
-          description="Difficulty is fixed for a run once it has started. Changing it starts a new run: this run's quarters, decisions, budget and run evidence are cleared. KEPT: your organisation profile, your assessment, your Learn progress and documents, and your lifetime achievements."
+          description="Difficulty is fixed for a run once it has started. Changing it starts a new run: this run's quarters, decisions, budget and run evidence are cleared. KEPT: your organization profile, your assessment, your Learn progress and documents, and your lifetime achievements."
           confirmLabel="Start new run"
           onCancel={() => setPendingDifficulty(null)}
           onConfirm={() => {

@@ -367,7 +367,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
     prompt:
       'An engineering team runs browser RCT and APT checks on 2,048 B from a hardware noise source and sees PASS. What still remains before claiming NIST SP 800-90B validation?',
     options: [
-      'A formal ESV assessment by an accredited lab over at least 1,000,000 raw samples, restart tests, min-entropy estimators, and a stochastic model.',
+      'A formal ESV assessment by an accredited lab over at least 1,000,000 raw samples, restart tests, min-entropy estimators, and documentation of how the noise source works.',
       'Re-running the same 2,048-byte browser check three more times.',
       'Replacing SHA-256 with SHA-512 in the browser display.',
     ],
@@ -464,7 +464,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'business/compliance-timeline': {
     prompt:
-      'The fictional programme schedules a migration milestone before the chosen reference year. The delivery owner has provided no completion record. How should the date comparison be reported?',
+      'The fictional program schedules a migration milestone before the chosen reference year. The delivery owner has provided no completion record. How should the date comparison be reported?',
     options: [
       'Delivery is complete and the obligation is satisfied.',
       'The milestone is planned before the reference year, with delivery evidence still required.',
@@ -530,7 +530,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'business/skills-team-plan': {
     prompt:
-      'A programme still has four delivery FTE. An extra half-time coordinator is assigned to the updated plan. What should the staffing comparison show?',
+      'A program still has four delivery FTE. An extra half-time coordinator is assigned to the updated plan. What should the staffing comparison show?',
     options: [
       'Delivery rises to 4.5 FTE and the coordination entry stays unchanged.',
       'Delivery stays at four FTE and coordination and the total each increase by 0.5 FTE.',

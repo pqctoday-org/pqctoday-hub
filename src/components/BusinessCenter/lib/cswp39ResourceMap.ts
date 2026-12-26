@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { CSWP39StepId } from './cswp39Tier'
-import { isSourceCitedInView, type AuthoritativeSource } from '@/data/authoritativeSourcesData'
+import { isSourceCitedInView, type TrustedSource } from '@/data/trustedSourcesData'
 
 export interface ResourceLink {
   label: string
@@ -19,7 +19,7 @@ export interface StepResources {
   inApp: ResourceLink[]
   external: ResourceLink[]
   playground: PlaygroundLink[]
-  authoritativeSourceFilter?: (s: AuthoritativeSource) => boolean
+  authoritativeSourceFilter?: (s: TrustedSource) => boolean
 }
 
 export const CSWP39_RESOURCE_MAP: Record<CSWP39StepId, StepResources> = {
@@ -56,7 +56,9 @@ export const CSWP39_RESOURCE_MAP: Record<CSWP39StepId, StepResources> = {
       { toolId: 'pki-workshop', label: 'PKI Workshop', hint: 'Governance over CA practice' },
     ],
     authoritativeSourceFilter: (s) =>
-      s.sourceType === 'Government' || s.sourceType === 'Industry Workgroup',
+      s.sourceType === 'Government' ||
+      s.sourceType === 'Standards_Body' ||
+      s.sourceType === 'Industry_Workgroup',
   },
 
   inventory: {

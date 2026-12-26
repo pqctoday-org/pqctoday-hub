@@ -91,7 +91,7 @@ describe('exact sizes', () => {
     expect(x.publicKeyBytes).toBe(4 + 2 * n)
   })
 
-  it('FN-DSA-512 uses the Falcon v1.2 padded size and is labelled pre-standard', () => {
+  it('FN-DSA-512 uses the Falcon v1.2 padded size and is labeled pre-standard', () => {
     const f = algorithmById('fn-dsa-512')
     expect(f.outputBytes).toBe(666)
     expect(f.status).toBe('pre-standard')

@@ -132,7 +132,7 @@ export const TOOLS: ToolDef[] = [
   {
     id: 'data-classification',
     name: 'Data Classification Scanners',
-    description: 'Classify data assets by sensitivity to drive inventory prioritisation.',
+    description: 'Classify data assets by sensitivity to drive inventory prioritization.',
     cpmPillar: 'Inventory',
     cswpRef: 'CSWP.39 §5 (Govern step)',
     importance: 1,

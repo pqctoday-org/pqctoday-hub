@@ -90,3 +90,22 @@ describe('HSM compute-limits scenario: sample profile and untrusted computation'
     expect(onCompute.detail).toMatch(/only public evaluation keys and ciphertexts/)
   })
 })
+
+describe('CKKS single-HSM scenario: what decryption does to a release', () => {
+  const step = flow('single-hsm').steps.find((s) => s.id === 'decrypt-under-policy')!
+
+  it('rounds releases, floods only third-party ones and does not use the OpenFHE mode', () => {
+    expect(`${step.api} ${step.detail}`).not.toMatch(/NOISE_FLOODING_DECRYPT/)
+    expect(step.detail).toMatch(/rounds the result/)
+    expect(step.detail).toMatch(/only to releases sealed for third parties/)
+    expect(step.detail).toMatch(/default parameter set refuses those/)
+  })
+})
+
+describe('Lattigo 2-of-3 threshold scenario', () => {
+  it('warns that t-of-N decryption has reported key-recovery attacks', () => {
+    const f = FHE_HSM_FLOWS.find((x) => x.label.includes('2-of-3'))!
+    expect(f.watchOut).toMatch(/Key-recovery attacks/)
+    expect(f.watchOut).toMatch(/not recommended/)
+  })
+})

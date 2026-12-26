@@ -40,19 +40,18 @@ describe('Threshold signing demo: research basis', () => {
 
   it('states the Haystack limit as a number of signing coalitions, with the source figures', () => {
     const t = pageText()
-    expect(t).toMatch(/fewer than about 100/)
+    expect(t).toMatch(/more than 10 trustees not practical/)
     expect(t).toMatch(
       /5-of-10 threshold .* about 4,161 signatures per coalition, a 10-of-20 threshold only five/
     )
     expect(t).not.toMatch(/Practical only for small thresholds \(n ≤ 5–6\)/)
   })
 
-  it('labels CRV_SIZE_TABLE per-coalition cells as an illustrative scaling model within the reported 0.1-10 GiB range and notes 4 B HSS framing', () => {
+  it('shows the CRV sizes the paper measured, and says what they depend on', () => {
     const t = pageText()
-    expect(t).toContain('LMS single-tree (H=20, W=4/8)')
-    expect(t).toContain('0.1–10 GiB')
-    expect(t).toMatch(/illustrative scaling model/i)
-    expect(t).toMatch(/not per-configuration measurements from the paper/i)
+    expect(t).toContain('LMS single tree, 32,768 keys, 256-bit hash')
+    expect(t).toContain('8.5 GiB')
+    expect(t).toMatch(/not with the number of coalitions/)
     expect(t).toContain('includes 4 B PKCS#11 HSS Nspk framing')
     expect(t).toContain('bare RFC 8554 LMS')
   })

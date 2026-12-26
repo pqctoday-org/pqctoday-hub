@@ -72,7 +72,7 @@ export const CSWP39_APPENDIX_B_DEFINITIONS: CryptoAgilityDefinition[] = [
 export const CSWP39_RELATED_TEACHING_SYNTHESIS = {
   id: 'risk-and-maturity-teaching-note',
   title: 'Hub teaching synthesis: risk and maturity',
-  text: 'Use an inventory of cryptographic dependencies, risk assessment and an ongoing migration programme to consider crypto agility in your role. Risk-assessment frameworks and maturity models can inform this work, but they are not interchangeable definitions of crypto agility.',
+  text: 'Use an inventory of cryptographic dependencies, risk assessment and an ongoing migration program to consider crypto agility in your role. Risk-assessment frameworks and maturity models can inform this work, but they are not interchangeable definitions of crypto agility.',
   citation:
     'Hub-authored guidance, not a quotation or a definition from NIST Appendix B. Related works are listed separately in CSWP 39 references [38] and [45]; Section 6.5 discusses adapting risk-management and maturity approaches.',
   relatedResources: [

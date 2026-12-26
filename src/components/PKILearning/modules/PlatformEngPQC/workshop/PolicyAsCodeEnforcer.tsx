@@ -275,11 +275,10 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <p className="text-xs text-muted-foreground">
-          <strong>Deployment sequence:</strong> Start with Audit mode (validationFailureAction:
-          Audit) to baseline violations without blocking deployments. After 2 weeks of clean audit
-          logs, switch to Enforce. Apply policies to non-production namespaces first, then
-          progressively roll out to staging and production with a 30-day window for teams to
-          remediate.
+          <strong>Deployment sequence:</strong> Start with the Audit action to baseline violations
+          without blocking deployments. After 2 weeks of clean audit logs, switch to Deny. Apply
+          policies to non-production namespaces first, then progressively roll out to staging and
+          production with a 30-day window for teams to remediate.
         </p>
       </div>
     </div>

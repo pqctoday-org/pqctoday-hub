@@ -81,7 +81,7 @@ describe('EAR encryption screening', () => {
   })
 })
 
-describe('sample products are labelled hypothetical', () => {
+describe('sample products are labeled hypothetical', () => {
   it('prefixes every classification with Hypothetical, so none reads as a universal ruling', () => {
     for (const p of EXPORT_PRODUCTS) {
       expect(p.classification).toMatch(/^Hypothetical:/)
@@ -94,5 +94,12 @@ describe('sample products are labelled hypothetical', () => {
     expect(unit.classification).toMatch(/XIII\(b\)/)
     expect(unit.cfrCitation).toMatch(/XIII\(b\)/)
     expect(unit.classification).not.toMatch(/XI\(b\)(?!I)/)
+  })
+})
+
+describe('destination requirements', () => {
+  it('does not present the Essential Eight as a cryptography requirement', () => {
+    const all = EXPORT_DESTINATIONS.flatMap((d) => d.sovereignMandates).join(' ')
+    expect(all).not.toMatch(/Essential Eight/)
   })
 })

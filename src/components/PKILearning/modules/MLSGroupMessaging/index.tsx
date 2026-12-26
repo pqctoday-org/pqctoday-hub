@@ -14,9 +14,9 @@ import { MLSReinitializationCheck } from './workshop/MLSReinitializationCheck'
 const MLS_FRAMES: Readonly<Record<string, WorkshopFrame>> = {
   treekem: {
     shows:
-      'A left-balanced ratchet tree of up to 8 members, and which nodes are re-keyed on the direct path when a member is added, removed or sends an update.',
+      'A left-balanced ratchet tree of up to 8 members, and which nodes on the committer’s filtered direct path are re-keyed when a member is added or removed, or commits a fresh key.',
     limits:
-      'It draws tree positions and path indices only. No keys, encryption or Commit messages are produced, removal always drops the last member, and the updater is picked at random.',
+      'It draws tree positions and path indices only. No keys, encryption or Commit messages are produced, Alice commits every Add and Remove, removal always drops the last member, and the member who updates is picked at random.',
     withYourTools:
       'Read the tree hash and the direct path in the group state of your own MLS library, and compare how many nodes it re-keys with the count drawn here.',
   },
@@ -24,7 +24,7 @@ const MLS_FRAMES: Readonly<Record<string, WorkshopFrame>> = {
     shows:
       'Which OpenMLS crypto trait methods the openmls_pqctoday_crypto provider sends to PKCS#11 v3.2 on softhsmv3, with the implementation status of each operation.',
     limits:
-      'The table documents a server-side Rust crate and runs nothing in your browser. Its key-protection note describes a software token, not a certified module.',
+      'The table documents a Rust crate and runs nothing in your browser. Its key-protection note describes a software token, not a certified module.',
     withYourTools:
       'Open the provider interface of the MLS library you use and list which operations reach your HSM or key store and which keep key material in process memory.',
   },

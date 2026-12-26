@@ -670,7 +670,7 @@ export function PlaygroundToolFrame({
               ? [
                   {
                     id: 'learn',
-                    eyebrow: 'Practise in Learn',
+                    eyebrow: 'Practice in Learn',
                     title: module.title,
                     to: module.to,
                   },

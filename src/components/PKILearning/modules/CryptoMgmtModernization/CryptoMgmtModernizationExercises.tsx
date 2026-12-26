@@ -34,7 +34,7 @@ const EXERCISES = [
     badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
     scenario:
       'The certificate covering your production Bouncy Castle FIPS module reaches its sunset date, and CMVP moves it to the Historical list. Your regulated workloads are required by policy to run inside a FIPS 140-3 validated boundary.',
-    hint: "Use the Library & Hardware CBOM Builder to inventory affected deployments, then map remediation paths. The Assurance pillar's monthly FIPS monitor should have flagged this a day after CMVP posted the notice.",
+    hint: "Use the Library & Hardware CBOM Builder to inventory affected deployments, then map remediation paths. The Assurance pillar's monthly FIPS monitor should have flagged this at its next run after CMVP posted the notice.",
     step: 2,
   },
   {
@@ -94,7 +94,7 @@ const EXERCISES = [
     badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
     scenario:
       'A 15-year-old PKI system issues SHA-1 certificates. The original development team is gone, the source code is partially unavailable, and the system cannot be taken offline. CSWP.39 §4.6 describes a "crypto gateway" option (a bump-in-the-wire). Walk through the decision: gateway now + sunset plan, or emergency migration?',
-    hint: 'Use Step 8 (Implement — Mitigate or Migrate) to weigh agility criteria, then model the sunset date in Step 4 (No-Regret ROI Builder). A bump-in-the-wire gateway buys time when direct modification is infeasible, but it is not a permanent solution — confirm that the gateway itself is crypto-agile and pair it with a retirement date.',
+    hint: 'Use Step 8 (Implement — Mitigate or Migrate) to weigh agility criteria, then record the sunset date in your plan (Step 8 shows an illustrative sunset year). A bump-in-the-wire gateway buys time when direct modification is infeasible, but it is not a permanent solution — confirm that the gateway itself is crypto-agile and pair it with a retirement date.',
     step: 7,
   },
   {

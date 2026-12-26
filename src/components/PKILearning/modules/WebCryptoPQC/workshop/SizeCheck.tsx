@@ -15,8 +15,9 @@ export const SizeCheck: FC = () => {
     <div className="space-y-4" data-testid="webcrypto-size-check">
       <p className="type-body text-muted-foreground">
         A cookie carries text, so a binary value must be encoded first. Base64url, shown here, makes
-        it about a third larger. Both cookie documents name {formatBytes(COOKIE_LIMIT_BYTES)} for
-        one cookie, and that includes its name.
+        it about a third larger. RFC 6265 asks browsers to support at least{' '}
+        {formatBytes(COOKIE_LIMIT_BYTES)} per cookie, and the newer rfc6265bis draft ignores a
+        cookie whose name and value together exceed {formatBytes(COOKIE_LIMIT_BYTES)}.
       </p>
       <ResponsiveTable
         caption="Post-quantum object sizes against the cookie limit"

@@ -109,7 +109,7 @@ export const LEADER_COLUMNS: DataColumn<Leader>[] = [
   { key: 'name', header: 'Name', phone: 'title', render: (l) => l.name },
   {
     key: 'organizations',
-    header: 'Organisation',
+    header: 'Organization',
     phone: 'meta',
     render: (l) => l.organizations.join(', '),
   },

@@ -15,7 +15,7 @@ const EVIDENCE_CLASSES = [
   },
   {
     label: 'No reviewed evidence',
-    detail: 'The catalogue has not linked a reviewed record for the claim.',
+    detail: 'The catalog has not linked a reviewed record for the claim.',
   },
 ] as const
 
@@ -37,7 +37,7 @@ export function EvidenceClassLegend({ compact = false }: { compact?: boolean }) 
       </div>
       <p className="mt-2 type-small text-muted-foreground">
         None of these records, by itself, proves that a deployed system is configured correctly or
-        compliant with an organisation&apos;s obligations.
+        compliant with an organization&apos;s obligations.
       </p>
     </aside>
   )

@@ -34,11 +34,11 @@ export const TESTING_TOOLS: TestingTool[] = [
     license: 'commercial',
     description:
       'Passive high-performance cryptographic data detection network probe. Identifies all cryptographic algorithms across 100+ IT/OT protocols via SPAN/TAP without packet injection.',
-    pqcSupport: 'ML-KEM, ML-DSA, SLH-DSA (NIST CAVP certified)',
+    pqcSupport:
+      'Passive discovery for PQC migration; no CAVP certificate is stated for the probe itself',
     strengths: [
       'Zero packet injection — production-safe',
       'NCCoE PQC migration project collaborator',
-      'First EU vendor with all 3 NIST PQC CAVP certifications',
       '100+ IT/OT protocols',
       'Hardened appliance with PQC-secured management',
     ],
@@ -60,7 +60,7 @@ export const TESTING_TOOLS: TestingTool[] = [
     license: 'open-source',
     description:
       'Open-source passive analyzer detecting PQC in encrypted network traffic. Analyzes TLS/SSH/QUIC flow metadata without storing payload content.',
-    pqcSupport: 'ML-KEM, ML-DSA, hybrid algorithms in TLS 1.3, SSH, QUIC',
+    pqcSupport: 'PQC and hybrid key exchange in TLS, SSH and QUIC; no signature detection yet',
     strengths: [
       'Free and open source',
       'Privacy-preserving (no payload storage)',
@@ -84,7 +84,7 @@ export const TESTING_TOOLS: TestingTool[] = [
     license: 'commercial',
     description:
       'Enterprise network protocol analyzer supporting 740+ protocols with SSL/TLS monitoring, certificate validation, and Threat Forensics for retrospective cryptographic analysis.',
-    pqcSupport: 'TLS/SSL monitoring — PQC detection in development',
+    pqcSupport: 'TLS/SSL monitoring; no PQC detection described on the product page',
     strengths: [
       '740+ protocol support',
       'Threat Forensics for historical analysis',
@@ -92,7 +92,7 @@ export const TESTING_TOOLS: TestingTool[] = [
       'Integrates with VIAVI TeraVM ecosystem',
     ],
     limitations: [
-      'PQC detection not yet production-ready',
+      'No PQC detection described by the vendor',
       'Commercial pricing',
       'Windows-primary platform',
     ],
@@ -109,7 +109,7 @@ export const TESTING_TOOLS: TestingTool[] = [
     license: 'open-source',
     description:
       'High-performance open-source TLS and SSH scanner written in Rust. Probes endpoints for PQC algorithm support, hybrid key exchange detection, and quantum-vulnerable configurations.',
-    pqcSupport: 'Detects ML-KEM, ML-DSA hybrid algorithms; PQC OID identification',
+    pqcSupport: 'Detects ML-KEM and hybrid key exchange in TLS and SSH',
     strengths: [
       'Fast Rust implementation',
       'TLS + SSH scan modes',
@@ -156,7 +156,8 @@ export const TESTING_TOOLS: TestingTool[] = [
     license: 'commercial',
     description:
       'Cloud-enabled platform for PQC performance benchmarking of VPN gateways and IPSec systems. Emulates tens of thousands of concurrent users with realistic application traffic.',
-    pqcSupport: 'ML-KEM, ML-DSA, SLH-DSA — all NIST standards',
+    pqcSupport:
+      'PQC performance testing of IPsec devices; the announcement names no exact algorithms',
     strengths: [
       'Purpose-built for PQC performance testing',
       'Cloud-native deployment',
@@ -181,7 +182,7 @@ export const TESTING_TOOLS: TestingTool[] = [
     license: 'freemium',
     description:
       'Cloud-native network security test platform validating hybrid PQC TLS 1.3 handshakes at scale. Community Edition available free.',
-    pqcSupport: 'X25519+ML-KEM-768 hybrid TLS 1.3',
+    pqcSupport: 'Hybrid and pure ML-KEM groups in TLS 1.3; ML-DSA certificates',
     strengths: [
       'Community Edition free',
       'Cloud-native (AWS/Azure/GCP)',
@@ -189,7 +190,6 @@ export const TESTING_TOOLS: TestingTool[] = [
       'Integrates with BreakingPoint for security testing',
     ],
     limitations: [
-      'Full PQC algorithm range limited to hybrid X25519+ML-KEM-768',
       'Commercial version for full features',
       'Primarily TLS/network focused — not IPSec',
     ],
@@ -341,7 +341,7 @@ export const TESTING_TOOLS: TestingTool[] = [
     license: 'open-source',
     description:
       'Toolset for Cryptography Bill of Materials generation via git repository scanning. Produces CycloneDX CBOM standard output compatible with existing SBOM toolchains.',
-    pqcSupport: 'Detects quantum-vulnerable algorithm usage in source code and binaries',
+    pqcSupport: 'Detects quantum-vulnerable algorithm usage in source code repositories',
     strengths: [
       'Git repository integration',
       'CycloneDX CBOM standard',

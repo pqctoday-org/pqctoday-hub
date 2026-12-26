@@ -47,7 +47,7 @@ const MetricsTab: React.FC = () => {
       <p className="text-sm text-muted-foreground">
         Explore monitoring examples and capability requirements for platform crypto observability.
         Check source versions, field availability and collection coverage before relying on a rule.
-        A labelled capability checklist is not executable telemetry.
+        A labeled capability checklist is not executable telemetry.
       </p>
 
       <TlsObservationLab />

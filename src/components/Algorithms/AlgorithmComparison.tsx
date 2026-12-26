@@ -25,7 +25,7 @@ import {
   loadPQCAlgorithmsData,
   type AlgorithmDetail,
 } from '../../data/pqcAlgorithmsData'
-import { getAuthoritativeSource } from '../../data/authoritativeSourcesData'
+import { getTrustedSource } from '@/data/trustedSourcesData'
 import { logEvent } from '../../utils/analytics'
 import { transitionMatchesHighlight, transitionRowId } from './highlightMatch'
 import { transitionGroupKey, transitionKnowledgeTag } from './transitionGroups'
@@ -149,7 +149,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
       {
         key: 'standard',
         label: t.statusTier === 'final' ? 'Standard published' : 'Standards status',
-        value: t.standardizationDate || 'not recorded in this catalogue',
+        value: t.standardizationDate || 'not recorded in this catalog',
         full: true,
       },
     ].filter((f) => f.value),
@@ -197,9 +197,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
     openSource: (() => {
       const href =
         detail?.statusUrl?.trim() ||
-        (detail?.trustedSourceId
-          ? getAuthoritativeSource(detail.trustedSourceId)?.primaryUrl
-          : undefined)
+        (detail?.trustedSourceId ? getTrustedSource(detail.trustedSourceId)?.primaryUrl : undefined)
       return href ? { href, label: 'Open document' } : undefined
     })(),
   }
@@ -430,10 +428,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
             const single = tiers[0]
             return (
               <span className="hidden flex-col items-start gap-1 md:flex">
-                <Chip
-                  {...tierChip(single.statusTier)}
-                  title={`Catalogue status: ${single.status}`}
-                />
+                <Chip {...tierChip(single.statusTier)} title={`Catalog status: ${single.status}`} />
               </span>
             )
           }
@@ -455,11 +450,11 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
                 rel="noopener noreferrer"
                 className="hidden md:inline-flex"
               >
-                <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+                <Chip {...tierChip(r.t.statusTier)} title={`Catalog status: ${r.t.status}`} />
               </a>
             </>
           ) : (
-            <Chip {...tierChip(r.t.statusTier)} title={`Catalogue status: ${r.t.status}`} />
+            <Chip {...tierChip(r.t.statusTier)} title={`Catalog status: ${r.t.status}`} />
           )
         ) : null
       },
@@ -507,7 +502,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
             )}
             <span className="type-small text-muted-foreground">
               {r.t.statusTier === 'final' ? 'Standard published:' : 'Standards status:'}{' '}
-              {r.t.standardizationDate || 'not recorded in this catalogue'}
+              {r.t.standardizationDate || 'not recorded in this catalog'}
             </span>
           </span>
         )

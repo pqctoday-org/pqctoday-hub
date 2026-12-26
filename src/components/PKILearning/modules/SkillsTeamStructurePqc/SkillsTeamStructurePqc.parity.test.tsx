@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the SkillsTeamStructurePqc ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after the module
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  *
  * Reduced to a 5-tab set (no Tools & Products) on 2026-09-01: this module is
  * staffing/process methodology, not a product category, and the migrate

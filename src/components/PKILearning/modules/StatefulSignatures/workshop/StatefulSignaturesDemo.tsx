@@ -1212,7 +1212,7 @@ export function StatefulSignaturesDemo() {
                       </li>
                       <li>
                         <strong>Performance:</strong> Key generation is more computationally
-                        expensive because every hash call is randomised: each step of a WOTS+ chain
+                        expensive because every hash call is randomized: each step of a WOTS+ chain
                         runs PRF twice, for a key and for a bitmask, XORs the bitmask into the
                         intermediate value and then applies F (RFC 8391 section 3.1.2), where an
                         LM-OTS chain step makes one call to H (RFC 8554 section 4.3).
@@ -1343,7 +1343,7 @@ export function StatefulSignaturesDemo() {
                           ],
                           [
                             'State management',
-                            'Required — monotonic counter, atomic persistence, HSM recommended',
+                            'Required — leaf index, atomic persistence, HSM recommended',
                             'None — any HSM or software key store',
                           ],
                           [

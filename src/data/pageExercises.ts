@@ -23,21 +23,6 @@ export interface PageExercise extends StepExercise {
 }
 
 export const PAGE_EXERCISES: Record<string, PageExercise[]> = {
-  '/threats': [
-    {
-      concept: 'HNDL vs HNFL/TNFL threat classes',
-      prompt:
-        'An adversary records your encrypted traffic today so it can be decrypted once a quantum computer exists. Which threat class is that, and which security property does it attack?',
-      options: [
-        'HNDL (Harvest Now, Decrypt Later) — confidentiality',
-        'HNFL / TNFL (Harvest/Tamper Now, Forge Later) — authenticity',
-        'Severity: Critical — availability',
-        'Unclassified — integrity',
-      ],
-      answer: 0,
-      why: "HNDL's clock is the data's secrecy lifetime: anything that must stay secret past the day a CRQC exists is exposed by traffic captured now. HNFL/TNFL is the mirror image for signatures — a credential still valid when a CRQC arrives can be forged — so it threatens authenticity, on the credential's validity clock.",
-    },
-  ],
   '/openssl': [
     {
       concept: 'Generating an ML-DSA (FIPS 204) key with OpenSSL genpkey',
@@ -50,31 +35,6 @@ export const PAGE_EXERCISES: Record<string, PageExercise[]> = {
       ],
       answer: 0,
       why: 'genpkey with -algorithm ml-dsa-65 asks the library for a FIPS 204 (ML-DSA) signature key at security category 3. The ed25519 variant is the classical comparison — an elliptic-curve key that a CRQC breaks — and openssl version only prints the build.',
-    },
-  ],
-  '/faq': [
-    {
-      concept: 'FIPS evidence classes — module certificate, algorithm validation and other claims',
-      prompt:
-        'A vendor page says its product is "FedRAMP authorized, WebTrust audited and runs in FIPS mode". What does that wording show about FIPS validation of its post-quantum algorithms?',
-      options: [
-        'Nothing by itself: these are other claims, not a module certificate or an algorithm validation, and a real certificate must still list the PQC algorithms',
-        'That the module holds a FIPS 140-3 certificate covering them',
-        'That the algorithms are CAVP-validated, the prerequisite for a certificate',
-        'That NIST lists the module as in process',
-      ],
-      answer: 0,
-      why: 'Each phrase is a different class of evidence, and none of them is a validation. FedRAMP assesses a cloud service offering, a WebTrust audit reports on a certification authority’s controls, and “FIPS mode” is a vendor-stated setting. A FIPS 140-3 module certificate (CMVP) validates one named module; “CAVP only” means an algorithm implementation was validated, which is the prerequisite for a certificate; “in process” means the module is only listed as under review. Even a real certificate covers post-quantum algorithms only if its scope lists them, so open the certificate and read its exact module and algorithm scope.',
-    },
-  ],
-  '/business': [
-    {
-      concept: 'RACI — accountability as the governance question',
-      prompt:
-        'The Command Center frames a PQC programme as four board-level questions. Which one does a RACI chart answer?',
-      options: ["What's at risk?", "What's the deadline?", 'What will it cost?', 'Who owns it?'],
-      answer: 3,
-      why: 'RACI assigns each activity one Accountable owner plus the Responsible, Consulted and Informed parties — it is the governance instrument for who owns the programme. Risk is sized by the assessment, the deadline by the compliance mandates, and cost by the ROI model; none of those names an owner.',
     },
   ],
   '/compliance': [

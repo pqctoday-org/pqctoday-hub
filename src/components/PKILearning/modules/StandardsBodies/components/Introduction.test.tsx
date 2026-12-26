@@ -52,7 +52,7 @@ describe('StandardsBodies data: UK assurance and the side-channel test standard'
     expect(all).toMatch(/CAPS/)
     expect(all).toMatch(/High Grade/)
     expect(cell.note).toMatch(/different scheme from Commercial Product Assurance \(CPA\)/)
-    expect(cell.note).toMatch(/no longer run by the NCSC/)
+    expect(cell.note).toMatch(/is now closed/)
     expect(cell.note).toMatch(/certificate-consuming participant of the CCRA/)
   })
 

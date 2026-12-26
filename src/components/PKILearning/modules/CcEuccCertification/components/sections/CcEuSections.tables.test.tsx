@@ -42,7 +42,7 @@ describe('Common Criteria lesson tables on a phone', () => {
     renderSection(<EuccScheme />)
     expect(
       screen.getByRole('link', { name: 'CSP-based evaluation guidance for secure elements' })
-    ).toHaveAttribute('href', expect.stringContaining('EUCC-Guidelines-on-Cryptography'))
+    ).toHaveAttribute('href', expect.stringContaining('eucc-guidelines-csp-based-evaluation'))
     expect(
       screen.getByText(/does not add a new legal certification requirement/)
     ).toBeInTheDocument()
@@ -93,7 +93,7 @@ describe('Common Criteria lesson tables on a phone', () => {
       ).toEqual(head)
       const stacked = within(screen.getByRole('list', { name: caption }))
       expect(stacked.getAllByRole('listitem')).toHaveLength(bodyRows)
-      // Every value but the first is labelled with its column heading, in order.
+      // Every value but the first is labeled with its column heading, in order.
       const labels = stacked.getAllByRole('term').map((t) => t.textContent)
       expect(labels).toEqual(Array.from({ length: bodyRows }, () => head.slice(1)).flat())
     }

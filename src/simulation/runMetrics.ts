@@ -33,12 +33,12 @@ export const RUN_METRICS: readonly RunMetricDef[] = [
     id: 'budget-secured-pct',
     unit: 'percent',
     describes:
-      'Programme budget secured, as a percentage of the scenario’s target for this organisation.',
+      'Program budget secured, as a percentage of the scenario’s target for this organization.',
   },
   {
     id: 'inventory-coverage-pct',
     unit: 'percent',
-    describes: 'Share of the modelled asset estate that discovery has actually accounted for.',
+    describes: 'Share of the modeled asset estate that discovery has actually accounted for.',
   },
   {
     id: 'migration-decisions',
@@ -49,7 +49,7 @@ export const RUN_METRICS: readonly RunMetricDef[] = [
     id: 'migration-coverage-pct',
     unit: 'percent',
     describes:
-      'Share of the run’s MIGRATABLE connections that have been decided. Capacity-relative on purpose: "estate-wide" means all of THIS estate, and a smaller organisation must not face an unreachable absolute count.',
+      'Share of the run’s MIGRATABLE connections that have been decided. Capacity-relative on purpose: "estate-wide" means all of THIS estate, and a smaller organization must not face an unreachable absolute count.',
   },
   {
     id: 'evidence-records',

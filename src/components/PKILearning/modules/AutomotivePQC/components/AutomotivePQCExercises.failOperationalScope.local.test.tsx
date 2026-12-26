@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { AutomotivePQCExercises } from './AutomotivePQCExercises'
 
-describe('braking exercise: fail-operational behaviour is an example assumption', () => {
+describe('braking exercise: fail-operational behavior is an example assumption', () => {
   it('does not say an ASIL letter or safety certification makes a classical backup mandatory', () => {
     render(
       <MemoryRouter>

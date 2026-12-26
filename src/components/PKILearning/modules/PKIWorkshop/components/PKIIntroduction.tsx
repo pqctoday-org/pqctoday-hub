@@ -163,8 +163,9 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           Certificate issuance and verification rely on{' '}
           <InlineTooltip term="Digital Signature">digital signatures</InlineTooltip> as defined in
           RFC 5280 Section 4.1.1.3. The CA signs the TBSCertificate using its private key, and any
-          relying party can verify the signature using the CA&apos;s public key from a trusted root
-          store.
+          relying party can verify the signature using the CA&apos;s public key, taken from the
+          CA&apos;s certificate, which in turn chains to a trust anchor the relying party already
+          holds.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
@@ -172,9 +173,10 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
               <li>Construct DER-encoded TBSCertificate (subject, key, extensions)</li>
               <li>
-                Classical RSA / ECDSA: pre-hash TBSCertificate externally (SHA-256 / SHA-384) and
-                sign the digest; pure ML-DSA, SLH-DSA, and EdDSA: pass the raw TBSCertificate bytes
-                directly into the primitive, which hashes internally (RFC 9881, RFC 9909, RFC 8410)
+                Classical RSA / ECDSA: pre-hash TBSCertificate externally (SHA-256, SHA-384 or
+                SHA-512) and sign the digest; pure ML-DSA, SLH-DSA, and EdDSA: pass the raw
+                TBSCertificate bytes directly into the primitive, which hashes internally (RFC 9881,
+                RFC 9909, RFC 8410)
               </li>
               <li>Sign with the CA private key</li>
               <li>Append signature algorithm OID + BIT STRING signature value</li>
@@ -259,8 +261,8 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           &quot; attacks, long-lived CAs are vulnerable to &quot;forge later&quot; attacks, where a
           cryptographically relevant quantum computer could forge signatures and issue rogue
           certificates. <InlineTooltip term="NIST IR 8547">NIST IR 8547</InlineTooltip> recommends
-          beginning the transition to post-quantum algorithms immediately, with{' '}
-          <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> (NSA) setting requirements for
+          beginning the transition to post-quantum algorithms immediately.{' '}
+          <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> (NSA) sets requirements for
           national security systems only. In NSA&apos;s FAQ (version 2.2, October 2026), CNSA 2.0
           algorithms are required in new acquisitions from 1 January 2027, equipment and services
           that cannot support them are phased out by 31 December 2030 absent an exception, and the
@@ -329,7 +331,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
               </li>
               <li>2 public keys (leaf, intermediate) — 2 × 1,312 B = 2,624 B</li>
               <li className="font-bold text-foreground">
-                Total: 7,260 + 2,624 B, which gives 9,884 B (~9.9 KB) per handshake
+                Total: 7,260 B + 2,624 B = 9,884 B (~9.9 KB) per handshake
               </li>
             </ul>
           </div>

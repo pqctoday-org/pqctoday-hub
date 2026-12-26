@@ -36,7 +36,7 @@ import { downloadRunManifestJson } from '@/services/runRecordExport'
 import { RunRecordActions } from '@/components/shared/RunRecordActions'
 
 // Group 4 (algorithm known-answer tests): these check the SHA-256 and HMAC
-// primitives only. Until 2026-09-24 they were labelled "SP 800-90B" / "health
+// primitives only. Until 2026-09-24 they were labeled "SP 800-90B" / "health
 // test"; they are not entropy-source or RBG tests. The HMAC_DRBG known-answer
 // check is in the DRBG State Machine step (utils/hmacDrbg.ts).
 const PRIMITIVE_SELF_CHECK_SPECS: KatTestSpec[] = [
@@ -587,17 +587,8 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
             <Link to="/compliance?tab=records&rtab=esv" className="text-primary underline">
               Compliance, Entropy (ESV)
             </Link>
-            . No standalone entropy-source products are currently cataloged; contributions welcome
-            via the{' '}
-            <a
-              href="https://github.com/pqctoday-org/pqctoday-hub/issues"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary underline"
-            >
-              issue tracker
-            </a>
-            .
+            . Quantum random number generator products are listed in the Migrate catalog under
+            Quantum Random Number Generator (QRNG).
           </p>
         </div>
       </div>

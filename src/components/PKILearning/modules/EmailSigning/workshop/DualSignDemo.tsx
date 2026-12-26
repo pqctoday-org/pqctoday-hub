@@ -272,8 +272,8 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           >
             RFC 10082 composite CMS <ExternalLink size={10} />
           </a>{' '}
-          is the strictly-stronger alternative; try its Composite ML-DSA profiles in the CMS signing
-          demo.
+          is the alternative that binds both algorithms, so no signer can be stripped; try its
+          Composite ML-DSA profiles in the CMS signing demo.
         </p>
         <Expander compact title="Why multi-SignerInfo is not Composite ML-DSA">
           Multi-SignerInfo (RFC 5652) is NOT Composite ML-DSA (RFC 10073 / RFC 10082). A malicious
@@ -332,7 +332,7 @@ export function DualSignDemo({ providerReady }: DualSignDemoProps) {
           <span className="type-small text-muted-foreground">
             {providerReady
               ? 'Both PQ + classical keys resident in softhsmv3; signing routed via pkcs11-provider'
-              : 'HSM provider not initialised; initialise it in the Live HSM Provider step first'}
+              : 'HSM provider not initialized; initialize it in the Live HSM Provider step first'}
           </span>
           <Button onClick={run} disabled={busy} variant="default" size="sm" className="gap-1.5">
             {busy ? (

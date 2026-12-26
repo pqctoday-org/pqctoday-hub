@@ -62,6 +62,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <em>when</em> this threat may become real, <em>what</em> assets are exposed, and{' '}
             <em>how</em> to prioritize migration efforts.
           </p>
+          <p>
+            NIST IR 8547 explains the urgency with Mosca&apos;s theorem. Let X be the number of
+            years data must be kept secure, Y the estimated time to complete the transition and Z
+            the expected time until a CRQC is built. Organizations must start the transition before
+            X + Y exceeds Z.
+          </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <blockquote className="text-sm italic text-foreground/90">
               &ldquo;This means that even if quantum computers are a decade away, organizations must
@@ -85,8 +91,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div>
               <div className="text-xs font-bold text-primary mb-1">Quantify</div>
               <p className="text-xs text-muted-foreground">
-                Assign likelihood and impact scores to each risk, calculate composite risk levels,
-                and estimate exposure windows.
+                Assign likelihood and impact scores to each risk, multiply them into a risk level,
+                and note which data must stay secret past your planning year.
               </p>
             </div>
             <div>
@@ -146,10 +152,13 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <InlineTooltip term="HNDL">HNDL</InlineTooltip> attacks involve adversaries
                 capturing encrypted sessions today with the intent to decrypt them later. The
                 exposure depends on the session using quantum-vulnerable public-key key
-                establishment, an adversary recording the ciphertext, and the session secrets being
-                recoverable from that exchange. Long-lived sensitive data warrants assessment; this
-                does not mean all stored records or encrypted traffic can be harvested and
-                decrypted.
+                establishment, an adversary recording the ciphertext, the session secrets being
+                recoverable from that exchange, and the data still needing secrecy when it can be
+                decrypted. Long-lived sensitive data warrants assessment; this does not mean all
+                stored records or encrypted traffic can be harvested and decrypted. Signatures are
+                not exposed to HNDL, but a CRQC could let an attacker forge signatures that
+                verifiers still trust. NIST IR 8547 calls the move to post-quantum signatures urgent
+                too, because it takes longer, is more complex and involves more parties.
               </p>
             </div>
             <div>
@@ -206,7 +215,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <tr className="border-b border-border text-left">
                   <th className="py-2 pr-3 font-semibold text-muted-foreground">Algorithm</th>
                   <th className="py-2 px-3 font-semibold text-muted-foreground">
-                    Looks-strong (classical)
+                    Classical strength
                   </th>
                   <th className="py-2 pl-3 font-semibold text-status-error">
                     Quantum-vulnerability weight
@@ -222,7 +231,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   },
                   {
                     algo: 'ECC-256 (P-256)',
-                    classical: 'Appears far stronger than RSA-2048',
+                    classical: 'Somewhat stronger: 128 bits of security against 112',
                     quantum:
                       'Shor-vulnerable; classical key-size comparisons do not set an arrival date',
                   },
@@ -333,8 +342,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             For CISOs and security leaders, quantum risk management is not a future concern &mdash;
             it&apos;s a present-day requirement. Regulatory bodies worldwide are setting transition
             timelines within their respective scopes, and the HNDL threat means long-lived sensitive
-            data carried over quantum-vulnerable key establishment can already be exposed to capture
-            today.
+            data carried over quantum-vulnerable key establishment can already be captured today.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -359,8 +367,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   after 2035
                 </li>
                 <li>
-                  &bull; EU Coordinated Implementation Roadmap v1.1 (June 2025): advisory 2030
-                  milestone for Member States&apos; national programmes; DORA and NIS2 impose cyber
+                  &bull; EU Coordinated Implementation Roadmap v1.1 (June 2025): advisory; high-risk
+                  use cases should move by the end of 2030; DORA and NIS2 impose cyber
                   risk-management duties rather than fixed PQC cutoff dates
                 </li>
               </ul>

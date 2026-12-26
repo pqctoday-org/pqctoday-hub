@@ -18,7 +18,7 @@ const manifest: ModuleManifest = {
       id: 'ai-cryptanalysis',
       label: 'AI-Enhanced Mathematical Cryptanalysis & Its Parameter Bounds',
     },
-    { id: 'defences', label: 'Defences, Verification Boundaries & PQC Migration Hygiene' },
+    { id: 'defences', label: 'Defenses, Verification Boundaries & PQC Migration Hygiene' },
     { id: 'takeaways', label: 'Layer Takeaways & Executive Verdict (As-of 2026-12-05)' },
   ],
   workshopSteps: [
@@ -26,7 +26,7 @@ const manifest: ModuleManifest = {
     { id: 'key-policy-review', label: 'KMS & HSM Key-Policy Review' },
     { id: 'trace-learning', label: 'Synthetic Trace Learning Lab' },
     { id: 'claim-sorter', label: 'Claim & Rubric Sorter' },
-    { id: 'defence-planner', label: 'Layered Defence Planner' },
+    { id: 'defence-planner', label: 'Layered Defense Planner' },
   ],
   startHere: {
     step: 'secret-hunt',

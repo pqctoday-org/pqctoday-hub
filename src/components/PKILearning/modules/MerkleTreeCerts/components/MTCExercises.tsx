@@ -54,7 +54,7 @@ export const MTCExercises: React.FC<MTCExercisesProps> = ({
         'First verify a valid proof to see the step-by-step hash recomputation succeed. Then verify the tampered proof to see how changing a single hex character causes complete verification failure.',
       badge: 'Tamper',
       observe:
-        'The tampered proof flips just one hex character in the first sibling hash. Despite this tiny change, the computed root hash is entirely different from the expected root — demonstrating that Merkle proofs are computationally infeasible to forge without knowing the correct sibling hashes.',
+        'Flip any hex character in a sibling hash, or let Auto-Tamper pick one at random. Despite this tiny change, the computed root hash is entirely different from the expected root — demonstrating why, because of the hash function, it is computationally infeasible to forge a proof for a different entry.',
       workshopStep: 2,
     },
     {

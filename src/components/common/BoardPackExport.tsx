@@ -102,7 +102,7 @@ export const BoardPackExport: React.FC<Props> = ({
       title={
         grc
           ? 'Assessment compliance reference pack'
-          : 'Assessment report pack. Programme charters, proposals and roadmaps are separate Command Center documents.'
+          : 'Assessment report pack. Program charters, proposals and roadmaps are separate Command Center documents.'
       }
     >
       {status === 'busy' ? (

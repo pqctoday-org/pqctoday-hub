@@ -256,7 +256,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'A copied contractor archive becomes readable after its RSA-wrapped key is recovered.',
       gain: {
         actor: 'State intelligence service',
-        gain: 'They read classified defence contracts and learn sensitive military plans.',
+        gain: 'They read classified defense contracts and learn sensitive military plans.',
       },
     },
     ai: {
@@ -278,9 +278,9 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
     },
     quantum: {
       attack: 'forgeLater',
-      indicator: 'Mobile licence issuer forged',
+      indicator: 'Mobile license issuer forged',
       impact:
-        'A forged elliptic-curve issuer signature validates a false mobile driving licence. An identity check succeeds in error.',
+        'A forged elliptic-curve issuer signature validates a false mobile driving license. An identity check succeeds in error.',
       gain: {
         actor: 'Fraudster',
         gain: 'They pass identity checks under a fake name to open accounts or bypass controls.',
@@ -769,7 +769,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'A future quantum computer recovers the RSA private key that wraps the keys of copied backup archives. Years of stored tenant records become readable. AES itself is not broken.',
       gain: {
         actor: 'State intelligence service',
-        gain: 'They read years of archived council, hospital and business records copied from the data centre long before.',
+        gain: 'They read years of archived council, hospital and business records copied from the data center long before.',
       },
     },
     ai: {
@@ -809,7 +809,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       'Learns what actually breaks, and when.',
       'Learns where this touches money, digital identity and medical records.',
       'Sees who is already working on it: governments, standards bodies and named people.',
-      'Watches how an organisation works through a migration, from the first question to proof that it is done.',
+      'Watches how an organization works through a migration, from the first question to proof that it is done.',
       'Talks about it at work without overclaiming, using dates and statements linked to their records.',
     ],
   },
@@ -832,7 +832,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       'Sequences the work, assigns owners and defines the review evidence.',
       'Compares source-linked milestones, learns which systems and sectors they cover, and confirms with the accountable owners whether they apply.',
       'Checks where the figures come from, telling published facts from estimates, scenarios and recommendations.',
-      'Looks at the whole programme, from discovery to closure, before funding it.',
+      'Looks at the whole program, from discovery to closure, before funding it.',
     ],
   },
   'persona-grc': {

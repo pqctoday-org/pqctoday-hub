@@ -9,8 +9,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'web-gateway-pqc',
   version: '1.0.1',
-  lastReviewed: '2026-08-22',
-  lastEdited: '2026-11-28',
+  lastReviewed: '2026-12-24',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -26,6 +26,7 @@ export const content: ModuleContent = {
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
     getStandard('RFC 8879'),
     getStandard('RFC-9162'),
+    getStandard('WebPKI PQC Timeline'),
     // DECLARED 2026-08-23: this module tells a reader that keys live in a FIPS 140-3
     // validated module and cited nothing for it. Found by
     // audit_module_designation_aliases.py — the literal-id check could not match the

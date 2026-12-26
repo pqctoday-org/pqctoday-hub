@@ -37,7 +37,7 @@ const HSM_CMS_RECIPE = [
   {
     title: 'Sign the entered payload',
     command:
-      "openssl cms -sign -signer alice.crt -inkey 'pkcs11:object=alice;type=private?pin-value=1234' -in payload-alice.bin -binary -nodetach -outform DER -out signed-alice.p7m -md sha256",
+      "openssl cms -sign -signer alice.crt -inkey 'pkcs11:object=alice;type=private?pin-value=1234' -in payload-alice.bin -binary -nodetach -outform DER -out signed-alice.p7m -md sha512",
   },
   {
     title: 'Verify and recover the payload',
@@ -197,7 +197,7 @@ export function LiveHSMProvider() {
           without an error), select <strong>ML-DSA-65</strong>, keep <strong>Use HSM key</strong>{' '}
           selected, enter a fictional payload, then choose <strong>Sign + Verify</strong>. These are
           the provider-routed commands after token and key preparation, for the bundled OpenSSL
-          3.6.3 and pkcs11-provider 1.1 sample. This named recipe stays ML-DSA-65 if you select a
+          4.1.1 and pkcs11-provider 1.1 sample. This named recipe stays ML-DSA-65 if you select a
           different algorithm below.
         </p>
         <p>

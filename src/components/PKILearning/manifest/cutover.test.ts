@@ -19,7 +19,7 @@ import {
   buildTaxonomy,
 } from './derive'
 import goldenMaps from './__golden__/legacyMaps.golden.json'
-import readerSections4229 from './__golden__/readerSections4229.json'
+import readerSections4229Frozen from './__golden__/readerSections4229.json'
 
 // The former VPN/IPsec & SSH lesson was split into vpn-pqc and ssh-pqc (20 December 2026). The old
 // id is left out of the snapshot and its two successors out of the live set; what the two lessons
@@ -40,7 +40,26 @@ function withoutSplit<T>(value: T): T {
     ) as T
   return value
 }
-const golden = withoutSplit(goldenMaps)
+
+/** The site moved to US spelling (24 December 2026). The snapshots stay frozen; only their labels are read this way. */
+function usLabels<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(usLabels) as T
+  if (typeof value === 'object' && value !== null)
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [
+        k,
+        k === 'label' && typeof v === 'string'
+          ? v
+              .replace(/isation\b/g, 'ization')
+              .replace(/isational\b/g, 'izational')
+              .replace(/behaviour/g, 'behavior')
+          : usLabels(v),
+      ])
+    ) as T
+  return value
+}
+const golden = usLabels(withoutSplit(goldenMaps))
+const readerSections4229 = usLabels(readerSections4229Frozen)
 
 /** Strip editable prose descriptions when comparing structural legacy contracts against the frozen golden. */
 function omitDescription<T extends { description?: string }>(entry: T): Omit<T, 'description'> {
@@ -156,7 +175,7 @@ const postCutoverAICryptoAttacksCatalog = {
   lm_id: 'LM-087',
   title: 'AI as an Attacker of Cryptography',
   description:
-    'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesised risks as of 2026-11-21.',
+    'Evidence-bounded assessment of AI threats across five cryptographic layers — keys and secrets in software, implementation flaws, side-channel trace learning, KMS/HSM key policy, and mathematical cryptanalysis — separating demonstrated results from reported telemetry and hypothesized risks as of 2026-11-21.',
   duration: '50 min',
   difficulty: 'intermediate',
   frameworkPhase: 'foundations',
@@ -179,7 +198,7 @@ const postCutoverPqcAlgorithmsCatalog = {
   lm_id: 'LM-088',
   title: 'The PQC Algorithms: How They Work and How to Choose',
   description:
-    'How the standardised post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes.',
+    'How the standardized post-quantum algorithms work, read from the standards and guidance documents one sentence at a time: ML-KEM and ML-DSA in full, hash-based signatures in brief, and what named standards bodies say about choosing between them. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes.',
   duration: '40 min',
   difficulty: 'intermediate',
   frameworkPhase: 'foundations',
@@ -507,7 +526,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
             id: 'ai-cryptanalysis',
             label: 'AI-Enhanced Mathematical Cryptanalysis & Its Parameter Bounds',
           },
-          { id: 'defences', label: 'Defences, Verification Boundaries & PQC Migration Hygiene' },
+          { id: 'defences', label: 'Defenses, Verification Boundaries & PQC Migration Hygiene' },
           { id: 'takeaways', label: 'Layer Takeaways & Executive Verdict (As-of 2026-12-05)' },
         ],
         'web-crypto-pqc': [
@@ -540,6 +559,14 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       // Release 4.229.0 (the Learn reader): every heading sits inside a section, new sections carry their
       // own id, and a section is named by its first heading. These are the whole lists for those lessons.
       ...withoutSplit(readerSections4229),
+      'mls-group-messaging': readerSections4229['mls-group-messaging'].map((s) =>
+        s.id === 'group-messaging-at-scale'
+          ? { ...s, label: 'Group messaging at scale, with PKCS#11 key custody' }
+          : s
+      ),
+      qkd: readerSections4229['qkd'].map((s) =>
+        s.id === 'limitations-nist-position' ? { ...s, label: 'Limitations & Agency Positions' } : s
+      ),
       'pqc-governance': readerSections4229['pqc-governance'].map((s) =>
         s.id === 'kpi' ? { ...s, optional: true } : s
       ),
@@ -564,6 +591,14 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           ...secs.slice(idx),
         ]
       })(),
+      // 2026-12-23: relabelled, because these sections describe planning paths, not a finished move.
+      'os-pqc': readerSections4229['os-pqc'].map((s) =>
+        s.id === 'ssh-host-keys'
+          ? { ...s, label: 'SSH Host Keys: Planning the Move to ML-DSA' }
+          : s.id === 'package-signing'
+            ? { ...s, label: 'Package Manager Signing: Post-Quantum Paths for RPM and DEB' }
+            : s
+      ),
       // 2026-12-19: updated CMVP route table label to Management Manual v2.8 (20 November 2026).
       'fips-140-3-certification': golden.LEARN_SECTIONS['fips-140-3-certification'].map((s) =>
         s.id === 'fips-route-table' ? { ...s, label: 'CMVP submission routes (Manual v2.8)' } : s
@@ -645,7 +680,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         { id: 'key-policy-review', label: 'KMS & HSM Key-Policy Review' },
         { id: 'trace-learning', label: 'Synthetic Trace Learning Lab' },
         { id: 'claim-sorter', label: 'Claim & Rubric Sorter' },
-        { id: 'defence-planner', label: 'Layered Defence Planner' },
+        { id: 'defence-planner', label: 'Layered Defense Planner' },
       ],
       'web-crypto-pqc': [
         { id: 'feature-detection', label: 'Check Your Runtime' },

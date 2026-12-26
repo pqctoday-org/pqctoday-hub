@@ -26,8 +26,8 @@ export function MigrationEducationScope({ compact = false }: { compact?: boolean
           >
             CNSA 2.0 FAQ v2.2
           </a>{' '}
-          applies primarily to National Security Systems and gives programme milestones for 2027,
-          2030 and 2031—not a separate deadline for each asset shown here.
+          applies primarily to National Security Systems and gives program milestones for 2027, 2030
+          and 2031—not a separate deadline for each asset shown here.
         </p>
       )}
     </aside>

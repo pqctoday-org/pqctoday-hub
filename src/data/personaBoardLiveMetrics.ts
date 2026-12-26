@@ -3,7 +3,7 @@
  * The two role-board values sourced from CSV-backed data, extracted from
  * `personaConfig.ts` on 2026-08-02.
  *
- * `libraryData.ts` and `authoritativeSourcesData.ts` both call
+ * `libraryData.ts` and `trustedSourcesData.ts` both call
  * `import.meta.glob(...)` at module scope to read their CSVs — a Vite build-time
  * macro that only resolves inside a Vite context (dev server, `vite build`, or
  * vitest, which runs through Vite's own transform). It throws in plain Node/tsx

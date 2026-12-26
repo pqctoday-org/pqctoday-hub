@@ -215,14 +215,20 @@ export const CmpKemKeyUpdate: React.FC = () => {
             signature does not prove possession of the new ML-KEM private key.
           </p>
           <p className="mt-2 text-muted-foreground">
-            Scenario setup provisions the signing identity and its trusted pin before the requester
-            sends the key-update request. This local exercise runs both roles; in production,
-            configure renewal authorization at the CA.
+            Before the requester sends the key-update request, the setup creates its signing
+            identity and tells the CA to trust it. This local exercise runs both roles; in
+            production, configure renewal authorization at the CA.
           </p>
           <p className="mt-2 text-muted-foreground">
             The starting enrollment is pre-authorized for this fictional identity. Its issuer and
-            serial are checked separately from the new-key proof. This uses an opt-in modification
-            of the bundled OpenSSL CMP server, rather than support in unmodified OpenSSL.
+            serial are checked separately from the new-key proof. Standard OpenSSL cannot do these
+            checks, so the sample uses a modified OpenSSL CMP server.
+          </p>
+          <p className="mt-2 text-muted-foreground">
+            To create that starting ML-KEM certificate, the sample requester sends{' '}
+            <code>raVerified</code> and no proof of possession is checked. RFC 9810 forbids an end
+            entity to use <code>raVerified</code>. A real first request uses{' '}
+            <code>POPOPrivKey</code> with <code>encrCert</code> or <code>challengeResp</code>.
           </p>
         </div>
       </div>

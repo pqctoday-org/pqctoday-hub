@@ -121,7 +121,7 @@ export function tierBadge(tier: AlgorithmStatusTier): TierBadge | null {
     case 'placeholder':
       return {
         label: 'Placeholder',
-        tooltip: 'A programme track with no algorithm selected yet.',
+        tooltip: 'A program track with no algorithm selected yet.',
         tone: 'inactive',
       }
     case 'unverified':

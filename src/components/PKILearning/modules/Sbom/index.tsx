@@ -18,7 +18,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The same sample package written as a CycloneDX component entry and as an SPDX package entry, with the 2026 additions tagged and the document-level elements named.',
       limits:
-        'These are illustrative excerpts of one sample component, and the schemas let generators omit values when source data is missing, so this is not a CISA conformance check. Neither base component entry describes cryptographic properties; CycloneDX’s CBOM model covers algorithms and key lengths, which is why a crypto inventory uses that extension.',
+        'These are illustrative excerpts of one sample component, and the schemas let generators omit values when source data is missing, so this is not a CISA conformance check. Neither base component entry describes cryptographic properties; CycloneDX’s CBOM model covers algorithms and key lengths, which is why a crypto inventory uses that model.',
       withYourTools:
         'Generate an SBOM for one of your own builds with your build tool’s SBOM command, then check that its supplier, version, hash and license fields are filled in for your components.',
     },

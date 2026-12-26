@@ -26,8 +26,8 @@ beforeEach(() =>
     followedTopics: [],
   })
 )
-describe('catalogue deprecation is not scientific retraction evidence', () => {
-  it('a deprecated catalogue sample has no scientific-retraction field but retains its exact count', () => {
+describe('catalog deprecation is not scientific retraction evidence', () => {
+  it('a deprecated catalog sample has no scientific-retraction field but retains its exact count', () => {
     rows = [
       {
         referenceId: 'SAMPLE-REPLACED-EDITION',
@@ -38,13 +38,13 @@ describe('catalogue deprecation is not scientific retraction evidence', () => {
       },
     ]
     render(<ResearcherFieldWatchCard />)
-    expect(screen.getByText('Unique Hub catalogue records marked deprecated')).toBeInTheDocument()
+    expect(screen.getByText('Unique Hub catalog records marked deprecated')).toBeInTheDocument()
     expect(screen.getByTestId('corpus-deprecated')).toHaveTextContent('1 record')
     expect(screen.getByTestId('field-watch-punchline')).toHaveTextContent(
-      'Unique Hub catalogue records marked deprecated: 1.'
+      'Unique Hub catalog records marked deprecated: 1.'
     )
     expect(
-      screen.getByText(/Hub catalogue status is not evidence of a scientific retraction/)
+      screen.getByText(/Hub catalog status is not evidence of a scientific retraction/)
     ).toBeInTheDocument()
     expect(screen.queryByText(/were retracted|was retracted/)).not.toBeInTheDocument()
   })
@@ -61,7 +61,7 @@ describe('catalogue deprecation is not scientific retraction evidence', () => {
     render(<ResearcherFieldWatchCard />)
     expect(screen.getByTestId('corpus-deprecated')).toHaveTextContent('0 records')
     expect(screen.getByTestId('field-watch-punchline')).toHaveTextContent(
-      'Unique Hub catalogue records marked deprecated: 0.'
+      'Unique Hub catalog records marked deprecated: 0.'
     )
     expect(
       screen.queryByText('Nothing in the fields you follow was retracted.')

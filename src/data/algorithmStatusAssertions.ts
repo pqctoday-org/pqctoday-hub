@@ -71,7 +71,7 @@ export function getAlgorithmStatusAssertions(requestedName: string): AlgorithmSt
         : 'Hybridisation strongly emphasised',
       document: 'ANSSI PQC FAQ',
       conditions:
-        'Hybridisation is mandatory within the regulated perimeter; general guidance is not a blanket obligation for all organisations. Product-qualification requirements targeted from 2027; purchasing products without PQC discouraged after 2030. This is not approval of this particular algorithm.',
+        'Hybridization is mandatory within the regulated perimeter; general guidance is not a blanket obligation for all organizations. Product-qualification requirements targeted from 2027; purchasing products without PQC discouraged after 2030. This is not approval of this particular algorithm.',
       sourceUrl:
         'https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/',
       checkedAt: '2026-10-27',

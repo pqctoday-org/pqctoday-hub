@@ -368,7 +368,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
             id: 'related-content',
             level: 'related' as const,
             title: 'Related content',
-            summary: 'Neighbouring tools and the lesson for this phase',
+            summary: 'Neighboring tools and the lesson for this phase',
             count: related.length,
             content: (
               <NextCards
@@ -387,7 +387,7 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
 
   return (
     // On a phone the pinned Save (T12) sits at the foot of the screen, so the page keeps room below the tool.
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 max-md:pb-24">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 max-md:pb-28">
       <PinSaveOnPhoneContext.Provider value>
         <ToolSeedContext.Provider value={seedStore.api}>
           <ToolPage

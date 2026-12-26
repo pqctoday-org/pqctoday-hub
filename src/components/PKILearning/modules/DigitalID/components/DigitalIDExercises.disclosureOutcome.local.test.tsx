@@ -189,6 +189,9 @@ describe('selective-disclosure exercise claims match actual sample outcomes', ()
         /Sample holder signature, saved key confirmation, nonce\/audience and disclosure digest bindings passed/
       )
     ).toBeInTheDocument()
+    expect(document.body.textContent).toMatch(
+      /does not verify the issuer.s\s+signature on either credential/
+    )
     expectExerciseBoundaries()
   })
 

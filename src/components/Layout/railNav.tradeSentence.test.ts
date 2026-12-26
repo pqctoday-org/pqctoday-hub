@@ -27,7 +27,7 @@ describe.each(PERSONA_IDS.filter((p) => p !== 'researcher'))('%s', (persona) => 
   const desktop = new Set([
     ...RAIL_ALWAYS_VISIBLE_PATHS,
     ...forYou,
-    ...groups.flatMap((g) => computeGroupDisplayPaths(g, forYou)),
+    ...groups.flatMap((g) => computeGroupDisplayPaths(g)),
   ])
   const phone = new Set(groups.flatMap((g) => mobileGroupDisplayPaths(g, forYou)))
   const leftOut = describePersonaAdaptation(persona).behindSearchLabels.map(

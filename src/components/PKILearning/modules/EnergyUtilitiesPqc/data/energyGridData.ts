@@ -36,17 +36,18 @@ export const GRID_ARCHITECTURE_ZONES: GridArchitectureZone[] = [
       'MMS over TLS',
     ],
     cryptoRole:
-      'Symmetric HMAC-SHA-256 / AES-256-GCM message authentication for GOOSE/SV; asymmetric key distribution via GDOI/TLS; hash-based or ML-DSA firmware verification.',
-    latencyBudget: '< 4 ms (protection-relay trip GOOSE/SV); < 100 ms (MMS supervisory)',
+      'Symmetric AES-GMAC or HMAC-SHA-256 message authentication for GOOSE/SV; group key distribution via GDOI (IEC 62351-9); hash-based or ML-DSA firmware verification.',
+    latencyBudget:
+      '3 ms transfer time (GOOSE trip, IEC 61850-5 class TT6); < 100 ms (MMS supervisory)',
     mtuOrFrameLimit: '1,500 B Ethernet frame (Layer 2 GOOSE/SV)',
     hndlRisk: 'medium',
     integrityRisk: 'critical',
     pqcMigrationPattern:
-      'Keep symmetric HMAC-SHA-256 (32 B tag) on the <4 ms GOOSE/SV data plane. Migrate out-of-band key distribution (GDOI KDC / TLS 1.3 RFC 10024) and MMS control sessions to ML-KEM-768 hybrid key agreement; use LMS-SHA256 or ML-DSA-44/65 for offline IED firmware signing.',
+      'Keep a symmetric MAC (AES-GMAC or HMAC-SHA-256 under IEC 62351-6) on the GOOSE/SV data plane. Move MMS-over-TLS sessions to hybrid ML-KEM-768 where products support it. GDOI group key distribution has no standard post-quantum option yet (it uses an IKEv1-style exchange, not TLS): ask vendors and IEC TC57 for the path. Use LMS-SHA256 or ML-DSA-44/65 for offline IED firmware signing.',
     whatNotToDo:
-      'Never place 2,420 B ML-DSA-44 or 3,309 B ML-DSA-65 signatures inside a <4 ms Layer 2 GOOSE protection-relay tripping loop.',
+      'Never place 2,420 B ML-DSA-44 or 3,309 B ML-DSA-65 signatures inside a Layer 2 GOOSE protection-relay tripping loop.',
     productionVerification:
-      'Measure end-to-end GOOSE trip latency in a hardware-in-the-loop (HIL) relay testbed and inspect GDOI/TLS KDC cipher suites via packet capture.',
+      'Measure end-to-end GOOSE trip latency in a hardware-in-the-loop (HIL) relay testbed and record by packet capture which algorithms the GDOI key server and MMS TLS sessions use.',
   },
   {
     id: 'scada-center',
@@ -61,17 +62,17 @@ export const GRID_ARCHITECTURE_ZONES: GridArchitectureZone[] = [
       'IKEv2 (RFC 9370) / TLS 1.3 (RFC 10024)',
     ],
     cryptoRole:
-      'WAN tunnel key establishment (IKEv2 / TLS 1.3), DNP3-SA symmetric session-key authentication, and PKI certificate authentication between control centers (NERC CIP-012).',
+      'WAN tunnel key establishment (IKEv2 / TLS 1.3), DNP3-SA symmetric session-key authentication, and PKI certificate authentication between control centers.',
     latencyBudget: '50–500 ms (SCADA polling & WAN telecontrol)',
     mtuOrFrameLimit: '1,400–1,500 B IP/WAN MTU (watch IPsec/TLS fragmentation)',
     hndlRisk: 'high',
     integrityRisk: 'critical',
     pqcMigrationPattern:
-      'Deploy hybrid ML-KEM-768 (RFC 10024 for TLS 1.3, RFC 9370 additional key exchanges for IKEv2) on inter-control-center and substation WAN gateways first. Retain HMAC-SHA-256 for DNP3-SA per-message MACs while upgrading DNP3-SA update-key distribution to PQC-protected channels.',
+      'Deploy hybrid ML-KEM-768 (RFC 10024 for TLS 1.3, RFC 9370 additional key exchanges with ML-KEM per draft-ietf-ipsecme-ikev2-mlkem, approved and awaiting RFC publication, for IKEv2) on inter-control-center and substation WAN gateways first. Retain HMAC for DNP3-SA authentication of critical operations while upgrading DNP3-SA update-key distribution to PQC-protected channels.',
     whatNotToDo:
       'Do not upgrade only the corporate-to-control-center VPN while leaving backup satellite/microwave SCADA failover links on classical-only IKEv1/RSA.',
     productionVerification:
-      'Verify negotiated IKEv2 RFC 9370 KE payloads and TLS 1.3 X25519MLKEM768 (0x11EC) on both primary and failover WAN gateways under CIP-012 change control.',
+      'Verify negotiated IKEv2 RFC 9370 KE payloads and TLS 1.3 X25519MLKEM768 (0x11EC) on both primary and failover WAN gateways, under CIP-010 change control and as evidence for the CIP-012 plan.',
   },
   {
     id: 'ami-mesh',
@@ -86,13 +87,14 @@ export const GRID_ARCHITECTURE_ZONES: GridArchitectureZone[] = [
     cryptoRole:
       'Symmetric AES-GCM / GMAC application-layer security on constrained meters; PKI certificate provisioning and head-end TLS/VPN backhaul.',
     latencyBudget: '1–30 s (meter polling); hours (fleet firmware rollout)',
-    mtuOrFrameLimit: '127–1,280 B (RF-mesh MAC/6LoWPAN frames; severe fragmentation overhead)',
+    mtuOrFrameLimit:
+      '127 B frames on IEEE 802.15.4 (up to 2,047 B on 802.15.4g / Wi-SUN); 1,280 B IPv6 MTU over 6LoWPAN',
     hndlRisk: 'high',
     integrityRisk: 'critical',
     pqcMigrationPattern:
-      'Protect collector-to-head-end backhaul immediately with hybrid TLS 1.3 (X25519MLKEM768) or IKEv2 RFC 9370. On legacy RF-mesh meters, rely on 256-bit symmetric AES/HMAC session keys derived from diversified master keys; specify ML-KEM-768 and LMS-SHA256/ML-DSA-44 hardware support in next-generation meter RFPs.',
+      'Protect collector-to-head-end backhaul immediately with hybrid TLS 1.3 (X25519MLKEM768) or IKEv2 RFC 9370. On legacy RF-mesh meters, rely on the meter’s symmetric DLMS/COSEM protection (AES-GCM/GMAC; AES-256 needs Security Suite 2) with diversified keys; specify ML-KEM-768 and LMS-SHA256/ML-DSA-44 hardware support in next-generation meter RFPs.',
     whatNotToDo:
-      'Do not push multi-kilobyte ML-DSA certificate chains over 127 B RF-mesh frames without validating 6LoWPAN reassembly and battery/duty-cycle budgets.',
+      'Do not push multi-kilobyte ML-DSA certificate chains over low-rate RF mesh without validating 6LoWPAN reassembly and battery/duty-cycle budgets.',
     productionVerification:
       'Audit collector-to-HES TLS cipher logs and test DLMS/COSEM security suite key-rotation procedures in an AMI lab bench before field staging.',
   },
@@ -139,10 +141,11 @@ export const GRID_LINK_PROFILES: GridLinkProfile[] = [
     name: 'Substation Protection Relay (GOOSE / SV)',
     protocol: 'IEC 61850 / IEC 62351-6 (Layer 2 Ethernet)',
     mtuBytes: 1500,
-    latencyBudgetMs: 4,
+    latencyBudgetMs: 3,
     throughputKbps: 100000,
     headerOverheadBytes: 120,
-    notes: 'Hard <4 ms trip budget; Layer 2 multicast does not support IP fragmentation.',
+    notes:
+      'Trip messages have a 3 ms transfer-time limit (IEC 61850-5 class TT6); Layer 2 multicast does not support IP fragmentation.',
   },
   {
     id: 'dnp3-wan',
@@ -158,13 +161,13 @@ export const GRID_LINK_PROFILES: GridLinkProfile[] = [
   {
     id: 'ami-rf-mesh',
     name: 'AMI Smart-Meter RF-Mesh (DLMS/COSEM)',
-    protocol: 'IEC 62056-5-3 over IEEE 802.15.4g / 6LoWPAN',
+    protocol: 'IEC 62056-5-3 over IEEE 802.15.4 / 6LoWPAN',
     mtuBytes: 127,
     latencyBudgetMs: 5000,
     throughputKbps: 50,
     headerOverheadBytes: 40,
     notes:
-      'Constrained 127 B MAC frames; large handshake payloads trigger multi-hop fragmentation storms.',
+      'Classic IEEE 802.15.4 frames of 127 B; 802.15.4g / Wi-SUN allows up to 2,047 B, but the data rate stays low. Large handshake payloads mean many multi-hop transmissions.',
   },
   {
     id: 'iccp-fiber',
@@ -202,7 +205,7 @@ export const GRID_CRYPTO_MECHANISMS: GridCryptoMechanism[] = [
     typicalComputeMs: 0.05,
     quantumStatus: 'quantum-safe',
     detail:
-      '32 B MAC tag with 256-bit key. Meets <4 ms GOOSE/SV budgets when session keys are distributed via PQC.',
+      '32 B MAC tag with 256-bit key. Fast enough for the 3 ms GOOSE trip limit. The keys still have to be distributed safely.',
   },
   {
     id: 'ecdsa-p256',
@@ -231,7 +234,7 @@ export const GRID_CRYPTO_MECHANISMS: GridCryptoMechanism[] = [
     id: 'ml-kem-768',
     label: 'ML-KEM-768 (FIPS 203 Key Exchange)',
     category: 'pqc-kem',
-    standard: 'FIPS 203 / RFC 10024 / RFC 9370',
+    standard: 'FIPS 203 / RFC 10024 / draft-ietf-ipsecme-ikev2-mlkem',
     wirePayloadBytes: 1088,
     publicKeyBytes: 1184,
     typicalComputeMs: 0.8,
@@ -290,7 +293,7 @@ export const FIELD_ASSET_PROFILES: FieldAssetProfile[] = [
     interimMitigation:
       'Wrap substation WAN egress in a PQC-capable gateway (IKEv2 RFC 9370 / TLS 1.3 RFC 10024) and enforce HMAC-SHA-256 on internal GOOSE/SV with GDOI key rotation.',
     replacementStrategy:
-      'Require FIPS 140-3 validated modules, LMS-SHA256 / ML-DSA firmware verification, and IEC 62351-9 PQC support in next planned relay refresh.',
+      'Require FIPS 140-3 validated modules, LMS-SHA256 / ML-DSA firmware verification, and a stated plan for post-quantum key distribution (IEC 62351-9 has no such option yet) in the next planned relay refresh.',
   },
   {
     id: 'rtu-gateway',
@@ -314,9 +317,9 @@ export const FIELD_ASSET_PROFILES: FieldAssetProfile[] = [
     defaultConfidentialityYears: 10,
     defaultMigrationLeadYears: 7,
     hardwareConstraint:
-      'Millions of low-power MCUs over 127 B RF-mesh frames; physical truck-roll replacement takes 5–10 years.',
+      'Millions of low-power MCUs on low-rate RF mesh (127 B frames on IEEE 802.15.4); physical truck-roll replacement takes 5–10 years.',
     interimMitigation:
-      'Upgrade collector-to-head-end backhaul to hybrid TLS 1.3 immediately and rotate 256-bit symmetric DLMS/COSEM keys via diversified KEKs.',
+      'Upgrade collector-to-head-end backhaul to hybrid TLS 1.3 immediately and rotate symmetric DLMS/COSEM keys via diversified KEKs.',
     replacementStrategy:
       'Embed crypto-agile bootloaders (LMS-SHA256 / ML-DSA-44 verification) and ML-KEM-768 provisioning support into next-generation AMI RFP cycles.',
   },
@@ -372,12 +375,12 @@ export const GRID_EVIDENCE_ITEMS: GridChecklistItem[] = [
     id: 'substation-realtime',
     domainLabel: 'Substation Real-Time Protection',
     question:
-      'Is your IEC 62351 / DNP3-SA architecture verified to keep symmetric HMAC-SHA-256 on real-time <4 ms loops while securing out-of-band key distribution with PQC?',
+      'Is your IEC 62351 / DNP3-SA architecture verified to keep symmetric MACs on real-time protection loops, with a documented post-quantum plan for key distribution?',
     whyItMatters:
-      'Placing multi-kilobyte PQC signatures directly on GOOSE/SV tripping frames violates protection timing budgets and threatens grid stability.',
+      'Placing multi-kilobyte PQC signatures directly on GOOSE/SV tripping frames does not fit one Layer 2 frame, which GOOSE cannot fragment; signing and verification time on relay hardware must also be measured.',
     drivers: ['IEC 62351-6', 'RFC 8052 (GDOI)', 'IEC 62443-4-2'],
     evidenceRequest:
-      'Hardware-in-the-loop (HIL) relay latency test report (<4 ms pass) plus KDC/GDOI key-distribution cryptographic configuration.',
+      'Hardware-in-the-loop (HIL) relay latency test report (GOOSE trip within 3 ms) plus KDC/GDOI key-distribution cryptographic configuration.',
   },
   {
     id: 'oem-firmware-signing',
@@ -385,7 +388,7 @@ export const GRID_EVIDENCE_ITEMS: GridChecklistItem[] = [
     question:
       'Have IED, RTU, and smart-meter OEMs provided verifiable roadmaps and FIPS 140-3 validation status for PQC firmware verification (LMS-SHA256 / ML-DSA)?',
     whyItMatters:
-      'Devices deployed today will remain in the field past 2040; OEM marketing claims do not prove bootloader verification or active FIPS 140-3 status.',
+      'Devices deployed today will remain in the field past 2040; OEM marketing claims do not prove bootloader verification or active FIPS 140-3 status. NERC CIP-013 covers supply-chain risk for high and medium impact BES Cyber Systems, not smart meters.',
     drivers: ['NERC CIP-013-2', 'NIST SP 800-208', 'FIPS 140-3'],
     evidenceRequest:
       'Vendor SBOM/CBOM, active CMVP FIPS 140-3 certificate numbers (rejecting Historical FIPS 140-2 certs), and dated bootloader PQC milestones.',
@@ -397,9 +400,9 @@ export const GRID_EVIDENCE_ITEMS: GridChecklistItem[] = [
       'Are AMI collector-to-head-end backhaul links and long-term metering data archives protected against HNDL with documented symmetric key-rotation schedules?',
     whyItMatters:
       'Customer metering histories and load profiles are retained for 10+ years, while RF-mesh meters cannot be replaced overnight.',
-    drivers: ['IEC 62056-5-3 (DLMS/COSEM)', 'NERC CIP-011-3', 'NIST IR 8547'],
+    drivers: ['IEC 62056-5-3 (DLMS/COSEM)', 'NIST IR 8547'],
     evidenceRequest:
-      'Head-end TLS handshake logs, AES-256/HMAC key-diversification policy, and archive encryption key-management procedures.',
+      'Head-end TLS handshake logs, DLMS/COSEM key-diversification policy, and archive encryption key-management procedures.',
   },
   {
     id: 'regulatory-mapping',

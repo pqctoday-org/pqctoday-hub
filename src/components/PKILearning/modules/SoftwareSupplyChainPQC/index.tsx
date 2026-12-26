@@ -33,11 +33,11 @@ const PARTS: WorkshopPart[] = [
     icon: FileSearch,
     frame: {
       shows:
-        "Which cited documents say something about the signature algorithm you pick in each ecosystem's encoding, and which of the three SLSA verification checks you mark as performed.",
+        "Which cited documents say something about the signature algorithm you pick in each ecosystem's encoding, and which of the five SLSA verification checks you mark as performed.",
       limits:
-        'A missing sentence means this lesson holds no sentence on that pair, not that none exists. The step rates no algorithm and does not say which one to use.',
+        'A missing sentence means this lesson has nothing on that pair, not that none exists. The step rates no algorithm and does not say which one to use.',
       withYourTools:
-        'Run the SLSA verifier you use against one artifact you publish, and list which of the three checks it reports as performed.',
+        'Run the SLSA verifier you use against one artifact you publish, and list which of the five checks it reports as performed.',
     },
   },
   {

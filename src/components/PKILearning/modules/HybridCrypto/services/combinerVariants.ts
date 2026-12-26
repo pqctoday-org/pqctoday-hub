@@ -10,7 +10,7 @@
  *   algorithms". Shown only as the counter-example.
  * - X-Wing: SHA3-256(ss_M || ss_X || ct_X || pk_X || XWingLabel)
  *   (draft-connolly-cfrg-xwing-kem-11 section 5.3). Composite ML-KEM's
- *   MLKEM768-X25519 entry (draft-ietf-lamps-pq-composite-kem-23) uses the same
+ *   MLKEM768-X25519 entry (draft-ietf-lamps-pq-composite-kem-24) uses the same
  *   formula and the same 6-byte label, so it gives the same output.
  */
 import { sha3_256 } from '@noble/hashes/sha3.js'

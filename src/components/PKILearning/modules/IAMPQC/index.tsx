@@ -19,7 +19,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Eight identity components, from SSO and MFA to Kerberos and smart-card login, sorted by the quantum risk and migration priority the module assigns, with the cryptography each one depends on.',
       limits:
-        'The risk and priority labels are authored teaching judgements about a generic estate, not a scan of yours or a standards deadline. Your own ranking depends on how long your data must stay secret and what your products support.',
+        'The risk and priority labels are authored teaching judgments about a generic estate, not a scan of yours or a standards deadline. Your own ranking depends on how long your data must stay secret and what your products support.',
       withYourTools:
         "Fetch your IdP's /.well-known/openid-configuration, follow its jwks_uri, and list the key types and signing algorithms the keys use, then do the same for your SAML metadata.",
     },
@@ -60,9 +60,9 @@ const PARTS: WorkshopPart[] = [
     id: 'vendor-readiness',
     frame: {
       shows:
-        'Eight identity products, including Okta, Microsoft, Ping Identity, SailPoint and CyberArk, each with a catalogue-derived PQC status plus notes on token signing, MFA and API security, and a downloadable text report.',
+        'Eight identity products, including Okta, Microsoft, Ping Identity, SailPoint and CyberArk, each with a catalog-derived PQC status plus notes on token signing, MFA and API security, and a downloadable text report.',
       limits:
-        'The status badge comes from the product catalogue and does not say whether a feature is generally available or in preview. There is no scoring formula in this step: the notes are authored text from vendor documents and say so where no published source was found.',
+        'The status badge comes from the product catalog and does not say whether a feature is generally available or in preview. There is no scoring formula in this step: the notes are authored text from vendor documents and say so where no published source was found.',
       withYourTools:
         'Ask each IAM vendor you use for a written statement of which token-signing algorithms it can issue today and from which version, and file it next to the status this step shows.',
     },

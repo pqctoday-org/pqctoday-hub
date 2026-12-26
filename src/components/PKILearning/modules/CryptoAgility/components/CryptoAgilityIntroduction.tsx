@@ -65,7 +65,8 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               <div className="text-xs font-bold text-primary mb-1">Protocol Agility</div>
               <p className="text-xs text-muted-foreground">
                 Support multiple protocol versions simultaneously (
-                <InlineTooltip term="TLS">TLS</InlineTooltip> 1.2/1.3, hybrid key exchange).
+                <InlineTooltip term="TLS">TLS</InlineTooltip> 1.2/1.3, hybrid key exchange). The
+                negotiation must be integrity-protected, or an attacker can force the weaker choice.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -283,22 +284,24 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               Deployed hybrid PQC key agreement (X25519Kyber768, later{' '}
               <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip>) across its
               network. The combined client key share is 1,216 B versus 32 B for X25519 alone. Chrome
-              reported about a 4% TLS handshake slowdown in its deployment testing.
+              reported a 4% longer median TLS handshake on desktop, measured with Kyber before the
+              move to ML-KEM.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-primary mb-2">Google Chrome</div>
             <p className="text-xs text-muted-foreground">
-              Enabled hybrid PQC key exchange (X25519Kyber768) by default in Chrome 124 (April
-              2024); upgraded to standardized X25519MLKEM768 in Chrome 131 (November 2024).
+              Enabled hybrid PQC key exchange (X25519Kyber768) by default on desktop in Chrome 124
+              (April 2024); moved to X25519MLKEM768, built on the final ML-KEM standard, in Chrome
+              131 (November 2024).
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-primary mb-2">Apple</div>
             <p className="text-xs text-muted-foreground">
               iMessage adopted PQ3 protocol (P-256 ECDH + Kyber-1024 initial keys, Kyber-768
-              rekeying ratchet — both now standardized as ML-KEM-1024 / ML-KEM-768 per FIPS 203) in
-              iOS 17.4. Phased rollout leveraging protocol agility.
+              rekeying ratchet — Kyber was later standardized, with changes, as ML-KEM in FIPS 203)
+              in iOS 17.4. Apple rebuilt the iMessage protocol and rolled it out in phases.
             </p>
           </div>
         </div>
@@ -347,7 +350,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           Start Workshop <ArrowRight size={18} />
         </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
-          Explore abstraction layers, scan a sample CBOM, and plan a PQC migration.
+          Explore abstraction layers, read a sample CBOM, and plan a PQC migration.
         </p>
       </div>
       <ReadingCompleteButton />

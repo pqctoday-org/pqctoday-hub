@@ -2014,7 +2014,7 @@ export const COMMAND_DEFS: TpmCommandDef[] = [
     phase: 'use',
     showAlgorithm: false,
     description:
-      'Reads up to MAX_NV_BUFFER_SIZE octets from an NV Index at an offset. Two handles: authHandle (TPMA_NV-authorised reader) and nvIndex (Auth Index: None for the index itself per Table 265). Driven by V2p7EkCertReader — chunks through cert blobs by calling NV_Read repeatedly with incremented offset until dataSize is consumed.',
+      'Reads up to MAX_NV_BUFFER_SIZE octets from an NV Index at an offset. Two handles: authHandle (TPMA_NV-authorized reader) and nvIndex (Auth Index: None for the index itself per Table 265). Driven by V2p7EkCertReader — chunks through cert blobs by calling NV_Read repeatedly with incremented offset until dataSize is consumed.',
     why: 'Read PQC EK X.509 certs out of the V2.7 NV slots, or any other NV-stored data.',
     params: () => [
       {

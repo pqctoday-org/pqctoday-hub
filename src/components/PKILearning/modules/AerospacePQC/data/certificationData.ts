@@ -87,7 +87,7 @@ export const AVIONICS_SYSTEMS: AvionicsSystem[] = [
     name: 'Electronic Flight Bag',
     acronym: 'EFB',
     description:
-      'Pilot tablet/laptop for charts, performance calculations, and operational data. Class 2/3 EFBs mounted in cockpit require DO-178C certification.',
+      'Pilot tablet/laptop for charts, performance calculations, and operational data. A portable EFB needs no airworthiness approval of its internal parts (FAA AC 120-76E, June 2024); installed EFB equipment is approved as part of the aircraft design. The DAL here is this sample\u2019s assumption for an installed application.',
     dalLevel: 'C',
     typicalProcessor: 'ARM Cortex-A (iPad/tablet SoC)',
     ramMB: 4096,
@@ -169,9 +169,9 @@ export const DAL_DESCRIPTIONS: Record<
   },
   D: {
     name: 'Minor',
-    coverage: 'Review + analysis',
+    coverage: 'No structural coverage',
     description:
-      'Failure could cause slight reduction in safety margins or slight increase in crew workload. Requires review and analysis only.',
+      'Failure could cause slight reduction in safety margins or slight increase in crew workload. Requires requirements-based testing and reviews, but no structural coverage.',
   },
   E: {
     name: 'No Effect',
@@ -201,7 +201,7 @@ export const CERTIFICATION_AUTHORITIES = [
     framework: 'ED-202A / ED-203A / ED-204',
     status: 'Accepted means of compliance',
     notes:
-      'AMC 20-42 (ED Decision 2020/006/R) recognises ED-202A, ED-203A and ED-204 as acceptable means of compliance for airworthiness information security risk assessment. Compliance with the AMC is not mandatory: an applicant may use an alternative means of compliance that EASA accepts. ED-202A is the European equivalent of DO-326A.',
+      'AMC 20-42 (ED Decision 2020/006/R) recognizes ED-202A, ED-203A and ED-204 as acceptable means of compliance for airworthiness information security risk assessment. Compliance with the AMC is not mandatory: an applicant may use an alternative means of compliance that EASA accepts. ED-202A is the European equivalent of DO-326A.',
   },
   {
     id: 'tcca',

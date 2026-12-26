@@ -22,7 +22,7 @@ export const NEW_ALGORITHMS: NewAlgorithm[] = [
   { registryId: 'ML-DSA-44', label: 'ML-DSA-44', claims: ['SC-2.11'] },
   { registryId: 'ML-DSA-65', label: 'ML-DSA-65', claims: ['SC-2.11'] },
   { registryId: 'ML-DSA-87', label: 'ML-DSA-87', claims: ['SC-5.3', 'SC-2.11'] },
-  { registryId: 'SLH-DSA-SHA2-128s', label: 'SLH-DSA-SHA2-128s', claims: [] },
+  { registryId: 'SLH-DSA-SHA2-128s', label: 'SLH-DSA-SHA2-128s', claims: ['SC-2.11'] },
   {
     registryId: 'LMS-SHA256 (H20/W8)',
     label: 'LMS-SHA256 (H20/W8)',
@@ -64,6 +64,14 @@ export const OPTIONS: {
     summary: 'The new algorithm replaces the current one at a key rollover.',
   },
 ]
+
+/**
+ * Whether RFC 10073 defines a composite of this algorithm with the current ECDSA P-256 key.
+ * It does for ML-DSA-44 and ML-DSA-65; ML-DSA-87 is paired only with other traditional keys.
+ */
+export function compositeSpecified(newAlgorithm: string): boolean {
+  return newAlgorithm === 'ML-DSA-44' || newAlgorithm === 'ML-DSA-65'
+}
 
 export interface RawSize {
   label: string

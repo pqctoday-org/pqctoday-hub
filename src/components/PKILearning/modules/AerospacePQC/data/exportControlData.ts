@@ -51,7 +51,7 @@ export const EXPORT_PRODUCTS: ExportControlEntry[] = [
     id: 'uav-flight-controller',
     productType: 'UAV Flight Controller',
     description:
-      'Hypothetical example: autonomous flight control system with PQC-authenticated command links. Includes GPS anti-spoofing with PQC signatures. Whether it is controlled under the USML or the EAR depends on the aircraft and the design.',
+      'Hypothetical example: autonomous flight control system with PQC-authenticated command links. Whether it is controlled under the USML or the EAR depends on the aircraft and the design.',
     regime: 'itar',
     classification: 'Hypothetical: USML Category VIII or EAR, depending on the aircraft and design',
     licenseRequired: true,
@@ -77,7 +77,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     id: 'australia',
     country: 'Australia',
     alliance: 'AUKUS / Five Eyes',
-    sovereignMandates: ['ASD Essential Eight crypto requirements'],
+    sovereignMandates: [],
     licenseEase: 'streamlined',
     notes:
       'AUKUS: 22 CFR 126.7 (Federal Register, 20 August 2024, amended 30 December 2025) lets some ITAR defense articles and services move without a license between eligible parties in Australia, the UK and the US, but only if every condition is met: eligible transferor and recipient, activity within those three countries, an item not on the Supplement No. 2 excluded technology list, and the value and manufacturing-abroad limits. It is not a country-level waiver, and other ITAR and EAR requirements still apply.',
@@ -86,7 +86,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     id: 'uk',
     country: 'United Kingdom',
     alliance: 'AUKUS / Five Eyes / NATO',
-    sovereignMandates: ['NCSC PQC guidance', 'UK Defence Standard 05-138'],
+    sovereignMandates: ['NCSC PQC guidance', 'UK Defense Standard 05-138'],
     licenseEase: 'streamlined',
     notes:
       'AUKUS: the same 22 CFR 126.7 conditions as for Australia apply. The UK party must be a UK national-level government agency or an Authorized User identified through the DDTC website, and the item must not be on the Supplement No. 2 excluded technology list.',
@@ -107,7 +107,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     sovereignMandates: ['ANSSI crypto certification', 'DGA national crypto preference'],
     licenseEase: 'standard',
     notes:
-      'Strong preference for French-origin crypto (DGA/ANSSI). Thales and Airbus Defence are preferred suppliers. Foreign PQC libraries require ANSSI CSPN certification.',
+      'Strong preference for French-origin crypto (DGA/ANSSI). Thales and Airbus Defense are preferred suppliers. Foreign PQC libraries require ANSSI CSPN certification.',
   },
   {
     id: 'japan',
@@ -116,7 +116,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     sovereignMandates: ['CRYPTREC recommendations'],
     licenseEase: 'standard',
     notes:
-      'Close US defence ally. Japan follows CRYPTREC for algorithm selection (historically aligns with NIST). Mitsubishi Heavy Industries and Kawasaki integrate US avionics under license.',
+      'Close US defense ally. Japan follows CRYPTREC for algorithm selection (historically aligns with NIST). Mitsubishi Heavy Industries and Kawasaki integrate US avionics under license.',
   },
   {
     id: 'india',
@@ -134,7 +134,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     sovereignMandates: ['NESA (National Electronic Security Authority) approval'],
     licenseEase: 'restricted',
     notes:
-      'Significant F-35 exclusion. Other US defence exports proceed under standard ITAR licensing. NESA evaluates all imported crypto independently.',
+      'Significant F-35 exclusion. Other US defense exports proceed under standard ITAR licensing. NESA evaluates all imported crypto independently.',
   },
   {
     id: 'embargo-generic',
@@ -143,7 +143,7 @@ export const EXPORT_DESTINATIONS: ExportDestination[] = [
     sovereignMandates: ['N/A — export prohibited'],
     licenseEase: 'denied',
     notes:
-      'Countries under comprehensive US sanctions (OFAC SDN). All crypto exports prohibited regardless of algorithm or application. Includes ITAR and EAR items.',
+      'Countries under comprehensive US sanctions. All crypto exports prohibited regardless of algorithm or application. Includes ITAR and EAR items.',
   },
 ]
 

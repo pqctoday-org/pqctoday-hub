@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Accuracy and behaviour guards for the OT module's data (plan findings
+ * Accuracy and behavior guards for the OT module's data (plan findings
  * E1–E26 and I22 in iot-ot-split-plan-10012026.md).
  */
 import { describe, it, expect } from 'vitest'
@@ -89,7 +89,7 @@ describe('OT protocol facts', () => {
   it('E5: SV rates 4,000 / 4,800 / 14,400 per IEC 61869-9 give 250 / 208 / 69 µs', () => {
     expect([4000, 4800, 14400].map(svSampleIntervalMicros)).toEqual([250, 208, 69])
     expect(proto('iec61850-sv').timingRequirement).toBe(
-      '4,000 / 4,800 / 14,400 samples/s (IEC 61869-9): 250 / 208 / 69 µs apart'
+      '4,000 / 4,800 / 14,400 samples/s (IEC 61869-9): samples 250 / 208 / 69 µs apart'
     )
   })
 
@@ -327,7 +327,7 @@ describe('Firmware & Project Signing Lab sizes', () => {
     expect(getScheme('ml-dsa-87').signatureBytes).toBe(4627)
     expect(getScheme('ml-dsa-65').signatureBytes).toBe(3309)
   })
-  it('stateless schemes never exhaust; LMS is KAT-checked, XMSS labelled simulated', () => {
+  it('stateless schemes never exhaust; LMS is KAT-checked, XMSS labeled simulated', () => {
     expect(
       planSigning({
         scheme: 'ml-dsa-87',

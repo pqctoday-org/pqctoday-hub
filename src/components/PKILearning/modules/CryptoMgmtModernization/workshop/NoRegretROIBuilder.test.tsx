@@ -124,7 +124,7 @@ describe('NoRegretROIBuilder', () => {
     expect(screen.getByRole('slider', { name: 'HSM count' })).toHaveValue('0')
     expect(screen.getByRole('slider', { name: 'Library count' })).toHaveValue('1')
     expect(screen.getByRole('status')).toHaveTextContent(
-      'partial inventory does not establish whole-organisation counts'
+      'partial inventory does not establish whole-organization counts'
     )
   })
 })

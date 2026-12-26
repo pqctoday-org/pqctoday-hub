@@ -74,7 +74,7 @@ const planningIssueUrl = buildFlagUrl({
   title: 'Migrate products failed to load',
   resourceType: 'Hub page',
   resourceId: 'Products',
-  resourceDetails: 'The catalogue product list could not load.',
+  resourceDetails: 'The catalog product list could not load.',
   pageUrl: '/migrate',
 })
 
@@ -828,7 +828,7 @@ export function ReplaceTab({
                 </span>
                 {deprecatedProductCount > 0 && (
                   <span>
-                    {deprecatedProductCount.toLocaleString('en-GB')} catalogue-wide pending proof
+                    {deprecatedProductCount.toLocaleString('en-GB')} catalog-wide pending proof
                   </span>
                 )}
               </>

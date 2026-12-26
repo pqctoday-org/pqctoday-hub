@@ -34,6 +34,20 @@ describe('PQC 101 workshop, step 1: exposure', () => {
     expect(done).toHaveBeenCalled()
   })
 
+  it('never reports exposure longer than the data has to stay secret', () => {
+    render(<ExposureStep onComplete={vi.fn()} />)
+    const set = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(new RegExp(label.slice(0, 20))), {
+        target: { value },
+      })
+    const result = () => screen.getByTestId('exposure-result')
+    expect(result()).toHaveTextContent('The longest such exposure is 10 years.')
+    set(W.exposure.labels.secrecy, '1')
+    set(W.exposure.labels.migration, '15')
+    set(W.exposure.labels.arrival, '1')
+    expect(result()).toHaveTextContent('The longest such exposure is 1 year.')
+  })
+
   it('never states when such a computer will exist', () => {
     const text = JSON.stringify(W.exposure)
     expect(text).toMatch(/assumption/)

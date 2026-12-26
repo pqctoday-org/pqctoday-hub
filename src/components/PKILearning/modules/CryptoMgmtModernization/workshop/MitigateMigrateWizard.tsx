@@ -290,7 +290,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
                 </span>
               </div>
               <p className="text-sm text-foreground/80">
-                {migrateCount} of 5 answers favour exploring direct algorithm replacement. Both
+                {migrateCount} of 5 answers favor exploring direct algorithm replacement. Both
                 direct prerequisites are present. This count is a planning prompt, not a finding
                 that the system has sufficient crypto agility or that migration is feasible.
               </p>
@@ -348,7 +348,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
                 </span>
               </div>
               <p className="text-sm text-foreground/80">
-                {migrateCount} of 5 answers favour direct replacement. Explore mitigation options
+                {migrateCount} of 5 answers favor direct replacement. Explore mitigation options
                 alongside upgrade, replacement and exit planning. This count does not establish that
                 a gateway is feasible or that it reduces this asset’s risk.
               </p>

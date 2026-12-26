@@ -212,6 +212,6 @@ export const REGULATORY_CONSTANT_PROVENANCE: Readonly<Record<string, ConstantPro
   },
   ROADMAP_5_YEAR: {
     kind: 'planning',
-    note: 'An organisational planning template (Phase 4 §4.2), not a regulatory deadline.',
+    note: 'An organizational planning template (Phase 4 §4.2), not a regulatory deadline.',
   },
 }

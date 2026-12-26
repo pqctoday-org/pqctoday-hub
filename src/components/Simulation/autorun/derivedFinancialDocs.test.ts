@@ -180,7 +180,7 @@ describe('derived financial demo docs', () => {
     const deck = deriveBoardDeck('financial').data
     expect(deck).toContain('specified US federal-agency')
     expect(deck).toContain('excluding national-security systems')
-    expect(deck).toContain('do not automatically apply to a private organisation')
+    expect(deck).toContain('do not automatically apply to a private organization')
   })
 
   it('asks the board to challenge negative NPV rather than implying approval', () => {

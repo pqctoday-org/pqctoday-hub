@@ -18,6 +18,7 @@ describe('Migration Program framework attribution', () => {
         /this workshop's recommended planning model, not an official CISA or NIST phase taxonomy/i
       )
     ).toBeInTheDocument()
+    expect(screen.queryByText(/Aligned with CISA and/i)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'NIST NCCoE migration FAQ' })).toHaveAttribute(
       'href',
       'https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/'

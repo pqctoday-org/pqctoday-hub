@@ -85,7 +85,7 @@ const FAMILY_COMPARISON_ROWS = [
     foundation: 'Hash functions only (Merkle trees)',
     state: 'Stateful (HSM state tracking required)',
     sizes:
-      '60 B HSS-framed (56 B bare) LMS-H20/W8 pk · 68 B XMSS pk (64 B without the OID) · ~1.8–2.8 KiB sig',
+      '60 B HSS-framed (56 B bare) LMS-H20/W8 pk · 68 B XMSS pk (64 B without the OID) · single-tree signatures with 32-byte SHA-256: 1,292–9,324 B (LMS), 2,500–2,820 B (XMSS)',
   },
 ] as const
 

@@ -47,7 +47,7 @@ const PARTS: WorkshopPart[] = [
     icon: Globe,
     frame: {
       shows:
-        "A filterable table of 18 documented QKD deployments by region, operator type, technology and status, with each entry's start year, description and source link.",
+        "A filterable table of 18 QKD and quantum-network projects by region, operator type, technology and status, with each entry's start year, description and source link.",
       limits:
         "The list is a fixed sample of publicly documented projects, not a live register or a complete survey, and an entry's status was true only when its source was written. It does not rate how well any system works.",
       withYourTools:

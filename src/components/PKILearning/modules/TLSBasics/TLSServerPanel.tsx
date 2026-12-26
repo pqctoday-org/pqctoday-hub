@@ -470,7 +470,7 @@ export const TLSServerPanel: React.FC = () => {
             </div>
 
             <div className="p-4 rounded-lg bg-tertiary/5 border border-tertiary/10 text-sm text-foreground/80">
-              <p>Server preference will prioritize these ciphers.</p>
+              <p>The client’s order decides among the ciphers that both sides list.</p>
             </div>
           </div>
         ) : (

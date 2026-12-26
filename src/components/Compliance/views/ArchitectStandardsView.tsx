@@ -115,7 +115,7 @@ export function ArchitectStandardsView({
       {/* ── Top widget: Maturity dashboard ───────────────────────── */}
       <BlockFrame
         title="Crypto-Agility Maturity"
-        description="Where the standards matched to your profile land on the CSWP-39 5-pillar × 4-tier grid"
+        description="Where the standards matched to your profile land on the Hub’s grid of five pillars and four CSWP 39 tiers"
         dataAttrs={{ 'data-section-id': 'architect-maturity' }}
         className="scroll-mt-20"
       >

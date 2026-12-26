@@ -111,8 +111,8 @@ const HSM_VENDOR_SCENARIOS: Omit<HSMVendor, 'supportedPQCAlgorithms' | 'notes'>[
     fips140Level:
       'FIPS 140-3 Level 3 (CMVP #5588, LS2 HSM Family module, validated 2026-11-16, approves ML-KEM and ML-DSA; classical-only #4703 updated 2026-11-12 and #5502 list no PQC algorithm as approved; checked 2026-12-18)',
     formFactor: 'pcie',
-    firmwareVersion: 'Beta firmware',
-    pkcs11Version: '2.40',
+    firmwareVersion: 'Not stated',
+    pkcs11Version: 'Not stated',
     sideChannelCountermeasures: ['Hardware crypto acceleration', 'Isolated execution environment'],
   },
   {
@@ -121,10 +121,11 @@ const HSM_VENDOR_SCENARIOS: Omit<HSMVendor, 'supportedPQCAlgorithms' | 'notes'>[
     product: 'CryptoHub HSM',
     type: 'on-prem',
     catalogName: 'Futurex CryptoHub',
-    fips140Level: 'FIPS 140-3 Level 3',
+    fips140Level:
+      'Unconfirmed: Futurex states FIPS 140-3 Level 3; no CMVP certificate names CryptoHub',
     formFactor: 'network',
-    firmwareVersion: 'PQC beta',
-    pkcs11Version: '2.40',
+    firmwareVersion: 'June 2025 announcement (ML-KEM, ML-DSA)',
+    pkcs11Version: 'Not stated',
     sideChannelCountermeasures: ['Tamper-responsive enclosure', 'PCI HSM physical protections'],
   },
   // Cloud HSM vendors
@@ -147,7 +148,8 @@ const HSM_VENDOR_SCENARIOS: Omit<HSMVendor, 'supportedPQCAlgorithms' | 'notes'>[
     product: 'Azure Dedicated HSM',
     type: 'cloud',
     catalogName: 'Azure Dedicated HSM (Thales Luna 7)',
-    fips140Level: 'FIPS 140-2 Level 3 (Azure documents validated firmware 7.0.3)',
+    fips140Level:
+      'FIPS 140-2 Level 3 (Azure documents validated firmware 7.0.3; FIPS 140-2 certificates have been Historical since September 2026)',
     formFactor: 'cloud',
     firmwareVersion:
       '7.0.3 documented by Azure; customer-administered upgrade to 7.9.0 or newer for ML-KEM and ML-DSA',
@@ -163,7 +165,8 @@ const HSM_VENDOR_SCENARIOS: Omit<HSMVendor, 'supportedPQCAlgorithms' | 'notes'>[
     product: 'Cloud HSM',
     type: 'cloud',
     catalogName: 'Google Cloud HSM',
-    fips140Level: 'FIPS 140-2 Level 3',
+    fips140Level:
+      'Unconfirmed: Google states FIPS 140-3 Level 3 or FIPS 140-2 Level 3 hardware and cites Marvell module certificates #4700 (Active) and #4399 (FIPS 140-2, Historical); neither names Cloud HSM',
     formFactor: 'cloud',
     firmwareVersion: 'N/A',
     pkcs11Version: 'N/A (Cloud KMS API)',
@@ -249,7 +252,8 @@ export const HSM_PKCS11_OPERATIONS: PKCS11Operation[] = [
   Exportable:   YES (public key)`,
     classicalEquivalent: 'Same API call — but RSA-2048 public key modulus is 256 B',
     vendorNotes: {
-      onPrem: 'All vendors: standard PKCS#11 call, no vendor-specific extensions needed',
+      onPrem:
+        'A standard PKCS#11 attribute read; check each product’s documentation for the PQC key types it exposes',
       cloud: 'Cloud HSMs may return via vendor SDK wrapper rather than raw PKCS#11',
     },
   },
@@ -280,7 +284,7 @@ export const HSM_PKCS11_OPERATIONS: PKCS11Operation[] = [
     vendorNotes: {
       onPrem:
         'Thales Luna: CKM_ML_KEM through the vendor-defined CA_EncapsulateKey and CA_DecapsulateKey (the standard C_EncapsulateKey is not yet implemented; Luna ML-KEM programming guide, updated 2025-12-16). Entrust nShield: ML-KEM reached the PKCS#11 API in Security World v13.9.3 (firmware v13.8.3 or later, PostQuantum feature enabled); in v13.9.0 it was nCore-only. Utimaco: through PKCS#11 vendor-defined mechanisms in the Quantum Protect package',
-      cloud: 'No cloud HSM supports native PKCS#11 KEM encapsulation yet',
+      cloud: 'None of the cloud services reviewed here documents native PKCS#11 KEM encapsulation',
     },
   },
   {
@@ -302,7 +306,7 @@ export const HSM_PKCS11_OPERATIONS: PKCS11Operation[] = [
     detail:
       'PKCS#11 v3.2 C_DecapsulateKey takes the KEM ciphertext, performs ML-KEM decapsulation with the private key (its CKA_DECAPSULATE attribute must be CK_TRUE) and creates the recovered shared secret as a new key object. The spec sets CKA_EXTRACTABLE on the new key to the value in the input template, with a default of CK_TRUE if not provided, so set CKA_EXTRACTABLE to CK_FALSE in the template if the shared secret must not leave the token.',
     output: `CKR_OK
-  Recovered Key Handle: 0x00000044
+  Recovered Key Handle: 0x00000045
   Key Type:            CKK_GENERIC_SECRET (use as AES-256 key material)
   Key Size:            256 bits
   CKA_SENSITIVE:       TRUE
@@ -320,11 +324,13 @@ export const HSM_PKCS11_OPERATIONS: PKCS11Operation[] = [
     step: 5,
     name: 'Sign with ML-DSA',
     command: `// Message-based signing, as the live HSM runs it (PKCS#11 v3.0+)
-C_MessageSignInit(hSession, &mechanism, hSignKey)   // mechanism = CKM_ML_DSA
+// mechanism = CKM_ML_DSA; its optional parameter is CK_SIGN_ADDITIONAL_CONTEXT
+// (hedge variant, context string)
+C_MessageSignInit(hSession, &mechanism, hSignKey)
 C_SignMessage(
   hSession,
-  &params,        // CK_SIGN_ADDITIONAL_CONTEXT (hedge variant, context string)
-  paramsLen,
+  NULL,           // No per-message parameter for ML-DSA
+  0,
   data,           // Message to sign
   dataLen,        // Message length
   signature,      // Output buffer (must be >= 3,309 bytes)
@@ -337,11 +343,13 @@ C_MessageSignFinal(hSession)`,
   Signature Length: 3,309 B
   Algorithm:       ML-DSA-65
   NIST Level:      3
-  Hedged Signing:  YES (rnd ≠ 0, per FIPS 204 §3.4)
+  Hedge Variant:   CKH_HEDGE_PREFERRED (the token may sign hedged or
+                   deterministically; CKH_HEDGE_REQUIRED requires hedging)
   Note:            Hedged mode recommended for side-channel protection`,
     classicalEquivalent: 'CKM_ECDSA with P-256 → 64 B signature (51x smaller)',
     vendorNotes: {
-      onPrem: 'All vendors: native ML-DSA with hedged signing. Entrust also supports SLH-DSA',
+      onPrem:
+        'Check each product’s documentation for its ML-DSA interface and default hedge variant. Entrust also supports SLH-DSA',
       cloud:
         'AWS CloudHSM: ML-DSA via vendor-defined PKCS#11 mechanisms. Azure Dedicated HSM (Thales Luna 7) can take the Luna firmware upgrade for existing customers, but the service is being retired and accepts no new customers (Microsoft supports existing customers until July 31, 2028). Google Cloud HSM: no PQC at the HSM level',
     },
@@ -351,11 +359,12 @@ C_MessageSignFinal(hSession)`,
     step: 6,
     name: 'Verify ML-DSA Signature',
     command: `// Message-based verification, as the live HSM runs it (PKCS#11 v3.0+)
-C_MessageVerifyInit(hSession, &mechanism, hVerifyKey)   // mechanism = CKM_ML_DSA
+// mechanism = CKM_ML_DSA, with the same context string as step 5 if one was used
+C_MessageVerifyInit(hSession, &mechanism, hVerifyKey)
 C_VerifyMessage(
   hSession,
-  &params,        // CK_SIGN_ADDITIONAL_CONTEXT, same as step 5
-  paramsLen,
+  NULL,           // No per-message parameter for ML-DSA
+  0,
   data,           // Original message
   dataLen,
   signature,      // Signature from step 5
@@ -372,7 +381,8 @@ C_MessageVerifyFinal(hSession)`,
   Signature Valid: TRUE`,
     classicalEquivalent: 'CKM_ECDSA verify — same API, 64 B signature input',
     vendorNotes: {
-      onPrem: 'All vendors: native verification. Public key can also verify outside HSM',
+      onPrem:
+        'Check each product’s documentation for HSM-side verification. The public key can also verify outside the HSM',
       cloud:
         'Public-key verification does not need the private key, so it can run outside the HSM; check each service’s documentation for HSM-side verification',
     },
@@ -436,13 +446,13 @@ C_GetAttributeValue(
   Signatures Used:       12,847
   Remaining:             1,035,729
   State Storage:         NVRAM (atomic write)
-  WARNING:               State loss = key compromise`,
+  WARNING:               A reused one-time key lets signatures be forged`,
     classicalEquivalent: 'N/A — classical signatures are stateless (unlimited per key)',
     vendorNotes: {
       onPrem:
         'Thales Luna: LMS/HSS with NVRAM state. Entrust: LMS and XMSS not documented in the nShield release notes. Utimaco: LMS + XMSS',
       cloud:
-        'No cloud HSM supports stateful signatures — state management too risky for shared infrastructure',
+        'AWS CloudHSM and Google Cloud HSM document no stateful signing in the HSM. Azure Dedicated HSM (Thales Luna 7, being retired) can reach LMS-HSS if the customer upgrades to firmware 7.8.9 or newer',
     },
   },
 ]

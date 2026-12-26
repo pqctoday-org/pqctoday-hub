@@ -34,7 +34,7 @@ describe('prerequisite-aware wizard is a sample planning prompt, not feasibility
     fireEvent.click(show)
     expect(screen.getByText('PLANNING SUGGESTION: EXPLORE MIGRATION')).toBeInTheDocument()
     expect(
-      screen.getByText(/3 of 5 answers favour exploring direct algorithm replacement/)
+      screen.getByText(/3 of 5 answers favor exploring direct algorithm replacement/)
     ).toHaveTextContent(
       'not a finding that the system has sufficient crypto agility or that migration is feasible'
     )
@@ -61,7 +61,7 @@ describe('prerequisite-aware wizard is a sample planning prompt, not feasibility
     answer([false, true, false, true, false])
     fireEvent.click(screen.getByRole('button', { name: 'Show planning suggestion' }))
     expect(screen.getByText('PLANNING SUGGESTION: EXPLORE MITIGATION')).toBeInTheDocument()
-    expect(screen.getByText(/2 of 5 answers favour direct replacement/)).toHaveTextContent(
+    expect(screen.getByText(/2 of 5 answers favor direct replacement/)).toHaveTextContent(
       'does not establish that a gateway is feasible or that it reduces this asset’s risk'
     )
     expect(
@@ -94,8 +94,8 @@ describe('prerequisite-aware wizard is a sample planning prompt, not feasibility
             : 'PLANNING SUGGESTION: EXPLORE MITIGATION'
         )
       ).toBeInTheDocument()
-      expect(screen.getByText(/of 5 answers favour/)).toHaveTextContent(
-        `${count} of 5 answers favour`
+      expect(screen.getByText(/of 5 answers favor/)).toHaveTextContent(
+        `${count} of 5 answers favor`
       )
     }
   )

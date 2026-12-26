@@ -62,6 +62,7 @@ export const GLOBE_VENDOR_IDS: ReadonlySet<string> = new Set([
   'VND-190',
   'VND-225',
   'VND-233',
+  'VND-239',
   'VND-284',
   'VND-304',
   'VND-358',

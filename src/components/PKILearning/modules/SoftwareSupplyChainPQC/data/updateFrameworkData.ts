@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Roles and Thresholds (workshop step 1). The roles, their purposes and the rules for lost keys
+ * Roles and Thresholds (workshop step 1). The roles, their purposes and the rules for compromised keys
  * are the sourced sentences in `sourceClaims.ts`; the only computation here is counting keys
  * against a threshold.
  */
@@ -77,6 +77,6 @@ export function uptaneOutcome(
   return {
     insideAssumption: true,
     fullVerificationApplies: fullVerification,
-    claims: fullVerification ? ['SC-3.10', 'SC-3.2'] : ['SC-3.10', 'SC-3.1'],
+    claims: fullVerification ? ['SC-3.10', 'SC-3.2'] : ['SC-3.10', 'SC-3.11', 'SC-3.1'],
   }
 }

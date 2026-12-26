@@ -98,7 +98,7 @@ export function DecommissionChecklist() {
           />
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          {doneCount}/{ASSETS.length} sample retirements checked within supplied observation scope
+          {doneCount}/{ASSETS.length} sample retirements checked
         </p>
       </div>
 

@@ -3,7 +3,7 @@
  * Render-parity golden test for the MerkleTreeCerts ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after
  * MerkleTreeCerts adopts <ModuleShell>, proving the conversion is
- * behaviour-preserving.
+ * behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'

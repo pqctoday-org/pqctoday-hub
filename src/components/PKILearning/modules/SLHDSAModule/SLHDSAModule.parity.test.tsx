@@ -2,7 +2,7 @@
 /**
  * Render-parity golden test for the SLHDSAModule ModuleShell conversion.
  * Captured against the PRE-conversion module; must stay green after SLHDSAModule
- * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
+ * adopts <ModuleShell>, proving the conversion is behavior-preserving.
  */
 import { describe, it, expect } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'

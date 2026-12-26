@@ -64,7 +64,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
       id: 'root-ca-methodology',
       title: '3. Root CA Migration — Signing Trust',
       description:
-        'In Step 4, find the sample Root CA Signing Key and expand its scoring breakdown. The key signs certificates and the signing trust lasts for years. Inspect its retention and HNDL contributions, then open the Priority Map and record the replacement signature profile for the sample national security system.',
+        'In Step 4, find the sample Root CA Signing Key and expand its scoring breakdown. The key signs certificates and the signing trust lasts for years. Inspect its retention contribution and see why the HNDL part is left out, then open the Priority Map and record the replacement signature profile for the sample national security system.',
       badge: 'Methodology',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -81,7 +81,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
       badge: 'Workshop',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'Compare the assets’ displayed scores, urgency bands and contributing factors under your selected weights and framework flags. Changing those assumptions can change the order; an illustrative Low result does not establish that migration can safely wait. Check the applicable system scope and dated source guidance before using a framework or date to prioritise work. An industry label or an illustrative score does not establish which requirements apply or that they have been met. Export your Priority Map as Markdown to discuss its assumptions with your security team.',
+        'Compare the assets’ displayed scores, urgency bands and contributing factors under your selected weights and framework flags. Changing those assumptions can change the order; an illustrative Low result does not establish that migration can safely wait. Check the applicable system scope and dated source guidance before using a framework or date to prioritize work. An industry label or an illustrative score does not establish which requirements apply or that they have been met. Export your Priority Map as Markdown to discuss its assumptions with your security team.',
       evidenceCheck:
         'Use the exported Markdown only as an educational planning template. In production, back each priority rank with a verified cryptographic inventory (CBOM), legal applicability sign-off, and documented CRQC/confidentiality-period assumptions.',
       config: { step: 0 },
@@ -100,7 +100,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these real-world scenarios to apply data classification, compliance mapping,
           risk methodology comparison, and sensitivity scoring. Each exercise pre-configures the
-          Workshop to the relevant step — click &quot;Load &amp; Run&quot; to begin.
+          Workshop to the relevant step — click &quot;Open step&quot; to begin.
         </p>
       </div>
 

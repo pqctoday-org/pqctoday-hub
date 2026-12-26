@@ -31,7 +31,7 @@ export function EstimateNote({ what, basis, className = '' }: EstimateNoteProps)
       <Calculator className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-warning" aria-hidden="true" />
       <span>
         <span className="font-medium text-foreground">Our estimate</span> — {what}
-        {basis ? ` ${basis}` : ''} These figures are this site&rsquo;s own modelling, not a value
+        {basis ? ` ${basis}` : ''} These figures are this site&rsquo;s own modeling, not a value
         quoted from a standard or report.
       </span>
     </p>

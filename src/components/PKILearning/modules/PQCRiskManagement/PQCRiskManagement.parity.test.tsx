@@ -3,7 +3,7 @@
  * Render-parity golden test for the PQCRiskManagement ModuleShell conversion
  * (A2 hard tail). Captured against the PRE-conversion module; must stay green
  * after it adopts <ModuleShell> with the onReset slot (the original Reset
- * cleared the FC-held riskEntries register), proving behaviour-preservation.
+ * cleared the FC-held riskEntries register), proving behavior-preservation.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'

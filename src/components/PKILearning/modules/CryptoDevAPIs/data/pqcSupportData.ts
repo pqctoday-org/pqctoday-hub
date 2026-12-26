@@ -2,7 +2,7 @@
 
 /**
  * Single source of truth for "which runtime / library supports which
- * standardised PQC algorithm" in this module.
+ * standardized PQC algorithm" in this module.
  *
  * RUNTIME_SUPPORT is the table. Every other data file in the module
  * (languageData, apiData, migrationData, the API × algorithm matrix below,
@@ -70,7 +70,6 @@ const GO_127 = 'https://go.dev/doc/go1.27'
 const PYCA = 'https://cryptography.io/en/latest/changelog/'
 const DOTNET_API = 'https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.'
 const CNG_IDS = 'https://learn.microsoft.com/en-us/windows/win32/seccng/cng-algorithm-identifiers'
-const DOTNET_10_PQC = 'https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/libraries'
 const OPENSSL_35 = 'https://openssl-library.org/news/openssl-3.5-notes/'
 const BC_JAVA = 'https://www.bouncycastle.org/download/bouncy-castle-java/'
 
@@ -185,12 +184,12 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     runtime: '.NET 10',
     api: 'System.Security.Cryptography.MLDsa',
     algorithm: 'ML-DSA',
-    status: 'experimental',
+    status: 'stable',
     minVersion: '.NET 10',
     backend:
-      'Needs OpenSSL 3.5+ on Linux, or Windows with CNG PQC support. Check MLDsa.IsSupported. Microsoft marks MLDsa [Experimental] under SYSLIB5006 in .NET 10.',
+      'Needs OpenSSL 3.5+ on Linux, or Windows with CNG PQC support. Check MLDsa.IsSupported. The MLDsa class is not [Experimental]; its pre-hash, external-mu, and PKCS#8, SubjectPublicKeyInfo and PEM import/export methods are (SYSLIB5006).',
     protocolNote: 'Certificate and TLS use depend on the platform X.509 and TLS stacks.',
-    evidenceUrl: DOTNET_10_PQC,
+    evidenceUrl: `${DOTNET_API}mldsa?view=net-10.0`,
     checkedDate: CHECKED,
     sampleId: 'dotnet-mldsa',
     codeSnippet: 'using MLDsa key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);',
@@ -281,7 +280,7 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     status: 'stable',
     minVersion: 'Windows 11 24H2 (desktop apps; BCRYPT identifiers; verify target build/provider)',
     backend:
-      'Microsoft lists BCRYPT_MLKEM support beginning with Windows 11 24H2. The documented end-to-end BCrypt sample is marked prerelease. This describes the primitive API; verify the target build and provider. It does not establish NCrypt/KSP persisted-key support.',
+      'Microsoft lists BCRYPT_MLKEM support beginning with Windows 11 24H2. This describes the primitive API; verify the target build and provider. It does not establish NCrypt/KSP persisted-key support.',
     protocolNote:
       'A CNG primitive does not by itself mean Schannel negotiates ML-KEM in TLS; check the Schannel documentation for your Windows build.',
     evidenceUrl: CNG_IDS,
@@ -296,7 +295,7 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     status: 'stable',
     minVersion: 'Windows 11 24H2 (desktop apps; BCRYPT identifiers; verify target build/provider)',
     backend:
-      'Microsoft lists BCRYPT_MLDSA support beginning with Windows 11 24H2. The documented end-to-end BCrypt sample is marked prerelease. This describes the primitive API; verify the target build and provider. It does not establish NCrypt/KSP persisted-key support.',
+      'Microsoft lists BCRYPT_MLDSA support beginning with Windows 11 24H2. This describes the primitive API; verify the target build and provider. It does not establish NCrypt/KSP persisted-key support.',
     protocolNote:
       'BCrypt primitive availability does not establish NCrypt/KSP persisted-key, certificate, or Schannel TLS support; verify each API and negotiated protocol on the target build.',
     evidenceUrl: CNG_IDS,
@@ -326,7 +325,7 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     status: 'stable',
     minVersion: 'OpenSSL 3.5.0 (April 2025)',
     backend:
-      'Native in the default provider. oqsprovider is only for OpenSSL before 3.5 or for algorithms that are not standardised.',
+      'Native in the default provider. oqsprovider is only for OpenSSL before 3.5 or for algorithms that are not standardized.',
     protocolNote: 'OpenSSL 3.5 default TLS key shares offer X25519MLKEM768 and X25519.',
     evidenceUrl: OPENSSL_35,
     checkedDate: CHECKED,
@@ -340,7 +339,7 @@ export const RUNTIME_SUPPORT: RuntimeSupportRow[] = [
     status: 'stable',
     minVersion: 'OpenSSL 3.5.0 (April 2025)',
     backend:
-      'Native in the default provider. oqsprovider is only for OpenSSL before 3.5 or for algorithms that are not standardised.',
+      'Native in the default provider. oqsprovider is only for OpenSSL before 3.5 or for algorithms that are not standardized.',
     protocolNote: 'Usable in X.509 certificates and CMS through the normal EVP interfaces.',
     evidenceUrl: OPENSSL_35,
     checkedDate: CHECKED,
@@ -431,7 +430,7 @@ export function getRuntimeRows(runtimeId: RuntimeId): RuntimeSupportRow[] {
   return RUNTIME_SUPPORT.filter((r) => r.runtimeId === runtimeId)
 }
 
-/** True when the runtime itself (not a third-party add-on) ships at least one standardised PQC algorithm. */
+/** True when the runtime itself (not a third-party add-on) ships at least one standardized PQC algorithm. */
 export function runtimeHasNativePqc(runtimeId: RuntimeId): boolean {
   return getRuntimeRows(runtimeId).some(
     (r) => r.status === 'stable' || r.status === 'experimental' || r.status === 'preview'
@@ -582,7 +581,7 @@ const OTHER_CELLS: PQCSupportCell[] = [
     algorithmId: 'fn-dsa',
     status: 'third-party-only',
     version: 'via oqsprovider',
-    notes: 'Not native; oqsprovider (liboqs) exposes Falcon, which is not labelled FN-DSA',
+    notes: 'Not native; oqsprovider (liboqs) exposes Falcon, which is not labeled FN-DSA',
   },
   {
     apiId: 'openssl',
@@ -701,7 +700,7 @@ const OTHER_CELLS: PQCSupportCell[] = [
     status: 'stable',
     version: '1.74+',
     notes:
-      'Falcon, integrated in the BC provider from 1.74 (not labelled FN-DSA; FIPS 206 not published)',
+      'Falcon, integrated in the BC provider from 1.74 (not labeled FN-DSA; FIPS 206 not published)',
   },
   {
     apiId: 'bouncy-castle',
@@ -838,7 +837,7 @@ export const ROADMAP_EVENTS: RoadmapEvent[] = [
     apiId: '.NET',
     date: '2025-Q4',
     event:
-      '.NET 10: MLKem; MLDsa, SlhDsa and CompositeMLDsa APIs marked [Experimental] (SYSLIB5006)',
+      '.NET 10: MLKem and MLDsa (some methods [Experimental]); SlhDsa and CompositeMLDsa classes [Experimental] (SYSLIB5006)',
     algorithms: ['ml-kem', 'ml-dsa', 'slh-dsa'],
   },
   {
@@ -858,7 +857,7 @@ export const ROADMAP_EVENTS: RoadmapEvent[] = [
     apiId: 'ksp-cng',
     date: '2025-Q4',
     event:
-      'Windows 11 24H2 CNG identifiers list ML-KEM and ML-DSA support. The current BCrypt samples are marked prerelease; primitive support does not establish NCrypt/KSP persistence or Schannel TLS integration. SLH-DSA is not implemented by the default provider.',
+      'Windows 11 24H2 CNG identifiers list ML-KEM and ML-DSA support. Primitive support does not establish NCrypt/KSP persistence or Schannel TLS integration. SLH-DSA is not implemented by the default provider.',
     algorithms: ['ml-kem', 'ml-dsa'],
   },
   {

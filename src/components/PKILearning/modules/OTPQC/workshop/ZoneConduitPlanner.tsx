@@ -312,7 +312,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
             so the signing roots have to move years before that day.
           </p>
           <p>
-            Their command traffic is a different story: most installed field protocols still trust
+            Their command traffic is a different story: many installed field protocols still trust
             anyone with network or physical access, so the planner defaults L0–L1 commands to
             &ldquo;none&rdquo; and flags them as a present-day gap. That is fixed with classical
             authentication or an authenticating gateway, not with PQC.

@@ -32,7 +32,7 @@ describe('shared executive print boundary', () => {
     expect(container.textContent).not.toContain('RECIPIENT-')
     expect(container.textContent).not.toContain('987,654,321')
     expect(
-      screen.getByText(/programme ownership and interactive ROI scenarios are not included/)
+      screen.getByText(/program ownership and interactive ROI scenarios are not included/)
     ).toBeTruthy()
     expect(container.textContent).toContain('Fictional sender')
   })

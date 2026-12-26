@@ -186,7 +186,7 @@ describe('legend: what the links mean', () => {
     const defs = within(legend)
       .getAllByRole('definition')
       .map((d) => d.textContent)
-    expect(defs[0]).toMatch(/comes from the organisation the arrow points to/)
+    expect(defs[0]).toMatch(/comes from the organization the arrow points to/)
     expect(defs[1]).toMatch(/newer edition replaces the older edition the arrow points to/)
     expect(defs[1]).toMatch(/draft is never shown as replacing anything/)
     // The line samples are decoration; the names carry the meaning.

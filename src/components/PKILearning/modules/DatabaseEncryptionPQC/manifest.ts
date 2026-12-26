@@ -22,7 +22,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'tde-migration-planner',
-    text: 'Step through the TDE Migration Planner: the AES-256 master key is re-wrapped under ML-KEM, and you see what the database has to re-encrypt — the key hierarchy, not the data.',
+    text: 'Step through the TDE Migration Planner: in its backup exercise a data key moves from one AES wrapping key to another, the data is not re-encrypted, and an older backup still needs the old key.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.DatabaseEncryptionPQCModule })),

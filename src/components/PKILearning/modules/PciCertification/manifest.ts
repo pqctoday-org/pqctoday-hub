@@ -19,7 +19,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'pci-certification',
   whyThisMatters:
-    'A PCI PTS HSM approval proves one device, and the PIN, P2PE and KMO standards govern how it is operated. A payment HSM that adds PQC needs its own PCI route, and a FIPS 140-3 certificate is not a PCI approval.',
+    'A PCI PTS HSM approval covers one device model, and the PIN, P2PE and KMO standards govern how it is operated. A payment HSM that adds PQC needs its own PCI route, and a FIPS 140-3 certificate is not a PCI approval.',
   learnSections: [
     { id: 'pci-pts-approval', label: 'PTS HSM device approval' },
     { id: 'pci-v5-changes', label: 'What PTS HSM v5.0 changed' },

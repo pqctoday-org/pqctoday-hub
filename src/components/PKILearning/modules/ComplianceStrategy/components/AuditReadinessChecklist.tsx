@@ -503,7 +503,7 @@ export function renderExceptionsAndEvidenceMd(
   return md
 }
 
-// Structured CSV (all 30 checklist items + Exceptions + Evidence, section-labelled)
+// Structured CSV (all 30 checklist items + Exceptions + Evidence, section-labeled)
 // so `.csv` opens as real spreadsheet rows, not pipe text. Mirrors the pattern in
 // ComplianceTimelineBuilder (Audit C5).
 function renderAuditCsv(

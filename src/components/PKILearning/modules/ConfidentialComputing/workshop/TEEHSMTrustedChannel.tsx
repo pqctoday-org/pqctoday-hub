@@ -201,14 +201,17 @@ const KEY_SIZE_BYTES: Record<string, number> = {
 const formatKeySize = (bytes: number | undefined) =>
   bytes === undefined ? 'N/A' : `~${bytes.toLocaleString()} B`
 
-// FIPS 204 Table 2: ML-DSA public and private key sizes in bytes, per parameter set.
+// FIPS 204 Table 2: ML-DSA public key, private key and signature sizes in bytes, per parameter set.
 // The provisioning steps below read these for the signing algorithm of the chosen
 // integration (ML-DSA-65 for some vendors, ML-DSA-87 for others) instead of printing
 // one fixed size for every pairing.
-const ML_DSA_KEY_BYTES = new Map<string, { publicKey: number; privateKey: number }>([
-  ['ML-DSA-44', { publicKey: 1312, privateKey: 2560 }],
-  ['ML-DSA-65', { publicKey: 1952, privateKey: 4032 }],
-  ['ML-DSA-87', { publicKey: 2592, privateKey: 4896 }],
+const ML_DSA_KEY_BYTES = new Map<
+  string,
+  { publicKey: number; privateKey: number; signature: number }
+>([
+  ['ML-DSA-44', { publicKey: 1312, privateKey: 2560, signature: 2420 }],
+  ['ML-DSA-65', { publicKey: 1952, privateKey: 4032, signature: 3309 }],
+  ['ML-DSA-87', { publicKey: 2592, privateKey: 4896, signature: 4627 }],
 ])
 // AES-256-GCM wrapping adds a 12-byte IV and a 16-byte authentication tag (NIST SP 800-38D).
 const GCM_WRAP_OVERHEAD_BYTES = 12 + 16
@@ -223,14 +226,21 @@ function buildProvisioningSteps(
   const kem = pqcMode ? (integration.pqcKEM ?? 'Not available') : integration.currentKEM
   // Same fallback as the "keypair generation" label below when an integration names no ML-DSA set.
   const mlDsaSet = integration.pqcSigningAlgo ?? 'ML-DSA-65'
-  const mlDsaBytes = ML_DSA_KEY_BYTES.get(mlDsaSet) ?? { publicKey: 1952, privateKey: 4032 }
+  const mlDsaBytes = ML_DSA_KEY_BYTES.get(mlDsaSet) ?? {
+    publicKey: 1952,
+    privateKey: 4032,
+    signature: 3309,
+  }
+  const kemCiphertextBytes = KEY_SIZE_BYTES[integration.pqcKEM ?? 'ML-KEM-768']
+  // A certificate carries at least a public key and the issuer's signature.
+  const certBytes = mlDsaBytes.publicKey + mlDsaBytes.signature
 
   return [
     {
       title: 'HSM generates keypair',
       description: `The HSM generates an asymmetric keypair using the configured algorithm and prepares it for export.`,
       whyItMatters: pqcMode
-        ? 'Key generation inside the HSM ensures the private key never exists in plaintext outside tamper-resistant hardware. ML-DSA private keys are larger than classical keys — the HSM must support the PKCS#11 v3.2 ML-DSA mechanisms.'
+        ? 'Generating the key inside the HSM means it never leaves the HSM unwrapped. After the enclave unwraps it, it is in plaintext inside the enclave, protected by the TEE rather than by the HSM. ML-DSA private keys are larger than classical keys — the HSM must support the PKCS#11 v3.2 ML-DSA mechanisms.'
         : "Key generation inside the HSM ensures the private key is protected by hardware tamper controls. If generated outside (e.g., in software), an OS-level attacker could extract it before it reaches the TEE. Shor's algorithm can later break ECDSA — plan migration to ML-DSA.",
       crypto: pqcMode
         ? `${integration.pqcSigningAlgo ?? 'ML-DSA-65'} keypair generation`
@@ -246,27 +256,30 @@ function buildProvisioningSteps(
         ? "ML-KEM replaces the ECDH key exchange vulnerable to Shor's algorithm. An adversary recording this TLS session today cannot retroactively decrypt it once a CRQC is available (harvest-now-decrypt-later is mitigated). Forward secrecy is preserved per TLS 1.3."
         : 'The classical ECDH key exchange is quantum-vulnerable. An adversary recording this session can retroactively decrypt the wrapped key material when a cryptographically-relevant quantum computer (CRQC) is available — a harvest-now-decrypt-later (HNDL) attack.',
       crypto: `Key exchange: ${kem} | Auth: ${signingAlgo}`,
-      dataSize: pqcMode ? '~1.5 KB (ML-KEM ciphertext + cert)' : '~200 B (ECDH ephemeral + cert)',
+      dataSize: pqcMode
+        ? `More than ${(kemCiphertextBytes + certBytes).toLocaleString()} B (${kemCiphertextBytes.toLocaleString()} B ML-KEM ciphertext + an ${mlDsaSet} certificate of over ${certBytes.toLocaleString()} B)`
+        : '~200 B (ECDH ephemeral + cert)',
     },
     {
       title: 'Enclave receives wrapped key',
       description: `The wrapped private key material is transmitted over the established channel. The wrapping key is derived from the TLS session.`,
       whyItMatters:
-        'Wrapping ensures the key is never in plaintext during transit — even if the TLS channel is compromised at the application layer. The wrapping key is derived from the session so only the intended receiver can unwrap it. Without this step, the key is exposed to any process that can intercept the TLS payload.',
+        'Wrapping ensures the key is never in plaintext during transit — even if the TLS channel is compromised at the application layer. The wrapping key is derived from the session so only the intended receiver can unwrap it. Without this step, the key is exposed to any process that can intercept the TLS payload. This design step shows AES-256-GCM; the live demo uses AES Key Wrap (NIST SP 800-38F).',
       crypto: `AES-256-GCM key wrapping over ${kem} session`,
       dataSize: pqcMode
         ? `${(mlDsaBytes.privateKey + GCM_WRAP_OVERHEAD_BYTES).toLocaleString()} B (${mlDsaBytes.privateKey.toLocaleString()} B ${mlDsaSet} private key, FIPS 204, plus ${GCM_WRAP_OVERHEAD_BYTES} B of AES-256-GCM wrapping)`
         : '~100 B (wrapped ECDSA private key)',
     },
     {
-      title: 'Enclave unseals with sealing key',
-      description: `The enclave uses its hardware-derived sealing key to decrypt the wrapping layer and load the private key into protected memory.`,
+      title: 'Enclave unwraps the key',
+      description: `The enclave unwraps the private key with the session-derived wrapping key${pqcMode ? ' (from the ML-KEM shared secret)' : ''} and loads it into protected memory. It may then seal the key with its sealing key to store it.`,
       whyItMatters:
-        "The sealing key is derived from the enclave identity (MRENCLAVE/MRSIGNER) and CPU secrets — it only exists inside the enclave and cannot be extracted. This ensures only the exact, unmodified enclave code can access the provisioned key. The key size depends on the platform (SGX's sgx_get_key returns a 128-bit key); a 128-bit key (NIST Category 1) is about 2^64 iterations in the idealized Grover model, a thinner model margin than AES-256 (Category 5) and not a demonstrated break.",
-      crypto: 'AES-GCM sealing (hardware-derived key; key size per platform)',
+        "Only the two ends of the session can derive the wrapping key. To keep the unwrapped key across restarts, the enclave seals it: the sealing key is derived from the enclave identity (MRENCLAVE/MRSIGNER) and CPU secrets and is never given to the HSM. The key size depends on the platform (SGX's sgx_get_key returns a 128-bit key); a 128-bit key (NIST Category 1) is about 2^64 iterations in the idealized Grover model, a thinner model margin than AES-256 (Category 5) and not a demonstrated break.",
+      crypto:
+        'Unwrap with the session-derived key; optional AES-GCM sealing (hardware-derived key; key size per platform)',
       dataSize: pqcMode
         ? `${mlDsaBytes.privateKey.toLocaleString()} B ${mlDsaSet} private key (FIPS 204)`
-        : `~${integration.currentSigningAlgo.includes('P-384') ? 48 : 32} B (unsealed ${integration.currentSigningAlgo} private key)`,
+        : `~${integration.currentSigningAlgo.includes('P-384') ? 48 : 32} B (unwrapped ${integration.currentSigningAlgo} private key)`,
     },
   ]
 }
@@ -905,7 +918,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        Design and explore TEE-HSM integration architectures with mutual attestation and PQC key
+        Design and explore TEE-HSM integration architectures with mutual authentication and PQC key
         provisioning. Select a TEE vendor and HSM vendor to visualize the trusted channel.
       </p>
 
@@ -1060,7 +1073,9 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                 <div className="flex items-center gap-1 type-small text-muted-foreground">
                   <ArrowLeftRight size={10} />
                   <span>
-                    {integration.mutualAttestation ? 'Mutual Attestation' : 'No mutual attestation'}
+                    {integration.mutualAttestation
+                      ? 'Attestation + certificate check'
+                      : 'No attestation check'}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 w-full">
@@ -1662,7 +1677,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     </span>
                   </div>
                   <div>
-                    <span className="text-muted-foreground">Mutual attestation: </span>
+                    <span className="text-muted-foreground">Mutual authentication: </span>
                     <span
                       className={
                         integration.mutualAttestation

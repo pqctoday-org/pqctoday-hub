@@ -98,7 +98,9 @@ describe('role lesson handshake sizes come from the capture', () => {
 
 describe('role lessons carry no invented latency or approximate handshake sizes', () => {
   it.each(Object.entries(surfaces))('%s has no millisecond figure', (_name, body) => {
-    expect(body).not.toMatch(/\d\s?ms\b/i)
+    // A figure quoted from a named study is sourced, not invented.
+    const unsourced = body.replace(/one lab study \(arXiv [\d.]+\) found [^;]*;/g, '')
+    expect(unsourced).not.toMatch(/\d\s?ms\b/i)
     expect(body).not.toMatch(/\d\s?milliseconds?\b/i)
   })
 

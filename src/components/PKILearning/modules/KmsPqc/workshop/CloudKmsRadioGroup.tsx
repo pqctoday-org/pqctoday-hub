@@ -21,8 +21,8 @@ interface RadioGroupProps<T extends string> {
 
 /**
  * Native radio inputs drawn as pills. Using real radios keeps the arrow-key
- * behaviour, the group name and the checked state for assistive technology;
- * the check mark makes the selection visible without relying on colour.
+ * behavior, the group name and the checked state for assistive technology;
+ * the check mark makes the selection visible without relying on color.
  */
 export function CloudKmsRadioGroup<T extends string>({
   legend,

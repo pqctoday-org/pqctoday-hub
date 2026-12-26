@@ -256,7 +256,7 @@ const SIGNING_WORKFLOWS: Record<PackageType, SigningWorkflow> = {
           step: '4. Verify by hand (no apt support cited)',
           command:
             'openssl pkeyutl -verify -pubin -inkey ML-DSA-KEY-MyOrg.pem -rawin \\\n  -in Release -sigfile Release.mldsa65.sig\n\n# apt itself would keep trusting only what its OpenPGP verifier accepts.\n# Switching an archive to ML-DSA needs apt-side verification support;\n# this lesson cites no Debian or Ubuntu release that provides it.',
-          artifact: 'Signature checked by the lab command only; apt behaviour unchanged',
+          artifact: 'Signature checked by the lab command only; apt behavior unchanged',
         },
       ],
     },

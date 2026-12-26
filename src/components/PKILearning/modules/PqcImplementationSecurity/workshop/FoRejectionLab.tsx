@@ -33,7 +33,7 @@ const SCENARIO_META: Record<
     badge: 'Implicit Rejection Active',
     tone: 'border-primary/40 bg-primary/10 text-primary',
     summary:
-      'A single bit flipped in c causes K-PKE.Decrypt to yield corrupted m′, so re-encrypted c′ != c. Constant-time cmov silently selects pseudorandom K̄ = J(z || c) and returns OK — denying the attacker any validity oracle.',
+      'A single flipped bit in c usually still decrypts to the same m′, because decryption tolerates small noise. Re-encryption then reproduces the original ciphertext, which differs from the one received. Constant-time cmov silently selects pseudorandom K̄ = J(z || c) and returns OK — denying the attacker any validity oracle.',
     outcomeKey: 'K̄ = J(z || c) = 0xc4a1...5b09 (32 B pseudorandom key)',
     apiStatus: 'OK (0x00 — no mismatch error returned)',
     timingProfile: 'Constant — indistinguishable from valid decapsulation',
@@ -43,7 +43,7 @@ const SCENARIO_META: Record<
     badge: 'Vulnerable CCA Oracle',
     tone: 'border-status-error/50 bg-status-error/10 text-status-error',
     summary:
-      'Anti-pattern: early-exit memcmp stops at byte 0 and the API returns ERR_INVALID_CIPHERTEXT while skipping J(z || c). An active attacker uses the timing and error oracle to recover ML-KEM secret key coefficients.',
+      'Anti-pattern: early-exit memcmp stops at the first differing byte and the API returns ERR_INVALID_CIPHERTEXT while skipping J(z || c). An active attacker uses the timing and error oracle to recover ML-KEM secret key coefficients.',
     outcomeKey: 'None (aborted with error)',
     apiStatus: 'ERR_INVALID_CIPHERTEXT (leaks c != c′)',
     timingProfile: 'Variable — early exit + skipped SHAKE-256 J(z || c)',

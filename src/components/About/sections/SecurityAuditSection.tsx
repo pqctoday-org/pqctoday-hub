@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { motion } from 'framer-motion'
 import { ShieldCheck } from 'lucide-react'
 import { securityAuditDate } from '@/data/securityAuditData'
 import { formatDateStamp } from '@/lib/format'
@@ -8,12 +7,7 @@ export function SecurityAuditSection() {
   const lastAudited = securityAuditDate ? formatDateStamp(securityAuditDate) : 'date unavailable'
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.35 }}
-      className="glass-panel p-4 md:p-6"
-    >
+    <div className="glass-panel p-4 md:p-6">
       <div className="flex items-center gap-3 mb-6">
         <ShieldCheck className="text-primary" size={24} />
         <div>
@@ -54,6 +48,6 @@ export function SecurityAuditSection() {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

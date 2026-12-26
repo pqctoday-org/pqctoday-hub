@@ -46,7 +46,7 @@ const PARTS: WorkshopPart[] = [
     id: 'ssh-keys',
     title: 'Step 3: SSH Host Keys',
     description:
-      'Migrate SSH host keys to ML-DSA-65, update sshd_config, and manage known_hosts across your fleet.',
+      'Plan the move to post-quantum SSH host keys: the OpenSSH 10.6 composite type, ML-DSA drafts, sshd_config, and known_hosts across your fleet.',
     icon: Key,
     frame: {
       shows:
@@ -61,7 +61,7 @@ const PARTS: WorkshopPart[] = [
     id: 'package-signing',
     title: 'Step 4: Package Signing',
     description:
-      'Migrate RPM and DEB package signing from GPG RSA-4096 to ML-DSA-65 with trust chain analysis.',
+      'Compare RPM and DEB signing: RPM can add a hybrid ML-DSA signature today, while the DEB path is a lab sketch. Includes trust chain analysis.',
     icon: Package,
     frame: {
       shows:

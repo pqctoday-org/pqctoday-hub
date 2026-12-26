@@ -100,7 +100,8 @@ export const IdentityProxySimulator: React.FC = () => {
             <p className="text-sm text-muted-foreground mt-1">
               The Identity Proxy successfully validated the ML-DSA-65 signature from the IdP,
               stripped it, and re-signed the SAML assertion with an RSA-2048 key. The legacy
-              application authenticated the user without needing a software update.
+              application authenticated the user without needing a software update. Illustration: no
+              cryptography runs.
             </p>
           </div>
         </div>
@@ -113,7 +114,7 @@ export const IdentityProxySimulator: React.FC = () => {
             <h4 className="type-block-title text-destructive">Authentication Failed</h4>
             <p className="text-sm text-muted-foreground mt-1">
               The legacy application received an assertion signed with an ML-DSA-65 signature
-              algorithm it does not recognise. Signature validation failed, and access was denied.
+              algorithm it does not recognize. Signature validation failed, and access was denied.
               Enable the Identity Proxy to translate the signature.
             </p>
           </div>

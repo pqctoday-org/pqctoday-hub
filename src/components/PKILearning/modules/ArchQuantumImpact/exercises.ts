@@ -32,7 +32,7 @@ export const ARCH_QUANTUM_EXERCISES: ArchExercise[] = [
     recommendedStep: 4,
     recommendedStepLabel: 'Step 5: Strangler Fig',
     decisionFocus:
-      'Sequence service-mesh ingress gateways and high-sensitivity east-west routes first, using a PQC API gateway to isolate legacy services that cannot upgrade immediately.',
+      'Prove the path on a low-risk canary, then move service-mesh ingress gateways and high-sensitivity east-west routes first, using a PQC API gateway to isolate legacy services that cannot upgrade immediately.',
     evidenceToVerify:
       'Capture negotiated TLS key-exchange groups (e.g., X25519MLKEM768) in mesh telemetry, verify fallback and retry behavior under packet fragmentation, and measure P99 handshake latency on representative staging traffic.',
   },

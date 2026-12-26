@@ -10,10 +10,10 @@ In this module's reading, organizations use ML-KEM for key encapsulation (envelo
 
 ## What to remember from KMS & PQC
 
-Because post-quantum algorithms cannot share one key pair between encryption and signing, organisations that used dual-purpose keys will need more keys, and must upgrade their centralized Key Management Systems (KMS) architecture. This infrastructure must be capable of generating, storing, and transmitting these new, significantly larger quantum-safe keys.
+Because post-quantum algorithms cannot share one key pair between encryption and signing, organizations that used dual-purpose keys will need more keys, and must upgrade their centralized Key Management Systems (KMS) architecture. This infrastructure must be capable of generating, storing, and transmitting these new, significantly larger quantum-safe keys.
 
 ## How KMS & PQC is changing in practice
 
-Cloud providers and Hardware Security Module (HSM) vendors are redesigning their platforms to support the massive throughput required to manage millions of these new, specialized Post-Quantum keys securely.
+Cloud providers and Hardware Security Module (HSM) vendors are adding support for these new post-quantum keys to their platforms, step by step.
 
 Some key services also hold back a key until the program asking for it proves what it is running. Azure Key Vault's Secure Key Release and AWS KMS used with Nitro Enclaves both work this way: the service checks a signed attestation against a policy before it releases or allows use of the key.

@@ -39,7 +39,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Seven certification-engineering skills, from multi-scheme architecture to CBOM-to-certificate traceability, each with a target level, turned into a gap against your own self-rating.',
       limits:
-        "The skill list and target levels are the lesson's own judgement for a certification engineer, and the ratings are yours and are not stored as an assessment. Your employer's role may need a different mix.",
+        "The skill list and target levels are the lesson's own judgment for a certification engineer, and the ratings are yours and are not stored as an assessment. Your employer's role may need a different mix.",
       withYourTools:
         'Rate yourself honestly on each skill, then pick the largest gap and book a concrete piece of work that uses it, such as reading one module Security Policy end to end.',
     },

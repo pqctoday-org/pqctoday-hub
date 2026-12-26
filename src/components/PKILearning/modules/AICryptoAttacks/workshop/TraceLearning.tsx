@@ -36,7 +36,7 @@ export const TraceLearning: React.FC = () => {
           <p>
             All curves and separation scores below are computed in-browser from synthetic Gaussian
             pulses and pseudorandom noise. This lab contains zero real-device trace captures, zero
-            STM32/ChipWhisperer hardware parameters, and no trained ML model or weights artefact.
+            STM32/ChipWhisperer hardware parameters, and no trained ML model or weights artifact.
           </p>
         </ReadingNote>
 
@@ -56,7 +56,7 @@ export const TraceLearning: React.FC = () => {
               className="max-md:min-h-touch w-full accent-primary"
             />
             <p className="type-small text-muted-foreground">
-              Simulates desynchronisation across traces.
+              Simulates desynchronization across traces.
             </p>
           </div>
 

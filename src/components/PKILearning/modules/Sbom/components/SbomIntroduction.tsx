@@ -78,9 +78,9 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Link to="/learn/cbom" className="text-primary underline underline-offset-2">
             CBOM module
           </Link>
-          &apos;s job, one layer up. An SBOM lists software components. A CBOM records cryptographic
-          assets and related properties; discovery can also require scanners, certificate and key
-          inventories, runtime observation, and manual investigation.
+          &apos;s job. An SBOM lists software components. A CBOM records cryptographic assets and
+          related properties; discovery can also require scanners, certificate and key inventories,
+          runtime observation, and manual investigation.
         </p>
       </Section>
 
@@ -97,9 +97,10 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="view" />
           General software inventory does not establish a complete cryptographic asset inventory.
-          CycloneDX includes a cryptographic-asset model; the extension and the SPDX-vs-CycloneDX
-          trade-off <em>for a crypto inventory specifically</em> are covered in the CBOM module.
-          CycloneDX&apos;s own cross-tool algorithm/curve naming registry is covered in the{' '}
+          CycloneDX includes a cryptographic-asset model (CBOM); that model and the
+          SPDX-vs-CycloneDX trade-off <em>for a crypto inventory specifically</em> are covered in
+          the CBOM module. CycloneDX&apos;s own cross-tool algorithm/curve naming registry is
+          covered in the{' '}
           <Link to="/learn/crypto-registry" className="text-primary underline underline-offset-2">
             CycloneDX Cryptography Registry module
           </Link>
@@ -130,8 +131,8 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             <em>2026 Minimum Elements for a Software Bill of Materials</em>
           </Link>
           , v2.1 — co-authored with NSA, FBI, and 15 international partner cyber agencies. It
-          revises or replaces several 2021 fields and adds ten new elements; it is not a strict
-          superset. See the next section for what changed and why.
+          revises or replaces several 2021 fields and adds ten new elements; some 2021 items are
+          renamed or removed. See the next section for what changed and why.
         </p>
       </Section>
 
@@ -154,6 +155,13 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           built against the 2021 baseline against Appendix B.
         </p>
         <p>
+          <Badge kind="std" />
+          CISA&apos;s 2026 guidance says an SBOM should include all components, including transitive
+          ones (the dependencies of dependencies), and that its author should say when missing
+          information is unknown or withheld. The EU Cyber Resilience Act&apos;s legal minimum is at
+          least the top-level dependencies.
+        </p>
+        <p>
           <Badge kind="view" />
           Generator features and output change by release, ecosystem, lock file, and configuration.
           A supported format does not guarantee that every value is present or that an SBOM meets a
@@ -171,22 +179,23 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </div>
       </Section>
 
-      <Section id="sbom-vex" icon={Bug} title="VEX closes the vulnerability-triage gap">
+      <Section id="sbom-vex" icon={Bug} title="VEX helps with vulnerability triage">
         <p>
           <Badge kind="std" />
           An SBOM lists components; it does not determine whether a vulnerable code path is
           reachable in a particular product.{' '}
-          <strong>VEX (Vulnerability Exploitability eXchange)</strong> — Profile 5 of{' '}
-          <strong>OASIS CSAF 2.0</strong> — closes that gap with a machine-readable product status
-          and supporting rationale for a vulnerability. CSAF&apos;s VEX profile includes statuses
-          such as known affected, known not affected, fixed, or under investigation. A VEX statement
-          supports triage; it does not prove by itself that a vulnerability is or is not
-          exploitable.
+          <strong>VEX (Vulnerability Exploitability eXchange)</strong> helps close that gap with a
+          machine-readable product status for a vulnerability. VEX can be written in several
+          formats; one is Profile 5 of <strong>OASIS CSAF 2.0</strong>. That profile includes
+          statuses such as known affected, known not affected, fixed, or under investigation, and
+          requires a justification for &ldquo;not affected&rdquo; and an action for
+          &ldquo;affected&rdquo;. A VEX statement supports triage; it does not prove by itself that
+          a vulnerability is or is not exploitable.
         </p>
         <p>
-          <Badge kind="view" />
-          Product status and justification can help teams prioritize investigation. Validate the
-          statement against the product version and evidence available to your organization.
+          <Badge kind="view" />A product status, with its justification or action, can help teams
+          prioritize investigation. Validate the statement against the product version and evidence
+          available to your organization.
         </p>
       </Section>
 
@@ -199,11 +208,15 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           M-23-16 and states that agencies may choose to adopt contractual terms requiring a
           software producer to provide a current SBOM upon request; this depends on the agency and
           contract rather than imposing a blanket rule that every federal software vendor must
-          provide one. The <strong>EU Cyber Resilience Act</strong> (Regulation EU 2024/2847)
-          requires manufacturers of in-scope products with digital elements to document components
-          and vulnerabilities, including an SBOM in a commonly used machine-readable format covering
-          at least top-level dependencies. Its general application date is{' '}
-          <strong>11 December 2027</strong>, with earlier dates for specified provisions.
+          provide one. Some US law does require an SBOM: section 524B of the{' '}
+          <strong>Federal Food, Drug, and Cosmetic Act</strong> (21 U.S.C. 360n-2) makes companies
+          that ask the FDA to authorize a connected medical device submit one covering its
+          commercial, open-source and off-the-shelf software components. The{' '}
+          <strong>EU Cyber Resilience Act</strong> (Regulation EU 2024/2847) requires manufacturers
+          of in-scope products with digital elements to document components and vulnerabilities,
+          including an SBOM in a commonly used machine-readable format covering at least top-level
+          dependencies. Its general application date is <strong>11 December 2027</strong>, with
+          earlier dates for specified provisions.
         </p>
         <p>
           <Badge kind="view" />
@@ -216,12 +229,12 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       <Section id="sbom-to-cbom" icon={ArrowRightLeft} title="Bridge: from SBOM to CBOM">
         <p>
           <Badge kind="view" />
-          In this module&apos;s staged model, an SBOM is a discovery input, not the CBOM output. A
-          crypto-discovery effort can cross-reference its component and dependency information
-          rather than assume it already describes cryptographic assets. US policy draws the same
-          distinction: CISA&apos;s July 2026 guidance defines minimum <em>SBOM</em> elements, while
-          Executive Order 14412 (22 Jun 2026) directs CISA to publish separate guidance on minimum{' '}
-          <em>CBOM</em> elements by 19 March 2027.
+          An SBOM is a discovery input, not the CBOM output. A crypto-discovery effort can
+          cross-reference its component and dependency information rather than assume it already
+          describes cryptographic assets. US policy draws the same distinction: CISA&apos;s July
+          2026 guidance defines minimum <em>SBOM</em> elements, while Executive Order 14412 (22 Jun
+          2026) directs CISA to publish separate guidance on minimum <em>CBOM</em> elements by 19
+          March 2027.
         </p>
         <p>
           <Badge kind="view" />

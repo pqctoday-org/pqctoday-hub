@@ -291,8 +291,12 @@ describe('sealing key size and memory engine wording', () => {
     const next = screen.getByRole('button', { name: /Next/ })
     while (!(next as HTMLButtonElement).disabled) fireEvent.click(next)
     expect(
-      screen.getByText('AES-GCM sealing (hardware-derived key; key size per platform)')
+      screen.getByText(
+        'Unwrap with the session-derived key; optional AES-GCM sealing (hardware-derived key; key size per platform)'
+      )
     ).toBeVisible()
+    expect(screen.getByText('Enclave unwraps the key')).toBeVisible()
+    expect(screen.queryByText(/unseals with sealing key/)).toBeNull()
     expect(screen.queryByText(/AES-256-GCM sealing/)).toBeNull()
     expect(screen.getByText(/sgx_get_key returns a 128-bit key/)).toBeVisible()
     expect(screen.queryByText(/next-gen CPUs will require AES-256/)).toBeNull()
@@ -321,5 +325,23 @@ describe('sealing key size and memory engine wording', () => {
     expect(screen.getAllByText('No AES key documented')).toHaveLength(noneEngines.length)
     expect(screen.getAllByText(/key size not documented/)).toHaveLength(noneEngines.length)
     expect(screen.queryByText('Quantum Safe')).toBeNull()
+  })
+})
+
+describe('PQC provisioning sizes and custody wording', () => {
+  it('sizes the handshake from the ciphertext and a certificate, and keeps custody conditional', () => {
+    render(
+      <MemoryRouter>
+        <TEEHSMTrustedChannel />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Intel SGX + Thales Luna' }))
+    fireEvent.click(screen.getByRole('button', { name: 'PQC' }))
+    expect(screen.queryByText(/never exists in plaintext outside/)).toBeNull()
+    expect(screen.getByText(/never leaves the HSM unwrapped/)).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: /Next/ }))
+    // 1,088 B (ML-KEM-768 ciphertext) + 1,952 B key + 3,309 B signature
+    expect(screen.getByText(/More than 6,349 B/)).toBeVisible()
+    expect(screen.queryByText(/~1\.5 KB/)).toBeNull()
   })
 })

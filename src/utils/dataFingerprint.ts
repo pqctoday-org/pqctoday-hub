@@ -6,7 +6,7 @@ import { leadersData } from '../data/leadersData'
 import { timelineData, timelineEventPageUrl, eventLinkKey } from '../data/timelineData'
 import { complianceFrameworks, complianceMetadata } from '../data/complianceData'
 import { algorithmsData, loadedTransitionMetadata } from '../data/algorithmsData'
-import { authoritativeSources, sourcesMetadata } from '../data/authoritativeSourcesData'
+import { trustedSources, sourcesMetadata } from '../data/trustedSourcesData'
 import { certificationXrefs, xrefMetadata } from '../data/certificationXrefData'
 import { quizQuestions, quizMetadata } from '../data/quizDataLoader'
 import type { DataSourceId } from '../store/useVersionStore'
@@ -253,7 +253,7 @@ export function getDataSourceSummaries(changedSources: DataSourceId[]): DataSour
     authoritativeSources: () =>
       buildRefreshSummary(
         'authoritativeSources',
-        authoritativeSources.length,
+        trustedSources.length,
         sourcesMetadata?.filename ?? null
       ),
     certificationXref: () =>

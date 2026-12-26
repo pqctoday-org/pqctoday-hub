@@ -45,11 +45,11 @@ const PARTS: WorkshopPart[] = [
     icon: FileCheck,
     frame: {
       shows:
-        'That a signed model manifest proves only which bytes the publisher signed, and that detector and matcher results need their own labelled evaluation, where accuracy can hide a recall of zero.',
+        'That a signed model manifest proves only which bytes the publisher signed, and that detector and matcher results need their own labeled evaluation, where accuracy can hide a recall of zero.',
       limits:
         'The manifest check really runs ML-DSA-65 and SHA-256 in your browser, and the three primitive checks are two round trips (ML-DSA-65, AES-GCM) and one SHA-256 reference test. The observations, collapse scores and signing times are fictional or planning figures, not measurements of any product.',
       withYourTools:
-        "Sign one model file's SHA-256 digest with your own signing service, verify it on a second machine, and for any synthetic-content detector keep labelled examples to count its false positives and false negatives.",
+        "Sign one model file's SHA-256 digest with your own signing service, verify it on a second machine, and for any synthetic-content detector keep labeled examples to count its false positives and false negatives.",
     },
   },
   {
@@ -106,7 +106,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'How picking a transport, authentication method, message signature, session KEM and message format changes the estimated handshake size, message overhead and bandwidth of an agent-to-agent protocol.',
       limits:
-        'The sizes use fixed ML-KEM and ML-DSA parameter sizes, but latency and bandwidth are model estimates, and the star ratings are a teaching rubric. No handshake or interoperability check runs, and a KEM category does not rate the whole protocol.',
+        'The estimate uses the standard ML-KEM and ML-DSA sizes, but latency and bandwidth are model estimates, and the star ratings are a teaching rubric. No handshake or interoperability check runs, and a KEM category does not rate the whole protocol.',
       withYourTools:
         'Capture a real handshake between two of your agents with a packet tool, read the certificate and key-share sizes, and compare them with the estimate for the same choices.',
     },

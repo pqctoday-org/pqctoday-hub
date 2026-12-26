@@ -48,22 +48,22 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
       id: 'offline-vs-online',
       title: '2. Offline vs Online Quantum Attack Surface \u2014 Compare quantum-vulnerable steps',
       description:
-        'In the Transaction Simulator, compare Online mode with Offline CDA mode. Toggle the quantum exposure overlay for both. Count the quantum-vulnerable steps in each. Identify which mode has higher HNDL exposure.',
+        'In the Transaction Simulator, compare Online mode with Offline CDA mode. Toggle the quantum exposure overlay for both. Count the quantum-vulnerable steps in each. Identify which mode has harvest-now-decrypt-later (HNDL) exposure.',
       badge: 'Authentication',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Online mode has 2 quantum-vulnerable steps: the ICC certificate-chain verification during card authentication, and the TLS key exchange from terminal to acquirer. Issuer ARQC verification is NOT one of them — it is symmetric end to end. Offline CDA has 3 (ICC certificate verification, the combined AC+SDAD signature (Signed Dynamic Application Data), and the SDAD verification). Offline CDA is more dangerous because forged certificates enable counterfeit acceptance at any terminal without network connectivity. Online mode mitigates risk through real-time issuer authorization.',
+        'Online mode has 3 quantum-vulnerable steps: the ICC certificate-chain verification during card authentication, TLS from terminal to acquirer, and TLS between acquirer and network. Issuer ARQC verification is NOT one of them — it is symmetric end to end. Offline CDA has 3 (ICC certificate verification, the combined AC+SDAD signature (Signed Dynamic Application Data), and the SDAD verification). The counts match, but the risks differ. Online mode carries the HNDL exposure: TLS traffic recorded today could be decrypted later. Offline CDA has no HNDL exposure; its risk is forgery, once a quantum computer can break an issuer or payment-system key. Online mode also has real-time issuer authorization.',
       config: { step: 1 },
     },
     {
       id: 'cert-chain-size',
       title: '3. EMV Certificate Chain Size Impact \u2014 Compare RSA vs ML-DSA vs FN-DSA',
       description:
-        'In the Card Provisioning Visualizer, toggle between RSA-2048, ML-DSA-44, and FN-DSA-512 certificate chains. Compare the total chain size for the 3 levels (payment-system CA \u2192 Issuer \u2192 ICC); the terminal holds the payment-system CA public key, so the card itself carries the issuer and ICC certificates. Assess whether FN-DSA-512 fits within typical EMV card NVM constraints (32-64 KB).',
+        'In the Card Provisioning Visualizer, toggle between RSA (1984-bit), ML-DSA-44, and FN-DSA-512 certificate chains. Compare the total chain size for the 3 levels (payment-system CA \u2192 Issuer \u2192 ICC); the terminal holds the payment-system CA public key, so the card itself carries the issuer and ICC certificates. Decide what you would need to know about a card chip and its application before saying that FN-DSA-512 fits.',
       badge: 'Provisioning',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'RSA-2048 chain: ~1.2 KB (3 \u00d7 384 B). ML-DSA-44 chain: ~11.5 KB (3 \u00d7 3,832 B, each a 2,420 B signature + 1,312 B key + ~100 B of fields). FN-DSA-512: ~5.1 KB (3 \u00d7 1,687 B, each a 666 B signature + 897 B key + ~124 B of fields). The card itself carries only the issuer and ICC certificates (about 0.8 KB for RSA, 7.7 KB for ML-DSA-44, 3.4 KB for FN-DSA-512). FN-DSA is ~2.3\u00d7 smaller than ML-DSA but 4.4\u00d7 larger than RSA. At 5.1 KB, FN-DSA is smaller than ML-DSA at 11.5 KB; whether either fits depends on the chip and the application profile (the 32-64 KB card NVM range is this module\u2019s assumption). FIPS 206 standardization for FN-DSA (Falcon) is still pending, so it is not yet a deployable option.',
+        'RSA chain at EMV\u2019s 1984-bit maximum: 744 B (3 \u00d7 248 B, short key remainders not counted). ML-DSA-44 chain: 11,496 B (3 \u00d7 3,832 B, each a 2,420 B signature + 1,312 B key + ~100 B of fields). FN-DSA-512: 5,061 B (3 \u00d7 1,687 B, each a 666 B signature + 897 B key + ~124 B of fields). The card itself carries only the issuer and ICC certificates (about 496 B for RSA, 7,664 B for ML-DSA-44, 3,374 B for FN-DSA-512). FN-DSA is ~2.3\u00d7 smaller than ML-DSA but ~6.8\u00d7 larger than RSA. The post-quantum sizes are estimates, not an EMV format. Whether either fits depends on the chip and the application profile: IDEMIA researchers note that such chips usually have several hundred kilobytes of flash memory, yet Dilithium-5 data did not fit their prototype application. FIPS 206 standardization for FN-DSA (Falcon) is still pending, so it is not yet a deployable option.',
       config: { step: 2 },
     },
     {
@@ -119,7 +119,7 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
       badge: 'Regulation',
       badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
       observe:
-        'Financial-sector bodies publish roadmaps and operational-resilience expectations rather than CNSA 2.0-style algorithm mandates. DORA and NIS2 impose cyber risk-management and state-of-the-art cryptography duties, while the EU NIS CG Coordinated Implementation Roadmap v1.1 sets horizontal Member State transition milestones (end-2030 high-risk, 2035 overall) without naming specific algorithms.',
+        'Financial-sector bodies publish roadmaps and operational-resilience expectations rather than CNSA 2.0-style algorithm mandates. DORA and NIS2 impose cyber risk-management duties, and expect firms to keep up with advances in cryptanalysis, while the EU NIS CG Coordinated Implementation Roadmap v1.1 sets horizontal Member State transition milestones (end-2030 high-risk, 2035 overall) without naming specific algorithms.',
       config: { step: 7 },
     },
   ]
@@ -137,7 +137,7 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
           Work through these scenarios to explore payment network comparisons, EMV transaction
           flows, card provisioning, tokenization, DUKPT key management, PQC migration planning,
           interbank settlement exposure, and sector regulation. Each exercise opens the matching
-          Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

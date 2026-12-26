@@ -123,7 +123,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
         <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <Cpu size={20} className="mx-auto text-primary mb-1" />
           <div className="type-stat">{stats.totalECUs}</div>
-          <div className="text-xs text-muted-foreground">Total ECUs</div>
+          <div className="text-xs text-muted-foreground">Security-relevant ECUs</div>
         </div>
         <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <ShieldAlert size={20} className="mx-auto text-status-error mb-1" />
@@ -158,7 +158,9 @@ export const VehicleArchitectureMapper: React.FC = () => {
               <div className="text-sm font-semibold text-foreground">
                 {VEHICLE_TYPE_LABELS[vt.id]}
               </div>
-              <div className="text-xs text-muted-foreground mt-1">{vt.totalECUs} ECUs</div>
+              <div className="text-xs text-muted-foreground mt-1">
+                {vt.totalECUs} security-relevant ECUs
+              </div>
               <div className="text-xs text-muted-foreground">{vt.autonomyLevel}</div>
             </Button>
           ))}

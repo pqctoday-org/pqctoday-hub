@@ -457,7 +457,7 @@ export const ACVPValidator: React.FC = () => {
           responses the server checks <Cite s="acvpSpec" at="§8, §12.4" />. Those are not the{' '}
           <code className="type-small">.req</code>/<code className="type-small">.rsp</code> files of
           the older CAVS tool. The suite below runs selected public NIST ACVP-Server reference
-          samples and other labelled tests locally — no ACVTS session, verdict or certificate is
+          samples and other labeled tests locally — no ACVTS session, verdict or certificate is
           involved.
         </p>
       </div>

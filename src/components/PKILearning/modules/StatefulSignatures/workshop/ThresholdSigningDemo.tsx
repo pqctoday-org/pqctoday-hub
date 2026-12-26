@@ -277,8 +277,8 @@ export const ThresholdSigningDemo: React.FC = () => {
               <p className="text-sm text-muted-foreground">
                 A trusted dealer generates an LMS key pair and splits the Winternitz OTS tables into
                 shares using a PRF. Each trustee receives a secret share. The Common Reference Value
-                (CRV) holds correction values for each Merkle tree node; it is published and
-                accessible to an aggregator.
+                (CRV) holds correction values for each one-time key; it is published and accessible
+                to an aggregator.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -304,16 +304,9 @@ export const ThresholdSigningDemo: React.FC = () => {
                     CRV (Published)
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Correction values for each tree node (toy demo tree H=
-                    {paramSet?.treeHeight ?? 5}). Kelsey, Lucks &amp; Lang (2025) report roughly
-                    0.1–10 GiB across typical single-tree parameters; our illustrative {t}-of-{n}{' '}
-                    scaling estimate for H=20 is{' '}
-                    {n <= 3
-                      ? CRV_SIZE_TABLE[1].twoOfThree
-                      : n <= 5
-                        ? CRV_SIZE_TABLE[1].threeOfFive
-                        : CRV_SIZE_TABLE[1].fiveOfTen}
-                    .
+                    Correction values for each one-time key. The authors measured 0.6 to 8.5 GiB for
+                    32,768 keys, depending on the hash length and W. This demo tree has height{' '}
+                    {paramSet?.treeHeight ?? 5}.
                   </p>
                   <div className="space-y-1">
                     {Array.from({ length: 4 }, (_, i) => (
@@ -337,7 +330,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                     Trustees ({n})
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Each receives a secret share of the OTS key material.
+                    Each receives a short secret key and derives its shares from it.
                   </p>
                   <div className="space-y-1">
                     {trustees.map((tr) => (
@@ -516,24 +509,20 @@ export const ThresholdSigningDemo: React.FC = () => {
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Network size={16} className="text-primary" />
-              <h4 className="type-block-title">CRV Size vs. Tree Height &amp; HSS Levels</h4>
+              <h4 className="type-block-title">CRV size by number of keys and W</h4>
             </div>
             <p className="text-xs text-muted-foreground">
-              Kelsey, Lucks &amp; Lang (<em>Communications in Cryptology</em>, 2025) report roughly{' '}
-              <strong>0.1–10 GiB</strong> for typical single-tree LMS parameters and mark
-              multi-level HSS hypertrees impractical. The per-coalition cells below are an{' '}
-              <strong>illustrative scaling model</strong> (proportional to 2<sup>H</sup> leaves and
-              C = (n choose t) coalitions within that 0.1–10 GiB envelope), not per-configuration
-              measurements from the paper.
+              Sizes measured by Kelsey, Lang &amp; Lucks (<em>Communications in Cryptology</em>,
+              2025, Table 1) for 3 signers per coalition. The size grows in step with the number of
+              one-time keys, not with the number of coalitions.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-muted-foreground border-b border-border">
                     <th className="text-left py-1 pr-2 font-medium">Scheme / Params</th>
-                    <th className="text-right py-1 px-1 font-medium">2-of-3</th>
-                    <th className="text-right py-1 px-1 font-medium">3-of-5</th>
-                    <th className="text-right py-1 pl-1 font-medium">5-of-10</th>
+                    <th className="text-right py-1 px-1 font-medium">W=4</th>
+                    <th className="text-right py-1 pl-1 font-medium">W=8</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -544,22 +533,17 @@ export const ThresholdSigningDemo: React.FC = () => {
                     >
                       <td className="py-1 pr-2 text-foreground">
                         <div>{row.label}</div>
-                        <div className="type-small text-muted-foreground">{row.paramBasis}</div>
+                        <div className="type-small text-muted-foreground">{row.basis}</div>
                       </td>
                       <td
-                        className={`text-right py-1 px-1 font-mono ${row.twoOfThree === 'Impractical' ? 'text-status-error' : 'text-foreground'}`}
+                        className={`text-right py-1 px-1 font-mono ${row.practical ? 'text-foreground' : 'text-status-error'}`}
                       >
-                        {row.twoOfThree}
+                        {row.w4}
                       </td>
                       <td
-                        className={`text-right py-1 px-1 font-mono ${row.threeOfFive === 'Impractical' ? 'text-status-error' : 'text-foreground'}`}
+                        className={`text-right py-1 pl-1 font-mono ${row.practical ? 'text-foreground' : 'text-status-error'}`}
                       >
-                        {row.threeOfFive}
-                      </td>
-                      <td
-                        className={`text-right py-1 pl-1 font-mono ${row.fiveOfTen === 'Impractical' ? 'text-status-error' : 'text-foreground'}`}
-                      >
-                        {row.fiveOfTen}
+                        {row.w8}
                       </td>
                     </tr>
                   ))}
@@ -575,10 +559,10 @@ export const ThresholdSigningDemo: React.FC = () => {
               <h4 className="type-block-title">Why Not HSS Multi-Level?</h4>
             </div>
             <p className="text-xs text-muted-foreground">
-              HSS hypertrees require correction values for <em>every node at every level</em>. Each
-              authorised signing subset needs its own set of correction values. For 2+ levels the
-              CRV reaches GB–TB scale, making the Haystack construction{' '}
-              <strong className="text-status-warning">explicitly impractical</strong> for HSS.
+              HSS hypertrees would need correction values for{' '}
+              <em>every one-time key at every level</em>. In their slides for NIST, the authors call
+              hypertree variants such as HSS and XMSS<sup>MT</sup>{' '}
+              <strong className="text-status-warning">not really practical</strong>.
             </p>
             <p className="text-xs text-muted-foreground">
               RFC 8554 and RFC 9858 define no threshold variant. This demo is restricted to
@@ -593,16 +577,17 @@ export const ThresholdSigningDemo: React.FC = () => {
               <h4 className="type-block-title">Research Basis</h4>
             </div>
             <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">Haystack (Kelsey, Lucks &amp; Lang)</strong>
+              <strong className="text-foreground">Haystack (Kelsey, Lang &amp; Lucks)</strong>
               <br />
               Threshold stateful hash-based signatures (published in Communications in Cryptology,
-              2025) via a trusted dealer and a common reference value of roughly 0.1 to 10 GiB for
-              typical parameters. Each signing coalition receives only a share of the key&apos;s
-              one-time keys, so the number of coalitions has to stay small (the authors&apos;
-              example: fewer than about 100): a 5-of-10 threshold on a 2<sup>20</sup>-key LMS tree
-              leaves about 4,161 signatures per coalition, a 10-of-20 threshold only five. The
-              authors say applying it to hypertrees or to stateless hash-based signatures would
-              generally need an impractically large setup and reference string.
+              2025) via a trusted dealer and a large common reference value (typically 0.1 to 10
+              GiB, in the authors&apos; slides for NIST). Each signing coalition receives only a
+              share of the key&apos;s one-time keys, so the number of coalitions has to stay
+              manageable (their slides call more than 10 trustees not practical): a 5-of-10
+              threshold on a 2<sup>20</sup>-key LMS tree leaves about 4,161 signatures per
+              coalition, a 10-of-20 threshold only five. The authors say applying it to hypertrees
+              or to stateless hash-based signatures would generally need an impractically large
+              setup and reference string.
             </p>
             <p className="text-xs text-muted-foreground">
               FROST (RFC 9591) is a different kind of scheme: a threshold Schnorr signature that

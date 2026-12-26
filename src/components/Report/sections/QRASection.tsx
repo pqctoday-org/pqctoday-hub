@@ -95,7 +95,7 @@ function ExecSummary({ qra }: { qra: ReturnType<typeof buildQRA> }) {
           },
           {
             id: 'backlog',
-            label: 'Prioritised actions',
+            label: 'Prioritized actions',
             value: String(qra.backlog.length),
           },
           {
@@ -255,7 +255,7 @@ function Backlog({ items }: { items: QRABacklogItem[] }) {
         getTag={tagOf}
         onOpen={setOpenTag}
         openTag={openTag}
-        emptyThing="prioritised actions"
+        emptyThing="prioritized actions"
         columns={[
           { key: 'priority', header: '#', phone: 'meta' },
           { key: 'action', header: 'Action', phone: 'title' },
@@ -471,7 +471,7 @@ export function QRASection({
           <section aria-labelledby="qra-backlog">
             <h3 id="qra-backlog" className="type-block-title mb-2 inline-flex items-center gap-2">
               <ListChecks size={16} className="text-primary" aria-hidden="true" />
-              Prioritised Backlog
+              Prioritized Backlog
             </h3>
             <p className="text-xs text-muted-foreground mb-2">
               Per-item owners below are the <strong>Responsible</strong> role for each action —

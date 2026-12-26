@@ -804,6 +804,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'united-states-nist-nccoe-pqc-interoperability-testing': [
     'United States:NIST NCCoE — PQC Interoperability Testing',
   ],
+  'united-states-nist-nist-cmvp-validation-process-revision-due': [
+    'United States:NIST — NIST CMVP Validation Process Revision Due (EO 14412 Sec. 6(b))',
+  ],
   'united-states-nist-nist-ir-8545-round-4-status-report': [
     'United States:NIST — NIST IR 8545 Round 4 Status Report',
   ],

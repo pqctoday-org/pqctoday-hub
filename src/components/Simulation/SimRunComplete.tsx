@@ -260,7 +260,7 @@ export function SimRunComplete({
             shows={`How ${seat} decisions across phases and turns affect sample readiness, risk exposure, and milestone dates.`}
             limits={
               claimsFullFrameworkMaturity
-                ? `This run models a fictional organisation through ${programEndYear}; it does not verify live systems or certify regulatory compliance.`
+                ? `This run models a fictional organization through ${programEndYear}; it does not verify live systems or certify regulatory compliance.`
                 : 'This run reflects the exercises currently included in the simulation — it does not verify live systems or certify production readiness.'
             }
             withYourTools={`${debrief.nextAction} Evidence to collect: ${debrief.evidenceObligation}`}

@@ -576,7 +576,7 @@ export function buildDrawerDetail(framework: ComplianceFramework, pillar: Pillar
     const bodyNode = n(
       'Body',
       framework.label,
-      framework.enforcementBody || 'standards organisation',
+      framework.enforcementBody || 'standards organization',
       'primary'
     )
     chain =

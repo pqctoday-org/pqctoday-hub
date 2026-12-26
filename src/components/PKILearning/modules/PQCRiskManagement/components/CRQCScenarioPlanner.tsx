@@ -59,18 +59,16 @@ const ALGORITHMS: AlgorithmImpact[] = [
     type: 'asymmetric',
     breakYear: 0,
     replacement:
-      'Choose a post-quantum signature scheme for signing or a post-quantum KEM for key establishment, according to use and profile.',
-    notes:
-      'Shor-vulnerable in the modeled CRQC scenario; confirm the key use before selecting a replacement.',
+      'Choose a post-quantum signature scheme and parameters for the applicable profile.',
+    notes: 'Shor-vulnerable in the modeled CRQC scenario; ECDSA is a digital signature algorithm.',
   },
   {
     name: 'ECDSA P-384',
     type: 'asymmetric',
     breakYear: 0,
     replacement:
-      'Choose a post-quantum signature scheme for signing or a post-quantum KEM for key establishment, according to use and profile.',
-    notes:
-      'Shor-vulnerable in the modeled CRQC scenario; confirm the key use before selecting a replacement.',
+      'Choose a post-quantum signature scheme and parameters for the applicable profile.',
+    notes: 'Shor-vulnerable in the modeled CRQC scenario; ECDSA is a digital signature algorithm.',
   },
   {
     name: 'ECDH / X25519',
@@ -150,7 +148,7 @@ const COMPLIANCE_DEADLINES: ComplianceDeadline[] = [
           year: EO_14412.keyEstablishment,
           advisory: false,
           scope:
-            'Federal agencies, excluding National Security Systems; the order does not apply this date to contractors or other organisations.',
+            'Federal agencies, excluding National Security Systems; the order does not apply this date to contractors or other organizations.',
           source: EO_SOURCE,
         },
       ]),
@@ -191,7 +189,7 @@ const COMPLIANCE_DEADLINES: ComplianceDeadline[] = [
     year: 2030,
     advisory: true,
     scope:
-      'Guidance for Member States\u2019 national programmes; it is a recommended milestone, not a regulation that binds an organisation directly.',
+      'Guidance for Member States\u2019 national programs; it is a recommended milestone, not a regulation that binds an organization directly.',
     source:
       'NIS Cooperation Group Coordinated Implementation Roadmap, Part 1, version 1.1 (11 June 2025)',
   },
@@ -297,9 +295,9 @@ export function buildCrqcScenarioMarkdown({
 
   md += '\n---\n\n'
   md +=
-    '*Aligned to NIST CSWP 39 §2.3 (Constant Needs of Transition) and §6.1 (Resource Considerations). https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
+    '*For why one cryptographic transition follows another, see NIST CSWP 39 §2.3 (Constant Needs of Transition). https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only
   // (em-dash, en-dash, smart single/double quotes).
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
@@ -311,7 +309,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
   onCrqcYearChange,
 }) => {
   const { migrationDeadlineYear, industry, country, hndlRiskWindow } = useExecutiveModuleData()
-  // Default to the GRI 2025 survey's median CRQC arrival — the same curve the
+  // Default to the 50% year on the midpoint of the GRI 2025 survey's averages — the same curve the
   // Breach Scenario Simulator and Cost of Inaction Analyzer use.
   //
   // It used to be `migrationDeadlineYear + 3` (falling back to 2035), which
@@ -360,7 +358,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
 
   const seedSources: string[] = []
   if (!seedCleared) {
-    seedSources.push(`GRI 2025 consensus median (${Math.round(medianCrqcYear('consensus'))})`)
+    seedSources.push(`GRI 2025 survey midpoint (${Math.round(medianCrqcYear('consensus'))})`)
     if (migrationDeadlineYear)
       seedSources.push(`deadline ${migrationDeadlineYear} (shown separately)`)
     if (industry) seedSources.push(`industry (${industry})`)
@@ -518,16 +516,17 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           assessment.
         </p>
         <p className="text-xs text-muted-foreground mb-4">
-          The default is a planning scenario derived from the median of the Global Risk
-          Institute&apos;s 2025 expert-survey estimates ({Math.round(medianCrqcYear('consensus'))};
-          consensus of 26 experts&apos; low and high bounds), not a prediction. Its slow and fast
-          survey bounds are {Math.round(medianCrqcYear('slow'))} and{' '}
+          The default is a planning scenario, not a prediction. It is the year where the midpoint of
+          the low and high average likelihoods in the Global Risk Institute&apos;s 2025 survey of 26
+          experts reaches 50% ({Math.round(medianCrqcYear('consensus'))}). This is our
+          interpolation, not a figure the survey gives. On the same curve, the low averages reach
+          50% in {Math.round(medianCrqcYear('slow'))} and the high averages in{' '}
           {Math.round(medianCrqcYear('fast'))}; these are opinion-based scenario inputs, not
           measured arrival probabilities.
           {migrationDeadlineYear
             ? ` Your migration deadline (${migrationDeadlineYear}) is a separate quantity — when you must be finished, not when the machine arrives.`
             : ''}{' '}
-          Aligned to{' '}
+          For why one cryptographic transition follows another, see{' '}
           <a
             href="https://doi.org/10.6028/NIST.CSWP.39-upd1"
             target="_blank"
@@ -536,7 +535,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           >
             NIST CSWP 39
           </a>{' '}
-          &sect;2.3 (Constant Needs of Transition) and &sect;6.1 (Resource Considerations).
+          &sect;2.3 (Constant Needs of Transition).
         </p>
 
         <p className="text-xs text-muted-foreground">
@@ -566,7 +565,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
             <span
               className={`text-xs px-2 py-0.5 rounded-full border ${urgencyBgColor} ${urgencyColor}`}
             >
-              {urgencyLevel.toUpperCase()} SCENARIO INTERVAL BAND
+              {urgencyLevel.toUpperCase()} TIME-TO-SCENARIO BAND
             </span>
           </div>
         </div>

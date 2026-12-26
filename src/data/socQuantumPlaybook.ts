@@ -17,9 +17,7 @@
  * numbers are the document's own printed page numbers, checked against the
  * cached PDF.
  *
- * `title` is the hub's title as the Learn module has always rendered it. It
- * differs from the source heading only for Use Case 5, which v3.0 retitled
- * (the source records that correction in its Version History); `sourceHeading`
+ * `title` is the hub's title as the Learn module renders it; `sourceHeading`
  * carries the v3.0 wording verbatim so a reader can find it in the document.
  */
 
@@ -103,7 +101,7 @@ export const SOC_USE_CASES: readonly SocUseCase[] = [
     id: 'hndl-indicator',
     number: 5,
     code: 'UC-5',
-    title: 'Enhanced HNDL-Indicator Detection',
+    title: 'Exfiltration Detection Weighted by Confidentiality Horizon',
     sourceHeading: 'Exfiltration Detection Weighted by Confidentiality Horizon',
     summary:
       'Exfiltration monitoring reweighted by data longevity: sustained transfers from 10+ year secrecy segments and bulk archival access by unusual accounts. Depends on information-governance data classification.',

@@ -52,7 +52,7 @@ describe('CRQC scenario compliance overlays', () => {
     expect(far).toMatch(/Draft proposed transition/)
     expect(far).toMatch(/Guidance or proposal/)
     const eu = rows(text).find((r) => /coordinated roadmap/.test(r)) ?? ''
-    expect(eu).toMatch(/not a regulation that binds an organisation directly/)
+    expect(eu).toMatch(/not a regulation that binds an organization directly/)
     expect(eu).toMatch(/Guidance or proposal/)
   })
 
@@ -69,5 +69,14 @@ describe('CRQC scenario compliance overlays', () => {
     expect(md(2028)).toMatch(
       /Falls 2 yr after the assumed CRQC year, for systems in the scope above/
     )
+  })
+
+  it('offers only a signature replacement for ECDSA', () => {
+    const ecdsa = text.split('\n').filter((l) => l.startsWith('| ECDSA'))
+    expect(ecdsa).toHaveLength(2)
+    for (const row of ecdsa) {
+      expect(row).toContain('post-quantum signature scheme')
+      expect(row).not.toMatch(/KEM|key establishment/)
+    }
   })
 })

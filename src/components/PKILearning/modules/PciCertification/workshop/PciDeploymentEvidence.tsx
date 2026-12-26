@@ -24,11 +24,14 @@ export function PciDeploymentEvidence({ onResult }: { onResult: (memo: string) =
 
   function checkEvidence() {
     const listed = SAMPLE.approvedFirmware.some((listedFirmware) => listedFirmware === firmware)
-    const listing = !listed
-      ? `PTS listing ${SAMPLE.listingNumber} omits firmware ${firmware}. Request the listing for the deployed version.`
-      : controlled
-        ? `PTS listing ${SAMPLE.listingNumber} names firmware ${firmware} and the supplied deployment evidence addresses its controlled-environment condition.`
-        : `PTS listing ${SAMPLE.listingNumber} names firmware ${firmware}. Provide evidence that the site meets the controlled-environment requirement in the Security Policy.`
+    const fipsCovers = firmware === SAMPLE.fipsFirmware && fipsConfiguration
+    const listing = fipsCovers
+      ? `PTS listing ${SAMPLE.listingNumber} omits firmware ${firmware}. The FIPS validation covers this sample’s device check; no PTS listing for ${firmware} is shown.`
+      : !listed
+        ? `PTS listing ${SAMPLE.listingNumber} omits firmware ${firmware}. Request the listing for the deployed version.`
+        : controlled
+          ? `PTS listing ${SAMPLE.listingNumber} names firmware ${firmware} and the supplied deployment evidence addresses its controlled-environment condition.`
+          : `PTS listing ${SAMPLE.listingNumber} names firmware ${firmware}. Provide evidence that the site meets the controlled-environment requirement in the Security Policy.`
     const certificate = `FIPS certificate ${SAMPLE.fipsNumber} covers ${SAMPLE.fipsFirmware} at Level 3.`
     const fips =
       firmware !== SAMPLE.fipsFirmware

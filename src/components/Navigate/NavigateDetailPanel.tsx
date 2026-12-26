@@ -51,7 +51,7 @@ const CONNECTIONS_PER_GROUP_CAP = 6
 // the product. Those products get their own group so the heading says that and the note under it
 // says a link is not a validation.
 const PRODUCTS_CITING_SOURCE_KEY = 'outgoing:products-citing-source'
-const PRODUCTS_CITING_SOURCE_HEADING = 'Products whose catalogue entry cites this source'
+const PRODUCTS_CITING_SOURCE_HEADING = 'Products whose catalog entry cites this source'
 const LINK_IS_NOT_VALIDATION = 'A link records a reference in the dataset, not a validation.'
 
 // Provenance badges for links that are not plain declared field citations.

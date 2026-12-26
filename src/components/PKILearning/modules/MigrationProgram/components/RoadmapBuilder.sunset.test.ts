@@ -32,6 +32,8 @@ describe('Roadmap export: mitigation sunset date', () => {
     const empty = buildRoadmapMarkdown([], DEFAULT_MILESTONES, [])
     expect(empty).toContain('our suggestion')
     expect(empty).toContain('does not prescribe one')
+    expect(empty).toContain('A gateway does not migrate the algorithm inside them')
+    expect(empty).not.toContain('not a substitute for migrating')
     expect(empty).not.toMatch(/requires? a sunset|mandatory/i)
   })
 })

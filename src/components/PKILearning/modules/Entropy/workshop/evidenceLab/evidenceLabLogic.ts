@@ -172,7 +172,7 @@ export interface ReferenceComparison {
  * Compare a live flattened result against the pinned native reference, field
  * by field with Object.is (bit-exact for doubles). Only the reference's keys
  * are compared: for the IID track the reference holds the deterministic fields
- * only, because the permutation test is randomised by the tool.
+ * only, because the permutation test is randomized by the tool.
  */
 export function compareWithReference(live: Flat, reference: Flat): ReferenceComparison {
   const diffs: ReferenceComparison['diffs'] = []
@@ -302,7 +302,7 @@ export const VERDICT_LABELS: Record<Verdict, string> = {
 
 export type CaseProvenance = 'device-raw-noise' | 'conditioned-output-contrast' | 'synthetic'
 
-/** Recognise only the pinned tool's explicit single-symbol diagnostic. */
+/** Recognize only the pinned tool's explicit single-symbol diagnostic. */
 export function isSingleSymbolFailure(message: string | undefined): boolean {
   return /^Symbol alphabet consists of 1 symbol\.(?: No entropy awarded\.\.\.)?$/.test(
     message?.trim() ?? ''

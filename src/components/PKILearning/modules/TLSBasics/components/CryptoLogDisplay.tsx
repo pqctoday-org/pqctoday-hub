@@ -158,9 +158,9 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
     Finished:
       'HMAC over the transcript using the finished_key — both sides verify before sending application data. §4.5.3',
     NewSessionTicket:
-      'Post-handshake session ticket for 0-RTT resumption in a future connection. Not used for initial quantum resistance assessment. §4.7.1',
+      'Post-handshake session ticket for resuming the session in a future connection. Not used for initial quantum resistance assessment. §4.7.1',
     CertificateRequest:
-      'Server requests a certificate from the client (mutual TLS). Client must respond with Certificate + CertificateVerify. §4.4.2',
+      'Server requests a certificate from the client (mutual TLS). Client replies with Certificate, and with CertificateVerify if it sent a certificate. §4.4.2',
     KeyUpdate:
       'Either side may request a new traffic key mid-connection without a full re-handshake. §4.7.3',
   }

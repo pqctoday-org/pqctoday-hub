@@ -178,11 +178,11 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     {
       value: 'FrodoKEM-1344',
       label:
-        'FrodoKEM-1344-SHAKE (BSI/ANSSI-recommended alternate — not on a NIST standardization track)',
+        'FrodoKEM-1344-SHAKE (alternate recommended by BSI; not on a NIST standardization track)',
     },
     {
       value: 'HQC-128',
-      label: 'HQC-128 (NIST PQC Round 4 selection — draft, not standardized)',
+      label: 'HQC-128 (selected by NIST; standard in development, not yet standardized)',
     },
   ]
   const kemOptionsExec = [
@@ -245,7 +245,7 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     {
       value: 'rsa-lt-3072',
       label:
-        'RSA < 3072 bits (RSA-2048 is classically acceptable today, smaller keys are not; the NIST draft SP 800-131A Rev 3 deprecates signature generation with these keys after 2030; quantum-vulnerable)',
+        'RSA < 3072 bits (quantum-vulnerable. RSA-2048 is still accepted against classical attacks today, smaller keys are not. The NIST draft SP 800-131A Rev 3 deprecates signing with these keys after 2030)',
     },
   ]
 
@@ -373,7 +373,7 @@ function keyManagementSections(args: BuildArgs): ArtifactSection[] {
           type: 'textarea',
           placeholder: simplified
             ? 'e.g., Private keys must be protected in hardware (HSM) or equivalent; never stored in plaintext.'
-            : 'e.g., Private keys must never be stored in plaintext. HSM or secure enclave required for signing keys. Key wrapping must use AES-256-GCM or ML-KEM.',
+            : 'e.g., Private keys must never be stored in plaintext. HSM or secure enclave required for signing keys. Key wrapping must use AES-256-GCM; use ML-KEM where the wrapping key has to be established between two parties.',
         },
         {
           id: 'stateful-sig',
@@ -723,7 +723,7 @@ export function renderPolicyPreview(
     }
   }
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only.
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only.
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
   return md
@@ -858,7 +858,7 @@ function renderKpiDriftRulesMd(rules: KpiDriftRule[]): string {
   md +=
     '*Related reading: NIST CSWP 39-upd1 §5.2 - Crypto Security Policy Enforcement, and §6.5 - Maturity Assessment for Crypto Agility. These Hub sample rules are not a NIST-prescribed feedback loop or maturity assessment. https://doi.org/10.6028/NIST.CSWP.39-upd1*\n'
 
-  // N5: sanitise non-ASCII punctuation in the exported markdown string only.
+  // N5: sanitize non-ASCII punctuation in the exported markdown string only.
   md = md.replace(/—/g, '-').replace(/–/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
 
   return md

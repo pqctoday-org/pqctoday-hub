@@ -58,7 +58,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
               <li>EUDI Wallet mandatory for all states</li>
               <li>Attribute attestations (EAA, QEAA)</li>
               <li>Full cross-border mutual recognition</li>
-              <li>Private sector acceptance required</li>
+              <li>Some private services must accept the wallet</li>
             </ul>
           </div>
           <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
@@ -66,8 +66,11 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>20 May 2024: Regulation entered into force</li>
               <li>Nov 2024: Five implementing regulations adopted (published 4 Dec)</li>
-              <li>Dec 2026: Wallets available</li>
-              <li>Late 2027: Private sector acceptance</li>
+              <li>Dec 2026: Member States due to provide wallets</li>
+              <li>
+                Late 2027: private services that must use strong user authentication accept the
+                wallet when the user asks (micro and small enterprises excepted)
+              </li>
             </ul>
           </div>
         </div>
@@ -172,10 +175,12 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
             <Lock className="w-5 h-5 text-warning shrink-0" />
             <div>
-              <span className="font-medium">eIDAS Trust Framework (Bridge)</span>
+              <span className="font-medium">Lists of Trusted Entities (LoTE)</span>
               <span className="text-xs text-muted-foreground block">
-                Cross-border mechanism ensuring mutual recognition of wallets, PIDs, and
-                attestations across all 27 member states.
+                PID Providers and Wallet Providers are not trust service providers, so their trust
+                anchors (the public keys a verifier starts from) are published in these lists, not
+                in the national Trusted Lists. A PID signature is checked against the PID Provider
+                list.
               </span>
             </div>
           </div>
@@ -189,11 +194,11 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           Regulation (EU) 2024/1183 sets privacy goals for the EUDI Wallet. Selective disclosure is
-          meant to be a basic design feature that reinforces data minimisation. A relying party
+          meant to be a basic design feature that reinforces data minimization. A relying party
           registers the data it intends to request and may not request other data (Article 5b). The
           wallet&apos;s technical framework must not let attestation providers or other parties
           track, link or correlate a user&apos;s transactions without the user&apos;s explicit
-          authorisation, and must enable privacy-preserving techniques that ensure unlinkability
+          authorization, and must enable privacy-preserving techniques that ensure unlinkability
           where the attestation does not require identifying the user (Article 5a(16)). A credential
           format supplies only part of this: whether a request meets GDPR Art. 5(1)(c) (data
           adequate, relevant and limited to what is necessary for the purpose) also depends on what
@@ -212,7 +217,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
             <div className="type-block-title text-success mb-1">Unlinkability</div>
             <p className="text-xs text-muted-foreground">
               A goal with limits, not an automatic property. Presenting one credential to several
-              verifiers lets colluding verifiers recognise it. Batch issuance (a separate
+              verifiers lets colluding verifiers recognize it. Batch issuance (a separate
               credential, with new key-binding keys and salts, for each verifier or session) can
               address verifier/verifier and presentation linkability; issuer/verifier collusion
               cannot be prevented in salted-hash formats such as SD-JWT and mDL/mDoc (RFC 9901,
@@ -249,9 +254,12 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           P-256 key) in most of their examples. The eIDAS 2.0 regulation text and the ARF text we
           checked do not mention quantum computing. The SD-JWT standard (RFC 9901) leaves the choice
           of signature algorithm to the application, including post-quantum algorithms &ldquo;when
-          they are ready&rdquo;. NIST has standardised{' '}
+          they are ready&rdquo;. NIST has standardized{' '}
           <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> and{' '}
-          <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> as post-quantum signatures.
+          <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> as post-quantum signatures. ETSI TS
+          119 312 V2.1.1 says that where protection against quantum attacks is required, ECDSA shall
+          be used in a hybrid signature scheme (classical and post-quantum together) or be replaced
+          by a quantum-safe algorithm.
         </p>
         <div className="mb-3">
           <div className="text-xs font-bold text-foreground mb-1">
@@ -274,7 +282,7 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           </ul>
           <p className="text-xs text-muted-foreground mt-2">
             The roadmap does not mention the EUDI Wallet by name; placing wallet components in a
-            risk class is this module&apos;s planning judgement. Where the dates cannot be met, the
+            risk class is this module&apos;s planning judgment. Where the dates cannot be met, the
             roadmap says the individual risk has to be evaluated.
           </p>
         </div>
@@ -314,7 +322,9 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
               </div>
               <div className="p-2 rounded border bg-muted/30 text-center">
                 <div className="font-bold text-foreground">POTENTIAL</div>
-                <div className="text-muted-foreground">Government, SIM, mDL & Payments</div>
+                <div className="text-muted-foreground">
+                  Government, banking, telecoms, mDL, e-signatures, health
+                </div>
               </div>
             </div>
           </div>

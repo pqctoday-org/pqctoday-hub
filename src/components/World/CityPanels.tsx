@@ -102,7 +102,7 @@ function storyRecordHref(recordId: string): { href: string; collection: string }
   if (THREAT_ID_SET.has(recordId)) {
     return {
       href: `/threats?open=${encodeURIComponent(recordId)}`,
-      collection: 'Threats catalogue',
+      collection: 'Threats catalog',
     }
   }
   if (AI_REF_SET.has(recordId)) {
@@ -1464,7 +1464,7 @@ function UseCaseCryptoVerdict({ u }: { u: IndustryUseCase }) {
       return (
         <p className="mt-2 rounded-xl border border-border bg-muted/60 p-2 text-sm text-fg2">
           Governance, policy, or inventory scope — inspect the underlying technical protocols, keys,
-          and certificates this programme governs.
+          and certificates this program governs.
         </p>
       )
   }

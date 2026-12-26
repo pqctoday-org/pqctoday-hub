@@ -173,7 +173,7 @@ export function frameworkRichRow(
             Source relationship: {row.sourceContext.relationship}. Source type:{' '}
             {row.sourceContext.bodyType?.replaceAll('_', ' ') ?? 'not classified'}. Recorded scope:{' '}
             {fw.countries.length > 0 ? fw.countries.join(', ') : 'not stated'}. This explains why
-            the catalogue included the item; it is not an applicability or legal determination.
+            the catalog included the item; it is not an applicability or legal determination.
           </p>
         )}
         {milestones.length > 0 && (

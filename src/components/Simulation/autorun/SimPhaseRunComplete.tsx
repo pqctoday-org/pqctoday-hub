@@ -78,7 +78,7 @@ export function SimPhaseRunComplete({
         )}
         <LearningFrame
           className="mb-5"
-          shows={`How ${phaseFocus?.name ?? 'this phase'} sequences its sample deliverables, technical checks, and exit gate in a reference programme.`}
+          shows={`How ${phaseFocus?.name ?? 'this phase'} sequences its sample deliverables, technical checks, and exit gate in a reference program.`}
           limits="Guided sample tour using fictional inputs — it does not measure your production systems or satisfy an audit gate."
           withYourTools="Use your own inventory, risk register, and testing tools to collect verifiable evidence for this phase's exit criterion."
         />

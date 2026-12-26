@@ -296,7 +296,7 @@ export function buildCommsSections(opts: {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CSWP-39 §5 verbatim quote (sanitised to ASCII)
+// CSWP-39 §5 verbatim quote (sanitized to ASCII)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const CSWP39_5_QUOTE =

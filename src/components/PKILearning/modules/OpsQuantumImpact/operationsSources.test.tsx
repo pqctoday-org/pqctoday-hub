@@ -4,6 +4,7 @@ import path from 'node:path'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { TLSConfigGenerator } from '../TLSBasics/components/TLSConfigGenerator'
+import { OPS_GUIDE_DATA } from './data'
 
 vi.mock('@/components/PKILearning/common/OpsConfigGenerator', () => ({
   OpsConfigGenerator: ({
@@ -27,6 +28,26 @@ const concept = (title: string) =>
   summary.split('\n').find((line) => line.startsWith(`- **${title}**`))!
 
 describe('Ops source-backed operational controls', () => {
+  it('states current tool support for post-quantum keys and limits', () => {
+    const vpnSsh = concept('VPN/SSH Algorithm Negotiation Changes')
+    expect(vpnSsh).toContain('hybrid `ssh-mldsa44-ed25519` (it has no ML-DSA-only host key)')
+    expect(vpnSsh).toContain('sntrup761x25519-sha512@openssh.com')
+    expect(vpnSsh).not.toContain('kernel modules')
+    const config = concept('Config Management PQC Defaults')
+    expect(config).toContain('customer_master_key_spec = "ML_DSA_44"')
+    expect(config).toContain('community.crypto 3.3.0 or later')
+    expect(concept('ACME/EST for PQC Certs')).toContain(
+      'behind the `MLDSAPrivateKeys` feature gate'
+    )
+    expect(summary).not.toContain('no PQC values yet')
+    expect(summary).not.toContain('not yet available in cert-manager')
+    expect(summary).not.toContain('8 KB → 32 KB')
+    expect(summary).not.toContain('is the preferred enrollment protocol')
+    const vendors = OPS_GUIDE_DATA.quickWins.find((win) => win.id === 'qw-vpn-vendor')!
+    expect(vendors.description).toContain('Cisco has published a Secure Firewall PQC roadmap')
+    expect(vendors.description).not.toContain('Fortinet have published')
+  })
+
   it('keeps the maintained nginx hybrid group/fallback and configures TLS 1.3 suites separately', () => {
     render(<TLSConfigGenerator />)
     const maintained = screen.getByTestId('maintained-tls-config').textContent!

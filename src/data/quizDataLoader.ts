@@ -519,7 +519,7 @@ const CATEGORY_CONFIG: Record<QuizCategory, { label?: string; description: strin
     },
     'verification-closure': {
       description:
-        'Retiring classical cryptography on a defensible schedule, proving migration from observed behaviour, and closing the program to business-as-usual.',
+        'Retiring classical cryptography on a defensible schedule, proving migration from observed behavior, and closing the program to business-as-usual.',
       icon: 'CheckCircle2',
     },
     'pqc-grc': {

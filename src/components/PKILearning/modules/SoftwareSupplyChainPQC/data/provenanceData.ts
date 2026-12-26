@@ -82,11 +82,13 @@ export interface VerificationCheck {
   label: string
 }
 
-/** The three steps SC-4.3 says verification should include. */
+/** The checks SC-4.3 lists: three from the page summary and two from its Step 1. */
 export const VERIFICATION_CHECKS: VerificationCheck[] = [
   { id: 'builder', label: 'The builder identity is one of the trusted builders' },
   { id: 'signature', label: 'The signature on the provenance envelope is verified' },
   { id: 'parameters', label: 'buildType and externalParameters match the expected values' },
+  { id: 'subject', label: 'The statement’s subject matches the digest of the artifact' },
+  { id: 'predicate', label: 'The predicateType is SLSA provenance' },
 ]
 
 export const STAGES: { id: string; title: string; claims: SourceClaimId[] }[] = [

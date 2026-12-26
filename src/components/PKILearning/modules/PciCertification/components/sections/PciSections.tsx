@@ -208,7 +208,7 @@ const anchorName = `${ANCHOR_SCENARIO.name} (${ANCHOR_SCENARIO.fictionalLabel})`
 export const PciPtsApproval = () => (
   <Prose>
     <p>
-      This lesson covers four PCI programmes: PTS HSM, PIN Security, P2PE and key management
+      This lesson covers four PCI programs: PTS HSM, PIN Security, P2PE and key management
       operations. It does not cover PTS POI, card production and provisioning, 3-D Secure, or MPoC
       and CPoC.
     </p>
@@ -216,7 +216,7 @@ export const PciPtsApproval = () => (
       PCI has two very different kinds of evidence, and most mistakes about payment HSMs come from
       mixing them up. <strong>Device approval</strong> says a product model was designed and
       evaluated to PCI’s device requirements. <strong>Entity assessment</strong> says an
-      organisation runs its payment operations — PIN processing, encryption, key management — to
+      organization runs its payment operations — PIN processing, encryption, key management — to
       PCI’s operational requirements. This section is about the first: PCI PIN Transaction Security
       (PTS) Hardware Security Module (HSM) approval.
     </p>
@@ -256,7 +256,7 @@ export const PciPtsApproval = () => (
       This module reads the page’s “other security requirements” at deployment as entity questions —
       how a bank, processor or cloud operator installs, administers or keys the device — answered by
       PIN, P2PE or KMO assessments (the boundary lesson below). That mapping is the module’s own
-      reading. PCI says who must validate, or use a listed product, is not its call: “Compliance
+      reading. PCI SSC does not decide who must validate or use a listed product: “Compliance
       programs for all PCI SSC standards are managed by the payment brands.”{' '}
       <PciPlainCite sourceKey="htsmProgramPage" />
     </p>
@@ -295,7 +295,7 @@ export const PciPtsApproval = () => (
 
     <h3 className="type-block-title">The clocks</h3>
     <p>
-      These are <strong>scheme clocks</strong> — what PCI’s device programme is doing. They are not
+      These are <strong>scheme clocks</strong> — what PCI’s device program is doing. They are not
       market PQC deadlines, which this module never types into prose. The dates in the listing’s
       expiry table say when device approvals expire; no PCI page used here ties them to quantum.{' '}
       <AsOf />
@@ -340,7 +340,9 @@ export const PciPtsApproval = () => (
       Read the expiry table the way a vendor would. For HSMs it gives v4.x: requirements approval
       June 2027, device models April 2033; and v5.x: May 2030 and April 2036 (the columns are
       “Expiration of Requirements Approval” and “Expiration of Device Models”).{' '}
-      <PciCite refKey="listingFields" label="PTS listing field definitions" /> Applied to{' '}
+      <PciCite refKey="listingFields" label="PTS listing field definitions" /> The first date limits
+      new approvals: new device approvals against the v4 requirements can be issued until 30 June
+      2027. <PciCite refKey="v4Extension" label="PCI SSC bulletin, 2 March 2026" /> Applied to{' '}
       {anchorName}: a device evaluated under v4.x would carry a device-model expiry of April 2033,
       and one under v5.x April 2036. The v5.0 announcement states no separate effective date, so do
       not invent one — the dates in the table above are the ones the pages used here give.
@@ -355,8 +357,9 @@ export const PciPtsApproval = () => (
         “A FIPS 140-3 Level 3 HSM is PCI PTS HSM approved.” It is not: PCI SSC says laboratories
         evaluate HSMs against the PTS HSM requirements, and PCI SSC reviews the reports, approves
         the devices and lists them. <PciPlainCite sourceKey="htsmProgramPage" /> Whether another PCI
-        programme accepts a FIPS certificate in place of a PTS approval is set in that programme’s
-        own requirement text, which this module does not state.
+        program accepts a FIPS certificate in place of a PTS approval is set in that program’s own
+        requirement text. The one case cited here is the workshop device check, which uses the PIN
+        Security v3.1 reporting template.
       </p>
     </Panel>
   </Prose>
@@ -390,8 +393,8 @@ export const PciV5Changes = () => (
         multiple organizations at a cloud services provider”.{' '}
         <PciPlainCite sourceKey="htsmProgramPage" /> The v5.0 announcement says the multi-tenant
         requirements “have been consolidated and expanded” and adds modules for Key-Transfer
-        Functionality, Remote Administration and “HSM Solution Security”. The listing’s function
-        types already include “HSM Solution (v5 only)” and “Multi-tenant HSM (v4 only)”.{' '}
+        Functionality, Remote Administration and “HSM Solution Security”. The listing definitions
+        already name “HSM Solution (v5 only)” and “Multi-tenant HSM (v4 only)” as device classes.{' '}
         <PciCite refKey="listingFields" label="listing field definitions" />
       </li>
       <li>
@@ -437,9 +440,12 @@ export const PciPqcTruth = () => (
       <em>what does PCI require for post-quantum cryptography?</em> The honest answer from PCI SSC’s
       standard announcements and listing definitions used for this module, <AsOf />, is short:{' '}
       <strong>they name no PQC algorithm, no parameter set and no PQC deadline.</strong> What exists
-      there is a listing notation and post-quantum wording in the v5.0 announcement. PCI SSC’s
-      Quantum Leap interviews are awareness material in which the interviewees, not PCI SSC, name
-      algorithms such as ML-KEM and ML-DSA. Each is read below, with what it does <em>not</em> say.
+      there is a listing notation, post-quantum wording in the v5.0 announcement and a statement of
+      8 December 2026: the acceptable minimums for cryptography are unchanged, but the urgency of
+      planning a move to post-quantum cryptography has increased.{' '}
+      <PciPlainCite sourceKey="acceptableCryptoStatement" /> PCI SSC’s Quantum Leap interviews are
+      awareness material in which the interviewees, not PCI SSC, name algorithms such as ML-KEM and
+      ML-DSA. The table below shows what each source says and what it does <em>not</em> say.
     </p>
 
     <ResponsiveTable
@@ -574,7 +580,7 @@ export const PciOperatingStack = () => (
       <PciPlainCite sourceKey="htsmProgramPage" /> This module reads everything after — who keys the
       HSM, where it sits, who administers it, how PINs and account data flow through it — as
       assessed at the <strong>entity</strong> that operates it. {anchorName} shows up in every layer
-      below, and in each one a different organisation holds the evidence.
+      below, and in each one a different organization holds the evidence.
     </p>
 
     <ResponsiveTable
@@ -610,7 +616,9 @@ export const PciOperatingStack = () => (
       anywhere in PCI. Whether a PCI operational standard accepts a FIPS 140-2 or 140-3 certificate
       in place of a PTS HSM approval — and what it requires the listing or certificate to match — is
       set in that standard’s own requirement text. That text is not a public PCI SSC page, so this
-      module does not state it. Read it in the current standard, and check which version applies.
+      module does not cover it, apart from the workshop device check, which cites requirements 1-3
+      and 1-4 of the PIN Security v3.1 reporting template. Read the current standard, and check
+      which version applies.
     </p>
     <p>
       One fact that is not PCI’s may matter when you do: NIST’s CMVP schedule moved all FIPS 140-2
@@ -645,9 +653,8 @@ export const PciOperatingStack = () => (
       <p>
         In this module’s reading: “{ANCHOR_SCENARIO.name} is PTS HSM approved (device, listed
         versions, up to deployment); a P2PE solution is assessed by P2PE Assessors and listed; an
-        HSM-as-a-service operator’s key management is an entity matter that KMO’s audience names,
-        and KMO Assessors assess environments where cryptographic keys are managed.” Payment brands
-        decide who must validate.
+        HSM-as-a-service operator’s key management is assessed at the operator, under the KMO
+        standard, by KMO Assessors.” Payment brands decide who must validate.
       </p>
     </Panel>
   </Prose>
@@ -751,11 +758,12 @@ export const PciP2peKif = () => (
   <Prose>
     <p>
       P2PE requirements are intended “to protect payment account data via encryption from the point
-      it is captured in the merchant’s payment device to the point it is decrypted in a solution or
-      component provider’s environment”. Merchants using PCI-listed P2PE solutions have fewer
-      applicable PCI DSS requirements. <PciCite refKey="p2peProgram" label="P2PE program page" />{' '}
-      P2PE Assessors “are qualified and trained by PCI SSC to perform independent assessments of
-      P2PE solutions, components, and applications”.
+      it is captured in the merchant’s payment device to the point it is decrypted in a secure
+      environment”. Merchants using a validated P2PE solution “generally benefit from the greatest
+      reduction in their validation obligations” to PCI DSS.{' '}
+      <PciCite refKey="p2peProgram" label="P2PE program page" /> P2PE Assessors “are qualified and
+      trained by PCI SSC to perform independent assessments of P2PE solutions, components, and
+      applications”.
     </p>
 
     <Panel
@@ -809,7 +817,7 @@ export const PciKmo = () => (
     <h3 className="type-block-title">What the public material says</h3>
     <ul className="ml-5 list-disc space-y-1">
       <li>
-        <strong>Scope:</strong> initially PIN and P2PE keys — “consolidating, aligning, and updating
+        <strong>Initial focus:</strong> PIN and P2PE keys — “consolidating, aligning, and updating
         those requirements”. Future revisions “may address additional specific needs of other data
         types such as those covered by the PCI Card Production Standards”.
       </li>
@@ -840,7 +848,7 @@ export const PciKmo = () => (
       </li>
     </ul>
 
-    <h3 className="type-block-title">Already visible in the device programme</h3>
+    <h3 className="type-block-title">Already visible in the device program</h3>
     <p>
       The PTS listing definitions now define a restricted HSM approval as valid only in “a
       Controlled Environment as defined in the Key Management Operations Security and Test

@@ -68,7 +68,7 @@ const EVIDENCE_FIELDS: { key: EvidenceField; label: string; hint: string }[] = [
   {
     key: 'downgradeDocumented',
     label: 'Downgrade documented',
-    hint: 'Fallback/downgrade behaviour is known, tested and acceptable.',
+    hint: 'Fallback/downgrade behavior is known, tested and acceptable.',
   },
   {
     key: 'dossierLink',
@@ -477,7 +477,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
             Migration Verification &amp; Program Closure
           </h2>
           <p className="text-sm text-muted-foreground">
-            Practise recording evidence references, retirement decisions and closure requirements.
+            Practice recording evidence references, retirement decisions and closure requirements.
             These educational prompts do not evaluate evidence or verify a deployment.
           </p>
         </div>

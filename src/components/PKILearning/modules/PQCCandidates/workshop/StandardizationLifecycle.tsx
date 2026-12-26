@@ -37,14 +37,14 @@ const ROUNDS = [
     stageBadge: 'Round 3',
     label: 'Round 3 — Down-selection',
     description:
-      'Nine schemes advance (14 May 2026): FAEST, MQOM, SDitH, UOV, MAYO, QR-UOV, SNOVA, SQIsign, HAWK. HAWK is withdrawn in July 2026, leaving eight. NIST has set no end date for this round; the bar assumes about two years, an illustrative figure.',
+      'Nine schemes advance (14 May 2026): FAEST, MQOM, SDitH, UOV, MAYO, QR-UOV, SNOVA, SQIsign, HAWK. HAWK is withdrawn in July 2026, leaving eight. Teams could submit changes until 14 August 2026, and the Round 3 specifications revise several parameter sets. NIST has set no end date for this round; this lesson assumes about two years, an illustrative figure.',
     rangeStart: '2026-05-14',
     rangeEnd: '2028-05-14',
   },
   {
-    id: 'standardisation',
+    id: 'standardization',
     stageBadge: 'Draft FIPS',
-    label: 'Draft FIPS / Standardisation',
+    label: 'Draft FIPS / Standardization',
     description:
       'Selected schemes move to draft FIPS publications, on dates NIST has not set. Public comment period. Errata cycle. ISO/IEC SC 27 begins adoption. KpqC concluded its competition on 16 January 2025, and in its 22 April 2026 notice reported that Korean Standard (KS) proposals had been submitted for the two KEMs while proposals for the two signatures remained under review, with no final KS publication date set.',
     rangeStart: '2028-05-14',
@@ -109,7 +109,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       {/* Round timeline */}
       <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="type-block-title">Standardisation lifecycle</h3>
+          <h3 className="type-block-title">Standardization lifecycle</h3>
           <span className="text-xs text-muted-foreground">
             {round?.stageBadge} · Stage {roundIdx + 1} of {ROUNDS.length}
           </span>
@@ -211,7 +211,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
               <div className="flex items-center gap-2">
                 <CheckCircle size={16} className="text-status-success" />
                 <span className="text-sm text-status-success">
-                  {candidate?.name} is unaffected by cryptanalysis in this round.
+                  No attack on {candidate?.name} is catalogued in this lesson for this round.
                 </span>
               </div>
             </div>

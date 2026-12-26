@@ -89,7 +89,7 @@ export const SolanaFlow: React.FC<SolanaFlowProps> = ({ onBack, onComplete }) =>
             <strong>Why Ed25519?</strong> Unlike Bitcoin's secp256k1 (ECDSA), Ed25519 uses EdDSA{' '}
             which is faster, more secure against side-channel attacks, and derives its nonce from
             the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though
-            implementations still need side-channel defences. ECDSA needs a unique, unpredictable
+            implementations still need side-channel defenses. ECDSA needs a unique, unpredictable
             nonce per signature (random, or derived per RFC 6979; reuse leaks the key).
             <br />
             <br />
@@ -390,14 +390,14 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             value:
               'Versioned Txns (v0) | Address Lookup Tables | Compute Units | Priority Fees | Simulation',
             description:
-              'This demo uses the legacy transaction format. Modern Solana adds: (1) Versioned transactions (v0) — a new message format that supports Address Lookup Tables (ALTs), expanding the account limit from ~20 to ~250 per transaction. (2) Compute Units — every transaction declares a compute budget; exceeding it causes failure. (3) Priority Fees — lamports-per-compute-unit tip to validators for faster inclusion during congestion. (4) Transaction Simulation — wallets call simulateTransaction (a dry-run RPC call) before signing to detect failures without paying fees. These features do not change the Ed25519 signing or verification mechanics — steps 8 and 9 apply to both legacy and versioned formats.',
+              'This demo uses the legacy transaction format. Modern Solana adds: (1) Versioned transactions (v0) — a new message format that supports Address Lookup Tables (ALTs), so a transaction can reference more accounts, up to the limit of 64. (2) Compute Units — every transaction declares a compute budget; exceeding it causes failure. (3) Priority Fees — lamports-per-compute-unit tip to validators for faster inclusion during congestion. (4) Transaction Simulation — wallets call simulateTransaction (a dry-run RPC call) before signing to detect failures without paying fees. These features do not change the Ed25519 signing or verification mechanics — steps 8 and 9 apply to both legacy and versioned formats.',
           },
           {
             label: 'Transaction Lifecycle',
             value:
               'Sign → Serialize → Submit → Simulate (validator) → Execute → Confirm → Finalize',
             description:
-              "After signing (step 8), the serialized transaction is base58- or base64-encoded and submitted to an RPC node via sendTransaction. The validator simulates the transaction to check pre-conditions (balances, access flags, compute budget). If simulation passes, the transaction enters the leader's queue. Once included in a block, it is optimistically confirmed (~400ms). Finalization (irreversibility) occurs after 31 additional blocks (~12 seconds) via the Tower BFT consensus mechanism.",
+              "After signing (step 8), the serialized transaction is base58- or base64-encoded and submitted to an RPC node via sendTransaction. The validator simulates the transaction to check pre-conditions (balances, access flags, compute budget). If simulation passes, the transaction enters the leader's queue. Once included in a block, it is first confirmed. It is final, meaning it cannot be reversed, once validators complete their votes on the block under the Alpenglow consensus protocol, which keeps those votes out of the block space used by transactions.",
           },
         ],
       },
@@ -409,7 +409,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             Sign the serialized message using the source private key with{' '}
             <CryptoTerm term="eddsa" />. EdDSA derives the nonce from the key and message (RFC
             8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need
-            side-channel defences. ECDSA needs a unique, unpredictable nonce per signature (random,
+            side-channel defenses. ECDSA needs a unique, unpredictable nonce per signature (random,
             or derived per RFC 6979; reuse leaks the key).
             <br />
             <br />

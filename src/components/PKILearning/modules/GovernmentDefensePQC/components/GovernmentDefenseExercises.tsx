@@ -35,7 +35,7 @@ const SCENARIOS: Scenario[] = [
     prompt:
       'In the Federal Mandate Explorer, switch between National Security System, Federal civilian system, and Nonfederal system handling CUI. Compare which instruments bind each class and which dated milestones apply so you do not misapply CNSA 2.0 dates to civilian systems or treat a directed FAR rulemaking as an already-final contract clause.',
     selfCheck:
-      'National Security Systems follow CNSSP 15 and the CNSA 2.0 FAQ v2.2 milestones (1 January 2027 new acquisitions, 31 December 2030 phase-out of non-supporting equipment, 31 December 2031 mandated use, 2035 NSM-10 goal). Federal civilian high value assets and high impact systems follow QCCPA, OMB M-23-02/M-26-15, and EO 14412 (31 December 2030 key establishment, 31 December 2031 digital signatures, 2035 full migration). Nonfederal CUI systems face NIST SP 800-171 Rev. 3 (with CMMC still assessing Rev. 2 until DoD rulemaking) and an EO 14412-directed proposed FAR rule—not yet a final rule.',
+      'National Security Systems follow CNSSP 15 and the CNSA 2.0 FAQ v2.2 milestones (1 January 2027 new acquisitions, 31 December 2030 phase-out of non-supporting equipment, 31 December 2031 mandated use, 2035 NSM-10 goal). Federal civilian high value assets and high impact systems follow QCCPA, OMB M-23-02/M-26-15, and EO 14412 (31 December 2030 key establishment, 31 December 2031 digital signatures, 2035 planning target for the remaining systems). Nonfederal CUI systems face NIST SP 800-171 Rev. 3 (with CMMC still assessing Rev. 2 until DoD rulemaking) and an EO 14412-directed proposed FAR rule—not yet a final rule.',
   },
   {
     id: 'firmware-signing-selection',
@@ -45,7 +45,7 @@ const SCENARIOS: Scenario[] = [
     prompt:
       'Select Software & firmware signing and then Digital signatures (general use) in the CNSA 1.0 → 2.0 Comparator. Read both rationale notes to decide when LMS or XMSS (NIST SP 800-208) is the preferred choice for firmware signing versus when ML-DSA-87 (FIPS 204) is needed for high-volume or distributed signing workflows.',
     selfCheck:
-      'CNSA 2.0 approves single-tree LMS and XMSS (recommending LMS with SHA-256/192 and excluding multi-tree HSS and XMSS^MT) and prefers them now where validated implementations exist. Validated ML-DSA-87 is also approved for software/firmware signing and is the required choice for general signatures—and a better fit when signing volume exceeds a single stateful tree or signing is distributed across multiple signers. Note that ML-DSA-44 and ML-DSA-65 are FIPS-approved but not CNSA 2.0-approved.',
+      'CNSA 2.0 approves single-tree LMS and XMSS (recommending LMS with SHA-256/192 and excluding multi-tree HSS and XMSS^MT) and prefers them now where validated implementations exist. Validated ML-DSA-87 is also approved for software/firmware signing and is the required choice for general signatures—and a better fit when signing volume exceeds a single stateful tree or signing is distributed across multiple signers. Note that ML-DSA-44 and ML-DSA-65 are FIPS-approved but not CNSA 2.0-approved. Stateful means each one-time key may be used only once. Signers that are themselves NSS must sign in CMVP-validated hardware under SP 800-208 (or as other NSA guidance allows), with no waivers, and key backups must not allow state to be reused; a product that only verifies signatures needs algorithm (CAVP) testing.',
   },
   {
     id: 'fpki-draft-vs-bindable',

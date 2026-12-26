@@ -73,7 +73,7 @@ describe('recommendTransitionPathway — decision tree', () => {
       cryptoAgility: 'high',
       complianceDeadline: '2027',
     })
-    // Immediate deadline (<=2027) triggers PQC+PQC defence-in-depth rule.
+    // Immediate deadline (<=2027) triggers PQC+PQC defense-in-depth rule.
     expect(rec.targetState).toBe('hybrid-PQC+PQC')
   })
 

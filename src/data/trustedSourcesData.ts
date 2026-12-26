@@ -33,14 +33,7 @@ export interface TrustedSource {
   dateStamp?: string
 }
 
-/**
- * NOTE (2026-08-07): this is a SECOND, hand-mirrored copy of the `ViewType`
- * union declared in authoritativeSourcesData.ts. Adding 'Patents' there did
- * not add it here, and the only thing that caught the divergence was
- * `Record<ViewType, keyof TrustedSource>` failing to compile — i.e. luck of
- * the filter map's shape, not a guard. Worth collapsing to one exported
- * union; left as-is for now to keep this change to patents provenance.
- */
+/** Canonical per-page view union for Sources drawers and provenance helpers. */
 export type ViewType =
   | 'Timeline'
   | 'Library'

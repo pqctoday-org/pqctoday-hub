@@ -21,7 +21,7 @@ describe('DataAssetSensitivity compliance mandates', () => {
     // Art. 3(1): establishment in the Union; Art. 3(2): offering to, or monitoring, people in the Union.
     expect(gdpr.scope).toMatch(/establishment/)
     expect(gdpr.scope).toMatch(/offering goods or services/)
-    expect(gdpr.scope).toMatch(/monitoring the behaviour/)
+    expect(gdpr.scope).toMatch(/monitoring the behavior/)
     expect(gdpr.scope).not.toMatch(/EU residents processed by any organization globally/)
     expect(gdpr.pqcRequirement).not.toMatch(/PQC will become expected/)
   })

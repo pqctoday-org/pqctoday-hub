@@ -48,7 +48,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Ten patient-record categories, from pediatric EHR to genomic data, with a sample planning lifetime, harvest-now-decrypt-later exposure and a stigma analysis, and a count of how many of your selected categories outlast the CRQC year, plus one live ML-KEM-1024 known-answer check and functional checks of ML-DSA-65 and AES-GCM.',
       limits:
-        'The lifetimes are sample planning assumptions, not retention or confidentiality requirements, and the genomic figure of 100 years is chosen to explore a long lifetime. The year of the current date is fixed at 2026 in the code, and the known-answer checks test the algorithms, not any health data flow.',
+        'The lifetimes are sample planning assumptions, not retention or confidentiality requirements, and the genomic figure of 100 years is chosen to explore a long lifetime. The code treats 2026 as the current year, and the known-answer checks test the algorithms, not any health data flow.',
       withYourTools:
         'Export the retention schedule from your records system for one category, add the required confidentiality period to the year a record was created, and compare that end year with the year you assume for a quantum computer.',
     },

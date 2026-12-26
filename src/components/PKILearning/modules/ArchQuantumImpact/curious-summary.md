@@ -20,7 +20,7 @@ This lesson looks at how moving to post-quantum cryptography affects the design 
 
 ### Why Architect Quantum Impact matters now
 
-System design choices around key management, certificate hierarchies, and network protocols often last 10 to 20 years, outliving individual algorithms. If cryptography is hardcoded across many services without a separation layer, swapping algorithms later becomes slow and expensive. Post-quantum certificates and ciphertexts are also much larger than older ones, which can exceed memory limits on constrained devices and force changes to key-wrapping systems. Getting the design wrong early means paying far more to retrofit systems later, or risking mismatched algorithms such as using a key-exchange method where a digital signature is needed.
+System design choices around key management, certificate hierarchies, and network protocols often last 10 to 20 years, outliving individual algorithms. If cryptography is hardcoded across many services without a separation layer, swapping algorithms later becomes slow and expensive. Post-quantum certificates and ciphertexts are also much larger than older ones, which can exceed memory limits on constrained devices and force changes to key-wrapping systems. Getting the design wrong early means paying far more to retrofit systems later, or choosing the wrong kind of algorithm, such as a key-exchange method where a digital signature is needed.
 
 ### What to remember from Architect Quantum Impact
 

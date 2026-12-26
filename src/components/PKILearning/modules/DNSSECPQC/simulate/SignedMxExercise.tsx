@@ -71,7 +71,8 @@ export function SignedMxExercise() {
       <p className="text-sm">
         When evaluating a resolver, check algorithm 18 support, its trust chain, and TCP
         reachability separately. A truncated answer alone cannot establish whether the signature is
-        valid.
+        valid. The 4,096 B budget is above the 1,400 B maximum that RFC 9715 recommends: a UDP
+        answer that large can be fragmented, which is unreliable.
       </p>
       <a className="text-primary underline" href={fixture.source} target="_blank" rel="noreferrer">
         Published MX test vector, section 6

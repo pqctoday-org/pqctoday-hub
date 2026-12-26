@@ -64,7 +64,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         "The retirement entries are fictional planning examples and a consistent sample does not show that any deployed system was retired. The review-or-exit prompts and critical-item labels are the Hub's own teaching choices, not a sunset rule from NIST.",
       withYourTools:
-        'Check what a client really negotiates before and after a change, for example openssl s_client -connect host:443 -groups X25519MLKEM768 on OpenSSL 3.5 or later, and read the negotiated group line.',
+        'Check that your server accepts the hybrid group before and after a change, for example openssl s_client -connect host:443 -groups X25519MLKEM768 on OpenSSL 3.5 or later, and read the negotiated group line. This tests the server only; read server logs to see what real clients negotiate.',
     },
     title: 'Step 4: Deployment Playbook',
     description:

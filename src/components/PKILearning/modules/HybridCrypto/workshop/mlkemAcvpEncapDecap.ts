@@ -21,7 +21,7 @@
  *    from C_CreateObject. PKCS#11 v3.2 section 4.1.1 says an attempt to create an
  *    object with an invalid value for a valid attribute "should" fail with this
  *    code; it does not name the code for a key that fails the FIPS 203 input
- *    check. That both engines return it for such a key is observed behaviour
+ *    check. That both engines return it for such a key is observed behavior
  *    (their real-engine replay), not a requirement of the standard, so another
  *    token's different code would show here as an error, never as a pass. A key
  *    that imports is accepted only when the operation

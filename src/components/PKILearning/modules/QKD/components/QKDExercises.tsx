@@ -41,11 +41,11 @@ const scenarios: Scenario[] = [
     id: 'detect-eve',
     title: '1. Detect the Eavesdropper',
     description:
-      'Run BB84 with Eve enabled and 32 qubits. Watch how eavesdropping introduces errors that push the QBER above the 11% security threshold.',
+      'Run BB84 with Eve enabled and 32 qubits. Watch how eavesdropping introduces errors that can push the QBER above the 11% security threshold.',
     badge: 'Security',
     badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
     observe:
-      'Notice the ~25% QBER when Eve intercepts every qubit (a wrong basis half the time, then a wrong bit half of those: 1/2 × 1/2 = 25%). Compare this with the ~0% QBER in the simulated clean channel.',
+      'When Eve intercepts every qubit, the expected QBER is 25% (a wrong basis half the time, then a wrong bit half of those: 1/2 × 1/2 = 25%). The simulator compares only a quarter of the sifted bits, often about 4 here, so a single run can show 0% and miss Eve. Run it several times, and compare with the 0% QBER of the simulated clean channel.',
     config: { part: 0, eveEnabled: true, numQubits: 32 },
     icon: ShieldAlert,
   },
@@ -81,7 +81,7 @@ const scenarios: Scenario[] = [
     badge: 'Strategy',
     badgeColor: 'bg-accent/20 text-accent border-accent/50',
     observe:
-      'Almost all fiber deployments over 100 km require trusted nodes. Satellite QKD avoids this but has lower key rates and limited availability windows.',
+      'Almost all fiber deployments over 100 km require trusted nodes. Only entanglement-based satellite QKD avoids this: a satellite that relays keys is itself a trusted node. Satellites also deliver keys only while they pass overhead.',
     config: { part: 2 },
     icon: Globe,
   },
@@ -127,8 +127,8 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
       <div className="glass-panel p-6">
         <h2 className="type-section-title mb-2">QKD Exercises</h2>
         <p className="text-muted-foreground text-sm">
-          Each exercise pre-configures the workshop with specific parameters. Click &quot;Load &amp;
-          Run&quot; to jump directly into the scenario.
+          Each exercise pre-configures the workshop with specific parameters. Click the &quot;Open
+          step&quot; button on a card to jump directly into the scenario.
         </p>
       </div>
 

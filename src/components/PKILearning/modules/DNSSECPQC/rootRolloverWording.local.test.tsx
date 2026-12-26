@@ -31,7 +31,7 @@ describe('DNS root zone rollover wording', () => {
   it('the exercise describes the two rollovers instead of one estimate', () => {
     const t = pageText(<DNSSECExercises onNavigateToSimulate={vi.fn()} />)
     expect(t).toMatch(
-      /ICANN's separate March 2026 proposal for the next root algorithm rollover is classical/
+      /ICANN's separate February 2026 proposal for the next root algorithm rollover is classical/
     )
     expect(t).toMatch(/possible later PQ rollover in the mid-2030s, not an ICANN plan or forecast/)
     expect(t).not.toMatch(OLD_ESTIMATE)

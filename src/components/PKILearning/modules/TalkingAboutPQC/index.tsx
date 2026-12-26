@@ -60,9 +60,9 @@ const EXERCISES: { prompt: string; selfCheck: string; step: number; cta: string 
     prompt:
       'Draft a five-sentence answer to “Are you quantum-safe?” for a product you know: what is protected today, what is planned and when, and the evidence for each.',
     selfCheck:
-      'Verify your five sentences separate what is live today (with exact algorithms and protocol layers) from what is on the roadmap (with target milestones and dependencies), name the verification evidence a buyer can inspect, and avoid claiming end-to-end "quantum-proof" coverage for components still using classical cryptography.',
+      'Verify your five sentences separate what is live today (with exact algorithms and protocol layers) from what is on the roadmap (with target milestones and dependencies), name the verification evidence a buyer can inspect, never say "quantum-proof", and say which components still use classical cryptography.',
     step: 1,
-    cta: 'Practise the customer questions',
+    cta: 'Practice the customer questions',
   },
 ]
 

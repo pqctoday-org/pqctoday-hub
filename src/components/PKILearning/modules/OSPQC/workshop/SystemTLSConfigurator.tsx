@@ -97,7 +97,7 @@ ${OPENSSL_CONFIG_PROBE}
       { name: 'ECDHE-RSA-AES256-GCM-SHA384', quantumSafe: false, enabled: true, note: 'TLS 1.2' },
       { name: 'ECDHE-ECDSA-AES256-GCM-SHA384', quantumSafe: false, enabled: true, note: 'TLS 1.2' },
       {
-        name: 'x25519 (default KEM group)',
+        name: 'x25519 (classical group)',
         quantumSafe: false,
         enabled: true,
         note: 'TLS 1.3 group',
@@ -309,7 +309,9 @@ export const SystemTLSConfigurator: React.FC = () => {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <div className="text-xs font-bold text-muted-foreground mb-2">Current (Classical)</div>
+            <div className="text-xs font-bold text-muted-foreground mb-2">
+              Before (older release or pinned config)
+            </div>
             <div className="space-y-1">
               {config.currentCiphers.map((cipher) => (
                 <div

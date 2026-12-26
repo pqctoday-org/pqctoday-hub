@@ -4,8 +4,8 @@
  * lists that kind of primitive, and who the held documents say holds the lever for changing
  * or revoking something on it.
  *
- * The lesson states the levers and gives no timeline: none of the held editions states a
- * migration timeline, and none mentions quantum computing.
+ * The lesson states the levers and gives no timeline: none of the editions it reads states a
+ * migration timeline.
  */
 
 export interface LinkRow {
@@ -60,8 +60,8 @@ export const LINKS: LinkRow[] = [
   {
     id: 'c2pa',
     link: 'C2PA claim signatures',
-    primitive: 'ECDSA, RSASSA-PSS or EdDSA (Ed25519) in a COSE_Sign1 structure',
-    nist: 'ECDSA, EdDSA and RSA signatures: Table 2.',
+    primitive: 'ECDSA, RSASSA-PSS, EdDSA (Ed25519) or ML-DSA in a COSE_Sign1 structure',
+    nist: 'ECDSA, EdDSA and RSA signatures: Table 2. ML-DSA (FIPS 204) is post-quantum: Table 3.',
     levers: [
       'The C2PA specification sets the allowed list for new signatures.',
       'C2PA keeps a signer Trust List and a time-stamp authority Trust List, and validation checks the signer credential’s revocation information.',

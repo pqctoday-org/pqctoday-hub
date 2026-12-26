@@ -339,7 +339,11 @@ export const FheFundamentalsSection: React.FC = () => (
               'Main attack surface',
               'Plaintext is absent, but timing, traffic, access patterns, circuit shape, dimensions and implementation leakage remain',
             ],
-            ['Speed', 'Near native', '10³–10⁶× slower; needs GPU/FPGA at scale'],
+            [
+              'Speed',
+              'Near native',
+              '10³–10⁶× slower; GPUs, FPGAs or purpose-built chips reduce it',
+            ],
             [
               'Integrity of the result',
               'Attested code',
@@ -606,8 +610,9 @@ export const FheSchemesSection: React.FC = () => (
           <strong>{FLOOD_ID3.depth3} bits</strong> after three (
           <EvidenceCite of="metaBtsLmssDepth3">depth 3</EvidenceCite>), against a bar of{' '}
           {GATE_F_BAR_BITS} bits. That is a margin of only about {FLOOD_ID3.margin} bits, and it is
-          set by the paper’s exact sizing, not by rounding in our implementation. An unflooded owner
-          release on this set keeps 31.0 bits (
+          set by the paper’s exact sizing, not by rounding in our implementation. OpenFHE’s authors
+          say the paper’s formula carries an incorrect √(2n) factor, so it may add more noise than
+          needed. An unflooded owner release on this set keeps 31.0 bits (
           <EvidenceCite of="metaBtsOwner">owner run</EvidenceCite>). The set costs about twice the
           bootstrap time per refresh, 3 multiplications between refreshes instead of 9, and a 12 %
           larger key set. The default set stays in use for owner releases.
@@ -738,7 +743,7 @@ export const FheKeysOperationsSection: React.FC = () => (
       <p className="text-xs text-muted-foreground">
         This keeps uploads at plaintext size instead of FHE size. Use Kreyvium&apos;s 128-bit key:
         Trivium&apos;s 80-bit key falls below the federal minimum of 112 bits of security strength
-        for applying cryptographic protection, before Grover.
+        for applying cryptographic protection, even before counting Grover&apos;s algorithm.
       </p>
     </div>
   </div>
@@ -758,10 +763,10 @@ export const FheQuantumSection: React.FC = () => (
       <p className="text-xs text-muted-foreground">
         Lattice FHE has <strong>no known quantum break</strong>. It rests on the (Ring-)Learning
         With Errors family behind ML-KEM; for a stated post-quantum level, pick parameters from the
-        HE Standard&apos;s quantum tables (common defaults target classical 128-bit security) (not
-        sourced in the Library). FHE schemes themselves are not NIST-standardized. An FHE{' '}
-        <em>deployment</em> is a different matter, because the parts around the scheme are usually
-        still classical:
+        quantum-security tables in the community&apos;s 2024 Security Guidelines for Implementing
+        Homomorphic Encryption, because common defaults target classical 128-bit security. FHE
+        schemes themselves are not NIST-standardized. An FHE <em>deployment</em> is a different
+        matter, because the parts around the scheme are usually still classical:
       </p>
       <p className="text-xs text-muted-foreground">
         The UK ICO says the security of most HE schemes rests on hard mathematical problems
@@ -789,6 +794,8 @@ export const FheQuantumSection: React.FC = () => (
                 <td className="p-2 text-center">
                   {row.broken ? (
                     <span className="text-status-error font-bold">Yes</span>
+                  ) : row.note ? (
+                    <span className="text-status-warning font-bold">{row.note}</span>
                   ) : (
                     <span className="text-status-success font-bold">No</span>
                   )}
@@ -883,8 +890,9 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
           </li>
           <li>
             <span className="text-status-error font-bold">No:</span> homomorphic evaluation and
-            bootstrapping. They need GBs of keys in memory plus GPU or FPGA acceleration. They need
-            no secret, so running them in the HSM would add nothing but load.
+            bootstrapping. They need GBs of keys in memory and heavy arithmetic. They run on
+            ordinary CPUs; GPUs or FPGAs make them faster. They need no secret, so running them in
+            the HSM would add nothing but load.
           </li>
         </ul>
         <p className="text-xs text-muted-foreground mt-2">

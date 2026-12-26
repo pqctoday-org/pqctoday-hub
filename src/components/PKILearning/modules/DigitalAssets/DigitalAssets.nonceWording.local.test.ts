@@ -10,7 +10,7 @@ const flat = (text: string) => text.replace(/\s+/g, ' ')
 const ECDSA_NONCE =
   'needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979; reuse leaks the key)'
 const EDDSA_NONCE =
-  'derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defences'
+  'derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defenses'
 const OLD_CLAIMS = [
   'eliminating nonce-reuse',
   'no random number generator needed',

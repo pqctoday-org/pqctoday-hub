@@ -149,6 +149,8 @@ describe('university sample presentation completion guard', () => {
       await flushFlow()
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(screen.getByText('Sample key binding verified')).toBeVisible()
+      expect(document.body.textContent).toMatch(/support both mdoc and SD-JWT VC/)
+      expect(document.body.textContent).not.toMatch(/mandates/)
       const signCalls = state.sign.mock.calls
       const retryPayload = signCalls.at(-1)![1] as string
       expect(JSON.parse(retryPayload)).toEqual({ nonce: expect.any(String), aud: 'university' })

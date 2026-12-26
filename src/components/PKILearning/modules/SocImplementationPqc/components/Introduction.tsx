@@ -14,6 +14,6 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => (
   <>
     <RoleIntroduction data={SOC_GUIDE_DATA} onNavigateToWorkshop={onNavigateToWorkshop} />
     <SourcedSectionPanel section={ADVERSARY_REPORTING_SECTION} />
-    <AppliedQuantumCredit section="SOC Implementation" pages="165–175" />
+    <AppliedQuantumCredit section="SOC Implementation" pages="217–229" version="3.0" />
   </>
 )

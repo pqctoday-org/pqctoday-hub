@@ -98,7 +98,7 @@ const ENVELOPE_HKDF_SALT: Uint8Array = (() => {
  * Known-answer checks for the primitives this workshop calls. The evidence class of each row is
  * derived from its vector file (ACVP reference sample, published standard vector, or a
  * round-trip with no external expected value) and shown next to the result, so a round-trip row
- * is labelled as one here too.
+ * is labeled as one here too.
  */
 // eslint-disable-next-line react-refresh/only-export-components
 export const KMS_KAT_SPECS: KatTestSpec[] = [

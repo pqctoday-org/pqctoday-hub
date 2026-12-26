@@ -28,7 +28,7 @@ const STAGE_LABEL: Record<string, string> = {
   'open-call': 'Open call',
   evaluation: 'Evaluation',
   finalists: 'Finalists picked',
-  standardised: 'Standardised',
+  standardized: 'Standardized',
   monitoring: 'Monitoring',
 }
 
@@ -150,7 +150,7 @@ const NationalFinalists: React.FC<{ trackId: 'kpqc' | 'cacr' }> = ({ trackId }) 
   return (
     <div>
       <div className="type-eyebrow text-muted-foreground mb-2">
-        {trackId === 'kpqc' ? 'KpqC' : 'CACR'} finalists
+        {trackId === 'kpqc' ? 'KpqC Round 2 candidates' : 'CACR schemes'}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {finalists.map((c) => (

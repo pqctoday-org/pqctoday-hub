@@ -15,6 +15,7 @@ import {
   NEW_ALGORITHMS,
   OPTIONS,
   VERIFIERS,
+  compositeSpecified,
   rawRows,
   rawSum,
   type OptionKind,
@@ -149,6 +150,16 @@ export const TransitionPlanner = () => {
           .map((id) => (
             <ClaimLine key={id} id={id} />
           ))}
+        {option === 'composite' &&
+        algorithmId.startsWith('ML-DSA') &&
+        !compositeSpecified(algorithmId) ? (
+          <ReadingNote>
+            <p>
+              RFC 10073 defines no composite of {a.label} with {CURRENT_ALGORITHM}, so the sizes
+              shown for this choice are not a specified composite.
+            </p>
+          </ReadingNote>
+        ) : null}
         {option === 'composite' && !algorithmId.startsWith('ML-DSA') ? (
           <ReadingNote>
             <p>

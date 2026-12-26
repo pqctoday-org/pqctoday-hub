@@ -21,9 +21,9 @@ const SCOPE = 'pqc-grc-exception-register'
  * The framework (GRC-SOC Handoff, p. 184) makes the exception / deferral
  * register a *dynamic suppression list* the SOC ingests: legitimately deferred
  * legacy systems must NOT alarm the cryptographic-drift detection rules. But the
- * operational KRI "Open Exceptions / Deferrals" (p. 179) says any exception that
- * is older than 6 months or has no remediation plan must trigger escalation rather
- * than keep silencing alerts. This workshop has the learner classify each entry
+ * operational KRI "Open Exceptions / Deferrals" (p. 179) escalates an exception
+ * older than 6 months without a remediation plan. This workshop uses a stricter
+ * sample rule: older than 6 months, or no plan, escalates. This workshop has the learner classify each entry
  * and decide its disposition under exactly that rule.
  */
 
@@ -81,7 +81,7 @@ const ENTRIES: ExceptionEntry[] = [
   },
 ]
 
-/** The framework rule: an exception is safe to suppress only while it is fresh
+/** The sample rule (stricter than the framework's): an exception is safe to suppress only while it is fresh
  *  (<= 6 months) AND carries a remediation plan. Anything stale or plan-less
  *  must escalate instead of silently silencing the SOC's drift alerts. Entries
  *  touching HNDL-relevant data raise the stakes of getting this wrong. */
@@ -179,9 +179,10 @@ export const ExceptionRegisterTriage: React.FC = () => {
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
         The exception and deferral register is the SOC&apos;s dynamic suppression list: legitimately
-        deferred systems must not drown drift detection in false alerts. But the operational KRI
-        says any exception older than 6 months or without a remediation plan should{' '}
-        <strong>escalate</strong>, not keep silencing alarms. Decide each entry&apos;s disposition.
+        deferred systems must not drown drift detection in false alerts. This exercise uses a sample
+        rule, stricter than the framework&apos;s: any exception older than 6 months, or without a
+        remediation plan, should <strong>escalate</strong>, not keep silencing alarms. Decide each
+        entry&apos;s disposition.
       </p>
 
       <div className="space-y-3">
@@ -275,7 +276,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
         </RoleButton>
         {revealed && (
           <span className="text-sm text-muted-foreground">
-            {score} / {ENTRIES.length} match the framework rule.
+            {score} / {ENTRIES.length} match the sample rule.
           </span>
         )}
         {!allAnswered && (

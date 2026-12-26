@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Step 6 — LPWAN airtime for a signed firmware update (generalised 2026-10-01
+ * Step 6 — LPWAN airtime for a signed firmware update (generalized 2026-10-01
  * from the Energy & Utilities RF-mesh simulator). The corrected lesson: the
  * signature is a few percent of an update's bytes; whether a cell can be
  * updated in its window is decided by the image size, multicast vs unicast,

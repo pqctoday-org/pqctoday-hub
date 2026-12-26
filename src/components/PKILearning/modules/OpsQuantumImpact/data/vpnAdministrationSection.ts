@@ -33,7 +33,7 @@ export const VPN_ADMINISTRATION_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'T1268-05',
-          text: 'RFC 9370 extends IKEv2 to perform one or more additional key exchanges in IKE_INTERMEDIATE exchanges before IKE_AUTH, accommodating post-quantum key exchange payloads larger than the standard MTU so keys remain secure if any exchange is secure.',
+          text: 'RFC 9370 lets IKEv2 perform one or more additional key exchanges in IKE_INTERMEDIATE exchanges before IKE_AUTH. This leaves room for post-quantum payloads larger than the standard MTU, and the resulting keys stay secure as long as one of the exchanges is secure.',
           sourceId: 'RFC 9370',
           edition: 'Multiple Key Exchanges in IKEv2, 2023-05',
           locator: 'Section 1.2 Proposed Extension',
@@ -47,7 +47,7 @@ export const VPN_ADMINISTRATION_SECTION: SourcedSectionData = {
         },
         {
           id: 'T1268-08',
-          text: 'In "Post-Quantum Transition of IPsec / IKEv2 (ANSSI-FT-117)", strongSwan implements the proposed fragmentation management and, in version 6.0, implements hybrid key exchange and integrates ML-KEM.',
+          text: 'ANSSI reports that strongSwan implements the proposed fragmentation management and, from version 6.0, hybrid key exchange with ML-KEM.',
           sourceId: 'ANSSI-PQC-IPsec-Transition',
           edition: 'Post-Quantum Transition of IPsec / IKEv2 (ANSSI-FT-117), 2026-02',
           locator: 'Section 3.2.1 Hybridation des échanges de clés, PDF p. 14',
@@ -60,14 +60,14 @@ export const VPN_ADMINISTRATION_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'T1268-07',
-          text: 'BSI TR-02102-3 recommends sole use of classic Table 6 key exchange mechanisms only until the end of 2031, and states BSI intends to recommend ML-KEM-768 and ML-KEM-1024 in hybrid use once the corresponding RFC is adopted.',
+          text: 'BSI TR-02102-3 recommends using the classical key exchange mechanisms of its Table 6 on their own only until the end of 2031. It adds that BSI intends to recommend ML-KEM-768 and ML-KEM-1024 in hybrid use once the corresponding RFC is adopted.',
           sourceId: 'BSI TR-02102-3',
           edition: 'Cryptographic Mechanisms: Recommendations for IPsec, 2026-01',
           locator: 'Section 3.2.4 Key exchange methods, PDF p. 11',
         },
         {
           id: 'T1268-10',
-          text: 'RFC 9370 specifies that unless both peers support and agree to use its additional key exchanges, they obtain the shared secret specified in RFC 7296, ensuring hybrid post-quantum and standard IKEv2 implementations are interoperable.',
+          text: 'RFC 9370 specifies that unless both peers support and agree to use its additional key exchanges, they obtain the shared secret specified in RFC 7296, ensuring hybrid post-quantum and standard IKEv2 implementations are interoperable. A peer can instead be set to require an additional key exchange; the negotiation then fails instead of falling back.',
           sourceId: 'RFC 9370',
           edition: 'Multiple Key Exchanges in IKEv2, 2023-05',
           locator: 'Section 1.2 Proposed Extension; Appendix B Design Criteria',

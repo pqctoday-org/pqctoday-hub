@@ -47,12 +47,12 @@ describe('exercise answers agree with the workshop data', () => {
     ).toEqual([])
   })
 
-  it('online flow has exactly the two vulnerable steps exercise 2 names', () => {
+  it('online flow has exactly the three vulnerable steps exercise 2 names', () => {
     const online = TRANSACTION_FLOWS.find((f) => f.id === 'online')!
     const vulnerable = online.steps.filter((s) => s.quantumVulnerable)
-    expect(vulnerable).toHaveLength(2)
-    // Exercise 2 names card authentication and the terminal->acquirer TLS hop.
-    expect(vulnerable.map((s) => s.id)).toEqual(['online-2', 'online-4'])
+    expect(vulnerable).toHaveLength(3)
+    // Exercise 2 names card authentication and both TLS hops.
+    expect(vulnerable.map((s) => s.id)).toEqual(['online-2', 'online-4', 'online-5'])
     expect(vulnerable[0].label).toMatch(/Card Authentication/i)
     expect(vulnerable[1].label).toMatch(/Acquirer/i)
   })
@@ -86,7 +86,7 @@ describe('exercise answers agree with the workshop data', () => {
     expect(safe.map((s) => s.order)).toEqual([1, 4])
   })
 
-  it('declared per-flow aggregates match the steps they summarise', () => {
+  it('declared per-flow aggregates match the steps they summarize', () => {
     TRANSACTION_FLOWS.forEach((f) => {
       expect(
         f.quantumVulnerableSteps,
@@ -103,7 +103,7 @@ describe('exercise answers agree with the workshop data', () => {
  * The KAT specs must agree with the module's own model of what EMV is.
  *
  * Added 2026-08-22 after the maintainer caught `emv-txn-sign`: it ran an ML-DSA-44
- * signature over a message labelled "EMV ARQC" and called it "EMV transaction
+ * signature over a message labeled "EMV ARQC" and called it "EMV transaction
  * authorization". Everything else in this module already had it right — the
  * transaction-flow data marks ARQC steps quantum-safe, rag-summary.md calls
  * ARQC/ARPC "symmetric MACs — quantum-safe", the introduction says "3DES/AES ARQC

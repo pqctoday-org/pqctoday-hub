@@ -4,8 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import Papa from 'papaparse'
 import { VIEW_CITED_SOURCE_IDS, type CitedView } from './generated/viewSourceCitations.generated'
-import { authoritativeSources, getSourcesForView } from './authoritativeSourcesData'
-import { getSourcesForView as getTrustedForView, trustedSources } from './trustedSourcesData'
+import { getSourcesForView, trustedSources } from './trustedSourcesData'
 import { libraryData } from './libraryData'
 import { threatsData } from './threatsData'
 import { complianceFrameworks } from './complianceData'
@@ -63,28 +62,22 @@ describe('each page lists the sources its active records cite', () => {
   it('the listed registry sources are exactly the ones whose id a page cites', () => {
     for (const view of Object.keys(VIEW_CITED_SOURCE_IDS) as CitedView[]) {
       const cited = new Set(VIEW_CITED_SOURCE_IDS[view])
-      const trusted = getTrustedForView(view).map((s) => s.sourceId)
-      expect(trusted.sort(), view).toEqual(
+      const listed = getSourcesForView(view)
+      expect(listed.map((s) => s.sourceId).sort(), view).toEqual(
         trustedSources
           .filter((s) => cited.has(s.sourceId))
           .map((s) => s.sourceId)
           .sort()
       )
-      const listed = getSourcesForView(view)
-      for (const s of listed) {
-        expect(
-          cited.has(s.id ?? '') || cited.has(s.trustedSourceId ?? ''),
-          `${view}: ${s.id}`
-        ).toBe(true)
-      }
-      for (const s of authoritativeSources) {
-        const isCited = cited.has(s.id ?? '') || cited.has(s.trustedSourceId ?? '')
-        expect(listed.includes(s), `${view}: ${s.id}`).toBe(isCited)
+      for (const s of trustedSources) {
+        expect(listed.includes(s), `${view}: ${s.sourceId}`).toBe(cited.has(s.sourceId))
       }
     }
   })
 
   it('Patents keeps its registry flag, because patent records carry no trusted_source_id', () => {
-    expect(getSourcesForView('Patents').map((s) => s.id)).toContain('uspto-patent-public-search')
+    expect(getSourcesForView('Patents').map((s) => s.sourceId)).toContain(
+      'uspto-patent-public-search'
+    )
   })
 })

@@ -2,7 +2,7 @@
 /**
  * Safety & Consequence Scorer data (workshop Step 4).
  *
- * Generalised from the old energy-only SafetyRiskScorer to all five OT
+ * Generalized from the old energy-only SafetyRiskScorer to all five OT
  * sectors. Changes from the plan audit:
  *  - The "Minutes (with CRQC)" time-to-exploit claims are gone: they assumed
  *    DNP3 SAv5 uses RSA key transport, which is only the optional method
@@ -87,7 +87,7 @@ export const CONSEQUENCE_SCENARIOS: ConsequenceScenario[] = [
     sector: 'energy',
     name: 'Transmission SCADA',
     description:
-      'Control-centre SCADA operating high-voltage breakers over IEC 104 / DNP3 with TLS.',
+      'Control-center SCADA operating high-voltage breakers over IEC 104 / DNP3 with TLS.',
     severity: 'catastrophic',
     population: 5_000_000,
     commandAuth: 'classical-pk',
@@ -96,7 +96,7 @@ export const CONSEQUENCE_SCENARIOS: ConsequenceScenario[] = [
     lifecycleYears: 20,
     attackPaths: [
       {
-        name: 'Forged control-centre certificate',
+        name: 'Forged control-center certificate',
         precondition:
           'A CRQC derives the private key behind a SCADA peer certificate; attacker reaches the WAN',
         threat: 'forgery',
@@ -185,7 +185,7 @@ export const CONSEQUENCE_SCENARIOS: ConsequenceScenario[] = [
   {
     id: 'rail-etcs',
     sector: 'rail',
-    name: 'Rail signalling (ETCS key management)',
+    name: 'Rail signaling (ETCS key management)',
     description:
       'ERTMS/ETCS trackside and on-board units keyed by a Key Management Centre (UNISIG SUBSET-137).',
     severity: 'catastrophic',

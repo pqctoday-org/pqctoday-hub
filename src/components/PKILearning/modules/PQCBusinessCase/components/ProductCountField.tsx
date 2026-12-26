@@ -22,7 +22,7 @@ interface ProductCountFieldProps {
 }
 
 /**
- * The learner's own count of systems or products to migrate: a labelled number field with the unit
+ * The learner's own count of systems or products to migrate: a labeled number field with the unit
  * under it, an "example" tag while the opening value is in place, and a polite message for an entry
  * that cannot be used. The Hub catalogue is context only and never sets or limits this number.
  */

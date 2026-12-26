@@ -255,7 +255,7 @@ describe('validation indicators versus module validation', () => {
   })
 
   it('labels the sample build as sample behaviour, not a CMVP record', () => {
-    expect(text).toMatch(/sample behaviour, not a CMVP record/)
+    expect(text).toMatch(/sample behavior, not a CMVP record/)
   })
 })
 

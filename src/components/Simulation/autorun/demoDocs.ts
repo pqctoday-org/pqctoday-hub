@@ -88,7 +88,7 @@ const crqcScenario: Record<DemoSector, DemoDoc> = {
       '',
       '## Harvest-now, decrypt-later (HNDL)',
       '- Customer financial records and transaction histories protected by RSA-2048 / ECDHE have a regulatory retention horizon of 7 years (SOX audit-record retention; sector rules vary).',
-      `- Assume bulk capture today; CRQC availability modelled ${CRQC_BAND_BY_SECTOR.financial.label} (aggressive planning estimate — see note below) — the exposure window opens inside the retention horizon.`,
+      `- Assume bulk capture today; CRQC availability modeled ${CRQC_BAND_BY_SECTOR.financial.label} (aggressive planning estimate — see note below) — the exposure window opens inside the retention horizon.`,
       '',
       '## Trust-now, forge-later (TNFL)',
       '- Code-signing keys for core banking software (10-yr support lifecycle) use ECDSA P-256.',
@@ -106,7 +106,7 @@ const crqcScenario: Record<DemoSector, DemoDoc> = {
       '',
       '## Harvest-now, decrypt-later (HNDL)',
       '- Patient records carry a ~40-year confidentiality horizon under GDPR Art. 9 / national health data law, today protected by RSA-2048 / ECDHE.',
-      `- Assume capture today; CRQC availability modelled ${CRQC_BAND_BY_SECTOR.healthcare.label} (aggressive planning estimate — see note below) — the exposure window opens well inside the retention horizon.`,
+      `- Assume capture today; CRQC availability modeled ${CRQC_BAND_BY_SECTOR.healthcare.label} (aggressive planning estimate — see note below) — the exposure window opens well inside the retention horizon.`,
       '',
       '## Trust-now, forge-later (TNFL)',
       '- Long-lived firmware and medical-device code-signing keys (10–15 yr) currently use ECDSA P-256.',
@@ -943,7 +943,7 @@ function managementToolsAudit(sector: DemoSector): DemoDoc {
       '| Key-management interop (KMIP / PKCS#11) | KMIP server + PKCS#11 v3.2 stack | Partial | PQC key types not yet enabled org-wide | Medium |',
       '| Platform attestation (TPM 2.0) | Vendor TPM stack | No | Classical EK/AK certificates only | Medium |',
       '',
-      `*Gaps prioritised against ${REG[sector]} timeline requirements.*`
+      `*Gaps prioritized against ${REG[sector]} timeline requirements.*`
     ),
   }
 }
@@ -1015,7 +1015,7 @@ function cryptoCbom(sector: DemoSector): DemoDoc {
     data: md(
       `# Illustrative CBOM summary — ${ORG[sector]}`,
       '',
-      'Fictional sample components and planning counts for this scenario; no discovery of an organisation has been performed.',
+      'Fictional sample components and planning counts for this scenario; no discovery of an organization has been performed.',
       '',
       '| Component | Version | Algorithm | Key size | HNDL risk | PQC status |',
       '| --- | --- | --- | --- | --- | --- |',
@@ -1028,7 +1028,7 @@ function cryptoCbom(sector: DemoSector): DemoDoc {
       '',
       '**Illustrative scenario totals (selected examples shown above):** Classical assets: 14 | PQC-ready: 0 | Hybrid-capable: 2',
       '',
-      'This is a human-readable Markdown summary, not a machine-readable CycloneDX export. In production tools, look for scoped discovery, component/version and algorithm/key-parameter relationships, provenance and a schema-valid export for the intended CycloneDX version. An inventory or catalogue entry alone does not establish deployed protection.'
+      'This is a human-readable Markdown summary, not a machine-readable CycloneDX export. In production tools, look for scoped discovery, component/version and algorithm/key-parameter relationships, provenance and a schema-valid export for the intended CycloneDX version. An inventory or catalog entry alone does not establish deployed protection.'
     ),
   }
 }

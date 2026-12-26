@@ -129,6 +129,14 @@ export function calculateJWTSize(
   return { headerB64, payloadB64, signatureB64, total, dots }
 }
 
+/**
+ * Length of a compact ES256 JWT with header {"alg":"ES256","typ":"JWT"} and the
+ * given base64url payload length. The raw R || S signature is 64 B (RFC 7518 §3.4).
+ */
+export function es256CompactLength(payloadB64Length: number): number {
+  return createJWTHeader('ES256').length + 1 + payloadB64Length + 1 + Math.ceil((64 * 4) / 3)
+}
+
 // ── PQC JWS adapter ─────────────────────────────────────────────────────────
 //
 // Real sign/verify for the API Security & JWT workshop.

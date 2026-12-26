@@ -39,18 +39,19 @@ export const PACKAGE_MANAGERS: PackageManager[] = [
   {
     name: 'RPM (Red Hat)',
     sigAlg: 'RSA/SHA-256',
-    pqcStatus: 'ML-DSA-87+Ed448 hybrid, alongside RSA (RHEL 10.1)',
+    pqcStatus:
+      'Red Hat signs its own packages with ML-DSA-87+Ed448 alongside RSA (RHEL 10.1); signing your own this way is a Technology Preview',
     adopted: true,
   },
   {
     name: 'APK (Alpine)',
-    sigAlg: 'RSA-2048',
+    sigAlg: 'RSA (apk v2 signature over SHA-1)',
     pqcStatus: 'No PQC signing rollout documented yet; classical signatures only',
     adopted: false,
   },
   {
     name: 'dpkg (Debian)',
-    sigAlg: 'RSA/SHA-256',
+    sigAlg: 'OpenPGP signature on the repository Release file',
     pqcStatus: 'No PQC signing rollout documented yet; classical signatures only',
     adopted: false,
   },
@@ -70,7 +71,7 @@ export const PACKAGE_MANAGERS: PackageManager[] = [
   },
   {
     name: 'Maven Central',
-    sigAlg: 'RSA/SHA-256',
+    sigAlg: 'OpenPGP (PGP) signatures',
     pqcStatus: 'No PQC signing rollout documented yet; classical signatures only',
     adopted: false,
   },
@@ -107,7 +108,7 @@ export const SIGSTORE_STEPS: SigstoreStep[] = [
   {
     step: 4,
     title: 'Artifact Signing',
-    description: 'Artifact hash signed with ephemeral private key',
+    description: 'Artifact signed with ephemeral private key',
     icon: 'PenLine',
   },
   {
@@ -179,7 +180,7 @@ export const SIGNING_MODES: SigningMode[] = [
     algorithm: 'ML-DSA-87',
     sigSize: 4627,
     verifyTime: '~0.8 ms',
-    compatible: 'Systems with RPM 6 header support (backports in RHEL 10.1)',
+    compatible: 'Comparison only: OpenPGP (RFC 9980) defines ML-DSA only as part of a composite',
   },
   {
     id: 'hybrid',
@@ -187,7 +188,8 @@ export const SIGNING_MODES: SigningMode[] = [
     algorithm: 'ML-DSA-87 + Ed448 hybrid',
     sigSize: 4741,
     verifyTime: '~1.1 ms',
-    compatible: 'RHEL 10.1+ (older systems validate only the RSA signature)',
+    compatible:
+      'RHEL 10.1+ (older systems validate only the RSA signature); signing your own packages this way is a Technology Preview',
   },
 ]
 
@@ -271,7 +273,7 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
       'UEFI Secure Boot verifies the bootloader signature against keys stored in firmware. Only signed bootloaders are allowed to execute.',
     icon: 'Shield',
     component: 'UEFI / BIOS Firmware',
-    verifies: 'OS kernel and driver signatures',
+    verifies: 'OS bootloader signature',
   },
   {
     stage: 3,
@@ -280,7 +282,7 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
       'Kernel signature verified before execution. Signed drivers loaded into protected memory. Measured boot extends TPM Platform Configuration Registers (PCRs).',
     icon: 'HardDrive',
     component: 'OS Boot Manager',
-    verifies: 'Runtime firmware and application signatures',
+    verifies: 'Kernel and driver signatures',
   },
   {
     stage: 4,
@@ -301,6 +303,8 @@ export interface FirmwareSigningAlgorithm {
   name: string
   fullName: string
   standard: string
+  /** The parameter set and encoding the two sizes belong to */
+  parameterSet: string
   signatureSize: number
   publicKeySize: number
   stateful: boolean
@@ -317,11 +321,12 @@ export const FIRMWARE_SIGNING_ALGORITHMS: FirmwareSigningAlgorithm[] = [
     name: 'LMS / HSS',
     fullName: 'Leighton-Micali Signature / Hierarchical Signature System',
     standard: 'RFC 8554, NIST SP 800-208',
-    signatureSize: 2512,
-    publicKeySize: 56,
+    parameterSet: 'LMS-SHA256 H20/W8, one-level HSS encoding (a single tree)',
+    signatureSize: 1776,
+    publicKeySize: 60,
     stateful: true,
     stateRequirement:
-      'Monotonic counter in TPM or secure element. Must never be cloned, rolled back, or reset.',
+      'SP 800-208 requires a hardware cryptographic module that keeps the state. The state must never be cloned, rolled back, or reset.',
     cnsa2Status:
       'Listed for software and firmware signing in NSS (advisory Table I), single-tree LMS only (the FAQ says HSS is not allowed); NSA wants LMS and XMSS used whenever possible; the NSA CNSA 2.0 FAQ (version 2.2) mandates CNSA 2.0 algorithms for NSS by 31 December 2031 unless otherwise noted',
     bestFor: 'Firmware signing, secure boot (controlled environments with HSM)',
@@ -333,11 +338,12 @@ export const FIRMWARE_SIGNING_ALGORITHMS: FirmwareSigningAlgorithm[] = [
     name: 'XMSS',
     fullName: 'eXtended Merkle Signature Scheme',
     standard: 'RFC 8391, NIST SP 800-208',
-    signatureSize: 2500,
+    parameterSet: 'XMSS-SHA2_20_256',
+    signatureSize: 2820,
     publicKeySize: 68,
     stateful: true,
     stateRequirement:
-      'Monotonic state counter that must never be reused or rolled back. HSM recommended for state persistence.',
+      'Monotonic state counter that must never be reused or rolled back. SP 800-208 requires a hardware cryptographic module that keeps the state.',
     cnsa2Status: 'Accepted alternative to LMS under SP 800-208',
     bestFor: 'Firmware signing where a stateful scheme with HSM-managed state is acceptable',
     signingSpeed: '~2 ms',
@@ -348,6 +354,7 @@ export const FIRMWARE_SIGNING_ALGORITHMS: FirmwareSigningAlgorithm[] = [
     name: 'ML-DSA-65',
     fullName: 'Module-Lattice Digital Signature Algorithm (Level 3)',
     standard: 'FIPS 204',
+    parameterSet: 'ML-DSA-65',
     signatureSize: 3309,
     publicKeySize: 1952,
     stateful: false,

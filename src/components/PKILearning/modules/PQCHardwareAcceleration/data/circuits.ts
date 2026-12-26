@@ -82,7 +82,7 @@ export const CIRCUIT_SIZES: CircuitSize[] = [
     group: 'whole operation',
   },
   {
-    circuit: 'Behaviour monitor (neural network)',
+    circuit: 'Behavior monitor (neural network)',
     what: 'Watches the appliance’s crypto activity; present in both profiles',
     luts: 5167,
     memory: '7 × 36 Kb + 20 × 18 Kb',
@@ -123,7 +123,7 @@ export const CIRCUIT_LESSONS = [
   'Building blocks are small (5–20k LUTs); whole-operation engines are large (24–55k LUTs) because they carry control, buffers and the algorithm’s own logic.',
   'Plumbing is not free: control, DMA and interconnect took about 33k LUTs in the ML-DSA image — more than one whole signer.',
   'Memory often runs out before logic: the ML-DSA image used 95% of block RAM but 81% of LUTs.',
-  'A SHA-2 core cost about as much as a Keccak lane (~33k LUTs) and was slower than the CPU’s SHA-256 instructions — so we left SHA-2 on the CPU.',
+  'A SHA-2 core cost about 33k LUTs and was slower than the CPU’s SHA-256 instructions — so we left SHA-2 on the CPU.',
 ]
 
 /** Serving several CPU cores from the FPGA — our two designs. */
@@ -136,7 +136,7 @@ export const MULTICORE = {
       ours: 'Our ML-DSA profile has two whole signers (24.4k LUTs each). Result: 404 → 523 signatures/s at 4 workers — but an earlier single-signer build had already reached 535/s (a different build and clock, so not a clean comparison) — the ARM-side work, not the signers, was the limit. Duplicating a circuit only helps if the circuit is the bottleneck.',
     },
     {
-      title: 'Parallelise inside one engine',
+      title: 'Parallelize inside one engine',
       plain:
         'Make one engine faster by giving it internal lanes that work on the same operation at once. Every request gets the speed-up, but requests still go one at a time.',
       ours: 'Our SLH-DSA engine has 4 Keccak lanes working on one signature: co-simulation went from 218 ms (1 lane) to 114 ms (2) to 60 ms (4). Eight lanes would not fit on the chip.',

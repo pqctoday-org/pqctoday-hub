@@ -45,7 +45,7 @@ describe('REFERENCE_ESTATES', () => {
       // a finding about a real organisation. Both are load-bearing, so both are
       // required to be substantial rather than a placeholder.
       expect(estate.basis.length).toBeGreaterThan(80)
-      expect(estate.basis).toMatch(/not modelled on any named/i)
+      expect(estate.basis).toMatch(/not modeled on any named/i)
       expect(estate.caveat).toMatch(/reference estate/i)
       expect(estate.caveat).toMatch(/not a finding about any real/i)
     }

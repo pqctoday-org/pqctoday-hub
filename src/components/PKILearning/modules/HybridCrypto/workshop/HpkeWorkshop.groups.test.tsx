@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The HPKE workshop shows three labelled groups, and never presents the
+ * The HPKE workshop shows three labeled groups, and never presents the
  * PQCToday single-call mechanism as a v3.3 item:
  *  - "Before 3.3": PKCS#11 v3.2, the standard pieces;
  *  - "Not part of any standard": the PQCToday CKM_HPKE proposal;

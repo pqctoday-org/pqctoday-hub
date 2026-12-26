@@ -23,7 +23,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-101',
   version: '2.0.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-18',
+  lastEdited: '2026-12-24',
 
   standards: [
     getStandard('FIPS 203'),
@@ -72,7 +72,7 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-175B'),
     getStandard('FIPS-180-4'),
     getStandard('NIST IR 8105'),
-    getStandard('AU-ASD-ISM-Crypto-2024'),
+    getStandard('ASD-Australia-Information-Security-Manual-Guidelines-for-Cry'),
     getStandard('CNSSP 15'),
     getStandard('BSI TR-02102-1'),
     getStandard('RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp'),
@@ -143,7 +143,7 @@ export const content: ModuleContent = {
     codeFamilyDesc:
       'Based on the hardness of decoding error-correcting codes. Among the oldest PQC proposals with decades of cryptanalysis.',
     symmetricMention:
-      "Symmetric cryptography (like AES-256) is not broken by Shor's algorithm; Grover's algorithm gives only a quadratic speedup, so it remains quantum-safe at 256-bit keys.",
+      "Symmetric cryptography (like AES-256) is not broken by Shor's algorithm; Grover's algorithm gives only a quadratic speedup that is hard to use in practice, and NIST does not expect to move away from symmetric ciphers. CNSA 2.0 uses AES-256.",
     fips206Mention:
       'Note: The upcoming FIPS 206 (FN-DSA) standard will provide an additional lattice-based signature scheme optimized for small signatures — this hub cites the Falcon v1.2 specification until NIST publishes the final text.',
   },

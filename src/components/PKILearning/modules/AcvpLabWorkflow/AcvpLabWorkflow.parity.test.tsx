@@ -67,7 +67,7 @@ describe('AcvpLabWorkflowModule render parity', () => {
     )
     const notice = screen.getByTestId('acvp-lab-status-notice')
     expect(notice).toHaveTextContent(
-      'Reviewed and signed off by the PQC Today owner on 1 November 2026'
+      'Owner review recorded on 1 November 2026. Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
     )
     expect(notice).not.toHaveTextContent(/draft/i)
     // the same lab-review sentence the other four certification modules show

@@ -40,7 +40,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Architecture',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'SGX has a smaller TCB (CPU + enclave only); legacy client SGX was capped at ~256 MB EPC (too small for large ML models without partitioning), though recent Xeon server parts raise this to hundreds of GB. SEV-SNP encrypts the full VM including guest OS, which results in a larger TCB. Both are available on Azure; we found no published PQC attestation roadmap for either.',
+        'SGX has a smaller TCB (CPU, Intel-signed attestation enclaves and your enclave); legacy client SGX was capped at ~256 MB EPC (too small for large ML models without partitioning), though recent Xeon server parts raise this to hundreds of GB. SEV-SNP encrypts the full VM including guest OS, which results in a larger TCB. Both are available on Azure; we found no published PQC attestation roadmap for either.',
       config: { step: 0 },
     },
     {
@@ -73,7 +73,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Integration',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 B) is ~17x larger than an ECDH P-256 public key share (65 B uncompressed, as sent in TLS 1.3). Migration requires both Intel DCAP PQC update and Luna HSM firmware v7.9+.',
+        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 B) is ~17x larger than an ECDH P-256 public key share (65 B uncompressed, as sent in TLS 1.3). Luna HSM firmware v7.9 supports both algorithms. Intel says SGX will not get post-quantum attestation, so in production this design needs TDX on Diamond Rapids or later.',
       config: { step: 3 },
     },
     {
@@ -84,7 +84,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Migration',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'Two vectors are critical: ECDSA attestation chain forgery and TLS channel key exchange compromise. Only the TLS channel has HNDL exposure (recorded data at risk); attestation forgery is a signature risk, and NIST IR 8547 (final, October 2026) says the authentication algorithm "may be transitioned at a different time". Both are migrated first because of their severity. Memory encryption (medium severity) is lower priority because Grover only halves key strength and real-time quantum attack on AES-128 is unlikely. Sealing key and firmware vectors require silicon refresh (highest effort).',
+        'Two vectors are critical: ECDSA attestation chain forgery and TLS channel key exchange compromise. Only the TLS channel has HNDL exposure (recorded data at risk); attestation forgery is a signature risk, and NIST IR 8547 (final, October 2026) says the authentication algorithm "may be transitioned at a different time". Both are migrated first because of their severity. Memory encryption (medium severity) is lower priority because Grover only halves key strength and real-time quantum attack on AES-128 is unlikely. In the scores this workshop uses, sealing keys and memory encryption take the most effort (5 of 5); firmware signing and attestation score 4.',
       config: { step: 4 },
     },
     {
@@ -95,7 +95,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Assessment',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
-        'Nitro attestation uses ECDSA P-384 (quantum-vulnerable). AWS documents ML-DSA key generation and signing inside CloudHSM, in FIPS mode on hsm2m.medium clusters from 1 September 2026, but no ML-KEM, and the HSM\u2019s CMVP certificate does not list ML-DSA yet (checked October 2026). These details move faster than any catalogue, so confirm them in AWS documentation before you design around them. Nitro Enclaves rely on hypervisor-enforced memory isolation (no enclave DRAM encryption cipher is documented; compatible Nitro Cards document AES-256-GCM for in-transit encryption, which has a large Grover margin). Patient records can have long retention: state law generally governs how long medical records are retained (the HIPAA Privacy Rule has no medical-record retention requirement), while HIPAA requires covered entities to retain required compliance documentation for 6 years, making HNDL exposure critical for long-lived records. Overall: 3 of 5 layers need PQC migration, with attestation and TLS channel as highest priority.',
+        'Nitro attestation uses ECDSA P-384 (quantum-vulnerable). AWS documents ML-DSA key generation and signing inside CloudHSM, in FIPS mode on hsm2m.medium clusters from 1 September 2026; its PKCS#11 key type list has no ML-KEM; and the HSM\u2019s CMVP certificate does not list ML-DSA yet (checked October 2026). These details move faster than any catalogue, so confirm them in AWS documentation before you design around them. Nitro Enclaves rely on hypervisor-enforced memory isolation (no enclave DRAM encryption cipher is documented; compatible Nitro Cards document AES-256-GCM for in-transit encryption, which has a large Grover margin). Patient records can have long retention: state law generally governs how long medical records are retained (the HIPAA Privacy Rule has no medical-record retention requirement), while HIPAA requires covered entities to retain required compliance documentation for 6 years, making HNDL exposure critical for long-lived records. Overall: 3 of 5 layers need PQC migration, with attestation and TLS channel as highest priority.',
       config: { step: 4 },
     },
   ]
@@ -112,7 +112,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to explore TEE architectures, attestation flows, memory
           encryption, TEE-HSM integration, and quantum threat migration. Each exercise opens the
-          matching Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
+          matching Workshop step &mdash; click &quot;Open step&quot; to begin.
         </p>
       </div>
 

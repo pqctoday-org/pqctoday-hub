@@ -190,7 +190,7 @@ const HNFLTimelineBar = ({ hnfl }: { hnfl: TNFLRiskWindow }) => {
           <p className="text-sm text-destructive font-medium">
             Your credentials are trusted {hnfl.riskWindowYears} year
             {hnfl.riskWindowYears !== 1 ? 's' : ''} beyond your ~{hnfl.estimatedQuantumThreatYear}{' '}
-            CRQC planning anchor. Review renewal and transition sequencing before that modelled
+            CRQC planning anchor. Review renewal and transition sequencing before that modeled
             horizon.
             <span className="text-xs text-muted-foreground font-normal block mt-1">
               Window based on this site&apos;s ~{crqcYear} CRQC planning assumption, not a predicted

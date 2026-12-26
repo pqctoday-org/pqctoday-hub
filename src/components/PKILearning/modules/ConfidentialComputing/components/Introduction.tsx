@@ -89,8 +89,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <strong>enclave</strong>
               </InlineTooltip>{' '}
               &mdash; a protected memory region where the processor enforces access control in
-              hardware. Data inside the enclave is encrypted in DRAM, decrypted only within the CPU
-              cache, and inaccessible to any software outside the enclave boundary.
+              hardware. Most server TEEs also encrypt this memory, so that data is in the clear only
+              inside the processor (TrustZone and Nitro Enclaves rely on isolation instead).
+              Software outside the enclave boundary is blocked from reading it.
             </p>
 
             {/* Threat model: what TEEs protect against */}
@@ -106,7 +107,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     firmware
                   </li>
                   <li>&bull; Malicious cloud administrator or co-tenant</li>
-                  <li>&bull; Cold boot extraction and passive reads of DRAM</li>
+                  <li>&bull; Cold boot extraction</li>
                   <li>&bull; DMA attacks from peripheral devices</li>
                   <li>&bull; Software-level privilege escalation on the host</li>
                 </ul>
@@ -127,6 +128,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   <li>&bull; Denial-of-service (host can starve enclave)</li>
                   <li>&bull; Physical decapping and FIB probing</li>
                   <li>&bull; Active tampering with the memory bus (varies by platform)</li>
+                  <li>
+                    &bull; Devices inserted on the memory bus, even ones that only watch (the
+                    TEE.fail research extracted keys, in some cases attestation keys, from Intel TDX
+                    and AMD SEV-SNP servers; Intel and AMD treat such attacks as out of scope)
+                  </li>
                 </ul>
               </div>
             </div>
@@ -176,8 +182,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="bg-muted/50 rounded-lg p-3 border border-border">
                 <div className="text-sm font-bold text-primary mb-1">Data in Use</div>
                 <p className="text-xs text-muted-foreground mb-2">
-                  Encrypted in memory while being processed. TEEs provide hardware-enforced
-                  isolation so data remains protected during computation.
+                  TEEs provide hardware-enforced isolation while data is processed, and most server
+                  TEEs also encrypt the memory.
                 </p>
                 <div className="type-chip px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/20 text-center">
                   EMERGING (TEE-DEPENDENT)
@@ -385,7 +391,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
                 <div>
                   <h3 className="type-block-title mb-1">
-                    All Attestation Chains Are Quantum-Vulnerable
+                    Today&apos;s Documented Attestation Signatures Are Quantum-Vulnerable
                   </h3>
                   <p className="text-xs text-muted-foreground">
                     Intel DCAP, AMD SEV-SNP and AWS Nitro document{' '}
@@ -411,9 +417,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         >
           <div className="space-y-4 text-sm text-foreground/80">
             <p>
-              TEEs protect data in use through hardware memory encryption engines that encrypt DRAM
-              contents transparently. Each vendor implements this differently, with varying key
-              widths, granularities, and integrity protection mechanisms.
+              TEEs protect data in use through hardware isolation and, on most server platforms,
+              memory encryption engines that encrypt DRAM contents transparently. Each vendor
+              implements this differently, with varying key widths, granularities, and integrity
+              protection mechanisms.
             </p>
 
             {/* Engine comparison table */}
@@ -580,26 +587,27 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="bg-muted/50 rounded-lg p-4 border border-border">
                 <h3 className="type-block-title mb-2 flex items-center gap-2">
                   <Eye size={14} className="text-primary" />
-                  Mutual Attestation
+                  Mutual Authentication
                 </h3>
                 <p className="text-xs text-muted-foreground mb-2">
                   The TEE presents its attestation report (e.g., SGX Quote, SEV-SNP Report) as
                   evidence. NIST IR 8320E (initial public draft) has the evidence go to a key
                   management or attestation service, which compares it against predefined trust
-                  policies set by the data owner or a relying party. In this workshop&apos;s
-                  modelled design the HSM plays that role: it verifies the report against the
-                  vendor&apos;s root CA, checks the code measurement, and validates the TCB level
-                  before releasing any key material.
+                  policies set by the data owner or a relying party. In this workshop&apos;s modeled
+                  design the HSM plays that role: it verifies the report against the vendor&apos;s
+                  root CA, checks the code measurement, and validates the TCB level before releasing
+                  any key material.
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  In reverse, the TEE verifies the HSM&apos;s PKCS#11 or KMIP endpoint certificate
-                  against a pinned CA to prevent man-in-the-middle attacks.
+                  In reverse, the TEE checks the HSM&apos;s PKCS#11 or KMIP endpoint certificate
+                  against a pinned CA to prevent man-in-the-middle attacks. This authenticates the
+                  endpoint; it is not attestation evidence about the HSM&apos;s state.
                 </p>
               </div>
               <div className="bg-muted/50 rounded-lg p-4 border border-border">
                 <h3 className="type-block-title mb-2 flex items-center gap-2">
                   <Server size={14} className="text-primary" />
-                  Key Provisioning Flow (as modelled in this workshop)
+                  Key Provisioning Flow (as modeled in this workshop)
                 </h3>
                 <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
                   <li>TEE generates attestation report with nonce</li>
@@ -607,7 +615,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   <li>TLS 1.3 session established (channel binding)</li>
                   <li>HSM generates or unwraps PQC key pair</li>
                   <li>Wrapped key material sent to TEE over TLS</li>
-                  <li>TEE unseals with platform-derived wrapping key</li>
+                  <li>
+                    TEE unwraps with the session-derived key (it may then seal it for storage)
+                  </li>
                 </ol>
               </div>
             </div>
@@ -647,7 +657,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <p>
               Quantum computers threaten multiple layers of the confidential computing stack &mdash;
               from attestation signatures to memory encryption to TEE-HSM communication channels.
-              The severity and migration urgency varies by component.
+              The severity and migration urgency varies by component. For systems that follow NIST
+              standards, NIST IR 8547 (final, October 2026) deprecates ECDSA after 2030 and
+              disallows it after 2035.
             </p>
 
             {/* Threat severity table */}
@@ -696,15 +708,19 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Cpu size={16} className="text-primary" />
-                Vendor PQC Attestation Timeline (the module's expectation; no vendor has published
-                these dates)
+                Vendor PQC attestation timeline (Intel&apos;s plan is published; the Arm and AMD
+                years are this module&apos;s own expectation)
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { vendor: 'Intel (SGX/TDX)', year: '2027', status: 'planned' as const },
-                  { vendor: 'ARM (CCA)', year: '2028', status: 'planned' as const },
-                  { vendor: 'AMD (SEV-SNP)', year: '2028', status: 'planned' as const },
-                  { vendor: 'AWS (Nitro)', year: 'TBD', status: 'preview' as const },
+                  {
+                    vendor: 'Intel (TDX, from Diamond Rapids)',
+                    year: 'No date',
+                    status: 'announced' as const,
+                  },
+                  { vendor: 'ARM (CCA)', year: '2028', status: 'module-estimate' as const },
+                  { vendor: 'AMD (SEV-SNP)', year: '2028', status: 'module-estimate' as const },
+                  { vendor: 'AWS (Nitro)', year: 'TBD', status: 'none' as const },
                 ].map((v) => (
                   <div
                     key={v.vendor}

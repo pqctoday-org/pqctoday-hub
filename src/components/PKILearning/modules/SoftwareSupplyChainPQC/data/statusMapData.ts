@@ -38,7 +38,7 @@ export const STATUS_LABELS: Record<StatusLabel, { text: string; meaning: string 
   silent: {
     text: 'Silent in this edition',
     meaning:
-      'The held text of this edition contains none of the post-quantum terms listed in the note under the map. That is a statement about one document; it does not say what anyone plans.',
+      'The edition we read contains none of the post-quantum terms listed in the note under the map. That is a statement about one document; it does not say what anyone plans.',
   },
 }
 
@@ -65,7 +65,7 @@ export const STATUS_GROUPS: StatusGroup[] = [
     id: 'policy',
     title: 'Where signing keys and algorithms are specified',
     intro:
-      'Three documents that set rules for signing keys or list the signature algorithms a signing system supports. For each, the lesson reads what the held edition says and whether it contains a post-quantum term.',
+      'Three documents that set rules for signing keys or list the signature algorithms a signing system supports. For each, the lesson reads what the edition we read says and whether it contains a post-quantum term.',
     rows: [
       {
         id: 'sigstore',

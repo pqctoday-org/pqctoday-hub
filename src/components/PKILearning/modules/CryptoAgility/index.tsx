@@ -21,7 +21,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The same keyExchange() call site shown with RSA-2048, ML-KEM-768 and hybrid X25519MLKEM768 backend configurations, what changes in configuration, and what the layer cannot hide, such as key and ciphertext sizes.',
       limits:
-        'The architecture view and code are static teaching examples. The signing rollout sample and the five known-answer checks (ML-DSA-65, SLH-DSA, ECDSA P-256, SHA3) do run real cryptography in your browser, but they are not a module validation and do not test your code.',
+        'The architecture view and code are static teaching examples. The signing rollout sample signs and verifies fresh data, and the five known-answer checks (ML-DSA-65, SLH-DSA and ECDSA P-256 signature verification, and two SHA-3 digests) compare results with published examples. Both run real cryptography in your browser, but they are not a module validation and do not test your code.',
       withYourTools:
         'Find where your own code names an algorithm, move that choice into configuration behind one interface, then test a new algorithm with your real key sizes, storage and peers.',
     },
@@ -29,11 +29,11 @@ const PARTS: WorkshopPart[] = [
   {
     id: 'cbom-scanner',
     title: 'Step 2: CBOM Scanner',
-    description: 'Scan a sample enterprise to find quantum-vulnerable algorithms.',
+    description: 'Read a sample enterprise inventory to find quantum-vulnerable algorithms.',
     icon: FileSearch,
     frame: {
       shows:
-        'A sample cryptographic bill of materials for a fictional enterprise, mapped across seven infrastructure layers, with each asset marked vulnerable, weakened or safe against quantum attack and a CycloneDX 1.7 view of the same data.',
+        'A sample cryptographic bill of materials for a fictional enterprise, mapped across eight of nine infrastructure layers, with each asset marked vulnerable, weakened or safe against quantum attack and a CycloneDX 1.7 view of the same data.',
       limits:
         'The assets are a fixed sample and nothing is scanned: no real system is read. The statuses are Hub ratings of each algorithm, not a finding about your estate.',
       withYourTools:
@@ -49,7 +49,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The seven phases of a PQC migration, each with its tasks, framework alignment and timeline, as a checklist you can walk through in order.',
       limits:
-        'It is a fixed checklist: marking a phase complete only tracks your place on this page and does not check that the work was done. The timelines follow NIST IR 8547 and CNSA 2.0 and are not a schedule for your organization.',
+        'It is a fixed checklist: marking a phase complete only tracks your place on this page and does not check that the work was done. The phase durations are teaching estimates. NIST IR 8547 dates algorithm deprecation (after 2030) and disallowance (after 2035), CNSA 2.0 dates apply to U.S. national security systems, and none of this is a schedule for your organization.',
       withYourTools:
         'Take the phase you are in and turn its tasks into dated work items with named owners in your own tracker.',
     },

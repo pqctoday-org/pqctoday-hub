@@ -51,7 +51,8 @@ const PARTS: WorkshopPart[] = [
         "Run the vendor's documented firmware upgrade on one non-production unit, record the real downtime and restore time, and use those numbers in your own rollout schedule instead of the planner's per-HSM assumption.",
     },
     title: 'Step 3: Migration Planner',
-    description: 'Plan HSM firmware migration from classical to PQC with dual-partition strategy.',
+    description:
+      'Plan HSM firmware migration from classical to PQC, with a parallel-service sample.',
     icon: Route,
   },
   {

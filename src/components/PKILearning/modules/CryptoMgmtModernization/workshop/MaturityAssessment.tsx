@@ -130,7 +130,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
       return {
         label: 'Tier 2 — Risk-Informed',
         description:
-          'Management-approved crypto policy exists but not organisation-wide; cryptographic architecture being developed; risk assessments drive prioritisation.',
+          'Management-approved crypto policy exists but not organization-wide; cryptographic architecture being developed; risk assessments drive prioritization.',
       }
     if (average < 4)
       return {
@@ -249,25 +249,29 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
                 <div>
                   <span className="text-muted-foreground">Illustrative Meta label: </span>
                   <span className="font-medium text-foreground">
-                    {average < 1.5
-                      ? 'PQ-Unaware'
-                      : average < 2.5
-                        ? 'PQ-Aware'
-                        : average < 3.5
-                          ? 'PQ-Ready / Hardened'
+                    {currentTier === 1
+                      ? average < 1.5
+                        ? 'PQ-Unaware'
+                        : 'PQ-Aware'
+                      : currentTier === 2
+                        ? 'PQ-Ready'
+                        : currentTier === 3
+                          ? 'PQ-Hardened'
                           : 'PQ-Enabled'}
                   </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">Illustrative CMMI label: </span>
                   <span className="font-medium text-foreground">
-                    {average < 1.5
-                      ? 'Level 1 · Initial'
-                      : average < 2.5
-                        ? 'Level 2 · Managed'
-                        : average < 3.5
-                          ? 'Level 3 · Defined'
-                          : 'Level 4–5'}
+                    {currentTier === 1
+                      ? average < 1.5
+                        ? 'Level 1 · Initial'
+                        : 'Level 2 · Managed'
+                      : currentTier === 2
+                        ? 'Level 3 · Defined'
+                        : currentTier === 3
+                          ? 'Level 4 · Quantitatively Managed'
+                          : 'Level 5 · Optimizing'}
                   </span>
                 </div>
                 <div className="col-span-2">

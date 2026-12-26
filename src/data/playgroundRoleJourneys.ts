@@ -37,7 +37,7 @@ export const PLAYGROUND_ROLE_JOURNEYS: Record<PersonaId, PlaygroundRoleJourney> 
   researcher: {
     toolIds: ['slh-dsa', 'entropy-test', 'drbg-demo'],
     learnTo: '/learn/research-quantum-impact',
-    rationale: 'Inspect algorithm behaviour, statistical evidence and deterministic generation.',
+    rationale: 'Inspect algorithm behavior, statistical evidence and deterministic generation.',
   },
   'cert-engineer': {
     toolIds: ['entropy-test', 'drbg-demo', 'firmware-signing'],

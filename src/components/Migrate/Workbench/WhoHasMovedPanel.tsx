@@ -107,7 +107,7 @@ export function WhoHasMovedPanel() {
 
       {summary.topCategories.length > 0 && (
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Largest catalogue categories among them:{' '}
+          Largest catalog categories among them:{' '}
           {summary.topCategories.map(([cat, n], i) => (
             <span key={cat}>
               {i > 0 ? ', ' : ''}

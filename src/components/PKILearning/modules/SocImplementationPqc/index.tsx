@@ -7,7 +7,7 @@ import { Expander, TagChip } from '@/components/grammar'
 import { Introduction } from './components/Introduction'
 import { SOC_GUIDE_DATA } from './data'
 import { SOC_QUANTUM_EXERCISES } from './exercises'
-import { DETECTION_USE_CASES } from './detectionUseCases'
+import { DETECTION_USE_CASES, partialCoverageAdvice } from './detectionUseCases'
 import { RoleWhyItMatters, RoleWhatToLearn, RoleHowToAct } from '../../common/roleGuide'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
@@ -17,7 +17,7 @@ const PARTS: WorkshopPart[] = [
     id: 'why-it-matters',
     title: 'Step 1: Why It Matters',
     description:
-      'Understand the five PQC detection use cases — hybrid downgrade, crypto drift, certificate-lifecycle anomalies, TNFL/signature integrity, and HNDL indicators — and the posture registry they all depend on.',
+      'Understand the five PQC detection use cases — hybrid downgrade, crypto drift, certificate-lifecycle anomalies, TNFL/signature integrity, and theft of long-lived data — and the posture registry they all depend on.',
     icon: AlertTriangle,
     frame: {
       shows:
@@ -51,11 +51,11 @@ const PARTS: WorkshopPart[] = [
     icon: Rocket,
     frame: {
       shows:
-        'A phased SOC action plan, with checklist items for the immediate, 30-day, 90-day and six-month phases, that you can tick off and export as Markdown.',
+        'A phased SOC action plan, with checklist items for four roadmap phases (months 0–3, 3–9, 9–18 and ongoing), that you can tick off and export as Markdown.',
       limits:
         'The phases and items are generic and do not account for your tooling, staffing or existing detections. Ticks are saved in this browser only and are not reported to anyone.',
       withYourTools:
-        'Export the plan and turn the immediate phase’s checklist into tickets in your tracker, each with a named owner and a due date.',
+        'Export the plan and turn the first phase’s checklist into tickets in your tracker, each with a named owner and a due date.',
     },
   },
   {
@@ -193,7 +193,7 @@ function DetectionPlannerStep() {
           {pct >= 75
             ? 'Strong coverage. Fold cryptographic posture monitoring into your permanent detection library and shift focus to exercising the four quantum incident-response playbooks.'
             : pct >= 40
-              ? 'Partial coverage. Prioritise the highest-severity gaps — hybrid downgrade and TNFL signature integrity — and confirm the posture registry is SIEM-integrated before extending rules enterprise-wide.'
+              ? partialCoverageAdvice(useCases, states)
               : 'Minimal coverage. Start with the prerequisite: a machine-readable cryptographic posture registry. Without it, none of these detection rules can function reliably.'}
         </p>
       </div>
@@ -284,7 +284,7 @@ function SelfAssessmentStep() {
             ? 'Mature posture. Sustain the capability: keep cryptographic posture monitoring in the permanent detection library and run the named tabletops at least annually.'
             : pct >= 40
               ? 'Developing posture. The biggest leverage is usually the posture registry and PQC NamedGroup parsing — without those, downgrade and drift detection cannot function.'
-              : 'Early-stage posture. Start with Roadmap Phase 1: operationalise the posture registry for SOC access, stand up tactical CTI, and draft the PQC Algorithm Vulnerability Disclosure playbook.'}
+              : 'Early-stage posture. Start with Roadmap Phase 1: operationalize the posture registry for SOC access, stand up tactical CTI, and draft the PQC Algorithm Vulnerability Disclosure playbook.'}
         </p>
       </div>
     </div>

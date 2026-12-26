@@ -44,7 +44,7 @@ const EVIDENCE_CLASS_COPY: Record<
   'scenario-model': {
     label: 'Scenario model',
     notA: 'a forecast',
-    proves: 'Shows how the selected planning assumptions change the modelled outcome.',
+    proves: 'Shows how the selected planning assumptions change the modeled outcome.',
     doesNotProve:
       "It does not predict when a cryptographically relevant quantum computer will exist or establish your organization's actual exposure.",
   },

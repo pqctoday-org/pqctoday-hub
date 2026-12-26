@@ -200,7 +200,9 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
           horizon {crqcHorizonYear} (Z = {yearsUntilCrqc} yrs){' '}
           {moscaGapYears > 0
             ? `leaves a ${moscaGapYears}-year exposure gap.`
-            : 'falls within the selected planning window, though hardware longevity still requires RFP agility.'}
+            : operatesPastCrqc
+              ? `leaves no Mosca gap, but the unit is still in service in ${crqcHorizonYear} or later, so plan its upgrade before then.`
+              : 'falls within the selected planning window, though hardware longevity still requires RFP agility.'}
         </p>
       </div>
 

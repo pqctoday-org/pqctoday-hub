@@ -12,10 +12,8 @@ describe('Hub lifecycle checklist attribution', () => {
       (i) => i.id === 'decom-sunset-date'
     )!
     expect(item.critical).toBe(true)
-    expect(item.label).toContain('Hub planning prompt')
-    expect(item.label).toContain(
-      '§4.6 describes gateway architecture and does not prescribe a sunset date'
-    )
+    expect(item.label).toContain('This date is our suggestion')
+    expect(item.label).toContain('§4.6 describes the gateway approach but sets no end date')
     const empty = buildChecklistMarkdown(
       DEPLOYMENT_PLAYBOOK_TITLE,
       DEPLOYMENT_PLAYBOOK_DESCRIPTION,

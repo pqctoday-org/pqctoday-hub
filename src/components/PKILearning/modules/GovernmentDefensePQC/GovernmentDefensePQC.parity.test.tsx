@@ -10,12 +10,14 @@
  * quietly teaching the wrong deadline.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
 import { GovernmentDefensePQCModule } from './index'
 import rawManifest from './manifest'
+import { FEDERAL_MANDATES } from './data/mandateData'
+import { MandateExplorer } from './workshop/MandateExplorer'
 import { CNSA_MILESTONES, SUITE_COMPARISON } from './data/cnsaData'
 import { resolveManifest } from '@/components/PKILearning/manifest/resolve'
 
@@ -61,5 +63,23 @@ describe('GovernmentDefensePQC', () => {
     for (const row of asymmetric) {
       expect(row.cnsa1, row.purpose).not.toBe(row.cnsa2)
     }
+  })
+
+  it('gives the Preparedness Act only what it requires: inventory and a plan, not for NSS', () => {
+    const act = FEDERAL_MANDATES.find((m) => m.id === 'qccpa')
+    expect(act?.obligation).toContain('plan its migration')
+    expect(act?.obligation).toContain('does not apply to National Security Systems')
+    expect(act?.obligation).not.toContain('enforceable')
+  })
+
+  it('shows 2035 to civilian systems as a planning target, not a full-migration deadline', () => {
+    render(
+      <MemoryRouter>
+        <MandateExplorer />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Federal civilian system' }))
+    expect(screen.getByText(/Planning target: the final phase of OMB M-26-15/)).toBeInTheDocument()
+    expect(screen.queryByText(/Full migration milestone/)).not.toBeInTheDocument()
   })
 })

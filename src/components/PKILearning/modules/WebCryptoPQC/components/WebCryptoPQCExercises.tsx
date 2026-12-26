@@ -39,7 +39,7 @@ const EXERCISES: Exercise[] = [
       'Open Native or Fallback, Same Result and run the test vectors. If your browser offers ML-KEM-768 and ML-DSA-65 natively, compare the two columns row by row.',
     badge: 'Vectors',
     observe:
-      'A path counts only when every case matches the vector file byte for byte, including the cases Wycheproof marks invalid. The SLH-DSA rows run on the fallback only, because no browser checked for this lesson offers SLH-DSA natively.',
+      'A path counts only when every case matches the vector file byte for byte, including the cases Wycheproof marks invalid. The SLH-DSA rows run on the fallback only: this step does not try the native API for SLH-DSA.',
     step: 1,
   },
   {
@@ -110,7 +110,7 @@ export const WebCryptoPQCExercises: FC<WebCryptoPQCExercisesProps> = ({ onNaviga
           </div>
           <RoleButton
             emphasis="secondary"
-            onClick={() => navigate('/learn/quiz?category=web-crypto-pqc')}
+            onClick={() => navigate('/learn/quiz?category=crypto-dev-apis')}
             className="gap-2"
           >
             Take Quiz <ArrowRight size={14} aria-hidden="true" />

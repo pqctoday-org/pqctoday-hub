@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { PQCJWTSigning } from './PQCJWTSigning'
@@ -38,5 +38,19 @@ describe('PQC JWT signing: interoperability wording', () => {
     const d1 = ml_dsa65.sign(msg, secretKey, { extraEntropy: false })
     const d2 = ml_dsa65.sign(msg, secretKey, { extraEntropy: false })
     expect(Buffer.from(d1).equals(Buffer.from(d2))).toBe(true)
+  })
+})
+
+describe('PQC JWT signing: ES256 comparison size', () => {
+  it('shows the real ES256 length for the sample claims, not one built on the PQC header', async () => {
+    render(
+      <MemoryRouter>
+        <PQCJWTSigning />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Generate Keypair/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Sign JWT with ML-DSA-65/ }))
+    await screen.findByText('ES256 JWT (same payload)')
+    expect(text()).toContain('ES256 JWT (same payload)355 chars')
   })
 })

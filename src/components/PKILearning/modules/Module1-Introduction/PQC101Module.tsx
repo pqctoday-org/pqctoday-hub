@@ -144,7 +144,7 @@ const Step2WhatsChanging: React.FC = () => {
       description:
         'Based on the hardness of decoding error-correcting codes. Among the oldest PQC proposals.',
       algorithms:
-        'HQC (NIST Round 4 selection, IR 8545); Classic McEliece (Round 4 finalist, not selected by NIST)',
+        'HQC (NIST Round 4 selection, IR 8545); Classic McEliece (Round 4 candidate, not selected by NIST)',
       strengths: 'Decades of cryptanalysis, very conservative',
       color: 'border-l-accent',
     },
@@ -388,7 +388,8 @@ const Step4WhoNeedsToAct: React.FC = () => {
     {
       name: 'IoT & Automotive',
       urgency: 'Medium',
-      reason: 'Long device lifecycles mean firmware signing must be PQC-ready now.',
+      reason:
+        'Devices that stay in use for many years need post-quantum firmware signing planned early.',
     },
   ]
 

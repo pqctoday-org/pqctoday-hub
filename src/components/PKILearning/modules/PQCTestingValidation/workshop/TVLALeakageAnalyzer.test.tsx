@@ -9,7 +9,7 @@ describe('TVLALeakageAnalyzer banner', () => {
     const { container } = render(<TVLALeakageAnalyzer />)
     const text = container.textContent ?? ''
     expect(text).toContain('Illustrative scores, not measurements:')
-    expect(text).toContain('No power traces are recorded or analysed here.')
+    expect(text).toContain('No power traces are recorded or analyzed here.')
     expect(text).not.toMatch(/pre-recorded/i)
     expect(text).not.toContain('10,000 measurements')
     expect(text).not.toContain('Power Trace t-test Results')

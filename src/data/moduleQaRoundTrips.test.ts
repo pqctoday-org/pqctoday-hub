@@ -2,7 +2,7 @@
 /**
  * The Testing & Validation Q&A answer about TCP-to-TLS overhead must match the lesson:
  * a TCP connection costs one round trip before application data can flow (RFC 9293
- * section 3.5, Figure 6) and a TLS 1.3 handshake one more (RFC 8446 section 2), so it
+ * section 3.5, Figure 6) and a TLS 1.3 handshake one more (RFC 9846 section 2), so it
  * may not claim the TCP handshake takes six round trips (300 ms at a 50 ms round trip).
  * Checks the newest combined Q&A table, the one the app and search read, and the newest
  * table for the module.
@@ -52,7 +52,7 @@ describe('TCP-to-TLS overhead answer', () => {
     it(`${name} table: one TCP round trip plus one for TLS 1.3, with the RFC sections`, () => {
       const answer = answerIn(file)
       expect(answer).toContain(
-        'the TCP handshake costs one round trip (50ms) and the TLS 1.3 handshake one more (RFC 9293 section 3.5; RFC 8446 section 2) before application data flows'
+        'the TCP handshake costs one round trip (50ms) and the TLS 1.3 handshake one more (RFC 9293 section 3.5; RFC 9846 section 2) before application data flows'
       )
     })
 

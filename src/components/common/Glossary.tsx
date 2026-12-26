@@ -38,6 +38,15 @@ const TermCard = ({ term }: { term: GlossaryTerm }) => (
         <CategoryBadge category={term.complexity} />
       </div>
     </div>
+    {term.plainIntuition && (
+      <p
+        data-glossary-intuition
+        className="mb-2 rounded-[6px] border-l-2 border-primary bg-muted/40 px-3 py-2 text-sm leading-relaxed text-foreground break-words"
+      >
+        <span className="font-semibold text-primary">In plain English: </span>
+        {term.plainIntuition}
+      </p>
+    )}
     <p className="text-sm text-muted-foreground leading-relaxed mb-2 break-words">
       {term.definition}
     </p>
@@ -116,7 +125,13 @@ export const GlossaryContent: React.FC<{
       return { filteredTerms: sortGlossaryDefault(filtered, selectedPersona), partialMissing: null }
     }
     const base = [...filtered].sort((a, b) => a.term.localeCompare(b.term))
-    const haystack = (t: GlossaryTerm) => [t.term, t.acronym, t.definition]
+    const haystack = (t: GlossaryTerm) => [
+      t.term,
+      t.acronym,
+      t.definition,
+      t.plainIntuition,
+      t.technicalNote,
+    ]
     // Every meaningful word must appear somewhere in term/acronym/definition,
     // supporting punctuated standard IDs like "CSWP.39" -> "CSWP 39".
     const strict = base.filter((t) => matchesGlossaryQuery(haystack(t), search))

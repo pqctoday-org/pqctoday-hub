@@ -246,8 +246,8 @@ export const CloudKmsKeyExchange: React.FC = () => {
         <p className="text-sm text-muted-foreground">
           Move a key from a third-party HSM into AWS KMS, Google Cloud KMS or Azure, first the way
           the providers document it today, then with HPKE and a post-quantum KEM. At each step you
-          see which call is modelled, which PKCS#11 mechanism runs, how many bytes cross the wire
-          and where the key sits.
+          see which call is modeled, which PKCS#11 mechanism runs, how many bytes cross the wire and
+          where the key sits.
         </p>
       </div>
 

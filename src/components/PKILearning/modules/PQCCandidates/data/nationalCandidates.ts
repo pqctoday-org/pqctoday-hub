@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Candidate schemes advancing in non-NIST national standardisation tracks.
+ * Candidate schemes advancing in non-NIST national standardization tracks.
  * Limited to schemes published as finalists in their respective national
  * competitions (KpqC Korea, CACR China, CRYPTREC Japan).
  */
@@ -29,7 +29,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Lattice (MLWE/MLWR hybrid)',
     summary:
-      'KpqC Round 2 KEM finalist. Compact key sizes; uses combined MLWE + MLWR for performance-security balance.',
+      'KpqC Round 2 KEM candidate. Compact key sizes; uses combined MLWE + MLWR for performance-security balance.',
     alsoInNistOnRamp: false,
   },
   {
@@ -39,7 +39,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Lattice (NTRU variant)',
     summary:
-      'KpqC Round 2 KEM finalist. Improvement on classic NTRU with structural changes that simplify implementation.',
+      'KpqC Round 2 KEM candidate. Improvement on classic NTRU with structural changes that simplify implementation.',
     alsoInNistOnRamp: false,
   },
   {
@@ -49,7 +49,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Code-based',
     summary:
-      'KpqC Round 2 KEM finalist, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Code-based KEM.',
+      'KpqC Round 2 KEM candidate, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Code-based KEM.',
     alsoInNistOnRamp: false,
   },
   {
@@ -59,17 +59,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Code-based (rank metric)',
     summary:
-      'KpqC Round 2 KEM finalist, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Rank-metric code-based design.',
-    alsoInNistOnRamp: false,
-  },
-  {
-    id: 'layered-rollo',
-    name: 'Layered ROLLO-I',
-    track: 'kpqc',
-    kind: 'KEM',
-    family: 'Code-based (rank metric)',
-    summary:
-      'KpqC Round 2 KEM finalist, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Korean adaptation of the ROLLO design.',
+      'KpqC Round 2 KEM candidate, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Rank-metric code-based design.',
     alsoInNistOnRamp: false,
   },
   {
@@ -79,7 +69,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'Signature',
     family: 'Lattice (Module-LWE)',
     summary:
-      'KpqC signature finalist. Also submitted to the NIST Additional Signatures Round 1 but did not advance to Round 2.',
+      'KpqC Round 2 signature candidate. Also submitted to the NIST Additional Signatures Round 1 but did not advance to Round 2.',
     alsoInNistOnRamp: false,
   },
   {
@@ -89,17 +79,27 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'Signature',
     family: 'Symmetric (MPCitH)',
     summary:
-      'KpqC signature finalist. AIM symmetric primitive + MPC-in-the-Head transform — conceptually similar to FAEST but with a different symmetric base.',
+      'KpqC Round 2 signature candidate. AIM symmetric primitive + MPC-in-the-Head transform — conceptually similar to FAEST but with a different symmetric base.',
     alsoInNistOnRamp: false,
   },
   {
-    id: 'solmae',
-    name: 'SOLMAE',
+    id: 'mq-sign',
+    name: 'MQ-Sign',
     track: 'kpqc',
     kind: 'Signature',
-    family: 'Lattice (NTRU variant)',
+    family: 'Multivariate',
     summary:
-      'KpqC signature finalist, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). NTRU-style Falcon-adjacent design.',
+      'KpqC Round 2 signature candidate, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). Based on multivariate quadratic equations, like the Oil and Vinegar family.',
+    alsoInNistOnRamp: false,
+  },
+  {
+    id: 'ncc-sign',
+    name: 'NCC-Sign',
+    track: 'kpqc',
+    kind: 'Signature',
+    family: 'Lattice',
+    summary:
+      'KpqC Round 2 signature candidate, not among the four algorithms selected on 16 January 2025 (AIMer, HAETAE, NTRU+, SMAUG-T). A lattice signature from a Korean team.',
     alsoInNistOnRamp: false,
   },
 
@@ -111,7 +111,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Lattice (Ring-LWE)',
     summary:
-      'CACR national competition winner (as LAC.KEX, ~2018-2020). Also a NIST Round 2 KEM candidate, not advanced to Round 3 (concerns included non-constant-time error-correction routines). No evidence it was subsequently adopted as an official OSCCA/GB national standard — a competition win, not a deployed design.',
+      'CACR national competition winner (as LAC.PKE; results announced January 2020). Also a NIST Round 2 KEM candidate, not advanced to Round 3 (concerns included non-constant-time error-correction routines). No evidence it was subsequently adopted as an official OSCCA/GB national standard — a competition win, not a deployed design.',
     alsoInNistOnRamp: false,
   },
   {
@@ -120,8 +120,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     track: 'cacr',
     kind: 'Signature',
     family: 'Lattice (Module-LWE)',
-    summary:
-      'CACR signature track winner. Dilithium-family construction adapted for Chinese national standardisation; baseline for an expected SM-series PQC signature.',
+    summary: 'CACR signature track winner. A Dilithium-family lattice construction.',
     alsoInNistOnRamp: false,
   },
   {
@@ -130,8 +129,7 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     track: 'cacr',
     kind: 'KEM',
     family: 'Lattice (Module-LWE/LWR)',
-    summary:
-      'CACR KEM track winner. Kyber-family construction adapted for Chinese national standardisation.',
+    summary: 'CACR KEM track winner. A Kyber-family lattice construction.',
     alsoInNistOnRamp: false,
   },
   {
@@ -141,15 +139,13 @@ export const NATIONAL_CANDIDATES: NationalCandidate[] = [
     kind: 'KEM',
     family: 'Lattice (LWE)',
     summary:
-      'CACR finalist using unstructured-LWE construction for conservative security at higher bandwidth cost — analogous role to FrodoKEM.',
+      'CACR second-prize winner using unstructured-LWE construction for conservative security at higher bandwidth cost — analogous role to FrodoKEM.',
     alsoInNistOnRamp: false,
   },
 
   // ── CRYPTREC (Japan) ───────────────────────────────────────────────────
-  // Japan does not run its own PQC competition; instead CRYPTREC monitors
-  // and is expected to adopt NIST PQC outputs once domestic deployment
-  // guidance is mature. Listed here for completeness but with no domestic
-  // finalists to enumerate.
+  // Japan does not run its own PQC competition; CRYPTREC studies PQC. Listed
+  // here for completeness but with no domestic finalists to enumerate.
 ]
 
 export const KPQC_CANDIDATES = NATIONAL_CANDIDATES.filter((c) => c.track === 'kpqc')

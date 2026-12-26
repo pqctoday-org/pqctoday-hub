@@ -52,3 +52,25 @@ describe('CycloneDX sample', () => {
     expect(kex?.cryptoProperties.algorithmProperties.primitive).toBe('key-agree')
   })
 })
+
+describe('claims in the sample CBOM', () => {
+  const recommendation = (id: string) => SAMPLE_CBOM.find((e) => e.id === id)?.recommendation ?? ''
+
+  it('does not call AES-256 128-bit post-quantum or give a Grover figure for 3DES', () => {
+    for (const e of SAMPLE_CBOM) expect(e.recommendation).not.toMatch(/128-bit post-quantum/)
+    expect(recommendation('legacy-3des')).not.toMatch(/56 bits/)
+    expect(recommendation('legacy-3des')).toMatch(/disallowed .* since 1 January 2024/)
+  })
+
+  it('names the published TPM version that adds ML-KEM and ML-DSA', () => {
+    expect(recommendation('hw-tpm-attest')).toMatch(/version 1\.85 \(March 2026\) adds ML-KEM/)
+  })
+
+  it('gives RSA-4096 a classical strength of 152 bits (SP 800-56B Table 2)', () => {
+    const rsa4096 = CBOM_CYCLONEDX_SAMPLE.components.filter((c) => c.name.startsWith('RSA-4096'))
+    expect(rsa4096).toHaveLength(3)
+    for (const c of rsa4096) {
+      expect(c.cryptoProperties.algorithmProperties.classicalSecurityLevel).toBe(152)
+    }
+  })
+})

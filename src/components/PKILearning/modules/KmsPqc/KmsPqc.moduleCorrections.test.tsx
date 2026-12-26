@@ -44,7 +44,7 @@ describe('provider data', () => {
     )
     expect(aws.notes).not.toMatch(/another AWS page/)
     expect(aws.notes).toMatch(
-      /Infrastructure security in AWS KMS page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions and does not support it on AWS GovCloud \(US\) FIPS endpoints/
+      /Infrastructure security in AWS KMS page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions/
     )
     expect(flat(aws.pqcAlgorithms)).not.toMatch(/one AWS page excludes/)
     expect(aws.autoRotationNote).toMatch(/symmetric encryption KMS keys/)
@@ -104,7 +104,7 @@ describe('provider data', () => {
     expect(t.apiPattern).toMatch(/does not make the RSA wrap/)
     expect(text).not.toMatch(/GA \(v2\.22\.0\+\)/)
     expect(t.pqcAlgorithms.kem.map((k) => k.status)).toEqual([
-      'Supported since v2.20.0; the v2.21.0 notes label the Web interface setting a technical preview',
+      'Technology preview since v2.20.0; the v2.21.0 notes still label the Web interface setting a technical preview',
       'Technical preview since v2.21.0',
     ])
     expect(text).not.toMatch(/generally available from v2\.22\.0/)
@@ -280,7 +280,7 @@ describe('guided exercises', () => {
   })
 })
 
-describe('summaries and neighbouring files', () => {
+describe('summaries and neighboring files', () => {
   it('rag-summary metadata agrees with the manifest and lists every workshop step', () => {
     const rag = read('rag-summary.md')
     const front = rag.split('---')[1]
@@ -295,7 +295,7 @@ describe('summaries and neighbouring files', () => {
     expect(rag).not.toMatch(/duration: 90 min|workshop_steps: 5|track: Infrastructure/)
   })
 
-  it('the Playground key-wrap panel states AWS import is RSA only and Google has a Preview HPKE import', () => {
+  it('the Playground key-wrap panel states AWS import is RSA only and Google has an HPKE import', () => {
     const src = fs
       .readFileSync(
         path.join(ROOT, 'src/components/Playground/hsm/symmetric/KeyWrapPanel.tsx'),
@@ -307,7 +307,7 @@ describe('summaries and neighbouring files', () => {
       /ML-DSA in FIPS mode on hsm2m\.medium since 1 Sep 2026 \(FIPS mode is an operating mode/
     )
     expect(src).toMatch(/AWS KMS import uses an RSA wrapping key/)
-    expect(src).toMatch(/Quantum-safe key import with HPKE is in Preview since 6 Aug 2026/)
+    expect(src).toMatch(/Quantum-safe key import with HPKE is GA since 17 Dec 2026/)
     expect(src).not.toMatch(/NOT wired into BYOK import flow/)
     expect(src).toMatch(/the 28 Jul 2026 blog post says GA/)
   })

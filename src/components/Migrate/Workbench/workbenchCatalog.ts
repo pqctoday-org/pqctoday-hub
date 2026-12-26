@@ -82,6 +82,30 @@ export function productsForVendor(vendorId: string): SoftwareItem[] {
   return VENDOR_INDEX.get(vendorId) ?? []
 }
 
+/** The vendor's catalogue products that ship PQC today (Available or Partial), Available first.
+ *  Most open-source projects publish release notes rather than a PQC roadmap, so this is what a
+ *  vendor record shows when it has no roadmap row. */
+export function shippedPqcProducts(vendorId: string): SoftwareItem[] {
+  const rank = (p: SoftwareItem) => (productPqcStatus(p).status === 'ga' ? 0 : 1)
+  return productsForVendor(vendorId)
+    .filter((p) => {
+      const s = productPqcStatus(p).status
+      return s === 'ga' || s === 'partial'
+    })
+    .sort((a, b) => rank(a) - rank(b) || a.softwareName.localeCompare(b.softwareName))
+}
+
+/** Names that mark a list as post-quantum algorithms, not a review note left in the support field. */
+const PQC_ALGORITHM_RE =
+  /\b(ML-KEM|ML-DSA|SLH-DSA|FN-DSA|LMS|HSS|XMSS|FrodoKEM|McEliece|HQC|Falcon|Kyber|Dilithium|SPHINCS|NTRU|BIKE)\b|MLKEM/i
+
+/** "Yes (ML-KEM, ML-DSA)" → "ML-KEM, ML-DSA". A bare "Yes", or a parenthesis that names no
+ *  post-quantum algorithm (a review note), gives nothing to list. */
+export function shippedAlgorithms(pqcSupport: string | undefined): string | undefined {
+  const list = /\(([^)]+)\)/.exec(pqcSupport ?? '')?.[1]?.trim()
+  return list && PQC_ALGORITHM_RE.test(list) ? list : undefined
+}
+
 /**
  * Matches CPU/architecture build suffixes appended to otherwise-identical
  * catalogue rows (e.g. `Chainguard FIPS Provider for OpenSSL (NEON)`,
@@ -642,7 +666,11 @@ export function resolveMigrateLink(get: (key: string) => string | null): Migrate
     const vendorId = resolveVendorRef(vendor)
     if (!vendorId) {
       notices.push(`No vendor matching “${vendor}” is in the catalog.`)
-    } else if (!vendorHasRoadmapCard(vendorId) && documentsForVendor(vendorId).length === 0) {
+    } else if (
+      !vendorHasRoadmapCard(vendorId) &&
+      documentsForVendor(vendorId).length === 0 &&
+      shippedPqcProducts(vendorId).length === 0
+    ) {
       notices.push(`${roadmapVendorName(vendorId)} has no published PQC roadmap yet.`)
     } else {
       out.vendorId = vendorId

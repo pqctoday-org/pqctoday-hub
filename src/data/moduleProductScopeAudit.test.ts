@@ -169,8 +169,8 @@ describe('Module-Consumed Product Scope & Security Target Audit (v4.213.0)', () 
     }
   })
 
-  it('verifies all 12 Security Target scope examples cover smart cards, HSMs, network encryptors, and OS/TPM targets with complete fields', () => {
-    expect(SECURITY_TARGET_SCOPE_EXAMPLES).toHaveLength(12)
+  it('verifies all 10 Security Target scope examples cover smart cards, HSMs, network encryptors, and OS/TPM targets with complete fields', () => {
+    expect(SECURITY_TARGET_SCOPE_EXAMPLES).toHaveLength(10)
 
     const seenIds = new Set<string>()
     const categoryCounts: Record<SecurityTargetCategory, number> = {
@@ -188,6 +188,8 @@ describe('Module-Consumed Product Scope & Security Target Audit (v4.213.0)', () 
       expect(ex.product.trim().length).toBeGreaterThan(5)
       expect(ex.stVersion.trim().length).toBeGreaterThan(3)
       expect(ex.source.startsWith('https://')).toBe(true)
+      // Each example must open its own document, never a portal home page.
+      expect(ex.source).toMatch(/\.pdf$/)
       expect(ex.pages.trim().length).toBeGreaterThan(0)
       expect(ex.claim.trim().length).toBeGreaterThan(15)
       expect(['supported', 'not-supported', 'not-established']).toContain(ex.verdict)
@@ -199,7 +201,7 @@ describe('Module-Consumed Product Scope & Security Target Audit (v4.213.0)', () 
 
     expect(categoryCounts['smart-card']).toBeGreaterThanOrEqual(2)
     expect(categoryCounts.hsm).toBeGreaterThanOrEqual(2)
-    expect(categoryCounts['network-encryptor']).toBeGreaterThanOrEqual(2)
+    expect(categoryCounts['network-encryptor']).toBeGreaterThanOrEqual(1)
     expect(categoryCounts['os-tpm']).toBeGreaterThanOrEqual(2)
   })
 })

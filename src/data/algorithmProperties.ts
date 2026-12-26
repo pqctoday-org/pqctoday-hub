@@ -338,7 +338,7 @@ export const ALGORITHM_REGISTRY: Record<string, AlgorithmProps> = {
   'XMSS-SHA2_20': {
     name: 'XMSS-SHA2_20',
     family: 'Signature',
-    publicKeyBytes: 64,
+    publicKeyBytes: 68,
     privateKeyBytes: 2573,
     signatureOrCiphertextBytes: 2820,
     securityLevel: null,

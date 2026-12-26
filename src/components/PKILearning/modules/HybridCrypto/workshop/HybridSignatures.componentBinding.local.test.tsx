@@ -61,7 +61,7 @@ function click(name: string | RegExp) {
   fireEvent.click(screen.getByRole('button', { name }))
 }
 function card(label: string) {
-  // No accessible group exists for a result card; scope assertions to its labelled container.
+  // No accessible group exists for a result card; scope assertions to its labeled container.
   // eslint-disable-next-line testing-library/no-node-access
   const container = screen.getByText(label).parentElement
   if (!container) throw new Error('Missing result card')
