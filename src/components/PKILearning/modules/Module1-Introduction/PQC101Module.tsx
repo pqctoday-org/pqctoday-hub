@@ -65,10 +65,13 @@ const Step1WhyPQC: React.FC = () => {
               the key exchange.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Bulk data is encrypted with a symmetric cipher such as AES, while RSA or ECDH
-              establishes the session key, so breaking the recorded key exchange would expose the
-              data. For sensitive data with long lifespans, such as health records or state secrets,
-              migration must start well before any such computer could exist.
+              Bulk data is encrypted with a symmetric cipher such as AES, which is far more
+              resistant to quantum attacks than public-key algorithms, though some agencies require
+              256-bit keys for extra margin against Grover&apos;s algorithm. However, public-key
+              algorithms like RSA or ECDH establish the shared session key, so breaking that
+              recorded key exchange would reveal the key and expose the encrypted data. For
+              sensitive data with long lifespans, such as health records or state secrets, migration
+              must start well before any such computer could exist.
             </p>
           </div>
 
@@ -100,10 +103,11 @@ const Step1WhyPQC: React.FC = () => {
               <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>,{' '}
               <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip>) before then.{' '}
               <strong>Verification lifetime of old signatures:</strong> trusting an archived
-              signature later requires evidence that it existed before its algorithm became
-              forgeable, such as trusted timestamps renewed over time (RFC 3161, RFC 4998). What
-              that evidence proves depends on what was preserved and on the relying party&apos;s
-              policy, so old signatures do not all become forgeable or repudiable automatically.
+              signature later requires proof that it existed before its algorithm became forgeable.
+              Organizations can provide this proof with trusted timestamps that are renewed over
+              time (RFC 3161, RFC 4998). What that evidence shows depends on what was preserved and
+              on the verifier&apos;s policy, so not all old signatures automatically become
+              forgeable or easy to deny.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed mb-3">
               HNDL targets <em>confidentiality</em>; signature attacks target{' '}
@@ -383,13 +387,13 @@ const Step4WhoNeedsToAct: React.FC = () => {
       name: 'Blockchain & Crypto',
       urgency: 'High',
       reason:
-        'Both Bitcoin and Ethereum use ECDSA on the secp256k1 curve, whose signing keys a sufficiently large, fault-tolerant quantum computer could recover if one is built.',
+        'Both Bitcoin and Ethereum use elliptic-curve digital signatures (ECDSA on the secp256k1 curve). A sufficiently large, fault-tolerant quantum computer could recover private signing keys from public keys to forge signatures and steal funds.',
     },
     {
       name: 'IoT & Automotive',
       urgency: 'Medium',
       reason:
-        'Devices that stay in use for many years need post-quantum firmware signing planned early.',
+        'Devices that stay in use for many years may not be able to update their signature verification code after deployment. NIST advises designing such devices to require quantum-resistant firmware signatures early.',
     },
   ]
 

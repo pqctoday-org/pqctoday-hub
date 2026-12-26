@@ -104,7 +104,7 @@ const KEM_RISKS: RiskItem[] = [
   },
   {
     title: 'Protocol fit and validation',
-    body: "HPKE's authenticated modes cannot be built on ML-KEM or on a hybrid that includes it. A FIPS 140-3 module may offer a hybrid KEM as an approved service only when it meets the five IG D.S conditions; the IG says X-Wing cannot yet meet them.",
+    body: "HPKE's authenticated modes cannot be built on ML-KEM or on a hybrid that includes it. A FIPS 140-3 module may offer a hybrid KEM as an approved service only when it meets five conditions in NIST Implementation Guidance D.S. That guidance says X-Wing cannot yet meet those conditions.",
     sources: [
       { label: 'ETSI TR 103 966', refId: 'ETSI-TR-103-966' },
       { label: 'FIPS 140-3 IG', refId: 'NIST-FIPS140-3-IG-PQC' },
@@ -115,7 +115,7 @@ const KEM_RISKS: RiskItem[] = [
 const SIGNATURE_RISKS: RiskItem[] = [
   {
     title: 'Stripping one signature',
-    body: 'If a verifier accepts the hybrid when either component is valid, an attacker can remove the post-quantum signature and present the classical one. ETSI notes that such a backwards-compatible hybrid can be less secure than the post-quantum algorithm used alone. Requiring both signatures, or a non-separable construction (RFC 9955), closes this. Whole certificates have the same problem: when a TLS server also keeps a classical certificate for older clients, an attacker can remove the post-quantum or composite one and leave the classical one; an individual draft, now expired, proposed that clients remember the server’s PQC support.',
+    body: 'If a verifier accepts the hybrid when either component is valid, an attacker can remove the post-quantum signature and present the classical one. ETSI notes that such a backwards-compatible hybrid can be less secure than the post-quantum algorithm used alone. Requiring both signatures, or a non-separable construction whose parts cannot be split apart (RFC 9955), closes this. Whole certificates have the same problem: when a TLS server also keeps a classical certificate for older clients, an attacker can remove the post-quantum or composite one and leave the classical one; an individual draft, now expired, proposed that clients remember the server’s PQC support.',
     sources: [
       { label: 'ETSI TR 103 966', refId: 'ETSI-TR-103-966' },
       { label: 'RFC 9955', refId: 'RFC-9955-Hybrid-Signature-Spectrums' },
@@ -137,7 +137,7 @@ const SIGNATURE_RISKS: RiskItem[] = [
   },
   {
     title: 'Formats, size and approval',
-    body: 'No hybrid certificate format is universally accepted yet: composite certificates are not backward compatible, and GSMA PQ.03 considers it premature to recommend hybrid certificates. A composite ML-DSA-65 + ECDSA P-256 signature is about 3.4 KB, of which 64 B are the ECDSA part. The FIPS 140-3 IG has no section on composite signatures.',
+    body: 'No hybrid certificate format is universally accepted yet: composite certificates are not backward compatible, and GSMA PQ.03 considers it premature to recommend hybrid certificates. A composite ML-DSA-65 + ECDSA P-256 signature is about 3.4 KB, of which at most 72 B are the DER-encoded ECDSA part. The FIPS 140-3 IG has no section on composite signatures.',
     sources: [
       { label: 'GSMA PQ.03', refId: 'GSMA PQ.03 PQC Guidelines' },
       { label: 'FIPS 140-3 IG', refId: 'NIST-FIPS140-3-IG-PQC' },
@@ -301,7 +301,7 @@ const POSITION_GROUPS: PositionGroup[] = [
       {
         org: 'Google Chrome, Cloudflare, AWS',
         position:
-          'Deploy hybrid key exchange (X25519MLKEM768): on by default in Chrome since version 131, on most human traffic to Cloudflare, and on AWS KMS, ACM and Secrets Manager endpoints. Cloudflare targets 2029 for full post-quantum security, including authentication.',
+          'Deploy hybrid key exchange (X25519MLKEM768): on by default in Chrome since version 131, on most human traffic to Cloudflare, and on AWS KMS, ACM and Secrets Manager endpoints. Cloudflare accelerated its earlier 2029 plan and now targets 2027 to be fully post-quantum.',
         pureAlone: 'Not their default for key exchange.',
         sources: [
           { label: 'Google', refId: 'Google-Security-Blog-A-new-path-for-Kyber-on-the-web' },

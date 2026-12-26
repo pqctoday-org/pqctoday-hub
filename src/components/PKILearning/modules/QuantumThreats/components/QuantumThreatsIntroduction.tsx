@@ -59,8 +59,8 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               <strong>
                 <InlineTooltip term="Entanglement">Entanglement:</InlineTooltip>
               </strong>{' '}
-              qubits can be correlated so measuring one instantly determines the other. Together, N
-              qubits hold a superposition over all 2<sup>N</sup> basis states at once — though a
+              qubits can be correlated so their measurement outcomes are linked. Together, N qubits
+              hold a superposition over all 2<sup>N</sup> basis states at once — though a
               measurement still returns only one of them.
             </p>
           </div>
@@ -85,10 +85,11 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           <InlineTooltip term="ECC">ECC</InlineTooltip>
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          Peter Shor showed in 1994 (Polynomial-Time Algorithms for Prime Factorization and Discrete
-          Logarithms on a Quantum Computer) that a sufficiently capable quantum computer can solve
-          integer factoring and discrete-log problems in polynomial time. No polynomial-time
-          classical algorithm for these problems is known:
+          Peter Shor showed in 1994 that a sufficiently capable quantum computer can solve integer
+          factoring and discrete-log problems in polynomial time. He later expanded that 1994
+          conference paper as Polynomial-Time Algorithms for Prime Factorization and Discrete
+          Logarithms on a Quantum Computer. No polynomial-time classical algorithm for these
+          problems is known:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div className="bg-destructive/5 rounded-lg p-4 border border-destructive/20">
@@ -96,23 +97,28 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               Integer Factorization (RSA)
             </div>
             <div className="space-y-2 text-xs text-muted-foreground">
-              <p>RSA relies on the difficulty of factoring large numbers (N = p &times; q).</p>
+              <p>
+                RSA relies on the difficulty of factoring a large n-bit number (N = p &times; q),
+                where n is the key length in bits.
+              </p>
               <div className="bg-background/50 rounded p-2 font-mono text-center">
                 <div>
-                  Classical: O(e
+                  Classical: sub-exponential (Number Field Sieve), about e
                   <sup>
-                    1.9 &middot; n<sup>1/3</sup>
-                  </sup>
-                  ) — sub-exponential
+                    1.92 &middot; (ln N)<sup>1/3</sup> &middot; (ln ln N)<sup>2/3</sup>
+                  </sup>{' '}
+                  operations
                 </div>
                 <div className="text-destructive font-bold mt-1">
                   Quantum: O(n&sup3;) — polynomial
                 </div>
               </div>
               <p>
-                Gidney’s 2025 circuit factors RSA-2048 with ~1,537 logical qubits (down from the
-                2016-era ~4,098 estimate). A CRQC could factor it in under a week, not billions of
-                years.
+                Gidney’s 2025 circuit factors RSA-2048 with ~1,537 logical qubits, down from the
+                2016-era ~4,098 estimate. Newer work reduces the state-of-the-art logical qubit
+                count by about 100 logical qubits at the same Toffoli gate budget, or to about 1,200
+                logical qubits using a space-time trade-off. A cryptanalytically relevant quantum
+                computer (CRQC) could factor RSA-2048 in under a week, not billions of years.
               </p>
             </div>
           </div>
@@ -129,7 +135,8 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               </p>
               <div className="bg-background/50 rounded p-2 font-mono text-center">
                 <div>
-                  Classical: O(2<sup>n/2</sup>) — exponential (Pollard rho)
+                  Classical: O(2<sup>n/2</sup>) — exponential (Pollard rho) for elliptic curves,
+                  where Number Field Sieve methods do not apply
                 </div>
                 <div className="text-destructive font-bold mt-1">
                   Quantum: O(n&sup3;) — polynomial
@@ -156,7 +163,10 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             <strong className="text-destructive">Impact:</strong> Every public-key algorithm based
             on integer factorization or discrete logarithms — RSA, DSA, ECDSA, ECDH, EdDSA, DH —
             provides <strong>zero security</strong> against a quantum adversary. Key size increases
-            do not help because Shor&apos;s algorithm scales polynomially.
+            do not help because standard implementations of Shor&apos;s algorithm scale polynomially
+            as O(n³) for an n-bit key (and asymptotically even faster, as O(n² log n log log n)).
+            Doubling the key length only multiplies the quantum work by about eight, since 2³ equals
+            8.
           </p>
         </div>
       </section>
@@ -238,14 +248,16 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Gates, depth and hardware.</strong> Each query is a
             whole AES evaluation, and the full quadratic speedup needs those steps to run in series
-            (Zalka). NIST&apos;s 2022 call for signature proposals estimates 2<sup>157</sup>
-            /MAXDEPTH quantum gates for AES-128 key recovery when circuit depth is limited to
-            MAXDEPTH, and Grassl et al. estimate about 2<sup>81</sup> overall circuit depth and
-            2,953 qubits. NIST&apos;s PQC FAQ concludes that Grover&apos;s algorithm is quite likely
-            to give little or no advantage against AES, that AES-128 will remain secure for decades
-            to come, and that applications can keep using 128-, 192- or 256-bit AES keys; NIST IR
-            8547 states that NIST-approved symmetric primitives with at least 128 bits of classical
-            security are believed to meet at least Category 1.
+            (Zalka). NIST limits the circuit depth of a quantum attack with a parameter called
+            MAXDEPTH, because extremely long serial computations are hard to run. NIST&apos;s 2022
+            call for signature proposals estimates 2<sup>157</sup>/MAXDEPTH quantum gates for
+            AES-128 key recovery under that limit, and Grassl et al. estimate about 2<sup>81</sup>{' '}
+            overall circuit depth and 2,953 qubits. NIST&apos;s PQC FAQ concludes that Grover&apos;s
+            algorithm is quite likely to give little or no advantage against AES, that AES-128 will
+            remain secure for decades to come, and that applications can keep using 128-, 192- or
+            256-bit AES keys; NIST IR 8547 states that NIST-approved symmetric primitives with at
+            least 128 bits of classical security are believed to meet at least Category 1, the
+            lowest of NIST&apos;s five security strength categories.
           </p>
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Policy.</strong> Authorities differ. NIST uses
@@ -271,7 +283,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               </InlineTooltip>
             </strong>{' '}
             is one powerful enough to run Shor&apos;s algorithm against production-size keys.
-            Experts disagree on when this will happen, but major agencies are planning for it now:
+            Experts disagree on when this will happen, and agency dates are migration deadlines
+            rather than arrival predictions. Major agencies are planning now because integrating new
+            algorithms into information systems can take 10 to 20 years:
           </p>
           <div className="space-y-3">
             {[
@@ -377,10 +391,12 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             <div className="text-2xl mb-1">🔓</div>
             <div className="text-sm font-bold text-primary mb-1">Phase 3: Decrypt</div>
             <p className="text-xs text-muted-foreground">
-              If Shor&apos;s algorithm can recover the recorded session&apos;s classical key
-              establishment secret, the attacker can derive its traffic keys and decrypt data
-              protected only by that session. This does not cover every encrypted archive or
-              sessions with effective post-quantum key establishment.
+              Many encrypted network sessions use classical public-key key establishment (such as
+              ECDH or RSA) to set up the symmetric keys that encrypt the session data. If
+              Shor&apos;s algorithm recovers the classical key-establishment secret from a recorded
+              session, the attacker can derive the symmetric traffic keys and decrypt data protected
+              only by that session. This does not cover every encrypted archive or sessions with
+              effective post-quantum key establishment.
             </p>
           </div>
         </div>
@@ -388,7 +404,8 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Mosca&apos;s Theorem (Migration Deadline):</strong>{' '}
             If your data must remain secure for <em>X</em> years, your migration will take{' '}
-            <em>Y</em> years, and a CRQC arrives in <em>Z</em> years from today (at calendar year{' '}
+            <em>Y</em> years, and a cryptanalytically relevant quantum computer (CRQC) arrives in{' '}
+            <em>Z</em> years from today (at calendar year{' '}
             <em>
               T<sub>CRQC</sub>
             </em>{' '}
@@ -403,8 +420,10 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               T<sub>CRQC</sub>
             </em>{' '}
             = {crqc.planningYear} (the midpoint of the {crqc.low}&ndash;{crqc.high} planning range
-            this site uses), migration should have started by calendar year{' '}
-            {crqc.planningYear - 25 - 5} ({crqc.planningYear} &minus; 25 &minus; 5).
+            this site uses), the formula gives a start year of {crqc.planningYear - 25 - 5} (
+            {crqc.planningYear} &minus; 25 &minus; 5). A year already in the past means that 25-year
+            secrets sent today over quantum-vulnerable links could still be sensitive if a CRQC
+            arrives in {crqc.planningYear}.
           </p>
         </div>
         <UnresolvedEstimatesNotice detail="oneFigure" className="mt-3" />
@@ -485,12 +504,14 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 RFC 3161
               </a>{' '}
               describes trusted timestamps as proof that data existed before a time; timestamp
-              service security and retained certificate status still matter. Migration to{' '}
+              service security and retained certificate status still matter. Migration to
+              post-quantum signature schemes such as{' '}
               <strong>
                 <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> or{' '}
                 <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip>
               </strong>{' '}
-              must complete before a CRQC makes the classical key recoverable.
+              must complete before a cryptanalytically relevant quantum computer (CRQC) makes the
+              classical key recoverable.
             </p>
           </div>
         </div>

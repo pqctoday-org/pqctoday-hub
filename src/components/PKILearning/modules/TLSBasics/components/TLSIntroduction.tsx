@@ -71,9 +71,10 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <InlineTooltip term="TLS">TLS</InlineTooltip> 1.3 is the latest version of the Transport
           Layer Security protocol, securing virtually all HTTPS traffic on the internet. It is
           specified by RFC 9846 (July 2026), which obsoleted the original RFC 8446. It was a major
-          overhaul from TLS 1.2, removing insecure legacy features and introducing{' '}
-          <InlineTooltip term="Forward Secrecy">forward secrecy</InlineTooltip> for public-key key
-          exchange, a faster 1-RTT handshake, and a dramatically simplified cipher suite list.
+          overhaul from TLS 1.2, removing insecure legacy features and the static RSA and
+          Diffie-Hellman cipher suites, so that all public-key key exchange provides{' '}
+          <InlineTooltip term="Forward Secrecy">forward secrecy</InlineTooltip>. It also brought a
+          faster 1-RTT handshake and a simplified cipher suite list.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
@@ -91,10 +92,12 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               <li>
                 0-RTT early data (optional){' '}
                 <span className="text-status-warning font-normal">
-                  — TLS provides no inherent replay protection for 0-RTT data (RFC 9846 §8)
+                  — lets returning clients send data on the first flight. TLS provides no inherent
+                  replay protection for it (RFC 9846 §8), so applications need to be safe under
+                  replay (Appendix F.5)
                 </span>
               </li>
-              <li>Encrypted handshake messages</li>
+              <li>Encrypted handshake messages after ServerHello</li>
             </ul>
           </div>
           <div>
@@ -115,10 +118,11 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <InlineTooltip term="TLS Handshake">Handshake</InlineTooltip>
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          The handshake establishes a secure connection in a single round trip. The client sends its
-          supported parameters and a key share; the server responds with its choice and key share.
-          After the ServerHello, all remaining handshake messages are encrypted using handshake
-          traffic keys derived via <InlineTooltip term="HKDF">HKDF</InlineTooltip>.
+          When the server supports the client&apos;s initial key share, the handshake establishes a
+          secure connection in a single round trip. The client sends its supported parameters and a
+          key share; the server responds with its choice and key share. After the ServerHello, all
+          remaining handshake messages are encrypted using handshake traffic keys derived via{' '}
+          <InlineTooltip term="HKDF">HKDF</InlineTooltip>.
         </p>
         <TLSHandshakeDiagram />
         <TLSKeyShareBudget />
@@ -132,15 +136,16 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
           TLS 1.3 cipher suites only specify the symmetric encryption algorithm and hash — key
-          exchange and authentication are negotiated separately. This is why there are only 5 suites
+          exchange and authentication are negotiated separately. This is why core TLS 1.3 defines
+          only 5 suites, aside from a few additions like TLS_SM4_GCM_SM3 and TLS_SM4_CCM_SM3,
           compared to hundreds in TLS 1.2.
         </p>
         <div className="bg-muted/50 rounded-lg p-4 border border-border font-mono text-sm space-y-2">
           <div>
             <span className="text-primary font-bold">TLS_AES_256_GCM_SHA384</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              <InlineTooltip term="AES">AES-256</InlineTooltip> in GCM mode (AEAD) + SHA-384 for
-              HKDF
+              <InlineTooltip term="AES">AES-256</InlineTooltip> in GCM mode (authenticated
+              encryption with associated data, or AEAD) + SHA-384 for key derivation (HKDF)
             </span>
           </div>
           <div>
@@ -153,7 +158,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             <span className="text-primary font-bold">TLS_CHACHA20_POLY1305_SHA256</span>
             <span className="text-muted-foreground ml-3 text-xs">
               <InlineTooltip term="ChaCha20-Poly1305">ChaCha20-Poly1305</InlineTooltip> (AEAD) +
-              SHA-256 — optimized for mobile/ARM
+              SHA-256, fast on devices without AES hardware
             </span>
           </div>
           <div>
@@ -177,9 +182,10 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <Key size={20} /> Key Exchange: Classical, PQC, and Hybrid
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
-          TLS 1.3 gets forward secrecy from its ephemeral (EC)DHE or KEM key exchange (PSK-only
-          resumption has none). With post-quantum cryptography (PQC), three approaches are
-          available:
+          TLS 1.3 gets forward secrecy from its ephemeral (EC)DHE or KEM key exchange. Forward
+          secrecy means that a later theft of a long-term private key does not expose past session
+          keys. Resumption with a Pre-Shared Key (PSK) alone does not have it. With post-quantum
+          cryptography (PQC), three approaches are available:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
@@ -200,7 +206,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             <p className="text-xs text-muted-foreground">
               ML-KEM-512/768/1024 (<code>draft-ietf-tls-mlkem-11</code>, in the RFC Editor queue).
               Quantum-resistant. Larger keys (1,184 B for ML-KEM-768, FIPS 203) increase handshake
-              size.
+              size and can split the ClientHello across multiple network packets.
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
@@ -259,11 +265,12 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         <div className="mt-4">
           <h3 className="type-block-title mb-1">Session Resumption &amp; PSK</h3>
           <p className="text-xs text-muted-foreground">
-            After a successful handshake, the server can issue a{' '}
-            <InlineTooltip term="PSK">Pre-Shared Key (PSK)</InlineTooltip> ticket. On reconnection,
-            the client presents this PSK, which feeds into the Early Secret stage — enabling a
-            faster resumed handshake and optionally 0-RTT early data. In a full handshake with no
-            prior session, the PSK input is zero.
+            After a successful handshake, the server can send a NewSessionTicket message that links
+            a ticket value to a secret{' '}
+            <InlineTooltip term="PSK">Pre-Shared Key (PSK)</InlineTooltip>. On reconnection, the
+            client sends that ticket value and both sides feed the PSK into the Early Secret stage,
+            enabling a faster resumed handshake and optionally 0-RTT early data. In a full handshake
+            with no prior session, the PSK input is zero.
           </p>
         </div>
       </section>
@@ -323,8 +330,10 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
                 HRR costs a round trip; a server with no group in common fails the handshake instead
               </li>
               <li>
-                A hybrid key share can split the ClientHello across two network packets, and some
-                servers and middleboxes fail on that, so test before you enable it
+                A hybrid key share (such as X25519MLKEM768 at 1,216 bytes) can push the ClientHello
+                past the Maximum Transmission Unit (MTU) and split it across two network packets,
+                and some servers and middleboxes (intermediary devices such as firewalls, load
+                balancers, or inspection appliances) fail on that, so test before you enable it
               </li>
             </ul>
           </div>
@@ -342,21 +351,27 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <Shield size={20} /> Post-Quantum Cryptography in TLS
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
-          Quantum computers threaten classical key exchange (ECDH) through{' '}
-          <InlineTooltip term="Shor's Algorithm">Shor&apos;s algorithm</InlineTooltip>. The{' '}
+          Quantum computers threaten classical key exchange (ECDH) and other public-key cryptography
+          through <InlineTooltip term="Shor's Algorithm">Shor&apos;s algorithm</InlineTooltip>,
+          which efficiently solves the integer factorization and discrete logarithm problems they
+          rely on. The{' '}
           <InlineTooltip term="Harvest Now, Decrypt Later">
             &quot;harvest now, decrypt later&quot;
           </InlineTooltip>{' '}
           attack means adversaries can record encrypted traffic today and decrypt it once quantum
-          computers are available. PQC integration into TLS addresses this by using{' '}
-          <InlineTooltip term="Lattice-Based Cryptography">lattice-based</InlineTooltip> KEMs
-          (ML-KEM) and signatures (<InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>).
+          computers are available. PQC integration into TLS addresses this confidentiality threat
+          with <InlineTooltip term="Lattice-Based Cryptography">lattice-based</InlineTooltip> key
+          encapsulation mechanisms (ML-KEM). Digital signatures are not vulnerable to
+          harvest-now-decrypt-later attacks. Moving to post-quantum signatures such as{' '}
+          <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> is still urgent, because that process
+          is longer, more complex, and needs more parties to coordinate.
         </p>
         <p className="text-foreground/80 leading-relaxed mb-3">
           The trade-off: PQC algorithms have larger keys and ciphertexts, increasing handshake
-          overhead. For example, ML-KEM-768 public keys are ~1,184 B vs 32 B for X25519. The hybrid
-          approach (e.g., X25519MLKEM768) provides quantum resistance while maintaining classical
-          security as a fallback.
+          overhead. For example, ML-KEM-768 public keys are 1,184 B vs 32 B for X25519. The hybrid
+          approach (e.g., X25519MLKEM768) runs classical and post-quantum key exchange algorithms
+          simultaneously and combines their results, providing security even if one algorithm is
+          defeated.
         </p>
         <div className="mb-4">
           <h3 className="type-block-title mb-1 flex items-center gap-1.5">
@@ -403,9 +418,9 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <p className="text-xs text-muted-foreground">
             TLS certificate compression is available, and certificates are compressed before
             transmission and decompressed by the peer. The IETF UTA working-group draft on PQC
-            recommendations for TLS-based applications states that its impact on PQ and PQ/T hybrid
-            certificates is limited, because the larger public keys and signatures are high-entropy
-            fields that constrain compression effectiveness.
+            recommendations for TLS-based applications states that its impact on post-quantum and
+            post-quantum/traditional hybrid certificates is limited, because the larger public keys
+            and signatures are high-entropy fields that look random and do not compress well.
           </p>
         </div>
 
@@ -473,9 +488,9 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             <p className="text-xs text-muted-foreground">
               MTCs replace the serialized signature chain with a compact Merkle inclusion proof. A
               single CA-signed &quot;Tree Head&quot; represents potentially millions of
-              certificates. A browser that already knows the tree can receive a lightweight proof of
-              inclusion instead of a full certificate chain. Other clients still need a certificate
-              that carries its own signatures.
+              certificates. A browser that already has the signed Tree Head can receive a
+              lightweight proof of inclusion instead of a full certificate chain. Other clients
+              still need a certificate that carries its own signatures.
             </p>
           </div>
         </div>
@@ -563,8 +578,9 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               IANA HPKE registry
             </a>{' '}
             lists ML-KEM-based identifiers that come from Internet-Drafts. RFC 9849 also states that
-            ECH provides no forward secrecy for the inner ClientHello, because the server&apos;s ECH
-            key is static. So a hybrid TLS key exchange does not by itself keep ECH-protected
+            ECH provides no forward secrecy for the inner ClientHello because the server&apos;s ECH
+            key is static, meaning a later key compromise could reveal previously recorded
+            ClientHellos. So a hybrid TLS key exchange does not by itself keep ECH-protected
             metadata private against a future quantum computer: that depends on the KEM in the
             site&apos;s ECH configuration, which this lesson does not assume is post-quantum.
           </p>
