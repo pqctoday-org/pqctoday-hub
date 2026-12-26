@@ -19,7 +19,7 @@ export const TAKEAWAYS = {
   ],
   useCases: [
     'FHE is in production for private lookups; most other uses are peer-reviewed studies, pilots or research.',
-    'The sources show it used where a small query or simple computation can wait seconds to hours, and the data could not otherwise be shared.',
+    'The examples in this lesson show it used where a small query or simple computation can wait seconds to hours, and the data could not otherwise be shared.',
   ],
   cost: [
     'FHE is thousands of times slower, or more, than computing on plain data, depending on the workload and the source.',

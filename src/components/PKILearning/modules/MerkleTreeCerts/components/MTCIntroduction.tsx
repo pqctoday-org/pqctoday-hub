@@ -129,7 +129,7 @@ const ADOPTION_ACTORS: AdoptionActor[] = [
     actor: 'Other clients and TLS libraries',
     gains: 'Smaller post-quantum handshakes, once they implement MTC.',
     builds:
-      'MTC verification, landmark updates and trust policy. Let’s Encrypt notes that the post-quantum transition needs support to land in browsers, libraries and ACME clients. An Apple engineer co-authors the draft, and the Apple Root Program told the CCADB public list that it is establishing a policy for Merkle Tree Certificates, for server authentication only.',
+      'MTC verification, landmark updates and trust policy. Let’s Encrypt notes that the post-quantum transition needs support to land in browsers, libraries and ACME clients. An Apple engineer co-authors the MTC draft, and the Apple Root Program told the CCADB public list that it is establishing a policy for Merkle Tree Certificates, for server authentication only.',
     source: {
       label: 'Let’s Encrypt, 3 Jun 2026',
       href: 'https://letsencrypt.org/2026/06/03/pq-certs',
@@ -434,7 +434,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
                 standalone certificate
               </li>
               <li>
-                &bull; Revocation: CRLs and OCSP apply unchanged. The draft adds{' '}
+                &bull; Revocation: CRLs and OCSP apply unchanged. The MTC draft adds{' '}
                 <strong>revoked ranges</strong> (Section 7.5): relying parties can reject whole
                 ranges of serial numbers, useful in an incident and also used routinely to retire
                 long-expired entries so logs can be pruned
@@ -660,7 +660,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
 
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-xs text-muted-foreground">
             <strong className="text-warning">Tradeoff:</strong> Landmark-relative certificates
-            require relying parties to pre-sync landmark subtrees regularly (the draft&apos;s
+            require relying parties to pre-sync landmark subtrees regularly (the MTC draft&apos;s
             example allocates one landmark an hour). A client that has not synced the landmark a
             certificate needs cannot use the landmark-relative form; the server must fall back to
             its standalone certificate. That suits always-online clients (browsers, mobile) far

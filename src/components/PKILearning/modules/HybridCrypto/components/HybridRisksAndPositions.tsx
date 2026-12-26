@@ -148,7 +148,7 @@ const SIGNATURE_RISKS: RiskItem[] = [
 const COMMON_RISKS: RiskItem[] = [
   {
     title: 'Complexity and attack surface',
-    body: 'Hybrids add negotiation, error handling, API changes and testing. The NSA notes that more security products fail through implementation or configuration errors than through their algorithms, so added complexity can weaken security; the Dutch handbook notes that hybridisation may increase the attack surface.',
+    body: 'Hybrids add negotiation, error handling, API changes and testing. The NSA notes that more security products fail through implementation or configuration errors than through their algorithms, so added complexity can weaken security; the Dutch PQC Migration Handbook notes that hybridisation may increase the attack surface.',
     sources: [
       { label: 'NSA CNSA 2.0 FAQ', refId: 'NSA CNSA 2.0 FAQ' },
       { label: 'Dutch PQC Migration Handbook', refId: 'NL-PQC-Migration-Handbook-2024' },

@@ -561,9 +561,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               Everything above is about how a hybrid KEM works. Whether a FIPS 140-3 validated
               module may offer it as an <em>approved service</em> is a separate question, answered
               by CMVP Implementation Guidance (IG) D.S, Key Encapsulation Mechanisms (last modified
-              20 November 2026). The IG calls an approved ML-KEM combined with one or more
-              non-ML-KEM schemes &ldquo;Scenario 2&rdquo;. The non-ML-KEM part may be approved or
-              non-approved (the IG&apos;s examples are X25519 and X448).
+              20 November 2026). The FIPS 140-3 IG calls an approved ML-KEM combined with one or
+              more non-ML-KEM schemes &ldquo;Scenario 2&rdquo;. The non-ML-KEM part may be approved
+              or non-approved (the IG&apos;s examples are X25519 and X448).
             </p>
             <div className="space-y-1">
               <p className="text-xs font-bold text-foreground">
