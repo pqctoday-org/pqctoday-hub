@@ -31,12 +31,16 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.257.0] - 2026-12-26
 
-The World's City has a new look inspired by Austin, with modelled bridges, a varied downtown and a greener lakeside.
+The World's City has a new look inspired by Austin, and driverless cabs, robots and drones now show how AI and quantum attacks could reach them.
 
 ### Added
 
 - **A City that looks like Austin** [view:/world] [persona:curious] [persona:executive]: three modelled bridges cross the lake, a domed government building and a clock tower stand north of it, and downtown has towers of different shapes among brick and limestone buildings, bungalows and row homes.
 - **A livelier lakeside** [view:/world] [persona:curious]: planted banks with a trail, oaks and cypresses, kayaks and paddleboards on the water, and bats around the bridge.
+- **Driverless cabs, robots and drones in the City** [view:/world] [persona:curious] [persona:executive] [persona:architect]: cabs drive the streets, humanoid robots walk the sidewalks and drones fly overhead. Select one to open the stories about it.
+- **Six new stories about machines that act on their own** [view:/world] [persona:curious] [persona:executive] [persona:architect] [persona:ops]: a harmful update with a genuine signature, honest cabs voted out by their group, robots that obey a false controller, a robot talked out of its safety rules, recorded drone flights read years later, and a false sign that lands a drone. Four show what AI makes possible and two what a future quantum computer could do.
+- **Two new use cases in the Industry Landscape** [view:/industry-landscape] [persona:architect] [persona:ops] [persona:executive]: robot fleet control and drone links, each tied to its City stories.
+- **Eleven more documents in the Library** [view:/library] [persona:researcher] [persona:architect] [persona:developer]: research, a security advisory, an assessment of AI in cyberattacks and technical guides on autonomous cars, robots and drones, including robot software security, signed drone messages and drone remote identification.
 
 ### Changed
 

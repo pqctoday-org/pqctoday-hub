@@ -2325,7 +2325,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The cabs compare different kinds of sensor and watch for misbehavior. A signature proves who sent a message, not that it is true.',
+        text: 'Each cab sets aside what it is unsure of before it judges the others. A signature proves who sent a message, not that it is true.',
         role: 'architect',
         lesson: 'automotive-pqc',
         image: 'v2x_ai-fix.webp',
@@ -2456,7 +2456,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'fix',
         title: 'What protects it',
-        text: 'The link agrees its keys with ML-KEM, which research has tested on drone links.',
+        text: 'The link agrees its keys with ML-KEM, which research has tested on simulated drone links.',
         role: 'architect',
         lesson: 'aerospace-pqc',
         image: 'drone_link-fix.webp',
@@ -2493,7 +2493,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
       {
         phase: 'impact',
         title: 'It lands in the wrong place',
-        text: 'The drone lands in the wrong place, with its control link untouched. Researchers tested this on emergency landing.',
+        text: 'The drone lands in the wrong place, with its control link untouched. Researchers tested this on simulated emergency landings.',
         image: 'drone_link_ai-impact.webp',
       },
       {
