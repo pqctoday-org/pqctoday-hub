@@ -35,11 +35,13 @@ const RECEIPT_DIR = path.resolve(process.cwd(), 'test-results')
 
 const ROUTES = [
   { id: 'home', route: '/' },
-  { id: 'learn-pki', route: '/learn/pki-workshop' },
+  { id: 'learn-pki-workshop', route: '/learn/pki-workshop?tab=workshop' },
   { id: 'learn-quiz', route: '/learn/quiz' },
   { id: 'migrate', route: '/migrate' },
   { id: 'compliance', route: '/compliance' },
   { id: 'openssl', route: '/openssl' },
+  { id: 'playground-pki', route: '/playground/pki-workshop' },
+  { id: 'business-roi', route: '/business/tools/roi-calculator' },
   { id: 'assess', route: '/assess' },
 ]
 
@@ -109,14 +111,9 @@ async function main() {
       execFileSync('open', ['-a', 'Safari', url])
       await sleep(2500)
 
-      // Focus web content and step through elements with VoiceOver
+      // Focus web content, jump into <main> headings and interactive controls with VoiceOver
       const phrases = []
-      const initial = osascript('tell application "VoiceOver" to return content of last phrase')
-      if (initial.ok && initial.stdout) phrases.push(initial.stdout)
-
-      for (let i = 0; i < STEPS_PER_ROUTE; i += 1) {
-        osascript('tell application "VoiceOver" to tell commander to perform command "move right"')
-        await sleep(450)
+      const capture = () => {
         const lp = osascript('tell application "VoiceOver" to return content of last phrase')
         const txt = osascript(
           'tell application "VoiceOver" to return text under cursor of vo cursor'
@@ -125,6 +122,23 @@ async function main() {
         if (captured && phrases[phrases.length - 1] !== captured) {
           phrases.push(captured)
         }
+      }
+
+      capture()
+      // Jump to headings and interactive controls inside <main> as well as linear navigation
+      const commands = [
+        'jump to next heading',
+        'jump to next heading',
+        'jump to next control',
+        'move right',
+        'move right',
+        'move right',
+      ]
+      for (let i = 0; i < Math.max(STEPS_PER_ROUTE, commands.length); i += 1) {
+        const cmd = commands[i] || 'move right'
+        osascript(`tell application "VoiceOver" to tell commander to perform command "${cmd}"`)
+        await sleep(450)
+        capture()
       }
 
       const status = phrases.length > 0 ? 'pass' : 'fail'
