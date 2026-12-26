@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The city's plan: an Austin-to-Texas-Coast miniature — UT Forty Acres & the Capitol Complex to the north,
 // Downtown towers along Congress Avenue (x = 0) down to Cesar Chavez, Lady Bird Lake / Colorado River
-// flowing east–west across the city under the MoPac, Congress Ave, and I-35 bridges before widening into
+// flowing east–west across the city under the Pennybacker, Congress Ave, and I-35 bridges before widening into
 // the Southeast Texas Gulf / Boca Chica Bay (container port, shipping lanes, and coastal launch pad),
 // Zilker Park, South Congress (SoCo), Giga corridor, CapMetro rail, and Austin-Bergstrom Airport to the south.
 // Plain data, so the plan can be tested without a browser.
@@ -23,8 +23,35 @@ export const RIVER_MAX_Z = 18
 export const RIVER_Z = (RIVER_MIN_Z + RIVER_MAX_Z) / 2
 export const RIVER_W = RIVER_MAX_Z - RIVER_MIN_Z
 
-/** Three Austin bridges crossing Lady Bird Lake: MoPac (-60), Congress Ave (0), and I-35 (40). */
+/** Three Austin bridges crossing Lady Bird Lake: the Pennybacker arch (-60), Congress Ave (0), and I-35 (40).
+ * The real Pennybacker stands a few miles upstream; the miniature brings it into view. */
 export const BRIDGE_XS = [-60, 0, 40] as const
+
+/** The model of each bridge, by x. */
+export const BRIDGE_MODELS: Record<(typeof BRIDGE_XS)[number], string> = {
+  [-60]: 'bridge-pennybacker',
+  0: 'bridge-congress',
+  40: 'bridge-interstate',
+}
+/** Height of the road surface on the streets. */
+export const STREET_Y = 0.04
+const DECK_LENGTH = 20
+const DECK_RISE = 1.6
+const DECK_RAMP = 6
+
+/** Height of the road surface at a point; the raised decks climb smoothly from both banks.
+ * The bridge models are built to this same curve. */
+export function deckHeight(x: number, z: number): number {
+  const onBridge = BRIDGE_XS.some((bx) => Math.abs(x - bx) <= ROAD / 2)
+  if (!onBridge) return STREET_Y
+  const t = Math.min(1, Math.max(0, (DECK_LENGTH / 2 - Math.abs(z - RIVER_Z)) / DECK_RAMP))
+  return STREET_Y + DECK_RISE * t * t * (3 - 2 * t)
+}
+
+/** Slope of the road surface along z (rise per unit travelled south). */
+export function deckSlope(x: number, z: number): number {
+  return (deckHeight(x, z + 0.1) - deckHeight(x, z - 0.1)) / 0.2
+}
 
 /** Where Southeast Austin meets the Texas Gulf Bay, plus the rail corridor and airport road. */
 export const SHORE_X = 84
@@ -34,6 +61,19 @@ export const AIRPORT_ROAD_X = 20
 export const LAND = { minX: -94, maxX: SHORE_X, minZ: -94, maxZ: 106 }
 /** Height of the kerb: lots stand this much above the street. */
 export const KERB = 0.3
+
+const ease = (t: number) => {
+  const c = Math.min(1, Math.max(0, t))
+  return c * c * (3 - 2 * c)
+}
+
+/** How far the planted bank reaches into the lake at x; it stops short of the bridges.
+ * The lakeside model is built to this same curve. side: 1 north bank, -1 south bank. */
+export function bankWidth(x: number, side: 1 | -1): number {
+  let gate = ease((83 - x) / 8)
+  for (const bx of BRIDGE_XS) gate *= ease((Math.abs(x - bx) - 5) / 4)
+  return gate * (2.3 + 0.5 * Math.sin(0.21 * x + side) + 0.35 * Math.sin(0.47 * x + 2 * side))
+}
 
 /** What fills a block that has no building you can open. */
 export type FillKind = 'downtown' | 'tall' | 'midrise' | 'rows' | 'suburb' | 'park' | 'industrial'
@@ -55,8 +95,8 @@ export interface Lot {
  * I industrial sheds, K park, B a building you can open (placed from cityBuildings.ts), - taken by a larger site.
  */
 const MAP = [
-  'S R B K B M - -', // z = -74: NW Hills, Hyde Park, UT Campus, Capitol Mall, Dell Seton Medical, Mueller, Power Plant
-  'S R M B B B B B', // z = -54: Tarrytown, Clarksville, Westgate, Capitol, Federal ID, Telecom, Data Centre, Taylor Fab
+  'S R B B B M - -', // z = -74: NW Hills, Hyde Park, UT Campus, Capitol, Dell Seton Medical, Mueller, Power Plant
+  'S R M K B B B B', // z = -54: Tarrytown, Clarksville, Westgate, Capitol Mall, Federal ID, Telecom, Data Centre, Taylor Fab
   'S M B B B B I I', // z = -34: Westlake, West 6th, Notary/Law, Bank, Shared Trust HQ, Software Co, East 6th yards
   'B T B B B T M K', // z = -14: Tom Miller Dam, Seaholm, Insurance, PQC Today, Custody Vault, Rainey St, East Cesar Chavez, Holly Shores
   'K K M B B B B -', // z =  32: Zilker Park, Auditorium Shores, South Lamar, SoCo Shop, Cinema/ACL, Street & Car, Giga Factory, Gulf Port
@@ -149,7 +189,7 @@ export function cityStreets(): Street[] {
           streets.push({ x1: xs[i], z1: z, x2: xs[i + 1], z2: z })
   }
 
-  // Three bridge spans across Lady Bird Lake (MoPac, Congress Ave, I-35).
+  // Three bridge spans across Lady Bird Lake (Pennybacker, Congress Ave, I-35).
   const northShoreStreetZ = northZs[northZs.length - 1]
   const southShoreStreetZ = southZs[0]
   for (const bx of BRIDGE_XS) {
@@ -167,10 +207,47 @@ export interface Piece {
   turn: number
   /** Kit pieces share one scale so heights compare; older city pieces are fitted to a width instead. */
   width?: number
+  /** Height it stands at, when that is not the kerb. */
+  y?: number
   /** Stretch upwards (towers vary in height). */
   tall?: number
+  /** A machine you can select: what it is called and the use case whose stories it opens. */
+  opens?: MachineLink
+  /** How far it moves each way from its place: robots pace along x, drones fly a loop. */
+  reach?: { x: number; z: number }
 }
 
+/** The driverless cabs, robots and drones of the City, each tied to the service that controls it. */
+export interface MachineLink {
+  label: string
+  buildingId: string
+  useCaseId: string
+}
+export const MACHINES = {
+  cabUpdate: {
+    label: 'Driverless cab: software updates',
+    buildingId: 'street-car',
+    useCaseId: 'auto-secure-boot',
+  },
+  cabRoad: {
+    label: 'Driverless cab: road messages',
+    buildingId: 'street-car',
+    useCaseId: 'auto-v2x',
+  },
+  robot: {
+    label: 'Humanoid robot: who gives it commands',
+    buildingId: 'smart-home-factory-floor',
+    useCaseId: 'iot-robot-fleet',
+  },
+  drone: {
+    label: 'Delivery drone: its control link',
+    buildingId: 'airport',
+    useCaseId: 'aero-drone-link',
+  },
+} as const satisfies Record<string, MachineLink>
+
+/** Kayaks and paddleboards float at the lake's surface. */
+export const PADDLE_Y = -0.18
 /** City units per kit unit (one storey of the kit is 0.3, so a storey here is 1.35). */
 export const KIT_SCALE = 4.5
 
@@ -199,43 +276,51 @@ function fillLot(lot: Lot, rand: () => number): Piece[] {
   })
   const pick = <T>(xs: T[]) => xs[Math.floor(rand() * xs.length)]
   const tree = (dx: number, dz: number) =>
-    at(rand() < 0.3 ? 'tree-pine' : 'tree', dx, dz, rand() * 6)
+    at(rand() < 0.3 ? 'tree-pine' : 'tree-oak', dx, dz, rand() * 6)
   switch (lot.fill) {
     case 'downtown':
       return [
-        at(pick(['office-a', 'office-c']), -3.2, -3.2, N, { tall: 0.55 + rand() * 0.2 }),
-        at('office-b', 3.4, -3.4, N, { tall: 0.42 + rand() * 0.15 }),
-        at(pick(['office-a', 'apartment-c']), -3.2, 3.4, S, { tall: 0.5 + rand() * 0.2 }),
-        at('office-c', 3.2, 3.4, S, { tall: 0.45 + rand() * 0.2 }),
+        at('flats-terrace', -3.3, -3.2, N),
+        at('office-limestone', 3.5, -3.4, N, { tall: 0.9 }),
+        at('office-limestone', -3.4, 3.4, S),
+        at('flats-limestone', 3.5, 3.4, S),
       ]
     case 'tall':
-      return [
-        at('office-b', -3.4, -3.4, N, { tall: 0.62 + rand() * 0.18 }),
-        at(pick(['office-a', 'office-b']), 3.4, -3.4, N, { tall: 0.6 + rand() * 0.15 }),
-        at('office-c', -3, 3.4, S, { tall: 0.6 + rand() * 0.2 }),
-        at('office-a', 3.4, 3.4, S, { tall: 0.6 + rand() * 0.2 }),
-      ]
+      // Two downtown clusters: the shifted blocks and the sail to the west, the folded crown to the east.
+      return lot.x < 0
+        ? [
+            at('tower-stacked', -3.4, -3.4, S),
+            at('tower-rounded', 3.4, -3.4, S, { tall: 0.82 }),
+            at('office-limestone', -3.4, 3.5, S, { tall: 0.9 }),
+            at('tower-sail', 3.4, 3.4, S, { tall: 0.85 }),
+          ]
+        : [
+            at('tower-rounded', -3.4, -3.4, S),
+            at('tower-sail', 3.4, -3.4, S, { tall: 0.95 }),
+            at('tower-folded-crown', -3, 3.4, S),
+            at('office-limestone', 3.5, 3.5, S, { tall: 1.1 }),
+          ]
     case 'midrise':
       return [
         at('shops', 0, 4.2, S),
-        at(pick(['apartment-a', 'apartment-b']), -3.4, -3.2, N),
-        at(pick(['apartment-c', 'apartment-b']), 3.6, -3.2, N, { tall: 0.8 }),
+        at(pick(['flats-limestone', 'flats-brick']), -3.4, -3.2, S),
+        at(pick(['flats-terrace', 'flats-brick']), 3.6, -3.2, S, { tall: 0.85 }),
       ]
     case 'rows':
       return [
-        at('townhouses', -3.5, 4.4, S),
-        at('townhouses', 3.6, 4.4, S),
-        at('townhouses', -3.5, -4.4, N),
-        at('townhouses', 3.6, -4.4, N),
+        at('rowhomes', -3.5, 4.4, S),
+        at('rowhomes', 3.6, 4.4, S),
+        at('rowhomes', -3.5, -4.4, N),
+        at('rowhomes', 3.6, -4.4, N),
         tree(-1, 0),
         tree(2.5, 0.4),
       ]
     case 'suburb':
       return [
-        at(pick(['house', 'house-b']), -3.6, 3.4, S, { width: 6 }),
-        at(pick(['house', 'house-b']), 3.6, 3.4, S, { width: 6 }),
-        at(pick(['house', 'house-b']), -3.6, -3.4, N, { width: 6 }),
-        at(pick(['house', 'house-b']), 3.6, -3.4, N, { width: 6 }),
+        at(pick(['bungalow', 'modern-house']), -3.6, 3.4, S, { width: 6 }),
+        at(pick(['bungalow', 'modern-house']), 3.6, 3.4, S, { width: 6 }),
+        at(pick(['bungalow', 'modern-house']), -3.6, -3.4, N, { width: 6 }),
+        at(pick(['bungalow', 'modern-house']), 3.6, -3.4, N, { width: 6 }),
         tree(-6, 0),
         tree(0, 0.3),
         tree(6, -0.5),
@@ -293,7 +378,7 @@ export function cityPieces(): Piece[] {
     }
   }
   // Traffic: east–west avenues carry continuous lane traffic; north–south moving traffic runs along
-  // the three bridged corridors (MoPac, Congress Ave, and I-35) so cars cross Lady Bird Lake on bridges.
+  // the three bridged corridors (Pennybacker, Congress Ave, and I-35) so cars cross Lady Bird Lake on bridges.
   const bridgeSet = new Set<number>(BRIDGE_XS)
   const cars = ['car-a', 'car-b', 'car-c', 'car-a', 'car-c']
   for (const st of cityStreets()) {
@@ -322,6 +407,77 @@ export function cityPieces(): Piece[] {
     [126, 22, Math.PI / 2],
   ])
     pieces.push({ model: 'boat', x, z, turn, width: 13 })
+  // Bald cypress and live oak on the lake banks; the south bank is planted thinly so it hides little.
+  const bankRand = seeded(1226)
+  for (const [side, line, step] of [
+    [1, RIVER_MIN_Z, 4.5],
+    [-1, RIVER_MAX_Z, 10],
+  ] as const)
+    for (let x = LAND.minX + 4; x < SHORE_X - 6; x += step) {
+      const tx = x + (bankRand() - 0.5) * 2
+      const reach = bankWidth(tx, side)
+      if (reach < 1.7 || Math.abs(tx - -78) < 3) continue
+      pieces.push({
+        model: bankRand() < 0.65 ? 'tree-cypress' : 'tree-oak',
+        x: tx,
+        z: line + side * reach * 0.62,
+        y: 0.1,
+        turn: bankRand() * 6,
+        tall: 0.8 + bankRand() * 0.4,
+      })
+    }
+  // Kayaks and paddleboards on the open water between the bridges.
+  for (const [model, x, z] of [
+    ['kayak', -38, 7.4],
+    ['paddleboard', -27, 10.6],
+    ['kayak', -14, 8],
+    ['paddleboard', 14, 10.4],
+    ['kayak', 25, 7.6],
+    ['kayak', 55, 10.4],
+    ['paddleboard', 66, 7.8],
+  ] as const)
+    pieces.push({ model, x, z, y: PADDLE_Y, turn: 0, width: 2.4 })
+  // Driverless cabs on the avenues and over Congress Avenue, robots on the pavement by the smart home
+  // and the shops, and drones on loops between the airport, the lake and downtown.
+  const southAvenue = SOUTH_GRID_Z[0] - PITCH / 2
+  const northAvenue = NORTH_GRID_Z[3] + PITCH / 2
+  for (const [x, z, turn, opens] of [
+    [22, southAvenue + ROAD / 4, 0, MACHINES.cabUpdate],
+    [-36, southAvenue - ROAD / 4, Math.PI, MACHINES.cabRoad],
+    [46, northAvenue - ROAD / 4, Math.PI, MACHINES.cabUpdate],
+    [-ROAD / 4, -20, Math.PI / 2, MACHINES.cabRoad],
+  ] as const)
+    pieces.push({ model: 'robocab', x, z, turn, width: 3.6, opens })
+  for (const [x, z] of [
+    [50, 39.3],
+    [14, 39.3],
+    [-10, -6.8],
+  ] as const)
+    pieces.push({
+      model: 'robot',
+      x,
+      z,
+      y: KERB,
+      turn: -Math.PI / 2,
+      width: 1.15,
+      reach: { x: 4.5, z: 0 },
+      opens: MACHINES.robot,
+    })
+  for (const [x, z, y, rx, rz] of [
+    [24, 62, 15, 22, 16],
+    [-8, 9, 11, 24, 7],
+    [34, -30, 25, 18, 20],
+  ] as const)
+    pieces.push({
+      model: 'drone',
+      x,
+      z,
+      y,
+      turn: 0,
+      width: 3.4,
+      reach: { x: rx, z: rz },
+      opens: MACHINES.drone,
+    })
   // Tree belts along the railway, the western Hill Country edge (skipping Lady Bird Lake), and NE greenbelt.
   for (let x = LAND.minX + 6; x < SHORE_X - 10; x += 7)
     if (Math.abs(x - -60) > 12 && Math.abs(x - AIRPORT_ROAD_X) > 6)

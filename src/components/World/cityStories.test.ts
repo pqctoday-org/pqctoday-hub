@@ -15,7 +15,7 @@ import {
   HELD_STORIES,
   openingStep,
   storiesForBuilding,
-  storyForUseCase,
+  storiesForUseCase,
 } from './cityStories'
 import { CITY_STORIES as RAW_STORIES } from './cityStories.data'
 import { learnLink } from './worldNext'
@@ -75,14 +75,17 @@ const AWAITING_A_RECORD = new Set(['charging'])
 const ROW_LANDING_SEPARATELY = new Map<string, string>([])
 
 describe('city stories', () => {
-  it('belong to a real use case or building, each at most once', () => {
+  it('belong to a real use case or building, each with at most one AI story and one other', () => {
     expect(CITY_STORIES.length).toBeGreaterThan(30)
     const owners: string[] = []
     for (const s of CITY_STORIES) {
       expect(!!s.useCaseId !== !!s.buildingId, s.id).toBe(true)
       if (s.useCaseId) expect(useCases.has(s.useCaseId), s.id).toBe(true)
       if (s.buildingId) expect(buildings.has(s.buildingId), s.id).toBe(true)
-      owners.push(s.useCaseId ?? `building:${s.buildingId}`)
+      // A building tells one story; a use case may tell an AI attack beside its other break.
+      owners.push(
+        s.useCaseId ? `${s.useCaseId}${s.kind === 'ai' ? ':ai' : ''}` : `building:${s.buildingId}`
+      )
     }
     expect(new Set(owners).size).toBe(owners.length)
     expect(new Set(CITY_STORIES.map((s) => s.id)).size).toBe(CITY_STORIES.length)
@@ -142,7 +145,7 @@ describe('city stories', () => {
         CITY_STORIES.some((s) => s.id === id),
         id
       ).toBe(false)
-      if (raw?.useCaseId) expect(storyForUseCase(raw.useCaseId), id).toBeUndefined()
+      if (raw?.useCaseId) expect(storiesForUseCase(raw.useCaseId), id).toEqual([])
       for (const b of CITY_BUILDINGS)
         expect(
           storiesForBuilding(b.id).some((s) => s.id === id),
@@ -157,7 +160,7 @@ describe('city stories', () => {
     expect(empty.length).toBeGreaterThan(0)
     for (const b of empty) expect(storiesForBuilding(b.id), b.id).toEqual([])
     const shown = new Set(CITY_STORIES.map((s) => s.useCaseId))
-    for (const id of useCases) if (!shown.has(id)) expect(storyForUseCase(id), id).toBeUndefined()
+    for (const id of useCases) if (!shown.has(id)) expect(storiesForUseCase(id), id).toEqual([])
   })
 
   it('head no step with a figure: numbers belong to the text that quotes its record', () => {

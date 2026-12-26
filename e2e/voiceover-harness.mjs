@@ -47,7 +47,11 @@ const ROUTES = [
 
 function osascript(script) {
   const res = spawnSync('osascript', ['-e', script], { encoding: 'utf-8', timeout: 10_000 })
-  return { ok: res.status === 0, stdout: (res.stdout || '').trim(), stderr: (res.stderr || '').trim() }
+  return {
+    ok: res.status === 0,
+    stdout: (res.stdout || '').trim(),
+    stderr: (res.stderr || '').trim(),
+  }
 }
 
 function sleep(ms) {
@@ -184,7 +188,9 @@ async function main() {
     '',
   ].join('\n')
   fs.writeFileSync(path.join(RECEIPT_DIR, 'voiceover-receipt.md'), md, 'utf-8')
-  console.log(`\nWrote ${path.join(RECEIPT_DIR, 'voiceover-receipt.md')} (${passed}/${results.length} passed)`)
+  console.log(
+    `\nWrote ${path.join(RECEIPT_DIR, 'voiceover-receipt.md')} (${passed}/${results.length} passed)`
+  )
 
   if (passed < results.length) {
     process.exit(1)
