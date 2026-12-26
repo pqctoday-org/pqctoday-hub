@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Collision-free, continuous road traffic on the 3D City's street graph.
+ * Collision-free, deadlock-free road traffic on the 3D City's street graph.
  * Vehicles drive in right-hand lanes along paved segments from `cityStreets()`,
  * turn smoothly around corners and onto bridges (never vanishing at city edges),
- * keep safe following distance, and yield to cross-traffic without deadlocking.
+ * keep safe following distance, and reserve intersections ("don't block the box")
+ * so no vehicle ever stops mid-turn or gridlocks an intersection.
  */
 import { ROAD, cityStreets, type Street } from './cityLayout'
 
@@ -11,8 +12,8 @@ const LANE = ROAD / 4
 const TURN_R = ROAD / 2
 const FOLLOW_BUFFER = 2.0
 const SLOW_ZONE = 8.5
-const ACCEL = 6.5
-const DECEL = 28
+const ACCEL = 7.0
+const DECEL = 30
 
 interface Node {
   key: string
@@ -26,6 +27,7 @@ export interface RoadGraph {
 }
 
 interface ActiveTurn {
+  nodeKey: string
   sx: number
   sz: number
   cx: number
@@ -52,6 +54,10 @@ export interface RoadVehicle {
   to: Node
   /** Active smooth turn curve when transitioning between segments. */
   turning: ActiveTurn | null
+  /** Intersection node key currently reserved by this vehicle while crossing/turning. */
+  heldNode: string | null
+  /** Committed outgoing node after reserving `to` at the stop line. */
+  pendingNext: Node | null
   /** Deterministic counter for choosing turns at intersections. */
   turnCount: number
 }
@@ -111,7 +117,6 @@ export function createRoadVehicle(
   for (const a of graph.nodes.values()) {
     for (const b of a.neighbors) {
       const [dx, dz] = dirOf(a, b)
-      // Must point in the same direction as the placed vehicle.
       if (dx * hx + dz * hz < 0.7) continue
       const [ax, az] = lanePoint(a.x, a.z, dx, dz)
       const [bx, bz] = lanePoint(b.x, b.z, dx, dz)
@@ -119,7 +124,7 @@ export function createRoadVehicle(
       const segDz = bz - az
       const segLenSq = segDx * segDx + segDz * segDz
       if (segLenSq < 1) continue
-      const t = Math.max(0.05, Math.min(0.95, ((x - ax) * segDx + (z - az) * segDz) / segLenSq))
+      const t = Math.max(0.15, Math.min(0.85, ((x - ax) * segDx + (z - az) * segDz) / segLenSq))
       const px = ax + segDx * t
       const pz = az + segDz * t
       const dist = Math.hypot(x - px, z - pz)
@@ -141,21 +146,44 @@ export function createRoadVehicle(
     from: best.from,
     to: best.to,
     turning: null,
+    heldNode: null,
+    pendingNext: null,
     turnCount: seed,
   }
 }
 
-/** True when two vehicles' footprints overlap (with optional safety margin). */
+/** True when two vehicles' oriented rectangular footprints overlap (2D SAT, with optional margin). */
 export function vehiclesOverlap(a: RoadVehicle, b: RoadVehicle, margin = 0): boolean {
-  const ac = Math.abs(Math.cos(a.turn))
-  const as = Math.abs(Math.sin(a.turn))
-  const bc = Math.abs(Math.cos(b.turn))
-  const bs = Math.abs(Math.sin(b.turn))
-  const ax = a.halfLen * ac + a.halfWid * as
-  const az = a.halfLen * as + a.halfWid * ac
-  const bx = b.halfLen * bc + b.halfWid * bs
-  const bz = b.halfLen * bs + b.halfWid * bc
-  return Math.abs(a.x - b.x) < ax + bx + margin && Math.abs(a.z - b.z) < az + bz + margin
+  const dx = b.x - a.x
+  const dz = b.z - a.z
+  // Quick bounding-circle reject.
+  const rSum = a.halfLen + b.halfLen + a.halfWid + b.halfWid + margin
+  if (dx * dx + dz * dz > rSum * rSum) return false
+
+  const ax = Math.cos(a.turn)
+  const az = -Math.sin(a.turn)
+  const bx = Math.cos(b.turn)
+  const bz = -Math.sin(b.turn)
+
+  // Four separating axes: a-forward, a-right, b-forward, b-right.
+  const axes: [number, number][] = [
+    [ax, az],
+    [-az, ax],
+    [bx, bz],
+    [-bz, bx],
+  ]
+  const aL = a.halfLen + margin * 0.5
+  const aW = a.halfWid + margin * 0.5
+  const bL = b.halfLen + margin * 0.5
+  const bW = b.halfWid + margin * 0.5
+
+  for (const [ux, uz] of axes) {
+    const dist = Math.abs(dx * ux + dz * uz)
+    const projA = aL * Math.abs(ax * ux + az * uz) + aW * Math.abs(-az * ux + ax * uz)
+    const projB = bL * Math.abs(bx * ux + bz * uz) + bW * Math.abs(-bz * ux + bx * uz)
+    if (dist >= projA + projB) return false
+  }
+  return true
 }
 
 /** Push apart any vehicles that spawn overlapping on the same segment. */
@@ -166,64 +194,116 @@ export function separateInitialOverlaps(vehicles: RoadVehicle[]): void {
       const a = vehicles[i]
       for (let j = i + 1; j < vehicles.length; j++) {
         const b = vehicles[j]
-        if (!vehiclesOverlap(a, b, 1.2)) continue
-        const [dx, dz] = dirOf(b.from, b.to)
-        const [ax, az] = lanePoint(b.from.x, b.from.z, dx, dz)
-        const [bx, bz] = lanePoint(b.to.x, b.to.z, dx, dz)
-        const segLen = Math.hypot(bx - ax, bz - az) || 1
-        const shift = a.halfLen + b.halfLen + 2.4
-        const curProj = (b.x - ax) * dx + (b.z - az) * dz
-        const backProj = curProj - shift
-        if (backProj >= TURN_R) {
-          b.x = ax + dx * backProj
-          b.z = az + dz * backProj
-        } else {
-          // Move `b` onto an adjacent segment so it starts well clear of `a`.
-          const next = pickNextNode(b)
-          b.from = b.to
-          b.to = next
-          const [ndx, ndz] = dirOf(b.from, b.to)
-          const [nax, naz] = lanePoint(b.from.x, b.from.z, ndx, ndz)
-          const [nbx, nbz] = lanePoint(b.to.x, b.to.z, ndx, ndz)
-          b.x = (nax + nbx) / 2
-          b.z = (naz + nbz) / 2
-          b.turn = Math.atan2(-ndz, ndx)
-        }
-        if (segLen > 0) moved = true
+        if (!vehiclesOverlap(a, b, 1.4)) continue
+        const next = pickCandidateNodes(b)[0] ?? b.from
+        b.from = b.to
+        b.to = next
+        const [ndx, ndz] = dirOf(b.from, b.to)
+        const [nax, naz] = lanePoint(b.from.x, b.from.z, ndx, ndz)
+        const [nbx, nbz] = lanePoint(b.to.x, b.to.z, ndx, ndz)
+        b.x = (nax + nbx) / 2
+        b.z = (naz + nbz) / 2
+        b.turn = Math.atan2(-ndz, ndx)
+        moved = true
       }
     }
     if (!moved) break
   }
 }
 
-function pickNextNode(v: RoadVehicle): Node {
+/** Ordered candidate outgoing nodes from `v.to` (preferred choice first, U-turn last). */
+function pickCandidateNodes(v: RoadVehicle): Node[] {
   const [dx, dz] = dirOf(v.from, v.to)
-  const options = v.to.neighbors.filter((n) => n !== v.from)
-  if (options.length === 0) return v.from // dead-end: smooth U-turn
+  const allOptions = v.to.neighbors.filter((n) => n !== v.from)
+  // Avoid turning into dead-end stubs when through-streets are available.
+  const through = allOptions.filter((n) => n.neighbors.length > 1)
+  const options = through.length > 0 ? through : allOptions
+  if (options.length === 0) return [v.from]
 
   const straight = options.find((n) => {
     const [ndx, ndz] = dirOf(v.to, n)
     return dx * ndx + dz * ndz > 0.7
   })
   const turns = options.filter((n) => n !== straight)
-  v.turnCount++
-
-  // If straight is open, keep going straight most of the time and occasionally turn onto cross streets.
-  if (straight && (turns.length === 0 || v.turnCount % 4 !== 0)) {
-    return straight
+  const ordered: Node[] = []
+  const wantTurn = turns.length > 0 && v.turnCount % 4 === 3
+  if (wantTurn) {
+    const firstIdx = v.turnCount % turns.length
+    for (let k = 0; k < turns.length; k++) ordered.push(turns[(firstIdx + k) % turns.length])
+    if (straight) ordered.push(straight)
+  } else {
+    if (straight) ordered.push(straight)
+    const firstIdx = turns.length > 0 ? v.turnCount % turns.length : 0
+    for (let k = 0; k < turns.length; k++) ordered.push(turns[(firstIdx + k) % turns.length])
   }
-  if (turns.length > 0) {
-    return turns[v.turnCount % turns.length]
-  }
-  return options[0]
+  return ordered
 }
 
-function startTurn(v: RoadVehicle, nextTo: Node): void {
+/** True if the entry of outgoing lane `fromNode -> toNode` has room for `v` ("don't block the box"). */
+function exitLaneHasRoom(
+  v: RoadVehicle,
+  fromNode: Node,
+  toNode: Node,
+  vehicles: RoadVehicle[]
+): boolean {
+  const [dx, dz] = dirOf(fromNode, toNode)
+  const [ex, ez] = lanePoint(fromNode.x + dx * TURN_R, fromNode.z + dz * TURN_R, dx, dz)
+  const needed = v.halfLen * 2 + FOLLOW_BUFFER + 5.5
+  for (const other of vehicles) {
+    if (other === v) continue
+    const vx = other.x - ex
+    const vz = other.z - ez
+    const fwd = vx * dx + vz * dz
+    const lat = Math.abs(-vx * dz + vz * dx)
+    // Only check the actual exit lane (opposite lane is 2*LANE = 3.0 away).
+    if (
+      fwd > -other.halfLen - 1.0 &&
+      fwd < needed + other.halfLen &&
+      lat < v.halfWid + other.halfWid + 0.5
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
+/** Distance from an intersection node centre where a vehicle's centre sits when its nose is at the stop line. */
+const stopDist = (v: RoadVehicle) => TURN_R + v.halfLen + 1.5
+
+/** True if any other vehicle's footprint is physically inside the intersection box around `node`. */
+function intersectionBoxBusy(
+  v: RoadVehicle,
+  node: Node,
+  vehicles: RoadVehicle[],
+  heldBy: Map<string, RoadVehicle>
+): boolean {
+  const holder = heldBy.get(node.key)
+  if (holder && holder !== v) return true
+  for (const other of vehicles) {
+    if (other === v) continue
+    const oc = Math.abs(Math.cos(other.turn))
+    const os = Math.abs(Math.sin(other.turn))
+    const ox = other.halfLen * oc + other.halfWid * os
+    const oz = other.halfLen * os + other.halfWid * oc
+    if (
+      Math.abs(other.x - node.x) < TURN_R + 0.4 + ox &&
+      Math.abs(other.z - node.z) < TURN_R + 0.4 + oz
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+function beginCrossingOrTurn(v: RoadVehicle, nextTo: Node): void {
   const [inDx, inDz] = dirOf(v.from, v.to)
   const [outDx, outDz] = dirOf(v.to, nextTo)
   const dot = inDx * outDx + inDz * outDz
 
-  // Continuing straight: simply advance to the next segment without a curve.
+  v.turnCount++
+  v.heldNode = v.to.key
+
+  // Straight through: keep moving straight and release heldNode once past the intersection box.
   if (dot > 0.7) {
     v.from = v.to
     v.to = nextTo
@@ -237,23 +317,23 @@ function startTurn(v: RoadVehicle, nextTo: Node): void {
   let cx: number
   let cz: number
   if (dot < -0.7) {
-    // 180° U-turn at a dead-end: smooth loop past the node centre into the opposite lane.
+    // 180° U-turn at a dead-end.
     cx = v.to.x + inDx * (TURN_R * 0.85)
     cz = v.to.z + inDz * (TURN_R * 0.85)
   } else {
-    // 90° corner: control point is the exact intersection of the incoming and outgoing lane lines.
+    // 90° turn: control point is the intersection of the incoming and outgoing lane lines.
     const [inLx, inLz] = lanePoint(v.to.x, v.to.z, inDx, inDz)
     const [outLx, outLz] = lanePoint(v.to.x, v.to.z, outDx, outDz)
     cx = Math.abs(inDx) > 0.5 ? outLx : inLx
     cz = Math.abs(inDx) > 0.5 ? inLz : outLz
   }
 
-  // Approximate quadratic Bezier arc length cleanly.
   const chord = Math.hypot(ex - sx, ez - sz)
   const poly = Math.hypot(cx - sx, cz - sz) + Math.hypot(ex - cx, ez - cz)
   const len = Math.max(1.5, (chord + poly) / 2)
 
   v.turning = {
+    nodeKey: v.to.key,
     sx,
     sz,
     cx,
@@ -269,11 +349,26 @@ function startTurn(v: RoadVehicle, nextTo: Node): void {
 
 /**
  * Advance all road vehicles by `dt` seconds along the street graph with smooth turns,
- * safe following distance, and intersection yielding.
+ * safe following distance, and exclusive intersection reservation (no gridlock).
  */
 export function stepRoadTraffic(vehicles: RoadVehicle[], dt: number): void {
   if (dt <= 0 || vehicles.length === 0) return
   const step = Math.min(dt, 0.05)
+
+  // Release intersection reservations once a vehicle has cleared the box.
+  const heldBy = new Map<string, RoadVehicle>()
+  for (const v of vehicles) {
+    if (v.heldNode && !v.turning && !v.pendingNext) {
+      // Vehicle has finished crossing/turning: `v.from` is the intersection it just cleared.
+      const clearDist = stopDist(v) + 0.5
+      const [dx, dz] = dirOf(v.from, v.to)
+      const past = (v.x - v.from.x) * dx + (v.z - v.from.z) * dz
+      if (past > clearDist) {
+        v.heldNode = null
+      }
+    }
+    if (v.heldNode) heldBy.set(v.heldNode, v)
+  }
 
   const targets = new Float64Array(vehicles.length)
   const hardStop = new Uint8Array(vehicles.length)
@@ -282,28 +377,27 @@ export function stepRoadTraffic(vehicles: RoadVehicle[], dt: number): void {
     const a = vehicles[i]
     const ahx = Math.cos(a.turn)
     const ahz = -Math.sin(a.turn)
-    let target = a.maxSpeed
+    let target = a.turning ? Math.min(a.maxSpeed, 4.5) : a.maxSpeed
 
-    for (let j = 0; j < vehicles.length; j++) {
-      if (i === j) continue
-      const b = vehicles[j]
-      const vx = b.x - a.x
-      const vz = b.z - a.z
-      const distSq = vx * vx + vz * vz
-      if (distSq > 260) continue // > 16 units away: no conflict
+    // 1. Same-lane following distance (applies on straight segments, including pulling into an intersection).
+    if (!a.turning) {
+      for (let j = 0; j < vehicles.length; j++) {
+        if (i === j) continue
+        const b = vehicles[j]
+        const vx = b.x - a.x
+        const vz = b.z - a.z
+        if (vx * vx + vz * vz > 260) continue
+        const fwd = vx * ahx + vz * ahz
+        if (fwd <= 0) continue
+        const lat = Math.abs(-vx * ahz + vz * ahx)
+        const bhx = Math.cos(b.turn)
+        const bhz = -Math.sin(b.turn)
+        const align = ahx * bhx + ahz * bhz
+        // Only follow vehicles in front in our lane corridor (not opposite-lane oncoming traffic).
+        if (align < -0.5 && lat > a.halfWid + b.halfWid + 0.1) continue
+        if (lat >= a.halfWid + (align > 0.5 ? b.halfWid : b.halfLen) + 0.6) continue
 
-      const fwd = vx * ahx + vz * ahz
-      if (fwd <= -0.5) continue // behind `a`
-      const lat = Math.abs(-vx * ahz + vz * ahx)
-
-      const bhx = Math.cos(b.turn)
-      const bhz = -Math.sin(b.turn)
-      const align = ahx * bhx + ahz * bhz
-
-      if (align > 0.5) {
-        // Same direction: same-lane following distance.
-        if (lat >= a.halfWid + b.halfWid + 0.55) continue
-        const minSep = a.halfLen + b.halfLen + FOLLOW_BUFFER
+        const minSep = a.halfLen + (align > 0.5 ? b.halfLen : b.halfWid) + FOLLOW_BUFFER
         if (fwd <= minSep) {
           target = 0
           hardStop[i] = 1
@@ -312,64 +406,58 @@ export function stepRoadTraffic(vehicles: RoadVehicle[], dt: number): void {
         const gap = fwd - minSep
         if (gap < SLOW_ZONE) {
           const brakeCap = Math.sqrt(Math.max(0, 2 * DECEL * gap))
-          const followCap = b.curSpeed + (a.maxSpeed - b.curSpeed) * (gap / SLOW_ZONE)
+          const followCap =
+            align > 0.5 ? b.curSpeed + (a.maxSpeed - b.curSpeed) * (gap / SLOW_ZONE) : brakeCap
           const capped = Math.min(brakeCap, followCap)
           if (capped < target) target = Math.max(0, capped)
         }
-      } else if (align > -0.5) {
-        // Perpendicular / turning conflict ahead of `a`.
-        const corridor = a.halfWid + b.halfLen + 1.6
-        if (lat >= corridor) continue
-        // Check if `b` is already moving away from `a`'s path (no need to yield).
-        const bFwdToA = -vx * bhx - vz * bhz
-        const bLatToA = Math.abs(vx * bhz - vz * bhx)
-        const bAlreadyPast = bFwdToA < -(b.halfLen + a.halfWid + 0.8)
-        if (bAlreadyPast && lat > a.halfWid + b.halfWid + 0.8) continue
+      }
+    }
 
-        // Deterministic tie-breaker when both approach each other's path so they never deadlock:
-        // whoever is closer to the other's path goes first; ties broken by index (lower index goes first).
-        const bYieldsToA =
-          bFwdToA > 0 &&
-          bLatToA < b.halfWid + a.halfLen + 1.6 &&
-          (fwd + 0.6 < bFwdToA || (Math.abs(fwd - bFwdToA) <= 0.6 && i < j))
-        if (bYieldsToA && fwd > a.halfLen + b.halfWid + 0.9) continue
+    // 2. Intersection stop-line check: reserve `a.to` exclusively before pulling into the box.
+    if (!a.turning && !a.pendingNext && !hardStop[i]) {
+      const [dx, dz] = dirOf(a.from, a.to)
+      const sd = stopDist(a)
+      const [stopX, stopZ] = lanePoint(a.to.x - dx * sd, a.to.z - dz * sd, dx, dz)
+      const rem = (stopX - a.x) * dx + (stopZ - a.z) * dz
 
-        const minSep = a.halfLen + b.halfWid + FOLLOW_BUFFER
-        if (fwd <= minSep) {
-          target = 0
-          hardStop[i] = 1
-          break
-        }
-        const gap = fwd - minSep
-        if (gap < SLOW_ZONE) {
-          const capped = Math.sqrt(Math.max(0, 2 * DECEL * gap))
-          if (capped < target) target = Math.max(0, capped)
-        }
-      } else {
-        // Opposite direction (e.g. during a U-turn): only brake if directly in front in our lane.
-        if (lat >= a.halfWid + b.halfWid + 0.3) continue
-        const minSep = a.halfLen + b.halfLen + 1.2
-        if (fwd <= minSep && i > j) {
-          target = 0
-          hardStop[i] = 1
-          break
+      if (rem <= SLOW_ZONE) {
+        const candidates = pickCandidateNodes(a)
+        const busy = intersectionBoxBusy(a, a.to, vehicles, heldBy)
+        const openNext = !busy
+          ? candidates.find((cand) => exitLaneHasRoom(a, a.to, cand, vehicles)) ?? null
+          : null
+
+        if (openNext && rem <= 0.6) {
+          // Reserve the intersection exclusively and pull straight forward to the turn point.
+          heldBy.set(a.to.key, a)
+          a.heldNode = a.to.key
+          a.pendingNext = openNext
+        } else if (!openNext) {
+          // Brake smoothly to the stop line (`stopX`, where the vehicle's nose is clear of the box).
+          if (rem <= 0.3) {
+            target = 0
+            hardStop[i] = 1
+          } else {
+            const capped = Math.sqrt(Math.max(0, 2 * DECEL * (rem - 0.15)))
+            if (capped < target) target = Math.max(0, capped)
+          }
         }
       }
     }
+
     targets[i] = target
   }
 
   for (let i = 0; i < vehicles.length; i++) {
     const v = vehicles[i]
     const target = targets[i]
-    // Slightly slow down while cornering so turns look natural.
-    const cornerCap = v.turning ? Math.min(target, 4.2) : target
     if (hardStop[i]) {
       v.curSpeed = 0
-    } else if (v.curSpeed > cornerCap) {
-      v.curSpeed = Math.max(cornerCap, v.curSpeed - DECEL * step)
-    } else if (v.curSpeed < cornerCap) {
-      v.curSpeed = Math.min(cornerCap, v.curSpeed + ACCEL * step)
+    } else if (v.curSpeed > target) {
+      v.curSpeed = Math.max(target, v.curSpeed - DECEL * step)
+    } else if (v.curSpeed < target) {
+      v.curSpeed = Math.min(target, v.curSpeed + ACCEL * step)
     }
     if (v.curSpeed <= 0) continue
 
@@ -379,6 +467,8 @@ export function stepRoadTraffic(vehicles: RoadVehicle[], dt: number): void {
     const prevTurning = v.turning ? { ...v.turning } : null
     const prevFrom = v.from
     const prevTo = v.to
+    const prevHeld = v.heldNode
+    const prevPending = v.pendingNext
 
     const dist = v.curSpeed * step
     if (v.turning) {
@@ -399,15 +489,38 @@ export function stepRoadTraffic(vehicles: RoadVehicle[], dt: number): void {
         const [dx, dz] = dirOf(v.from, v.to)
         v.turn = Math.atan2(-dz, dx)
         v.turning = null
+        // Keep `v.heldNode` until the vehicle's tail has cleared the intersection box.
+      }
+    } else if (v.pendingNext) {
+      // Reserved intersection: pull straight up to `TURN_R` before starting the crisp turn curve.
+      const [dx, dz] = dirOf(v.from, v.to)
+      const [turnX, turnZ] = lanePoint(v.to.x - dx * TURN_R, v.to.z - dz * TURN_R, dx, dz)
+      const rem = (turnX - v.x) * dx + (turnZ - v.z) * dz
+      if (dist >= rem) {
+        if (rem > 0) {
+          v.x = turnX
+          v.z = turnZ
+        }
+        const next = v.pendingNext
+        v.pendingNext = null
+        beginCrossingOrTurn(v, next)
+      } else {
+        v.x += dx * dist
+        v.z += dz * dist
+        v.turn = Math.atan2(-dz, dx)
       }
     } else {
       const [dx, dz] = dirOf(v.from, v.to)
-      const [endX, endZ] = lanePoint(v.to.x - dx * TURN_R, v.to.z - dz * TURN_R, dx, dz)
-      const rem = (endX - v.x) * dx + (endZ - v.z) * dz
+      const sd = stopDist(v)
+      const [stopX, stopZ] = lanePoint(v.to.x - dx * sd, v.to.z - dz * sd, dx, dz)
+      const rem = (stopX - v.x) * dx + (stopZ - v.z) * dz
       if (dist >= rem) {
-        v.x = endX
-        v.z = endZ
-        startTurn(v, pickNextNode(v))
+        // Hold cleanly at the stop line until the intersection is reserved.
+        if (rem > 0) {
+          v.x = stopX
+          v.z = stopZ
+        }
+        v.curSpeed = 0
       } else {
         v.x += dx * dist
         v.z += dz * dist
@@ -415,18 +528,22 @@ export function stepRoadTraffic(vehicles: RoadVehicle[], dt: number): void {
       }
     }
 
-    // Final safety guard: never allow a step that enters another vehicle's footprint.
-    for (let j = 0; j < vehicles.length; j++) {
-      if (i === j) continue
-      if (vehiclesOverlap(v, vehicles[j], 0.1)) {
-        v.x = prevX
-        v.z = prevZ
-        v.turn = prevTurn
-        v.turning = prevTurning
-        v.from = prevFrom
-        v.to = prevTo
-        v.curSpeed = 0
-        break
+    // Final safety guard on straightaways (turning vehicles own the intersection exclusively and must finish clearing it).
+    if (!v.turning) {
+      for (let j = 0; j < vehicles.length; j++) {
+        if (i === j) continue
+        if (vehiclesOverlap(v, vehicles[j], 0.05)) {
+          v.x = prevX
+          v.z = prevZ
+          v.turn = prevTurn
+          v.turning = prevTurning
+          v.from = prevFrom
+          v.to = prevTo
+          v.heldNode = prevHeld
+          v.pendingNext = prevPending
+          v.curSpeed = 0
+          break
+        }
       }
     }
   }

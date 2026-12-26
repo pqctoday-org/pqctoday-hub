@@ -44,7 +44,7 @@ describe('cityTraffic graph turning and collision avoidance', () => {
     }
   })
 
-  it('keeps the full City road fleet overlap-free, continuous, and moving over 3,000 frames', () => {
+  it('keeps the full City road fleet overlap-free, continuous, and deadlock-free over 15,000 frames', () => {
     const graph = buildRoadGraph()
     const roadModels = new Set(['car-a', 'car-b', 'car-c', 'robocab', 'bus'])
     const vehicles: RoadVehicle[] = []
@@ -72,15 +72,21 @@ describe('cityTraffic graph turning and collision avoidance', () => {
 
     let overlaps = 0
     let maxStepDist = 0
-    const moved = new Float64Array(vehicles.length)
+    const stoppedFrames = new Int32Array(vehicles.length)
+    const maxStoppedFrames = new Int32Array(vehicles.length)
 
-    for (let f = 0; f < 3000; f++) {
+    for (let f = 0; f < 15000; f++) {
       const prev = vehicles.map((v) => [v.x, v.z] as const)
       stepRoadTraffic(vehicles, 1 / 60)
       for (let i = 0; i < vehicles.length; i++) {
         const d = Math.hypot(vehicles[i].x - prev[i][0], vehicles[i].z - prev[i][1])
         if (d > maxStepDist) maxStepDist = d
-        moved[i] += d
+        if (d < 0.001) {
+          stoppedFrames[i]++
+          if (stoppedFrames[i] > maxStoppedFrames[i]) maxStoppedFrames[i] = stoppedFrames[i]
+        } else {
+          stoppedFrames[i] = 0
+        }
         for (let j = i + 1; j < vehicles.length; j++) {
           if (vehiclesOverlap(vehicles[i], vehicles[j])) overlaps++
         }
@@ -89,8 +95,9 @@ describe('cityTraffic graph turning and collision avoidance', () => {
 
     expect(overlaps).toBe(0)
     expect(maxStepDist).toBeLessThan(0.3)
+    // No vehicle may stay stopped for more than 15 seconds (900 frames) at any point in 4+ minutes.
     for (let i = 0; i < vehicles.length; i++) {
-      expect(moved[i], `vehicle ${i} should keep moving without deadlocking`).toBeGreaterThan(20)
+      expect(maxStoppedFrames[i], `vehicle ${i} got stuck`).toBeLessThan(900)
     }
   })
 })
