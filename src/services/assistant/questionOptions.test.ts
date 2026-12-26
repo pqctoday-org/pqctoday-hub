@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { Folder } from './engine/hubText'
-import { asQuestion, QuestionOptions, type StoredQuestion } from './engine/questionOptions'
+import { asQuestion, QuestionOptions } from './engine/questionOptions'
 
-const stored: StoredQuestion[] = [
+const stored = [
   { id: 'A:1', question: 'How often must a blue pump be serviced?', answer: 'Every 14 months.' },
   { id: 'A:2', question: 'Why does a red valve leak?', answer: 'The seal dries out.' },
   { id: 'A:3', question: 'How often must a blue pump be serviced', answer: 'Another source.' },
@@ -56,19 +56,5 @@ describe('question options', () => {
       'How do I care for a pump?'
     )
     expect(asQuestion('Pump care', ['pump care tips'])).toBe('Pump care')
-  })
-
-  it('finds an answer by another wording and offers it under its own question', () => {
-    const o = read([
-      ...stored,
-      {
-        id: 'A:5',
-        question: 'How do I store a pump?',
-        asks: ['winter storage of pumps'],
-        answer: 'Dry.',
-      },
-    ])
-    expect(o.closest('storage of pumps in winter')[0].question).toBe('How do I store a pump?')
-    expect(o.answerTo('Winter storage of pumps?')?.answer).toBe('Dry.')
   })
 })

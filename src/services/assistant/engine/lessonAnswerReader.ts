@@ -15,16 +15,10 @@ export interface LessonAnswer {
   /** The label, if any, and the lesson's sentences. */
   value: string
   score: number
-  /** The fuller answer of its section, not one point of it. */
-  full: boolean
   parts: Parts
 }
 interface Item {
   id: string
-  /** The answer it belongs to: one answer can be asked for in several wordings. */
-  of: number
-  /** The fuller answer of its section. */
-  full: boolean
   question: string
   value: string
   act: Act
@@ -79,28 +73,23 @@ export class LessonAnswers {
     this.folder = folder
     this.weightOf = weightOf
     this.meaning = meaning
-    let of = 0
     for (const [id, e] of Object.entries(text.entries ?? {})) {
       const title = e.answers?.length ? titleOf(id) : null
       if (title === null) continue
       const about = new Set(folder.tokens(title, true))
       for (const a of e.answers!) {
         const said = a.quote.join(a.quote.length > 2 ? '\n' : ' ')
-        const says = new Set(folder.tokens(said, true))
-        of++
-        for (const wording of [a.question, ...(a.asks ?? [])])
-          this.items.push({
-            id,
-            of,
-            full: Boolean(a.asks?.length),
-            question: a.question,
-            value: a.status ? `${a.status}: ${said}` : said,
-            act: actOf(wording),
-            asks: new Set(folder.tokens(wording, true)),
-            says,
-            about,
-            vec: meaning(wording),
-          })
+        const item: Item = {
+          id,
+          question: a.question,
+          value: a.status ? `${a.status}: ${said}` : said,
+          act: actOf(a.question),
+          asks: new Set(folder.tokens(a.question, true)),
+          says: new Set(folder.tokens(said, true)),
+          about,
+          vec: meaning(a.question),
+        }
+        this.items.push(item)
       }
     }
   }
@@ -118,7 +107,6 @@ export class LessonAnswers {
     const own = new Set(toks)
     const act = actOf(question)
     const vec = this.meaning(question)
-    const seen = new Set<number>()
     return this.items
       .map((x) => {
         const parts: Parts = {
@@ -130,11 +118,9 @@ export class LessonAnswers {
           names: names.filter((t) => !x.asks.has(t) && !x.says.has(t)),
         }
         const score = 0.3 * parts.asks + 0.25 * parts.held + 0.2 * parts.focus + 0.25 * parts.alike
-        return { of: x.of, id: x.id, value: x.value, asked: x.question, full: x.full, parts, score }
+        return { id: x.id, value: x.value, asked: x.question, parts, score }
       })
       .sort((a, b) => b.score - a.score)
-      // each answer once, by its closest wording
-      .filter((x) => !seen.has(x.of) && seen.add(x.of))
   }
 
   /** The answer to this question, or null; and the closest sections, one entry each, to list. */
@@ -145,11 +131,6 @@ export class LessonAnswers {
       if (near.length >= limit || x.score < 0.45) break
       if (isNear(x) && !near.some((n) => n.id === x.id)) near.push(x)
     }
-    // the point asked about goes first; the fuller answer of a section is for a question no point answers
-    const best = (full: boolean) => {
-      const x = all.find((y) => y.full === full)
-      return x && answersIt(x.parts) ? x : null
-    }
-    return { answer: best(false) ?? best(true), near }
+    return { answer: all[0] && answersIt(all[0].parts) ? all[0] : null, near }
   }
 }

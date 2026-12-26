@@ -11,8 +11,6 @@ export interface StoredQuestion {
   /** The record the answer stands in. */
   id: string
   question: string
-  /** Other ways to ask it. */
-  asks?: string[]
   answer: string
 }
 /** Below this the stored question shares too little with what was asked: of 81 such options 2 answered it. */
@@ -50,18 +48,15 @@ export class QuestionOptions {
     meaning: (text: string) => Float32Array | null
   ) {
     this.folder = folder
-    const entries: Record<string, { full: string; answers: { id: string; question: string; asks?: string[]; quote: string[] }[] }> = {}
+    const entries: Record<string, { full: string; answers: { id: string; question: string; quote: string[] }[] }> = {}
     for (const s of stored) {
       const k = key(s.question)
       // the first source of a question keeps it: one question has one answer
       if (!k || !s.answer.trim() || this.byQuestion.has(k)) continue
       this.byQuestion.set(k, s)
       const e = (entries[s.id] ??= { full: '', answers: [] })
-      e.answers.push({ id: s.id, question: s.question, asks: s.asks, quote: [s.answer] })
+      e.answers.push({ id: s.id, question: s.question, quote: [s.answer] })
     }
-    // another wording of a question leads to its answer too, unless it is a question of its own
-    for (const s of stored)
-      for (const a of s.asks ?? []) if (key(a) && !this.byQuestion.has(key(a))) this.byQuestion.set(key(a), s)
     this.ranker = new LessonAnswers({ schema: '', entries }, titleOf, folder, weightOf, meaning)
   }
 
