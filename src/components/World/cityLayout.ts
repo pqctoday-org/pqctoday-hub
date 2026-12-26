@@ -397,9 +397,9 @@ export function cityPieces(): Piece[] {
       if (len > 8) pieces.push({ model: cars[Math.floor(rand() * cars.length)], x, z, turn })
     }
   }
-  // CapMetro Rapid buses cruising along Cesar Chavez St and up Congress Avenue across the bridge.
+  // CapMetro Rapid buses cruising along Cesar Chavez St and down Congress Avenue across the bridge.
   pieces.push({ model: 'bus', x: -12, z: NORTH_GRID_Z[3] + PITCH / 2 + ROAD / 4, turn: 0 })
-  pieces.push({ model: 'bus', x: ROAD / 4, z: 6, turn: -Math.PI / 2 })
+  pieces.push({ model: 'bus', x: -ROAD / 4, z: 6, turn: -Math.PI / 2 })
   // Cargo boats in the Southeast Texas Gulf Bay in three separated shipping lanes, north of Starbase pad (z = 86).
   for (const [x, z, turn] of [
     [92, 26, Math.PI / 2],
@@ -445,7 +445,7 @@ export function cityPieces(): Piece[] {
     [22, southAvenue + ROAD / 4, 0, MACHINES.cabUpdate],
     [-36, southAvenue - ROAD / 4, Math.PI, MACHINES.cabRoad],
     [46, northAvenue - ROAD / 4, Math.PI, MACHINES.cabUpdate],
-    [-ROAD / 4, -20, Math.PI / 2, MACHINES.cabRoad],
+    [ROAD / 4, -20, Math.PI / 2, MACHINES.cabRoad],
   ] as const)
     pieces.push({ model: 'robocab', x, z, turn, width: 3.6, opens })
   for (const [x, z] of [

@@ -74,6 +74,12 @@ import {
 } from './cityLayout'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
+  separateInitialOverlaps,
+  stepRoadTraffic,
+  type RoadBounds,
+  type RoadVehicle,
+} from './cityTraffic'
+import {
   BuildingPanel,
   HoverCard,
   Legend,
@@ -1002,6 +1008,7 @@ export function CityView({
         speed: number
         phase: number
         reach: { x: number; z: number }
+        traffic?: RoadVehicle
       }[]
       /** Machines only: unseen spheres that make a small moving model easy to point at. */
       targets?: THREE.InstancedMesh
@@ -1011,10 +1018,17 @@ export function CityView({
       meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number; spin?: number }[]
     }
     const movingVehicles: MovingInstanced[] = []
+    const roadVehicles: RoadVehicle[] = []
     const roadMinX = GRID_X[0] - PITCH / 2 + 2
     const roadMaxX = GRID_X[GRID_X.length - 1] + PITCH / 2 - 2
     const roadMinZ = NORTH_GRID_Z[0] - PITCH / 2 + 2
     const roadMaxZ = SOUTH_GRID_Z[SOUTH_GRID_Z.length - 1] + PITCH / 2 - 2
+    const roadBounds: RoadBounds = {
+      minX: roadMinX,
+      maxX: roadMaxX,
+      minZ: roadMinZ,
+      maxZ: roadMaxZ,
+    }
     const riverMinZ = RIVER_MIN_Z + 10
     const riverMaxZ = 56
 
@@ -1093,34 +1107,60 @@ export function CityView({
             (isMovingRoad || isMovingBoat || isPaddler || isWalker || isFlyer) &&
             created.length > 0
           ) {
-            movingVehicles.push({
-              targets,
-              kind: isMovingBoat
-                ? 'boat'
-                : isPaddler
-                  ? 'paddle'
-                  : isWalker
-                    ? 'walk'
-                    : isFlyer
-                      ? 'fly'
-                      : 'road',
-              centre,
-              meshes: created,
-              pieces: pieces.map((p, i) => ({
+            const kind = isMovingBoat
+              ? 'boat'
+              : isPaddler
+                ? 'paddle'
+                : isWalker
+                  ? 'walk'
+                  : isFlyer
+                    ? 'fly'
+                    : 'road'
+            const groupPieces = pieces.map((p, i) => {
+              const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
+              const speed = isMovingBoat
+                ? 2.6 + (i % 3) * 0.5
+                : name === 'bus'
+                  ? 4.2
+                  : 5.5 + (i % 4) * 0.9
+              let traffic: RoadVehicle | undefined
+              if (kind === 'road') {
+                const dx = Math.cos(p.turn)
+                const dz = -Math.sin(p.turn)
+                const axis: 'x' | 'z' = Math.abs(dx) > 0.5 ? 'x' : 'z'
+                const dir: 1 | -1 = (axis === 'x' ? dx : dz) >= 0 ? 1 : -1
+                traffic = {
+                  axis,
+                  dir,
+                  x: p.x,
+                  z: p.z,
+                  halfLen: (Math.max(size.x, size.z) * s) / 2,
+                  halfWid: (Math.min(size.x, size.z) * s) / 2,
+                  maxSpeed: speed,
+                  curSpeed: speed,
+                }
+                roadVehicles.push(traffic)
+              }
+              return {
                 x: p.x,
                 z: p.z,
                 turn: p.turn,
                 y: isMovingBoat ? -0.3 : isPaddler ? PADDLE_Y : (p.y ?? STREET_Y),
-                s: p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE,
+                s,
                 tall: p.tall ?? 1,
-                speed: isMovingBoat
-                  ? 2.6 + (i % 3) * 0.5
-                  : name === 'bus'
-                    ? 4.2
-                    : 5.5 + (i % 4) * 0.9,
+                speed,
                 phase: i * 1.7,
                 reach: p.reach ?? { x: 0, z: 0 },
-              })),
+                traffic,
+              }
+            })
+            if (kind === 'road') separateInitialOverlaps(roadVehicles, roadBounds)
+            movingVehicles.push({
+              targets,
+              kind,
+              centre,
+              meshes: created,
+              pieces: groupPieces,
             })
           }
         })
@@ -1273,14 +1313,14 @@ export function CityView({
     const scratchS = new THREE.Matrix4()
     const scratchM = new THREE.Matrix4()
     const scratchOut = new THREE.Matrix4()
-    const wrapRange = (v: number, min: number, max: number) => {
-      const span = max - min
-      return ((((v - min) % span) + span) % span) + min
-    }
+    let lastTickNow = trainStart
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick)
+      const dt = Math.min(0.05, Math.max(0, (now - lastTickNow) / 1000))
+      lastTickNow = now
       if (!reducedMotion && !document.hidden) {
         const elapsedSec = (now - trainStart) / 1000
+        stepRoadTraffic(roadVehicles, dt, roadBounds)
         for (const s of spinners) s.rotation.y += 0.01
         // Smooth shuttle along the railway with a gentle stop beside the train station.
         const cycle = ((now - trainStart) / 26000) % 1
@@ -1346,16 +1386,13 @@ export function CityView({
               z = p.z + p.reach.z * Math.sin(a)
               turn = Math.atan2(-p.reach.z * Math.cos(a), -p.reach.x * Math.sin(a))
               y = p.y + 0.5 * Math.sin(elapsedSec * 0.7 + p.phase)
-            } else {
-              const dx = Math.cos(p.turn)
-              const dz = -Math.sin(p.turn)
-              if (Math.abs(dx) > 0.5) {
-                x = wrapRange(p.x + dx * p.speed * elapsedSec, roadMinX, roadMaxX)
-              } else {
-                z = wrapRange(p.z + dz * p.speed * elapsedSec, roadMinZ, roadMaxZ)
+            } else if (p.traffic) {
+              x = p.traffic.x
+              z = p.traffic.z
+              if (p.traffic.axis === 'z') {
                 // Climb and descend the raised bridge decks, nose along the slope.
                 y = deckHeight(x, z)
-                roll = Math.atan(dz * deckSlope(x, z))
+                roll = Math.atan(p.traffic.dir * deckSlope(x, z))
               }
             }
             scratchT.makeTranslation(x, y, z)
