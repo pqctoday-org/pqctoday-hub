@@ -1134,11 +1134,14 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
           <div>
             <h3 className="type-block-title mb-1">What can be shown to an auditor?</h3>
             <p>
-              The state of the live connection, such as the output of the commands above. A
-              configuration alone is not proof: if one side does not support the additional
-              exchange, the result is an ordinary key exchange. A setting that refuses connections
-              without ML-KEM closes that gap. Cisco says that its crypto audit logs show whether
-              hybrid key exchanges complete.
+              The state of the live connection, such as the output of{' '}
+              <code className="text-xs bg-muted px-1 rounded">swanctl --list-sas</code> in
+              strongSwan or{' '}
+              <code className="text-xs bg-muted px-1 rounded">show crypto ikev2 sa detailed</code>{' '}
+              on Cisco IOS XE. A configuration alone is not proof: if one side does not support the
+              additional exchange, the result is an ordinary key exchange. A setting that refuses
+              connections without ML-KEM closes that gap. Cisco says that its crypto audit logs show
+              whether hybrid key exchanges complete.
             </p>
           </div>
           <div>
