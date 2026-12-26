@@ -90,6 +90,8 @@
     "test:e2e:ci-smoke": "playwright test --project=smoke",
     "test:e2e:ci-full": "playwright test --project=chromium --timeout=180000",
     "test:a11y": "playwright test e2e/accessibility.spec.ts --project=chromium",
+    "test:screen-reader": "playwright test e2e/screen-reader-harness.local.spec.ts --project=local",
+    "test:voiceover": "node e2e/voiceover-harness.mjs",
     "test:external": "playwright test e2e/production.spec.ts e2e/compliance-sources.spec.ts",
     "coverage": "vitest run --coverage",
     "format": "prettier --write .",
