@@ -74,9 +74,10 @@ import {
 } from './cityLayout'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
+  buildRoadGraph,
+  createRoadVehicle,
   separateInitialOverlaps,
   stepRoadTraffic,
-  type RoadBounds,
   type RoadVehicle,
 } from './cityTraffic'
 import {
@@ -1018,17 +1019,8 @@ export function CityView({
       meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number; spin?: number }[]
     }
     const movingVehicles: MovingInstanced[] = []
+    const roadGraph = buildRoadGraph()
     const roadVehicles: RoadVehicle[] = []
-    const roadMinX = GRID_X[0] - PITCH / 2 + 2
-    const roadMaxX = GRID_X[GRID_X.length - 1] + PITCH / 2 - 2
-    const roadMinZ = NORTH_GRID_Z[0] - PITCH / 2 + 2
-    const roadMaxZ = SOUTH_GRID_Z[SOUTH_GRID_Z.length - 1] + PITCH / 2 - 2
-    const roadBounds: RoadBounds = {
-      minX: roadMinX,
-      maxX: roadMaxX,
-      minZ: roadMinZ,
-      maxZ: roadMaxZ,
-    }
     const riverMinZ = RIVER_MIN_Z + 10
     const riverMaxZ = 56
 
@@ -1125,21 +1117,20 @@ export function CityView({
                   : 5.5 + (i % 4) * 0.9
               let traffic: RoadVehicle | undefined
               if (kind === 'road') {
-                const dx = Math.cos(p.turn)
-                const dz = -Math.sin(p.turn)
-                const axis: 'x' | 'z' = Math.abs(dx) > 0.5 ? 'x' : 'z'
-                const dir: 1 | -1 = (axis === 'x' ? dx : dz) >= 0 ? 1 : -1
-                traffic = {
-                  axis,
-                  dir,
-                  x: p.x,
-                  z: p.z,
-                  halfLen: (Math.max(size.x, size.z) * s) / 2,
-                  halfWid: (Math.min(size.x, size.z) * s) / 2,
-                  maxSpeed: speed,
-                  curSpeed: speed,
+                const v = createRoadVehicle(
+                  roadGraph,
+                  p.x,
+                  p.z,
+                  p.turn,
+                  (Math.max(size.x, size.z) * s) / 2,
+                  (Math.min(size.x, size.z) * s) / 2,
+                  speed,
+                  roadVehicles.length + i
+                )
+                if (v) {
+                  traffic = v
+                  roadVehicles.push(v)
                 }
-                roadVehicles.push(traffic)
               }
               return {
                 x: p.x,
@@ -1154,7 +1145,7 @@ export function CityView({
                 traffic,
               }
             })
-            if (kind === 'road') separateInitialOverlaps(roadVehicles, roadBounds)
+            if (kind === 'road') separateInitialOverlaps(roadVehicles)
             movingVehicles.push({
               targets,
               kind,
@@ -1320,7 +1311,7 @@ export function CityView({
       lastTickNow = now
       if (!reducedMotion && !document.hidden) {
         const elapsedSec = (now - trainStart) / 1000
-        stepRoadTraffic(roadVehicles, dt, roadBounds)
+        stepRoadTraffic(roadVehicles, dt)
         for (const s of spinners) s.rotation.y += 0.01
         // Smooth shuttle along the railway with a gentle stop beside the train station.
         const cycle = ((now - trainStart) / 26000) % 1
@@ -1389,11 +1380,9 @@ export function CityView({
             } else if (p.traffic) {
               x = p.traffic.x
               z = p.traffic.z
-              if (p.traffic.axis === 'z') {
-                // Climb and descend the raised bridge decks, nose along the slope.
-                y = deckHeight(x, z)
-                roll = Math.atan(p.traffic.dir * deckSlope(x, z))
-              }
+              turn = p.traffic.turn
+              y = deckHeight(x, z)
+              roll = Math.atan(-Math.sin(turn) * deckSlope(x, z))
             }
             scratchT.makeTranslation(x, y, z)
             scratchR.makeRotationY(turn)

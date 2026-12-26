@@ -1,93 +1,96 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
+import { cityPieces } from './cityLayout'
 import {
-  GRID_X,
-  NORTH_GRID_Z,
-  PITCH,
-  SOUTH_GRID_Z,
-  cityPieces,
-} from './cityLayout'
-import {
+  buildRoadGraph,
+  createRoadVehicle,
   separateInitialOverlaps,
   stepRoadTraffic,
   vehiclesOverlap,
-  type RoadBounds,
   type RoadVehicle,
 } from './cityTraffic'
 
-const BOUNDS: RoadBounds = {
-  minX: GRID_X[0] - PITCH / 2 + 2,
-  maxX: GRID_X[GRID_X.length - 1] + PITCH / 2 - 2,
-  minZ: NORTH_GRID_Z[0] - PITCH / 2 + 2,
-  maxZ: SOUTH_GRID_Z[SOUTH_GRID_Z.length - 1] + PITCH / 2 - 2,
-}
+describe('cityTraffic graph turning and collision avoidance', () => {
+  it('turns vehicles smoothly at city edges instead of teleporting or vanishing', () => {
+    const graph = buildRoadGraph()
+    const v = createRoadVehicle(graph, 72, -4 + 1.5, 0, 2.1, 0.95, 6.0, 1)
+    expect(v).not.toBeNull()
+    const vehicles = [v!]
 
-describe('cityTraffic collision avoidance', () => {
-  it('prevents a faster car from rear-ending a slower bus in the same lane', () => {
-    const vehicles: RoadVehicle[] = [
-      { axis: 'x', dir: 1, x: 0, z: 10, halfLen: 2.0, halfWid: 1.0, maxSpeed: 8.2, curSpeed: 8.2 },
-      { axis: 'x', dir: 1, x: 14, z: 10, halfLen: 4.5, halfWid: 1.2, maxSpeed: 4.2, curSpeed: 4.2 },
-    ]
+    let maxStepDist = 0
+    let turned = false
     for (let f = 0; f < 600; f++) {
-      stepRoadTraffic(vehicles, 1 / 60, BOUNDS)
-      expect(vehiclesOverlap(vehicles[0], vehicles[1])).toBe(false)
+      const px = vehicles[0].x
+      const pz = vehicles[0].z
+      stepRoadTraffic(vehicles, 1 / 60)
+      const d = Math.hypot(vehicles[0].x - px, vehicles[0].z - pz)
+      if (d > maxStepDist) maxStepDist = d
+      if (Math.abs(vehicles[0].turn) > 0.5) turned = true
+    }
+    // No teleport jumps (at 6 units/s and 60fps, max step is ~0.1 units).
+    expect(maxStepDist).toBeLessThan(0.3)
+    expect(turned).toBe(true)
+  })
+
+  it('prevents a faster car from rear-ending a slower bus on the same street', () => {
+    const graph = buildRoadGraph()
+    const car = createRoadVehicle(graph, -32, -4 + 1.5, 0, 2.0, 0.95, 8.2, 1)!
+    const bus = createRoadVehicle(graph, -22, -4 + 1.5, 0, 4.4, 1.2, 4.2, 2)!
+    const vehicles = [car, bus]
+
+    for (let f = 0; f < 600; f++) {
+      stepRoadTraffic(vehicles, 1 / 60)
+      expect(vehiclesOverlap(car, bus)).toBe(false)
     }
   })
 
-  it('yields at intersections so perpendicular vehicles do not T-bone or deadlock', () => {
-    const vehicles: RoadVehicle[] = [
-      { axis: 'x', dir: 1, x: -10, z: 0, halfLen: 2.0, halfWid: 1.0, maxSpeed: 6.0, curSpeed: 6.0 },
-      { axis: 'z', dir: 1, x: 0, z: -10, halfLen: 2.0, halfWid: 1.0, maxSpeed: 6.0, curSpeed: 6.0 },
-    ]
-    for (let f = 0; f < 300; f++) {
-      stepRoadTraffic(vehicles, 1 / 60, BOUNDS)
-      expect(vehiclesOverlap(vehicles[0], vehicles[1])).toBe(false)
-    }
-    // Both vehicles must have cleared the intersection (no deadlock).
-    expect(vehicles[0].x).toBeGreaterThan(5)
-    expect(vehicles[1].z).toBeGreaterThan(5)
-  })
-
-  it('keeps the full City road fleet overlap-free over 3,000 frames', () => {
+  it('keeps the full City road fleet overlap-free, continuous, and moving over 3,000 frames', () => {
+    const graph = buildRoadGraph()
     const roadModels = new Set(['car-a', 'car-b', 'car-c', 'robocab', 'bus'])
-    const vehicles: RoadVehicle[] = cityPieces()
+    const vehicles: RoadVehicle[] = []
+
+    cityPieces()
       .filter((p) => roadModels.has(p.model))
-      .map((p, i) => {
-        const dx = Math.cos(p.turn)
-        const dz = -Math.sin(p.turn)
-        const axis: 'x' | 'z' = Math.abs(dx) > 0.5 ? 'x' : 'z'
-        const dir: 1 | -1 = (axis === 'x' ? dx : dz) >= 0 ? 1 : -1
+      .forEach((p, i) => {
         const isBus = p.model === 'bus'
         const maxSpeed = isBus ? 4.2 : 5.5 + (i % 4) * 0.9
-        return {
-          axis,
-          dir,
-          x: p.x,
-          z: p.z,
-          halfLen: isBus ? 4.4 : 2.1,
-          halfWid: isBus ? 1.2 : 0.95,
+        const v = createRoadVehicle(
+          graph,
+          p.x,
+          p.z,
+          p.turn,
+          isBus ? 4.4 : 2.1,
+          isBus ? 1.2 : 0.95,
           maxSpeed,
-          curSpeed: maxSpeed,
-        }
+          i
+        )
+        if (v) vehicles.push(v)
       })
 
-    separateInitialOverlaps(vehicles, BOUNDS)
+    expect(vehicles.length).toBeGreaterThan(10)
+    separateInitialOverlaps(vehicles)
 
     let overlaps = 0
+    let maxStepDist = 0
     const moved = new Float64Array(vehicles.length)
+
     for (let f = 0; f < 3000; f++) {
-      stepRoadTraffic(vehicles, 1 / 60, BOUNDS)
+      const prev = vehicles.map((v) => [v.x, v.z] as const)
+      stepRoadTraffic(vehicles, 1 / 60)
       for (let i = 0; i < vehicles.length; i++) {
-        moved[i] += vehicles[i].curSpeed / 60
+        const d = Math.hypot(vehicles[i].x - prev[i][0], vehicles[i].z - prev[i][1])
+        if (d > maxStepDist) maxStepDist = d
+        moved[i] += d
         for (let j = i + 1; j < vehicles.length; j++) {
           if (vehiclesOverlap(vehicles[i], vehicles[j])) overlaps++
         }
       }
     }
+
     expect(overlaps).toBe(0)
-    // Every vehicle should keep flowing over 50s of traffic (no permanent deadlocks).
+    expect(maxStepDist).toBeLessThan(0.3)
     for (let i = 0; i < vehicles.length; i++) {
-      expect(moved[i], `vehicle ${i} should not deadlock`).toBeGreaterThan(20)
+      expect(moved[i], `vehicle ${i} should keep moving without deadlocking`).toBeGreaterThan(20)
     }
   })
 })
