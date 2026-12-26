@@ -316,7 +316,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
               Maintains the issuance log, builds the Merkle tree, signs checkpoints and subtrees,
               requests cosignatures, and assembles certificates with inclusion proofs. In
               Certificate Transparency (CT) a CA signs a certificate first and then submits it to
-              logs. Here the CA certifies information by <em>logging</em> it first.
+              logs. Here the CA certifies information by <em>logging</em> it directly, rather than
+              signing each certificate on its own.
             </p>
           </div>
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
