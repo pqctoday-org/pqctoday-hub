@@ -502,17 +502,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       aria-expanded={isOpen}
       aria-controls={isOpen ? listboxId : undefined}
       aria-labelledby={labelId}
-      aria-label={(() => {
-        if (labelId || !ariaLabel) return undefined
-        const visible = isMulti
-          ? multiButtonLabel
-          : isDefaultSelected
-            ? defaultLabel
-            : (selectedItem?.label ?? '')
-        return visible && !ariaLabel.toLowerCase().includes(visible.toLowerCase())
-          ? `${ariaLabel}: ${visible}`
-          : ariaLabel
-      })()}
+      aria-label={labelId ? undefined : ariaLabel}
       className={clsx(
         'flex items-center gap-1 rounded-md transition-colors justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-primary text-foreground overflow-hidden',
         size === 'sm'

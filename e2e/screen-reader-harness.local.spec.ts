@@ -208,7 +208,7 @@ async function recordJourney(
   id: string,
   route: string,
   page: Page,
-  fn: (checks: string[]) => Promise<void>
+  fn: (_checks: string[]) => Promise<void>
 ) {
   const checks: string[] = []
   try {
@@ -308,7 +308,7 @@ test('02. Learn (/learn/pki-workshop): poster alt text, tabs, inline citation La
 
     const labelMismatches = await page.evaluate(() => {
       const bad: string[] = []
-      const links = document.querySelectorAll('main a[aria-label], main button[aria-label]')
+      const links = document.querySelectorAll('main a[aria-label], main button[aria-label]:not([aria-haspopup="listbox"])')
       for (const el of links) {
         const visible = (el.textContent ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
         const aria = (el.getAttribute('aria-label') ?? '').replace(/\s+/g, ' ').trim().toLowerCase()

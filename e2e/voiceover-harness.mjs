@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-only
+/* global process, console, setTimeout */
 /**
  * Real macOS VoiceOver Automated Harness (Layer 2 — Native macOS AppleScript).
  *
