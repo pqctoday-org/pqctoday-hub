@@ -72,6 +72,7 @@ import {
   deckSlope,
   type MachineLink,
 } from './cityLayout'
+import { LIMB_SWING, walkPose } from './robotWalk'
 import {
   BuildingPanel,
   HoverCard,
@@ -998,7 +999,8 @@ export function CityView({
       /** Machines only: unseen spheres that make a small moving model easy to point at. */
       targets?: THREE.InstancedMesh
       centre: THREE.Matrix4
-      meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4 }[]
+      /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle. */
+      meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number }[]
     }
     const movingVehicles: MovingInstanced[] = []
     const roadMinX = GRID_X[0] - PITCH / 2 + 2
@@ -1043,7 +1045,7 @@ export function CityView({
               .multiply(new THREE.Matrix4().makeScale(s, s * (p.tall ?? 1), s))
               .multiply(centre)
           })
-          const created: { inst: THREE.InstancedMesh; world: THREE.Matrix4 }[] = []
+          const created: MovingInstanced['meshes'] = []
           src.traverse((o) => {
             const mesh = o as THREE.Mesh
             if (!mesh.isMesh) return
@@ -1052,7 +1054,11 @@ export function CityView({
             inst.castShadow = true
             inst.receiveShadow = true
             scene.add(inst)
-            created.push({ inst, world: mesh.matrixWorld.clone() })
+            created.push({
+              inst,
+              world: mesh.matrixWorld.clone(),
+              swing: LIMB_SWING[mesh.name] ?? LIMB_SWING[mesh.parent?.name ?? ''],
+            })
           })
           // A small moving machine is easier to select through a sphere around it than by its own shape.
           let targets: THREE.InstancedMesh | undefined
@@ -1297,6 +1303,7 @@ export function CityView({
             let z = p.z
             let turn = p.turn
             let roll = 0
+            let swing = 0
             if (group.kind === 'boat') {
               // Smooth shuttle along the open river channel (z in [-42, 74]), well south of the launch-site island (z = -70).
               const midZ = (riverMinZ + riverMaxZ) / 2
@@ -1317,12 +1324,12 @@ export function CityView({
               turn = Math.atan2(-0.9 * Math.cos(a), -5 * Math.sin(a))
               y = p.y + 0.03 * Math.sin(elapsedSec * 1.6 + p.phase)
             } else if (group.kind === 'walk') {
-              // Pace the pavement and turn at each end, with a small step up and down.
-              const lap = (elapsedSec * 0.9 + p.phase * 3) % (4 * p.reach.x)
-              const out = lap < 2 * p.reach.x
-              x = p.x + (out ? lap - p.reach.x : 3 * p.reach.x - lap)
-              turn = out ? 0 : Math.PI
-              y = p.y + 0.05 * Math.abs(Math.sin(elapsedSec * 4 + p.phase))
+              // Pace the pavement on its own feet and turn round at each end.
+              const pose = walkPose(elapsedSec + p.phase * 3, p.reach.x, p.s)
+              x = p.x + pose.x
+              y = p.y + pose.lift
+              turn = pose.turn
+              swing = pose.swing
             } else if (group.kind === 'fly') {
               // A level loop above the roofs, nose along the path.
               const a = elapsedSec * 0.16 + p.phase
@@ -1353,6 +1360,7 @@ export function CityView({
             scratchM.multiply(scratchS).multiply(group.centre)
             for (const m of group.meshes) {
               scratchOut.copy(scratchM).multiply(m.world)
+              if (m.swing) scratchOut.multiply(scratchZ.makeRotationZ(swing * m.swing))
               m.inst.setMatrixAt(i, scratchOut)
             }
             if (group.targets) group.targets.setMatrixAt(i, scratchT.makeTranslation(x, y + 0.8, z))
