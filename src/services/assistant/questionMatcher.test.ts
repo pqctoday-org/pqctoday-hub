@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import data from './data/questionMatcher.generated.json'
-import { fitsKind } from './engine/questionFrame'
-import { decide, offers, QuestionMatcher, readingsOf } from './engine/questionMatcher'
+import { sameSort } from './engine/questionFrame'
+import { isSure, offers, QuestionMatcher, readingsOf } from './engine/questionMatcher'
 
 /** Two stored questions, about pumps and about valves, and a table that knows one word of each. */
 const b64 = (n: number[]) => btoa(String.fromCharCode(...n.map((x) => x & 255)))
@@ -39,24 +39,22 @@ describe('question matcher', () => {
     expect(readingsOf('pump care')).toEqual(['pump care'])
   })
 
-  it('answers when sure, names the closest question when less sure, and else does neither', () => {
+  it('answers only when very sure, and only with the same sort of answer', () => {
     const q = 'Does a blue pump leak?'
-    expect(decide(q, 'Can a pump leak?', 0.9, 0.02)).toBe('answer')
-    expect(decide(q, 'Can a pump leak?', 0.4, 0.02)).toBe('closest')
-    expect(decide(q, 'Can a pump leak?', 0.4, 0.3)).toBeNull()
-    expect(decide(q, 'Can a pump leak?', 0.1, 0.01)).toBeNull()
-    expect(decide('How do I fix a pump?', 'Can a pump leak?', 0.9, 0.02)).toBe('closest')
-    expect(decide('Should we use a pump or a valve?', 'Can a pump leak?', 0.9, 0.02)).toBeNull()
+    expect(isSure(q, 'Can a pump leak?', 0.9)).toBe(true)
+    expect(isSure(q, 'Can a pump leak?', 0.7)).toBe(false)
+    expect(isSure('How do I fix a pump?', 'Can a pump leak?', 0.9)).toBe(false)
+    expect(isSure('Should we use a pump or a valve?', 'Can a pump leak?', 0.9)).toBe(false)
   })
 
   it('does not take a how-to for a yes or a no', () => {
-    expect(fitsKind('Is a pump safe?', 'How do I make a pump safe?')).toBe('near')
+    expect(sameSort('Is a pump safe?', 'How do I make a pump safe?')).toBe(false)
     expect(
-      fitsKind(
+      sameSort(
         'What is the deadline, and what happens if we miss it?',
         'What happens when only one valve works?'
       )
-    ).not.toBe('same')
+    ).toBe(false)
   })
 
   it('knows only questions that the lessons still hold', async () => {

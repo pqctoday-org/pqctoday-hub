@@ -4,7 +4,7 @@
  * word pair its weight for each stored question; here the weights are only added up. No model runs and nothing is written: the
  * answer shown is the lesson's own, and a stored question that has left the lesson is ignored.
  */
-import { fitsKind } from './questionFrame'
+import { sameSort } from './questionFrame'
 
 export interface QuestionMatcherData {
   /** Ids of the stored answers, in the order of the table's columns. One more column stands for "none of them". */
@@ -47,10 +47,8 @@ export function readingsOf(question: string): string[] {
   return [...new Set([question, ...asks])]
 }
 
-/** From here the stored answer is given as the answer; measured on questions with a known right answer. */
-const SURE = 0.6
-/** From here it is shown as the closest question the Hub can answer, and named so. */
-const CLOSE = 0.28
+/** From here the stored answer is given as the answer: of 8 such answers all were right, below it some were not. */
+const SURE = 0.84
 /** From here it is offered as a question to press. */
 const OFFER = 0.08
 
@@ -113,18 +111,9 @@ export class QuestionMatcher {
   }
 }
 
-/** What to do with the most likely stored question: answer with it, show it as the closest one, or neither. */
-export function decide(
-  asked: string,
-  stored: string,
-  score: number,
-  none: number
-): 'answer' | 'closest' | null {
-  if (score < CLOSE || score <= 2 * none) return null
-  const fit = fitsKind(asked, stored)
-  if (fit === 'other') return null
-  return score >= SURE && fit === 'same' ? 'answer' : 'closest'
-}
+/** Whether the most likely stored question is the visitor's own: very likely, and asking for the same sort of answer. */
+export const isSure = (asked: string, stored: string, score: number): boolean =>
+  score >= SURE && sameSort(asked, stored)
 /** The stored questions worth offering: likely enough, and not far less likely than that none fits. */
 export const offers = (r: QuestionReading, most = 3): QuestionMatch[] =>
   r.ranked.slice(0, most).filter((x) => x.score >= OFFER && x.score >= 0.25 * r.none)

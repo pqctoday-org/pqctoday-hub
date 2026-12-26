@@ -99,16 +99,13 @@ export function kindOf(question: string): FrameKind {
 /** Kinds that ask for one particular sort of answer: another sort does not answer them. */
 const STRICT = new Set<FrameKind>(['howto', 'which', 'when', 'howmany', 'who', 'why', 'compare'])
 const CLOSED = new Set<FrameKind>(['yesno', 'safe', 'support', 'worth', 'need'])
-const APART = new Set<FrameKind>(['compare', 'who', 'when'])
-/** Whether a stored question can stand for the visitor's: the same sort, near enough to be shown as close, or another sort. */
-export function fitsKind(asked: string, stored: string): 'same' | 'near' | 'other' {
+/** Whether the answer to a stored question is the sort of answer the visitor asks for. */
+export function sameSort(asked: string, stored: string): boolean {
   const a = kindOf(asked)
   const b = kindOf(stored)
-  if (a === b || COMPATIBLE[a]?.includes(b)) return 'same'
-  if (APART.has(a)) return 'other'
+  if (a === b || COMPATIBLE[a]?.includes(b)) return true
   // how to do it, how it works or why is not yet a yes or a no
-  if (CLOSED.has(a) && STRICT.has(b)) return 'near'
-  return STRICT.has(a) ? 'near' : 'same'
+  return !STRICT.has(a) && !(CLOSED.has(a) && STRICT.has(b))
 }
 
 const thing = (t: string) => HEAD.get(t) ?? t

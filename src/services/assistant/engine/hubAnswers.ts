@@ -5,7 +5,7 @@ import type { AssistantComparison } from '../contract'
 import { actOf, clean, Folder, lead, sentences, substance, type Act } from './hubText'
 import { HybridNeedMatcher, type NeedVectorData } from './needMatcher'
 import { LessonAnswers, type LessonAnswer } from './lessonAnswerReader'
-import { decide, offers, QuestionMatcher, type QuestionMatcherData } from './questionMatcher'
+import { isSure, offers, QuestionMatcher, type QuestionMatcherData } from './questionMatcher'
 import { asQuestion, QuestionOptions, type StoredQuestion } from './questionOptions'
 import { Statements, type Statement } from './statementReader'
 
@@ -752,22 +752,20 @@ export class HubAnswers {
     ))
   }
   /**
-   * The stored question of a lesson that the visitor means, by the table made for it: an answer when it is sure, else the
-   * closest question the Hub can answer, and the questions worth offering.
+   * The stored question of a lesson that the visitor means, by the table made for it: its answer only when the table is
+   * very sure, and else the questions worth offering.
    */
-  meant(question: string): { sure: boolean; hit: StoredQuestion | null; offer: StoredQuestion[]; unlikely: Set<string> } {
+  meant(question: string): { hit: StoredQuestion | null; offer: StoredQuestion[]; unsure: Set<string> } {
     const r = this.matcher?.read(question)
     const of = (id: string) => this.lessonQuestions.get(id)
-    if (!r) return { sure: false, hit: null, offer: [], unlikely: new Set() }
-    const best = r.ranked[0]
-    const stored = of(best.id)
-    const so = stored ? decide(question, stored.question, best.score, r.none) : null
+    if (!r) return { hit: null, offer: [], unsure: new Set() }
+    const best = of(r.ranked[0].id)
+    const hit = best && isSure(question, best.question, r.ranked[0].score) ? best : null
     return {
-      sure: so === 'answer',
-      hit: so ? stored! : null,
+      hit,
       offer: offers(r).flatMap((x) => of(x.id) ?? []),
-      // questions the table knows and does not take for this one
-      unlikely: new Set(r.ranked.filter((x) => x.score < r.none).flatMap((x) => of(x.id)?.question ?? [])),
+      // questions the table knows and is not sure of
+      unsure: new Set(r.ranked.flatMap((x) => of(x.id) ?? []).filter((q) => q !== hit).map((q) => q.question)),
     }
   }
   /** What the lessons say to this question in their own sentences; read at the first question that needs them. */

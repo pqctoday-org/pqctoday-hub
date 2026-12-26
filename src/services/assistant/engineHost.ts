@@ -27,7 +27,6 @@ import { HubAnswers, type HubNeed } from './engine/hubAnswers'
 import type { NeedVectorData } from './engine/needMatcher'
 import needs from './data/needs.generated.json'
 import needVectors from './data/needVectors.generated.json'
-import type { StoredQuestion } from './engine/questionOptions'
 import questionMatcher from './data/questionMatcher.generated.json'
 import { readable } from './engine/hubText'
 import { hubQuantumData } from './hubQuantumData'
@@ -439,8 +438,6 @@ const LOOSE = new Set([
   'requires_pqc',
 ])
 /** Readers of the data tables: they answer the exact question, so they come first. */
-/** Stands before the answer to a neighbouring question, so that it is never taken for the visitor's own. */
-const CLOSEST_LEAD = 'Closest question we can answer: '
 /** Readers that found the record by the name in the question. */
 const NAMED = new Set(['definition', 'compareTerms'])
 const TABLES = new Set(['timing', 'qubits', 'sizes', 'compare', 'replacement'])
@@ -559,11 +556,11 @@ export async function answerOnThisThread(
   // the lesson question the visitor means, however they put it, by the table made for the lessons that have one
   const meant =
     specialHit || notStatable(question)
-      ? { sure: false, hit: null, offer: [], unlikely: new Set<string>() }
+      ? { hit: null, offer: [], unsure: new Set<string>() }
       : loaded.hub.meant(question)
   // shared words alone do not make a question the same where a table knows better; the same kind, subject and object do
   const lesson =
-    byWords?.answer && !byWords.answer.parts.same && meant.unlikely.has(byWords.answer.asked)
+    byWords?.answer && !byWords.answer.parts.same && meant.unsure.has(byWords.answer.asked)
       ? { ...byWords, answer: null }
       : byWords
   // the closest questions the Hub can answer: offered with an answer, and instead of one
@@ -592,7 +589,7 @@ export async function answerOnThisThread(
         PATENT_NUMBER_RE.test(question) ||
         loaded.hub.known(question) ||
         lesson?.near.length ||
-        meant.hit ||
+        meant.offer.length ||
         namesHubTerm(question, questionRead.names)
       ))
   ) {
@@ -682,15 +679,15 @@ export async function answerOnThisThread(
       ('exact' in chosen && chosen.exact) ||
       TABLES.has(chosen.reader) ||
       NAMED.has(chosen.reader))
-  const quoted = (q: StoredQuestion, lead = '') => ({
-    reader: 'lesson' as const,
-    id: q.id,
-    field: lead ? 'closest_question' : 'lesson_answer',
-    value: `${lead}“${q.question}”\n${q.answer}`,
-  })
   const taught =
-    meant.sure && meant.hit && !firm && !suppressDirect
-      ? quoted(meant.hit)
+    meant.hit && !firm && !suppressDirect
+      ? {
+          reader: 'lesson' as const,
+          id: meant.hit.id,
+          field: 'lesson_answer',
+          value: `“${meant.hit.question}”
+${meant.hit.answer}`,
+        }
       : lesson?.answer && !firm && !suppressDirect
         ? {
             reader: 'lesson' as const,
@@ -706,10 +703,7 @@ export async function answerOnThisThread(
         field: 'stored_question',
         value: storedHit.answer,
       }
-    : (taught ??
-      chosen ??
-      // no answer of its own: the closest question is answered instead, and named as that
-      (meant.hit && !suppressDirect ? quoted(meant.hit, CLOSEST_LEAD) : null))
+    : (taught ?? chosen)
   // the question whose answer is already shown is not offered again
   const offered = options.filter((o) => !found || !found.value.includes(o.answer))
   // a withdrawn text is still listed, as what its record says and not as the answer
