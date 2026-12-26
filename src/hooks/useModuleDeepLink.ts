@@ -42,7 +42,7 @@ export function getModuleDeepLink(
   stepGiven: boolean
 } {
   const {
-    validTabs = ['visual', 'learn', 'workshop', 'exercises', 'references', 'tools'],
+    validTabs = ['visual', 'learn', 'qa', 'workshop', 'exercises', 'references', 'tools'],
     maxStep,
     defaultTab,
   } = opts

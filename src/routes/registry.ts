@@ -30,6 +30,7 @@ export interface RouteSpec {
 export const LEARN_MODULE_TABS = [
   'learn',
   'visual',
+  'q-a',
   'workshop',
   'exercises',
   'references',
@@ -38,6 +39,7 @@ export const LEARN_MODULE_TABS = [
 
 export const LEARN_MODULE_TAB_ALIASES: Readonly<Record<string, string>> = {
   tools: 'tools-products',
+  qa: 'q-a',
   'downgrade-attack': 'workshop',
 }
 

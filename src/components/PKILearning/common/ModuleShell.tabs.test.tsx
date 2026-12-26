@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The module tab shell (UX grammar v2.1, section 6.2): six tabs in one fixed order, an address for
- * each (`?tab=<slug of the label>`), a tab with nothing to show left out, Back and Forward between
+ * The module tab shell (UX grammar v2.1, section 6.2): tabs in one fixed order (Q&A only
+ * where the manifest names it), an address for each (`?tab=<slug of the label>`), a tab with nothing to show left out, Back and Forward between
  * tabs, and the workshop's step controls (Back, Skip step, Next, Finish said once).
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
@@ -68,6 +68,7 @@ describe('module tab order and address', () => {
     expect(MODULE_TAB_ORDER).toEqual([
       'visual',
       'learn',
+      'qa',
       'workshop',
       'exercises',
       'references',

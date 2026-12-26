@@ -322,7 +322,7 @@ function takeTabMove(label: string, slug: string): boolean {
   return true
 }
 
-/** At most 6 tabs. `role="tablist"`: arrows, Home and End move; scrolls sideways on phones. */
+/** At most 7 tabs (7 only for a lesson with Q&A). `role="tablist"`: arrows, Home and End move; scrolls sideways on phones. */
 export function PageTabBar({
   tabs,
   value,
@@ -333,8 +333,7 @@ export function PageTabBar({
   panelId,
 }: PageTabBarProps) {
   const visible = tabs.filter((t) => !t.hidden)
-  if (import.meta.env.DEV && visible.length > 6)
-    throw new Error('A page has at most 6 tabs (handoff 4.1, part C)')
+  if (import.meta.env.DEV && visible.length > 7) throw new Error('A page has at most 7 tabs')
   const refs = React.useRef<Record<string, HTMLButtonElement | null>>({})
   const listRef = React.useRef<HTMLDivElement>(null)
   const [canScrollRight, setCanScrollRight] = React.useState(false)

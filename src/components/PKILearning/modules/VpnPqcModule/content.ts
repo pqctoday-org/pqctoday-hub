@@ -43,6 +43,7 @@ export const content: ModuleContent = {
     getStandard('RFC-9329'),
     // Cited by the PPK, downgrade prevention and authentication sections
     getStandard('RFC 8784'),
+    getStandard('NIST IR 8547'), // risk section: what to change first
     getStandard('RFC 9867'),
     getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
     getStandard('RFC-7427'),

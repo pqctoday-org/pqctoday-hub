@@ -14,6 +14,8 @@ import {
   ShieldAlert,
   RefreshCw,
   ListChecks,
+  ListOrdered,
+  ShieldQuestion,
 } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
 import { formatBytes } from '@/lib/format'
@@ -27,6 +29,75 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
 
   return (
     <div className="space-y-8 w-full">
+      {/* What is at risk, and what to change first */}
+      <section data-section-id="vpn-risk-first" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <ShieldQuestion size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">What Is at Risk, and What to Change First</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <div>
+            <h3 className="type-block-title mb-1">Is VPN traffic at risk today?</h3>
+            <p>
+              Yes, unless the VPN already has post-quantum protection. Someone who stores its
+              traffic today could decrypt it later, when a powerful enough quantum computer exists.
+              No quantum computer can break today&apos;s encryption yet, but attackers can collect
+              encrypted data now and wait. The weak point is the usual way the two ends of the VPN
+              agree on a shared key, called Diffie-Hellman key exchange. The encryption of the
+              traffic itself uses symmetric algorithms, which NIST says are less vulnerable to
+              quantum computers. The threat matters most for data that stays sensitive for many
+              years, such as government secrets or medical records.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Does forward secrecy, or changing keys more often, help?
+            </h3>
+            <p>
+              No. With today&apos;s usual key exchange, neither one protects recorded traffic
+              against a future quantum computer. Forward secrecy means that someone who gets a
+              long-term key later still cannot decrypt earlier connections. But an attacker who
+              recorded a connection could later use a quantum computer to break that
+              connection&apos;s own key exchange. That is why the key exchange itself needs
+              post-quantum protection, on top of forward secrecy.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Do certificates have to change at the same time?
+            </h3>
+            <p>
+              No. NIST says the algorithm used for authentication may be changed at a different time
+              from the key exchange. The key exchange sets up the keys that keep traffic secret,
+              while certificates and signatures prove who is at the other end. The key exchange
+              comes first, because traffic recorded today could be decrypted later and signatures do
+              not have that problem. NIST warns that changing signatures is urgent too, because it
+              takes longer and involves more parties.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Is it worth it for everyday browsing?</h3>
+            <p>
+              It depends on how long the content has to stay secret: NIST says systems with lower
+              risk may move later. OpenVPN says much VPN traffic, such as routine web browsing, will
+              be worth little by the time a quantum computer could break it. It says other tunnels
+              carry data that stays sensitive for years, such as backups, health records and
+              financial records.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Does a VPN protect the files on my device?</h3>
+            <p>
+              No. A VPN protects data while it travels over a network. The protection runs between
+              the two ends of the VPN: two gateways, a device and a gateway, or a device and a
+              server.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Section 1: IKEv2 Handshake Overview */}
       <section data-section-id="ikev2-handshake-overview" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
@@ -595,8 +666,8 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                   <td className="p-2">Cisco Secure Firewall</td>
                   <td className="p-2">
                     Multiple IKEv2 key exchanges (RFC 9370) on ASA, with classical groups only so
-                    far; Cisco&apos;s April 2026 roadmap targets ML-KEM for ASA 9.25 and FTD 10.5 in
-                    late 2026
+                    far. Cisco&apos;s quantum-safe roadmap of 7 December 2026 lists post-quantum
+                    IPsec for its Secure Firewall under the target &quot;By June 2027&quot;.
                   </td>
                   <td className="p-2">ASA 9.19</td>
                 </tr>
@@ -613,6 +684,18 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             Juniper Junos OS takes the other route: its quantum-safe IPsec mixes a post-quantum
             pre-shared key (RFC 8784) into IKEv2 and does not use ML-KEM.
           </p>
+          <p className="text-xs text-muted-foreground">
+            OPNsense offers a small set of hybrid post-quantum key exchanges for IPsec since version
+            26.7.4 (September 2026).
+          </p>
+          <p className="text-xs text-muted-foreground">
+            strongSwan has supported post-quantum pre-shared keys (RFC 8784) since version 5.7.0.
+            Cisco supports them on its Catalyst 8000 routers.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            ML-KEM is the only post-quantum key exchange listed in strongSwan&apos;s documentation
+            of algorithms.
+          </p>
           <div>
             <h3 className="type-block-title mb-1">Advice from ANSSI and BSI</h3>
             <p className="text-xs text-muted-foreground">
@@ -623,6 +706,152 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
               TR-02102-3 (27 January 2026), BSI recommends classical key agreement alone only until
               the end of 2031. BSI intends to recommend ML-KEM-768 and ML-KEM-1024 with a classical
               group (hybrid, RFC 9370) as soon as the corresponding RFC is adopted.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Rollout and checks */}
+      <section data-section-id="vpn-rollout" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <ListOrdered size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Roll It Out and Check That It Works</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <div>
+            <h3 className="type-block-title mb-1">In what order can a network be moved?</h3>
+            <ol className="list-decimal list-outside pl-5 space-y-1">
+              <li>
+                List the systems that use IPsec. Mark those that are critical or face the internet
+                and whose data needs long-term protection.
+              </li>
+              <li>
+                Where an update that adds ML-KEM is available, install it, in a test environment
+                first where possible.
+              </li>
+              <li>
+                Turn on IKEv2 fragmentation. Cisco says this is needed so that the larger ML-KEM
+                messages are not dropped on networks that limit packet size.
+              </li>
+              <li>
+                If many sites connect to one central gateway, Cisco&apos;s engineers switch on
+                ML-KEM there first, set to &quot;optional&quot;, so that sites without it can still
+                connect.
+              </li>
+              <li>
+                Switch on ML-KEM at the other sites one by one, and check that each connection
+                really uses it.
+              </li>
+              <li>
+                When every site has ML-KEM, change &quot;optional&quot; to &quot;required&quot;, so
+                that connections without it are refused.
+              </li>
+              <li>
+                Plan the change to post-quantum certificates as its own step. ANSSI says that
+                keeping traffic secret is more urgent than authentication.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">How can I see that it is really in use?</h3>
+            <p>
+              Look at the live connection, not only at the configuration. In strongSwan, the command{' '}
+              <code className="text-xs bg-muted px-1 rounded">swanctl --list-sas</code> shows the
+              active connections and the algorithms each one uses. In Cisco&apos;s lab with 8000
+              Series Secure Routers on IOS XE 26.2,{' '}
+              <code className="text-xs bg-muted px-1 rounded">show crypto ikev2 sa detailed</code>{' '}
+              printed the line{' '}
+              <code className="text-xs bg-muted px-1 rounded">PQC Key Exchange: ML-KEM-768</code>. A
+              connection that had fallen back to classical key exchange did not show that line. The
+              same output showed{' '}
+              <code className="text-xs bg-muted px-1 rounded">
+                Auth sign: MLDSA, Auth verify: MLDSA
+              </code>{' '}
+              when both ends signed with ML-DSA.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What happens when only one side supports it?</h3>
+            <p>
+              It depends on the setting at the end that supports it. If ML-KEM is optional, the
+              connection falls back to classical key exchange, without protection against quantum
+              computers. If ML-KEM is required, no connection is made. The end that answers the
+              request refuses it with the error{' '}
+              <code className="text-xs bg-muted px-1 rounded">NO_PROPOSAL_CHOSEN</code>. The IETF
+              draft for ML-KEM in IKEv2 warns of a downgrade: where both choices are allowed, an
+              active attacker with a quantum computer may be able to force the classical one. ML-DSA
+              signing had no such fallback in Cisco&apos;s lab on IOS XE 26.2: when only one end
+              switched to it, the connection failed.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What usually goes wrong?</h3>
+            <ul className="list-disc list-outside pl-5 space-y-1">
+              <li>
+                Large messages are dropped. An IKE message that is too large for the path is split
+                into IP fragments, and some NAT boxes block them. IKEv2 fragmentation avoids this.
+              </li>
+              <li>
+                Settings do not match. NIST names this as the most common reason why a new IPsec
+                connection fails.
+              </li>
+              <li>
+                The connection breaks hours later. A mismatch in the group used to renew the data
+                keys can stay hidden until the first renewal.
+              </li>
+              <li>
+                Ping works but applications do not. NIST says the most likely cause is a packet size
+                problem on the path.
+              </li>
+              <li>
+                An ML-DSA certificate lacks a permitted use. In Cisco&apos;s lab, each certificate
+                needed both Server Auth and Client Auth.
+              </li>
+              <li>
+                The router cannot fetch a revocation list. In Cisco&apos;s lab, certificates without
+                an address for that list made the connection set-up stall.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What should be tested first?</h3>
+            <ul className="list-disc list-outside pl-5 space-y-1">
+              <li>
+                The connection after the first set-up, and again after the keys have expired and
+                been renewed.
+              </li>
+              <li>
+                Large messages, both in IKE (such as certificates) and in the encrypted traffic.
+              </li>
+              <li>Products from different vendors together, in a lab.</li>
+              <li>
+                The default settings, so that a product does not drop back to them unexpectedly.
+              </li>
+              <li>Performance, including the routers and firewalls between the two ends.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Do old connection profiles have to be replaced?
+            </h3>
+            <p>
+              With OpenVPN, often not. Its December 2026 update says that both ends negotiate
+              post-quantum key exchange automatically if both have OpenSSL 3.5 or newer. By default,
+              older clients can still connect with classical key exchange, so check what each
+              connection really uses. Access Server can be set to require post-quantum key exchange,
+              and clients that cannot do it then lose access.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What if a gateway cannot do ML-KEM?</h3>
+            <p>
+              A post-quantum pre-shared key (RFC 8784) can serve as a temporary measure, according
+              to ANSSI. Both ends need the same secret key, and it has to be delivered and changed
+              outside the VPN. ANSSI warns that if this key leaks, every past session that used it
+              loses its post-quantum protection. For systems that cannot be upgraded, NSA says to
+              write a plan for them and to isolate them wherever practical.
             </p>
           </div>
         </div>
@@ -694,6 +923,25 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             version 2025.2 (January 2025). It moved from Kyber to ML-KEM in 2024.9-beta1 (December
             2024) and from Classic McEliece to HQC in 2025.7 (June 2025).
           </p>
+          <p className="text-xs text-muted-foreground">
+            Since version 1.106, Tailscale uses a hybrid handshake automatically between two devices
+            that both run that version or later. It adds an ML-KEM-768 key exchange to
+            WireGuard&apos;s X25519, and both contribute to the session keys. If one of the two
+            devices is older, both use the standard WireGuard handshake, which is not post-quantum
+            secure. Tailscale does not use WireGuard&apos;s pre-shared key, and users cannot set
+            one.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Rosenpass gives WireGuard a new pre-shared key every two minutes. IVPN&apos;s apps make
+            a new pre-shared key with each new WireGuard key pair, and users can choose to renew
+            them every 1 to 30 days.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            For post-quantum protection in a manual set-up, each pair of devices needs its own
+            pre-shared key, entered at both ends in advance. The key has to be delivered over a
+            channel that is itself post-quantum secure. Otherwise an attacker could record the key
+            as well.
+          </p>
           <p className="text-xs text-muted-foreground mt-2">
             Classic McEliece is under review. In a notice dated 29 September 2026 the German BSI
             advised against it in new developments while reporting no practical attack, and liboqs
@@ -721,6 +969,12 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
           <p className="text-xs text-muted-foreground">
             Which groups are available depends on the TLS library on both ends, so check the library
             version as well as the OpenVPN version.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            On Linux, OpenVPN usually uses the OpenSSL version that comes with the operating system.
+            Post-quantum key exchange therefore generally arrives when the operating system ships
+            OpenSSL 3.5 or later. OpenVPN says Access Server on Ubuntu 26.04, RHEL 9.8 or RHEL 10
+            has a new enough OpenSSL version.
           </p>
         </div>
       </section>
@@ -787,6 +1041,14 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             7383) over UDP, but only for encrypted messages, so it cannot help{' '}
             <code className="text-xs bg-muted px-1 rounded">IKE_SA_INIT</code>.
           </p>
+          <p className="text-xs text-muted-foreground">
+            The extra cost falls on setting up the connection, not on the traffic that follows. The
+            IETF draft for ML-KEM in IKEv2 expects no noticeable effect on tunnels that stay up for
+            a long time and carry a lot of data. Cisco says it expects no loss of throughput on its
+            Secure Routers, only some extra processing when a tunnel is set up. A Cisco
+            engineer&apos;s lab article adds one exception: with ML-DSA certificates, a central
+            gateway where thousands of sites reconnect at once needs capacity planning.
+          </p>
         </div>
       </section>
 
@@ -836,6 +1098,12 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
               </p>
             </div>
           </div>
+          <p className="text-xs text-muted-foreground">
+            The certificate authority also has to change: NIST says it must be able to issue and
+            manage certificates with post-quantum algorithms. Revocation information has to be
+            signed with post-quantum algorithms too. In Cisco&apos;s lab with IOS XE 26.2, the
+            ML-DSA certificates were made outside the router with OpenSSL 3.5 and then imported.
+          </p>
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
             <h3 className="type-block-title mb-1">Control Plane vs. Data Plane</h3>
             <p className="text-xs text-muted-foreground">
