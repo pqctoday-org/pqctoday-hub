@@ -45,6 +45,7 @@ const MobileCityMap = lazy(() =>
 )
 import {
   AIRPORT_ROAD_X,
+  BRIDGE_MODELS,
   BRIDGE_XS,
   GRID_X,
   GULF_MAX_X,
@@ -53,6 +54,8 @@ import {
   PITCH,
   KIT_SCALE,
   LAND,
+  PADDLE_Y,
+  STREET_Y,
   LOT,
   RAIL_Z,
   RIVER_MAX_Z,
@@ -65,6 +68,8 @@ import {
   cityLots,
   cityPieces,
   cityStreets,
+  deckHeight,
+  deckSlope,
 } from './cityLayout'
 import {
   BuildingPanel,
@@ -409,7 +414,7 @@ export function CityView({
     const dashGeo = new THREE.BoxGeometry(1.6, 0.02, 0.22)
     const dashMat = new THREE.MeshStandardMaterial({ color: PALETTE.dash })
     const dashes: THREE.Matrix4[] = []
-    // Asphalt sheets on each bank of Lady Bird Lake, joined by the 3 Austin bridges (MoPac, Congress Ave, I-35).
+    // Asphalt sheets on each bank of Lady Bird Lake, joined by the 3 Austin bridges (Pennybacker, Congress Ave, I-35).
     const half = PITCH / 2 + ROAD / 2
     const gx0 = GRID_X[0] - half
     const gx1 = GRID_X[GRID_X.length - 1] + half
@@ -420,7 +425,7 @@ export function CityView({
     flat(gx1 - gx0, ngz1 - ngz0, (gx0 + gx1) / 2, (ngz0 + ngz1) / 2, 0, PALETTE.road, 0.04)
     flat(gx1 - gx0, sgz1 - sgz0, (gx0 + gx1) / 2, (sgz0 + sgz1) / 2, 0, PALETTE.road, 0.04)
     const bridgeSpan = sgz0 - ngz1
-    for (const bx of BRIDGE_XS) {
+    const levelBridge = (bx: number) => {
       flat(ROAD + 1.2, bridgeSpan + 0.6, bx, RIVER_Z, -0.08, PALETTE.road, 0.14)
       flat(0.5, bridgeSpan + 0.6, bx - ROAD / 2 - 0.35, RIVER_Z, -0.08, PALETTE.kerb, 0.34)
       flat(0.5, bridgeSpan + 0.6, bx + ROAD / 2 + 0.35, RIVER_Z, -0.08, PALETTE.kerb, 0.34)
@@ -433,14 +438,14 @@ export function CityView({
     for (const st of streets) {
       const alongX = st.z1 === st.z2
       const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1)
-      const dashY = !alongX && st.z1 < RIVER_MIN_Z && st.z2 > RIVER_MAX_Z ? 0.08 : 0.06
       for (let s = ROAD; s < len - ROAD / 2; s += 3.4) {
-        const m = new THREE.Matrix4().makeTranslation(
-          alongX ? st.x1 + s : st.x1,
-          dashY,
-          alongX ? st.z1 : st.z1 + s
-        )
-        if (!alongX) m.multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2))
+        const x = alongX ? st.x1 + s : st.x1
+        const z = alongX ? st.z1 : st.z1 + s
+        const m = new THREE.Matrix4().makeTranslation(x, deckHeight(x, z) + 0.03, z)
+        if (!alongX)
+          m.multiply(new THREE.Matrix4().makeRotationX(-Math.atan(deckSlope(x, z)))).multiply(
+            new THREE.Matrix4().makeRotationY(Math.PI / 2)
+          )
         dashes.push(m)
       }
     }
@@ -450,7 +455,9 @@ export function CityView({
         for (const [dx, dz, turn] of [
           [0, ROAD / 2 + 1.4, 0],
           [ROAD / 2 + 1.4, 0, Math.PI / 2],
-        ] as const)
+        ] as const) {
+          // Only a bridge carries a crossing past the river's edge.
+          if (z + dz > RIVER_MIN_Z && z + dz < RIVER_MAX_Z) continue
           for (let k = -2; k <= 2; k++) {
             const m = new THREE.Matrix4().makeTranslation(
               x + dx + (turn ? 0 : k * 1.1),
@@ -461,6 +468,7 @@ export function CityView({
             m.multiply(new THREE.Matrix4().makeScale(1.1, 1, 2.6))
             dashes.push(m)
           }
+        }
     const dashMesh = new THREE.InstancedMesh(dashGeo, dashMat, dashes.length)
     dashes.forEach((m, i) => dashMesh.setMatrixAt(i, m))
     dashMesh.receiveShadow = true
@@ -935,9 +943,38 @@ export function CityView({
           })
       })
     }
+    // The modelled bridges stand at true size over the lake; a level road stands in if one cannot load.
+    for (const bx of BRIDGE_XS) {
+      model(BRIDGE_MODELS[bx])
+        .then((src) => {
+          if (!alive) return
+          src.position.set(bx, 0, RIVER_Z)
+          src.traverse((o) => {
+            o.castShadow = true
+            o.receiveShadow = true
+          })
+          scene.add(src)
+        })
+        .catch(() => {
+          if (alive) levelBridge(bx)
+        })
+    }
+    // Planted banks, trail and rocks, modelled in the City's own coordinates.
+    model('lakeside')
+      .then((src) => {
+        if (!alive) return
+        src.traverse((o) => {
+          o.castShadow = true
+          o.receiveShadow = true
+        })
+        scene.add(src)
+      })
+      .catch(() => {})
+    const bats = buildBats()
+    scene.add(bats.mesh)
     // Dynamic vehicle instances (street cars, buses, river boats) updated in place with zero extra draw calls.
     type MovingInstanced = {
-      kind: 'road' | 'boat'
+      kind: 'road' | 'boat' | 'paddle'
       pieces: {
         x: number
         z: number
@@ -975,12 +1012,15 @@ export function CityView({
           const isMovingRoad =
             name === 'car-a' || name === 'car-b' || name === 'car-c' || name === 'bus'
           const isMovingBoat = name === 'boat'
+          const isPaddler = name === 'kayak' || name === 'paddleboard'
           const instances = pieces.map((p) => {
             const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
-            const y = name === 'boat' ? -0.3 : onRoad ? 0.04 : KERB
+            const y = name === 'boat' ? -0.3 : onRoad ? deckHeight(p.x, p.z) : (p.y ?? KERB)
+            const pitch = onRoad ? Math.atan(-Math.sin(p.turn) * deckSlope(p.x, p.z)) : 0
             return new THREE.Matrix4()
               .makeTranslation(p.x, y, p.z)
               .multiply(new THREE.Matrix4().makeRotationY(p.turn))
+              .multiply(new THREE.Matrix4().makeRotationZ(pitch))
               .multiply(new THREE.Matrix4().makeScale(s, s * (p.tall ?? 1), s))
               .multiply(centre)
           })
@@ -995,16 +1035,16 @@ export function CityView({
             scene.add(inst)
             created.push({ inst, world: mesh.matrixWorld.clone() })
           })
-          if ((isMovingRoad || isMovingBoat) && created.length > 0) {
+          if ((isMovingRoad || isMovingBoat || isPaddler) && created.length > 0) {
             movingVehicles.push({
-              kind: isMovingBoat ? 'boat' : 'road',
+              kind: isMovingBoat ? 'boat' : isPaddler ? 'paddle' : 'road',
               centre,
               meshes: created,
               pieces: pieces.map((p, i) => ({
                 x: p.x,
                 z: p.z,
                 turn: p.turn,
-                y: isMovingBoat ? -0.3 : 0.04,
+                y: isMovingBoat ? -0.3 : isPaddler ? PADDLE_Y : STREET_Y,
                 s: p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE,
                 tall: p.tall ?? 1,
                 speed: isMovingBoat
@@ -1109,11 +1149,14 @@ export function CityView({
       ms: number
       lift: number
     } | null = null
+    let viewOffset = VIEW_OFFSET
     flyToRef.current = (x: number, z: number) => {
+      const near = ALL_BUILDINGS.find((b) => b.x === x && b.z === z)?.viewFrom
+      viewOffset = near ? new THREE.Vector3(0, near.y, near.z) : VIEW_OFFSET
       const to = new THREE.Vector3(x, 0, z)
       if (reducedMotion) {
         controls.target.copy(to)
-        camera.position.copy(to.clone().add(VIEW_OFFSET))
+        camera.position.copy(to.clone().add(viewOffset))
         return
       }
       const hop = controls.target.distanceTo(to)
@@ -1177,6 +1220,7 @@ export function CityView({
         }
         train.position.x = tx
 
+        bats.update(elapsedSec)
         // Street cars, buses, and river cargo boats (in-place InstancedMesh transform updates).
         for (const group of movingVehicles) {
           for (let i = 0; i < group.pieces.length; i++) {
@@ -1198,6 +1242,13 @@ export function CityView({
               turn = vz >= 0 ? -Math.PI / 2 : Math.PI / 2
               y = p.y + 0.08 * Math.sin(elapsedSec * 1.8 + p.phase)
               roll = 0.03 * Math.cos(elapsedSec * 1.3 + p.phase)
+            } else if (group.kind === 'paddle') {
+              // Slow loops on the open water, bow along the path.
+              const a = elapsedSec * 0.12 + p.phase
+              x = p.x + 5 * Math.cos(a)
+              z = p.z + 0.9 * Math.sin(a)
+              turn = Math.atan2(-0.9 * Math.cos(a), -5 * Math.sin(a))
+              y = p.y + 0.03 * Math.sin(elapsedSec * 1.6 + p.phase)
             } else {
               const dx = Math.cos(p.turn)
               const dz = -Math.sin(p.turn)
@@ -1205,6 +1256,9 @@ export function CityView({
                 x = wrapRange(p.x + dx * p.speed * elapsedSec, roadMinX, roadMaxX)
               } else {
                 z = wrapRange(p.z + dz * p.speed * elapsedSec, roadMinZ, roadMaxZ)
+                // Climb and descend the raised bridge decks, nose along the slope.
+                y = deckHeight(x, z)
+                roll = Math.atan(dz * deckSlope(x, z))
               }
             }
             scratchT.makeTranslation(x, y, z)
@@ -1230,7 +1284,7 @@ export function CityView({
         controls.target.lerpVectors(flight.from, flight.to, e)
         const offset = flight.offsetFrom
           .clone()
-          .lerp(VIEW_OFFSET, e)
+          .lerp(viewOffset, e)
           .multiplyScalar(1 + flight.lift * Math.sin(Math.PI * e))
         camera.position.copy(controls.target).add(offset)
         if (k >= 1) flight = null
@@ -1769,6 +1823,46 @@ function buildTrain(): THREE.Group {
   return train
 }
 
+/** Bats streaming east from under the Congress Avenue bridge, one instanced draw. */
+function buildBats(count = 130) {
+  const wings = new THREE.BufferGeometry()
+  // Two raised wings; squeezing them vertically makes them beat.
+  wings.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(
+      [-0.12, 0, 0, 0.14, 0, 0, -0.1, 0.2, 0.42, -0.12, 0, 0, -0.1, 0.2, -0.42, 0.14, 0, 0],
+      3
+    )
+  )
+  const mat = new THREE.MeshBasicMaterial({ color: PALETTE.bat, side: THREE.DoubleSide })
+  const mesh = new THREE.InstancedMesh(wings, mat, count)
+  mesh.frustumCulled = false
+  const m = new THREE.Matrix4()
+  const q = new THREE.Quaternion()
+  const up = new THREE.Vector3(0, 0, 1)
+  const at = new THREE.Vector3()
+  const size = new THREE.Vector3()
+  const update = (t: number) => {
+    for (let i = 0; i < count; i++) {
+      const seed = i * 2.399
+      const u = (t * 0.045 + i / count) % 1
+      const spread = 0.8 + 5 * u
+      at.set(
+        2 + 34 * u + Math.sin(seed * 3 + t * 0.7) * spread * 0.5,
+        0.9 + 13 * Math.pow(u, 1.4) + Math.sin(seed + t * 1.3) * spread * 0.35,
+        RIVER_Z + Math.cos(seed * 1.7 + t * 0.5) * spread
+      )
+      const s = 0.95 * Math.min(1, u * 9, (1 - u) * 6)
+      size.set(s, s * Math.sin(t * 14 + seed), s)
+      q.setFromAxisAngle(up, 0.35)
+      mesh.setMatrixAt(i, m.compose(at, q, size))
+    }
+    mesh.instanceMatrix.needsUpdate = true
+  }
+  update(1)
+  return { mesh, update }
+}
+
 /** Distinct procedural rooftop landmarks so lookalike buildings are recognizable at a glance. */
 function buildRooftopLandmark(buildingId: string): THREE.Group | null {
   const g = new THREE.Group()
@@ -1864,24 +1958,6 @@ function buildRooftopLandmark(buildingId: string): THREE.Group | null {
       )
       dome.position.set(0, 0.38, 0)
       g.add(base, dome)
-      return g
-    }
-    case 'government-defence-building': {
-      // Civic dome + flagpole mast.
-      const accentMat = new THREE.MeshStandardMaterial({
-        color: BUILDING_COLOR['government-defence-building'],
-        roughness: 0.4,
-      })
-      const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(1.2, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-        wallMat
-      )
-      dome.position.set(0, 0.1, 0)
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.5, 8), steelMat)
-      pole.position.set(1.4, 1.25, 0.8)
-      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.45, 0.06), accentMat)
-      flag.position.set(1.82, 2.2, 0.8)
-      g.add(dome, pole, flag)
       return g
     }
     case 'water-treatment-plant-dam': {

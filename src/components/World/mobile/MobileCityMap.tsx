@@ -197,7 +197,7 @@ export function MobileCityMap({
             className="fill-primary/12"
           />
 
-          {/* Three Austin bridges across Lady Bird Lake (MoPac, Congress Ave, I-35) */}
+          {/* Three Austin bridges across Lady Bird Lake (Pennybacker, Congress Ave, I-35) */}
           {BRIDGE_XS.map((bx) => {
             const [bpx] = projectCityPoint(bx, 0)
             return (

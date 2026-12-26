@@ -26,6 +26,8 @@ export interface CityBuilding {
   name: string
   /** Runtime model files (public/models/world/city/<name>.glb), placed side by side. */
   models: string[]
+  /** Where the camera stops when a visitor opens it, if the usual distance leaves it hidden. */
+  viewFrom?: { y: number; z: number }
   /** Width the models are scaled to, in city units. */
   size: number
   /** Everyday life, the industries that keep it running, or what everyone shares. */
@@ -181,12 +183,13 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'government-defence-building',
     name: 'Government & defence building',
-    models: ['defense-ground'],
-    size: 13,
+    models: ['capitol'],
+    size: 14,
+    viewFrom: { y: 30, z: 40 },
     group: 'support',
     color: BUILDING_COLOR['government-defence-building'],
     x: -10,
-    z: -54,
+    z: -74,
     rooms: ['control-government-defense'],
     useCaseIds: [
       'gov-procurement',
@@ -449,7 +452,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'university-campus',
     name: 'University campus',
-    models: ['crypto-research'],
+    models: ['campus-tower'],
     size: 13,
     group: 'life',
     color: BUILDING_COLOR['university-campus'],
