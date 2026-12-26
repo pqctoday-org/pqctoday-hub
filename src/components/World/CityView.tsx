@@ -91,6 +91,13 @@ export type { BreakMode } from './worldCrypto'
 const MODEL_DIR = '/models/world/city/'
 /** Radius of the unseen sphere that selects a cab, robot or drone. */
 const MACHINE_TARGET = 1.9
+/** Angular speed (rad/s) of each drone rotor mesh around its hub; diagonal pairs counter-rotate. */
+const DRONE_ROTOR_SPIN: Record<string, number> = {
+  'rotor-1': 24,
+  'rotor-2': -24,
+  'rotor-3': -24,
+  'rotor-4': 24,
+}
 
 const EXPLAINER_KEY = {
   quantum: 'world-city-quantum-explainer-seen',
@@ -999,8 +1006,9 @@ export function CityView({
       /** Machines only: unseen spheres that make a small moving model easy to point at. */
       targets?: THREE.InstancedMesh
       centre: THREE.Matrix4
-      /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle. */
-      meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number }[]
+      /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle.
+       *  `spin`: a rotor that turns continuously about its own Y axis, in rad/s. */
+      meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number; spin?: number }[]
     }
     const movingVehicles: MovingInstanced[] = []
     const roadMinX = GRID_X[0] - PITCH / 2 + 2
@@ -1058,6 +1066,7 @@ export function CityView({
               inst,
               world: mesh.matrixWorld.clone(),
               swing: LIMB_SWING[mesh.name] ?? LIMB_SWING[mesh.parent?.name ?? ''],
+              spin: DRONE_ROTOR_SPIN[mesh.name] ?? DRONE_ROTOR_SPIN[mesh.parent?.name ?? ''],
             })
           })
           // A small moving machine is easier to select through a sphere around it than by its own shape.
@@ -1361,6 +1370,7 @@ export function CityView({
             for (const m of group.meshes) {
               scratchOut.copy(scratchM).multiply(m.world)
               if (m.swing) scratchOut.multiply(scratchZ.makeRotationZ(swing * m.swing))
+              if (m.spin) scratchOut.multiply(scratchR.makeRotationY(elapsedSec * m.spin + p.phase))
               m.inst.setMatrixAt(i, scratchOut)
             }
             if (group.targets) group.targets.setMatrixAt(i, scratchT.makeTranslation(x, y + 0.8, z))
