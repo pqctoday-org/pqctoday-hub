@@ -2258,21 +2258,25 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         phase: 'normal',
         title: 'The cabs take a signed update',
         text: 'The driverless cabs install an update that the maker signed.',
+        image: 'vehicle_update_ai-normal.webp',
       },
       {
         phase: 'breach',
         title: 'A harmful update is accepted',
         text: 'The cabs accept a harmful update, because the maker\u2019s own service signed it.',
+        image: 'vehicle_update_ai-breach.webp',
       },
       {
         phase: 'attacker',
         title: 'The file goes in before signing',
         text: 'With AI help, the attacker finds a weakness in the update service and slips the file in before it is signed.',
+        image: 'vehicle_update_ai-attacker.webp',
       },
       {
         phase: 'impact',
         title: 'The fleet stops',
         text: 'Cabs across the City stop where they are. The source is a general assessment of AI in cyberattacks, not a report about cars.',
+        image: 'vehicle_update_ai-impact.webp',
       },
       {
         phase: 'fix',
@@ -2280,6 +2284,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         text: 'Each signing job has its own key in protected hardware, and a second person approves every release. Post-quantum signatures do not fix this one.',
         role: 'developer',
         lesson: 'code-signing',
+        image: 'vehicle_update_ai-fix.webp',
       },
     ],
   },

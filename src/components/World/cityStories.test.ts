@@ -67,7 +67,6 @@ const CITES_ITS_SOURCE = new Map([
 
 /** Pictures not drawn or not yet seen by the owner. Empty before the release. */
 const AWAITING_PICTURES = new Set<string>([
-  'vehicle_update_ai',
   'v2x_ai',
   'robot_fleet',
   'robot_fleet_ai',
