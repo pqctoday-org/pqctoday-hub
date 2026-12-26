@@ -29,6 +29,23 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.257.0] - 2026-12-26
+
+The World's City has a new look inspired by Austin, with modelled bridges, a varied downtown and a greener lakeside.
+
+### Added
+
+- **A City that looks like Austin** [view:/world] [persona:curious] [persona:executive]: three modelled bridges cross the lake, a domed government building and a clock tower stand north of it, and downtown has towers of different shapes among brick and limestone buildings, bungalows and row homes.
+- **A livelier lakeside** [view:/world] [persona:curious]: planted banks with a trail, oaks and cypresses, kayaks and paddleboards on the water, and bats around the bridge.
+
+### Changed
+
+- **The government building is easier to find** [view:/world] [persona:curious] [persona:executive]: it moves one block north so other buildings no longer hide it, and traffic now climbs and descends the raised bridges.
+
+### Fixed
+
+- **A Sandbox scenario names the published standard** [view:/playground] [persona:developer] [persona:architect]: the TLS scenario with composite certificates now cites RFC 10073.
+
 ## [4.256.0] - 2026-12-24
 
 All 87 Learn lessons were checked against their sources and corrected, each with two redrawn posters and a new narrated video, plus 18 more documents in the Library.
