@@ -12,6 +12,8 @@ export interface StoredQuestion {
   id: string
   question: string
   answer: string
+  /** Other wordings of the question. */
+  asks?: string[]
 }
 /** Below this the stored question shares too little with what was asked: of 81 such options 2 answered it. */
 const MIN_SCORE = 0.4
@@ -48,14 +50,15 @@ export class QuestionOptions {
     meaning: (text: string) => Float32Array | null
   ) {
     this.folder = folder
-    const entries: Record<string, { full: string; answers: { id: string; question: string; quote: string[] }[] }> = {}
+    const entries: Record<string, { full: string; answers: { id: string; question: string; asks?: string[]; quote: string[] }[] }> = {}
     for (const s of stored) {
       const k = key(s.question)
       // the first source of a question keeps it: one question has one answer
       if (!k || !s.answer.trim() || this.byQuestion.has(k)) continue
       this.byQuestion.set(k, s)
       const e = (entries[s.id] ??= { full: '', answers: [] })
-      e.answers.push({ id: s.id, question: s.question, quote: [s.answer] })
+      e.answers.push({ id: s.id, question: s.question, asks: s.asks, quote: [s.answer] })
+      for (const way of s.asks ?? []) if (!this.byQuestion.has(key(way))) this.byQuestion.set(key(way), s)
     }
     this.ranker = new LessonAnswers({ schema: '', entries }, titleOf, folder, weightOf, meaning)
   }

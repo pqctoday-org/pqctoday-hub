@@ -711,7 +711,8 @@ export class HubAnswers {
           out.push({
             id,
             question: a.question,
-            answer: `${a.status ? `${a.status}: ` : ''}${a.quote.join(a.quote.length > 2 ? '\n' : ' ')}`,
+            asks: a.asks,
+            answer: `${a.status ? `${a.status}: ` : ''}${a.quote.join(a.quote.length > 2 && !a.flow ? '\n' : ' ')}`,
           })
     for (const kind of ['faq', 'qa'] as const)
       for (const u of this.units)

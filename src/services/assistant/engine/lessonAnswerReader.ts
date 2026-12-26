@@ -6,6 +6,7 @@
  */
 import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import { actOf, type Act, type Folder } from './hubText'
+import { frameOf, missingNames, sameQuestion, thingsOf, type QuestionFrame } from './questionFrame'
 
 export interface LessonAnswer {
   /** The section or step it stands in. */
@@ -25,6 +26,9 @@ interface Item {
   asks: Set<string>
   says: Set<string>
   about: Set<string>
+  frame: QuestionFrame
+  /** What the answer and its section speak of. */
+  covers: Set<string>
   vec: Float32Array | null
 }
 const PRECISE = new Set<Act>(['why', 'howmany', 'when', 'who'])
@@ -44,6 +48,8 @@ export interface Parts {
   alike: number
   /** Both ask for the same kind of answer, or neither for a reason, a count, a date or a person. */
   fitsAct: boolean
+  /** Read by kind, subject and object, both ask the same. */
+  same: boolean
   /** Words of the question that are a name or a number and are not in the item. */
   names: string[]
 }
@@ -78,18 +84,23 @@ export class LessonAnswers {
       if (title === null) continue
       const about = new Set(folder.tokens(title, true))
       for (const a of e.answers!) {
-        const said = a.quote.join(a.quote.length > 2 ? '\n' : ' ')
-        const item: Item = {
-          id,
-          question: a.question,
-          value: a.status ? `${a.status}: ${said}` : said,
-          act: actOf(a.question),
-          asks: new Set(folder.tokens(a.question, true)),
-          says: new Set(folder.tokens(said, true)),
-          about,
-          vec: meaning(a.question),
-        }
-        this.items.push(item)
+        const said = a.quote.join(a.quote.length > 2 && !a.flow ? '\n' : ' ')
+        const says = new Set(folder.tokens(said, true))
+        const covers = thingsOf([...says, ...about])
+        // every wording finds the answer; the visitor is shown the question as the lesson asks it
+        for (const way of [a.question, ...(a.asks ?? [])])
+          this.items.push({
+            id,
+            question: a.question,
+            value: a.status ? `${a.status}: ${said}` : said,
+            act: actOf(way),
+            asks: new Set(folder.tokens(way, true)),
+            says,
+            about,
+            frame: frameOf(way, folder),
+            covers,
+            vec: meaning(way),
+          })
       }
     }
   }
@@ -107,6 +118,7 @@ export class LessonAnswers {
     const own = new Set(toks)
     const act = actOf(question)
     const vec = this.meaning(question)
+    const frame = frameOf(question, this.folder)
     return this.items
       .map((x) => {
         const parts: Parts = {
@@ -115,6 +127,9 @@ export class LessonAnswers {
           focus: sum(x.asks, (t) => own.has(t)) / Math.max(1e-9, sum(x.asks, () => true)),
           alike: vec && x.vec ? vec.reduce((a, v, i) => a + v * x.vec![i], 0) : 0,
           fitsAct: act === x.act || !(PRECISE.has(act) || PRECISE.has(x.act)) || within(x, act),
+          same: 
+            sameQuestion(frame, x.frame, x.covers, w) &&
+            !missingNames(names, frame, x.covers).some((n) => !x.frame.things.has(n)),
           names: names.filter((t) => !x.asks.has(t) && !x.says.has(t)),
         }
         const score = 0.3 * parts.asks + 0.25 * parts.held + 0.2 * parts.focus + 0.25 * parts.alike
@@ -131,6 +146,8 @@ export class LessonAnswers {
       if (near.length >= limit || x.score < 0.45) break
       if (isNear(x) && !near.some((n) => n.id === x.id)) near.push(x)
     }
-    return { answer: all[0] && answersIt(all[0].parts) ? all[0] : null, near }
+    // first the closest one that asks the same, by kind, subject and object; else the one whose words and meaning are close
+    const same = all.find((x) => x.parts.same)
+    return { answer: same ?? (all[0] && answersIt(all[0].parts) ? all[0] : null), near }
   }
 }

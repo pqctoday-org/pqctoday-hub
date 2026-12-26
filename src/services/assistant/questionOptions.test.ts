@@ -51,6 +51,11 @@ describe('question options', () => {
     )
   })
 
+  it('answers another wording of a stored question', () => {
+    const list = [{ ...stored[0], asks: ['Pump service interval?'] }]
+    expect(read(list).answerTo('pump service interval')?.id).toBe('A:1')
+  })
+
   it('offers a topic in the words people ask it with', () => {
     expect(asQuestion('Pump care', ['pump care tips', 'how do I care for a pump'])).toBe(
       'How do I care for a pump?'

@@ -20,8 +20,16 @@ export interface KnowledgeTextEntry {
   lesson?: [string, string][]
   quiz?: { question: string; options: Record<string, string>; explanation?: string }
   qa?: { id: string; question: string; answer: string }[]
-  /** What a section or step of a lesson answers, in its own sentences. */
-  answers?: { id: string; question: string; quote: string[]; status?: string }[]
+  /** What a section or step of a lesson answers, in its own sentences; `asks` holds other wordings of the question, `flow` says that the
+   * sentences are one paragraph and not a list. */
+  answers?: {
+    id: string
+    question: string
+    asks?: string[]
+    quote: string[]
+    flow?: boolean
+    status?: string
+  }[]
   [k: string]: unknown
 }
 

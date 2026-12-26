@@ -50,6 +50,21 @@ describe('lesson answers', () => {
     })
   })
 
+  it('finds an answer by another wording, and shows the question as the lesson asks it', () => {
+    const t = text({ asks: ['What is the maintenance interval of an azure pump?'] })
+    const { answer } = reader(t).read('maintenance interval of an azure pump', [])
+    expect(answer?.asked).toBe('How often must a blue pump be serviced?')
+  })
+
+  it('shows one paragraph as a paragraph', () => {
+    const q = 'how often is a blue pump serviced'
+    const quote = ['Every year.', 'Or sooner.', 'Ask the maker.']
+    const shown = (over: object) =>
+      reader(text({ quote, status: undefined, ...over })).read(q, []).answer?.value
+    expect(shown({ flow: true })).toBe('Every year. Or sooner. Ask the maker.')
+    expect(shown({})).toBe('Every year.\nOr sooner.\nAsk the maker.')
+  })
+
   it('follows the lesson: other sentences give another answer, and none give none', () => {
     const q = 'how often is a blue pump serviced'
     const changed = reader(text({ quote: ['Every 3 years.'], status: undefined }))

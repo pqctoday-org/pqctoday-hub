@@ -67,7 +67,8 @@ export function stem(w: string): string {
   }
   return w
 }
-const folded = (w: string) => {
+/** A word as every comparison here writes it. */
+export const folded = (w: string) => {
   const s = stem(w)
   return SAME[s] ?? SAME[w] ?? s
 }
