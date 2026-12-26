@@ -195,7 +195,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 </li>
                 <li>
                   &bull; Azure Dedicated HSM (Thales Luna 7; PQC needs a customer-administered
-                  firmware upgrade; retiring)
+                  firmware upgrade; retiring, no new customers, support for existing customers until
+                  July 31, 2028)
                 </li>
                 <li>&bull; Google Cloud HSM (Cloud KMS lists no PQC algorithm for HSM keys)</li>
               </ul>
@@ -312,8 +313,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             For HSM buffer estimates, distinguish key components from exported objects. The RSA
             public-key value is the modulus width. The RSA private-key value is an example in PKCS#1
             DER and varies by key. The ECDSA row uses an uncompressed public point and a raw
-            signature. Measure the actual API output before sizing a buffer for a certificate or
-            exported key.
+            signature. RFC 8554 does not define an LMS private-key format, so its size depends on
+            the implementation. Measure the actual API output before sizing a buffer for a
+            certificate or exported key.
           </p>
           <h3 className="type-block-title">Buffer Size Impact</h3>
           <ResponsiveTable
@@ -383,7 +385,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 </div>
                 <div>
                   <span className="text-muted-foreground">FIPS Status:</span>{' '}
-                  <span className="text-success font-medium">FIPS 140-3 Level 3</span>
+                  <span className="text-success font-medium">FIPS 140-3 Level 3</span>{' '}
+                  <span className="text-foreground">
+                    (CMVP #4684 covers firmware 7.8.4 and 7.8.5, not 7.9.0 or newer)
+                  </span>
                 </div>
                 <div>
                   <span className="text-muted-foreground">PQC Algorithms:</span>{' '}
@@ -393,7 +398,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 </div>
                 <div>
                   <span className="text-muted-foreground">PKCS#11:</span>{' '}
-                  <span className="text-foreground">v3.0 (PQC extensions)</span>
+                  <span className="text-foreground">
+                    Vendor function CA_EncapsulateKey for ML-KEM, which Thales provided before
+                    PKCS#11 v3.2 was released
+                  </span>
                 </div>
               </div>
               <div className="mt-3 space-y-1 text-xs text-muted-foreground">
@@ -403,8 +411,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 </p>
                 <p>
                   <strong>Unique Features:</strong> PQC integrated into core firmware (no external
-                  modules). CBOM (Cryptographic Bill of Materials) REST API. USB G7 extension
-                  supports PQC.
+                  modules). CBOM (Cryptographic Bill of Materials) REST API. Luna USB HSM 7 is a
+                  separate handheld HSM.
                 </p>
               </div>
             </div>
@@ -494,7 +502,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 </div>
                 <div>
                   <span className="text-muted-foreground">PKCS#11:</span>{' '}
-                  <span className="text-foreground">v3.0</span>
+                  <span className="text-foreground">Vendor-defined mechanisms for PQC</span>
                 </div>
               </div>
               <div className="mt-3 space-y-1 text-xs text-muted-foreground">
@@ -505,7 +513,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 </p>
                 <p>
                   <strong>Unique Features:</strong> PQC simulator available for API testing. SLH-DSA
-                  on roadmap. PCIe form factor for data center deployment.
+                  on roadmap. All models come as a LAN appliance or a PCIe card.
                 </p>
                 <p>
                   <strong>Certification:</strong> The CMVP lists certificate #3925, a FIPS 140-2
@@ -1447,9 +1455,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               </h4>
               <p className="text-xs text-muted-foreground">
                 The FIPS 140-3 CMVP Management Manual (version 2.8, 20 November 2026) decides how a
-                changed module is submitted. It lists thirteen submission scenarios (section 7.1,
-                adding Minor Administrative Correction, EDIT, at 7.1.14), among them the full
-                submission (FS) and several revalidation routes. The starting point:
+                changed module is submitted. It lists fourteen submission scenarios in section 7.1,
+                among them the full submission (FS) and several revalidation routes. They include
+                Br1 Update to Interim (INTU, 7.1.2.2) and Minor Administrative Correction (EDIT,
+                7.1.14). The starting point:
               </p>
               <LabQuote source="CMVP Management Manual 2.8, section 7.1, p. 50">
                 An updated version of a previously validated cryptographic module can be considered
@@ -1532,7 +1541,8 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <InlineTooltip term="LMS">LMS/HSS</InlineTooltip> and{' '}
             <InlineTooltip term="XMSS">XMSS</InlineTooltip> are <strong>stateful</strong> hash-based
             signature schemes &mdash; each leaf in the Merkle tree can only be used to sign{' '}
-            <strong>once</strong>. Reusing a leaf completely compromises the signing key.
+            <strong>once</strong>. If an attacker gets signatures on two different messages from the
+            same leaf, creating forgeries becomes computationally feasible.
           </p>
 
           <div className="bg-destructive/10 rounded-lg p-4 border border-destructive/20">
@@ -1550,8 +1560,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                     modules&rdquo;
                   </strong>{' '}
                   at FIPS 140-2 or FIPS 140-3 Level 3 or higher physical security (see also FIPS
-                  140-3 IG C.N, Requirements for SP 800-208 Schemes). HSMs meet it with atomic NVRAM
-                  writes, write-ahead logging, and pre-reservation of signature indices.
+                  140-3 IG C.N, Requirements for SP 800-208 Schemes). NIST set September 21, 2026 as
+                  the date FIPS 140-2 validations moved to the historical list. HSMs meet it with
+                  atomic NVRAM writes, write-ahead logging, and pre-reservation of signature
+                  indices.
                 </p>
               </div>
             </div>

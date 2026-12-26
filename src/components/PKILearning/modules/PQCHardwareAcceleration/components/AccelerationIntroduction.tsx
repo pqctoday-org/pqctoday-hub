@@ -170,10 +170,10 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (lattice)
               </div>
               <p className="text-xs text-muted-foreground mt-1">
-                Polynomial arithmetic mod 8,380,417 via the <strong>NTT</strong>, plus a lot of{' '}
-                <strong>SHAKE</strong> to grow the public matrix and sample secrets, inside a{' '}
-                <strong>retry loop</strong> that runs about 4–5 times per signature on average.
-                Already fast: milliseconds on a small core.
+                <strong>SHAKE</strong> first grows the public matrix. Then polynomial arithmetic mod
+                8,380,417 via the <strong>NTT</strong> and more SHAKE sampling run inside a{' '}
+                <strong>retry loop</strong>, about 4–5 times per signature on average. Already fast:
+                milliseconds on a small core.
               </p>
             </div>
             <div className="space-y-1.5">
@@ -217,7 +217,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             <li>
               <strong>Montgomery reduction</strong> — computes “mod N” with multiplications and a
               shift instead of a slow division (Montgomery, 1985; FIPS 204 Appendix A). Inside RSA,
-              ECC and every ML-DSA coefficient multiply.
+              ECC, and often used in practice to speed up ML-DSA coefficient multiplies.
             </li>
             <li>
               <strong>NTT</strong> (Number-Theoretic Transform) — turns polynomial multiplication

@@ -276,11 +276,11 @@ describe('FHE custody over KMIP: vendor mechanisms, the security model and the K
     return document.body.textContent ?? ''
   }
 
-  it('keeps that no standard defines an FHE mechanism, and names the lab HSM’s vendor mechanisms over KMIP', () => {
+  it('keeps that the PKCS#11 standard defines no FHE mechanism, and names the lab HSM’s vendor mechanisms over KMIP', () => {
     const text = keysSectionText()
     expect(text).toContain('no PKCS#11 or KMIP object type and no X.509 OID')
     for (const v of [
-      'No standard defines an FHE mechanism either.',
+      'The PKCS#11 standard defines no FHE mechanism either.',
       "vendor-defined PKCS#11 mechanisms, for key generation, public-key derivation and decryption, listed in its mechanism list and carried over KMIP's PKCS_11 operation",
       'It offers no FHE encryption mechanism',
     ])

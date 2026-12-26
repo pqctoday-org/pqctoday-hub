@@ -58,6 +58,6 @@ export const content: ModuleContent = {
     workshopSummary:
       'The core concepts lab covers noise, bootstrapping, encoding, rounding and data-oblivious circuits. The advanced HSM custody lab then groups the existing single-custodian, threshold, transciphering, rotation and shared-decryption scenarios and shows what measured evidence supports.',
     relatedStandards:
-      'ISO/IEC 28033 (fully homomorphic encryption; under development, not yet published). TFHE-rs, OpenFHE, Lattigo and fhe.rs as the open-source implementations the scenarios follow. IACR ePrint 2025/075 (AES execution over TFHE). FIPS 203 (ML-KEM-768) and FIPS 204 (ML-DSA-65) for the post-quantum signing and sealing of the key set and the seed backup.',
+      'ISO/IEC 28033 (fully homomorphic encryption; Part 4 published 14 December 2026). TFHE-rs, OpenFHE, Lattigo and fhe.rs as the open-source implementations the scenarios follow. IACR ePrint 2025/075 (AES execution over TFHE). FIPS 203 (ML-KEM-768) and FIPS 204 (ML-DSA-65) for the post-quantum signing and sealing of the key set and the seed backup.',
   },
 }

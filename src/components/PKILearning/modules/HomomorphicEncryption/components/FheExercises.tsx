@@ -121,7 +121,7 @@ const SCENARIOS: Scenario[] = [
     badge: 'Compliance',
     badgeColor: 'bg-status-warning/20 text-status-warning border-status-warning/50',
     observe:
-      'Only the conventional cryptography around the service can be validated: TLS, AES, key wrapping, signatures and random number generation in a FIPS 140-3 module. FHE is not among the approved security functions (NIST SP 800-140C), and a non-approved function does not run in a module’s approved mode. Ask for the CMVP certificate number and check which algorithms it lists: the certificate of an FHE-related product (#5175) lists only conventional algorithms.',
+      'Only the conventional cryptography around the service can be validated: TLS, AES, key wrapping, signatures and random number generation in a FIPS 140-3 module. FHE is not among the approved security functions (NIST SP 800-140C), and a non-approved algorithm may be used in a module’s approved mode only when it is not used as a security function. Ask for the CMVP certificate number and check which algorithms it lists: the certificate of an FHE-related product (#5175) lists only conventional algorithms.',
     target: 'learn',
   },
 ]

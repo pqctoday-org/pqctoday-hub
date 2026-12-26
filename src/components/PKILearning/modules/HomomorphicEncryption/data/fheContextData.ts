@@ -34,7 +34,7 @@ export const TAKEAWAYS = {
     'The parts around the scheme (key exchange, signatures on the key set) are usually still classical and need a post-quantum fix.',
   ],
   standards: [
-    'No FHE scheme is FIPS-approved, CNSA-approved or Common Criteria-certified, and ISO/IEC 28033 is not yet published (not sourced in the Library).',
+    'No FHE scheme is FIPS-approved, CNSA-approved or Common Criteria-certified, while Part 4 of ISO/IEC 28033 (look-up table evaluation, the TFHE family) was published on 14 December 2026.',
     'What can be validated today is the conventional cryptography around FHE, not FHE itself.',
   ],
   custody: [
@@ -193,8 +193,8 @@ export const FHE_USE_CASES: FheUseCase[] = [
     useCase: 'Confidential smart contracts',
     level: 'Vendor documentation',
     scheme: 'TFHE',
-    cost: 'Vendor-stated: from 0.2 to over 20 transactions per second on CPU; decryption by a threshold MPC key-management service',
-    source: 'Zama Protocol litepaper',
+    cost: 'Vendor-stated: from 0.2 to over 20 transactions per second on CPU, and later 1,040 per second on a confidential-transfer benchmark with eight NVIDIA H100 GPUs; decryption by a threshold MPC key-management service',
+    source: 'Zama Protocol litepaper; Zama blog on TFHE-rs v1.7',
   },
   {
     useCase: 'Credit scoring and insurance',
@@ -210,7 +210,7 @@ export const FHE_UNCONFIRMED_CLAIMS: string[] = [
   'That Microsoft Edge’s breach check uses BFV specifically (the Microsoft post names SEAL, not the scheme)',
   'That Google Password Checkup or Private Join and Compute are FHE deployments',
   'That BIS Project Aurora, AUSTRAC/Fintel or the UK Cyber Defense Alliance use homomorphic encryption',
-  'That any FHE product is “FIPS-validated FHE”, that ISO/IEC 28033 is published, or that NIST is standardizing FHE',
+  'That any FHE product is “FIPS-validated FHE”, that all parts of ISO/IEC 28033 are published, or that NIST is standardizing FHE',
 ]
 
 /** Reported overhead of FHE over computing in the clear. */
@@ -300,8 +300,9 @@ export interface FheAccelerationRow {
 export const FHE_ACCELERATION: FheAccelerationRow[] = [
   {
     approach: 'GPU',
-    example: 'Jung et al., TCHES 2021 (CKKS)',
-    reported: '257× over a single-threaded CPU implementation',
+    example: 'Jung et al., TCHES 2021 (CKKS bootstrapping)',
+    reported:
+      '257× faster amortized bootstrapping per bit than a single-threaded CPU implementation',
     status: 'Peer-reviewed; vendor GPU benchmark pages also exist (e.g. TFHE-rs)',
   },
   {
@@ -353,13 +354,14 @@ export const FHE_STANDARDS: FheStandardRow[] = [
     body: 'ISO/IEC 28033 (fully homomorphic encryption), parts 1–4',
     coversFhe: 'Yes',
     status:
-      'The Library records ISO/IEC 28033 as under development (Part 1, general, at Final Draft International Standard, ISO page, November 2026) and lists its other parts as the BGV/BFV, CKKS and look-up-table (TFHE) schemes. The EPC cryptography guidelines (v16.0.1) say that standardization of FHE is very active, naming ISO/IEC 28033 as an example. The stages of parts 2 to 4 are not sourced in the Library; check the ISO project pages.',
-    source: 'Library: ISO-IEC-28033; EPC 342-08 v16.0.1 section 5.7',
+      'Part 4 (look-up table evaluation, the TFHE family) was published on 14 December 2026. Part 1 (general) was at Final Draft International Standard in November 2026. Parts 2 and 3 cover the BGV/BFV and CKKS schemes. The EPC cryptography guidelines (v16.0.1) say that standardization of FHE is very active, naming ISO/IEC 28033 as an example. The stages of parts 2 and 3 are not sourced in the Library; check the ISO project pages.',
+    source:
+      'IEC Webstore: ISO/IEC 28033-4:2026; Library: ISO-IEC-28033; EPC 342-08 v16.0.1 section 5.7',
   },
   {
     body: 'ISO/IEC 18033-6:2019',
     coversFhe: 'Partially homomorphic only',
-    status: 'Published: ElGamal and Paillier',
+    status: 'Published: exponential ElGamal and Paillier',
     source: 'ISO',
   },
   {
@@ -380,7 +382,7 @@ export const FHE_STANDARDS: FheStandardRow[] = [
     body: 'FIPS 140-3 (NIST SP 800-140C r2, Implementation Guidance 2.4.A)',
     coversFhe: 'No',
     status:
-      'No FHE among the approved security functions; non-approved functions cannot run in a module’s approved mode',
+      'No FHE among the approved security functions; a non-approved algorithm may be used in a module’s approved mode only when it is not used as a security function',
     source: 'NIST SP 800-140C r2; FIPS 140-3 IG',
   },
   {
@@ -407,7 +409,8 @@ export const FHE_STANDARDS: FheStandardRow[] = [
   {
     body: 'Common Criteria',
     coversFhe: 'No',
-    status: 'No protection profile or certified product found that mentions FHE',
+    status:
+      'No evaluation of FHE itself found. The security target of Enveil ZeroReveal Client names homomorphic encryption and puts it outside the scope of the evaluation',
     source: 'commoncriteriaportal.org product and protection-profile lists, checked 2026-10-10',
   },
   {
@@ -494,7 +497,7 @@ export const FHE_REFERENCE_GROUPS: FheReferenceGroup[] = [
         libraryId: 'IACR-ePrint-2024-127',
       },
       {
-        text: 'Loftus, May, Smart, Vercauteren. On CCA-Secure Somewhat Homomorphic Encryption. IACR ePrint 2010/560.',
+        text: 'Loftus, May, Smart, Vercauteren. On CCA-Secure Fully Homomorphic Encryption. IACR ePrint 2010/560.',
         url: 'https://eprint.iacr.org/2010/560',
         libraryId: 'IACR-ePrint-2010-560',
       },
@@ -514,7 +517,7 @@ export const FHE_REFERENCE_GROUPS: FheReferenceGroup[] = [
         libraryId: 'IACR-ePrint-2025-699',
       },
       {
-        text: 'Colin de Verdière, Passelègue, Stehlé. On Threshold Fully Homomorphic Encryption with Synchronized Decryptors. IACR ePrint 2026/031 (preprint).',
+        text: 'Colin de Verdière, Passelègue, Stehlé. On Threshold Fully Homomorphic Encryption with Synchronized Decryptors. ACM CCS 2026, IACR ePrint 2026/031.',
         url: 'https://eprint.iacr.org/2026/031',
       },
       {
@@ -630,7 +633,7 @@ export const FHE_REFERENCE_GROUPS: FheReferenceGroup[] = [
         url: 'https://arxiv.org/abs/1909.09731',
       },
       {
-        text: 'Samardzic et al. F1: A Fast and Programmable Accelerator for Fully Homomorphic Encryption. MICRO 2021, arXiv 2109.05371.',
+        text: 'Feldmann et al. F1: A Fast and Programmable Accelerator for Fully Homomorphic Encryption. MICRO 2021, arXiv 2109.05371.',
         url: 'https://arxiv.org/abs/2109.05371',
       },
       {
@@ -664,7 +667,7 @@ export const FHE_REFERENCE_GROUPS: FheReferenceGroup[] = [
         libraryId: 'IACR-ePrint-2020-1203',
       },
       {
-        text: 'Bossuat, Troncoso-Pastoriza, Hubaux. Bootstrapping for Approximate Homomorphic Encryption with Negligible Failure-Probability by Using Sparse-Secret Encapsulation. IACR ePrint 2022/024 (source of the N16QP1546H192H32 parameter set used in the workshop’s CKKS measurements).',
+        text: 'Bossuat, Troncoso-Pastoriza, Hubaux. Bootstrapping for Approximate Homomorphic Encryption with Negligible Failure-Probability by Using Sparse-Secret Encapsulation. ACNS 2022, IACR ePrint 2022/024 (source of the N16QP1546H192H32 parameter set used in the workshop’s CKKS measurements).',
         url: 'https://eprint.iacr.org/2022/024',
         libraryId: 'IACR-ePrint-2022-024',
       },
@@ -680,6 +683,10 @@ export const FHE_REFERENCE_GROUPS: FheReferenceGroup[] = [
       {
         text: 'ISO/IEC 28033-1, Information security — Fully homomorphic encryption — Part 1: General (project page).',
         url: 'https://www.iso.org/standard/87638.html',
+      },
+      {
+        text: 'ISO/IEC 28033-4:2026, Information security — Fully homomorphic encryption — Part 4: Mechanisms for arithmetic based on look-up table evaluation.',
+        url: 'https://webstore.iec.ch/en/publication/118738',
       },
       {
         text: 'ISO/IEC 18033-6:2019, Encryption algorithms — Part 6: Homomorphic encryption.',
@@ -957,7 +964,7 @@ export const FHE_SCHEME_OPERATIONS: FheSchemeOps[] = [
         op: 'Encrypt',
         runBy: 'client',
         needs: 'client key',
-        note: 'Integers of 1–256 bits, built from small blocks (see encoding below)',
+        note: 'Integers of 1–256 bits (up to 2048 bits with an optional feature), built from small blocks (see encoding below)',
       },
       {
         op: 'Add / subtract / negate',

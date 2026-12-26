@@ -391,14 +391,14 @@ export const FheSchemesSection: React.FC = () => (
     <KeyTakeaways items={TAKEAWAYS.schemes} />
 
     <div className="space-y-2">
-      <h3 className="type-block-title">The four schemes in ISO/IEC 28033 (under development)</h3>
+      <h3 className="type-block-title">The four schemes in ISO/IEC 28033</h3>
       <p className="text-xs text-muted-foreground">
         Every ciphertext carries a small random error (&ldquo;noise&rdquo;). Additions grow it a
         little and multiplications grow it a lot. Once it is too large, decryption fails.{' '}
         <strong>Bootstrapping</strong> refreshes the noise by running decryption homomorphically
-        under an encrypted copy of the key. All four schemes are being standardized in ISO/IEC
-        28033, which the Library records as under development; the current stage of each part is not
-        sourced in the Library (see section 7).
+        under an encrypted copy of the key. ISO/IEC 28033 covers all four schemes. Part 4, on
+        arithmetic based on look-up table evaluation (the TFHE family), was published on 14 December
+        2026 (see section 7 for the other parts).
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -692,11 +692,11 @@ export const FheKeysOperationsSection: React.FC = () => (
         meaningless without its exact parameter set.
       </p>
       <p className="text-xs text-muted-foreground">
-        No standard defines an FHE mechanism either. This lab&apos;s HSM therefore serves FHE key
-        custody as vendor-defined PKCS#11 mechanisms, for key generation, public-key derivation and
-        decryption, listed in its mechanism list and carried over KMIP&apos;s PKCS_11 operation. It
-        offers no FHE encryption mechanism: the data owner encrypts under the public key itself (
-        <EvidenceCite of="scoringX86VmKmip">CKKS run over KMIP</EvidenceCite>,{' '}
+        The PKCS#11 standard defines no FHE mechanism either. This lab&apos;s HSM therefore serves
+        FHE key custody as vendor-defined PKCS#11 mechanisms, for key generation, public-key
+        derivation and decryption, listed in its mechanism list and carried over KMIP&apos;s PKCS_11
+        operation. It offers no FHE encryption mechanism: the data owner encrypts under the public
+        key itself (<EvidenceCite of="scoringX86VmKmip">CKKS run over KMIP</EvidenceCite>,{' '}
         <EvidenceCite of="tfheLoanKmip">TFHE run over KMIP</EvidenceCite>).
       </p>
     </div>
@@ -1389,7 +1389,7 @@ export const FheImplementationsSection: React.FC<{
     <div className="space-y-2">
       <h3 className="type-block-title flex items-center gap-2">
         <Server size={16} className="text-primary" />
-        Open-source implementations of the ISO/IEC 28033 draft schemes
+        Open-source implementations of the ISO/IEC 28033 schemes
       </h3>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">

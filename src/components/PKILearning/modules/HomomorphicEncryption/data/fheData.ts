@@ -46,7 +46,7 @@ export const FHE_SCHEMES: FheScheme[] = [
   },
   {
     id: 'tfhe',
-    name: 'TFHE / CGGI (and FHEW)',
+    name: 'TFHE / CGGI (building on FHEW, 2015)',
     year: 2016,
     dataType: 'Bits and small integers',
     bestFor: 'Arbitrary functions via lookup tables, comparisons, branching logic',
@@ -238,8 +238,8 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     schemes: 'BFV',
     wasm: 'Rust library; no supported browser package documented here',
     caveat: 'Listed for coverage; this module has no local performance or interoperability run',
-    currentVersion: '0.1.1',
-    checkedOn: '2026-10-17',
+    currentVersion: '0.2.0',
+    checkedOn: '2026-12-26',
     url: 'https://github.com/tlepoint/fhe.rs',
   },
 ]

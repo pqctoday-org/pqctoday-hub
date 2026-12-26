@@ -91,9 +91,9 @@ export const ALGORITHM_USES: AlgorithmUse[] = [
   {
     algorithm: 'Falcon (planned FN-DSA / FIPS 206)',
     kind: 'PQC signature',
-    uses: ['fft', 'keccak'],
+    uses: ['fft', 'ntt', 'keccak'],
     hotspots: ['fft'],
-    note: 'Floating-point FFT sampling for signing (hard to accelerate safely) plus SHAKE256 hashing.',
+    note: 'Floating-point FFT sampling for signing (hard to accelerate safely), an NTT with q = 12,289 for verification, plus SHAKE256 hashing.',
   },
   {
     algorithm: 'RSA / ECDSA / ECDH',
@@ -122,7 +122,7 @@ export const AGILITY_STRATEGIES: AgilityStrategy[] = [
   {
     title: 'Accelerate shared building blocks, not whole algorithms',
     plain:
-      'One Keccak engine serves ML-KEM, ML-DSA and SLH-DSA-SHAKE; one NTT engine serves both lattice schemes. A new algorithm built from the same blocks gets faster for free.',
+      'One Keccak engine serves ML-KEM, ML-DSA and SLH-DSA-SHAKE; one NTT engine that supports both moduli serves both lattice schemes. A new algorithm built from the same blocks gets faster for free.',
     ours: 'Our first plan did exactly this — but a per-hash Keccak engine lost to the CPU (1,481 µs fixed cost per call). Building blocks only pay off when each call carries a lot of work.',
   },
   {
