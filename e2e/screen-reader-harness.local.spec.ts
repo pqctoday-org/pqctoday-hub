@@ -69,7 +69,9 @@ async function installLiveRegionObserver(page: Page) {
           if (added instanceof Element) {
             if (isLive(added)) record(added)
             added
-              .querySelectorAll('[role="alert"], [role="status"], [aria-live="polite"], [aria-live="assertive"]')
+              .querySelectorAll(
+                '[role="alert"], [role="status"], [aria-live="polite"], [aria-live="assertive"]'
+              )
               .forEach(record)
           }
         }
@@ -89,7 +91,9 @@ async function readLiveAnnouncements(page: Page): Promise<string[]> {
 async function collectStructure(page: Page) {
   return page.evaluate(() => {
     const landmarks = Array.from(
-      document.querySelectorAll('header, nav, main, footer, aside, [role="banner"], [role="navigation"], [role="main"], [role="contentinfo"], [role="complementary"]')
+      document.querySelectorAll(
+        'header, nav, main, footer, aside, [role="banner"], [role="navigation"], [role="main"], [role="contentinfo"], [role="complementary"]'
+      )
     )
       .filter((el) => {
         const r = el.getBoundingClientRect()
@@ -107,11 +111,16 @@ async function collectStructure(page: Page) {
         return r.width > 0 && r.height > 0
       })
       .slice(0, 12)
-      .map((el) => `${el.tagName.toLowerCase()}: ${(el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 80)}`)
+      .map(
+        (el) =>
+          `${el.tagName.toLowerCase()}: ${(el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 80)}`
+      )
 
     // Detect visible interactive controls missing any accessible name
     const unlabelledControls: string[] = []
-    const controls = document.querySelectorAll('main button, main a[href], main input:not([type="hidden"]), main select, main textarea')
+    const controls = document.querySelectorAll(
+      'main button, main a[href], main input:not([type="hidden"]), main select, main textarea'
+    )
     for (const el of controls) {
       const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0) continue
@@ -129,7 +138,9 @@ async function collectStructure(page: Page) {
       }
       if (!hasForLabel && el.closest('label')) hasForLabel = true
       if (!text && !ariaLabel && !labelledBy && !title && !alt && !hasForLabel) {
-        unlabelledControls.push(`${el.tagName.toLowerCase()}.${(el.className || '').toString().slice(0, 40)}`)
+        unlabelledControls.push(
+          `${el.tagName.toLowerCase()}.${(el.className || '').toString().slice(0, 40)}`
+        )
       }
     }
 
@@ -297,9 +308,9 @@ test('02. Learn (/learn/pki-workshop): poster alt text, tabs, inline citation La
     }
 
     // Switch to Learn tab and check WCAG 2.5.3 Label in Name on citation badges
-    const learnTab = page.getByRole('tab', { name: /^Learn$/i }).or(
-      page.getByRole('button', { name: /^Learn$/i })
-    )
+    const learnTab = page
+      .getByRole('tab', { name: /^Learn$/i })
+      .or(page.getByRole('button', { name: /^Learn$/i }))
     if ((await learnTab.count()) > 0) {
       await learnTab.first().click()
       await page.waitForTimeout(300)
@@ -308,7 +319,9 @@ test('02. Learn (/learn/pki-workshop): poster alt text, tabs, inline citation La
 
     const labelMismatches = await page.evaluate(() => {
       const bad: string[] = []
-      const links = document.querySelectorAll('main a[aria-label], main button[aria-label]:not([aria-haspopup="listbox"])')
+      const links = document.querySelectorAll(
+        'main a[aria-label], main button[aria-label]:not([aria-haspopup="listbox"])'
+      )
       for (const el of links) {
         const visible = (el.textContent ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
         const aria = (el.getAttribute('aria-label') ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
@@ -339,7 +352,9 @@ test('03. Quiz (/learn/quiz): live-region feedback & keyboard focus retention af
     }
 
     // Select an option and check answer
-    const option = page.locator('main button[role="radio"], main input[type="radio"], main [data-testid*="option"]').first()
+    const option = page
+      .locator('main button[role="radio"], main input[type="radio"], main [data-testid*="option"]')
+      .first()
     if ((await option.count()) > 0) {
       await option.click()
       const checkBtn = page.getByRole('button', { name: /Check Answer|Submit/i }).first()
