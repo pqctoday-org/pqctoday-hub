@@ -57,6 +57,8 @@ The PQC Algorithms: How They Work and How to Choose module reads the standardize
 - In FIPS 203, a key-encapsulation mechanism is a set of algorithms that two parties can use, under certain conditions, to establish a shared secret key over a public channel.
 - NIST SP 800-227 explains that in key agreement such as Diffie-Hellman both parties contribute to the shared secret key, whereas in key transport one party selects the key and transmits it.
 - NIST SP 800-227 notes that a KEM can be viewed as either key agreement or key transport depending on its encapsulation function; ML-KEM's shared secret depends on both Bob's randomness and Alice's encapsulation key.
+- NIST's post-quantum FAQ says that in its most widely used applications, Diffie-Hellman can be replaced by any secure KEM with an efficient key generation algorithm.
+- The same FAQ says that some properties of Diffie-Hellman, such as a secure exchange between two fixed (static) keys, appear difficult to reach with post-quantum methods.
 
 **How key generation, encapsulation, and decapsulation work**
 
@@ -65,6 +67,11 @@ The PQC Algorithms: How They Work and How to Choose module reads the standardize
 - Using the encapsulation key, the other party runs Encaps to produce a copy of the shared secret key and an associated ciphertext, then sends the ciphertext back.
 - The first party completes key establishment by running Decaps with the decapsulation key and the received ciphertext to produce a copy of the shared secret key.
 - In FIPS 203, when a re-encrypted ciphertext does not match the provided ciphertext, decapsulation performs an implicit rejection and outputs a hash of the ciphertext with a secret random value.
+
+**What IND-CCA2 security means**
+
+- IND-CCA2 is the security goal for ML-KEM: a ciphertext must still protect its shared secret when an attacker can have other ciphertexts of their choice decapsulated.
+- FIPS 203 says that the step from its inner scheme K-PKE to ML-KEM is crucial for reaching IND-CCA2 security, and that K-PKE must not be used on its own.
 
 **Parameter sets and sizes**
 

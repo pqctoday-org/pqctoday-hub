@@ -87,7 +87,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-090/s:ssh':
     'OpenSSH adopted hybrid key exchange, defaulting to ML-KEM-768 with X25519 in 10.0 and deriving shared secrets from both classical and PQC parts.',
   'LM-009/s:wireguard':
-    "Because WireGuard's fixed X25519 is quantum-vulnerable, Rosenpass adds a separate PSK exchange for quantum resistance while preserving WireGuard's simplicity and classical security.",
+    "WireGuard's fixed X25519 is quantum-vulnerable. Post-quantum protection can be added through the pre-shared key slot, as Rosenpass, Mullvad and IVPN do, or with an extra ML-KEM exchange in the handshake, as Tailscale does.",
   'LM-015/s:hardware-maintenance':
     'Hardware maintenance standards govern trusted facilities, authenticated firmware updates, key and media sanitisation, and how cryptographic changes affect validation status and agreements.',
   'LM-015/s:vendors':
