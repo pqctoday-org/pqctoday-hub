@@ -66,13 +66,7 @@ const CITES_ITS_SOURCE = new Map([
 ])
 
 /** Pictures not drawn or not yet seen by the owner. Empty before the release. */
-const AWAITING_PICTURES = new Set<string>([
-  'v2x_ai',
-  'robot_fleet',
-  'robot_fleet_ai',
-  'drone_link',
-  'drone_link_ai',
-])
+const AWAITING_PICTURES = new Set<string>([])
 
 /** Waiting for a saved copy of their source. Shrinks only. */
 const AWAITING_A_RECORD = new Set(['charging'])
