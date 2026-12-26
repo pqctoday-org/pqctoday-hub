@@ -1934,7 +1934,10 @@ function buildBats(count = 130) {
       3
     )
   )
-  const mat = new THREE.MeshBasicMaterial({ color: PALETTE.bat, side: THREE.DoubleSide })
+  const mat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(PALETTE.steel).multiplyScalar(0.35),
+    side: THREE.DoubleSide,
+  })
   const mesh = new THREE.InstancedMesh(wings, mat, count)
   mesh.frustumCulled = false
   const m = new THREE.Matrix4()

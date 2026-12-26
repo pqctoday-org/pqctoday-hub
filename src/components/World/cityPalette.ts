@@ -14,7 +14,6 @@ export const PALETTE = {
   yard: '#d9d6cc',
   island: '#d8dcc8',
   water: '#a8c9da',
-  bat: '#4a4f5c',
   rail: '#b9aea0',
   sleeper: '#8a6f57',
   steel: '#7d8894',
