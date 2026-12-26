@@ -35,6 +35,6 @@ export const DATA_FILENAMES: GeneratedDataFilenames = {
   algorithms: 'algorithms_transitions_11252026.csv',
   authoritativeSources: 'trusted_sources_12262026.csv',
   certificationXref: 'migrate_certification_xref_12212026.csv',
-  hsmCapabilityXref: 'migrate_hsm_capability_xref_10312026_r1.csv',
+  hsmCapabilityXref: 'migrate_hsm_capability_xref_12262026.csv',
   quiz: 'pqcquiz_12232026_r6.csv',
 }
