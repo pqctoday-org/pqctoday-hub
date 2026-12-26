@@ -96,12 +96,8 @@
       "id": "golden-7-bank-first-step",
       "question": "How should a bank start its PQC migration?",
       "expect": {
-        "state": "direct",
+        "state": "resources",
         "intent": "planning",
-        "directTag": "CMP:G7-CEG-PQC",
-        "directField": "definition",
-        "sourceLabel": "Answer drawn from",
-        "sourceTag": "CMP:G7-CEG-PQC",
         "firstGroup": "Learn",
         "toolsStartWith": ["TOOL:assess", "TOOL:report"]
       }
@@ -128,9 +124,8 @@
       "id": "rule-question-gets-no-bare-yes",
       "question": "What does CNSA 2.0 require?",
       "expect": {
-        "state": "direct",
-        "directTag": "LM-005",
-        "directField": "definition"
+        "state": "resources",
+        "noDirect": true
       }
     }
   ]

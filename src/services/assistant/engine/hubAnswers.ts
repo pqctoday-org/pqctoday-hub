@@ -722,6 +722,7 @@ export class HubAnswers {
       id,
       question: a.question,
       asks: a.asks,
+      ...(a.sources?.length ? { sources: a.sources } : {}),
       answer: `${a.status ? `${a.status}: ` : ''}${a.quote.join(a.quote.length > 2 && !a.flow ? '\n' : ' ')}`,
     }
   }

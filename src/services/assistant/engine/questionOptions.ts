@@ -14,6 +14,8 @@ export interface StoredQuestion {
   answer: string
   /** Other wordings of the question. */
   asks?: string[]
+  /** Records to read with the answer. */
+  sources?: string[]
 }
 /** Below this the stored question shares too little with what was asked: of 81 such options 2 answered it. */
 const MIN_SCORE = 0.4

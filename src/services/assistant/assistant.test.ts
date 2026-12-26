@@ -445,7 +445,9 @@ describe('lessons under their own name, plain matches, and questions nothing is 
 
   it('keeps a record that holds the name the question asks about, though it holds no other word of it', async () => {
     const a = held(await answer('who created sphincs+'))
-    expect(a.groups.flatMap((g) => g.rows.map((r) => r.title))).toContain('SPHINCS+ Team')
+    expect(a.groups.flatMap((g) => [...g.rows, ...g.more].map((r) => r.title))).toContain(
+      'SPHINCS+ Team'
+    )
   })
 })
 

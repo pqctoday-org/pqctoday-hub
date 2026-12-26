@@ -29,6 +29,8 @@ export interface KnowledgeTextEntry {
     quote: string[]
     flow?: boolean
     status?: string
+    /** Records to read with the answer: what it rests on, and where to go on. */
+    sources?: string[]
   }[]
   [k: string]: unknown
 }

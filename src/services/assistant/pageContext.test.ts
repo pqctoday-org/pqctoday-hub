@@ -34,10 +34,8 @@ const rest = (a: Held) =>
     groups: undefined,
     overview:
       'overview' in a && a.overview
-        ? {
-            ...a.overview,
-            items: [...a.overview.items].sort((x, y) => x.tag.localeCompare(y.tag)),
-          }
+        ? // it sums up the first rows, so the page's own lesson may come into it
+          { ...a.overview, items: a.overview.items.length }
         : undefined,
   })
 const sorted = (g: { rows: string[]; more: string[] }) => [...g.rows, ...g.more].sort()

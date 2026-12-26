@@ -40,6 +40,7 @@ import { hasCveCue, queryCves } from './engine/cveReader'
 import { queryProductList } from './engine/productListReader'
 import { queryLinks } from './engine/linkReader'
 import { notStatable, offTopic } from './engine/answerFit'
+import { isPlainLookup } from './engine/plainLookup'
 import { UNCHECKED } from './engine/statementReader'
 import { queryWorldAndCity, type WorldCityData } from './engine/worldCityReader'
 
@@ -326,6 +327,8 @@ const namesHubTerm = (
   names.some(
     (n) => n.ids.some((id) => /^(?:GL|ALG|CMP|LIB):/.test(id)) && /[\d-]|\b\w{2,}\s\w/.test(n.text)
   )
+/** Questions whose stored resources are listed. */
+const WITH_SOURCES = 2
 /** Rows a group shows before "show more". */
 const SHOWN = 3
 /**
@@ -545,7 +548,16 @@ export async function answerOnThisThread(
   const listHit = linkHit ?? productListHit
   // a question the Hub offered itself, or one asked in the same words: the answer stored with it
   const storedHit = keepDirectNameCard ? null : loaded.hub.questions().answerTo(question)
-  const specialHit = storedHit ? null : (worldHit ?? cveHit ?? certMipHit ?? listHit)
+  // a value read from the records is given only for a plain lookup; for any other question it is a resource
+  const plain = (field: string | null, value: string, id: string) =>
+    isPlainLookup(question, field, () =>
+      loaded.hub.covers(question, value, loaded.labelOf(id)?.title ?? '')
+    )
+  const readHit = storedHit ? null : (worldHit ?? cveHit ?? certMipHit ?? listHit)
+  const specialHit =
+    readHit && plain(readHit.field, `${readHit.value} ${readHit.rowExtract}`, readHit.id)
+      ? readHit
+      : null
 
   const REVISION_QUERY_RE =
     /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
@@ -661,6 +673,9 @@ export async function answerOnThisThread(
     (unstatable ||
       (!specialHit &&
         candidate !== exactFaqHit &&
+        !plain(candidate.field, candidate.value, candidate.id)) ||
+      (!specialHit &&
+        candidate !== exactFaqHit &&
         !('exact' in candidate && candidate.exact) &&
         !TABLES.has(candidate.reader) &&
         !NAMED.has(candidate.reader) &&
@@ -711,6 +726,8 @@ ${meant.hit.answer}`,
   const olderFits =
     !unstatable &&
     (!raw.direct ||
+      plain(raw.direct.field ?? null, String(raw.direct.value), String(raw.direct.tag))) &&
+    (!raw.direct ||
       !LOOSE.has(String(raw.direct.field ?? '')) ||
       fits(String(raw.direct.value), String(raw.direct.tag)))
   const closest =
@@ -739,6 +756,16 @@ ${meant.hit.answer}`,
     return rawRow ? [toRow(rawRow, loaded)] : []
   })
   const priorityLinks = new Set<string>()
+  // the questions the visitor most likely means bring the resources stored with them, whether or not an answer is shown
+  const meantQuestions = [storedHit, meant.hit, ...meant.offer].flatMap((q) => q ?? [])
+  for (const id of new Set(meantQuestions.slice(0, WITH_SOURCES).flatMap((q) => q.sources ?? []))) {
+    const rec = loaded.core.records.find((r) => r.id === id)
+    const rawRow = rec ? loaded.rowOf(id, clip(rec.extract ?? rec.label)) : null
+    if (!rawRow) continue
+    const row = toRow(rawRow, loaded)
+    priorityLinks.add(row.link)
+    if (!checkRows.some((r) => r.link === row.link)) checkRows.push(row)
+  }
   // what the closest records say about the question, each with its own words
   const statementLinks = new Set<string>()
   if (!(intent === 'name' && !suppressNameCard)) {
