@@ -163,10 +163,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             <strong className="text-destructive">Impact:</strong> Every public-key algorithm based
             on integer factorization or discrete logarithms — RSA, DSA, ECDSA, ECDH, EdDSA, DH —
             provides <strong>zero security</strong> against a quantum adversary. Key size increases
-            do not help because standard implementations of Shor&apos;s algorithm scale polynomially
-            as O(n³) for an n-bit key (and asymptotically even faster, as O(n² log n log log n)).
-            Doubling the key length only multiplies the quantum work by about eight, since 2³ equals
-            8.
+            do not help because Shor&apos;s algorithm scales polynomially.
           </p>
         </div>
       </section>
@@ -391,12 +388,10 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             <div className="text-2xl mb-1">🔓</div>
             <div className="text-sm font-bold text-primary mb-1">Phase 3: Decrypt</div>
             <p className="text-xs text-muted-foreground">
-              Many encrypted network sessions use classical public-key key establishment (such as
-              ECDH or RSA) to set up the symmetric keys that encrypt the session data. If
-              Shor&apos;s algorithm recovers the classical key-establishment secret from a recorded
-              session, the attacker can derive the symmetric traffic keys and decrypt data protected
-              only by that session. This does not cover every encrypted archive or sessions with
-              effective post-quantum key establishment.
+              If Shor&apos;s algorithm can recover the recorded session&apos;s classical key
+              establishment secret, the attacker can derive its traffic keys and decrypt data
+              protected only by that session. This does not cover every encrypted archive or
+              sessions with effective post-quantum key establishment.
             </p>
           </div>
         </div>

@@ -65,13 +65,10 @@ const Step1WhyPQC: React.FC = () => {
               the key exchange.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Bulk data is encrypted with a symmetric cipher such as AES, which is far more
-              resistant to quantum attacks than public-key algorithms, though some agencies require
-              256-bit keys for extra margin against Grover&apos;s algorithm. However, public-key
-              algorithms like RSA or ECDH establish the shared session key, so breaking that
-              recorded key exchange would reveal the key and expose the encrypted data. For
-              sensitive data with long lifespans, such as health records or state secrets, migration
-              must start well before any such computer could exist.
+              Bulk data is encrypted with a symmetric cipher such as AES, while RSA or ECDH
+              establishes the session key, so breaking the recorded key exchange would expose the
+              data. For sensitive data with long lifespans, such as health records or state secrets,
+              migration must start well before any such computer could exist.
             </p>
           </div>
 
@@ -387,7 +384,7 @@ const Step4WhoNeedsToAct: React.FC = () => {
       name: 'Blockchain & Crypto',
       urgency: 'High',
       reason:
-        'Both Bitcoin and Ethereum use elliptic-curve digital signatures (ECDSA on the secp256k1 curve). A sufficiently large, fault-tolerant quantum computer could recover private signing keys from public keys to forge signatures and steal funds.',
+        'Both Bitcoin and Ethereum use ECDSA on the secp256k1 curve, whose signing keys a sufficiently large, fault-tolerant quantum computer could recover if one is built.',
     },
     {
       name: 'IoT & Automotive',
