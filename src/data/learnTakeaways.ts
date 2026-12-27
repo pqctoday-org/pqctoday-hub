@@ -127,7 +127,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-021/s:openssl':
     "OpenSSL's EVP API keeps call patterns consistent across native OpenSSL 3.5+ or oqsprovider PQC, though identifiers, buffer sizes, encodings, and negotiation still change.",
   'LM-021/s:pkcs11':
-    'This C API standard for hardware cryptographic tokens adds PQC mechanisms in v3.2, but requires mandatory sessions that frequently cause implementation bugs.',
+    'This C API standard for hardware cryptographic tokens adds PQC mechanisms in v3.2, but requires sessions that your code must open and manage.',
   'LM-021/s:pqc-libs':
     'Open-source PQC libraries span C, C++, Rust, and Java/.NET, differing in target environments, maintenance status, and FIPS validation paths.',
   'LM-021/s:pqc-roadmap':

@@ -91,7 +91,7 @@ export const OPEN_SOURCE_SECURITY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K1374-11',
-          text: 'The EU Cyber Resilience Act requires manufacturers that identify a vulnerability in an integrated open-source component to report it to the maintainer and remediate it; where appropriate, manufacturers that develop a software or hardware modification must share the relevant code or documentation.',
+          text: 'The EU Cyber Resilience Act requires manufacturers that identify a vulnerability in an integrated open-source component to report it to the maintainer and remediate it; manufacturers that develop a software or hardware modification to address it must share the relevant code or documentation, where appropriate in a machine-readable format.',
           sourceId: 'EU-CRA-REG-2024-2847',
           edition: 'EU Cyber Resilience Act (CRA) — Regulation EU 2024/2847, 2024-10',
           locator: 'Article 13(6) Obligations of manufacturers, PDF page 36',
@@ -105,11 +105,11 @@ export const OPEN_SOURCE_SECURITY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K1374-12',
-          text: 'NIST FIPS 140-3 Implementation Guidance requires a cryptographic module’s ML-KEM implementation to show compliance with FIPS 203 and SP 800-227; in an approved ML-KEM hybrid scheme, a non-approved non-ML-KEM cannot be offered as an independent approved service, such as a separate API call in a software library.',
+          text: 'NIST FIPS 140-3 Implementation Guidance requires a cryptographic module’s ML-KEM implementation to show compliance with FIPS 203 and SP 800-227; in an approved ML-KEM hybrid scheme, a non-approved algorithm combined with ML-KEM cannot be offered as an independent approved service, such as a separate API call in a software library.',
           sourceId: 'NIST-FIPS140-3-IG-PQC',
           edition:
-            'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-08',
-          locator: 'Section D.S Key Encapsulation Mechanisms, PDF page 223',
+            'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-12',
+          locator: 'Section D.S Key Encapsulation Mechanisms, PDF page 227',
         },
       ],
     },

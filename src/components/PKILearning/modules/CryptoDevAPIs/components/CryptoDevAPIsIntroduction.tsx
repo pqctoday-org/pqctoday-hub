@@ -94,7 +94,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             {[
               {
                 title: 'Provider / Plugin Model',
-                desc: 'Algorithm implementations are pluggable. Your application code stays the same; the provider changes. This is the foundation of crypto agility.',
+                desc: 'Algorithm implementations are pluggable. Your application code can stay the same while the provider changes, as long as the new algorithm fits the same API; ML-KEM, for example, needs KEM calls and different buffer sizes. This is the foundation of crypto agility.',
               },
               {
                 title: 'Key Lifecycle',
@@ -106,11 +106,11 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               },
               {
                 title: 'Opaque Handles vs Raw Material',
-                desc: 'Whether a key can be extracted is a property of the key and the module policy, not of the word "hardware". PKCS#11 expresses it with CKA_SENSITIVE and CKA_EXTRACTABLE; a Luna HSM, for example, creates keys non-extractable by default (they can be cloned to another HSM partition) unless you create them extractable. A FIPS 140 level does not set that policy: FIPS 140-2 allows keys to leave a Level 3 module in encrypted form. Design for opaque handles throughout and check the actual module policy.',
+                desc: 'Whether a key can be extracted is a property of the key and the module policy, not of the word "hardware". PKCS#11 expresses it with CKA_SENSITIVE and CKA_EXTRACTABLE; a Luna HSM, for example, creates keys non-extractable by default (they can be cloned to another HSM partition) unless you create them extractable. A FIPS 140 level does not set that policy: FIPS 140-2, now superseded by FIPS 140-3, allows keys to leave a Level 3 module in encrypted form. Design for opaque handles throughout and check the actual module policy.',
               },
               {
                 title: 'Session / Context Management',
-                desc: 'Operations happen in contexts (JCA Signature, EVP_MD_CTX, PKCS#11 Session). Initialize → Update → Finalize is the universal pattern.',
+                desc: 'Operations happen in contexts (JCA Signature, EVP_MD_CTX, PKCS#11 Session). Initialize → Update → Finalize is the common pattern for streaming data, but OpenSSL signs with ML-DSA in one shot, and KEMs use encapsulate and decapsulate calls.',
               },
             ].map((item) => (
               <li key={item.title} className="flex gap-3">
@@ -140,11 +140,11 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             <code className="text-primary font-mono text-sm">KeyPairGenerator</code>,{' '}
             <code className="text-primary font-mono text-sm">Cipher</code>,{' '}
             <code className="text-primary font-mono text-sm">Signature</code>) delegate to pluggable
-            Provider implementations registered at startup.
+            Provider implementations registered at startup or at runtime.
           </p>
           <p className="text-muted-foreground">
-            <InlineTooltip term="Bouncy Castle">Open-source Java/.NET crypto library</InlineTooltip>{' '}
-            plays a dual role: as a JCA provider (
+            <InlineTooltip term="Bouncy Castle">Bouncy Castle</InlineTooltip>, an open-source crypto
+            library for Java and .NET, plays a dual role: as a JCA provider (
             <code className="text-primary font-mono text-sm">new BouncyCastleProvider()</code>{' '}
             registered via{' '}
             <code className="text-primary font-mono text-sm">Security.addProvider()</code>), and as
@@ -192,10 +192,11 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             <InlineTooltip term="oqsprovider">
               OpenSSL provider for PQC algorithms (liboqs)
             </InlineTooltip>
-            . Either way, the EVP call pattern stays the same when you switch to PQC. What still
-            changes: the algorithm identifier, key, signature and ciphertext sizes (and the buffers
-            and storage that hold them), key encodings, TLS group and signature negotiation, and the
-            error paths for peers or builds that lack the algorithm.
+            . Either way, your code stays on the EVP API when you switch to PQC, but some calls
+            differ: ML-KEM uses EVP_PKEY_encapsulate and EVP_PKEY_decapsulate, and ML-DSA signs in
+            one shot. What still changes: the algorithm identifier, key, signature and ciphertext
+            sizes (and the buffers and storage that hold them), key encodings, TLS group and
+            signature negotiation, and the error paths for peers or builds that lack the algorithm.
           </p>
           <SectionQuestions section="openssl" />
         </LearnSection>
@@ -210,13 +211,16 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
         >
           <p className="text-muted-foreground">
             <strong className="text-foreground">PKCS#11</strong> is a C API standard for
-            communicating with cryptographic tokens (HSMs, smart cards, TPMs). The key objects are
-            Slots, Tokens, and Sessions. Operations follow the pattern:{' '}
+            communicating with cryptographic tokens (HSMs, smart cards, TPMs). The main concepts are
+            Slots (logical readers that may contain a token), Tokens (the logical view of a
+            cryptographic device), and Sessions (logical connections between an application and a
+            token). Operations follow the pattern:{' '}
             <code className="text-primary font-mono text-sm">C_Initialize</code> →{' '}
             <code className="text-primary font-mono text-sm">C_GetSlotList</code> →{' '}
             <code className="text-primary font-mono text-sm">C_OpenSession</code> →{' '}
             <code className="text-primary font-mono text-sm">C_Login</code> →{' '}
             <code className="text-primary font-mono text-sm">C_GenerateKeyPair</code> →{' '}
+            <code className="text-primary font-mono text-sm">C_SignInit</code> →{' '}
             <code className="text-primary font-mono text-sm">C_Sign</code>.
           </p>
           <p className="text-muted-foreground">
@@ -233,8 +237,8 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               Key Distinction from Other APIs
             </div>
             <p className="text-sm text-muted-foreground">
-              PKCS#11 sessions are mandatory — unlike JCA or OpenSSL, every operation requires an
-              open session, so your code has to manage sessions.
+              PKCS#11 sessions are mandatory — unlike JCA or OpenSSL, every key or cryptographic
+              operation requires an open session, so your code has to manage sessions.
             </p>
           </div>
           <SectionQuestions section="pkcs11" />
@@ -258,14 +262,16 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             private keys can live in software, TPM, or HSM without changing application code.
           </p>
           <p className="text-muted-foreground">
-            CNG integrates with the Windows certificate store and is the foundation for Windows FIPS
-            mode. Microsoft lists ML-KEM and ML-DSA BCRYPT identifiers beginning with Windows 11
-            24H2 for desktop apps. Verify support on the target build and provider. A BCRYPT
-            primitive does not establish persisted-key support through NCrypt/KSP, certificate
-            support, or TLS negotiation through Schannel. SLH-DSA has an identifier but is not
-            implemented by the default CNG provider. Do not infer FIPS validation from an algorithm
-            identifier; check the exact module certificate and approved-mode scope for the target
-            system.
+            CNG integrates with the Windows certificate store and underlies Windows FIPS mode, a
+            legacy setting that Microsoft no longer recommends or requires. Microsoft lists ML-KEM
+            and ML-DSA BCRYPT identifiers beginning with Windows 11 24H2 for desktop apps. Verify
+            support on the target build and provider. A BCRYPT primitive does not establish
+            persisted-key support through NCrypt/KSP, certificate support, or TLS negotiation
+            through Schannel. The latest Windows 11 24H2 and Windows Server 2025 builds do offer
+            ML-KEM groups in Schannel, but they are disabled by default. SLH-DSA has an identifier
+            but is not implemented by the default CNG provider. Do not infer FIPS validation from an
+            algorithm identifier; check the exact module certificate and approved-mode scope for the
+            target system.
           </p>
           <SectionQuestions section="cng" />
         </LearnSection>
@@ -302,7 +308,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                   '+ Community-audited, transparent, large ecosystem',
                   '+ Zero licensing cost; PQC support often first here',
                   '− No SLA; vulnerability timing depends on maintainers',
-                  '✓ OpenSSL, Bouncy Castle, liboqs for most use cases',
+                  '✓ OpenSSL and Bouncy Castle for most use cases; liboqs only for research and prototyping',
                 ],
               },
               {
@@ -447,7 +453,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 lang: 'Java / Kotlin',
                 libs: ['JCA/JCE', 'Bouncy Castle', 'JCProv'],
-                pqc: 'JDK 24+ built-in ML-KEM and ML-DSA (JDK 25 LTS; Oracle JDK 21.0.13+ / 17.0.21+); BC 1.79+ adds SLH-DSA and more',
+                pqc: 'JDK 24+ built-in ML-KEM and ML-DSA (JDK 25 LTS; Oracle JDK 21.0.13+ / 17.0.21+); BC Java 1.79+ adds SLH-DSA and more',
                 note: 'Oracle feature backports are in 21.0.13 and 17.0.21; as of 17 Nov 2026, current Oracle security updates are 25.0.5.1, 21.0.13.1 and 17.0.21.1. Thales Luna has separate JCA (Luna JSP) and PKCS#11-wrapper (JCPROV) routes',
               },
               {

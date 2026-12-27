@@ -37,7 +37,7 @@ export const STATIC_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B demonstrates a code development pipeline that runs queries from a command-line tool, an IDE plugin, or pull-request automation to detect vulnerable algorithms in a codebase.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 4.1.1 Protecting the Code Development Pipeline, PDF p. 34',
         },
         {
@@ -46,7 +46,8 @@ export const STATIC_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           sourceId: 'OMB-M-26-15',
           edition:
             'OMB Memorandum M-26-15 — Execution of the Migration to Post-Quantum Cryptography, 2026-06',
-          locator: 'Section 6 Leveraging Automation for Discovery and Enforcement, PDF p. 9',
+          locator:
+            'Appendix A, Section 6 Leveraging Automation for Discovery and Enforcement, PDF p. 9',
         },
       ],
     },
@@ -67,7 +68,7 @@ export const STATIC_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B identifies the need for a common format to represent normalized discovery reports, noting that consolidating vulnerable algorithm discovery reports with other cybersecurity product reports enables enterprise-level risk management.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator:
             'Section 4.1.4 Common Output Elements for Identifying Vulnerable Systems, PDF p. 37',
         },
@@ -77,7 +78,8 @@ export const STATIC_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           sourceId: 'OMB-M-26-15',
           edition:
             'OMB Memorandum M-26-15 — Execution of the Migration to Post-Quantum Cryptography, 2026-06',
-          locator: 'Section 6 Leveraging Automation for Discovery and Enforcement, PDF p. 9',
+          locator:
+            'Appendix A, Section 6 Leveraging Automation for Discovery and Enforcement, PDF p. 9',
         },
       ],
     },
@@ -90,8 +92,8 @@ export const STATIC_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           id: 'S0883-15',
           text: 'The OWASP CycloneDX CBOM guide notes that with cryptographic agility, algorithms are less commonly fixed in software and are instead configured during deployment or negotiated in each network protocol session.',
           sourceId: 'OWASP-CycloneDX-CBOM-Guide',
-          edition: 'OWASP CycloneDX: CBOM Authoritative Guide, 2023-06',
-          locator: "Section 'Identify quantum unsafe and weak cryptography'",
+          edition: 'OWASP CycloneDX: Authoritative Guide to CBOM, Second Edition, 2025-10',
+          locator: "Section 'Post-Quantum Cryptography (PQC) Readiness', p. 7",
         },
         {
           id: 'S0883-16',
