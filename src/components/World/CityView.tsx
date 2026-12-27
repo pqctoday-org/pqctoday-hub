@@ -1325,6 +1325,13 @@ export function CityView({
       lastTickNow = now
       if (!reducedMotion && !document.hidden) {
         const elapsedSec = (now - trainStart) / 1000
+        // Slowly rotate the sun so architectural shadows and glass reflections sweep across the City.
+        const sunAngle = elapsedSec * 0.07 + 0.64
+        sun.position.set(
+          Math.cos(sunAngle) * 62,
+          72 + 14 * Math.sin(sunAngle * 0.5),
+          Math.sin(sunAngle) * 62
+        )
         stepRoadTraffic(roadVehicles, dt)
         for (const s of spinners) s.rotation.y += 0.01
         // Smooth shuttle along the railway with a gentle stop beside the train station.
