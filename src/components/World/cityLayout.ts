@@ -224,15 +224,10 @@ export interface MachineLink {
   useCaseId: string
 }
 export const MACHINES = {
-  cabUpdate: {
-    label: 'Driverless cab: software updates',
+  cab: {
+    label: 'Driverless cab: who controls the fleet',
     buildingId: 'street-car',
-    useCaseId: 'auto-secure-boot',
-  },
-  cabRoad: {
-    label: 'Driverless cab: road messages',
-    buildingId: 'street-car',
-    useCaseId: 'auto-v2x',
+    useCaseId: 'auto-telematics-authentication',
   },
   robot: {
     label: 'Humanoid robot: who gives it commands',
@@ -442,10 +437,10 @@ export function cityPieces(): Piece[] {
   const southAvenue = SOUTH_GRID_Z[0] - PITCH / 2
   const northAvenue = NORTH_GRID_Z[3] + PITCH / 2
   for (const [x, z, turn, opens] of [
-    [22, southAvenue + ROAD / 4, 0, MACHINES.cabUpdate],
-    [-36, southAvenue - ROAD / 4, Math.PI, MACHINES.cabRoad],
-    [46, northAvenue - ROAD / 4, Math.PI, MACHINES.cabUpdate],
-    [ROAD / 4, -20, Math.PI / 2, MACHINES.cabRoad],
+    [22, southAvenue + ROAD / 4, 0, MACHINES.cab],
+    [-36, southAvenue - ROAD / 4, Math.PI, MACHINES.cab],
+    [46, northAvenue - ROAD / 4, Math.PI, MACHINES.cab],
+    [ROAD / 4, -20, Math.PI / 2, MACHINES.cab],
   ] as const)
     pieces.push({ model: 'robocab', x, z, turn, width: 3.6, opens })
   for (const [x, z] of [

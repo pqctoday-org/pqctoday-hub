@@ -2245,6 +2245,97 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     ],
   },
   {
+    id: 'cab_fleet_control',
+    title: 'The cabs obey a false control center',
+    kind: 'quantum',
+    useCaseId: 'auto-telematics-authentication',
+    recordId: 'UNECE-WP29-R155',
+    cause:
+      'A future quantum computer recovers the private key behind the fleet control center\u2019s certificate. An attacker who can intercept the cabs\u2019 connections can then pose as the control center.',
+    gain: {
+      actor: 'Saboteur',
+      gain: 'They send cabs to the wrong places and stop them in traffic.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'The cabs check the control center',
+        text: 'The driverless cabs check the control center\u2019s certificate and signature before they take a route or an order to pull over.',
+        image: 'cab_fleet_control-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'A false control center is accepted',
+        text: 'The cabs accept orders from a control center that is not the operator\u2019s.',
+        image: 'cab_fleet_control-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The attacker directs the fleet',
+        text: 'With the recovered key, the attacker intercepts the cabs\u2019 connections and sends false routes and stop orders.',
+        image: 'cab_fleet_control-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'The operator loses its fleet',
+        text: 'Cabs go to the wrong places or pull over in traffic, and the operator takes the fleet out of service. In this City each cab still does its own driving, so the attacker directs the cabs but does not steer them.',
+        image: 'cab_fleet_control-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The control center\u2019s certificates and connections move to post-quantum signatures. The standard for using them in these connections is still a draft.',
+        role: 'architect',
+        lesson: 'automotive-pqc',
+        image: 'cab_fleet_control-fix.webp',
+      },
+    ],
+  },
+  {
+    id: 'cab_fleet_control_ai',
+    title: 'The real control center sends false orders',
+    kind: 'ai',
+    useCaseId: 'auto-telematics-authentication',
+    recordId: 'CARMAKER-REPORT-PENDING',
+    cause:
+      'AI helps an attacker find a flaw in the staff website that runs the fleet, so harmful orders go out from the genuine control center.',
+    gain: { actor: 'Extortionist', gain: 'They stop the fleet and demand money to release it.' },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'Staff run the fleet from one website',
+        text: 'Signed-in staff send routes and stop orders to the driverless cabs.',
+        image: 'cab_fleet_control_ai-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'Orders nobody approved',
+        text: 'The cabs follow orders from the real control center that none of its staff sent.',
+        image: 'cab_fleet_control_ai-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'In through the staff website',
+        text: 'With AI help, the attacker finds a flaw in the website\u2019s sign-in and takes over a staff account. No key is broken.',
+        image: 'cab_fleet_control_ai-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'The fleet is held for ransom',
+        text: 'Cabs pull over across the City until the operator regains control. In 2024, researchers got into a carmaker\u2019s staff website and could unlock and start customers\u2019 cars. The flaw was fixed, and their report does not mention AI.',
+        image: 'cab_fleet_control_ai-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'A well-tested sign-in keeps attackers out. Limited staff accounts, and a second person\u2019s approval for fleet-wide orders, reduce the harm if one account is taken over. Post-quantum signatures do not fix this one.',
+        role: 'ops',
+        lesson: 'automotive-pqc',
+        image: 'cab_fleet_control_ai-fix.webp',
+      },
+    ],
+  },
+  {
     id: 'vehicle_update_ai',
     title: 'A harmful update carries the genuine signature',
     kind: 'ai',
