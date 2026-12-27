@@ -569,8 +569,8 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-warning mb-1">3. Proof-only handshake</div>
               <p className="text-xs text-muted-foreground">
-                The TLS server presents its certificate (including its 1,312 B public key) with a
-                23-hash inclusion proof (736 B), then signs the handshake (2,420 B
+                The TLS server presents its certificate (including its 1,312 B ML-DSA-44 public key)
+                with a 23-hash inclusion proof (736 B), then signs the handshake (2,420 B
                 CertificateVerify). The client verifies the proof against its cached landmark root.
               </p>
             </div>
