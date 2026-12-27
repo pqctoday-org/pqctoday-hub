@@ -374,7 +374,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'retire-classical-algorithms-before-quantum-computers-break',
     question: 'Why retire classical algorithms before quantum computers can break RSA?',
     answer: [
-      'No, retiring classical algorithms early addresses active data collection, downgrade risks, long upgrade timelines, and binding federal deadlines rather than security theater.',
+      'Retiring classical algorithms early addresses active data collection, downgrade risks, long upgrade timelines, and binding federal deadlines rather than security theater.',
       'NIST explains that attackers can collect encrypted data today and decrypt it later once quantum technology matures, putting long-lived sensitive information at risk now.',
       'Cloudflare explains that in IPsec, an on-path attacker can downgrade a connection back to classical algorithms so that a quantum computer can attack it.',
       'NIST also notes that moving from a standard to full integration can take 10 to 20 years, and it disallows quantum-vulnerable public-key algorithms after 2035.',
