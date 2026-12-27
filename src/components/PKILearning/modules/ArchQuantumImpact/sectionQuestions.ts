@@ -394,4 +394,62 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       "Agency guidance still differs during transition, as Germany's BSI recommends using post-quantum schemes only in hybrid combination with classical schemes whenever possible.",
     ],
   },
+  {
+    section: 'why-it-matters',
+    id: 'quics-anti-amplification-limit-delay-stall-post',
+    question:
+      "How does QUIC's anti-amplification limit delay or stall post-quantum certificate handshakes?",
+    answer: [
+      "Under RFC 9000, QUIC, a UDP-based transport protocol, bars servers from sending more than three times the bytes received before confirming the client's address.",
+      'Post-quantum certificate chains are several times larger than classical chains, so they can overflow this initial budget and force extra network round trips.',
+      'RFC 9000 warns that if an initial or handshake packet from the server is lost, the handshake can deadlock unless the client sends again on a timeout.',
+      'Mitigations include padding client initial packets to raise the server budget, validating addresses with Retry packet tokens, compressing certificates under RFC 8879, or using Merkle Tree Certificates.',
+    ],
+  },
+  {
+    section: 'system-design-standards',
+    id: 'attacker-silently-downgrade-hybrid-tls-vpn-connection',
+    question: 'Can an attacker silently downgrade a hybrid TLS or VPN connection?',
+    answer: [
+      'No, an attacker cannot silently downgrade a hybrid TLS 1.3 or IPsec VPN handshake when both peers support hybrid mode and authenticate their negotiation.',
+      'In TLS 1.3, the handshake signature and Finished message authentication code verify the full negotiation, preventing an on-path attacker from altering chosen key exchange groups.',
+      'In IPsec VPNs using IKEv2, the Internet Key Exchange protocol, peers sign the initial negotiation messages and authenticate intermediate key exchanges inside the final authentication step.',
+      'However, ETSI notes that backwards-compatible deployments still permitting legacy algorithms can expose downgrade risks unless policies strictly require hybrid protection.',
+    ],
+  },
+  {
+    section: 'system-design-standards',
+    id: 'you-validate-mixed-certificate-chain-classical-root',
+    question: 'How do you validate a mixed certificate chain with a classical root and ML-DSA?',
+    answer: [
+      "Standard X.509 path validation checks each certificate in a chain using its issuer's public key and signature algorithm, so a mixed chain follows the same procedure.",
+      'Under RFC 5280, the validator starts with the trusted root Certificate Authority (CA) key and algorithm, such as RSA or ECDSA, to verify the first certificate.',
+      "After each valid certificate, the validator updates its working key and algorithm to that certificate's subject key, switching to ML-DSA (a post-quantum signature scheme) for lower certificates.",
+      'RFC 9794 calls this a mixed certificate chain and states that the security properties of mixing classical and post-quantum algorithms require case-by-case analysis.',
+    ],
+  },
+  {
+    section: 'why-it-matters',
+    id: 'bsi-anssi-require-hybrid-post-quantum-cryptography',
+    question:
+      'Why do BSI and ANSSI require hybrid post-quantum cryptography while NSA CNSA 2.0 favors pure algorithms?',
+    answer: [
+      'European agencies prioritize hedging against flaws in newer post-quantum algorithms, while NSA prioritizes avoiding extra protocol complexity and implementation bugs.',
+      "Germany's BSI explains that quantum-safe methods are less studied for implementation security, so BSI and France's ANSSI prioritize hybrid schemes combining classical and post-quantum methods.",
+      'By contrast, NSA trusts its Commercial National Security Algorithm Suite 2.0 (CNSA 2.0) algorithms enough to skip mandatory hybrid products for security.',
+      'NSA warns that hybrids add protocol complexity, software interface changes, and a second future migration, which can weaken security because implementation errors cause more failures.',
+    ],
+  },
+  {
+    section: 'why-it-matters',
+    id: 'firmware-software-signing-keys-need-post-quantum',
+    question:
+      'Why do firmware and software signing keys need post-quantum protection years before web certificates do?',
+    answer: [
+      'Firmware and software signing keys are often locked into devices for their entire operational life, whereas web certificates expire and renew frequently.',
+      'NSA explains that firmware validation algorithms are hard to update after deployment, so devices may need a quantum-resistant trusted starting key (root of trust) years earlier.',
+      'NIST adds that when signature verification code cannot be updated after manufacturing, devices need quantum-resistant code signing if they may still run when quantum computers arrive.',
+      'By contrast, the CA/Browser Forum is cutting maximum public web Transport Layer Security (TLS) certificate lifetimes from 398 days to 47 days by March 2029, supporting swift transitions.',
+    ],
+  },
 ]

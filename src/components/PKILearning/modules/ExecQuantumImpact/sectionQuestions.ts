@@ -463,4 +463,15 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST also identifies TLS, the protocol securing network traffic, as an early priority for quantum-resistant key exchange ahead of 2030 deprecation and 2035 disallowance.',
     ],
   },
+  {
+    section: 'how-to-act',
+    id: 'biggest-mistakes-companies-make-rushing-post-quantum',
+    question: 'What are the biggest mistakes companies make when rushing a post-quantum migration?',
+    answer: [
+      'Rushing a migration to post-quantum cryptography, or quantum-resistant encryption, risks outages, broken interoperability, weak configurations, and compatibility problems.',
+      'The UK National Cyber Security Centre warns against deploying draft standards, building custom implementations, or skipping rollback plans and verification tests.',
+      'The White House Office of Management and Budget notes that migrating one system before its connected partners can break encrypted tunnels and disrupt operations.',
+      'CISA, NSA, and NIST caution that discovery tools can miss embedded vendor cryptography, while the NCSC stresses planning cryptographic agility, meaning easy algorithm updates.',
+    ],
+  },
 ]

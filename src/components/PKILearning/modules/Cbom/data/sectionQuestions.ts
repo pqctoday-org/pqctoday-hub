@@ -475,4 +475,108 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'When published as a separate file, an SBOM can point to the external CBOM through external references or a BOM-Link, a standardized identifier for linking across BOM files.',
     ],
   },
+  {
+    section: 'cbom-formats',
+    id: 'changed-cboms-cyclonedx-1-6-1-7',
+    question:
+      'What changed for CBOMs between CycloneDX 1.6 and 1.7, and which version should organizations adopt?',
+    answer: [
+      'CycloneDX 1.7 expands Cryptography Bill of Materials (CBOM) support with a Cryptography Registry and new schema fields, and OWASP CycloneDX lists 1.7 as the current release.',
+      'OWASP CycloneDX introduced the Cryptography Registry in version 1.7 with standardized lists of algorithm families and elliptic curves to fix inconsistent naming across tools.',
+      'CycloneDX 1.7 also adds typed links between cryptographic assets and registry identifiers while deprecating older CBOM fields from version 1.6.',
+      'OWASP CycloneDX release notes direct adopters to use the newly added structures instead of deprecated fields, and CBOMkit-theia now writes CycloneDX 1.7 by default.',
+    ],
+  },
+  {
+    section: 'cbom-verify',
+    id: 'cbom-list-actual-private-keys-passwords',
+    question: 'Does a CBOM list actual private keys and passwords?',
+    answer: [
+      'Normally no: a Cryptography Bill of Materials (CBOM) records descriptive metadata about keys and credentials, not the actual private keys or passwords.',
+      'OWASP CycloneDX explains that a CBOM maintains a detailed record of cryptographic assets, including their usage, expiration dates, and associated metadata.',
+      'CBOMkit states that its scanner locates credentials such as API tokens and passwords without including their values in the report, and omits private key bytes.',
+      'Because a CBOM still maps sensitive cryptographic details, OWASP CycloneDX allows separate authentication and authorization for dedicated CBOMs and supports Traffic Light Protocol sharing rules.',
+    ],
+  },
+  {
+    section: 'cbom-discovery',
+    id: 'programming-languages-cryptographic-libraries-open-source-cb',
+    question:
+      'Which programming languages and cryptographic libraries does open-source CBOMkit support well right now?',
+    answer: [
+      "CBOMkit's default builds scan Java, Python, and C# source code using Sonar Cryptography, while Go and C or C++ require custom builds.",
+      'PQCA reports over 60 percent application programming interface (API) coverage for Java TLS, Bouncy Castle, .NET cryptography and TLS, Python cryptography, Java JCA, and Go standard crypto.',
+      'PQCA reports lower coverage for Go extended crypto at 16.44 percent, Npgsql at 8.33 percent, and java-jwt at 7.41 percent.',
+      'PQCA also notes that C and C++ OpenSSL rules cover only EVP digests and cipher selection so far, require sonar-cxx, and leave OpenSSL header macros unresolved.',
+    ],
+  },
+  {
+    section: 'cbom-discovery',
+    id: 'source-code-cbom-scanners-find-encryption-inside',
+    question: 'How do source-code CBOM scanners find encryption inside large codebases?',
+    answer: [
+      'Source-code CBOM scanners convert source files into an abstract syntax tree (AST), a structured map of code elements, using language-specific parsers.',
+      "PQCA's Sonar Cryptography scanner applies library-specific detection rules to match cryptographic function calls, object types, and constructors across that syntax tree.",
+      'Those rules extract parameter values such as algorithm names and key bit sizes, follow dependent calls, and enrich findings with library defaults and standard object identifiers.',
+      'Static code scanning cannot always see every algorithm in advance, because OWASP CycloneDX notes that agile systems increasingly configure algorithms at deployment or negotiate them per network session.',
+    ],
+  },
+  {
+    section: 'cbom-discovery',
+    id: 'you-keep-cbom-current-containers-spin-up',
+    question: 'How do you keep a CBOM current when containers spin up and shut down every hour?',
+    answer: [
+      'In short-lived container environments, teams keep inventories fresh by generating CBOMs automatically during each immutable image build in continuous integration (CI) pipelines.',
+      'Container scanners such as CBOMkit-theia can inspect Docker and Open Container Initiative (OCI) images directly in container registries whenever new versions are built.',
+      'Because a static CBOM tracks a software release, OWASP CycloneDX defines Operations and Discovery bills of materials for running services, microservices, and configurations.',
+      'Live passive network traffic monitoring and integrations with certificate authorities, key management systems, and hardware security modules then keep the operational inventory continuously updated.',
+    ],
+  },
+  {
+    section: 'cbom-discovery',
+    id: 'cbom-generation-plug-into-github-actions-sonarqube',
+    question:
+      'Can CBOM generation plug into GitHub Actions or SonarQube without making developers learn a new tool?',
+    answer: [
+      'Yes, teams can generate CBOMs inside existing SonarQube and GitHub Actions workflows without asking developers to learn a separate tool.',
+      'For SonarQube, administrators install the Sonar Cryptography plugin, enable its Cryptographic Inventory rule in active quality profiles, and output CycloneDX cbom.json files during normal scans.',
+      'For GitHub Actions, CBOMkit-action runs inside a standard workflow file, scans repository modules automatically, and uploads the resulting JSON CBOM files as a workflow artifact.',
+      'NIST SP 1800-38B likewise demonstrates automated cryptography checks running through built-in cloud repository automation on every pull request.',
+    ],
+  },
+  {
+    section: 'cbom-discovery',
+    id: 'happens-container-image-scanner-finds-openssl-without',
+    question:
+      'What happens when a container image scanner finds OpenSSL without knowing which ciphers are actually called?',
+    answer: [
+      'A static image scan can show which algorithms OpenSSL supports without showing which ciphers the running application actually uses, which can produce false positives.',
+      'Keyfactor notes that a static CBOM reflects built-in capabilities and cannot indicate whether an organization uses SHA-1 or SHA-256 when both algorithms are supported.',
+      'To narrow down active exposure, tools such as CBOMkit-theia inspect OpenSSL configuration files to extract the Transport Layer Security (TLS) versions and cipher suites enabled.',
+      'SandboxAQ documents that dynamic tracers like its OpenSSL Tracer log active library calls from running applications, while network analyzers parse handshakes actually used in transit.',
+    ],
+  },
+  {
+    section: 'cbom-discovery',
+    id: 'passive-network-sensors-identify-encryption-algorithms-witho',
+    question:
+      'How do passive network sensors identify encryption algorithms without decrypting traffic?',
+    answer: [
+      'Passive network sensors inspect mirrored network traffic to read unencrypted protocol negotiation messages sent before encryption starts.',
+      'In Transport Layer Security (TLS) 1.3, the initial key exchange selects cryptographic parameters before encryption begins, with the server picking one cipher suite from ClientHello.',
+      'In Secure Shell (SSH), both sides exchange SSH_MSG_KEXINIT packets listing supported algorithms in preference order before new keys take effect after SSH_MSG_NEWKEYS.',
+      'In Internet Key Exchange version 2 (IKEv2), the first IKE_SA_INIT message pair negotiates cryptographic algorithms before subsequent messages are encrypted using those negotiated keys.',
+    ],
+  },
+  {
+    section: 'cbom-discovery',
+    id: 'static-scanners-trace-crypto-calls-through-wrappers',
+    question: 'How do static scanners trace crypto calls through wrappers and Java JCA?',
+    answer: [
+      'Static analysis tools such as CryptoGuard build a call graph (a map of which functions call others) and run interprocedural dataflow analysis to trace values across methods.',
+      'PQCA documents that the Sonar Cryptography Plugin starts from library function calls or constructors and applies dependent detection rules to extract cryptographic values from their parameters.',
+      "For Java's Java Cryptography Architecture (JCA, Java's standard cryptographic framework), static tools track calls to engine classes like Cipher and MessageDigest, where algorithms are passed as arguments.",
+      'However, Oracle documents that JCA providers can be added dynamically and ordered in the runtime environment, so source code alone may not show which provider implementation runs.',
+    ],
+  },
 ]
