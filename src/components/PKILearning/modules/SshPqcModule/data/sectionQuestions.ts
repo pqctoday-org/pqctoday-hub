@@ -273,6 +273,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'OpenSSH documents that each Host keyword restricts the following settings to matching hostnames, and KexAlgorithms sets the permitted key exchange methods.',
       "OpenSSH's ssh_config manual states that the first obtained value wins, so more host-specific blocks belong near the top and general Host * defaults at the end.",
       'A Host prod-* block listing only post-quantum methods above a fallback Host * block, or Host switch-* above a strict Host * block, enforces that split.',
+      'Servers running OpenSSH 9.0 to 9.8 know the NTRU Prime method only by the name sntrup761x25519-sha512@openssh.com, so add that name to the list if you must still connect to them.',
     ],
   },
   {
@@ -284,6 +285,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'In both sshd_config for the server and ssh_config for the client, the line KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512 restricts connections to post-quantum key exchange.',
       'OpenSSH describes mlkem768x25519-sha256 and sntrup761x25519-sha512 as hybrids, which combine a post-quantum algorithm with a classical algorithm.',
       "OpenSSH's sshd_config and ssh_config manuals state that listing comma-separated algorithms without a leading plus or minus replaces the default list instead of keeping classical fallbacks.",
+      'Servers running OpenSSH 9.0 to 9.8 know the NTRU Prime method only by the name sntrup761x25519-sha512@openssh.com, so add that name to the list if you must still connect to them.',
     ],
   },
   {
