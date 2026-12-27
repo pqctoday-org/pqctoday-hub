@@ -39,6 +39,7 @@ export const content: ModuleContent = {
     getStandard('Cloudflare-PQ-Internet-2025'),
     getStandard('G7-Financial-PQC-Roadmap-2026'),
     getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIS2-DIRECTIVE-2022-2555'),
     getStandard('NIST CSWP 39'),
     getStandard('NIST NCCoE SP 1800-38B'),
     getStandard('NIST PQC FAQ'),

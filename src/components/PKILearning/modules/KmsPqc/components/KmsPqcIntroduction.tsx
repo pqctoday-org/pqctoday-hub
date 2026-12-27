@@ -524,12 +524,19 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           <strong>
             <InlineTooltip term="NIST SP 800-227">SP 800-227</InlineTooltip>
           </strong>{' '}
-          describes approved ways to combine a classical and a PQC shared secret into a single key:{' '}
+          Section 4.6.2 describes approved ways to combine a classical and a PQC shared secret into
+          a single key: both secrets go into a key derivation method from SP 800-56C, and other
+          information can go in with them.
+        </p>
+        <p>
+          What else goes in matters. A simple combiner that uses only the two secrets,{' '}
           <code className="text-xs bg-muted px-1.5 py-0.5 rounded border border-border">
             KDF(classical_shared || pqc_shared)
           </code>
-          . With a sound combiner, the derived key stays secret as long as either shared secret
-          does.
+          , does not preserve security against active attacks (IND-CCA) if one of the two schemes is
+          broken, whatever KDF is used (Section 4.6.3). NIST therefore encourages combiners that
+          keep this protection when only one of the two schemes has it. Its example also feeds in
+          both ciphertexts, both encapsulation keys and a domain separator.
         </p>
         <p>
           Do not confuse these key-wrap combiners with the TLS hybrid groups. X25519MLKEM768,

@@ -62,6 +62,7 @@ export const content: ModuleContent = {
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
     getStandard('CISA-PQC-CATEGORY-LIST-2026'),
     getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
     getStandard('Differential-Fault-Attacks-on-Deterministic-Lattice-Signatur'),
     getStandard('FIPS 186-5'),
     getStandard('NIST IR 8413'),
@@ -70,6 +71,7 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-193'),
     getStandard('OpenTitan-Secure-Boot-Spec'),
     getStandard('Quantum-Resistant-Security-for-Software-Updates-on-Low-power'),
+    getStandard('RFC 4998'),
     getStandard('RFC 9019'),
     getStandard('RFC 9881'),
     getStandard('RFC 9882'),
@@ -82,7 +84,6 @@ export const content: ModuleContent = {
     getStandard('UK-NCSC-Migration-Timelines-2025'),
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('draft-becker-cnsa2-smime-profile'),
-    getStandard('draft-becker-cnsa2-ssh-profile-08'),
     getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 

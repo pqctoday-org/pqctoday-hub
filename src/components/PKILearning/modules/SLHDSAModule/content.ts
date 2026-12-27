@@ -29,6 +29,7 @@ export const content: ModuleContent = {
     getStandard('NSA CNSA 2.0 FAQ'),
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
     getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
     getStandard('FIPS 186-5'),
     getStandard('FIPS 203'),
     getStandard('NIST IR 8413'),

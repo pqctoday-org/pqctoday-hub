@@ -73,6 +73,7 @@ export const content: ModuleContent = {
     getStandard('45-CFR-164-312-Technical-safeguards'), // m-data-asset-sensitivity: §164.312
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
     getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
     getStandard('EO-2026-06-22-Securing-the-Nation'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('GDPR-REG-2016-679'),
@@ -92,7 +93,6 @@ export const content: ModuleContent = {
     getStandard('UK-NCSC-Migration-Timelines-2025'),
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('US-CISA-PQC-OT-2024'),
-    getStandard('draft-becker-cnsa2-smime-profile'),
   ],
 
   algorithms: [

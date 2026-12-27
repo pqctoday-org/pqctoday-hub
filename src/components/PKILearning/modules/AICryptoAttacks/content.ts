@@ -100,6 +100,7 @@ export const content: ModuleContent = {
     getStandard('Interpreting-Emergent-Features-in-Deep-Learning-based-Side-c'),
     getStandard('NIST-SP-800-175B'),
     getStandard('OWASP-Cryptographic-Storage-Cheat-Sheet'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('Semiprime-Factorization-with-Discrete-Diffusion-and-Beam-Sea'),
     getStandard('s-MDM-Generative-Virtualization-of-Multi-Device-Hardware-Var'),

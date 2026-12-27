@@ -46,6 +46,7 @@ export const content: ModuleContent = {
     getStandard('CISA-PQC-CATEGORY-LIST-2026'),
     getStandard('CISA-Quantum-Readiness-Roadmap'),
     getStandard('ETSI TR 103 619'),
+    getStandard('G7-Financial-PQC-Roadmap-2026'),
     getStandard('GSA-PQC-Buyers-Guide-2025'),
     getStandard('NIST SP 800-66'),
     getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
@@ -58,6 +59,7 @@ export const content: ModuleContent = {
     getStandard('UK NCSC PQC Guidance'),
     getStandard('UK-NCSC-Migration-Timelines-2025'),
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('WH-PQC-Report-2024'),
   ],
 
   algorithms: [

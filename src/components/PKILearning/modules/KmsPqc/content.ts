@@ -108,6 +108,7 @@ export const content: ModuleContent = {
     getStandard('BSI TR-02102-1'),
     getStandard('CISA-PQC-CATEGORY-LIST-2026'),
     getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
     getStandard('ESAs-JC-2023-86-Final-report-on-draft-RTS-on-ICT-risk-manage'),
     getStandard('ETSI-GR-QSC-004'),
     getStandard('EU-BSI-PQC-Joint-Statement-2024'),
@@ -126,7 +127,6 @@ export const content: ModuleContent = {
     getStandard('UK-NCSC-Migration-Timelines-2025'),
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('draft-connolly-cfrg-xwing-kem-11'),
-    getStandard('draft-guthrie-cnsa2-ipsec-profile-06'),
   ],
 
   algorithms: [

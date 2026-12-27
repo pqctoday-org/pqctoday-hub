@@ -69,6 +69,7 @@ export const content: ModuleContent = {
     getStandard('Cryptographic-Module-Validation-Program-FAQs'),
     getStandard('GSA-PQC-Buyers-Guide-2025'),
     getStandard('NIST CSWP 39'),
+    getStandard('NIST NCCoE SP 1800-38A'),
     getStandard('NIST NCCoE SP 1800-38B'),
     getStandard('NIST-SP-1800-16-Securing-Web-Transactions-TLS-Server-Certifi'),
     getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),

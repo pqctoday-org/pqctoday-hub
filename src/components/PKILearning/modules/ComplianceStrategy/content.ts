@@ -101,6 +101,7 @@ export const content: ModuleContent = {
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
     getStandard('CISA-PQC-CATEGORY-LIST-2026'),
     getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
     getStandard('Cryptographic-Module-Validation-Program-FAQs'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('G7-Financial-PQC-Roadmap-2026'),
@@ -110,14 +111,12 @@ export const content: ModuleContent = {
     getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
     getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
-    getStandard('RFC 8603'),
     getStandard('RFC-10024'),
     getStandard('RFC-9964'),
     getStandard('UK-DSIT-CNI-PQC-Perspectives-2025'),
     getStandard('UK-NCSC-Migration-Timelines-2025'),
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('draft-becker-cnsa2-smime-profile'),
-    getStandard('draft-guthrie-cnsa2-ipsec-profile-06'),
   ],
 
   algorithms: [getAlgorithm('ML-DSA-87'), getAlgorithm('ML-KEM-1024')],

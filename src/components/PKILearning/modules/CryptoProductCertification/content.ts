@@ -91,6 +91,7 @@ export const content: ModuleContent = {
     getStandard('NIST-CMVP-FIPS-140-3-Standards-page'), // second source for claim:58f696df5ca2fd80
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
     getStandard('Accessing-the-ACVTS-Demo-and-Prod-Environments'),
+    getStandard('CC-2022-PART5'),
     getStandard('Cryptographic-Module-Validation-Program-FAQs'),
     getStandard('ENISA-EUCC-Guidelines-on-vulnerability-management-and-disclo'),
     getStandard('ENISA-EUCC-the-European-Common-Criteria-based-certification'),
@@ -98,6 +99,7 @@ export const content: ModuleContent = {
     getStandard('NIAP-Frequently-Asked-Questions-for-NIAP-Policy-5'),
     getStandard('NIST-CMVP-ESV-Program'),
     getStandard('NIST-CMVP-Programmatic-Transitions'),
+    getStandard('NIST-Cryptographic-Algorithm-Validation-Program-CAVP'),
     getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
     getStandard('NIST-SP-800-131A-Rev2'),
     getStandard('NIST-SP-800-140'),

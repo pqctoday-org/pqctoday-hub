@@ -71,6 +71,7 @@ export const content: ModuleContent = {
     getStandard('ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra'),
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
     getStandard('ANSSI PQC Follow-up Paper'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
     getStandard('NIST PQC FAQ'),
     getStandard('NIST SP 800-208'),
     getStandard('NIST SP 800-227'),
@@ -87,8 +88,6 @@ export const content: ModuleContent = {
     getStandard('SPHINCS-Plus-Spec-v31'),
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('draft-becker-cnsa2-smime-profile'),
-    getStandard('draft-becker-cnsa2-ssh-profile-08'),
-    getStandard('draft-guthrie-cnsa2-ipsec-profile-06'),
   ],
 
   algorithms: [

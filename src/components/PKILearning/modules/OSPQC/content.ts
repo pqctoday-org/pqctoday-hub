@@ -56,6 +56,7 @@ export const content: ModuleContent = {
     getStandard('Migrating-to-post-quantum-cryptography'),
     getStandard('NIST IR 8547'),
     getStandard('NIST PQC FAQ'),
+    getStandard('RFC 10042'),
     getStandard('RFC 8784'),
     getStandard('RFC 9847'),
     getStandard('RFC-10024'),

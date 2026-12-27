@@ -46,6 +46,8 @@ export const content: ModuleContent = {
     getStandard('CMVP-MGMT-MANUAL'),
     getStandard('Cryptographic-Module-Validation-Program-FAQs'),
     getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('ETSI-TR-104-016'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('NIST CSWP 39'),
     getStandard('NIST NCCoE SP 1800-38B'),
     getStandard('NIST SP 800-37'),

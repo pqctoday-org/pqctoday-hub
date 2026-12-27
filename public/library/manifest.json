@@ -33956,6 +33956,36 @@
       "unified": "converted",
       "admittedAt": "2026-12-27T06:14:43.304286+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil",
+      "title": "Commercial National Security Algorithm (CNSA) Suite 2.0 Profile for Certificates and Certificate Revocation Lists",
+      "url": "https://datatracker.ietf.org/doc/html/draft-jenkins-cnsa2-pkix-profile-08",
+      "status": "downloaded",
+      "filename": "Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil.html",
+      "sizeBytes": 91429,
+      "contentType": "text/html",
+      "sha256": "b05bc3d1af92b90facfa1c0ccfe80964bf8b869bf41bd5a0fa486ebef59f2017",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-27T09:30:43.498811+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "NIST-SP-800-39-Managing-Information-Security-Risk-Organizati",
+      "title": "NIST SP 800-39: Managing Information Security Risk: Organization, Mission, and Information System View",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-39.pdf",
+      "status": "downloaded",
+      "filename": "NIST-SP-800-39-Managing-Information-Security-Risk-Organizati.pdf",
+      "sizeBytes": 1228127,
+      "contentType": "application/pdf",
+      "sha256": "cf680760d171fc590396c1d98eef184af96efa971ef9880830cd2912ea1a54a8",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-27T09:30:59.191862+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
