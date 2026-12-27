@@ -3,7 +3,9 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { ALL_BUILDINGS } from '../cityBuildings'
+import { storiesForUseCase } from '../cityStories'
 import { WorldView } from '../WorldView'
+import { MACHINE_TOUCH_H, MAP_MACHINES, machineWidth, projectCityPoint } from './MobileCityMap'
 import { matchesCountry } from './MobileWorldSites'
 import { shownWorldSites } from '@/data/worldSourcesData'
 
@@ -82,6 +84,56 @@ describe('MobileWorldView (phone World UX)', () => {
     expect(bankMarker).not.toBeNull()
     fireEvent.click(bankMarker!)
     expect(await screen.findByTestId('mobile-world-building-sheet')).toBeInTheDocument()
+  })
+
+  it('opens a machine at its own use case, and hides machines on request', async () => {
+    renderMobileWorld('/world?level=city&mode=quantum')
+    await screen.findByRole('tablist', { name: 'World views' })
+    fireEvent.click(screen.getByRole('tab', { name: 'Map' }))
+
+    const toggle = screen.getByRole('button', { name: 'Machines' })
+    expect(document.querySelectorAll('[data-map-machine]').length).toBe(MAP_MACHINES.length)
+    fireEvent.click(toggle)
+    expect(document.querySelectorAll('[data-map-machine]').length).toBe(0)
+    fireEvent.click(toggle)
+
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Drones/ }), { key: 'Enter' })
+    const sheet = await screen.findByTestId('mobile-world-building-sheet')
+    expect(sheet).toHaveTextContent('Airport')
+    expect(
+      await screen.findByRole('button', { name: 'See what happens: Quantum break' })
+    ).toBeInTheDocument()
+  })
+
+  it('hides a machine when its building is filtered out', async () => {
+    renderMobileWorld('/world')
+    await screen.findByRole('tablist', { name: 'World views' })
+    fireEvent.click(screen.getByRole('tab', { name: 'Map' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Shared by everyone' }))
+    expect(document.querySelectorAll('[data-map-machine]').length).toBe(0)
+  })
+
+  it('gives every machine a story and a touch target that covers nothing else', () => {
+    const boxes = MAP_MACHINES.map((m) => {
+      const w = machineWidth(m.name)
+      return { id: m.id, x: m.x - w / 2, y: m.y - MACHINE_TOUCH_H / 2, w, h: MACHINE_TOUCH_H }
+    })
+    for (const m of MAP_MACHINES)
+      expect(storiesForUseCase(m.opens.useCaseId).length, m.id).toBeGreaterThan(0)
+    for (const a of boxes) {
+      for (const b of ALL_BUILDINGS) {
+        const [cx, cy] = projectCityPoint(b.x, b.z)
+        const dx = Math.max(a.x - cx, 0, cx - a.x - a.w)
+        const dy = Math.max(a.y - cy, 0, cy - a.y - a.h)
+        expect(Math.hypot(dx, dy), `${a.id} covers ${b.id}`).toBeGreaterThanOrEqual(22)
+      }
+      for (const o of boxes)
+        if (o.id !== a.id)
+          expect(
+            a.x < o.x + o.w && o.x < a.x + a.w && a.y < o.y + o.h && o.y < a.y + a.h,
+            `${a.id} covers ${o.id}`
+          ).toBe(false)
+    }
   })
 
   it('steps through the Critical Threats Tour with its 2D route mini-map', async () => {

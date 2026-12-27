@@ -3,12 +3,31 @@
 // cityLayout.ts (Austin-to-Texas-Coast miniature: Lady Bird Lake, 3 bridges, CapMetro rail, and Gulf Bay)
 // and cityLinks. Zero WebGL: crisp SVG touch markers, dependency arcs, pan/zoom, and group filters.
 import { useMemo, useRef, useState } from 'react'
-import { Minus, Network, Plus, RotateCcw } from 'lucide-react'
+import {
+  Bot,
+  CarTaxiFront,
+  Drone,
+  Minus,
+  Network,
+  Package,
+  Plus,
+  RotateCcw,
+  type LucideIcon,
+} from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { ChoiceChips } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { CITY_GROUPS, type CityBuilding, type CityGroup } from '../cityBuildings'
-import { BRIDGE_XS, LAND, RAIL_Z, RIVER_MAX_Z, RIVER_MIN_Z, SHORE_X } from '../cityLayout'
+import {
+  BRIDGE_XS,
+  LAND,
+  MACHINES,
+  RAIL_Z,
+  RIVER_MAX_Z,
+  RIVER_MIN_Z,
+  SHORE_X,
+  type MachineLink,
+} from '../cityLayout'
 import type { CityLink } from '../cityLinks'
 import type { BreakMode } from '../worldCrypto'
 
@@ -22,6 +41,7 @@ interface MobileCityMapProps {
   selectedId: string | null
   highlightIds?: ReadonlySet<string> | null
   onSelectBuilding: (id: string) => void
+  onSelectMachine: (machine: MachineLink) => void
 }
 
 const SVG_W = 420
@@ -30,6 +50,26 @@ const MIN_X = -86
 const MAX_X = 128
 const MIN_Z = -86
 const MAX_Z = 100
+
+/** One still marker for each kind of machine that has a story, in clear space near where it moves
+ *  in the 3D City. Positions are map units, so that no touch target covers a building's. */
+export const MAP_MACHINES: {
+  id: string
+  name: string
+  Icon: LucideIcon
+  x: number
+  y: number
+  opens: MachineLink
+}[] = [
+  { id: 'cab', name: 'Cabs', Icon: CarTaxiFront, x: 72, y: 258, opens: MACHINES.cab },
+  { id: 'rover', name: 'Rovers', Icon: Package, x: 128, y: 320, opens: MACHINES.deliveryRover },
+  { id: 'robot', name: 'Robots', Icon: Bot, x: 216, y: 320, opens: MACHINES.robot },
+  { id: 'drone', name: 'Drones', Icon: Drone, x: 306, y: 346, opens: MACHINES.drone },
+]
+const MACHINE_H = 30
+/** 44 px on a 390 px wide phone, where one map unit is about 0.87 px. */
+export const MACHINE_TOUCH_H = 51
+export const machineWidth = (name: string) => name.length * 7.6 + 38
 
 export function projectCityPoint(x: number, z: number, width = SVG_W, height = SVG_H) {
   const pad = 26
@@ -59,9 +99,11 @@ export function MobileCityMap({
   selectedId,
   highlightIds = null,
   onSelectBuilding,
+  onSelectMachine,
 }: MobileCityMapProps) {
   const [group, setGroup] = useState<MapFilter>('all')
   const [showLinks, setShowLinks] = useState(true)
+  const [showMachines, setShowMachines] = useState(true)
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const dragRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null)
@@ -125,6 +167,17 @@ export function MobileCityMap({
           </Button>
           <Button
             type="button"
+            size="sm"
+            variant={showMachines ? 'default' : 'outline'}
+            className="min-h-touch gap-1 rounded-full"
+            aria-pressed={showMachines}
+            onClick={() => setShowMachines((v) => !v)}
+          >
+            <Bot className="h-3.5 w-3.5" aria-hidden />
+            Machines
+          </Button>
+          <Button
+            type="button"
             size="icon"
             variant="outline"
             className="min-h-touch min-w-touch"
@@ -163,7 +216,7 @@ export function MobileCityMap({
           viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
           className="h-[54dvh] min-h-[320px] w-full touch-none select-none bg-background"
           onPointerDown={(e) => {
-            if ((e.target as Element).closest('[data-map-building]')) return
+            if ((e.target as Element).closest('[data-map-building], [data-map-machine]')) return
             dragRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y }
           }}
           onPointerMove={(e) => {
@@ -306,10 +359,75 @@ export function MobileCityMap({
               </g>
             )
           })}
+
+          {/* Machine markers: wider than buildings and always named; they follow their building's filter */}
+          {showMachines &&
+            MAP_MACHINES.filter((m) => visibleIds.has(m.opens.buildingId)).map((m) => {
+              const w = machineWidth(m.name)
+              const left = m.x - w / 2
+              const open = () => onSelectMachine(m.opens)
+              return (
+                <g
+                  key={m.id}
+                  data-map-machine={m.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${m.name}. ${m.opens.label}`}
+                  className="cursor-pointer"
+                  onClick={open}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      open()
+                    }
+                  }}
+                >
+                  <rect
+                    x={left}
+                    y={m.y - MACHINE_TOUCH_H / 2}
+                    width={w}
+                    height={MACHINE_TOUCH_H}
+                    fill="transparent"
+                  />
+                  <rect
+                    x={left}
+                    y={m.y - MACHINE_H / 2}
+                    width={w}
+                    height={MACHINE_H}
+                    rx={MACHINE_H / 2}
+                    className={`fill-card ${
+                      mode === 'quantum'
+                        ? 'stroke-destructive'
+                        : mode === 'ai'
+                          ? 'stroke-warning'
+                          : 'stroke-primary'
+                    }`}
+                    strokeWidth={2.5}
+                  />
+                  <m.Icon
+                    x={left + 9}
+                    y={m.y - 8.5}
+                    width={17}
+                    height={17}
+                    className="text-foreground"
+                    aria-hidden
+                  />
+                  <text
+                    x={left + 30}
+                    y={m.y + 5}
+                    fontSize={14}
+                    fontWeight={600}
+                    className="fill-foreground"
+                  >
+                    {m.name}
+                  </text>
+                </g>
+              )
+            })}
         </svg>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-3 py-2 text-xs text-fg2">
-          <span>Drag to pan · tap any building to inspect</span>
+          <span>Drag to pan · tap a building or a machine</span>
           <FilterDropdown
             className="min-w-[11rem]"
             noContainer
