@@ -73,7 +73,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               <p className="text-xs text-muted-foreground">
                 A message carries a classical and a post-quantum signature. A forgery requires
                 breaking both algorithms, provided the verifier requires both signatures to be
-                valid. A verifier that accepts either one lets an attacker strip the other.
+                valid. A verifier that accepts either signature alone lets an attacker remove the
+                other and forge only one.
               </p>
             </div>
           </div>
@@ -85,11 +86,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             that carry them.
           </p>
           <p className="type-small text-muted-foreground italic">
-            <strong>RFC 9794</strong> standardizes terminology for hybrid schemes &mdash;
-            distinguishing &ldquo;composite&rdquo; (exposed as one interface of the same type as its
-            components) from &ldquo;non-composite&rdquo; (components stay separate, in their usual
-            formats) and establishing naming conventions such as &ldquo;PQ/T&rdquo; (Post-Quantum /
-            Traditional).
+            <strong>RFC 9794</strong> standardizes hybrid terminology and naming conventions such as
+            “PQ/T” (Post-Quantum / Traditional). “Composite” schemes combine components behind one
+            interface of the same type as each part, while “non-composite” schemes keep each
+            component separate in its usual format.
           </p>
         </div>
       </section>
@@ -195,7 +195,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 <span className="text-primary font-bold shrink-0">3.</span>
                 <span>
                   <strong>Decapsulation:</strong> Recipient performs X25519 ECDH + ML-KEM-768 decap
-                  &rarr; recovers combined shared secret
+                  → recovers both shared secrets
                 </span>
               </div>
               <div className="flex items-start gap-2">
@@ -270,8 +270,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               organizations requiring FIPS-approved classical curves (X25519 is not FIPS-approved).
             </p>
             <p className="text-xs text-muted-foreground">
-              <strong>SecP384r1MLKEM1024</strong> &mdash; P-384 + ML-KEM-1024. Provides NIST Level 5
-              security for high-assurance environments.
+              <strong>SecP384r1MLKEM1024</strong> &mdash; P-384 + ML-KEM-1024. Pairs P-384 with NIST
+              Category 5 ML-KEM-1024 for high-assurance environments.
             </p>
           </div>
 
@@ -279,7 +279,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             <h4 className="type-block-title">Combiner Construction (SP 800-227 + SP 800-56C)</h4>
             <p className="text-xs text-muted-foreground">
               The high-level &ldquo;KDF(both shared secrets)&rdquo; above hides three real
-              requirements that SP 800-227 defers to <strong>SP 800-56C-Rev2</strong>:
+              requirements, specified in SP 800-227 and <strong>SP 800-56C-Rev2</strong>:
             </p>
             <ul className="text-xs text-muted-foreground space-y-1 list-disc pl-5">
               <li>
@@ -297,9 +297,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 order keeps one protocol’s key from being mistaken for another’s.
               </li>
               <li>
-                <strong>HKDF vs KMAC.</strong> SP 800-56C permits either an HMAC-based extractor
-                (HKDF-SHA-256/384/512) or KMAC128/256. TLS 1.3 uses HKDF through its key schedule;
-                KMAC is available for KEM-only protocols that want a single primitive.
+                <strong>HKDF vs KMAC.</strong> For randomness extraction, SP 800-56C permits either
+                HMAC with an approved hash function or AES-CMAC. TLS 1.3 uses HKDF through its key
+                schedule; KMAC is available for KEM-only protocols that want a single primitive.
               </li>
               <li>
                 <strong>Dual-PRF assumption.</strong> The combined secret stays safe as long as{' '}
@@ -372,7 +372,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 <span className="text-muted-foreground">&rarr;</span>
                 <span>
                   <strong>ServerHello</strong>{' '}
-                  <span className="text-muted-foreground">selected_group: X25519MLKEM768</span>
+                  <span className="text-muted-foreground">server_share: X25519MLKEM768</span>
                 </span>
               </div>
               <div className="pl-24 text-muted-foreground">
@@ -653,8 +653,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                   other half, the approved algorithms beneath it, such as KDFs). Its other option is
                   end-to-end tests of the full hybrid scheme, &ldquo;if available within
                   CAVP&rdquo;; it says it will be updated with the specific tests after they become
-                  available. No hybrid-KEM specification appears in the ACVP specification index
-                  (pages.nist.gov/ACVP) as of 23 October 2026.
+                  available. As of December 2026, the ACVP specification index (pages.nist.gov/ACVP)
+                  lists X-WING for key generation, encapsulation, and decapsulation.
                 </p>
               </div>
             </Expander>
@@ -793,8 +793,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               , removes the Auth and AuthPSK modes. The IETF Datatracker lists it in the RFC Editor
               queue (state on 8 November 2026). The draft is dated 29 October 2026. It adds a
               framework for single-stage KDFs, which is where the SHAKE and TurboSHAKE KDFs from
-              draft-ietf-hpke-pq plug in. It also requires that applications not derive an AEAD key
-              and nonce from an exported secret without fresh per-derivation input, and it requires
+              draft-ietf-hpke-pq plug in. It requires that applications not derive an AEAD key and
+              nonce from an exported secret without fresh per-derivation input. It also requires
               implementations to support <code>info</code> values of at least 64 B and recommends
               support for at least 16,384 B.
             </p>
@@ -1009,7 +1009,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </div>
             <div className="flex-1 text-center py-2 bg-status-warning/10 border-y border-status-warning/20">
               <div className="font-semibold text-status-warning">WNS</div>
-              <div className="text-muted-foreground">Swapping invalidates outer</div>
+              <div className="text-muted-foreground">
+                Removing one component leaves hybridization artifacts
+              </div>
             </div>
             <div className="flex-1 text-center py-2 bg-status-success/10 border border-status-success/20">
               <div className="font-semibold text-status-success">SNS</div>
@@ -1043,12 +1045,14 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           </div>
 
           <p className="text-sm text-muted-foreground">
-            Silithium adapts the Fiat-Shamir transform to produce a fused hybrid signature from
-            EC-Schnorr (classical, secp256k1) and ML-DSA-65 (FIPS 204). Both components share a
-            single challenge μ derived from both public keys, the EC commitment R, and the message.
-            Neither component verifies on its own with the standard challenge. The paper targets
-            Strong Non-Separability (SNS) and reports no separability issues for its construction;
-            this page demonstrates the idea and does not prove the property.
+            Silithium adapts the Fiat-Shamir transform to fuse EC-Schnorr (on curves such as P256 or
+            P-384) with ML-DSA (FIPS 204). The local workshop model uses secp256k1 and ML-DSA-65. In
+            Silithium, the EC-Schnorr challenge is extracted from the ML-DSA signature instead of
+            computed with a hash function. The local model derives a shared value μ from both public
+            keys, the EC commitment R, and the message. Neither component verifies on its own with
+            the standard challenge. The paper targets Strong Non-Separability (SNS) and reports no
+            separability issues for its construction; this page demonstrates the idea and does not
+            prove the property.
           </p>
 
           {/* Protocol steps */}
@@ -1076,7 +1080,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               [
                 '5',
                 'Output',
-                'σ = R ‖ s ‖ z    (same total size as concatenation — savings require full w1 binding)',
+                'σ = R ‖ s ‖ z    (same total size as concatenation in the local model; size savings require the full scheme)',
               ],
             ].map(([step, label, code]) => (
               <div key={step} className="flex gap-3 items-start">
@@ -1256,12 +1260,13 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 </div>
                 <p className="text-xs text-muted-foreground">
                   A single composite OID identifies the algorithm pair. Both signatures must verify.
-                  Under <strong>RFC 10073 §9.2.3</strong>, the traditional component can verify over
-                  the composite’s prefixed input. The ML-DSA component also requires the composite
-                  context. X.509 verification rejects a stripped component because the signed data
-                  still names the composite algorithm. The validator must support that composite
-                  OID. Never reuse a component key, on its own or in another composite key: RFC
-                  10073 (§9.3) says key reuse MUST be avoided.
+                  Under <strong>RFC 10073 §9.2.3</strong>, the classical signature verifies over the
+                  composite&apos;s prefixed, pre-hashed message representative M&apos;. The ML-DSA
+                  signature also requires the composite context value to verify. X.509 verification
+                  rejects a single signature taken out of the pair because the signed data still
+                  names the composite algorithm. The validator must support that composite OID.
+                  Never reuse a component key, on its own or in another composite key: RFC 10073
+                  (§9.3) says key reuse MUST be avoided.
                 </p>
               </div>
             </div>
@@ -1348,11 +1353,13 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 <p className="text-xs text-muted-foreground">
                   <strong>RFC 9935</strong> defines ML-KEM public keys in X.509. An ML-KEM key
                   cannot sign, so its certificate is always issued by a separate signing-capable CA
-                  (ML-DSA, ECDSA, RSA, &hellip;). If keyUsage is present, keyEncipherment must be
-                  the only bit. Because the CA cannot check a self-signature from a KEM key, proof
-                  of possession uses a KEM-based exchange instead. The key is then used, for
-                  example, in CMS KEMRecipientInfo (<strong>RFC 9629</strong>, ML-KEM in{' '}
-                  <strong>RFC 9936</strong>).
+                  (ML-DSA, ECDSA, RSA, &hellip;). If the keyUsage extension is present,
+                  keyEncipherment must be the only bit set. Because a KEM key cannot sign, the
+                  requester cannot prove it holds the private key with a self-signature. Proof of
+                  possession uses a KEM-based key exchange instead. The key can then be used in
+                  Cryptographic Message Syntax (CMS) KEMRecipientInfo under{' '}
+                  <strong>RFC 9629</strong>, with ML-KEM&apos;s CMS usage defined in{' '}
+                  <strong>RFC 9936</strong>.
                 </p>
               </div>
               {/* Composite ML-KEM */}
@@ -1385,12 +1392,13 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
+                  While RFC 9763 only hashes a paired certificate,{' '}
                   <strong>draft-ietf-lamps-certdiscovery-06</strong> lets a certificate tell
-                  PQC-capable relying parties where to fetch a related certificate, through a{' '}
-                  <code className="type-small">subjectInfoAccess</code> entry that can also name the
-                  related certificate&apos;s algorithms and carry its hash. It does not say why the
-                  two are related (earlier drafts had an &ldquo;intent&rdquo; field; -06 removed
-                  it). A fetched certificate must still pass full path validation. The OIDs are not
+                  PQC-capable verifiers where to fetch a related certificate. It does this through a{' '}
+                  <code className="type-small">subjectInfoAccess</code> extension entry that can
+                  also name the related certificate&apos;s algorithms and carry its hash. By itself,
+                  the hash does not say why or for what purpose the two certificates are related. A
+                  fetched certificate must still pass full path validation. The OIDs are not
                   assigned yet, so the workshop&apos;s encoding is illustrative.
                 </p>
               </div>

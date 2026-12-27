@@ -100,10 +100,11 @@ const Step1WhyPQC: React.FC = () => {
               <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>,{' '}
               <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip>) before then.{' '}
               <strong>Verification lifetime of old signatures:</strong> trusting an archived
-              signature later requires evidence that it existed before its algorithm became
-              forgeable, such as trusted timestamps renewed over time (RFC 3161, RFC 4998). What
-              that evidence proves depends on what was preserved and on the relying party&apos;s
-              policy, so old signatures do not all become forgeable or repudiable automatically.
+              signature later requires proof that it existed before its algorithm became forgeable.
+              Organizations can provide this proof with trusted timestamps that are renewed over
+              time (RFC 3161, RFC 4998). What that evidence shows depends on what was preserved and
+              on the verifier&apos;s policy, so not all old signatures automatically become
+              forgeable or easy to deny.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed mb-3">
               HNDL targets <em>confidentiality</em>; signature attacks target{' '}
@@ -389,7 +390,7 @@ const Step4WhoNeedsToAct: React.FC = () => {
       name: 'IoT & Automotive',
       urgency: 'Medium',
       reason:
-        'Devices that stay in use for many years need post-quantum firmware signing planned early.',
+        'Devices that stay in use for many years may not be able to update their signature verification code after deployment, so post-quantum firmware signing has to be planned early.',
     },
   ]
 

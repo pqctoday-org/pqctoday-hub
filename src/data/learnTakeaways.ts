@@ -81,7 +81,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-008/s:ciphers':
     'By separating key exchange and authentication from symmetric encryption and hashing, TLS 1.3 needs only five cipher suites covering standard, mobile, and constrained devices.',
   'LM-008/s:pqc-tls':
-    'To counter harvest-now-decrypt-later threats, PQC integration into TLS uses ML-KEM, ML-DSA, and hybrid approaches with classical fallback, increasing key and ciphertext sizes.',
+    'To counter harvest-now-decrypt-later threats, PQC integration into TLS uses ML-KEM in a hybrid key exchange with a classical algorithm, at the cost of larger keys and ciphertexts.',
   'LM-009/s:ikev2':
     "An IETF draft uses RFC 9370's multiple key exchanges framework to add ML-KEM to IKEv2, enabling hybrid key exchange alongside classical DH.",
   'LM-090/s:ssh':

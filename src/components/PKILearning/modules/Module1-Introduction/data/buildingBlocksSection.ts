@@ -67,7 +67,7 @@ export const BUILDING_BLOCKS_SECTION: SourcedSectionData = {
         },
         {
           id: 'PRM-09',
-          text: 'With a secure hash algorithm, it is computationally infeasible to find a message matching a given digest or two different messages with the same digest, and any message change will very likely change the digest.',
+          text: 'A secure hash algorithm turns a message into an output called a digest. It is practically impossible to find a message matching a given digest or two different messages with the same digest. Any change to the message will very likely change the digest.',
           sourceId: 'FIPS-180-4',
           edition:
             'Secure Hash Standard (SHS) — SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, 2015-08',
@@ -75,7 +75,7 @@ export const BUILDING_BLOCKS_SECTION: SourcedSectionData = {
         },
         {
           id: 'PRM-21',
-          text: 'NIST IR 8105 explains that because an exponential speedup for search algorithms is impossible, symmetric algorithms and hash functions should remain usable in a quantum era.',
+          text: "NIST IR 8105 explains that an exponential speedup for search algorithms is impossible, so symmetric algorithms and hash functions should remain usable in a quantum era. Grover's algorithm gives a quantum computer a quadratic speedup on a brute-force key search, reducing the work to roughly the square root of the steps a classical computer needs.",
           sourceId: 'NIST IR 8105',
           edition: 'Report on Post-Quantum Cryptography, 2016-04',
           locator: 'Section 2 An Overview of Quantum-Resistant Cryptography, PDF page 8',
@@ -140,7 +140,7 @@ export const BUILDING_BLOCKS_SECTION: SourcedSectionData = {
         },
         {
           id: 'PRM-17',
-          text: "In a key-encapsulation mechanism (KEM), one party uses the other's encapsulation key to generate a shared secret key and ciphertext, and the receiver uses that ciphertext with a private decapsulation key to compute the same key.",
+          text: "In a key-encapsulation mechanism (KEM), one party uses the receiver's public encapsulation key to generate a shared secret key and a ciphertext to send. The receiver then uses that ciphertext with a private decapsulation key to compute the same shared secret key.",
           sourceId: 'FIPS 203',
           edition: 'Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM), 2024-08',
           locator: 'Announcement Section 3 Explanation, PDF page 4',

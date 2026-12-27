@@ -43,7 +43,7 @@ const ROWS: CombinerRow[] = [
     scope:
       'Twelve pairings with RSA-OAEP, ECDH (P-256, P-384, P-521, Brainpool), X25519 and X448, for X.509 and CMS.',
     refId: 'draft-ietf-lamps-pq-composite-kem-24',
-    refLabel: 'Composite ML-KEM -23',
+    refLabel: 'Composite ML-KEM -24',
   },
   {
     design: 'CFRG concrete hybrid KEMs',
