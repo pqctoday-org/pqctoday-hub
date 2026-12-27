@@ -193,7 +193,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How much extra CPU and power does hybrid PQC add on edge proxies without hardware accelerators?',
     answer: [
-      'Neither source here tested an edge proxy, so these figures are only a guide: AWS states that moving from classical to hybrid key agreement (X25519 with ML-KEM-768) adds about 1,600 bytes and 80 to 150 microseconds of compute per TLS handshake.',
+      'Neither source here tested an edge proxy, so these figures are only a guide: AWS states that moving from classical to hybrid key agreement (X25519 with ML-KEM-768) adds about 1,600 B and 80 to 150 microseconds of compute per TLS handshake.',
       'In an AWS KMS GenerateDataKey test, hybrid TLS cut average throughput by about 2.3 percent (108.7 to 106.2 transactions per second) when every request opened a new connection, and by only 0.05 percent when connections were reused.',
       'An arXiv study of mutual TLS 1.3 between two containers (OpenSSL 3.5.0, RSA-2048 authentication) measured about 17 percent more CPU-package energy (343.18 versus 293.62 mJ) and 17 percent more CPU cycles per connection for X25519 plus ML-KEM-768 than for X25519 alone at 0.01 percent packet loss.',
       'At 5 percent packet loss the energy gap was 10 percent, because waiting for the network then dominates the total.',

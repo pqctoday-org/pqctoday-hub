@@ -173,7 +173,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST advises not waiting for future standards like FN-DSA, so constrained firmware teams today choose between stateful hash-based LMS or XMSS and lattice-based ML-DSA.',
       'NIST says LMS and XMSS may fit firmware updates for constrained devices, giving small public keys, compact verifiers, and fast verification, but larger signatures and strict key tracking.',
       'NIST reported that signature verification for Dilithium and FALCON, the designs behind ML-DSA and FN-DSA, could each be implemented with less than 8 KiB of RAM and less than 8 KiB of code, and Dilithium avoids floating-point math.',
-      "FALCON-512 (security level 1) has an 897-byte public key and a 666-byte signature, against 1,312 and 2,420 bytes for the smallest Dilithium set (security level 2), and FALCON has the smallest combined size among NIST's third-round signature schemes.",
+      "FALCON-512 (security level 1) has an 897-byte public key and a 666-byte signature, against 1,312 and 2,420 B for the smallest Dilithium set (security level 2), and FALCON has the smallest combined size among NIST's third-round signature schemes.",
     ],
   },
   {

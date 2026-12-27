@@ -289,7 +289,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How do you warn teams about larger post-quantum certificate chains breaking MTU limits or legacy parsers?',
     answer: [
       'Microsoft reports that an ML-DSA-65 certificate chain of a leaf and one intermediate, together with the handshake signature, reaches about 14 kilobytes, far larger than classical chains.',
-      'Microsoft explains that larger payloads exceed the maximum transmission unit (MTU), the largest packet a link carries intact and typically 1,500 bytes on conventional Ethernet, forcing splits and sometimes extra handshake round trips.',
+      'Microsoft explains that larger payloads exceed the maximum transmission unit (MTU), the largest packet a link carries intact and typically 1,500 B on conventional Ethernet, forcing splits and sometimes extra handshake round trips.',
       'Microsoft warns that larger post-quantum objects can expose hidden size assumptions, causing custom parsers to drop segmented records and fixed buffers to truncate application data.',
       'Microsoft recommends testing full certificate chains, constrained MTUs, proxies, and older clients end to end before deployment to catch size limits early.',
     ],

@@ -210,7 +210,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How do ML-DSA, SLH-DSA, and stateful hash-based signatures like XMSS compare for SSH authentication?',
     answer: [
       'ML-DSA balances moderate key and signature sizes with stateless signing, SLH-DSA trades tiny public keys for large slow signatures, and XMSS carries severe state-tracking risks.',
-      'IETF specifications list public keys from 1,312 bytes (ML-DSA-44) to 2,592 bytes (ML-DSA-87) and signatures from 2,420 to 4,627 bytes, without requiring signing state.',
+      'IETF specifications list public keys from 1,312 B (ML-DSA-44) to 2,592 B (ML-DSA-87) and signatures from 2,420 to 4,627 B, without requiring signing state.',
       'SLH-DSA, a stateless hash-based signature scheme, uses 32 to 64 byte public keys but produces 7,856 to 49,856 byte signatures with slower signing and verification than ML-DSA.',
       'XMSS, a stateful hash-based scheme, has 2,500 to 2,820 byte signatures in its required SHA2-256 parameter sets (128-bit post-quantum security), and it becomes feasible for attackers to forge signatures if any one-time signing key is ever reused.',
     ],

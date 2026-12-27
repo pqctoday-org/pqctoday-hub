@@ -448,7 +448,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'In TLS 1.3, ML-KEM fits inside existing handshake extensions as a named group, including the hybrid X25519MLKEM768 group defined in RFC 10024.',
       'The client lists preferred groups in supported_groups inside ClientHello, the opening message, and sends a 1,216-byte X25519MLKEM768 share inside key_share, made of a 1,184-byte ML-KEM-768 encapsulation key and a 32-byte X25519 share.',
-      'The server replies in ServerHello with a single matching key_share of 1,120 bytes, holding a 1,088-byte ML-KEM ciphertext encapsulated to that client key plus its 32-byte X25519 share.',
+      'The server replies in ServerHello with a single matching key_share of 1,120 B, holding a 1,088-byte ML-KEM ciphertext encapsulated to that client key plus its 32-byte X25519 share.',
       "Cloudflare notes that a 1,216-byte post-quantum key share typically splits ClientHello across two network packets, which the operating system's TCP stack normally reassembles transparently.",
     ],
   },
