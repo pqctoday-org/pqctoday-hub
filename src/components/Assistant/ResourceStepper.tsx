@@ -230,7 +230,7 @@ export function ResourceStepper({
     'h-auto min-h-[36px] shrink-0 whitespace-normal px-3 py-1 text-left leading-tight'
 
   return (
-    <div className="flex h-[var(--assistant-step-h,262px)] flex-col gap-1.5">
+    <div data-assistant-step="" className="flex h-[var(--assistant-step-h,262px)] flex-col gap-1.5">
       <div
         role="tabpanel"
         id={panelId}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Archive, Trash2 } from 'lucide-react'
 import { Eyebrow, StoryButton } from '@/components/storybook'
 import { Expander } from '@/components/grammar'
@@ -40,6 +40,7 @@ import { ResourceTabBar } from './ResourceTabBar'
 import { recipeHeaderFor } from './recipes/RecipeHeader'
 import { ASSISTANT_HEADER_MAX, assistantRecipesOn } from './recipes/recipeFlag'
 import { buildResourceTabs, settleNav, type CardNav } from './resourceTabs'
+import { useFitResourceHeight } from './useFitResourceHeight'
 
 export interface ResponseCardProps {
   turn: AssistantTurn
@@ -212,6 +213,12 @@ export function ResponseCard({
     if (!onArchive()) setArchiveFailed(true)
   }
 
+  const cardRef = useRef<HTMLElement>(null)
+  const offersQuestions = Boolean(
+    onAskOption && answer && answer.state !== 'not-held' && answer.questions?.length
+  )
+  useFitResourceHeight(cardRef, open && offersQuestions, answer)
+
   if (!open) {
     const names = resources.tabs.map((t) => t.label)
     const summary = !answer
@@ -348,13 +355,21 @@ export function ResponseCard({
   const link = sourceLinkOf(answer)
   const shown = p.state !== 'not-held' && !p.held
   const offered = answer.state === 'not-held' ? [] : (answer.questions ?? [])
+  const hasOptions = shown && Boolean(onAskOption) && offered.length > 0
   const style = {
     // Full height where the drawer has room for it, less on a short screen or beside an objective, so the whole card still fits.
-    '--assistant-step-h': sheet
-      ? 'clamp(248px, calc(100dvh - 520px), 278px)'
-      : focusedObjective
-        ? 'clamp(252px, calc(100dvh - 646px), 288px)'
-        : 'clamp(256px, calc(100dvh - 632px), 288px)',
+    // With questions offered above it, the resource is shorter (its text scrolls, its buttons stay in view), then fitted to the room left.
+    '--assistant-step-h': hasOptions
+      ? sheet
+        ? '178px'
+        : focusedObjective
+          ? '176px'
+          : '190px'
+      : sheet
+        ? 'clamp(248px, calc(100dvh - 520px), 278px)'
+        : focusedObjective
+          ? 'clamp(252px, calc(100dvh - 646px), 288px)'
+          : 'clamp(256px, calc(100dvh - 632px), 288px)',
     '--assistant-header-max': `${sheet ? ASSISTANT_HEADER_MAX.phone : ASSISTANT_HEADER_MAX.desktop}px`,
   } as CSSProperties
   // The recipe header of the answer's intent, behind a switch that is off by default; an answer it cannot fill keeps the header below.
@@ -402,7 +417,7 @@ export function ResponseCard({
 
   return (
     <>
-      <article id={cardId} aria-label={turn.question} style={style}>
+      <article ref={cardRef} id={cardId} aria-label={turn.question} style={style}>
         <div className={cn('space-y-2 border-b border-border', sheet ? 'py-2' : 'py-3')}>
           {topRow}
           {archiveFailed && (
@@ -411,7 +426,7 @@ export function ResponseCard({
             </p>
           )}
           {header}
-          {shown && onAskOption && offered.length > 0 && (
+          {hasOptions && onAskOption && (
             <QuestionOptionsBlock
               questions={offered}
               beside={Boolean(p.direct)}

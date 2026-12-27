@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState, type MouseEvent } from 'react'
+import { useId, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import { BookmarkPlus, Check, Copy } from 'lucide-react'
 import { Chip, Eyebrow, StickerCard, StoryButton } from '@/components/storybook'
@@ -425,6 +425,9 @@ export function NameChoicesBlock({
   )
 }
 
+/** How many questions are in view before "more" is pressed: the first resource below them stays in view too. */
+const QUESTIONS_IN_VIEW = 3
+
 /** The closest questions the Hub can answer: up to five without a direct answer, three beside one. A press asks it. */
 export function QuestionOptionsBlock({
   questions,
@@ -436,16 +439,34 @@ export function QuestionOptionsBlock({
   beside: boolean
   onAsk: (question: string) => void
 }) {
+  const listId = useId()
+  const [all, setAll] = useState(false)
   const heading = beside ? COPY.questionsRelated : COPY.questionsAnswerable
+  const offered = questions.slice(0, beside ? QUESTIONS_IN_VIEW : 5)
+  const hidden = offered.length - QUESTIONS_IN_VIEW
   return (
-    <div className="space-y-1" data-testid="question-options">
-      <Eyebrow as="p">{heading}</Eyebrow>
-      <ul className="divide-y divide-border" aria-label={heading}>
-        {questions.slice(0, beside ? 3 : 5).map((q) => (
+    <div data-testid="question-options">
+      <div className="flex items-center justify-between gap-2">
+        <Eyebrow as="p">{heading}</Eyebrow>
+        {hidden > 0 && (
+          <StoryButton
+            variant="quiet"
+            className="h-auto min-h-[24px] shrink-0 px-1 py-0 text-xs underline underline-offset-2"
+            aria-expanded={all}
+            aria-controls={listId}
+            aria-label={all ? COPY.questionsFewerAria : COPY.questionsMoreAria(hidden)}
+            onClick={() => setAll(!all)}
+          >
+            {all ? COPY.questionsFewer : COPY.questionsMore(hidden)}
+          </StoryButton>
+        )}
+      </div>
+      <ul id={listId} className="divide-y divide-border" aria-label={heading}>
+        {(all ? offered : offered.slice(0, QUESTIONS_IN_VIEW)).map((q) => (
           <li key={q.question}>
             <StoryButton
               variant="quiet"
-              className="h-auto min-h-[36px] w-full justify-start whitespace-normal px-0 py-1.5 text-left"
+              className="h-auto min-h-[32px] w-full justify-start whitespace-normal px-0 py-1 text-left leading-tight"
               onClick={() => onAsk(q.question)}
             >
               {q.question}

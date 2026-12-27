@@ -131,12 +131,17 @@ describe('questions the Hub can answer', () => {
   }))
   const offered = () => screen.getAllByRole('button', { name: /^Stored question/ })
 
-  it('offers five without a direct answer, and a press asks that question', async () => {
+  it('shows three without a direct answer and two more on request, and a press asks that question', async () => {
     const onAskOption = vi.fn<(question: string) => void>()
     show({ ...conceptMlKem, questions } as RenderableAnswer, { onAskOption })
     expect(screen.getByRole('list', { name: 'Questions I can answer' })).toBeInTheDocument()
+    expect(offered()).toHaveLength(3)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: '2 more questions I can answer' }))
     expect(offered()).toHaveLength(5)
-    await userEvent.setup().click(offered()[1])
+    const fewer = screen.getByRole('button', { name: 'Fewer questions' })
+    expect(fewer).toHaveAttribute('aria-expanded', 'true')
+    await user.click(offered()[1])
     expect(onAskOption).toHaveBeenCalledWith('Stored question 2?')
   })
 
