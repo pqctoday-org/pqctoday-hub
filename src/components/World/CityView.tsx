@@ -998,7 +998,7 @@ export function CityView({
     scene.add(bats.mesh)
     // Dynamic vehicle instances (street cars, buses, river boats) updated in place with zero extra draw calls.
     type MovingInstanced = {
-      kind: 'road' | 'boat' | 'paddle' | 'walk' | 'fly'
+      kind: 'road' | 'boat' | 'paddle' | 'walk' | 'rover' | 'fly' | 'orbit'
       pieces: {
         x: number
         z: number
@@ -1013,6 +1013,8 @@ export function CityView({
       }[]
       /** Machines only: unseen spheres that make a small moving model easy to point at. */
       targets?: THREE.InstancedMesh
+      /** LEO satellites only: faint optical inter-satellite laser link line connecting the train. */
+      orbitLink?: THREE.Line
       centre: THREE.Matrix4
       /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle.
        *  `spin`: a rotor that turns continuously about its own Y axis, in rad/s. */
@@ -1047,7 +1049,9 @@ export function CityView({
           const isMovingBoat = name === 'boat'
           const isPaddler = name === 'kayak' || name === 'paddleboard'
           const isWalker = name === 'robot'
+          const isRover = name === 'delivery-rover'
           const isFlyer = name === 'drone'
+          const isOrbit = name === 'satellite-leo'
           const instances = pieces.map((p) => {
             const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
             const y = name === 'boat' ? -0.3 : onRoad ? deckHeight(p.x, p.z) : (p.y ?? KERB)
@@ -1096,7 +1100,7 @@ export function CityView({
             for (const c of created) c.inst.frustumCulled = false
           }
           if (
-            (isMovingRoad || isMovingBoat || isPaddler || isWalker || isFlyer) &&
+            (isMovingRoad || isMovingBoat || isPaddler || isWalker || isRover || isFlyer || isOrbit) &&
             created.length > 0
           ) {
             const kind = isMovingBoat
@@ -1105,9 +1109,27 @@ export function CityView({
                 ? 'paddle'
                 : isWalker
                   ? 'walk'
-                  : isFlyer
-                    ? 'fly'
-                    : 'road'
+                  : isRover
+                    ? 'rover'
+                    : isFlyer
+                      ? 'fly'
+                      : isOrbit
+                        ? 'orbit'
+                        : 'road'
+            let orbitLink: THREE.Line | undefined
+            if (kind === 'orbit' && pieces.length > 1) {
+              const positions = new Float32Array(pieces.length * 3)
+              const geom = new THREE.BufferGeometry()
+              geom.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+              const mat = new THREE.LineBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.45,
+              })
+              orbitLink = new THREE.Line(geom, mat)
+              orbitLink.frustumCulled = false
+              scene.add(orbitLink)
+            }
             const groupPieces = pieces.map((p, i) => {
               const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
               const speed = isMovingBoat
@@ -1140,7 +1162,7 @@ export function CityView({
                 s,
                 tall: p.tall ?? 1,
                 speed,
-                phase: i * 1.7,
+                phase: kind === 'orbit' ? i * 0.24 : i * 1.7,
                 reach: p.reach ?? { x: 0, z: 0 },
                 traffic,
               }
@@ -1148,6 +1170,7 @@ export function CityView({
             if (kind === 'road') separateInitialOverlaps(roadVehicles)
             movingVehicles.push({
               targets,
+              orbitLink,
               kind,
               centre,
               meshes: created,
@@ -1370,6 +1393,11 @@ export function CityView({
               y = p.y + pose.lift
               turn = pose.turn
               swing = pose.swing
+            } else if (group.kind === 'rover') {
+              // Six-wheel delivery rover rolling smoothly along the sidewalk with flat wheels.
+              const pose = walkPose(elapsedSec * 1.35 + p.phase * 4, p.reach.x, p.s)
+              x = p.x + pose.x
+              turn = pose.turn
             } else if (group.kind === 'fly') {
               // A level loop above the roofs, nose along the path.
               const a = elapsedSec * 0.16 + p.phase
@@ -1377,6 +1405,28 @@ export function CityView({
               z = p.z + p.reach.z * Math.sin(a)
               turn = Math.atan2(-p.reach.z * Math.cos(a), -p.reach.x * Math.sin(a))
               y = p.y + 0.5 * Math.sin(elapsedSec * 0.7 + p.phase)
+            } else if (group.kind === 'orbit') {
+              // Low-Earth-orbit constellation train gliding steadily across the upper sky.
+              const a = elapsedSec * 0.11 + p.phase
+              const ca = Math.cos(a)
+              const sa = Math.sin(a)
+              // Tilted orbital ellipse (~-28 deg) crossing diagonally above the City and Launch site.
+              const lx = p.reach.x * ca
+              const lz = p.reach.z * sa
+              const tilt = -0.48
+              const ct = Math.cos(tilt)
+              const st = Math.sin(tilt)
+              x = p.x + lx * ct - lz * st
+              z = p.z + lx * st + lz * ct
+              const vx = -p.reach.x * sa * ct - p.reach.z * ca * st
+              const vz = -p.reach.x * sa * st + p.reach.z * ca * ct
+              turn = Math.atan2(-vz, vx)
+              y = p.y + 1.2 * Math.sin(a)
+              if (group.orbitLink) {
+                const attr = group.orbitLink.geometry.getAttribute('position') as THREE.BufferAttribute
+                attr.setXYZ(i, x, y + 0.35, z)
+                attr.needsUpdate = true
+              }
             } else if (p.traffic) {
               x = p.traffic.x
               z = p.traffic.z

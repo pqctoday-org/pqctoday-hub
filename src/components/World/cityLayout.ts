@@ -239,6 +239,16 @@ export const MACHINES = {
     buildingId: 'airport',
     useCaseId: 'aero-drone-link',
   },
+  deliveryRover: {
+    label: 'Delivery rover: its fleet link',
+    buildingId: 'smart-home-factory-floor',
+    useCaseId: 'iot-robot-fleet',
+  },
+  satellite: {
+    label: 'LEO satellite: its communications link',
+    buildingId: 'launch-site',
+    useCaseId: 'aero-satcom',
+  },
 } as const satisfies Record<string, MachineLink>
 
 /** Kayaks and paddleboards float at the lake's surface. */
@@ -472,6 +482,34 @@ export function cityPieces(): Piece[] {
       width: 3.4,
       reach: { x: rx, z: rz },
       opens: MACHINES.drone,
+    })
+  // Six-wheel sidewalk delivery rovers carrying packages near the shops and residential blocks.
+  for (const [x, z] of [
+    [-10, 39.3],
+    [-30, 39.3],
+    [-50, -46.8],
+  ] as const)
+    pieces.push({
+      model: 'delivery-rover',
+      x,
+      z,
+      y: KERB,
+      turn: 0,
+      width: 1.75,
+      reach: { x: 5.5, z: 0 },
+      opens: MACHINES.deliveryRover,
+    })
+  // Three low-Earth-orbit flat-panel satellites gliding in formation high above the City.
+  for (let i = 0; i < 3; i++)
+    pieces.push({
+      model: 'satellite-leo',
+      x: 8,
+      z: -4,
+      y: 44,
+      turn: 0,
+      width: 6.8,
+      reach: { x: 88, z: 42 },
+      opens: MACHINES.satellite,
     })
   // Tree belts along the railway, the western Hill Country edge (skipping Lady Bird Lake), and NE greenbelt.
   for (let x = LAND.minX + 6; x < SHORE_X - 10; x += 7)
