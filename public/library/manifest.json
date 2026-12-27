@@ -32846,6 +32846,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-26T08:41:10.375178+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "Hacking-Subaru-Tracking-and-Controlling-Cars-via-the-STARLIN",
+      "title": "Hacking Subaru: Tracking and Controlling Cars via the STARLINK Admin Panel",
+      "url": "https://samcurry.net/hacking-subaru",
+      "status": "downloaded",
+      "filename": "Hacking-Subaru-Tracking-and-Controlling-Cars-via-the-STARLIN.html",
+      "sizeBytes": 93582,
+      "contentType": "text/html",
+      "sha256": "2a539034a8ab3dbc0fcb2daec0d068dfb9315450fd3ff744b131902d521dad82",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-27T15:29:28.889309+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
