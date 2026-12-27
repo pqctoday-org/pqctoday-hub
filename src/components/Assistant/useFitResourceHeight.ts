@@ -44,10 +44,16 @@ export function useFitResourceHeight(
     }
     fit()
     if (typeof ResizeObserver === 'undefined') return
-    const seen = new ResizeObserver(fit)
+    // On the next frame: a height changed while the browser reports sizes makes it report "ResizeObserver loop" as an error.
+    let frame = 0
+    const seen = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(fit)
+    })
     seen.observe(list)
     for (const part of card.children) seen.observe(part)
     return () => {
+      cancelAnimationFrame(frame)
       seen.disconnect()
       card.style.setProperty(VARIABLE, base)
     }
