@@ -343,7 +343,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-068/s:eucc-pqc-today':
     'EUCC cryptographic guidance now uses ACM v3, which recommends larger post-quantum parameters and combining lattice schemes with a classical mechanism rather than using them alone.',
   'LM-068/s:eucc-scheme':
-    'EUCC is an EU legal scheme built on Common Criteria that replaces national EU schemes and adds assurance levels and change rules.',
+    'EUCC is an EU legal scheme built on Common Criteria that replaces the national EU schemes it covers and adds assurance levels and change rules.',
   'LM-068/s:niap-pqc-route':
     'Eleven checked NIAP documents list post-quantum choices alongside classical algorithms, yet none requires them and several enforce CNSA 1.0 or 2.0 via Technical Decisions.',
   'LM-068/s:pp-en419221-5':

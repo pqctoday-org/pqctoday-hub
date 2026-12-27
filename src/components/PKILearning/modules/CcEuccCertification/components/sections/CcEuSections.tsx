@@ -294,9 +294,10 @@ export const CcModel = () => (
     <P>
       Common Criteria (CC) is a framework for writing down security claims about an IT product and
       having an accredited laboratory check them. The criteria are published by the Common Criteria
-      Recognition Arrangement (CCRA) participants as CC:2022, and by ISO/IEC as ISO/IEC 15408:2022.
-      The evaluator follows the Common Evaluation Methodology, CEM:2022 (ISO/IEC 18045:2022). A
-      certification scheme — for example France’s ANSSI or Singapore’s CSA — oversees the laboratory
+      Recognition Arrangement (CCRA) participants as CC:2022, and by ISO/IEC as ISO/IEC 15408:2022,
+      which ISO/IEC has since replaced with a 2026 edition. The evaluator follows the Common
+      Evaluation Methodology, CEM:2022 (ISO/IEC 18045:2022). Under a certification scheme, a
+      certification body — for example France’s ANSSI or Singapore’s CSA — oversees the laboratory
       and issues the certificate. The CCRA then decides which certificates its member countries
       accept from one another.
     </P>
@@ -375,7 +376,7 @@ export const CcModel = () => (
         ],
         [
           'Security Assurance Requirements (SARs)',
-          'How much evidence and evaluator work backs the claims — classes ADV, AGD, ALC, ASE, ATE, AVA',
+          'How much evidence and evaluator work backs the claims — classes ADV (design), AGD (guidance), ALC (life cycle), ASE (the Security Target), ATE (testing), AVA (vulnerability analysis)',
           <SourceCite key="p3" id="CC-2022-PART3" label="CC:2022 Part 3" />,
         ],
         [
@@ -1030,8 +1031,9 @@ export const EuccScheme = () => (
         ).
       </li>
       <li>
-        EUCC certificates can carry the CCRA mark only through extra, per-certificate government
-        oversight (
+        EUCC certificates from a public certification body that is also a CCRA authorizing
+        participant are recognized by other CCRA members as before. Those from commercial bodies
+        need extra, per-certificate government oversight to carry the CCRA mark (
         <SourceCite
           id="CCMC-011-CCRA-EUCC-Coexistence"
           label="CCMC-011 v1.0, “CCRA and EUCC Co-existence”, 19 March 2025"
@@ -1275,7 +1277,8 @@ export const EidasChain = () => (
               id="CID-EU-2016-650-QSCD-Security-Assessment"
               label="Decision (EU) 2016/650"
             />{' '}
-            (evaluation standards for user-managed devices);{' '}
+            (evaluation standards for user-managed devices); Commission Implementing Regulations
+            (CIR){' '}
             <SourceCite
               key="r"
               id="CIR-EU-2025-1567-Remote-QSCD-Management"
@@ -1336,7 +1339,7 @@ export const EidasChain = () => (
       Regulation 2024/1183 also made managing a remote QSCD on a signatory’s behalf a qualified
       trust service (Art 29a). CIR 2025/1567 names the reference standard for that service — ETSI TS
       119 431-1 V1.3.1, with adaptations — and applies from 19 August 2027. CIR 2025/1570, applying
-      from 19 December 2025, fixes what Member States notify about certified QSCDs, including a
+      from 19 November 2025, fixes what Member States notify about certified QSCDs, including a
       reference to the certification report issued under Article 30.
     </P>
 
@@ -1411,8 +1414,9 @@ export const EidasChain = () => (
       18045:2008 and the EN 419211 PPs for devices where the signature creation data is held in an
       entirely — but not necessarily exclusively — user-managed environment. For devices a QTSP
       manages remotely, it only provided an interim route: a process with comparable security
-      levels, notified to the Commission, until a list of standards exists. EUCC’s Annex II now
-      lists EN 419241-2 and EN 419221-5 for remote QSCDs.
+      levels, notified to the Commission, until a list of standards exists. Separately, under the
+      EUCC scheme rather than the eIDAS decision, EUCC’s Annex II lists EN 419241-2 and EN 419221-5
+      for remote QSCDs.
     </P>
     <DataTable
       caption="QSCD-related Protection Profiles"
@@ -1595,9 +1599,10 @@ export const PpEn4192215 = () => (
     </P>
     <OpenQuestion>
       Whether the carve-out covers a particular EN 419221-5 evaluation depends on whether eIDAS
-      rules require the PP for that use — confirm with the certification body. The historical
-      maintenance report does not establish whether a newer CC:2022 edition exists or is being
-      prepared; check the current publication and certification records before selecting an edition.
+      rules require the PP for that use — confirm with the certification body. CEN approved a
+      project to revise EN 419221-5 on 28 July 2026, and the 2018 edition was still the published
+      one in December 2026; check the current publication and certification records before selecting
+      an edition.
     </OpenQuestion>
 
     <H3>What PQC changes for an EN 419221-5 product</H3>
@@ -1995,8 +2000,9 @@ const SecurityTargetExample = () => (
         <SourceCite
           id="ECCG-Agreed-Cryptographic-Mechanisms-version-3"
           label="ECCG Agreed Cryptographic Mechanisms v3"
-        />
-        ; <SourceCite id="NIST-FIPS140-3-IG-PQC" label="FIPS 140-3 Implementation Guidance D.S" />;
+        />{' '}
+        (checked 18 December 2026);{' '}
+        <SourceCite id="NIST-FIPS140-3-IG-PQC" label="FIPS 140-3 Implementation Guidance D.S" />;
         NIAP {NIAP_DSC},{' '}
         <SourceCite
           id="NIAP-PP-General-Purpose-Computing-Platforms-Version-2-0"
@@ -2447,7 +2453,9 @@ export const EuccPqcToday = () => (
         <li>
           <strong>Hash-based signatures:</strong> hybridization optional — “they can be used in a
           standalone way, hybridization with a classically secure digital signature is not required”
-          (Note 54). The state of LMS/XMSS is critical data to protect against replay (Note 55).
+          (Note 54). LMS and XMSS keep a state that changes with use. It is critical data that must
+          be protected in integrity and against replay or reuse, for example after a backup
+          restoration (Note 55).
         </li>
         <li>
           <strong>Key combiners:</strong> the agreed and recommended ways to join the secrets of a
@@ -2558,7 +2566,7 @@ export const EuccPqcToday = () => (
       </p>
     </Callout>
 
-    <Sources>
+    <Sources readOn="24 September 2026; ACM v3 and the ENISA page checked 18 December 2026">
       <SourceCite id="ECCG-Agreed-Cryptographic-Mechanisms-version-3" label="ECCG ACM v3" />,{' '}
       <SourceCite id="EUCC v2.0 ACM" label="ECCG ACM v2 (archived)" />,{' '}
       <SourceCite id="ENISA-Hybridization-Standardisation-Status" />,{' '}
@@ -3035,7 +3043,7 @@ const NIAP_PROFILE_ROWS: readonly ProfileRow[] = [
 const NIAP_REPORTED_ONLY: readonly string[] = [
   'PP-Module for Email Client, version 1.0: 16 Jun 2025',
   'PP-Module for Web Browser, version 1.0: 16 Jun 2025',
-  'Functional Package for TLS, version 2.1: 3 Sep 2025',
+  'Functional Package for TLS, version 2.1: 3 Sep 2025 (changed on 10 Nov 2026 by TD1069, which adds CNSA 2.0 algorithms)',
   'PP-Module for Endpoint Detection and Response, version 2.0: 13 Jan 2026',
   'PP-Module for Host Agent, version 2.0: 13 Jan 2026',
   'PP-Module for VPN Gateways, version 2.0: 21 Jan 2026',
@@ -3045,7 +3053,7 @@ const NIAP_REPORTED_ONLY: readonly string[] = [
   'PP-Module for Stateful Traffic Filter Firewalls, version 2.0: 2 Apr 2026',
   'PP-Module for MACsec Ethernet Encryption, version 2.0: 17 Apr 2026',
   'PP-Module for SDN Controller, version 1.0: 21 Apr 2026',
-  'PP-Module for Intrusion Prevention (IPS): date not captured',
+  'PP-Module for Intrusion Prevention Systems (IPS), version 2.0: 10 Mar 2026',
   'PP for General Purpose Operating Systems, version 4.3: listed with 27 Sep 2022',
   'PP for Mobile Device Fundamentals, version 3.3: listed with 12 Sep 2022',
 ]
@@ -3233,7 +3241,8 @@ export const NiapPqcRoute = () => (
       NIAP’s page for Hardcopy Devices 2.0 lists no Technical Decision (read 23 October 2026), and
       we found no such decision for version 2.0. <MA /> For the Functional Package for TLS 2.1 (a
       package, not a profile), <ExternalSource name="TD1025" href={NIAP_TD1025_URL} /> (1 April
-      2026) says the same for (D)TLS servers.
+      2026) says the same for (D)TLS servers. A later decision, TD1069 (10 November 2026), adds CNSA
+      2.0 algorithms to the same package.
     </P>
     <p className="text-sm font-medium text-foreground">Quotes from each document</p>
     <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-foreground/90">
@@ -3277,7 +3286,8 @@ export const NiapPqcRoute = () => (
       <li>
         The two File Encryption modules define a hybrid key-transport requirement (FCS_COP.1/KT)
         that uses ML-KEM as specified in the base profile’s FCS_CKM.2, with a key wrapping
-        algorithm; their text has no match for ML-DSA, LMS or XMSS.
+        algorithm. Here “hybrid” means ML-KEM paired with key wrapping, not a classical algorithm
+        paired with a post-quantum one. Their text has no match for ML-DSA, LMS or XMSS.
       </li>
       <li>
         NIAP’s approval dates differ from the dates inside the documents. The 25 March 2026

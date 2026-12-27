@@ -26,6 +26,9 @@ interface Props {
   onNavigateToWorkshop: () => void
 }
 
+/** How many threat impacts the overview lists. */
+const SHOWN_THREATS = 4
+
 export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }) => {
   // These blocks already carried data-section-id; nothing read them until
   // now, so deep links landed at the top and no section was marked read.
@@ -82,6 +85,8 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
               )}
               <span className="px-3 py-1 rounded-[6px] text-sm font-medium bg-primary/15 text-primary">
                 {data.threatImpacts.length} total threats
+                {data.threatImpacts.length > SHOWN_THREATS &&
+                  `, ${SHOWN_THREATS} of them shown below`}
               </span>
             </div>
           </div>
@@ -95,7 +100,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
               Key Threat Impacts
             </h3>
             <div className="grid gap-3">
-              {data.threatImpacts.slice(0, 4).map((threat) => (
+              {data.threatImpacts.slice(0, SHOWN_THREATS).map((threat) => (
                 <div
                   key={threat.id}
                   className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border"
