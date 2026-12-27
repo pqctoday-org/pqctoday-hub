@@ -14,6 +14,8 @@ import {
   ShieldAlert,
   RefreshCw,
   ListChecks,
+  ListOrdered,
+  ShieldQuestion,
 } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
 import { formatBytes } from '@/lib/format'
@@ -27,6 +29,144 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
 
   return (
     <div className="space-y-8 w-full">
+      {/* What is at risk, and what to change first */}
+      <section data-section-id="vpn-risk-first" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <ShieldQuestion size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">What Is at Risk, and What to Change First</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <div>
+            <h3 className="type-block-title mb-1">Is VPN traffic at risk today?</h3>
+            <p>
+              Yes, unless the VPN already has post-quantum protection. Someone who stores its
+              traffic today could decrypt it later, when a powerful enough quantum computer exists.
+              No quantum computer can break today&apos;s encryption yet, but attackers can collect
+              encrypted data now and wait. This threat is called harvest now, decrypt later. The
+              weak point is the usual way the two ends of the VPN agree on a shared key, called
+              Diffie-Hellman key exchange. The encryption of the traffic itself uses symmetric
+              algorithms, which NIST says are less vulnerable to quantum computers. The threat
+              matters most for data that stays sensitive for many years, such as government secrets
+              or medical records.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Does forward secrecy, or changing keys more often, help?
+            </h3>
+            <p>
+              No. With today&apos;s usual key exchange, neither one protects recorded traffic
+              against a future quantum computer. Forward secrecy means that someone who gets a
+              long-term key later still cannot decrypt earlier connections. Changing keys more often
+              limits how much traffic each key protects, but every new key exchange is of the same
+              vulnerable kind. An attacker who recorded the connection could later use a quantum
+              computer to break each of these exchanges. That is why the key exchange itself needs
+              post-quantum protection, on top of forward secrecy.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Do certificates have to change at the same time?
+            </h3>
+            <p>
+              No. NIST says the algorithm used for authentication may be changed at a different time
+              from the key exchange. The key exchange sets up the keys that keep traffic secret,
+              while certificates and signatures prove who is at the other end. The key exchange
+              comes first, because traffic recorded today could be decrypted later and signatures do
+              not have that problem. NIST warns that changing signatures is urgent too, because it
+              takes longer and involves more parties.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Is it worth it for everyday browsing?</h3>
+            <p>
+              It depends on how long the content has to stay secret: NIST says systems with lower
+              risk may move later. OpenVPN says much VPN traffic, such as routine web browsing, will
+              be worth little by the time a quantum computer could break it. It says other tunnels
+              carry data that stays sensitive for years, such as backups, health records and
+              financial records.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Does a VPN protect the files on my device?</h3>
+            <p>
+              No. A VPN protects data while it travels over a network. The protection runs between
+              the two ends of the VPN: two gateways, a device and a gateway, or a device and a
+              server.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              A login needs a password and a phone code. Does that help?
+            </h3>
+            <p>
+              Not against this threat. A password and a phone code prove who is connecting. The keys
+              that hide the traffic come from the key exchange, so someone who recorded the traffic
+              does not need the login. NIST says that authentication stays secure as long as its
+              algorithms and keys are secure at the moment it is performed.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              In what year will a quantum computer break VPN traffic?
+            </h3>
+            <p>
+              Nobody knows, and nobody can say for certain that it will happen. In a 2025 survey by
+              the Global Risk Institute, the experts&apos; answers average to a chance of about 28
+              to 49% that a quantum computer breaks an RSA-2048 key within a day by around 2035.
+              These are opinions, not measurements. What can be known is how long your own data has
+              to stay secret.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Which tunnels should move first?</h3>
+            <p>
+              NSA says to mark systems whose data needs long-term protection and that are
+              mission-critical, internet-facing or widely depended on by others. It says to give
+              priority to internet-facing systems, widely used products and shared infrastructure.
+              This advice does not rank links between sites against remote access. A tunnel to a
+              partner needs support at both ends, so it also depends on the partner&apos;s plans.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Are RSA certificates and older Diffie-Hellman groups already a problem?
+            </h3>
+            <p>
+              None of them protects against a large quantum computer. NIST will deprecate such
+              public-key algorithms after 2030 and disallow them after 2035. A few groups are too
+              weak even today: NIST does not approve group 22, and NSA names groups 22 to 24 as
+              examples of options to remove. Group 14 is still on NIST&apos;s list of approved
+              groups in SP 800-77 Rev. 1 from 2020.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Is quantum key distribution (QKD) an alternative?
+            </h3>
+            <p>
+              Rarely for an ordinary VPN. QKD needs its own quantum channel, while post-quantum
+              cryptography runs on standard networks. Without trusted relay stations on the way,
+              commercial QKD fiber links typically reach about 100 km. The UK&apos;s NCSC says that
+              post-quantum cryptography is the best mitigation. It does not support QKD for
+              government or military use, and says that other sectors should not rely on QKD alone.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Do PCI DSS, DORA or NIS2 require a post-quantum VPN?
+            </h3>
+            <p>
+              Not by name. PCI DSS asks for strong cryptography on open, public networks but does
+              not mention quantum computing. DORA and NIS2 require documented rules for cryptography
+              and name no post-quantum algorithm or deadline.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Section 1: IKEv2 Handshake Overview */}
       <section data-section-id="ikev2-handshake-overview" className="glass-panel p-6 scroll-mt-20">
         <div className="flex items-center gap-3 mb-4">
@@ -41,16 +181,20 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
               <strong>IKEv2</strong>
             </InlineTooltip>{' '}
             (Internet Key Exchange version 2, RFC 7296) is the key negotiation protocol for{' '}
-            <InlineTooltip term="IPsec">IPsec</InlineTooltip> VPNs. It establishes Security
-            Associations (SAs) through a two-phase handshake: <strong>IKE_SA_INIT</strong> for key
-            exchange and <strong>IKE_AUTH</strong> for identity verification.
+            <InlineTooltip term="IPsec">IPsec</InlineTooltip> VPNs. It sets up Security Associations
+            (SAs), the agreed keys and settings that protect a connection. A connection normally
+            starts with two exchanges. <strong>IKE_SA_INIT</strong> agrees on the first keys, and{' '}
+            <strong>IKE_AUTH</strong> proves who each side is and sets up the first IPsec tunnel,
+            called a Child SA.
           </p>
           <div className="overflow-x-auto">
             <div className="bg-muted/50 rounded-lg p-4 border border-border min-w-[300px]">
               <div className="space-y-3 text-center">
                 <div className="grid grid-cols-3 gap-2 items-center">
                   <div className="text-right text-xs font-bold text-primary">Initiator</div>
-                  <div className="text-xs text-muted-foreground">&mdash; Phase 1 &mdash;</div>
+                  <div className="text-xs text-muted-foreground">
+                    &mdash; first exchanges &mdash;
+                  </div>
                   <div className="text-left text-xs font-bold text-secondary">Responder</div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 items-center">
@@ -77,9 +221,11 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
           <p className="text-xs text-muted-foreground">
             The KE payload carries{' '}
             <InlineTooltip term="Diffie-Hellman">Diffie-Hellman</InlineTooltip> public values. Both
-            parties derive the same shared secret from their DH exchange, then compute SKEYSEED from
-            that secret and the nonces, and derive the encryption and integrity keys for the IKE SA
-            from SKEYSEED, the nonces, and the SPIs.
+            parties derive the same shared secret from their DH exchange. They combine it with two
+            random one-time numbers, the nonces Ni and Nr, to compute SKEYSEED. From SKEYSEED, the
+            nonces and the SPIs (the numbers that identify the SA) they derive the keys that encrypt
+            and protect the IKE SA. In the diagram, SK&#123;...&#125; marks the content that is
+            already encrypted and protected with these keys.
           </p>
         </div>
       </section>
@@ -133,16 +279,71 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                 Additional key exchange (RFC 9370)
               </div>
               <p className="text-xs text-muted-foreground">
-                ML-KEM-768 encapsulation key (1,184 B) in IKE_INTERMEDIATE. Adds one round trip.
+                The ML-KEM-768 encapsulation key (1,184 B) travels in IKE_INTERMEDIATE, which adds
+                one round trip. That message is encrypted, so IKEv2 can split it into smaller
+                packets.
               </p>
             </div>
             <div className="p-3">
               <div className="text-xs font-bold text-primary mb-1">Combined Secret</div>
               <p className="text-xs text-muted-foreground">
-                SKEYSEED derived from both DH and KEM shared secrets via PRF. The keys stay secret
-                as long as either exchange is unbroken, provided the PRF acts as a sound combiner.
+                After each exchange, a pseudorandom function (PRF) mixes the new shared secret into
+                the keys, so the final keys depend on both. They stay secret as long as either
+                exchange is unbroken, provided the PRF mixes them soundly.
               </p>
             </div>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              How do additional key exchanges work, step by step?
+            </h3>
+            <ol className="list-decimal list-outside pl-5 space-y-1 text-xs text-muted-foreground">
+              <li>
+                The first exchange, IKE_SA_INIT, usually runs a small classical key exchange. The
+                messages after it are encrypted.
+              </li>
+              <li>
+                Each additional key exchange runs in its own IKE_INTERMEDIATE exchange, before the
+                two sides prove who they are.
+              </li>
+              <li>
+                The keys are updated after each exchange. The final keys depend on all of them and
+                are secure if any one exchange is secure.
+              </li>
+              <li>
+                In IKE_AUTH, both sides also authenticate the IKE_INTERMEDIATE messages, so a change
+                to them would be noticed.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">How is hybrid ML-KEM set up in strongSwan?</h3>
+            <p className="text-xs text-muted-foreground">
+              strongSwan has supported ML-KEM since version 6.0, through its own ml plugin or a
+              library such as Botan, wolfSSL or OpenSSL. In the file{' '}
+              <code className="text-xs bg-muted px-1 rounded">swanctl.conf</code>,{' '}
+              <code className="text-xs bg-muted px-1 rounded">x25519-ke1_mlkem768</code> runs X25519
+              first and then ML-KEM-768 as an additional key exchange. A complete IKE proposal also
+              names the encryption and the PRF, for example{' '}
+              <code className="text-xs bg-muted px-1 rounded">
+                aes256gcm16-prfsha384-x25519-ke1_mlkem768
+              </code>
+              . Up to seven additional exchanges can be added, numbered{' '}
+              <code className="text-xs bg-muted px-1 rounded">ke1_</code> to{' '}
+              <code className="text-xs bg-muted px-1 rounded">ke7_</code>. strongSwan does not
+              recommend ML-KEM in the very first exchange.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">ML-KEM-768 or ML-KEM-1024?</h3>
+            <p className="text-xs text-muted-foreground">
+              NIST recommends ML-KEM-768 as the default, because it gives a large security margin at
+              a reasonable performance cost. US National Security Systems use ML-KEM-1024 at all
+              classification levels under CNSA 2.0. Germany&apos;s BSI intends to recommend both
+              sizes, combined with a classical key exchange, once the RFC for ML-KEM in IKEv2 is
+              adopted. ML-KEM-1024 is in a higher security category (5 instead of 3), and its
+              messages are larger.
+            </p>
           </div>
         </div>
       </section>
@@ -172,10 +373,10 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                 <tr className="border-b border-border">
                   <th className="text-left p-2 text-muted-foreground font-bold">Parameter set</th>
                   <th className="text-right p-2 text-muted-foreground font-bold">
-                    KE payload (key / ciphertext)
+                    KE payload with its 8-byte header (key / ciphertext)
                   </th>
                   <th className="text-left p-2 text-muted-foreground font-bold">
-                    Pure PQC in IKE_SA_INIT over UDP
+                    Pure PQC in IKE_SA_INIT
                   </th>
                 </tr>
               </thead>
@@ -213,12 +414,13 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">The CNSA 2.0 squeeze</div>
               <p className="text-xs text-muted-foreground">
-                CNSA 2.0 lists ML-KEM-1024 for key establishment. The draft says ML-KEM-512 MAY be
-                used in IKE_SA_INIT as a quantum-resistant-only key exchange; implementations
-                transporting IKE over UDP and not performing PMTU discovery SHOULD NOT use
-                ML-KEM-768 or ML-KEM-1024 in IKE_SA_INIT on networks where the PMTU is unknown or
-                restricted, and MAY use any ML-KEM parameter when reliable transport (for example
-                RFC 9329) is used or a sufficient PMTU is guaranteed.
+                CNSA 2.0 lists ML-KEM-1024 for key establishment. Its payload of 1,576 bytes is
+                larger than a common 1,500-byte packet, so the first message does not fit in a
+                single packet on such a network. The path MTU (PMTU) is the largest packet that a
+                route carries without splitting it. The draft says that ML-KEM-768 and ML-KEM-1024
+                SHOULD NOT be used in IKE_SA_INIT over UDP where that limit is unknown or restricted
+                and is not tested. Any ML-KEM parameter set MAY be used when the limit is known to
+                be high enough, or when IKE runs over a reliable transport such as TCP (RFC 9329).
               </p>
             </div>
             <div className="p-3">
@@ -228,8 +430,10 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
               <p className="text-xs text-muted-foreground">
                 Appendix A runs a classical exchange in IKE_SA_INIT and carries ML-KEM-768/1024 in
                 IKE_INTERMEDIATE (RFC 9242 / RFC 9370). Those messages are encrypted, so RFC 7383
-                fragmentation applies. The cost: the first exchange is no longer quantum-resistant
-                on its own. That makes this a hybrid design, not pure PQC.
+                fragmentation applies. The cost: the first exchange is classical and not
+                quantum-resistant on its own. The ML-KEM secret is mixed into the keys before the
+                peers send their identities or any VPN traffic. That makes this a hybrid design, not
+                pure PQC.
               </p>
             </div>
           </div>
@@ -255,6 +459,28 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             McEliece public keys, which are larger than that. ML-KEM does not need it, and the
             larger payloads are not allowed in IKE_SA_INIT.
           </p>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Hybrid or pure ML-KEM: what do agencies accept?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              For IKEv2, NSA approved the IETF method: a classical first exchange followed by
+              ML-KEM-1024. NSA does not require hybrids for security reasons; it accepts this one
+              because of how IKEv2 works. BSI and ANSSI recommend hybrid key exchange. A design that
+              starts with the group ECP-384 and adds ML-KEM-1024 follows the key exchange in the
+              CNSA 2.0 draft, and it is also a hybrid of the kind BSI intends to recommend.
+              Certificates, encryption and national rules still have to be checked separately.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Are hybrids temporary or here to stay?</h3>
+            <p className="text-xs text-muted-foreground">
+              NIST says hybrid solutions are typically expected to be temporary, followed by a
+              second move to post-quantum algorithms alone. NIST also says that experience will show
+              whether they can be a useful long-term solution. NIST&apos;s guideline SP 800-227
+              names no end date.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -270,22 +496,26 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
           <p>
             IKEv2 has a second route to quantum resistance that needs no new public-key algorithm.{' '}
             <strong>RFC 8784</strong> adds a post-quantum pre-shared key (PPK): a secret both peers
-            already hold, mixed into the keys SK_d, SK_pi and SK_pr. This is not the ordinary IKEv2
-            pre-shared key. The ordinary one only authenticates the peers and is not used in key
-            derivation, so it does nothing against an attacker who records traffic today and
-            decrypts it later.
+            already hold. It is mixed into SK_d, from which the later keys are derived, and into
+            SK_pi and SK_pr, so that both sides notice when their secrets differ. This is not the
+            ordinary IKEv2 pre-shared key. The ordinary one only authenticates the peers and is not
+            used in key derivation, so it does nothing against an attacker who records traffic today
+            and decrypts it later.
           </p>
           <p>
             Because the IPsec (Child SA) keys and the keys of a rekeyed IKE SA are derived from
             SK_d, they stay safe as long as the PPK has enough entropy. RFC 8784 calls at least 256
-            bits the strongest practice. It does not protect the first IKE SA: an attacker with a
-            quantum computer who breaks the classical exchange can still read the peer identities,
-            configuration parameters and traffic selectors, though not the IPsec session keys.
+            bits of entropy the strongest practice: that gives 128 bits of security against a
+            quantum computer and rules out guessing from a dictionary. It does not protect the first
+            IKE SA: an attacker with a quantum computer who breaks the classical exchange can still
+            read the peer identities, configuration parameters and traffic selectors, though not the
+            IPsec session keys.
           </p>
           <p>
-            <strong>RFC 9867</strong> (November 2025) closes that gap. It mixes the PPK during
-            IKE_INTERMEDIATE, so the first IKE SA is protected before IKE_AUTH begins, and it lets
-            peers mix a fresh PPK in CREATE_CHILD_SA without building a new IKE SA from scratch.
+            <strong>RFC 9867</strong> (November 2025) closes that gap. It mixes in the PPK during
+            IKE_INTERMEDIATE, an extra encrypted step before the peers prove their identity in
+            IKE_AUTH, so the first IKE SA is protected as well. It also lets peers mix in a fresh
+            PPK when they renew keys (CREATE_CHILD_SA), without building a new IKE SA from scratch.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
@@ -331,6 +561,32 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             distribution outside IKEv2. PPKs suit sites that already manage symmetric keys between a
             small number of gateways; hybrid ML-KEM removes the key distribution problem.
           </p>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Can a gateway with only a pre-shared key connect to one with only ML-KEM?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Only with classical key exchange, if both sides allow it, and then without
+              post-quantum protection. A gateway that does not know RFC 8784 ignores the offer of a
+              pre-shared key. If the side that offered the key has made it mandatory, that side must
+              abort the connection. A gateway without additional key exchanges skips every proposal
+              that contains one. If no other proposal is left, it answers{' '}
+              <code className="text-xs bg-muted px-1 rounded">NO_PROPOSAL_CHOSEN</code> and there is
+              no connection. For a protected tunnel both sides need the same method.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Can a pre-shared key and ML-KEM be used on the same tunnel?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Yes, the standards allow it. RFC 9867 says that the pre-shared key is then mixed in
+              last, after the additional key exchanges. The CNSA 2.0 draft for IPsec also places the
+              ML-KEM exchange before the one for the pre-shared key. RFC 9370 calls additional key
+              exchanges the long-term solution and pre-shared keys a short-term one. Products can
+              differ: Cisco describes the two as alternatives, not as layers to stack.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -346,8 +602,9 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
           <p>
             The <strong>CREATE_CHILD_SA</strong> exchange creates new Child SAs, rekeys existing
             Child SAs and rekeys the IKE SA. Rekeying means creating a new SA and deleting the old
-            one. A Child SA rekey may leave out the KE payload. Its new keys then come from the
-            existing SK_d and fresh nonces, so no fresh key exchange is added.
+            one. A Child SA rekey may leave out the KE payload. Its new keys then come only from
+            fresh nonces and SK_d, the key that the IKE SA already holds for deriving others. No
+            fresh key exchange is added, and so no new ML-KEM protection either.
           </p>
           <p>
             When additional key exchanges are negotiated (RFC 9370), they run in{' '}
@@ -388,11 +645,13 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             <code className="text-xs bg-muted px-1 rounded">
               draft-ietf-ipsecme-ikev2-downgrade-prevention-08
             </code>
-            , which updates RFC 7296. It describes two downgrade attacks on standard IKEv2
-            authentication, a key-compromise impersonation attack and an identity misbinding attack,
-            and removes both by making each peer authenticate the full IKE_SA_INIT transcript. Peers
-            signal support with the IKE_SA_INIT_FULL_TRANSCRIPT_AUTH notification and then sign both
-            real IKE_SA_INIT messages, not only their own.
+            , which updates RFC 7296. In standard IKEv2 each peer authenticates only the first
+            message it sent, not the one it received, so a change on the way can go unnoticed. The
+            draft describes two downgrade attacks that use this gap, a key-compromise impersonation
+            attack and an identity misbinding attack. If both peers support it, it prevents both by
+            making each peer authenticate the full IKE_SA_INIT transcript, which means the request
+            and the reply. Peers signal support with the IKE_SA_INIT_FULL_TRANSCRIPT_AUTH
+            notification and then sign both real IKE_SA_INIT messages, not only their own.
           </p>
           <p className="text-xs text-muted-foreground">
             With the extension on both sides and at least one uncompromised authentication key, an
@@ -400,6 +659,19 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             without being detected. The draft is in the RFC Editor queue and is not yet a published
             RFC.
           </p>
+          <div>
+            <h3 className="type-block-title mb-1">
+              How can old and new clients connect during the migration?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              The simplest protection is to switch off classical-only connections wherever possible,
+              says the ML-KEM draft. Where some clients are still old, a gateway can keep a list of
+              the peers that have been upgraded and send them no data until an ML-KEM exchange has
+              taken place. A gateway that knows its clients support ML-KEM should reject any
+              proposal without it. The remaining old clients stay without post-quantum protection
+              until they are updated.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -455,7 +727,7 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                   ],
                   [
                     'Pre-shared key',
-                    'Optional; must be at least 256 bits with 256-bit entropy; RFC 9867 (N(USE_PPK_INT)) is preferred over RFC 8784 (N(USE_PPK)).',
+                    'Optional; must be at least 256 bits with 256-bit entropy; RFC 9867, which also protects the first IKE SA, is preferred over RFC 8784.',
                   ],
                   [
                     'Certificates',
@@ -483,15 +755,31 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
           <div>
             <h3 className="type-block-title mb-1">Dates for National Security Systems</h3>
             <p className="text-xs text-muted-foreground">
-              For National Security Systems, NSA&apos;s CNSA 2.0 FAQ (October 2026) sets these
-              milestones: 1 January 2027 for new acquisitions (new deployments are expected to
-              comply unless a profile says otherwise); 31 December 2030 to phase out equipment and
-              services unable to support CNSA 2.0 unless granted an exception; 31 December 2031 for
-              mandated use unless otherwise noted. On IKEv2, the FAQ explains that NSA approved the
-              IETF method, which does a smaller key exchange first and then a larger, encrypted one.
-              NSA&apos;s December 2026 advisory names IPsec in inventories, lists deprecated options
-              such as IKE groups 22-24 for removal from TLS servers, and says to configure upgraded
-              products to use only the approved profile.
+              For National Security Systems, the policy CNSSP 15 sets the dates, and NSA&apos;s CNSA
+              2.0 FAQ (October 2026) explains them. By 1 January 2027, CNSA 2.0 algorithms are
+              required in all new acquisitions, and new deployments are expected to comply unless a
+              profile says otherwise. By 31 December 2030, equipment and services that cannot
+              support CNSA 2.0 must be phased out unless granted an exception. By 31 December 2031,
+              its algorithms are mandated for use unless otherwise noted. On IKEv2, the FAQ explains
+              that NSA approved the IETF method, which does a smaller key exchange first and then a
+              larger, encrypted one. NSA&apos;s December 2026 advisory names IPsec among the systems
+              to put in an inventory. In its advice for TLS servers it lists the old Diffie-Hellman
+              groups 22 to 24, known from IKE, as examples of options to remove. It also says to
+              configure upgraded products to use only the approved profile.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Does CNSA 2.0 apply to contractors and subcontractors?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              It applies to National Security Systems and to the products used in them, whoever
+              supplies them. For the defense industry outside those systems, NSA gives
+              recommendations and not requirements. Organizations that hold Controlled Unclassified
+              Information for the US government fall under NIST SP 800-171. Its Revision 2 requires
+              FIPS-validated cryptography for protecting this information. Revision 3 recommends
+              FIPS-validated cryptography but leaves the choice open. An individual contract may add
+              its own requirements, so check its text.
             </p>
           </div>
         </div>
@@ -526,7 +814,7 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                   <td className="p-2">strongSwan</td>
                   <td className="p-2">
                     ML-KEM with RFC 9370; ML-DSA certificates and IKEv2 authentication, and
-                    composite signatures
+                    composite signatures, which pair a classical signature with an ML-DSA one
                   </td>
                   <td className="p-2">6.0.0 (ML-KEM); 6.2.0, December 2026 (ML-DSA, composite)</td>
                 </tr>
@@ -584,10 +872,11 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                 <tr className="border-b border-border/50">
                   <td className="p-2">Palo Alto Networks PAN-OS</td>
                   <td className="p-2">
-                    Hybrid IKEv2 (RFC 9370) from PAN-OS 11.2. Documentation does not name the KEM
-                    per release. GlobalProtect ML-KEM hybrid needs GlobalProtect app 6.4.1 and
-                    PAN-OS 12.1.8 or later. It works for the IKEv2 tunnel protocol only, not the
-                    IPSec tunnel protocol.
+                    Hybrid IKEv2 (RFC 9370) from PAN-OS 11.2. Its documentation lists ML-KEM (Kyber)
+                    512, 768 and 1024, BIKE, FrodoKEM, HQC, NTRU-Prime and Classic McEliece.
+                    GlobalProtect ML-KEM hybrid needs GlobalProtect app 6.4.1 and PAN-OS 12.1.8 or
+                    later. In GlobalProtect it works only when IKEv2 is chosen as the tunnel
+                    protocol, not with the separate choice called IPSec.
                   </td>
                   <td className="p-2">11.2; 12.1.8 for GlobalProtect ML-KEM</td>
                 </tr>
@@ -595,8 +884,8 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                   <td className="p-2">Cisco Secure Firewall</td>
                   <td className="p-2">
                     Multiple IKEv2 key exchanges (RFC 9370) on ASA, with classical groups only so
-                    far; Cisco&apos;s April 2026 roadmap targets ML-KEM for ASA 9.25 and FTD 10.5 in
-                    late 2026
+                    far. Cisco&apos;s quantum-safe roadmap of 7 December 2026 lists post-quantum
+                    IPsec for its Secure Firewall under the target &quot;By June 2027&quot;.
                   </td>
                   <td className="p-2">ASA 9.19</td>
                 </tr>
@@ -613,6 +902,18 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             Juniper Junos OS takes the other route: its quantum-safe IPsec mixes a post-quantum
             pre-shared key (RFC 8784) into IKEv2 and does not use ML-KEM.
           </p>
+          <p className="text-xs text-muted-foreground">
+            OPNsense offers a small set of hybrid post-quantum key exchanges for IPsec since version
+            26.7.4 (September 2026).
+          </p>
+          <p className="text-xs text-muted-foreground">
+            strongSwan has supported post-quantum pre-shared keys (RFC 8784) since version 5.7.0.
+            Cisco supports them on its Catalyst 8000 routers.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            ML-KEM is the only post-quantum key exchange listed in strongSwan&apos;s documentation
+            of algorithms.
+          </p>
           <div>
             <h3 className="type-block-title mb-1">Advice from ANSSI and BSI</h3>
             <p className="text-xs text-muted-foreground">
@@ -623,6 +924,253 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
               TR-02102-3 (27 January 2026), BSI recommends classical key agreement alone only until
               the end of 2031. BSI intends to recommend ML-KEM-768 and ML-KEM-1024 with a classical
               group (hybrid, RFC 9370) as soon as the corresponding RFC is adopted.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              What about Windows, pfSense, SonicWall and MikroTik?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              The command that configures IPsec for the built-in Windows VPN client accepts only
+              classical groups. Microsoft has post-quantum protection for IPsec on its roadmap.
+              pfSense adds ML-KEM for IPsec in version 26.10. Its release notes are published, but
+              as of December 2026 Netgate has not set a release date. That version also replaces the
+              separate editions pfSense CE and pfSense Plus. SonicWall plans post-quantum IPsec for
+              its Gen 7 and Gen 8 firewalls in the third quarter of 2027, for IKEv2 only.
+              MikroTik&apos;s RouterOS supports post-quantum pre-shared keys (RFC 9867).
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Does an existing gateway need new hardware?</h3>
+            <p className="text-xs text-muted-foreground">
+              Often a software update is enough: Fortinet and Check Point added ML-KEM in software
+              releases. Not every device can be updated, as Palo Alto Networks points out in its
+              documentation. Cisco says that its older ISR4K and ASR1K routers lack the processor
+              needed to run ML-KEM at full line rate. So the exact model matters as much as the
+              software version.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Which products can use ML-DSA certificates for IKEv2?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              strongSwan 6.2.0 and later, Cisco IOS XE 26.2 and later, and Fortinet&apos;s FortiOS
+              8.0.0 can use them. FortiOS 8.0.0 also supports SLH-DSA. The IETF specification is
+              still a draft, so products from different vendors may not work together yet.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Rollout and checks */}
+      <section data-section-id="vpn-rollout" className="glass-panel p-6 scroll-mt-20">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2 rounded-lg bg-primary/10">
+            <ListOrdered size={24} className="text-primary" />
+          </div>
+          <h2 className="type-section-title">Roll It Out and Check That It Works</h2>
+        </div>
+        <div className="space-y-4 text-sm text-foreground/80">
+          <div>
+            <h3 className="type-block-title mb-1">In what order can a network be moved?</h3>
+            <ol className="list-decimal list-outside pl-5 space-y-1">
+              <li>
+                List the systems that use IPsec. Mark those that are critical or face the internet
+                and whose data needs long-term protection.
+              </li>
+              <li>
+                Where an update that adds ML-KEM is available, install it, in a test environment
+                first where possible.
+              </li>
+              <li>
+                Turn on IKEv2 fragmentation. Cisco says this is needed so that the larger ML-KEM
+                messages are not dropped on networks that limit packet size.
+              </li>
+              <li>
+                If many sites connect to one central gateway, Cisco&apos;s engineers switch on
+                ML-KEM there first, set to &quot;optional&quot;, so that sites without it can still
+                connect.
+              </li>
+              <li>
+                Switch on ML-KEM at the other sites one by one, and check that each connection
+                really uses it.
+              </li>
+              <li>
+                When every site has ML-KEM, change &quot;optional&quot; to &quot;required&quot;, so
+                that connections without it are refused.
+              </li>
+              <li>
+                Plan the change to post-quantum certificates as its own step. ANSSI says that
+                keeping traffic secret is more urgent than authentication. Recorded traffic can be
+                decrypted years later, while a signature only has to be secure when it is checked.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">How can I see that it is really in use?</h3>
+            <p>
+              Look at the live connection, not only at the configuration. In strongSwan, the command{' '}
+              <code className="text-xs bg-muted px-1 rounded">swanctl --list-sas</code> shows the
+              active connections and the algorithms each one uses. In Cisco&apos;s lab with 8000
+              Series Secure Routers on IOS XE 26.2,{' '}
+              <code className="text-xs bg-muted px-1 rounded">show crypto ikev2 sa detailed</code>{' '}
+              printed the line{' '}
+              <code className="text-xs bg-muted px-1 rounded">PQC Key Exchange: ML-KEM-768</code>. A
+              connection that had fallen back to classical key exchange did not show that line. The
+              same output showed{' '}
+              <code className="text-xs bg-muted px-1 rounded">
+                Auth sign: MLDSA, Auth verify: MLDSA
+              </code>{' '}
+              when both ends signed with ML-DSA.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What happens when only one side supports it?</h3>
+            <p>
+              It depends on the setting at the end that supports it. If ML-KEM is optional, the
+              connection falls back to classical key exchange, without protection against quantum
+              computers. If ML-KEM is required, no connection is made. The end that answers the
+              request refuses it with the error{' '}
+              <code className="text-xs bg-muted px-1 rounded">NO_PROPOSAL_CHOSEN</code>. The IETF
+              draft for ML-KEM in IKEv2 warns of a downgrade: where both choices are allowed, an
+              active attacker with a quantum computer may be able to force the classical one. ML-DSA
+              signing had no such fallback in Cisco&apos;s lab on IOS XE 26.2: when only one end
+              switched to it, the connection failed.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What usually goes wrong?</h3>
+            <ul className="list-disc list-outside pl-5 space-y-1">
+              <li>
+                Large messages are dropped. An IKE message that is too large for the path is split
+                into IP fragments, and some NAT boxes block them. IKEv2 fragmentation avoids this.
+              </li>
+              <li>
+                Settings do not match. NIST names this as the most common reason why a new IPsec
+                connection fails.
+              </li>
+              <li>
+                The connection breaks hours later. The first data keys come from the opening
+                handshake, so a mismatch in the key exchange group for renewing them can stay hidden
+                until the first renewal.
+              </li>
+              <li>
+                Ping works but applications do not. NIST says the most likely cause is a packet size
+                problem on the path.
+              </li>
+              <li>
+                An ML-DSA certificate lacks a permitted use. In Cisco&apos;s lab, each certificate
+                needed both Server Auth and Client Auth.
+              </li>
+              <li>
+                The router cannot fetch a revocation list. In Cisco&apos;s lab, certificates without
+                an address for that list made the connection set-up stall.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What should be tested first?</h3>
+            <ul className="list-disc list-outside pl-5 space-y-1">
+              <li>
+                The connection after the first set-up, and again after the keys have expired and
+                been renewed.
+              </li>
+              <li>
+                Large messages, both in IKE (such as certificates) and in the encrypted traffic.
+              </li>
+              <li>Products from different vendors together, in a lab.</li>
+              <li>
+                The default settings, so that a product does not drop back to them unexpectedly.
+              </li>
+              <li>Performance, including the routers and firewalls between the two ends.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Do old connection profiles have to be replaced?
+            </h3>
+            <p>
+              With OpenVPN, often not. Its December 2026 update says that both ends negotiate
+              post-quantum key exchange automatically if both have OpenSSL 3.5 or newer. By default,
+              older clients can still connect with classical key exchange, so check what each
+              connection really uses. Access Server can be set to require post-quantum key exchange,
+              and clients that cannot do it then lose access.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What if a gateway cannot do ML-KEM?</h3>
+            <p>
+              A post-quantum pre-shared key can serve as a temporary measure, according to ANSSI.
+              The older method is RFC 8784; the newer RFC 9867 also protects the first IKE SA, from
+              IKE_AUTH onward. Both ends need the same secret key, and it has to be delivered and
+              changed outside the VPN. ANSSI warns that if this key leaks, every past session that
+              used it loses its post-quantum protection. For systems that cannot be upgraded, NSA
+              says to write a plan for them and to isolate them wherever practical.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Why does the tunnel work on one network and fail on another?
+            </h3>
+            <p>
+              Networks treat large packets and UDP differently. With ML-KEM the set-up messages are
+              larger. Some providers&apos; equipment drops messages that were split into IP
+              fragments. IKEv2 fragmentation helps, because IKEv2 then sends several small packets
+              itself. It has to be on at both ends. Some public hotspots block UDP altogether. RFC
+              9329 describes a fallback that carries the VPN over TCP, if both ends support it.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What belongs in the inventory?</h3>
+            <p>
+              NSA asks for a simple list: make, model and patch level of each product, its owner,
+              and where its algorithms are used. It also says to record which algorithms each system
+              uses for key establishment, signatures and certificates. For a VPN that means the key
+              exchange groups, the type of certificate, any pre-shared keys, and who runs the other
+              end.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What can be shown to an auditor?</h3>
+            <p>
+              The state of the live connection, such as the output of{' '}
+              <code className="text-xs bg-muted px-1 rounded">swanctl --list-sas</code> in
+              strongSwan or{' '}
+              <code className="text-xs bg-muted px-1 rounded">show crypto ikev2 sa detailed</code>{' '}
+              on Cisco IOS XE. A configuration alone is not proof: if one side does not support the
+              additional exchange, the result is an ordinary key exchange. A setting that refuses
+              connections without ML-KEM closes that gap. Cisco says that its crypto audit logs show
+              whether hybrid key exchanges complete.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              How can I tell whether my own VPN app is protected?
+            </h3>
+            <p>
+              It depends on the app. Mullvad shows the feature indicator &quot;Quantum
+              resistance&quot; while connected. NordVPN says its post-quantum encryption works only
+              with the NordLynx protocol. With another protocol it is not active, even when the
+              setting is on. ExpressVPN says it is active with the Lightway and WireGuard protocols.
+              In Tailscale, the command{' '}
+              <code className="text-xs bg-muted px-1 rounded">tailscale status --verbose</code>{' '}
+              marks protected connections with{' '}
+              <code className="text-xs bg-muted px-1 rounded">hybrid-pq</code>. For a company VPN,
+              ask the people who run it, because the gateway has to support it too.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Does a FIPS 140-3 certificate still count with ML-KEM switched on?
+            </h3>
+            <p>
+              Only for what that certificate covers. It is tied to a module, its version and its
+              approved mode. A complete replacement of the software or firmware image counts as a
+              new module and needs its own validation. A hybrid can be approved when ML-KEM and the
+              way the secrets are combined are both approved. To check, compare the vendor&apos;s
+              claim with the entry on NIST&apos;s list: if the two do not agree, the solution is not
+              validated.
             </p>
           </div>
         </div>
@@ -662,9 +1210,10 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                 <InlineTooltip term="Rosenpass">
                   <strong>Rosenpass</strong>
                 </InlineTooltip>{' '}
-                runs a separate post-quantum key exchange (Classic McEliece for the static keys, the
-                round-3 Kyber for the ephemeral keys &mdash; not FIPS 203 ML-KEM) and feeds the
-                resulting PSK into WireGuard&apos;s pre-shared key slot.
+                runs a separate post-quantum key exchange and feeds the result into WireGuard&apos;s
+                optional slot for a pre-shared key (PSK). It uses Classic McEliece for the long-term
+                (static) keys. For the short-lived (ephemeral) keys it uses round-3 Kyber, an
+                earlier version of ML-KEM and not the FIPS 203 standard.
               </p>
             </div>
           </div>
@@ -694,12 +1243,73 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             version 2025.2 (January 2025). It moved from Kyber to ML-KEM in 2024.9-beta1 (December
             2024) and from Classic McEliece to HQC in 2025.7 (June 2025).
           </p>
+          <p className="text-xs text-muted-foreground">
+            Since version 1.106, Tailscale uses a hybrid handshake automatically between two devices
+            that both run that version or later. It adds an ML-KEM-768 key exchange to
+            WireGuard&apos;s X25519, and both contribute to the session keys. If one of the two
+            devices is older, both use the standard WireGuard handshake, which is not post-quantum
+            secure. Tailscale does not use WireGuard&apos;s pre-shared key, and users cannot set
+            one.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Rosenpass gives WireGuard a new pre-shared key every two minutes. IVPN&apos;s apps make
+            a new pre-shared key with each new WireGuard key pair, and users can choose to renew
+            them every 1 to 30 days.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            For post-quantum protection in a manual set-up, each pair of devices needs its own
+            pre-shared key, entered at both ends in advance. The key has to be delivered over a
+            channel that is itself post-quantum secure. Otherwise an attacker could record the key
+            as well.
+          </p>
           <p className="text-xs text-muted-foreground mt-2">
             Classic McEliece is under review. In a notice dated 29 September 2026 the German BSI
             advised against it in new developments while reporting no practical attack, and liboqs
             0.17.0 (9 December 2026) turns it off by default ahead of removing it in 0.18.0. A
             deployment that relies on Rosenpass should follow how the project responds.
           </p>
+          <div>
+            <h3 className="type-block-title mb-1">How far does a fixed pre-shared key help?</h3>
+            <p className="text-xs text-muted-foreground">
+              It adds protection only as long as it stays secret. WireGuard&apos;s designer expects
+              the key to be long forgotten by the time a quantum computer can break Curve25519. If
+              the key leaks earlier, Curve25519 still protects against today&apos;s computers. But
+              someone who recorded the traffic, has the key and later has a quantum computer could
+              decrypt it.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">Is it safe to copy the key over SSH?</h3>
+            <p className="text-xs text-muted-foreground">
+              Yes, if the SSH connection uses a post-quantum key exchange. OpenSSH has offered one
+              by default since version 9.0 (April 2022), and ML-KEM-768 with X25519 has been the
+              default since 10.0 (April 2025). From version 10.1, OpenSSH warns when a connection
+              does not use one. OpenSSH explains why this matters: whoever breaks the key exchange
+              can read the whole session.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">How mature is Rosenpass?</h3>
+            <p className="text-xs text-muted-foreground">
+              Its manual still calls it a research project. The current version is 0.2.3 (August
+              2026), and the first major release is still in the works. It offers ready-made builds
+              for x86_64 only, with packages for Nix, Arch Linux and Alpine Linux. The project
+              reports that a penetration test, published in 2024, found one moderate and three low
+              risks, and that the moderate one was fixed. Its protocol has been analyzed with the
+              tool ProVerif, and a further proof is in progress.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Is the coordination server of a mesh VPN protected too?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Not yet at Tailscale: the connection to its coordination server still uses classical
+              X25519, and its signatures are not post-quantum. Tailscale says it is working on the
+              first. It also explains that forged signatures would allow someone to pose as a device
+              in new connections, but not to decrypt recorded traffic.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -716,12 +1326,34 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             OpenVPN sets up its keys with TLS, so it gains post-quantum key exchange from its TLS
             library and needs no change to its own protocol. The OpenVPN 2.7 manual names{' '}
             <code className="text-xs bg-muted px-1 rounded">X25519MLKEM768</code> as one of the
-            newer hybrid key agreements it can use.
+            newer hybrid key agreements it can use. Hybrid means that it combines a classical
+            method, X25519, with a post-quantum one, ML-KEM-768.
           </p>
           <p className="text-xs text-muted-foreground">
             Which groups are available depends on the TLS library on both ends, so check the library
             version as well as the OpenVPN version.
           </p>
+          <p className="text-xs text-muted-foreground">
+            On Linux, OpenVPN usually uses the OpenSSL version that comes with the operating system.
+            Post-quantum key exchange therefore generally arrives when the operating system ships
+            OpenSSL 3.5 or later. OpenVPN says Access Server on Ubuntu 26.04, RHEL 9.8 or RHEL 10
+            has a new enough OpenSSL version.
+          </p>
+          <div>
+            <h3 className="type-block-title mb-1">
+              How is it switched on, and how can it be checked?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              With OpenSSL 3.5 or later at both ends, the hybrid key exchange is on by default in
+              that library. The option{' '}
+              <code className="text-xs bg-muted px-1 rounded">tls-groups X25519MLKEM768</code>{' '}
+              allows only connections that use it, so clients that cannot do it are refused. OpenVPN
+              2.7.0 and later show the method when a connection starts, for example{' '}
+              <code className="text-xs bg-muted px-1 rounded">key agreement: X25519MLKEM768</code>.
+              All encryption keys of the connection come from this key agreement, so it protects the
+              data as well.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -783,10 +1415,40 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             (Rosenpass white paper, Figure 2). The paper gives no comparison with WireGuard&apos;s
             own handshake; Step 2 sets the two side by side (240 B for WireGuard alone, plus 2,464 B
             when Rosenpass runs beside it). Rosenpass&apos;s large McEliece public keys are
-            exchanged out of band, not in the handshake. IKEv2 handles fragmentation explicitly (RFC
-            7383) over UDP, but only for encrypted messages, so it cannot help{' '}
-            <code className="text-xs bg-muted px-1 rounded">IKE_SA_INIT</code>.
+            exchanged out of band, not in the handshake. IKEv2 can split large messages itself over
+            UDP (RFC 7383), but only encrypted ones, so it cannot help the first exchange,
+            IKE_SA_INIT. Hybrid designs therefore start with a small classical exchange and send
+            ML-KEM afterwards in the encrypted IKE_INTERMEDIATE exchange, which can be split.
           </p>
+          <p className="text-xs text-muted-foreground">
+            The extra cost falls on setting up the connection, not on the traffic that follows. The
+            IETF draft for ML-KEM in IKEv2 expects no noticeable effect on tunnels that stay up for
+            a long time and carry a lot of data. Cisco says it expects no loss of throughput on its
+            Secure Routers, only some extra processing when a tunnel is set up. A Cisco
+            engineer&apos;s lab article adds one exception: with ML-DSA certificates, a central
+            gateway where thousands of sites reconnect at once needs capacity planning.
+          </p>
+          <div>
+            <h3 className="type-block-title mb-1">Does each message fit in one packet?</h3>
+            <p className="text-xs text-muted-foreground">
+              An ML-KEM-768 payload takes 1,192 bytes one way and 1,096 bytes back, which fits in a
+              common 1,500-byte packet if the rest of the message is small. An ML-KEM-1024 payload
+              takes 1,576 bytes each way, which is more than such a packet holds. In the encrypted
+              exchanges after IKE_SA_INIT, IKEv2 fragmentation can split messages that are too large
+              into several smaller packets. Renewing keys with a hybrid exchange sends payloads of
+              the same size again, in an extra exchange called IKE_FOLLOWUP_KE.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              How much load does it add with thousands of users?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              No published measurements for ML-KEM on a busy VPN gateway were found for this lesson.
+              Key exchanges run when users connect and when keys are renewed, so many users
+              reconnecting at once is the case to test.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -820,7 +1482,8 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
                   <strong>ML-DSA</strong>
                 </InlineTooltip>{' '}
                 (<InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>) and SLH-DSA in IKE_AUTH.
-                It reuses the Digital Signature method of RFC 7427 and asks IANA for nothing new.
+                It reuses the Digital Signature method of RFC 7427, which already names the
+                signature algorithm inside the message, so no new IKEv2 protocol numbers are needed.
                 Size is the cost: the draft gives {formatBytes(1312)} for an ML-DSA-44 public key
                 and {formatBytes(2420)} for its signature, and about {formatBytes(7856)} for the
                 smallest SLH-DSA signature. Composite signatures, which pair ML-DSA with a
@@ -830,22 +1493,69 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
               </p>
               <p className="text-xs text-muted-foreground mt-2">
                 In strongSwan 6.2.0, ML-DSA and composite authentication use large keys and
-                signatures. You may need to raise the maximum accepted message size in{' '}
-                <code className="text-xs bg-muted px-1 rounded">charon.max_packet</code>. The
-                default is {formatBytes(10000)}.
+                signatures. The setting{' '}
+                <code className="text-xs bg-muted px-1 rounded">charon.max_packet</code> limits the
+                message size that strongSwan accepts, 10,000 B by default, and may have to be
+                raised.
               </p>
             </div>
           </div>
+          <p className="text-xs text-muted-foreground">
+            The certificate authority also has to change: NIST says it must be able to issue and
+            manage certificates with post-quantum algorithms. Revocation information has to be
+            signed with post-quantum algorithms too. In Cisco&apos;s lab with IOS XE 26.2, the
+            ML-DSA certificates were made outside the router with OpenSSL 3.5 and then imported.
+          </p>
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
             <h3 className="type-block-title mb-1">Control Plane vs. Data Plane</h3>
             <p className="text-xs text-muted-foreground">
-              The migration to PQC only applies to the <strong>Control Plane</strong> (key exchange
-              &amp; auth). The actual <strong>Data Plane</strong> (the VPN tunnel) uses symmetric
-              algorithms like AES-GCM or ChaCha20-Poly1305. The data plane&rsquo;s symmetric
-              algorithms are affected by Grover&rsquo;s algorithm rather than Shor&rsquo;s. RFC 9370
-              cites NIST: applications can continue using AES with a minimum key length of 128 bits.
-              The RFC adds that a longer key size may be considered for data that must remain secure
-              for many years.
+              The new post-quantum algorithms are for the <strong>Control Plane</strong> (key
+              exchange &amp; auth). The actual <strong>Data Plane</strong> (the VPN tunnel) uses
+              symmetric algorithms like AES-GCM or ChaCha20-Poly1305. On a large enough quantum
+              computer, Shor&rsquo;s algorithm would break classical key exchange and signatures,
+              such as Diffie-Hellman, RSA and ECDSA. Symmetric encryption is affected far less:
+              Grover&rsquo;s algorithm speeds up the search for a key, but NIST does not ask anyone
+              to stop using AES-128 because of it. Old symmetric standards with only 112 bits of
+              security still have to go: NIST will disallow them in 2030. RFC 9370 cites NIST:
+              applications can continue using AES with a minimum key length of 128 bits. The RFC
+              adds that a longer key size may be considered for data that must remain secure for
+              many years.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              Can a gateway hold a classical and a post-quantum certificate side by side?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Yes. RFC 9593 lets both sides announce which authentication methods they support,
+              which helps when peers hold several kinds of credentials. The draft for post-quantum
+              signatures uses the same announcement. To be safe against a downgrade, the draft says
+              that a peer must require post-quantum signatures and must not fall back. A gateway
+              that still lets old clients use classical certificates therefore gives up that
+              protection.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">What about smart cards that can only do RSA?</h3>
+            <p className="text-xs text-muted-foreground">
+              They cannot sign with ML-DSA, so for post-quantum logins the card has to be replaced.
+              NIST says that hardware modules must be upgraded or redesigned. For US government PIV
+              cards, readers, software and the certificate system have to be updated too.
+              NIST&apos;s working drafts of June 2026 keep the classical keys on the card and add
+              post-quantum ones beside them. Such cards do not stop the move to ML-KEM, because the
+              key exchange can change first.
+            </p>
+          </div>
+          <div>
+            <h3 className="type-block-title mb-1">
+              What about a root certificate that is valid until 2045?
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              An RSA or ECDSA root should not be relied on that long: NIST will disallow these
+              algorithms after 2035. For National Security Systems, NSA says that from 2027 no new
+              product should have a built-in root of trust that is not quantum-resistant. NSA
+              describes a transition in which some devices hold two credentials: one from a
+              classical certificate chain and one from a quantum-resistant chain.
             </p>
           </div>
         </div>
