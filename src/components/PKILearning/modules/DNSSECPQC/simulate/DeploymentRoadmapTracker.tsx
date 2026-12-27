@@ -41,7 +41,7 @@ const CLOUDFLARE_STEPS: RoadmapStep[] = [
     detail:
       'Company-wide target, not a DNSSEC-specific date. Full end-to-end PQ DNSSEC also needs the root to become a trusted PQ anchor and other registries/registrars to adopt algorithm 18 — beyond what Cloudflare alone can deliver.',
     done: false,
-    source: '~2029, Cloudflare blog',
+    source: '2027, Cloudflare blog (Dec 2026)',
   },
 ]
 
@@ -104,7 +104,7 @@ export const DeploymentRoadmapTracker: React.FC = () => {
           2035, the second root zone algorithm rollover &ldquo;in the mid-2030s may well involve the
           incorporation of post-quantum cryptography&rdquo;. That is a planning scenario from 2023,
           not an ICANN/IANA plan and not a forecast of when the root will move. Don&apos;t read
-          Cloudflare&apos;s ~2029 target as a prediction for the whole DNS ecosystem either.
+          Cloudflare&apos;s 2027 target as a prediction for the whole DNS ecosystem either.
         </p>
       </div>
 

@@ -37,7 +37,7 @@ export const content: ModuleContent = {
 
   deadlines: [
     // No regulatory deadlines discussed in this module — confirmed via review.
-    // Cloudflare's own ~2029 full-PQ-DNSSEC target and the separate,
+    // Cloudflare's own 2027 company-wide PQ target (accelerated from 2029 in Dec 2026) and the separate,
     // broader DNS-root-zone algorithm rollovers (the classical ICANN/IANA
     // first rollover, and Verisign's dated 2023 conditional scenario for a
     // second rollover in the mid-2030s) are vendor/ecosystem roadmap
@@ -56,7 +56,7 @@ export const content: ModuleContent = {
     cloudflareBlogDate: '2026-09-10',
     testZone: 'valid.mldsa44.dnstest.dev',
     cloudflareTarget:
-      '~2029 (Cloudflare’s company-wide post-quantum security target, not a DNSSEC-specific completion date)',
+      '2027 (Cloudflare’s company-wide post-quantum security target, accelerated from 2029 in December 2026 — not a DNSSEC-specific completion date)',
     rootZoneRollover:
       'Separate from Cloudflare’s roadmap: the RSA-to-RSA rollover to KSK-2024 began on 11 October 2026. ICANN’s 3 February 2026 proposal for the next, classical algorithm rollover describes ECDSA key generation in 2027 and RSA key decommissioning in 2030, and ICANN said in May 2026 that it will proceed as proposed. Verisign’s December 2023 comments describe a possible later rollover in the mid-2030s that “may well involve” post-quantum cryptography, a conditional scenario rather than an ICANN plan or forecast',
   },

@@ -255,7 +255,8 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           </div>
           <p>
             Cloudflare&apos;s own company-wide post-quantum security target is{' '}
-            <strong>~2029</strong> &mdash; the blog post doesn&apos;t give a separate,
+            <strong>2027</strong> (accelerated from 2029 in its December 2026 Project Quantum Leap
+            post) &mdash; the post doesn&apos;t give a separate,
             DNSSEC-specific completion date, and delivering Cloudflare&apos;s own two features above
             is not the same as full end-to-end PQ DNSSEC: that also needs the root to become a
             trusted PQ anchor and other registries/registrars to adopt algorithm 18. Keep that
