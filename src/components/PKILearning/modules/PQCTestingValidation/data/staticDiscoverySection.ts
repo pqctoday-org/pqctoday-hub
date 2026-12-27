@@ -16,7 +16,7 @@ export const STATIC_DISCOVERY_SECTION: SourcedSectionData = {
           text: 'In NIST NCCoE SP 1800-38B, filesystem scanning sensors detect quantum-vulnerable algorithms in software and scan binaries to discover algorithms for which source code might not be available.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 4.1.2 Operational Systems and Applications, PDF page 35',
         },
         {
@@ -24,7 +24,7 @@ export const STATIC_DISCOVERY_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B notes that non-executable filesystem artifacts include keystores and other formats holding public and private asymmetric keys, and password-based private-key encryption may affect discovery fidelity.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 3.2.2.2 Operational Systems and Applications, PDF page 23',
         },
         {
@@ -32,7 +32,7 @@ export const STATIC_DISCOVERY_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B describes scanning to detect vulnerable code in source code, files, and databases, normalizing static analysis tool output in SARIF as a standard format to streamline sharing results.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 4.1.4.2 Static Analysis, PDF pages 40-41',
         },
         {
@@ -40,7 +40,7 @@ export const STATIC_DISCOVERY_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B’s functional demonstration plan includes a COBOL use case to validate discovery of post-quantum-vulnerable algorithms and expects reports of cryptographic calls, parameters, line numbers, and metadata for display or CSV export.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Appendix D.2 Use Case 2, PDF pages 65-66',
         },
       ],
@@ -63,7 +63,7 @@ export const STATIC_DISCOVERY_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B defines descriptive data elements obtained from passive network observations, active network scans, endpoint monitoring, or configuration information, noting that consolidating discovery reports with other cybersecurity reports enables enterprise-level risk management.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator:
             'Section 4.1.4 Common Output Elements for Identifying Vulnerable Systems, PDF page 37',
         },

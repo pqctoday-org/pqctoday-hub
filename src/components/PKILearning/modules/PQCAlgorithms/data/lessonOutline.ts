@@ -85,7 +85,16 @@ export const LESSON_OUTLINE: OutlineSection[] = [
         heading: 'What ML-KEM is and how KEMs compare to classical methods',
         panel: 'none',
         bridge: '',
-        claims: ['ALG-A01', 'ALG-A02', 'ALG-A14', 'ALG-A03', 'ALG-A23', 'ALG-A24'],
+        claims: [
+          'ALG-A01',
+          'ALG-A02',
+          'ALG-A14',
+          'ALG-A03',
+          'ALG-A23',
+          'ALG-A24',
+          'ALG-A36',
+          'ALG-A37',
+        ],
       },
       {
         heading: 'How key generation, encapsulation, and decapsulation work',
@@ -93,6 +102,12 @@ export const LESSON_OUTLINE: OutlineSection[] = [
         bridge:
           'With the concept of a KEM in place, we now trace the operations that establish a shared secret.',
         claims: ['ALG-A04', 'ALG-A05', 'ALG-A06', 'ALG-A07', 'ALG-A15'],
+      },
+      {
+        heading: 'What IND-CCA2 security means',
+        panel: 'none',
+        bridge: 'The next points explain the security goal that ML-KEM is built to reach.',
+        claims: ['ALG-A38', 'ALG-A39'],
       },
       {
         heading: 'Parameter sets and sizes',

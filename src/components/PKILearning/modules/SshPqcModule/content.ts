@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'ssh-pqc',
   lastReviewed: '2026-12-20',
   version: '1.1.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 203'),
@@ -60,6 +60,30 @@ export const content: ModuleContent = {
     getStandard('draft-liu-sshm-kem-userauth-00'), // early draft: KEM-based user sign-in
     getStandard('ANSSI-PQC-SSH-Transition-v2'), // ANSSI-FT-116, advice on the SSHv2 transition
     getStandard('X-509v3-ML-DSA-Certificates-for-the-Secure-Shell-SSH-Protoco'), // draft-rpe-ssh-x509-mldsa
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-Post-Quantum-Hybrid-Commitment-Certificate-Extension-PQCHC'),
+    getStandard('ANSSI PQC Follow-up Paper'),
+    getStandard('BSI TR-02102-1'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Google-Security-Blog-A-new-path-for-Kyber-on-the-web'),
+    getStandard('Guide-to-IPsec-VPNs'),
+    getStandard('NIST IR 8413'),
+    getStandard('NIST SP 800-207'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('PKCS11-V32-OS-OASIS'),
+    getStandard('RFC 4251'),
+    getStandard('RFC 4254'),
+    getStandard('RFC 8391'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-8032'),
+    getStandard('RFC-9909'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('SP-800-73-6-Part-1-PIV-Card-Application-Namespace-Data-Model'),
+    getStandard('SSH-Strict-KEX-extension'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('draft-ietf-sshm-composite-sigs-01'),
   ],
 
   algorithms: [

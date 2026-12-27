@@ -83,7 +83,7 @@ export const SOURCE_CLAIMS = {
     premiseIds: [],
     assistanceMode: 'not applicable (quantum threat & PQC standards baseline)',
     discovery: 'published standards and fault-tolerant resource estimate',
-    reproduction: 'published cryptographic standards and peer-reviewed estimate',
+    reproduction: 'published cryptographic standards and an arXiv preprint estimate',
     patch: 'migration to FIPS 203 / 204 / 205 per NIST IR 8547',
     successfulExploitation: 'none (large-scale fault-tolerant CRQC does not yet exist)',
     independentlyReproduced:
@@ -122,7 +122,7 @@ export const SOURCE_CLAIMS = {
       'Claude Mythos Preview; GPT-5.5; GPT-6 Astra and GPT-6.2 Astra (safeguards disabled)',
     humanEffort: 'TLO estimated at about 20 hours for a human expert',
     costAndAttempts:
-      'TLO: 3/10 (Mythos Preview), 2/10 (GPT-5.5); Zero Energy: 12/12 (GPT-6.2 Astra), 11/12 (GPT-6 Astra)',
+      'TLO: 3/10 (Mythos Preview), 2/10 (GPT-5.5); Zero Energy: 12/12 (GPT-6.2 Astra), 11 of 11 completed runs (GPT-6 Astra; a twelfth run ended early because of infrastructure issues)',
     successRate: 'first end-to-end completions of AISI multi-step ranges in 2026',
     targetAndVersion: 'AISI cyber ranges "The Last Ones" (32 steps) and "Zero Energy"',
     scopeLevel: 'reduced',
@@ -133,7 +133,7 @@ export const SOURCE_CLAIMS = {
   'AI-1.3': {
     id: 'AI-1.3',
     recordType: 'PRIMARY',
-    text: 'AISI (17 Jul 2026) finds that the open-weight models GLM-5.2 and DeepSeek V4-Pro perform like closed frontier models released 4 to 7 months earlier, down from 6 to 10 months through most of 2025; its tasks include vulnerability research, exploitation and cryptography. NIST’s AI evaluation center (CAISI, 17 Sep 2026) calls GLM-5.3 "the most cyber-capable open-weight model released to date", about four months behind the US frontier. AISI notes that open-weight safeguards "can be removed" and copies run "beyond monitoring", that a 100M-token range run cost an estimated $1.19 on DeepSeek V4-Pro against about $85 on Opus 4.5/4.6 (AISI did not use first-party providers for the open-weight models, so real costs may vary), and that the lag does not predict whether open models will match the jumps of Mythos Preview and GPT-5.5.',
+    text: 'AISI (17 Jul 2026) finds that the open-weight models GLM-5.2 and DeepSeek V4-Pro perform like closed frontier models released 4 to 7 months earlier, down from 6 to 10 months through most of 2025; its tasks include vulnerability research, exploitation and cryptography. NIST’s AI evaluation center (CAISI, 17 Sep 2026) called GLM-5.3 "the most cyber-capable open-weight model released to date", about four months behind the US frontier. On 8 December 2026, AISI reported that the open-weight Kimi K3.1 Pro matched Claude Mythos 5 (Jun 2026) on its new cyber ranges. AISI notes that open-weight safeguards "can be removed" and copies run "beyond monitoring", that a 100M-token range run cost an estimated $1.19 on DeepSeek V4-Pro against about $85 on Opus 4.5/4.6 (AISI did not use first-party providers for the open-weight models, so real costs may vary), and, as of July 2026, that the lag did not predict whether open models would match the jumps of Mythos Preview and GPT-5.5.',
     sourceId: 'AISI-Open-Weight-Models-Cyber-Gap-2026',
     extraSourceIds: [
       'CAISI-GLM-5-3-Cyber-Assessment-2026',
@@ -184,7 +184,7 @@ export const SOURCE_CLAIMS = {
     reproduction: 'not applicable (commercial threat-intel telemetry)',
     patch: 'endpoint protection, credential rotation, short-lived sessions, hardware MFA',
     successfulExploitation:
-      'reported in the wild (892M malware credential exposures indexed in 2025)',
+      'reported in the wild (892M malware log credential exposures indexed in 2025)',
     independentlyReproduced: 'no (vendor telemetry)',
     modelAndTools: 'LummaStealer (MaaS infostealer); no AI model cited',
     humanEffort: 'not stated',
@@ -228,7 +228,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.2b': {
     id: 'AI-2.2b',
     recordType: 'PRIMARY',
-    text: 'Google GTIG (16 Nov 2026) reports threat actors adopting multi-agent offensive frameworks (ARTEX, CAIRN, CyberStrikeAI, PentAGI), the Jieyou PhaaS platform using LLMs to dynamically customize lures, a suspected MIDNIGHT NEPTUNE (DPRK) cluster combining LLM social engineering with abuse of organizations’ AI tools, and an exposed staging server running an automated n-day exploit framework (exploit_agent).',
+    text: 'Google GTIG (16 Nov 2026) reports threat actors adopting multi-agent offensive frameworks (ARTEX, CAIRN, CyberStrikeAI, PentAGI), the Jieyou phishing-as-a-service (PhaaS) platform using LLMs to dynamically customize lures, a suspected MIDNIGHT NEPTUNE (DPRK) cluster combining LLM social engineering with abuse of organizations’ AI tools, and an exposed staging server running an automated n-day exploit framework (exploit_agent).',
     sourceId: 'GTIG-AI-Threat-Tracker-Agentic-Threat-Activity-Crosses-a-Sig',
     edition: 'Google Cloud Threat Intelligence Blog, 16 November 2026',
     locator: 'Executive Summary; Use of Agents in Vulnerability Research and Development',
@@ -241,7 +241,8 @@ export const SOURCE_CLAIMS = {
     discovery: 'reported in GTIG frontline telemetry',
     reproduction: 'not independently reproduced (vendor telemetry)',
     patch: 'account disruption, patch management for n-days, egress and AI-tool access controls',
-    successfulExploitation: 'reported intrusions (CAIRN, PentAGI, Jieyou PhaaS, MIDNIGHT NEPTUNE)',
+    successfulExploitation:
+      'reported intrusions (CAIRN, MIDNIGHT NEPTUNE), reconnaissance and vulnerability scanning (PentAGI), and phishing campaigns (Jieyou PhaaS)',
     independentlyReproduced: 'no (Google GTIG telemetry)',
     modelAndTools:
       'ARTEX, CAIRN, CyberStrikeAI, PentAGI, exploit_agent, Jieyou PhaaS with frontier & local LLMs',
@@ -259,7 +260,7 @@ export const SOURCE_CLAIMS = {
   'AI-2.2c': {
     id: 'AI-2.2c',
     recordType: 'PRIMARY',
-    text: 'Europol’s IOCTA 2026 landing page (28 Apr 2026) frames how encryption, proxies, and AI are expanding cybercrime over the preceding 12 months; because only the public landing page (not the 6.8 MB report PDF) is cached, no inner report statistics are cited.',
+    text: 'Europol’s IOCTA 2026 landing page (28 Apr 2026) frames how encryption, proxies, and AI are expanding cybercrime over the preceding 12 months; only the public landing page was reviewed, so no statistics from inside the full report are cited.',
     sourceId: 'IOCTA-2026-The-evolving-threat-landscape-how-encryption-prox',
     edition: 'Europol IOCTA 2026 Landing Page, 28 April 2026 (landing page only)',
     locator: 'Title and overview paragraph',
@@ -437,7 +438,7 @@ export const SOURCE_CLAIMS = {
     reproduction: 'demonstrated across 1,689 generated programs; benchmark released',
     patch: 'mandatory security linting, code review, and strong KDF/AEAD defaults',
     successfulExploitation: 'not applicable (static CWE inspection of generated code)',
-    independentlyReproduced: 'not stated in cached PDF (prompts and apparatus released)',
+    independentlyReproduced: 'not reported in the paper (prompts and apparatus released)',
     modelAndTools: 'GitHub Copilot / OpenAI Codex (2021)',
     humanEffort: '89 security scenarios authored across C, Python, and Verilog',
     costAndAttempts: '1,689 generated programs evaluated',
@@ -606,7 +607,7 @@ export const SOURCE_CLAIMS = {
   'AI-3.3': {
     id: 'AI-3.3',
     recordType: 'PRIMARY',
-    text: 'Generic AI vulnerability discovery programs demonstrate real bug finding with caveats: Project Zero’s Big Sleep (Gemini 1.5 Pro) found one pre-release SQLite underflow while noting a target-specific fuzzer is likely at least as effective; DARPA AIxCC Finals systems found 54/63 synthetic bugs (43 patched) and 18 real bugs (~$152/task); OSS-Fuzz LLM harness generation gained coverage in 272 C/C++ projects and found 26 new vulnerabilities, including OpenSSL CVE-2024-9143. Transfer to PQC implementations is ANALYSIS.',
+    text: 'Generic AI vulnerability discovery programs demonstrate real bug finding with caveats: Project Zero’s Big Sleep (Gemini 1.5 Pro) found one pre-release SQLite underflow while noting in November 2024 that a target-specific fuzzer is likely at least as effective (over six months to October 2026, Big Sleep found more vulnerabilities in Chrome’s V8 engine than the Fuzzilli fuzzer, 45 versus 37); DARPA AIxCC Finals systems found 54/63 synthetic bugs (43 patched) and 18 real bugs (~$152/task); OSS-Fuzz LLM harness generation gained coverage in 272 C/C++ projects and found 26 new vulnerabilities, including OpenSSL CVE-2024-9143. Transfer to PQC implementations is ANALYSIS.',
     sourceId: 'From-Naptime-to-Big-Sleep-Using-Large-Language-Models-To-Cat',
     extraSourceIds: [
       'DARPA-AI-Cyber-Challenge-AIxCC-Final-Competition-Winners',
@@ -645,7 +646,7 @@ export const SOURCE_CLAIMS = {
   'AI-3.4': {
     id: 'AI-3.4',
     recordType: 'PRIMARY',
-    text: 'Bleichenbacher (CRYPTO 1998, abstract) demonstrates a classical adaptive chosen-ciphertext attack recovering RSA PKCS #1 v1.5 private-key operations (e.g., against SSL v3.0) from a 1-bit padding-validity oracle—included strictly as a conceptual bug-class baseline with no AI involvement and no query construction.',
+    text: 'Bleichenbacher (CRYPTO 1998, abstract) demonstrates a classical adaptive chosen-ciphertext attack that lets an attacker perform RSA private-key operations, such as decryption, under PKCS #1 v1.5 (e.g., against SSL v3.0) from a 1-bit padding-validity oracle—included strictly as a conceptual bug-class baseline with no AI involvement and no query construction.',
     sourceId: 'Chosen-Ciphertext-Attacks-Against-Protocols-Based-on-the-RSA',
     edition: 'CRYPTO 1998 Springer Abstract',
     locator: 'Springer chapter abstract',
@@ -672,7 +673,7 @@ export const SOURCE_CLAIMS = {
   'AI-3.5': {
     id: 'AI-3.5',
     recordType: 'PRIMARY',
-    text: 'Anthropic’s Project Glasswing update (22 May 2026) reports that partners found more than ten thousand critical or high vulnerabilities in a month. Claude Mythos Preview scanned over 1,000 open-source projects, with an estimated 6,202 high or critical findings; of 1,752 assessed, 90.6% were true positives and 62.4% were confirmed high or critical. On average, a high- or critical-severity bug found by Mythos Preview takes two weeks to patch, and maintainers are capacity-constrained.',
+    text: 'Anthropic’s Project Glasswing update (22 May 2026) reports that partners found more than ten thousand critical or high vulnerabilities in a month. Claude Mythos Preview scanned over 1,000 open-source projects, with an estimated 6,202 high or critical findings; of 1,752 assessed, 90.6% were true positives and 62.4% were confirmed high or critical. On average, a high- or critical-severity bug found by Mythos Preview took two weeks to patch, and maintainers were capacity-constrained. Anthropic’s 22 December 2026 update on its OSS Scanner says maintainers had patched 36% of 12,253 high or critical reports, and gives a 4.7-day median time to fix for such findings.',
     sourceId: 'Project-Glasswing-An-initial-update',
     edition: 'Anthropic Research, 22 May 2026',
     locator: 'Partner results; Open-source software; patching section',
@@ -683,7 +684,8 @@ export const SOURCE_CLAIMS = {
     assistanceMode: 'agentic scanning with human and partner triage',
     discovery: 'vendor-reported AI discovery at scale',
     reproduction: 'partial (1,752 findings assessed by humans and partners)',
-    patch: 'two weeks on average for a high or critical bug found by Mythos Preview',
+    patch:
+      'two weeks on average for a high or critical bug found by Mythos Preview, as of May 2026',
     successfulExploitation: 'not stated',
     independentlyReproduced: 'no (vendor and partner report)',
     modelAndTools: 'Claude Mythos Preview',
@@ -700,7 +702,7 @@ export const SOURCE_CLAIMS = {
     recordType: 'PRIMARY',
     text: 'Cagli et al. (ePrint 2017/740) show a profiled Convolutional Neural Network with shift and add-remove data augmentation (SH20AR200) trained on 98,000 traces (+1,000 validation) breaks a 90 nm hardware AES smartcard protected by clock jitter: one AES key byte is recovered in N* = 54 attack traces (Guessing Entropy = 1), requiring physical lab access to an identical profiling device.',
     sourceId: 'SCA-2017-AES-CNN-Jitter',
-    edition: 'IACR ePrint 2017/740, 25 September 2017',
+    edition: 'IACR ePrint 2017/740, revised 2 October 2017',
     locator: 'p.1 Abstract; p.21 §5.2; p.22 Table 4 & Fig. 9',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
@@ -725,9 +727,9 @@ export const SOURCE_CLAIMS = {
   'AI-4.2': {
     id: 'AI-4.2',
     recordType: 'PRIMARY',
-    text: 'Wang et al. (SCA-2023-Masked-Kyber-DL) demonstrate profiled MLP deep-learning power analysis recovering shared and secret keys from 1st-, 2nd-, and 3rd-order bitsliced masked Kyber-768 (-O3) on STM32F415RGT6 (ARM Cortex-M4, 24 MHz, 96 MS/s) using 5 profiling devices (D1–D5, 320K cut-and-join trace segments) against device D6 and 3 × k chosen ciphertexts targeting B2A conversion (b2a_qbit(), secb2a_qbit_n()), reaching psk = 0.98 / 0.97 / 0.82 at N = 3 / 16 / 16 repetitions.',
+    text: 'Wang et al. (SCA-2023-Masked-Kyber-DL) demonstrate profiled MLP deep-learning power analysis recovering shared and secret keys from 1st-, 2nd-, and 3rd-order bitsliced masked Kyber-768 (-O3) on STM32F415RGT6 (ARM Cortex-M4, 24 MHz, 96 MS/s) using 5 profiling devices (D1–D5, 320K cut-and-join trace segments) against device D6 and 3 × k chosen ciphertexts targeting Boolean-to-arithmetic (B2A) mask conversion (b2a_qbit(), secb2a_qbit_n()), recovering the secret key with probability 0.98 / 0.97 / 0.82 for 1st / 2nd / 3rd-order masking at N = 3 / 16 / 16 repetitions.',
     sourceId: 'SCA-2023-Masked-Kyber-DL',
-    edition: 'IACR ePrint 2023/1042 (approved 5 July 2023; catalog rev. 1 Jan 2024)',
+    edition: 'IACR ePrint 2023/1042 (approved 5 July 2023)',
     locator: 'p.1 Abstract; p.2 Contributions; p.9 §6; p.15 §7; pp.21–23 §10 Tables 4–9',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
@@ -748,7 +750,7 @@ export const SOURCE_CLAIMS = {
     successRate:
       'shared key pm = 1.0/0.98/0.98; secret key psk = 0.98 (ω=1, N=3), 0.97 (ω=2, N=16), 0.82 (ω=3, N=16)',
     targetAndVersion:
-      'Kyber-768 (Bronchain et al. CHES 2022 1st/2nd/3rd-order masked C, -O3) on STM32F415RGT6',
+      'Kyber-768 (Bronchain and Cassiers, CHES 2022 1st/2nd/3rd-order masked C, -O3) on STM32F415RGT6',
     scopeLevel: 'full',
     adversaryAccess:
       'physical power-trace capture on DUA + 5 identical profiling devices + chosen-ciphertext queries',
@@ -771,7 +773,7 @@ export const SOURCE_CLAIMS = {
     reproduction: 'reported in ePrint abstract',
     patch: 'countermeasures taught in LM-081 (masking, shuffling, blinding)',
     successfulExploitation: 'demonstrated in lab per abstract (<= 40 traces with LDA Template)',
-    independentlyReproduced: 'not stated in cached abstract',
+    independentlyReproduced: 'not stated in the abstract',
     modelAndTools: 'classical Template Attack with Linear Discriminant Analysis (LDA) & CPA',
     humanEffort: 'side-channel trace alignment and statistical modeling',
     costAndAttempts: '<= 40 traces (improved from ~300 traces)',
@@ -813,12 +815,12 @@ export const SOURCE_CLAIMS = {
   'AI-4.5': {
     id: 'AI-4.5',
     recordType: 'PRIMARY',
-    text: 'FIPS 140-3 Implementation Guidance §12.A ("Mitigation of Other Attacks") applies whenever a module is purposely designed, built and publicly documented to mitigate one or more specific attacks, invasive or non-invasive, regardless of whether the vendor wishes to address the claim; until SP 800-140F defines requirements, non-invasive mechanisms fall under ISO/IEC 19790:2012 §7.12. SP 800-140F normatively references ISO/IEC 19790:2012 (the cached ISO/IEC 19790:2025 entry is a catalogue metadata page only).',
+    text: 'FIPS 140-3 Implementation Guidance §12.A ("Mitigation of Other Attacks") applies whenever a module is purposely designed, built and publicly documented to mitigate one or more specific attacks, invasive or non-invasive, regardless of whether the vendor wishes to address the claim; until SP 800-140F defines requirements, non-invasive mechanisms fall under ISO/IEC 19790:2012 §7.12. SP 800-140F normatively references ISO/IEC 19790:2012 (the 2012 edition, not the newer ISO/IEC 19790:2025).',
     sourceId: 'NIST-FIPS140-3-IG-PQC',
     extraSourceIds: ['NIST-SP-800-140F', 'ISO-IEC-19790-2025'],
     edition:
       'FIPS 140-3 IG (rev. 3 Dec 2026); SP 800-140F (Mar 2020); ISO/IEC 19790:2025 catalogue',
-    locator: 'FIPS 140-3 IG p.136 §12.A; SP 800-140F §2 p.6; ISO catalogue metadata',
+    locator: 'FIPS 140-3 IG p.136 §12.A; SP 800-140F §2, PDF p.6; ISO catalogue metadata',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
     asOfDate: '2026-12-05',
@@ -856,9 +858,9 @@ export const SOURCE_CLAIMS = {
     reproduction: 'demonstrated per abstract on public ASCAD & ChipWhisperer traces',
     patch: 'higher-order masking, fresh randomness, hiding countermeasures',
     successfulExploitation: 'demonstrated in lab benchmarks per abstract',
-    independentlyReproduced: 'not stated in cached abstract',
+    independentlyReproduced: 'not stated in the abstract',
     modelAndTools: 'Convolutional Neural Networks / Neural Networks',
-    humanEffort: 'not stated in cached abstract',
+    humanEffort: 'not stated in the abstract',
     costAndAttempts: 'limited number of traces for fixed unknown key (exact count not in abstract)',
     successRate: 'recovers secret key information on masked/desynchronised traces per abstract',
     targetAndVersion: 'simulated traces, ChipWhisperer board, ASCAD database',
@@ -1013,7 +1015,7 @@ export const SOURCE_CLAIMS = {
   'AI-5.5': {
     id: 'AI-5.5',
     recordType: 'PRIMARY',
-    text: 'Bardou et al. (ePrint 2012/417, abstract) demonstrate classical (non-AI) modified Bleichenbacher RSA PKCS #1 v1.5 and CBC padding-oracle attacks against encrypted key import functions on commercial security tokens, smartcards, and an Estonian eID card—requiring 49,000 mean / 14,500 median oracle calls (down to 9,400 mean / 3,800 median on certain devices) for 1024-bit RSA.',
+    text: 'Bardou et al. (ePrint 2012/417, abstract) demonstrate classical (non-AI) modified Bleichenbacher RSA PKCS #1 v1.5 and CBC padding-oracle attacks, which use error messages about incorrectly padded plaintexts as a side channel, against encrypted key import functions on commercial security tokens, smartcards, and an Estonian eID card—requiring 49,000 mean / 14,500 median oracle calls (down to 9,400 mean / 3,800 median on certain devices) for 1024-bit RSA.',
     sourceId: 'Efficient-Padding-Oracle-Attacks-on-Cryptographic-Hardware',
     edition: 'IACR ePrint 2012/417 / CRYPTO 2012 (abstract-only)',
     locator: 'ePrint abstract',
@@ -1027,13 +1029,13 @@ export const SOURCE_CLAIMS = {
     patch:
       'countermeasures & manufacturer fixes discussed (per abstract); avoid PKCS #1 v1.5 unwrap',
     successfulExploitation: 'demonstrated on 2012 commercial tokens/smartcards',
-    independentlyReproduced: 'not stated in cached abstract',
+    independentlyReproduced: 'not stated in the abstract',
     modelAndTools: 'classical modified Bleichenbacher & Vaudenay padding-oracle attacks (no AI)',
     humanEffort: 'manual cryptanalytic optimization',
     costAndAttempts:
       '49,000 mean / 14,500 median calls (9,400 / 3,800 on certain devices) for 1024-bit RSA',
     successRate:
-      'recovers imported symmetric/asymmetric key material when unpadded error oracle exists',
+      'recovers imported symmetric/asymmetric key material when a padding-error oracle exists',
     targetAndVersion: '1024-bit RSA PKCS #1 v1.5 and CBC encrypted key import on hardware tokens',
     scopeLevel: 'full',
     adversaryAccess: 'API access to encrypted key import oracle',
@@ -1043,7 +1045,7 @@ export const SOURCE_CLAIMS = {
   'AI-6.0a': {
     id: 'AI-6.0a',
     recordType: 'PRIMARY',
-    text: 'Anthropic Frontier Red Team (28 Jul 2026) reports Claude Mythos Preview worked semi-autonomously (~60 hours, ~$100,000 API cost) to reduce key recovery on the unstandardized NIST Round-3 candidate HAWK to SVP in dimension n/2 + 1 (lowering HAWK-256 from 2^64 to 2^38 and recovering a HAWK-256 key end-to-end in hours; HAWK-512 2^150->2^108; HAWK-1024 2^288->2^182). Daniel Apon replied on pqc-forum: "Nice. It checks out independently for me."; the HAWK authors withdrew HAWK on 29 Jul 2026 with zero production impact.',
+    text: 'Anthropic Frontier Red Team (28 Jul 2026) reports Claude Mythos Preview worked semi-autonomously (~60 hours, ~$100,000 API cost) to reduce key recovery on HAWK, an unstandardized Round-3 candidate in NIST’s Additional Signatures process, to the Shortest Vector Problem (SVP) in dimension n/2 + 1 (lowering HAWK-256 from 2^64 to 2^38 and recovering a HAWK-256 key end-to-end in hours; HAWK-512 2^150->2^108; HAWK-1024 2^288->2^182). Daniel Apon replied on pqc-forum: "Nice. It checks out independently for me."; the HAWK authors withdrew HAWK on 29 Jul 2026 with zero production impact.',
     sourceId: 'Discovering-cryptographic-weaknesses-with-Claude',
     extraSourceIds: [
       'HAWK-n-Key-Recovery-Reduces-to-SVP-in-Dimension-n-2-1',
@@ -1121,12 +1123,12 @@ export const SOURCE_CLAIMS = {
     asOfDate: '2026-12-05',
     premiseIds: [],
     assistanceMode: 'AI/ML-driven neural distinguisher + Bayesian key-search policy',
-    discovery: 'demonstrated on round-reduced Speck32/64 (per cached abstract)',
+    discovery: 'demonstrated on round-reduced Speck32/64 (per the abstract)',
     reproduction: 'demonstrated in paper (per abstract)',
     patch: 'not applicable (Speck32/64 is a lightweight cipher evaluated at reduced rounds)',
     successfulExploitation:
       'demonstrated on 9-round and 11-round Speck32/64 in low-data chosen-plaintext setting',
-    independentlyReproduced: 'not stated in cached abstract',
+    independentlyReproduced: 'not stated in the abstract',
     modelAndTools: 'deep residual neural networks + Bayesian optimization key search',
     humanEffort: 'not stated in the cited source',
     costAndAttempts: 'low-data chosen plaintext (exact counts omitted in abstract)',
@@ -1140,7 +1142,7 @@ export const SOURCE_CLAIMS = {
   'AI-6.2': {
     id: 'AI-6.2',
     recordType: 'PRIMARY',
-    text: 'SALSA (Wenger et al., NeurIPS 2022, abstract) demonstrates transformer-based secret recovery for small-to-mid-size plain LWE instances with sparse binary secrets (bounded here strictly to the cached abstract without unverified parameter tables).',
+    text: 'SALSA (Wenger et al., NeurIPS 2022, abstract) demonstrates transformer-based secret recovery for small-to-mid-size plain LWE instances with sparse binary secrets (this summary relies only on the paper’s abstract, which gives no parameter tables).',
     sourceId: 'SALSA-2022-Lattice-Transformer',
     edition: 'NeurIPS 2022 Conference Abstract (abstract-only)',
     locator: 'NeurIPS 2022 abstract',
@@ -1151,12 +1153,13 @@ export const SOURCE_CLAIMS = {
     assistanceMode: 'AI/ML-driven attack (seq2seq Transformer on LWE samples)',
     discovery: 'demonstrated on small-to-mid sparse binary LWE instances',
     reproduction: 'demonstrated in NeurIPS 2022 paper',
-    patch: 'standardized PQC uses dense Module-LWE/Module-SIS, not sparse binary plain LWE',
+    patch:
+      'the standardized lattice schemes (ML-KEM and ML-DSA) use dense Module-LWE/Module-SIS, not sparse binary plain LWE; SLH-DSA is hash-based and uses no lattices',
     successfulExploitation: 'none on standardized PQC',
-    independentlyReproduced: 'not stated in cached abstract',
+    independentlyReproduced: 'not stated in the abstract',
     modelAndTools: 'Transformer sequence-to-sequence architecture',
-    humanEffort: 'not stated in cached abstract',
-    costAndAttempts: 'not stated in cached abstract',
+    humanEffort: 'not stated in the abstract',
+    costAndAttempts: 'not stated in the abstract',
     successRate: 'full secret recovery on small-to-mid sparse binary plain LWE instances',
     targetAndVersion: 'small-to-mid plain LWE with sparse binary secrets',
     scopeLevel: 'reduced',
@@ -1167,7 +1170,7 @@ export const SOURCE_CLAIMS = {
   'AI-6.3': {
     id: 'AI-6.3',
     recordType: 'PRIMARY',
-    text: 'Wenger et al. ("Benchmarking Attacks on Learning with Errors", ePrint 2024/1229, accepted at Oakland S&P 2025, abstract) recover Hamming-weight 9–11 binomial secrets for KYBER (κ = 2) parameters in 28–36 hours using SALSA and Cool & Cruel, and solve Decision-LWE instances for Hamming weights up to 4 in under an hour with MitM—demonstrating extreme-sparsity limits rather than breaking standard dense ML-KEM.',
+    text: 'Wenger et al. ("Benchmarking Attacks on Learning with Errors", ePrint 2024/1229, accepted at Oakland S&P 2025, abstract) recover binomial secrets with only 9 to 11 nonzero entries (Hamming weight 9–11) for KYBER (κκ = 2) parameters in 28–36 hours using SALSA and Cool & Cruel, and solve Decision-LWE instances for Hamming weights up to 4 in under an hour with MitM—demonstrating extreme-sparsity limits rather than breaking standard dense ML-KEM.',
     sourceId: 'Benchmarking-Attacks-on-Learning-with-Errors',
     edition:
       'IACR ePrint 2024/1229 (rev. 10 Oct 2024, Accepted at Oakland S&P 2025, abstract-only)',
@@ -1181,7 +1184,7 @@ export const SOURCE_CLAIMS = {
     reproduction: 'benchmark suite referenced in paper',
     patch: 'standardized ML-KEM uses dense centered binomial secrets, not HW <= 11',
     successfulExploitation: 'none on standard dense ML-KEM parameters',
-    independentlyReproduced: 'not stated in cached abstract',
+    independentlyReproduced: 'not stated in the abstract',
     modelAndTools: 'SALSA, Cool & Cruel, MitM, uSVP baseline',
     humanEffort: 'ML/cryptanalytic benchmark setup',
     costAndAttempts:
@@ -1251,7 +1254,8 @@ export const SOURCE_CLAIMS = {
     modelAndTools: 'fplll (BKZ / BKZ-2.0)',
     humanEffort: 'classical lattice cryptanalysis baseline',
     costAndAttempts: 'exponential in security parameter / blocksize for standard dense LWE',
-    successRate: 'classical security floor defining NIST Security Categories 1–5',
+    successRate:
+      'classical yardstick for sizing lattice parameters to meet NIST Security Categories 1–5, which NIST defines by comparison with symmetric cryptography',
     targetAndVersion: 'LWE / Module-LWE lattice instances',
     scopeLevel: 'full',
     adversaryAccess: 'public lattice samples',
@@ -1276,13 +1280,13 @@ export const SOURCE_CLAIMS = {
     asOfDate: '2026-12-05',
     premiseIds: [],
     assistanceMode:
-      'AI/ML-driven transformer recovery + classical fplll BKZ 2.0 norm-reduction preprocessing',
+      'AI/ML-driven transformer recovery + classical lattice-reduction preprocessing (fplll BKZ 2.0, plus Flatter in FRESCA)',
     discovery: 'demonstrated sparse-secret plain LWE recovery up to n = 1024 (FRESCA abstract)',
     reproduction: 'demonstrated in published experiments',
     patch:
       'avoid sparse binary secrets in LWE/HE deployments; standard FIPS 203/204 use dense secrets',
     successfulExploitation: 'none on NIST-standardized dense Module-LWE',
-    independentlyReproduced: 'not stated in cached files',
+    independentlyReproduced: 'not reported in the cited papers',
     modelAndTools: 'seq2seq Transformers / DeBERTa-like encoder + fplll BKZ 2.0 preprocessing',
     humanEffort: 'heavy classical BKZ preprocessing + ML training',
     costAndAttempts:
@@ -1311,7 +1315,8 @@ export const SOURCE_CLAIMS = {
     reproduction: 'repeatable query scope across named cryptographic archives through 2026-12-05',
     patch: 'not applicable',
     successfulExploitation: 'not applicable',
-    independentlyReproduced: 'yes (transparent search protocol)',
+    independentlyReproduced:
+      'not reported (the search protocol is described so that others can repeat it)',
     modelAndTools:
       'IACR ePrint, arXiv, NIST pqc-forum, CRYPTO, CCS, NeurIPS, IEEE S&P, CIRG, formal-math, joint statements',
     humanEffort: 'manual primary-source screening',
@@ -1327,7 +1332,7 @@ export const SOURCE_CLAIMS = {
   'AI-6.8': {
     id: 'AI-6.8',
     recordType: 'PRIMARY',
-    text: 'Anthropic’s formal-math repository (four papers; CIRG assessment dated 30 Nov 2026) presents an asymptotic, quasi-polynomial-time quantum algorithm for certain module-lattice problems, including some versions of Ring-LWE and Module-LWE. It says the results were "discovered by an internal research Claude model" and formalized in Lean 4 by AI models (132 main statements, machine-checked; whether they match the papers is left to readers). CIRG’s initial assessment and IBM Research (1 Dec 2026) judge it impractical against the standards: even 2^1000 quantum operations fall well short of its cost against ML-KEM-512 and ML-DSA-44. Anthropic reports no improvement in classical attacks on mainstream lattice systems. CIRG states: "It is reasonable to expect that the attack will be improved in the near future." Model name, cost and human effort are not stated.',
+    text: 'Anthropic’s formal-math repository (four papers; CIRG assessment dated 30 Nov 2026) presents a quasi-polynomial-time quantum algorithm for certain module-lattice problems (an asymptotic result, meaning it describes how cost grows as problem sizes become very large), including some versions of Ring-LWE and Module-LWE. It says the results were "discovered by an internal research Claude model" and formalized in Lean 4 by AI models (132 main statements, machine-checked; whether they match the papers is left to readers). CIRG’s initial assessment and IBM Research (1 Dec 2026) judge it impractical against the standards: even 2^1000 quantum operations fall well short of its cost against ML-KEM-512 and ML-DSA-44. Anthropic reports no improvement in classical attacks on mainstream lattice systems. CIRG states: "It is reasonable to expect that the attack will be improved in the near future." Model name, cost and human effort are not stated.',
     sourceId: 'Anthropic-Formal-Math-Lattices',
     extraSourceIds: [
       'CIRG-Initial-Assessment-Lattice-Findings-2026',
@@ -1419,10 +1424,10 @@ export const SOURCE_CLAIMS = {
   'AI-7.3': {
     id: 'AI-7.3',
     recordType: 'PRIMARY',
-    text: 'Cihan et al. (arXiv:2505.20206v1, 26 May 2025) evaluated GPT-4o and Gemini 2.0 Flash on code review (492 + 164 Python HumanEval blocks): models classified correctness 68.50% and 63.89% of the time with problem descriptions, introduced regressions in 9.96%–24.80% of cases, and gave up to 44.44% inaccurate approvals without descriptions—concluding fully automated review is unreliable and recommending "Human-in-the-loop LLM Code Review."',
+    text: 'Cihan et al. (arXiv:2505.20206v1, 26 May 2025) evaluated GPT-4o and Gemini 2.0 Flash on code review (492 + 164 Python HumanEval blocks): models classified correctness 68.50% and 63.89% of the time with problem descriptions on the 492 mixed blocks, introduced regressions in 9.96%–24.80% of correct code blocks, and gave up to 44.44% inaccurate approvals without descriptions—concluding fully automated review is unreliable and recommending "Human-in-the-loop LLM Code Review."',
     sourceId: 'Evaluating-Large-Language-Models-for-Code-Review',
     edition: 'arXiv:2505.20206v1, 26 May 2025',
-    locator: 'p.1 Abstract; p.5 §IV-A/B; p.6 §V-B/C; p.7 §VII Conclusion',
+    locator: 'p.1 Abstract; pp.4–5 §IV-A/B; p.6 §V-B/C; p.7 §VII Conclusion',
     claimStatus: 'demonstrated',
     causalRole: 'assisted',
     asOfDate: '2026-12-05',
@@ -1444,16 +1449,16 @@ export const SOURCE_CLAIMS = {
     scopeLevel: 'reduced',
     adversaryAccess: 'not applicable (defensive evaluation)',
     productionImpact:
-      'proves defensive AI code review cannot replace human cryptographic review or test suites',
+      'suggests that defensive AI code review should not replace human cryptographic review or test suites',
   },
   'AI-7.4': {
     id: 'AI-7.4',
     recordType: 'PRIMARY',
-    text: 'NIST NCCoE SP 1800-44 (landing page, Jul 2025; Preliminary Draft obsoleted 24 Mar 2026) warns that automated DevSecOps flows can rapidly propagate security risks into production if not caught and corrected early, pairing with OWASP guidance on rapid secret revocation and OIDC.',
+    text: 'NIST NCCoE SP 1800-44 (landing page, Jul 2025; Preliminary Draft replaced on 24 Mar 2026 by a new preliminary draft, "Secure Software Development, Security, and Operations (DevSecOps) Practices") warns that automated DevSecOps flows can rapidly propagate security risks into production if not caught and corrected early, pairing with OWASP guidance on rapid secret revocation and OIDC.',
     sourceId: 'SP-1800-44-Secure-Software-Development-Security-and-Operatio',
     extraSourceIds: ['Secrets-Management-OWASP-Cheat-Sheet-Series'],
     edition: 'NIST CSRC SP 1800-44 Landing Page (obsoleted 24 Mar 2026); OWASP Cheat Sheet',
-    locator: 'SP 1800-44 landing-page Abstract (full PDF not cached); OWASP Secrets Management',
+    locator: 'SP 1800-44 landing-page Abstract (full PDF not reviewed); OWASP Secrets Management',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
     asOfDate: '2026-12-05',
@@ -1508,11 +1513,11 @@ export const SOURCE_CLAIMS = {
   'AI-7.6': {
     id: 'AI-7.6',
     recordType: 'PRIMARY',
-    text: 'NIST IR 8547 (Oct 2026) deprecates classical public-key algorithms (RSA, ECDSA, EdDSA, DH/ECDH) after 2030 and disallows them after 2035 (with OMB M-26-15 high-value asset deadlines in 2030/2031); NSA CNSA 2.0 FAQ Ver. 2.2 (Oct 2026, citing CNSSP 15) requires CNSA 2.0 algorithms in all new NSS acquisitions by 1 Jan 2027, phases out NSS equipment and services that cannot support CNSA 2.0 by 31 Dec 2030, and mandates CNSA 2.0 algorithms for use by 31 Dec 2031, well ahead of the 2035 NSM-10 goal.',
+    text: 'NIST IR 8547 (Oct 2026) deprecates classical public-key algorithms (RSA, ECDSA, EdDSA, DH/ECDH) after 2030 and disallows them after 2035 (with OMB M-26-15 high-value asset deadlines in 2030/2031); NSA CNSA 2.0 FAQ Ver. 2.2 (Oct 2026, citing CNSSP 15) requires CNSA 2.0 algorithms in all new NSS acquisitions by 1 Jan 2027, phases out NSS equipment and services that cannot support CNSA 2.0 by 31 Dec 2030, and mandates CNSA 2.0 algorithms for use by 31 Dec 2031, well ahead of the 2035 NSM-10 goal. On 3 December 2026 NIST said it will soon release a revised and more aggressive deprecation timeline.',
     sourceId: 'NIST IR 8547',
     extraSourceIds: ['NSA CNSA 2.0', 'NSA CNSA 2.0 FAQ'],
     edition: 'NIST IR 8547 (Oct 2026); NSA CNSA 2.0 Ver. 1.0 (Sep 2022) & FAQ Ver. 2.2 (Oct 2026)',
-    locator: 'NIST IR 8547 §4 p.20 & Tables 2, 4 pp.22–24; CNSA 2.0 pp.4, 6; CNSA 2.0 FAQ',
+    locator: 'NIST IR 8547 §4 p.13 & Tables 2, 4 pp.15–16; CNSA 2.0 pp.4, 6; CNSA 2.0 FAQ',
     claimStatus: 'demonstrated',
     causalRole: 'not applicable',
     asOfDate: '2026-12-05',
@@ -1537,7 +1542,7 @@ export const SOURCE_CLAIMS = {
   'AI-7.7': {
     id: 'AI-7.7',
     recordType: 'PRIMARY',
-    text: 'On 2 Dec 2026 ONCD, NSA and CISA said American AI companies (the statement calls them “Super Intelligence (SI)” companies) had disclosed discoveries that "impact the security of some cryptography currently in use", without an immediate and widespread threat; it says the Administration has further accelerated its post-quantum transition effort (Executive Order 14412) and that industry and government must "expeditiously upgrade" digital infrastructure, and it names no algorithm and no deadline. Nine technology companies urged moving to the NIST PQC algorithms "as soon as possible". CIRG recommends continuing the transition, choosing "the highest security level each application can support", hybrids that combine different mathematical foundations, and standardizing more diverse designs. IBM Research also advises the highest supportable level and evaluating hybrids.',
+    text: 'On 2 Dec 2026 ONCD, NSA and CISA said American AI companies (the statement calls them “Super Intelligence (SI)” companies) had disclosed discoveries that "impact the security of some cryptography currently in use", without an immediate and widespread threat; it says the Administration has further accelerated its post-quantum transition effort (Executive Order 14412) and that industry and government must "expeditiously upgrade" digital infrastructure, and it names no algorithm and no deadline. Nine technology companies urged moving to the NIST PQC algorithms "as soon as possible". CIRG, which assessed Anthropic’s separate lattice papers (AI-6.8), recommends continuing the transition, choosing "the highest security level each application can support", hybrids that combine different mathematical foundations, and standardizing more diverse designs. IBM Research also advises the highest supportable level and evaluating hybrids.',
     sourceId: 'Joint-Statement-on-Recent-Advances-in-Cryptographic-and-Cybe',
     extraSourceIds: [
       'Joint-Statement-Transition-to-PQC-Nine-Companies-2026',
@@ -1599,7 +1604,7 @@ export const SOURCE_CLAIMS = {
   'AI-7.9': {
     id: 'AI-7.9',
     recordType: 'ANALYSIS',
-    text: 'If the 4–7 month lag holds (AI-1.3), capabilities shown by frontier models today could be available in open weights, with removable safeguards, within months. Closed-model refusals then are not a lasting control, and patch capacity (AI-3.5) and inventory (CBOM) matter more. AISI warns the lag is not predictive of future jumps.',
+    text: 'If the 4–7 month lag holds (AI-1.3), capabilities shown by frontier models today could be available in open weights, with removable safeguards, within months. Closed-model refusals then are not a lasting control, and patch capacity (AI-3.5) and inventory (CBOM) matter more. AISI warned in July 2026 that the lag is not predictive of future jumps; on 8 December 2026 it reported that the open-weight Kimi K3.1 Pro matched Claude Mythos 5, a closed model from Jun 2026, on its new cyber ranges.',
     edition: 'Module AI Evidence Synthesis (as of 2026-12-05)',
     locator: 'Premise synthesis across AI-1.2, AI-1.3, AI-3.5',
     claimStatus: 'hypothesised',
@@ -1624,7 +1629,7 @@ export const SOURCE_CLAIMS = {
   'AI-x': {
     id: 'AI-x',
     recordType: 'ANALYSIS',
-    text: 'Executive Verdict & Layer Synthesis (ANALYSIS, as of 2026-12-05): No publicly reviewed AI-discovered attack practically breaks FIPS 203, 204 or 205 or full-round AES at their standard parameters; the undisclosed 5 Dec weaknesses are stated not to affect NIST’s post-quantum standards, and the statement says nothing about AES. No source reviewed changes the published NIST IR 8547 (2030/2035) or CNSA 2.0 (2027/2030/2031) dates; US agencies, nine companies, CIRG and IBM Research all urge continuing or accelerating migration. Near-term risk sits in secret theft, including malware prompting an open-weight model and AI-run credential harvesting; in AI bug discovery in crypto libraries that outpaces patching, with open-weight models a few months behind the frontier; and in the limits of side-channel evaluation. The new quantum lattice algorithm and the undisclosed weaknesses of 5 Dec support choosing the highest supportable security level, hybrids on different mathematical foundations, and CBOM-backed agility.',
+    text: 'Executive Verdict & Layer Synthesis (ANALYSIS, as of 2026-12-05): No publicly reviewed AI-discovered attack practically breaks FIPS 203, 204 or 205 or full-round AES at their standard parameters; the undisclosed 5 Dec weaknesses are stated not to affect NIST’s post-quantum standards, and the statement says nothing about AES. No source reviewed changes the published NIST IR 8547 (2030/2035) or CNSA 2.0 (2027/2030/2031) dates, but on 3 December 2026 NIST said it will soon release a revised and more aggressive deprecation timeline; US agencies, nine companies, CIRG and IBM Research all urge continuing or accelerating migration. Near-term risk sits in secret theft, including malware prompting an open-weight model and AI-run credential harvesting; in AI bug discovery in crypto libraries that outpaces patching, with open-weight models a few months behind the frontier; and in the limits of side-channel evaluation. The new quantum lattice algorithm and the undisclosed weaknesses of 5 Dec support choosing the highest supportable security level, hybrids on different mathematical foundations, and CBOM-backed agility.',
     edition: 'Module AI Layer Synthesis & Executive Verdict (as of 2026-12-05)',
     locator:
       'Synthesized from AI-1.1 through AI-7.9 (assessed deadlines: NIST IR 8547, NSA CNSA 2.0)',

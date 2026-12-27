@@ -165,7 +165,7 @@ describe('FIPS sections render', () => {
 
 describe('FIPS acvp-bridge: the vendor-affirmed sentence', () => {
   const SENTENCE =
-    "Vendor-affirmed means the vendor states that an algorithm meets the standard without an algorithm test certificate; NIST's FIPS 140-3 Implementation Guidance allows it only where a specific IG section permits it, for example IG C.O for HSS signatures."
+    "Vendor-affirmed means the vendor states that an algorithm meets the standard without an algorithm test certificate; NIST's FIPS 140-3 Implementation Guidance allows it only where a specific IG section permits it, for example IG C.O for HSS (Hierarchical Signature System) signatures, where the underlying LMS operations still need CAVP certificates."
 
   it('defines vendor-affirmed in one sentence, with the exact wording', () => {
     wrap(<FipsAcvpBridge />)

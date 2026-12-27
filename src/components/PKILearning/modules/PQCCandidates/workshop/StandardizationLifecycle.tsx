@@ -20,7 +20,7 @@ const ROUNDS = [
     label: 'Round 1 — Initial submission',
     description:
       '50 schemes submitted, 40 accepted as first-round candidates. Public cryptanalysis period opens. NIST checks each submission against the evaluation criteria and runs preliminary benchmarks.',
-    rangeStart: '2023-07-01',
+    rangeStart: '2023-07-17',
     rangeEnd: '2024-10-23',
   },
   {

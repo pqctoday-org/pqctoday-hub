@@ -10,6 +10,7 @@
  * Every date comes from the structured `deadlineDates` column; nothing here parses prose, and
  * nothing is labelled overdue (see progressModel for why).
  */
+import { JurisdictionFlags } from '@/components/common/JurisdictionFlags'
 import { useMemo, useState, type ReactNode } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
@@ -148,6 +149,7 @@ export function ProgressTab({
       .map(([country, list]) => ({
         id: country,
         label: country,
+        icon: <JurisdictionFlags label={country} />,
         count: new Set(list.map((e) => e.framework.id)).size,
         marks: list.map((e, i) => ({
           id: `${country}-${e.framework.id}-${e.year}-${i}`,

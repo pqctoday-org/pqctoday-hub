@@ -24,8 +24,7 @@ export const MIDDLEWARE_PROVIDERS_SECTION: SourcedSectionData = {
           id: 'K0841-02',
           text: 'A PKCS #11 provider makes cryptographic functionality available to a consuming application via the PKCS #11 API, and a baseline provider offers the ability to provide information about the capabilities of its cryptographic services.',
           sourceId: 'PKCS-11-Cryptographic-Token-Interface-Profiles-Version-3-2-O',
-          edition:
-            'PKCS #11 Cryptographic Token Interface Profiles Version 3.2 (OASIS Standard), 2026-06',
+          edition: 'PKCS #11 Profiles Version 3.2 (OASIS Standard), 2026-06',
           locator: 'Section 5.1 Baseline Provider, PDF p. 14',
         },
         {
@@ -51,7 +50,7 @@ export const MIDDLEWARE_PROVIDERS_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'K0841-05',
-          text: 'For OpenSSL (>=v3), oqs-provider implements a single shared library enabling TLS 1.3 KEM key establishment, OpenSSL (3.0) provider key management, and hybrid KEM schemes, plus quantum-safe signatures through EVP, including CMS and CMP. TLS 1.3 signatures work from OpenSSL 3.2.',
+          text: 'For OpenSSL (>=v3), oqs-provider implements a single shared library enabling TLS 1.3 KEM key establishment, OpenSSL (3.0) provider key management, and hybrid KEM schemes, plus quantum-safe signatures through EVP, including CMS and CMP. TLS 1.3 signatures work from OpenSSL 3.2. OpenSSL versions before 3.5 are no longer supported by the OpenSSL project, and oqs-provider is no longer tested with them.',
           sourceId: 'oqs-provider-OpenSSL-3-provider-containing-post-quantum-algo',
           edition: 'oqs-provider: OpenSSL 3 provider containing post-quantum algorithms',
           locator: 'README, purpose and status',
@@ -73,7 +72,7 @@ export const MIDDLEWARE_PROVIDERS_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0841-08',
-          text: 'In OpenJDK JEP 497, ML-DSA uses the existing KeyPairGenerator and Signature APIs, where a Signature instance initialized with the family name accepts any ML-DSA parameter set, whereas one initialized with a specific parameter-set name rejects other parameter sets.',
+          text: 'In OpenJDK JEP 497, ML-DSA uses the existing KeyPairGenerator and Signature APIs, where a Signature instance created with the family name accepts any ML-DSA parameter set, whereas one created with a specific parameter-set name rejects other parameter sets.',
           sourceId: 'OpenJDK-JEP-497-ML-DSA',
           edition:
             'JEP 497: Quantum-Resistant Module-Lattice-Based Digital Signature Algorithm, 2024-08',
@@ -97,7 +96,7 @@ export const MIDDLEWARE_PROVIDERS_SECTION: SourcedSectionData = {
           text: "NIST FIPS 140-3 Implementation Guidance states that a cryptographic module validation certificate specifies the validated module's name, version number, and tested operational environment, serving as a benchmark for the tested configuration.",
           sourceId: 'NIST-FIPS140-3-IG-PQC',
           edition:
-            'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-08',
+            'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-12',
           locator:
             'Section 2.3.A Binding of Cryptographic Algorithm Validation Certificates, PDF p. 25',
         },

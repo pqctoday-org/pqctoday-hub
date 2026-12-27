@@ -99,7 +99,7 @@ export const PROVIDER_CLAIMS: readonly ProviderClaim[] = [
     id: 'Google-Cloud-KMS-Quantum-Safe-Key-Import',
     providerId: 'gcp',
     sentence:
-      'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE using X-Wing, ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
+      'Google Cloud KMS quantum-safe key import wraps imported key material with HPKE (hybrid public key encryption) using X-Wing (ML-KEM-768 combined with X25519), ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM.',
   },
   {
     id: 'Google-Cloud-KMS-Key-Import',
@@ -123,7 +123,7 @@ export const PROVIDER_CLAIMS: readonly ProviderClaim[] = [
     id: 'Azure-Managed-HSM-BYOK',
     providerId: 'azure',
     sentence:
-      'Azure Managed HSM BYOK uses an RSA-HSM key exchange key that has only the import key operation.',
+      'Azure Managed HSM BYOK also uses an RSA-HSM key exchange key, and in both services that key allows only the import operation.',
   },
 ]
 

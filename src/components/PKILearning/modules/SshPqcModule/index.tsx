@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Terminal, Network, GitCompareArrows } from 'lucide-react'
 import { SshIntroduction } from './components/SshIntroduction'
@@ -62,6 +63,7 @@ const PARTS: WorkshopPart[] = [
 export const SshPqcModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="SSH PQC"
     description="Explore post-quantum key exchange and signatures in SSH."
     learn={(api) => <SshIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}

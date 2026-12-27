@@ -13,30 +13,34 @@ export const KEY_ESCROW_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'S0486-01',
-          text: "NIST SP 800-57 Part 1 Revision 6 defines backup storage as storing copies of key information that is also available in normal operational storage during a key's cryptoperiod.",
+          text: "The draft Revision 6 of NIST SP 800-57 Part 1 (Initial Public Draft, December 2025; Revision 5 remains the final version) defines backup storage as storing copies of key information that is also available in normal operational storage during a key's cryptoperiod.",
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, Initial Public Draft), 2025-12',
           locator: 'Section 7.2.2.1 Backup Storage, PDF p. 129',
         },
         {
           id: 'S0486-03',
           text: 'NIST SP 800-57 Part 1 Revision 6 defines key recovery as retrieving or reconstructing a key from key backups or archives to process cryptographically protected information.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, Initial Public Draft), 2025-12',
           locator: 'Section 8.5.2 Key Recovery, PDF p. 147',
         },
         {
           id: 'S0486-04',
           text: 'NIST SP 800-57 Part 1 Revision 6 recommends deciding whether key recovery is required on a case-by-case basis, weighing continuity of operations against the risk of exposing keying material and protected information.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, Initial Public Draft), 2025-12',
           locator: 'Section 7.2.2.2 Key Recovery Function, PDF p. 132',
         },
         {
           id: 'S0486-05',
           text: "NIST SP 800-57 Part 1 Revision 6 states that private signature keys generally shall not be archived and are usually undesirable to back up because of non-repudiation concerns, though backing up a CA's private signature key may be justified in some circumstances.",
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, Initial Public Draft), 2025-12',
           locator: 'Appendix B.2.1 Private Signature Key, PDF p. 167',
         },
       ],
@@ -50,14 +54,16 @@ export const KEY_ESCROW_SECTION: SourcedSectionData = {
           id: 'S0486-07',
           text: 'NIST SP 800-57 Part 1 Revision 6 requires a federal key-recovery system to protect key-recovery information against unauthorized disclosure, verify request sources, provide only requested and authorized information, and limit access to key-recovery information, audit trails, and authentication data.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, Initial Public Draft), 2025-12',
           locator: 'Appendix B.1.4 Key-Recovery Systems, PDF pp. 165-166',
         },
         {
           id: 'S0486-08',
           text: 'NIST SP 800-57 Part 1 Revision 6 requires a federal key-recovery system to provide an audit trail that prohibits modification and must not contain recovered keys or passwords used by the system.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, Initial Public Draft), 2025-12',
           locator: 'Appendix B.1.4 Key-Recovery Systems, PDF pp. 165-166',
         },
         {
@@ -85,15 +91,16 @@ export const KEY_ESCROW_SECTION: SourcedSectionData = {
           id: 'S0486-11',
           text: 'NIST SP 800-57 Part 1 Revision 6 requires that recovered archived keys with expired cryptoperiods must not apply cryptographic protection, must be erased from the cryptographic process after use, and must remain archived as long as needed.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
-          edition: 'Recommendation for Key Management: Part 1 – General (Revision 6), 2025-12',
+          edition:
+            'Recommendation for Key Management: Part 1 – General (Revision 6, Initial Public Draft), 2025-12',
           locator: 'Section 7.3.1 Key Archive and Key Recovery Functions, PDF pp. 137-138',
         },
         {
           id: 'S0486-14',
-          text: 'NIST SP 800-131A Revision 3 defines key wrapping as encrypting and integrity-protecting keying material with a block-cipher algorithm, disallowing TDEA for key wrapping while allowing TDEA for unwrapping under legacy use.',
+          text: 'The draft Revision 3 of NIST SP 800-131A (Initial Public Draft, October 2024) defines key wrapping as encrypting and integrity-protecting keying material with a block-cipher algorithm, disallowing TDEA for key wrapping while allowing TDEA for unwrapping under legacy use.',
           sourceId: 'NIST-SP-800-131A-Rev3',
           edition:
-            'Transitioning the Use of Cryptographic Algorithms and Key Lengths (Rev 3), 2024-10',
+            'Transitioning the Use of Cryptographic Algorithms and Key Lengths (Rev 3, Initial Public Draft), 2024-10',
           locator: 'Section 10 Key Wrapping, PDF p. 36',
         },
       ],

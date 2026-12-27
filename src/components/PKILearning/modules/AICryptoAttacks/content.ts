@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'ai-crypto-attacks',
   version: '1.0.0',
   // lastReviewed is left unset until the module review record is written.
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('Discovering-cryptographic-weaknesses-with-Claude'),
@@ -89,6 +89,21 @@ export const content: ModuleContent = {
     getStandard('EO-2026-06-22-Securing-the-Nation'),
     getStandard('CNSSP 15'),
     getStandard('NSM-10'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-Practical-Deep-Learning-Based-Acoustic-Side-Channel-Attack'),
+    getStandard('A-Review-and-Comparison-of-AI-Enhanced-Side-Channel-Analysis'),
+    getStandard('ASC-X9-IR-F01-2022'),
+    getStandard('Application-of-Attack-Potential-to-Smartcards-and-Similar-De'),
+    getStandard('CIPHER-Cryptographic-Insecurity-Profiling-via-Hybrid-Evaluat'),
+    getStandard('CryptoFormalEval-Integrating-Large-Language-Models-and-Forma'),
+    getStandard('EU-CRA-REG-2024-2847'),
+    getStandard('Interpreting-Emergent-Features-in-Deep-Learning-based-Side-c'),
+    getStandard('NIST-SP-800-175B'),
+    getStandard('OWASP-Cryptographic-Storage-Cheat-Sheet'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('Semiprime-Factorization-with-Discrete-Diffusion-and-Beam-Sea'),
+    getStandard('s-MDM-Generative-Virtualization-of-Multi-Device-Hardware-Var'),
   ],
 
   algorithms: [

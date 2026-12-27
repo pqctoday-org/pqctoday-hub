@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import { KeyEncodingSizingExercise } from '@/components/ui/KeyEncodingSizingExercise'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -106,7 +107,7 @@ const CloudKeyExchange: React.FC = () => (
     <p className="text-muted-foreground">
       Moving a key between a partner HSM or key manager and a cloud KMS is a different problem from
       encrypting data with a KMS. This section sets out what AWS KMS, Google Cloud KMS and Azure Key
-      Vault document for key import and key establishment as of November 2026, whether each path is
+      Vault document for key import and key establishment as of December 2026, whether each path is
       quantum-safe, and where the key ends up. Workshop Step 7, &ldquo;Cloud KMS Key
       Exchange,&rdquo; simulates these flows in the browser (also available standalone in the{' '}
       <Link
@@ -207,10 +208,11 @@ const CloudKeyExchange: React.FC = () => (
         3072-bit or 4096-bit import-job key.
       </p>
       <p className="text-sm text-muted-foreground">
-        Google Cloud KMS quantum-safe key import wraps imported key material with HPKE using X-Wing,
-        ML-KEM-768 or ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM. It started as a Preview on 6
-        August 2026, and Google announced general availability on 17 December 2026. It is supported
-        for software-backed keys (SOFTWARE protection level) only, ML-KEM and ML-DSA keys included.
+        Google Cloud KMS quantum-safe key import wraps imported key material with HPKE (hybrid
+        public key encryption) using X-Wing (ML-KEM-768 combined with X25519), ML-KEM-768 or
+        ML-KEM-1024 with HKDF-SHA256 and AES-256-GCM. It started as a Preview on 6 August 2026, and
+        Google announced general availability on 17 December 2026. It is supported for
+        software-backed keys (SOFTWARE protection level) only, ML-KEM and ML-DSA keys included.
       </p>
       <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
         <li>
@@ -229,7 +231,7 @@ const CloudKeyExchange: React.FC = () => (
       <p className="text-sm text-muted-foreground">
         The launch stage of key encapsulation differs by source. Google Cloud KMS release notes list
         the ML-KEM and X-Wing key encapsulation algorithms as Preview since 23 September 2025.
-        Google&apos;s 28 July 2026 blog post announces general availability of ML-KEM key
+        Google&apos;s 29 July 2026 blog post announces general availability of ML-KEM key
         encapsulation; check the current launch stage before relying on either. Post-quantum signing
         in Cloud KMS became generally available on 16 July 2026.
       </p>
@@ -239,8 +241,8 @@ const CloudKeyExchange: React.FC = () => (
       <h4 className="type-block-title">Azure Key Vault and Managed HSM</h4>
       <p className="text-sm text-muted-foreground">
         Azure Key Vault BYOK transfers a key wrapped with CKM_RSA_AES_KEY_WRAP under an RSA-HSM key
-        exchange key of 2048, 3072 or 4096 bits. Azure Managed HSM BYOK uses an RSA-HSM key exchange
-        key that has only the import key operation.
+        exchange key of 2048, 3072 or 4096 bits. Azure Managed HSM BYOK also uses an RSA-HSM key
+        exchange key, and in both services that key allows only the import operation.
       </p>
       <p className="text-sm text-muted-foreground">
         The mechanism encrypts an ephemeral AES key with RSA-OAEP (SHA-1) and the target key with
@@ -253,9 +255,9 @@ const CloudKeyExchange: React.FC = () => (
     <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
       <li>
         <strong>Transport is not the wrap.</strong> Hybrid post-quantum TLS to a KMS endpoint
-        protects the request. Whether a key moved between two HSMs is quantum-safe depends on the
+        protects the request. Whether a key moved into a cloud KMS is quantum-safe depends on the
         key-wrapping step, which is RSA for AWS KMS and Azure and HPKE for Google&apos;s
-        quantum-safe import.
+        quantum-safe import of software-protected keys.
       </li>
       <li>
         <strong>A plain ML-KEM exchange hands the secret to the application.</strong> The
@@ -415,6 +417,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             bytes between keys.
           </p>
         </div>
+        <SectionQuestions section="key-hierarchy" />
       </LearnSection>
 
       {/* Section 2: Envelope Encryption with ML-KEM */}
@@ -507,6 +510,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
+        <SectionQuestions section="envelope" />
       </LearnSection>
 
       {/* Section 3: Hybrid Key Wrapping */}
@@ -520,12 +524,19 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           <strong>
             <InlineTooltip term="NIST SP 800-227">SP 800-227</InlineTooltip>
           </strong>{' '}
-          describes approved ways to combine a classical and a PQC shared secret into a single key:{' '}
+          Section 4.6.2 describes approved ways to combine a classical and a PQC shared secret into
+          a single key: both secrets go into a key derivation method from SP 800-56C, and other
+          information can go in with them.
+        </p>
+        <p>
+          What else goes in matters. A simple combiner that uses only the two secrets,{' '}
           <code className="text-xs bg-muted px-1.5 py-0.5 rounded border border-border">
             KDF(classical_shared || pqc_shared)
           </code>
-          . With a sound combiner, the derived key stays secret as long as either shared secret
-          does.
+          , does not preserve security against active attacks (IND-CCA) if one of the two schemes is
+          broken, whatever KDF is used (Section 4.6.3). NIST therefore encourages combiners that
+          keep this protection when only one of the two schemes has it. Its example also feeds in
+          both ciphertexts, both encapsulation keys and a domain separator.
         </p>
         <p>
           Do not confuse these key-wrap combiners with the TLS hybrid groups. X25519MLKEM768,
@@ -569,6 +580,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             </div>
           ))}
         </div>
+        <SectionQuestions section="hybrid-wrap" />
       </LearnSection>
 
       {/* Section 4: KMS Provider PQC Landscape */}
@@ -672,6 +684,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             )
           })}
         </div>
+        <SectionQuestions section="kms-provider-landscape" />
       </LearnSection>
 
       {/* Section 5: PQC Key Rotation Strategies */}
@@ -745,7 +758,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               phase: 'Phase 3: Full PQC',
               timeline: '2028-2031',
               description:
-                'Complete the in-scope migration using approved profiles. CNSA 2.0 FAQ version 2.2 mandates its algorithms for NSS by 31 December 2031 unless otherwise noted; NIST IR 8547 (final, October 2026) sets a separate transition horizon for systems that follow NIST standards: deprecated after 2030, disallowed after 2035.',
+                'Complete the in-scope migration using approved profiles. CNSA 2.0 FAQ version 2.2 mandates its algorithms for NSS by 31 December 2031 unless otherwise noted; NIST IR 8547 (final, October 2026) sets a separate transition horizon for systems that follow NIST standards: deprecated after 2030, disallowed after 2035. On 3 December 2026 NIST said it will soon release a revised, more aggressive deprecation timeline.',
             },
           ].map((p) => (
             <div key={p.phase} className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -778,6 +791,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             ))}
           </div>
         </div>
+        <SectionQuestions section="rotation" />
       </LearnSection>
 
       {/* Section 6: Enterprise Architecture Patterns */}
@@ -878,10 +892,10 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             <div className="text-xs font-bold text-foreground mb-1">Key Backup Strategy</div>
             <p className="text-xs text-muted-foreground">
               In this module&apos;s design, PQC key backup uses quantum-safe wrapping for the backup
-              envelope: ML-KEM wraps the backup keys, with M-of-N key splitting for disaster
-              recovery, and backup HSMs run PQC-capable firmware. For HSMs that cannot yet be
-              upgraded, the Applied Quantum framework (v3.0) suggests PQC key-wrapping around
-              classical HSM operations as interim protection.
+              envelope: ML-KEM establishes the key that wraps the backup keys, with M-of-N key
+              splitting for disaster recovery, and backup HSMs run PQC-capable firmware. For HSMs
+              that cannot yet be upgraded, the Applied Quantum framework (v3.0) suggests PQC
+              key-wrapping around classical HSM operations as interim protection.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -915,6 +929,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             ))}
           </div>
         </div>
+        <SectionQuestions section="kmip" />
       </LearnSection>
 
       <LearnSection
@@ -969,8 +984,9 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             environment when the Microsoft Azure Attestation claims satisfy a release policy set
             when the key is created. AWS KMS works with AWS Nitro Enclaves: its key-policy condition
             keys (<code>kms:RecipientAttestation:ImageSha384</code> and{' '}
-            <code>kms:RecipientAttestation:PCR</code>) make KMS allow operations with a key only if
-            the enclave provides a signed attestation document whose measurements match the policy.
+            <code>kms:RecipientAttestation:PCR</code> followed by the register number, such as PCR0)
+            make KMS allow operations with a key only if the enclave provides a signed attestation
+            document whose measurements match the policy.
           </p>
           <p className="text-sm text-muted-foreground">
             In both cases the key service relies on the attestation and on the hardware behind it;
@@ -1032,6 +1048,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           </Link>
           . What was missing was this ownership framing.
         </p>
+        <SectionQuestions section="cloud-responsibility" />
       </LearnSection>
 
       <SourcedLearnSection

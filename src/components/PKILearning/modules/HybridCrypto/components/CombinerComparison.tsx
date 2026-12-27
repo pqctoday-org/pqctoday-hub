@@ -43,7 +43,7 @@ const ROWS: CombinerRow[] = [
     scope:
       'Twelve pairings with RSA-OAEP, ECDH (P-256, P-384, P-521, Brainpool), X25519 and X448, for X.509 and CMS.',
     refId: 'draft-ietf-lamps-pq-composite-kem-24',
-    refLabel: 'Composite ML-KEM -23',
+    refLabel: 'Composite ML-KEM -24',
   },
   {
     design: 'CFRG concrete hybrid KEMs',
@@ -136,9 +136,9 @@ export const CombinerComparison: React.FC = () => (
           of ML-KEM-768 and the gap-CDH security of Curve25519.
         </li>
         <li>
-          <strong className="text-foreground">Binding.</strong> The draft states that X-Wing binds
-          the shared key to the public key and to the ciphertext (MAL-BIND-K-PK and MAL-BIND-K-CT),
-          properties ML-KEM on its own does not achieve.
+          <strong className="text-foreground">Binding.</strong> The X-Wing draft states that it
+          binds the shared key to the public key and to the ciphertext (MAL-BIND-K-PK and
+          MAL-BIND-K-CT), properties ML-KEM on its own does not achieve.
         </li>
         <li>
           <strong className="text-foreground">One fixed KEM with a seed key.</strong> X-Wing pairs

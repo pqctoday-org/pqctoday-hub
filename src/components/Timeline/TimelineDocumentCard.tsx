@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { JurisdictionLabel } from '@/components/common/JurisdictionFlags'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Calendar, ExternalLink, Flag, Info, Sparkles } from 'lucide-react'
@@ -148,7 +149,7 @@ export const TimelineDocumentCard = ({
       {/* Country pill */}
       <div className="flex flex-wrap gap-1 mb-3">
         <span className="px-1.5 py-0.5 rounded text-xs bg-muted/30 text-muted-foreground border border-border">
-          {row.countryName}
+          <JurisdictionLabel label={row.countryName} />
         </span>
       </div>
 

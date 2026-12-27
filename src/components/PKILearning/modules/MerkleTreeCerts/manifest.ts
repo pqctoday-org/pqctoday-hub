@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 const manifest: ModuleManifest = {
   id: 'merkle-tree-certs',
@@ -33,6 +33,7 @@ const manifest: ModuleManifest = {
     step: 'build-tree',
     text: 'Load the 8 sample certificates (or add your own subject names) and press Build Merkle Tree: SHA-256 hashes are computed level by level up to an unsigned root, and tapping or focusing any node reveals its full hash.',
   },
+  tabs: withQaTab(),
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.MerkleTreeCertsModule })),
 }

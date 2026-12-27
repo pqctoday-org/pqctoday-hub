@@ -639,8 +639,8 @@ export const FheStandardsSection: React.FC = () => (
         </li>
         <li>
           <strong>Cannot:</strong> that FHE itself is FIPS-validated or FIPS-approved. FHE is not
-          among the approved security functions, and a non-approved function does not run in a
-          module&apos;s approved mode.
+          among the approved security functions, and a non-approved algorithm may be used in
+          approved mode only when it is not used as a security function.
         </li>
         <li>
           <strong>Cannot:</strong> that FHE is CNSA 2.0-approved (NSA lists homomorphic encryption
@@ -648,9 +648,10 @@ export const FheStandardsSection: React.FC = () => (
           in the Library).
         </li>
         <li>
-          <strong>Cannot yet:</strong> conformance to a published ISO/IEC FHE standard; ISO/IEC
-          28033 is still under development. The HomomorphicEncryption.org Security Standard v1.1
-          (2018) is a community standard for parameter selection.
+          <strong>Check the part:</strong> of the ISO/IEC 28033 series on FHE, Part 4 (look-up table
+          evaluation) has been a published standard since 14 December 2026, so a claim should name
+          the part. The HomomorphicEncryption.org Security Standard v1.1 (2018) is a community
+          standard for parameter selection.
         </li>
         <li>
           <strong>Data protection:</strong> encryption is not anonymization. The EDPB&apos;s draft

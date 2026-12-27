@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-algorithms',
   version: '1.0.0',
   // lastReviewed is left unset: it is written together with the module's review record.
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 203'),
@@ -20,6 +20,7 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-208'),
     getStandard('RFC 8391'),
     getStandard('NIST SP 800-227'),
+    getStandard('NIST PQC FAQ'),
     getStandard('NIST-SP-800-56C-R2'),
     getStandard('NIST-SP-800-108-R1'),
     getStandard('NIST IR 8413'),

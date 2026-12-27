@@ -197,6 +197,9 @@ export interface ModuleManifest {
 }
 
 /** The default tab set used by a standard module when `tabs` is omitted. */
+/** The standard set and Q&A, for a lesson with rows in the questions file (`src/data/lesson_qa_*.csv`). */
+export const withQaTab = (): TabItem[] => [...STANDARD_TABS, { value: 'qa', label: 'Q&A' }]
+
 export const STANDARD_TABS: TabItem[] = [
   { value: 'visual', label: 'Visual' },
   { value: 'learn', label: 'Learn' },

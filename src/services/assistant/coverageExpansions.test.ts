@@ -314,6 +314,29 @@ describe('End-to-end Assistant accuracy, dual transitions, patents, and follow-u
     expect((await answerOnThisThread('Where can I buy running shoes?')).state).toBe('not-held')
   })
 
+  it('lists the record a direct answer is read from among its resources', async () => {
+    stubKnowledgeFetch()
+    for (const q of ['What is harvest now, decrypt later?', 'What is HNDL?', 'What is ML-KEM?']) {
+      const a = await answerOnThisThread(q)
+      if (a.state !== 'direct') throw new Error(`${q}: ${a.state}`)
+      const tags = a.groups.flatMap((g) => g.rows).map((r) => r.tag)
+      expect(tags, q).toContain(a.direct.tag)
+    }
+  })
+
+  it('declines prices, weather and buying tips, but not the same subject asked about quantum risk', async () => {
+    stubKnowledgeFetch()
+    for (const q of [
+      'What is the price of Bitcoin?',
+      'How much is one Bitcoin worth today?',
+      'Should I buy Bitcoin now?',
+      'What is the weather in Paris?',
+    ])
+      expect((await answerOnThisThread(q)).state, q).toBe('not-held')
+    for (const q of ['Is Bitcoin at risk from quantum computers?', 'What is the price of an HSM?'])
+      expect((await answerOnThisThread(q)).state, q).not.toBe('not-held')
+  })
+
   it('keeps priority navigation deep-links in top-3 visible rows (Patent Search, OpenSSL Studio, Learn tabs)', async () => {
     stubKnowledgeFetch()
     const patSearch = await answerOnThisThread(

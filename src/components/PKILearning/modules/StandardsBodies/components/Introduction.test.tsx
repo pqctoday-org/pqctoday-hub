@@ -75,7 +75,9 @@ describe('StandardsBodies data: UK assurance and the side-channel test standard'
     )
 
     const t = flat()
-    expect(t).toMatch(/NCSC — PQC migration targets for 2028, 2031 and 2035/)
+    expect(t).toMatch(
+      /NCSC — PQC migration targets: discovery and a first plan by 2028, highest-priority migrations by 2031, full migration by 2035/
+    )
     expect(t).not.toMatch(/NCSC — three-phase roadmap/)
   })
 

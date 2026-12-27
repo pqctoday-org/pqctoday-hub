@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'cbom',
   version: '1.0.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('OWASP-CycloneDX-CBOM-Guide'),
@@ -47,6 +47,29 @@ export const content: ModuleContent = {
     getStandard('RFC-7638'),
     getStandard('RFC 5280'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('CryptoGuard-High-Precision-Detection-of-Cryptographic-Vulner'),
+    getStandard('ESAs-JC-2023-86-Final-report-on-draft-RTS-on-ICT-risk-manage'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('IETF RFC 7296'),
+    getStandard('Keyfactor-Introducing-CBOM'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST SP 800-207'),
+    getStandard('NIST SP 800-82 Rev. 3'),
+    getStandard('NIST-SP-1800-16-Securing-Web-Transactions-TLS-Server-Certifi'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('NSA CNSA 2.0 FAQ'),
+    getStandard('OMB-M-23-02'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('PCI-DSS-v4-0-1-Requirements-and-Testing-Procedures'),
+    getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
+    getStandard('RFC 4253'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('US-CISA-ACDI-Strategy-2024'),
   ],
 
   algorithms: [

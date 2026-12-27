@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 import { LESSON_TEXT } from './data/lessonText'
 
 const manifest: ModuleManifest = {
@@ -25,6 +25,7 @@ const manifest: ModuleManifest = {
     step: 'harvest-exposure',
     text: LESSON_TEXT.manifest.startHere,
   },
+  tabs: withQaTab(),
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.Module1 })),
 }

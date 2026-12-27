@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { useState } from 'react'
 import { Globe, CheckSquare, CalendarRange, ShieldCheck } from 'lucide-react'
@@ -83,6 +84,7 @@ export const ComplianceStrategyModule: FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       description="Navigate the complex landscape of PQC compliance requirements across jurisdictions and frameworks."
       learn={(api) => <Introduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
       exercises={(api) => (

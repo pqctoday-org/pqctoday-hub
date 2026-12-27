@@ -224,15 +224,10 @@ export interface MachineLink {
   useCaseId: string
 }
 export const MACHINES = {
-  cabUpdate: {
-    label: 'Driverless cab: software updates',
+  cab: {
+    label: 'Driverless cab: who controls the fleet',
     buildingId: 'street-car',
-    useCaseId: 'auto-secure-boot',
-  },
-  cabRoad: {
-    label: 'Driverless cab: road messages',
-    buildingId: 'street-car',
-    useCaseId: 'auto-v2x',
+    useCaseId: 'auto-telematics-authentication',
   },
   robot: {
     label: 'Humanoid robot: who gives it commands',
@@ -243,6 +238,16 @@ export const MACHINES = {
     label: 'Delivery drone: its control link',
     buildingId: 'airport',
     useCaseId: 'aero-drone-link',
+  },
+  deliveryRover: {
+    label: 'Delivery rover: its fleet link',
+    buildingId: 'smart-home-factory-floor',
+    useCaseId: 'iot-robot-fleet',
+  },
+  satellite: {
+    label: 'LEO satellite: its communications link',
+    buildingId: 'launch-site',
+    useCaseId: 'aero-satcom',
   },
 } as const satisfies Record<string, MachineLink>
 
@@ -397,9 +402,9 @@ export function cityPieces(): Piece[] {
       if (len > 8) pieces.push({ model: cars[Math.floor(rand() * cars.length)], x, z, turn })
     }
   }
-  // CapMetro Rapid buses cruising along Cesar Chavez St and up Congress Avenue across the bridge.
+  // CapMetro Rapid buses cruising along Cesar Chavez St and down Congress Avenue across the bridge.
   pieces.push({ model: 'bus', x: -12, z: NORTH_GRID_Z[3] + PITCH / 2 + ROAD / 4, turn: 0 })
-  pieces.push({ model: 'bus', x: ROAD / 4, z: 6, turn: -Math.PI / 2 })
+  pieces.push({ model: 'bus', x: -ROAD / 4, z: 6, turn: -Math.PI / 2 })
   // Cargo boats in the Southeast Texas Gulf Bay in three separated shipping lanes, north of Starbase pad (z = 86).
   for (const [x, z, turn] of [
     [92, 26, Math.PI / 2],
@@ -442,10 +447,10 @@ export function cityPieces(): Piece[] {
   const southAvenue = SOUTH_GRID_Z[0] - PITCH / 2
   const northAvenue = NORTH_GRID_Z[3] + PITCH / 2
   for (const [x, z, turn, opens] of [
-    [22, southAvenue + ROAD / 4, 0, MACHINES.cabUpdate],
-    [-36, southAvenue - ROAD / 4, Math.PI, MACHINES.cabRoad],
-    [46, northAvenue - ROAD / 4, Math.PI, MACHINES.cabUpdate],
-    [-ROAD / 4, -20, Math.PI / 2, MACHINES.cabRoad],
+    [22, southAvenue + ROAD / 4, 0, MACHINES.cab],
+    [-36, southAvenue - ROAD / 4, Math.PI, MACHINES.cab],
+    [46, northAvenue - ROAD / 4, Math.PI, MACHINES.cab],
+    [ROAD / 4, -20, Math.PI / 2, MACHINES.cab],
   ] as const)
     pieces.push({ model: 'robocab', x, z, turn, width: 3.6, opens })
   for (const [x, z] of [
@@ -477,6 +482,34 @@ export function cityPieces(): Piece[] {
       width: 3.4,
       reach: { x: rx, z: rz },
       opens: MACHINES.drone,
+    })
+  // Six-wheel sidewalk delivery rovers carrying packages near the shops and residential blocks.
+  for (const [x, z] of [
+    [-10, 39.3],
+    [-30, 39.3],
+    [-50, -46.8],
+  ] as const)
+    pieces.push({
+      model: 'delivery-rover',
+      x,
+      z,
+      y: KERB,
+      turn: 0,
+      width: 1.75,
+      reach: { x: 5.5, z: 0 },
+      opens: MACHINES.deliveryRover,
+    })
+  // Three low-Earth-orbit flat-panel satellites gliding in formation high above the City.
+  for (let i = 0; i < 3; i++)
+    pieces.push({
+      model: 'satellite-leo',
+      x: 8,
+      z: -4,
+      y: 44,
+      turn: 0,
+      width: 6.8,
+      reach: { x: 88, z: 42 },
+      opens: MACHINES.satellite,
     })
   // Tree belts along the railway, the western Hill Country edge (skipping Lady Bird Lake), and NE greenbelt.
   for (let x = LAND.minX + 6; x < SHORE_X - 10; x += 7)

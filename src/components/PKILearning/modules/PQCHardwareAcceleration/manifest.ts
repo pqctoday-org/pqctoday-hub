@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 const manifest: ModuleManifest = {
   id: 'pqc-hw-acceleration',
@@ -30,6 +30,7 @@ const manifest: ModuleManifest = {
     step: 'acceleration-models',
     text: 'Click through the seven acceleration models: each opens with an everyday analogy, then an animated diagram of the real mechanism, then how well it fits ML-DSA, SLH-DSA, single operations and big batches.',
   },
+  tabs: withQaTab(),
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.PQCHardwareAccelerationModule })),
 }

@@ -6,6 +6,7 @@
  * why the row is listed, the role note, milestones, Trust, industries, the CSWP.39 stage, the
  * extracted-practice count and the source check. One copy, for every tab that lists frameworks.
  */
+import { JurisdictionList } from '@/components/common/JurisdictionFlags'
 import type { ReactNode } from 'react'
 import { Bookmark, ExternalLink } from 'lucide-react'
 import { Chip, RoleButton, firstSentence, type RecordRowProps } from '@/components/grammar'
@@ -18,7 +19,7 @@ import {
 } from '@/data/complianceData'
 import { frameworkDateLine } from '@/utils/frameworkDateLine'
 import type { ChipWord } from '@/components/grammar'
-import { countriesText, PQC_WORD_NOTE } from './landscapeModel'
+import { PQC_WORD_NOTE } from './landscapeModel'
 import { SourceFreshnessBadge } from './SourceFreshnessBadge'
 import type { ObligationRow } from './obligations/obligationsModel'
 
@@ -155,7 +156,7 @@ export function frameworkRichRow(
     before: <Chip family="category" word={typeWord ?? frameworkTypeWord(fw.bodyType)} />,
     meta: [
       fw.enforcementBody,
-      countriesText(fw),
+      fw.countries.length ? <JurisdictionList countries={fw.countries} /> : null,
       date.kind !== 'none' ? date.text : '',
       extraMeta ?? '',
     ]

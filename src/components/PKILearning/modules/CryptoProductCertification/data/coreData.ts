@@ -69,7 +69,7 @@ export const FOUR_QUESTIONS: SchemeQuestion[] = [
     tester: 'An accredited Cryptographic and Security Testing Laboratory (CSTL)',
     decider:
       'The CMVP, run jointly by NIST and the Canadian Centre for Cyber Security, which reviews the lab report and issues the validation record',
-    record: 'The validation certificate plus its Security Policy (the SP 800-140B format)',
+    record: 'The validation certificate plus its Security Policy (the SP 800-140B Rev. 1 format)',
     source: CORE_SOURCES.fips1403,
   },
   {
@@ -264,7 +264,7 @@ export const DISTINCT_TERMS: DistinctTerm[] = [
   {
     term: 'Cryptographic module validation (CMVP)',
     meaning:
-      'A defined module evaluated against FIPS 140-3 as modified by SP 800-140A–F, under the Management Manual and the Implementation Guidance.',
+      'A defined module evaluated against FIPS 140-3, applied with SP 800-140 and SP 800-140A–F, under the Management Manual and the Implementation Guidance.',
   },
   {
     term: 'Modules in Process (MIP)',
@@ -354,7 +354,7 @@ export const SHORTCUTS: Shortcut[] = [
   {
     wrong: 'eIDAS 2.0 is a Protection Profile.',
     right:
-      'eIDAS is a regulation with device and trust-service requirements. Establish the applicable Article 30 assessment basis and designated certification body. A Protection Profile may support that assessment; EUCC applies only where that scheme is used.',
+      'eIDAS is a regulation with requirements for trust services and for qualified signature and seal creation devices (QSCDs). Establish the applicable Article 30 assessment basis and designated certification body. A Protection Profile may support that assessment; EUCC applies only where that scheme is used.',
   },
   {
     wrong:

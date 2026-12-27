@@ -20,7 +20,7 @@ test.describe('Assistant: product lists and the on-demand World records', () => 
     const drawer = await openDrawer(page)
     const answer = await ask(page, drawer, 'Which cryptographic libraries support PQC?')
     const direct = answer.getByRole('group', { name: 'Direct answer' })
-    await expect(direct).toContainText('recorded with PQC support')
+    await expect(direct).toContainText('are recorded with post-quantum support')
     await expect(answer.getByTestId('assistant-comparison').first()).toBeVisible()
     await expect(answer.getByRole('columnheader', { name: 'Product' }).first()).toBeVisible()
   })
@@ -28,9 +28,8 @@ test.describe('Assistant: product lists and the on-demand World records', () => 
   test('choosing a library is not answered with the list', async ({ page }) => {
     const drawer = await openDrawer(page)
     const answer = await ask(page, drawer, 'Which library should I choose?')
-    await expect(answer.getByRole('group', { name: 'Direct answer' })).not.toContainText(
-      'recorded with PQC support'
-    )
+    await expect(answer.getByRole('tabpanel')).toBeVisible()
+    await expect(answer.getByText(/recorded with post-quantum support/)).toHaveCount(0)
   })
 
   test('the City and Globe records load for a Globe question, and not before', async ({ page }) => {

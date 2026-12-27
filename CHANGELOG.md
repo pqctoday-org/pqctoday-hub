@@ -29,6 +29,28 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.258.0] - 2026-12-27
+
+All 43 Essentials lessons now carry checked Q&A tabs paired with a rebuilt Assistant, 37 refreshed explainer videos, country flags across Timeline, Community and Compliance, and a richer Austin City with island terrain, animated SpaceX-style Falcon launch and catch-arm landing, delivery rovers and overhead satellites.
+
+### Added
+
+- **Checked Q&A tabs on all 43 Essentials lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: each Essentials lesson now has a seventh Q&A tab alongside collapsed "Common questions" blocks in the lesson text, backed by primary sources and linked to the Library and catalog. Other lessons keep their six tabs.
+- **Rebuilt Assistant with checked lesson answers and classical-algorithm lookups** [view:/learn] [view:/algorithms] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive]: the Assistant now answers directly from checked lesson Q&A, lists trusted sources accurately on definitions (such as IETF), and states what the record says when asked whether a classical algorithm like RSA-2048 is quantum-safe.
+- **Delivery rovers, low-Earth-orbit satellites, and SpaceX Falcon launch & catch-arm landing in the City** [view:/world] [persona:curious] [persona:executive] [persona:architect]: three six-wheel sidewalk delivery rovers link to the robot-fleet use case, three overhead satellites link to satellite communications (satellites open the Industry Landscape use case and have no City story yet), and Starbase Launch Island features a SpaceX Falcon 9-style rocket that lifts off and lands tail-first back into the Mechazilla tower's closing catch arms.
+- **Phone map markers for City machines** [view:/world] [persona:curious] [persona:executive]: on phone screens, the flat City map now places markers for driverless cabs, delivery rovers, humanoid robots and drones, with a Machines toggle to show or hide them.
+- **Country flags beside jurisdiction names** [view:/timeline] [view:/leaders] [view:/compliance] [persona:executive] [persona:grc] [persona:architect]: Timeline, Community (Leaders) and Compliance now display national flags alongside every country name in filters, charts, tables and record rows.
+
+### Changed
+
+- **Refreshed 37 Essentials lesson explainer videos** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: updated YouTube video IDs, durations and chapter markers across 37 Essentials lessons to match the corrected lesson text.
+- **Austin City island coastline, building details, traffic turning, spinning drone rotors, and cab fleet stories** [view:/world] [persona:curious] [persona:executive] [persona:architect] [persona:ops]: reshaped the City onto a faceted island surrounded by water with rooftop/glass building details, rotating sunlight, collision-free corner turning, spinning quadcopter rotors, and two driverless-cab fleet takeover stories backed by the Subaru STARLINK research report.
+- **Updated VPN and DNSSEC technical posters and Cloudflare's 2027 target** [view:/learn/vpn-pqc] [view:/learn/dnssec-pqc] [view:/migrate] [persona:architect] [persona:ops] [persona:developer]: redrew both technical posters (and updated the VPN poster screen-reader description), updated DNSSEC and Hybrid lesson text to Cloudflare's accelerated 2027 company-wide target, and added Cloudflare's 3 December 2026 Project Quantum Leap post to Vendor Roadmaps.
+
+### Data
+
+- **Expanded Library, Trusted Sources, and product records** [view:/library] [view:/migrate] [persona:researcher] [persona:architect] [persona:ops] [persona:grc]: added 90 Library records (including the Subaru STARLINK disclosure and 89 lesson-supporting sources), 34 newly registered trusted sources with 69 trust-tier/domain updates, and updated Tailscale v1.106 hybrid ML-KEM-768 support.
+
 ## [4.257.0] - 2026-12-26
 
 The World's City has a new look inspired by Austin, and driverless cabs, robots and drones now show how AI and quantum attacks could reach them.
@@ -37,7 +59,7 @@ The World's City has a new look inspired by Austin, and driverless cabs, robots 
 
 - **A City that looks like Austin** [view:/world] [persona:curious] [persona:executive]: three modelled bridges cross the lake, a domed government building and a clock tower stand north of it, and downtown has towers of different shapes among brick and limestone buildings, bungalows and row homes.
 - **A livelier lakeside** [view:/world] [persona:curious]: planted banks with a trail, oaks and cypresses, kayaks and paddleboards on the water, and bats around the bridge.
-- **Driverless cabs, robots and drones in the City** [view:/world] [persona:curious] [persona:executive] [persona:architect]: cabs drive the streets, humanoid robots walk the sidewalks and drones fly overhead. Select one to open the stories about it.
+- **Driverless cabs, robots and drones in the City** [view:/world] [persona:curious] [persona:executive] [persona:architect]: cabs drive the streets, humanoid robots walk the sidewalks and drones fly overhead. Select one to open the stories about it. In this version phones show a flat map without them; there, the same stories open from Street & car, Smart home & factory floor, and Airport.
 - **Six new stories about machines that act on their own** [view:/world] [persona:curious] [persona:executive] [persona:architect] [persona:ops]: a harmful update with a genuine signature, honest cabs voted out by their group, robots that obey a false controller, a robot talked out of its safety rules, recorded drone flights read years later, and a false sign that lands a drone. Four show what AI makes possible and two what a future quantum computer could do.
 - **Two new use cases in the Industry Landscape** [view:/industry-landscape] [persona:architect] [persona:ops] [persona:executive]: robot fleet control and drone links, each tied to its City stories.
 - **Eleven more documents in the Library** [view:/library] [persona:researcher] [persona:architect] [persona:developer]: research, a security advisory, an assessment of AI in cyberattacks and technical guides on autonomous cars, robots and drones, including robot software security, signed drone messages and drone remote identification.

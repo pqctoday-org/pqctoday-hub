@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'vendor-risk',
   version: '1.0.3',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Five entries, so all are sampled. This module is about supply-chain scoring and
@@ -49,6 +49,31 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-161r1-upd1-Cybersecurity-Supply-Chain-Risk-Manag'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('OpenSSH-Post-Quantum-Cryptography'), // bt-supply-chain-matrix: 9.9
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('2026-Minimum-Elements-for-a-Software-Bill-of-Materials-SBOM'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('CMVP-MGMT-MANUAL'),
+    getStandard('Canada CSE PQC Guidance'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-CMVP-MIP-List'),
+    getStandard('NIST-CMVP-Validated-Modules'),
+    getStandard('NIST-Cryptographic-Algorithm-Validation-Program-CAVP'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('NIST-SP-800-140B'),
+    getStandard('NIST-SP-800-57-Pt1-R5'),
+    getStandard('OMB-M-26-15'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('RFC 9881'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

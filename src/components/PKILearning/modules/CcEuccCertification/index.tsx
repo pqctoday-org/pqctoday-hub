@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // OWNER: Scaffold
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { FileSearch, Scale } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
@@ -53,6 +54,7 @@ const stepIndex = (stepId: string): number =>
 export const CcEuccCertificationModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Common Criteria, EUCC and eIDAS in depth, with distinct roles: CC supplies evaluation criteria; EUCC is an EU scheme using CC; eIDAS supplies separate legal requirements for applicable trust services and devices. Choose the CC, EUCC or eIDAS path below."
     learn={(api) => (
       <CertIntroduction

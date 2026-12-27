@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import React from 'react'
 import {
   AlertTriangle,
@@ -57,6 +59,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
         defaultOpen={true}
       >
         <FheFundamentalsSection />
+        <SectionQuestions section="fhe-fundamentals" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -65,6 +68,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
         icon={<Binary size={24} className="text-primary" />}
       >
         <FheSchemesSection />
+        <SectionQuestions section="fhe-schemes" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -73,6 +77,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
         icon={<ListChecks size={24} className="text-primary" />}
       >
         <FheUseCasesSection />
+        <SectionQuestions section="fhe-use-cases" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -81,6 +86,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
         icon={<Gauge size={24} className="text-primary" />}
       >
         <FheCostSection />
+        <SectionQuestions section="fhe-cost" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -89,6 +95,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
         icon={<KeyRound size={24} className="text-primary" />}
       >
         <FheKeysOperationsSection />
+        <SectionQuestions section="fhe-keys-operations" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -97,6 +104,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
         icon={<AlertTriangle size={24} className="text-primary" />}
       >
         <FheQuantumSection />
+        <SectionQuestions section="fhe-quantum" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -105,6 +113,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
         icon={<Scale size={24} className="text-primary" />}
       >
         <FheStandardsSection />
+        <SectionQuestions section="fhe-standards" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -116,6 +125,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
           onOpenLifecycleView={onOpenLifecycleView}
           showAdvancedViews={showAdvancedViews}
         />
+        <SectionQuestions section="fhe-implementations" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -124,6 +134,7 @@ export const Introduction: React.FC<IntroductionProps> = ({
         icon={<ShieldCheck size={24} className="text-primary" />}
       >
         <FheCustodySection onOpenLifecycleView={onOpenLifecycleView} />
+        <SectionQuestions section="fhe-hsm-custody" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <FheReferencesList />

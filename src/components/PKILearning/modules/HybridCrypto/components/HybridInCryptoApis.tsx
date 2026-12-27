@@ -5,6 +5,8 @@
  * which libraries and APIs now offer hybrid as one algorithm or mechanism.
  * Every statement comes from the library document it links to.
  */
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { Link } from 'react-router'
@@ -47,7 +49,7 @@ const LIMITS: Limit[] = [
   },
   {
     title: 'Secrets leave the HSM unless every template is right',
-    body: 'In PKCS#11 v3.2, C_EncapsulateKey and C_DecapsulateKey create a secret-key object whose CKA_EXTRACTABLE defaults to true unless the template says otherwise, and whose CKA_ALWAYS_SENSITIVE and CKA_NEVER_EXTRACTABLE are set to false. Combining the two secrets in application memory means reading them out of the token, and anything that can read that memory can rebuild the session key. Combining inside the token is possible, but only as a chain the application drives.',
+    body: "In PKCS#11 v3.2, C_EncapsulateKey and C_DecapsulateKey create a secret-key object whose export attribute (CKA_EXTRACTABLE) defaults to true unless the caller's attribute list (template) sets it to false. Both calls also set CKA_ALWAYS_SENSITIVE and CKA_NEVER_EXTRACTABLE to false, so the token does not record the key as always sensitive or never extractable. Combining the two secrets in application memory means reading them out of the token, and anything that can read that memory can rebuild the session key. Combining inside the token is possible, but only as a chain the application drives.",
     sources: [{ label: 'PKCS#11 v3.2', refId: 'PKCS11-V32-OS-OASIS' }],
   },
   {
@@ -419,5 +421,6 @@ export const HybridInCryptoApis: React.FC = () => (
         </p>
       </div>
     </div>
+    <SectionQuestions section="crypto-apis" items={SECTION_QUESTIONS} />
   </ReaderSection>
 )

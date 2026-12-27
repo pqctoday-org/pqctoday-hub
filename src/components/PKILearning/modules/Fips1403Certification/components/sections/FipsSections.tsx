@@ -236,7 +236,8 @@ const CERT_ANATOMY: readonly { field: string; value: string; means: string }[] =
     field: 'Caveat',
     value:
       'When installed, initialized and configured as specified in Section 11.1 of the Security Policy; No assurance of minimum security of SSPs … that are externally loaded …',
-    means: 'The conditions of use. Outside them, you are not running the validated configuration.',
+    means:
+      'The conditions of use. Outside them, you are not running the validated configuration. SSPs are sensitive security parameters, such as keys.',
   },
   {
     field: 'Security Level Exceptions',
@@ -247,7 +248,8 @@ const CERT_ANATOMY: readonly { field: string; value: string; means: string }[] =
   {
     field: 'Module Type / Embodiment',
     value: 'Hardware · MultiChipStand',
-    means: 'What kind of module it is. Changing the embodiment later means a new validation.',
+    means:
+      'Whether the module is hardware, software, firmware or hybrid, and its physical form (here, multi-chip standalone). Changing either later means a new validation.',
   },
   {
     field: 'Approved Algorithms',
@@ -425,16 +427,17 @@ export const FipsRequirementAreas = () => (
     <p>
       A module is not rated once. Each published Security Policy opens with a{' '}
       <strong>Security Levels</strong> table, in the format{' '}
-      <Cite std={SP_800_140B}>SP 800-140B</Cite> requires. It gives every area a level from 1 to 4,
-      or N/A, and then the overall level. The requirements behind each cell are in ISO/IEC 19790,
-      which is paid. The tables themselves are public, so we read four of them.
+      <Cite std={SP_800_140B}>SP 800-140B Rev. 1</Cite> requires. It gives every area a level from 1
+      to 4, or N/A, and then the overall level. The requirements behind each cell are in ISO/IEC
+      19790, which is paid. The tables themselves are public, so we read four of them.
     </p>
 
     <div className="relative overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-xs">
         <caption className="mb-2 text-left text-xs text-muted-foreground">
           Security Levels tables (Table 1) of four published Security Policies, read{' '}
-          {FIPS_AS_OF_LABEL}. Highlighted cells differ from the module’s overall level.
+          {FIPS_AS_OF_LABEL}. Row 1, General, is not one of the eleven areas, which are rows 2 to
+          12. Highlighted cells differ from the module’s overall level.
         </caption>
         <thead>
           <tr className="border-b border-border align-bottom text-muted-foreground">
@@ -531,11 +534,12 @@ export const FipsRequirementAreas = () => (
         approved services and their indicator) and self-tests (the IG 10.3.A tests for each PQC
         algorithm). Those are four of the five categories the Manual lists for an Update (UPDT),{' '}
         <Cite std={MGMT_MANUAL}>§7.1.10</Cite>: “approved / allowed security functions/algorithms,
-        SSPs, approved security services, self-tests, and security states within the FSM”, each of
-        which may not exceed 30% of changes. The Manual does not say how a PQC addition is treated;
-        that part is our reasoning: expect it to be treated as a significant change, with the lab
-        assessing it and proposing the submission route, and the CMVP free to decide that the
-        changes exceed 30% and require a full submission (see the optional route table).
+        SSPs, approved security services, self-tests, and security states within the FSM” (the
+        finite state model), each of which may not exceed 30% of changes. The Manual does not say
+        how a PQC addition is treated; that part is our reasoning: expect it to be treated as a
+        significant change, with the lab assessing it and proposing the submission route, and the
+        CMVP free to decide that the changes exceed 30% and require a full submission (see the
+        optional route table).
       </p>
     </Callout>
   </Body>
@@ -617,9 +621,10 @@ export const FipsLevels = () => (
       </li>
       <li>
         <Cite std={MGMT_MANUAL}>Manual</Cite> §7.1.16: raising any section’s level, or changing the
-        embodiment, makes it a <strong>new module</strong> that needs a Full Submission. Lowering a
-        level is security-relevant: it may go through an Update (UPDT) with full testing of the
-        sections lowered or affected.
+        physical embodiment (for example, multi-chip standalone to multi-chip embedded) or the
+        module type (for example, software to firmware), makes it a <strong>new module</strong> that
+        needs a Full Submission. Lowering a level is security-relevant: it may go through an Update
+        (UPDT) with full testing of the sections lowered or affected.
       </li>
     </ul>
     <p>
@@ -660,8 +665,8 @@ export const FipsLevels = () => (
         requirement text, which this module does not state — read the current standard.
       </p>
       <p>
-        And a FIPS level is not an EAL: “FIPS Level 4 = EAL4+” compares two different schemes’
-        answers to different questions.
+        And a FIPS level is not an EAL, the Evaluation Assurance Level used in Common Criteria:
+        “FIPS Level 4 = EAL4+” compares two different schemes’ answers to different questions.
       </p>
     </Callout>
   </Body>
@@ -787,7 +792,8 @@ export const FipsAttackEvidence = () => (
       <strong className="text-foreground">Why it matters for ML-KEM and ML-DSA.</strong> Published
       research shows attacks on lattice implementations that have no countermeasures, and on some
       that do. A <Cite std={PQC_SEMINAR_FAULT}>NIST PQC seminar on fault injection</Cite> concludes
-      that “Variety of FIA are possible on unprotected Kyber and Dilithium”. A{' '}
+      that “Variety of FIA are possible on unprotected Kyber and Dilithium” (FIA means fault
+      injection attacks; ML-KEM and ML-DSA are derived from Kyber and Dilithium). A{' '}
       <Cite std={PROACT_SCA}>2025 lecture</Cite> covers side-channel and fault attacks on software
       implementations of ML-KEM and ML-DSA and reports that “Implementations protected by both
       masking and shuffling, or higher-order masking, may also be vulnerable”. These are research
@@ -803,13 +809,14 @@ export const FipsAttackEvidence = () => (
       potential”: Basic (AVA_VAN.1 and .2), Enhanced-Basic (.3), Moderate (.4), High (.5). At
       AVA_VAN.5 “penetration testing is performed by the evaluator assuming an attack potential of
       High”. The limit is scope: the analysis asks whether vulnerabilities “can allow attackers to
-      violate the SFRs”, so it covers what the Security Target claims, under the Security Target’s
-      assumptions. The{' '}
+      violate the SFRs” (the security functional requirements), so it covers what the Security
+      Target claims, under the Security Target’s assumptions. The{' '}
       <Cite std={HSM_PP_INTERPRETATION}>ENISA note on the HSM protection profile</Cite> shows the
       effect: the profile assumes the HSM sits in “a protected environment that limits physical
-      access to the TOE to authorised administrators”. Whether power, electromagnetic or fault
-      testing takes place therefore depends on whether such attacks are within the Security Target’s
-      scope. <ModuleAnalysisNote>(Module analysis.)</ModuleAnalysisNote>
+      access to the TOE to authorised administrators” (the TOE, or target of evaluation, is the
+      evaluated product). Whether power, electromagnetic or fault testing takes place therefore
+      depends on whether such attacks are within the Security Target’s scope.{' '}
+      <ModuleAnalysisNote>(Module analysis.)</ModuleAnalysisNote>
     </p>
 
     <div className="overflow-x-auto">
@@ -1039,10 +1046,10 @@ export const FipsLifecycle = () => (
     <Callout tone="warning" title="Pipeline, not proof">
       <p>
         The Manual is explicit: “Posting on either list does not imply or guarantee FIPS 140
-        validation.” The MIP list only carries submissions that will produce a new certificate (FS,
-        UPDT, RBND, PTSC, TRNS), and it shows the module name, vendor, standard, state and date — it
-        has no level field. A level written into a module’s name is the vendor’s label, not a CMVP
-        result.
+        validation.” The MIP list only carries submissions that will produce a new certificate (full
+        submission FS, update UPDT, rebrand RBND, port sub chip PTSC and algorithm transition TRNS),
+        and it shows the module name, vendor, standard, state and date — it has no level field. A
+        level written into a module’s name is the vendor’s label, not a CMVP result.
       </p>
       <ul className="space-y-1">
         <ClaimRow ok>
@@ -1120,7 +1127,9 @@ export const FipsAcvpBridge = () => (
     <p>
       Vendor-affirmed means the vendor states that an algorithm meets the standard without an
       algorithm test certificate; NIST's <Cite std={IG}>FIPS 140-3 Implementation Guidance</Cite>{' '}
-      allows it only where a specific IG section permits it, for example IG C.O for HSS signatures.
+      allows it only where a specific IG section permits it, for example IG C.O for HSS
+      (Hierarchical Signature System) signatures, where the underlying LMS operations still need
+      CAVP certificates.
     </p>
 
     <SubHeading>Check the operation and parameter set</SubHeading>
@@ -1167,11 +1176,12 @@ export const FipsAcvpBridge = () => (
       Algorithm testing checks outputs against test vectors. The module must also test{' '}
       <em>itself</em>. <Cite std={IG}>IG</Cite> 10.3.A names cryptographic algorithm self-tests
       (CASTs) for ML-KEM key generation, encapsulation and decapsulation, and for ML-DSA and
-      SLH-DSA. Its 19 August 2026 update adds that the pair-wise consistency test (PCT) is required
-      only before the first export of the seed or key pair, or before the first operational use of
-      the key pair after the seed is generated in the module; regenerating the key pair later from
-      the stored seed is a reconstitution and needs no new test. Entropy is a separate track again:
-      entropy source validation (<Cite std={ESV}>ESV</Cite>).
+      SLH-DSA. Its 19 August 2026 update adds that, for ML-KEM and ML-DSA key pairs generated from
+      stored seeds, the pair-wise consistency test (PCT) is required only before the first export of
+      the seed or key pair, or before the first operational use of the key pair after the seed is
+      generated in the module; regenerating the key pair later from the stored seed is a
+      reconstitution and needs no new test. Entropy is a separate track again: entropy source
+      validation (<Cite std={ESV}>ESV</Cite>).
     </p>
     <p>For ML-DSA, three checks answer different questions:</p>
     <ul className="list-disc space-y-2 pl-5" aria-label="Three different ML-DSA checks">
@@ -1390,9 +1400,10 @@ const AUTOMATION_LAYERS: readonly {
     layer: 'Algorithms (CAVP)',
     exchange: (
       <>
-        ACVP: the lab declares the implementation’s capabilities, ACVTS generates matching test
-        cases, the implementation returns its outputs and ACVTS returns a verdict. The testing is
-        black-box (<Cite std={CAVP}>CAVP</Cite>, <Cite std={ACVP}>ACVP</Cite>).
+        ACVP (Automated Cryptographic Validation Protocol): the lab declares the implementation’s
+        capabilities, NIST’s test system, ACVTS, generates matching test cases, the implementation
+        returns its outputs and ACVTS returns a verdict. The testing is black-box (
+        <Cite std={CAVP}>CAVP</Cite>, <Cite std={ACVP}>ACVP</Cite>).
       </>
     ),
     status: (
@@ -1460,10 +1471,11 @@ export const FipsAutomation = () => (
       agile a certified product can be. That framing is ours; NIST’s own statement of the problem is
       that “the period required for third-party testing and government validation of cryptographic
       modules is often incompatible with industry requirements” (<Cite std={NCCOE_CMVP}>NCCoE</Cite>
-      ). <Cite std={EO_14412}>Executive Order 14412</Cite> §6(b) directs the Secretary of Commerce,
-      through the Director of NIST, within 180 days of 22 June 2026 and “to the extent appropriate
-      and consistent with applicable law”, to “revise the processes used by the Cryptographic Module
-      Validation Program to accelerate validations of cryptographic modules”.
+      ). <Cite std={EO_14412}>Executive Order 14412</Cite> §6(b) directed the Secretary of Commerce,
+      through the Director of NIST, within 180 days of 22 June 2026 (by 19 December 2026) and “to
+      the extent appropriate and consistent with applicable law”, to “revise the processes used by
+      the Cryptographic Module Validation Program to accelerate validations of cryptographic
+      modules”.
     </p>
     <p>
       NIST has been moving the process to electronic exchange one layer at a time. The three layers
@@ -1519,7 +1531,8 @@ export const FipsAutomation = () => (
       </p>
       <p>
         SP 1800-40B says “updates to WebCryptik are necessary to help build the evidence payloads
-        required for ACMVP”; no source says Web Cryptik is being replaced.
+        required for ACMVP”; ACMVP is this project, the Automated Cryptographic Module Validation
+        Project, and no source says Web Cryptik is being replaced.
       </p>
       <p>
         NIST’s documents on this project (SP 1800-40B, CSWP 37A and CSWP 37B) give no date when
@@ -1754,7 +1767,8 @@ export const FipsRouteTable = () => (
     </div>
     <p className="text-xs text-muted-foreground">
       “Code changes: Limited” means only changes needed for the scenario itself (the Manual’s
-      “Limited NSRL”). INTU sits under Full Submission in the Manual.
+      “Limited NSRL”); for the NSRL route, it means any change that affects no security-relevant
+      item. INTU sits under Full Submission in the Manual.
     </p>
 
     <SubHeading>Adding PQC: which route?</SubHeading>
@@ -1762,8 +1776,9 @@ export const FipsRouteTable = () => (
       <ClaimRow ok>
         <strong>UPDT or FS.</strong> New approved algorithms, services and self-tests are
         security-relevant. UPDT allows security changes under 30 % overall, with <em>none</em> of
-        five categories (functions/algorithms, SSPs, services, self-tests, FSM states) above 30 %,
-        and the CMVP may decide the change is larger and require an FS.
+        five categories (functions/algorithms, SSPs, services, self-tests, FSM states) above 30 % (2
+        changed services out of 10 count as 20 %), and the CMVP may decide the change is larger and
+        require an FS.
       </ClaimRow>
       <ClaimRow ok={false}>
         <strong>ALG</strong> only adds CAVP evidence for an algorithm that was already in the
@@ -1781,9 +1796,9 @@ export const FipsRouteTable = () => (
     <SubHeading>Rules that shape a plan</SubHeading>
     <ul className="list-disc space-y-1 pl-5">
       <li>
-        Raising a section’s level or changing the embodiment makes it a new module (FS); lowering a
-        level is security-relevant and may be an UPDT with full testing of the sections lowered or
-        affected (§7.1.16).
+        Raising a section’s level or changing the physical embodiment or the module type makes it a
+        new module (FS); lowering a level is security-relevant and may be an UPDT with full testing
+        of the sections lowered or affected (§7.1.16).
       </li>
       <li>
         Routes combine only as the Manual allows. A rebrand of a ported sub-chip, for example, is

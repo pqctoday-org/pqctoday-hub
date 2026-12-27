@@ -254,12 +254,13 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             </div>
           </div>
           <p>
-            Cloudflare&apos;s own company-wide post-quantum security target is{' '}
-            <strong>~2029</strong> &mdash; the blog post doesn&apos;t give a separate,
-            DNSSEC-specific completion date, and delivering Cloudflare&apos;s own two features above
-            is not the same as full end-to-end PQ DNSSEC: that also needs the root to become a
-            trusted PQ anchor and other registries/registrars to adopt algorithm 18. Keep that
-            distinct from the DNS root zone&apos;s own algorithm rollovers. ICANN&apos;s published
+            Cloudflare&apos;s own company-wide post-quantum security target is <strong>2027</strong>{' '}
+            (accelerated from 2029 in its December 2026 Project Quantum Leap post) &mdash; the post
+            doesn&apos;t give a separate, DNSSEC-specific completion date, and delivering
+            Cloudflare&apos;s own two features above is not the same as full end-to-end PQ DNSSEC:
+            that also needs the root to become a trusted PQ anchor and other registries/registrars
+            to adopt algorithm 18. Keep that distinct from the DNS root zone&apos;s own algorithm
+            rollovers. ICANN&apos;s published
             <em> proposal</em> for the next algorithm rollover is classical: generate an ECDSA Root
             KSK in <strong>2027</strong> and complete RSA key decommissioning in{' '}
             <strong>2030</strong>. After public comment, ICANN said in May 2026 that it will proceed

@@ -42,6 +42,7 @@ import { ChartBlockBoundary } from '@/components/grammar/ChartBlockBoundary'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { leaderForwardedMessage, matchesLeaderSearch, planLeaderDeepLink } from './leaderDeepLink'
 import { compareLeaderCountries, compareLeaderNames, leaderMatchesIndustries } from './leadersSort'
+import { JurisdictionFlags, JurisdictionLabel } from '@/components/common/JurisdictionFlags'
 import { canonicalLeaderCountry } from '@/data/leaderCountry'
 
 import {
@@ -619,6 +620,7 @@ export const LeadersGrid = ({
       items: countryFacets.map(([c, n]) => ({
         id: c,
         label: c,
+        mark: <JurisdictionFlags label={c} />,
         count: n,
         pressed: selectedCountry === c,
         onToggle: (on) => {
@@ -1045,9 +1047,14 @@ export const LeadersGrid = ({
         title="Where they are"
         hideTitle={false}
         dataAttrs={{ 'data-people-chart': '' }}
-        bars={countryCounts.slice(0, 8).map(([label, value]) => ({ label, value }))}
+        bars={countryCounts
+          .slice(0, 8)
+          .map(([label, value]) => ({ label, value, icon: <JurisdictionFlags label={label} /> }))}
         layout="columns"
-        table={{ columns: ['Country', 'People'], rows: countryCounts }}
+        table={{
+          columns: ['Country', 'People'],
+          rows: countryCounts.map(([label, count]) => [<JurisdictionLabel label={label} />, count]),
+        }}
         source="From the Country field"
         onSelectBar={(label) => filters.set({ country: selectedCountry === label ? 'All' : label })}
         selectedBar={selectedCountry === 'All' ? null : selectedCountry}

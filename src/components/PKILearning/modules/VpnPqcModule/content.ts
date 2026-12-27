@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'vpn-pqc',
   lastReviewed: '2026-12-20',
   version: '2.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   // Expanded from a single line 2026-08-23. The one-line form is why the five
   // declarations below first landed in algorithms[] — an applier that looked for the
@@ -43,7 +43,14 @@ export const content: ModuleContent = {
     getStandard('RFC-9329'),
     // Cited by the PPK, downgrade prevention and authentication sections
     getStandard('RFC 8784'),
+    getStandard('NIST IR 8547'), // risk section: what to change first
     getStandard('RFC 9867'),
+    getStandard('RFC 9593'), // several kinds of credentials side by side
+    getStandard('Guide-to-IPsec-VPNs'), // NIST SP 800-77 Rev. 1: approved groups, common faults
+    getStandard('NIST SP 800-227'), // hybrids as a temporary measure, approved combinations
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-FIPS140-3-IG-PQC'), // what a FIPS 140-3 certificate covers
+    getStandard('NIST-SP-800-171-Rev-3-Protecting-Controlled-Unclassified-Inf'),
     getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
     getStandard('RFC-7427'),
     // Cited by the CNSA 2.0 section and the workshop's CNSA 2.0 option

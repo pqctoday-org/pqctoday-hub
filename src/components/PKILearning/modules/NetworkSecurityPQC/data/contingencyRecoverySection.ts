@@ -20,7 +20,7 @@ export const CONTINGENCY_RECOVERY_SECTION: SourcedSectionData = {
           id: 'S0671-01',
           text: 'NIST SP 800-53 specifies that a system contingency plan identifies essential functions and contingency requirements, provides recovery objectives, restoration priorities, and metrics, addresses roles and contact information, and covers maintaining essential functions despite disruption.',
           sourceId: 'NIST SP 800-53',
-          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2020-09',
+          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2025-08',
           locator: 'Section 3.6 Contingency Planning, CP-2 Contingency Plan, PDF p. 143',
         },
         {

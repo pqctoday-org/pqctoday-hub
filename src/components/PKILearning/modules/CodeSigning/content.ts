@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'code-signing',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     // Added 2026-08-22. This module states "CNSA 2.0 mandates LMS/XMSS for firmware
@@ -59,6 +59,32 @@ export const content: ModuleContent = {
     getStandard('CISA-AA20-352A'), // SolarWinds: the malicious Orion library was signed by SolarWinds' certificate
     getStandard('Mandiant-3CX-Software-Supply-Chain-Compromise'), // 3CX: X_TRADER chain
     getStandard('Analysis-of-the-Codecov-Supply-Chain-Compromise'), // Codecov Bash Uploader
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
+    getStandard('Differential-Fault-Attacks-on-Deterministic-Lattice-Signatur'),
+    getStandard('FIPS 186-5'),
+    getStandard('NIST IR 8413'),
+    getStandard('NIST-CMVP-140-2-to-140-3-Transition-Timeline'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('NIST-SP-800-193'),
+    getStandard('OpenTitan-Secure-Boot-Spec'),
+    getStandard('Quantum-Resistant-Security-for-Software-Updates-on-Low-power'),
+    getStandard('RFC 4998'),
+    getStandard('RFC 9019'),
+    getStandard('RFC 9881'),
+    getStandard('RFC 9882'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9124'),
+    getStandard('RFC-9955-Hybrid-Signature-Spectrums'),
+    getStandard('RFC-9958'),
+    getStandard('TUF-Specification-v1-0-37'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-becker-cnsa2-smime-profile'),
+    getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 
   algorithms: [

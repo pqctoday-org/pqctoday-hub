@@ -41,7 +41,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-005/s:classification':
     'Classifying protected assets and keys requires investigating trust lifetimes, cryptographic dependencies, and exposure rather than relying only on sensitivity tiers.',
   'LM-005/s:compliance':
-    'Global data protection laws impose varying cryptographic mandates and timelines for PQC, with some regional rules like PIPL conflicting with NIST standards.',
+    'Data protection laws such as GDPR and PIPL call for security measures such as encryption without naming a PQC algorithm, while dated PQC timelines come from government directives and roadmaps.',
   'LM-005/s:cyber-resiliency-goals':
     'Cyber resiliency focuses on continuing mission essential functions during disruptions, alongside recovery objectives and early, crypto-agile planning for cryptographic transitions.',
   'LM-005/s:methodology':
@@ -81,13 +81,13 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-008/s:ciphers':
     'By separating key exchange and authentication from symmetric encryption and hashing, TLS 1.3 needs only five cipher suites covering standard, mobile, and constrained devices.',
   'LM-008/s:pqc-tls':
-    'To counter harvest-now-decrypt-later threats, PQC integration into TLS uses ML-KEM, ML-DSA, and hybrid approaches with classical fallback, increasing key and ciphertext sizes.',
+    'To counter harvest-now-decrypt-later threats, PQC integration into TLS uses ML-KEM in a hybrid key exchange with a classical algorithm, at the cost of larger keys and ciphertexts.',
   'LM-009/s:ikev2':
     "An IETF draft uses RFC 9370's multiple key exchanges framework to add ML-KEM to IKEv2, enabling hybrid key exchange alongside classical DH.",
   'LM-090/s:ssh':
     'OpenSSH adopted hybrid key exchange, defaulting to ML-KEM-768 with X25519 in 10.0 and deriving shared secrets from both classical and PQC parts.',
   'LM-009/s:wireguard':
-    "Because WireGuard's fixed X25519 is quantum-vulnerable, Rosenpass adds a separate PSK exchange for quantum resistance while preserving WireGuard's simplicity and classical security.",
+    "WireGuard's fixed X25519 is quantum-vulnerable. Post-quantum protection can be added through the pre-shared key slot, as Rosenpass, Mullvad and IVPN do, or with an extra ML-KEM exchange in the handshake, as Tailscale does.",
   'LM-015/s:hardware-maintenance':
     'Hardware maintenance standards govern trusted facilities, authenticated firmware updates, key and media sanitisation, and how cryptographic changes affect validation status and agreements.',
   'LM-015/s:vendors':
@@ -127,7 +127,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-021/s:openssl':
     "OpenSSL's EVP API keeps call patterns consistent across native OpenSSL 3.5+ or oqsprovider PQC, though identifiers, buffer sizes, encodings, and negotiation still change.",
   'LM-021/s:pkcs11':
-    'This C API standard for hardware cryptographic tokens adds PQC mechanisms in v3.2, but requires mandatory sessions that frequently cause implementation bugs.',
+    'This C API standard for hardware cryptographic tokens adds PQC mechanisms in v3.2, but requires sessions that your code must open and manage.',
   'LM-021/s:pqc-libs':
     'Open-source PQC libraries span C, C++, Rust, and Java/.NET, differing in target environments, maintenance status, and FIPS validation paths.',
   'LM-021/s:pqc-roadmap':
@@ -159,7 +159,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-029/s:secure-boot':
     'Boot trust chains start at immutable roots, and because deployed verification is often hard to update, firmware signing is a critical PQC migration target.',
   'LM-029/s:sigstore':
-    'Sigstore replaces long-term developer keys with identity-based ephemeral signing, yet PQC migration still requires coordinated updates across clients, Fulcio, Rekor, and verifiers.',
+    'Sigstore replaces long-term developer keys with identity-based ephemeral signing, yet PQC migration still requires coordinated updates across clients, the transparency log, the trust root and verifiers.',
   'LM-034/s:crqc':
     'PQC risk management provides a framework to identify exposed cryptographic assets, score risks, and prioritize migration before quantum computers could break public-key algorithms.',
   'LM-034/s:heatmap':
@@ -249,9 +249,9 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-053/s:rolling-process':
     'PQC standardization is ongoing across NIST, national tracks, and international bodies, making how quickly your stack can adopt arriving algorithms the main operational question.',
   'LM-053/s:validation':
-    'Public cryptanalysis and four evaluation criteria test candidates over time, sometimes leading authors to withdraw schemes or national bodies to advise against new use.',
+    'Public cryptanalysis and the evaluation criteria of NIST test candidates over time, sometimes leading authors to withdraw schemes or national bodies to advise against new use.',
   'LM-053/s:whats-next':
-    'With no NIST standardization year set, SQIsign and MPCitH are the most mature candidates, HAWK was withdrawn, and multivariate schemes need another round.',
+    'With no NIST standardization year set, our guess is that SQIsign, FAEST and MQOM are further along, HAWK was withdrawn, and multivariate schemes need another round.',
   'LM-053/s:worldwide':
     'Beyond NIST, national tracks, international standards bodies, and regional regulators issue separate algorithm selections, protocol bindings, and deployment guidance across jurisdictions.',
   'LM-058/s:appetite':
@@ -281,7 +281,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-061/s:verify-coverage':
     'Verifying a large estate means choosing proof per tier, checking business-critical systems fully and applying practitioner-guided wave sampling that widens on failure.',
   'LM-061/s:verify-evidence':
-    'Under practitioner guidance, proving migration depends on observed ML-KEM/ML-DSA handshake behavior from scanning and passive capture, not change tickets or vendor claims.',
+    'Under practitioner guidance, migration is proven by observed handshake behavior, not change tickets or vendor claims: a capture shows the ML-KEM key exchange, while the ML-DSA signature is read from the client’s own log.',
   'LM-065/s:agility-latency':
     'Cryptographic changes alter evaluated baselines, so agile releases must keep certified artifacts distinct and clearly show what is covered, under evaluation, or outside scope.',
   'LM-065/s:change-routes-detail':
@@ -307,7 +307,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-066/s:cross-implementation-limits':
     'Engine agreement is not independent validation when code is shared, and results cover only the tested operational environment and confirmed execution path.',
   'LM-066/s:deterministic-randomized':
-    'Hedged signing allows differing signatures that still verify, whereas deterministic variants and ACVP tests injecting randomness via internal interfaces require byte-exact matches.',
+    'Hedged signing allows differing signatures that still verify, whereas deterministic variants and ACVP tests that supply the random value require byte-exact matches.',
   'LM-066/s:pkcs11-adapter-boundaries':
     'When standard interfaces lack required ACVP fields, the Hub uses labeled test inputs outside the standard and records answered, unsupported, or error outcomes.',
   'LM-066/s:prompt-response-lifecycle':
@@ -343,7 +343,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-068/s:eucc-pqc-today':
     'EUCC cryptographic guidance now uses ACM v3, which recommends larger post-quantum parameters and combining lattice schemes with a classical mechanism rather than using them alone.',
   'LM-068/s:eucc-scheme':
-    'EUCC is an EU legal scheme built on Common Criteria that replaces national EU schemes and adds assurance levels and change rules.',
+    'EUCC is an EU legal scheme built on Common Criteria that replaces the national EU schemes it covers and adds assurance levels and change rules.',
   'LM-068/s:niap-pqc-route':
     'Eleven checked NIAP documents list post-quantum choices alongside classical algorithms, yet none requires them and several enforce CNSA 1.0 or 2.0 via Technical Decisions.',
   'LM-068/s:pp-en419221-5':

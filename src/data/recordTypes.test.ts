@@ -35,9 +35,9 @@ describe('recordTypes', () => {
     expect(unmapped, `unmapped record types: ${unmapped.join(', ')}`).toEqual([])
   })
 
-  it('holds 47 types and no type the file does not use', () => {
-    expect(Object.keys(recordTypes)).toHaveLength(47)
-    expect(typesInFile).toHaveLength(47)
+  it('holds 50 types and no type the file does not use', () => {
+    expect(Object.keys(recordTypes)).toHaveLength(50)
+    expect(typesInFile).toHaveLength(50)
     expect(Object.keys(recordTypes).sort()).toEqual(typesInFile)
   })
 

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -40,6 +41,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <InlineTooltip term="Certificate Authority">Certificate Authorities</InlineTooltip> (CAs)
           that vouch for the binding between a public key and an identity.
         </p>
+        <SectionQuestions section="fundamentals" />
       </section>
 
       {/* Section 1b: CA hierarchies and trust models */}
@@ -59,7 +61,9 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-success mb-1">Trust Models</div>
             <ul className="text-xs text-muted-foreground space-y-1">
-              <li>Hierarchical (Root → Intermediate → EE)</li>
+              <li>
+                Hierarchical (a root CA signs intermediate CAs, which sign end entity certificates)
+              </li>
               <li>Bridge CA (cross-certification)</li>
               <li>Web of Trust (PGP model)</li>
             </ul>
@@ -72,10 +76,13 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
                 PKCS#10 <InlineTooltip term="Certificate Signing Request">CSR</InlineTooltip> format
                 (RFC 2986)
               </li>
-              <li>CMP enrollment (RFC 9810, obsoletes RFC 4210)</li>
+              <li>
+                Certificate Management Protocol (CMP) enrollment (RFC 9810, obsoletes RFC 4210)
+              </li>
             </ul>
           </div>
         </div>
+        <SectionQuestions section="ca-hierarchy" />
       </section>
 
       {/* Section 2: Certificate Lifecycle */}
@@ -85,13 +92,15 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           Every X.509 certificate follows a defined lifecycle from key generation through
-          revocation. RFC 5280 Section 3 presents an architectural model, while RFC 6960 (
-          <InlineTooltip term="OCSP">OCSP</InlineTooltip>) and RFC 5280 Section 5 (
+          revocation. RFC 5280 Section 3 presents an architectural model, while RFC 6960 (the Online
+          Certificate Status Protocol, <InlineTooltip term="OCSP">OCSP</InlineTooltip>) and RFC 5280
+          Section 5 (certificate revocation lists,{' '}
           <InlineTooltip term="Certificate Revocation List">CRL</InlineTooltip>s) define the
           revocation checking mechanisms that relying parties use to verify certificate validity
           (CRLs are published periodically; OCSP answers on demand).
         </p>
         <PKICertificateLifecycleDiagram />
+        <SectionQuestions section="lifecycle" />
       </section>
 
       {/* Section 3: X.509 Certificate Structure */}
@@ -120,7 +129,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <div>
             <span className="text-primary font-bold">Signature Algorithm</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              sha256WithRSAEncryption, ml-dsa-65, slh-dsa-sha2-128s, etc.
+              sha256WithRSAEncryption, id-ml-dsa-65, id-slh-dsa-sha2-128s, etc.
             </span>
           </div>
           <div>
@@ -136,7 +145,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <div>
             <span className="text-primary font-bold">Subject</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              End entity DN (CN, O, C, etc.)
+              DN of the certificate holder, an end entity or a CA (CN, O, C, etc.)
             </span>
           </div>
           <div>
@@ -148,10 +157,12 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <div>
             <span className="text-primary font-bold">Extensions</span>
             <span className="text-muted-foreground ml-3 text-xs">
-              Key Usage, Basic Constraints, SAN, CRL Distribution Points (RFC 5280 Section 4.2)
+              Key Usage, Basic Constraints, Subject Alternative Name (SAN), Certificate Revocation
+              List (CRL) Distribution Points (RFC 5280 Section 4.2)
             </span>
           </div>
         </div>
+        <SectionQuestions section="cert-structure" />
       </section>
 
       {/* Section 4: Digital Signatures in PKI */}
@@ -187,14 +198,16 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
               <li>Extract signature algorithm OID and signature value</li>
               <li>
-                Re-encode TBSCertificate bytes (pre-hash externally only for classical digest-based
-                OIDs; pass full TBSCertificate to pure ML-DSA / SLH-DSA / EdDSA verifiers)
+                Take the DER-encoded TBSCertificate bytes exactly as received (pre-hash externally
+                only for classical digest-based OIDs; pass full TBSCertificate to pure ML-DSA /
+                SLH-DSA / EdDSA verifiers)
               </li>
               <li>Verify signature against the issuer CA public key</li>
               <li>Check validity period, extensions, and revocation status</li>
             </ol>
           </div>
         </div>
+        <SectionQuestions section="digital-signatures-in-pki" />
       </section>
 
       {/* Section 5: Classical vs PQC Algorithms */}
@@ -231,7 +244,8 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
               Quantum-resistant. ML-DSA-65: 3,309 B signature and 1,952 B public key (FIPS 204 Table
               2). SLH-DSA-SHA2-128s: 7,856 B signature and 32 B public key (FIPS 205 Table 2). The
               rows are not at equal security levels, so compare the signature and the public key
-              together; both are larger than the classical sizes.
+              together: for both algorithms that total is larger than the classical total, even
+              though the SLH-DSA public key is only 32 B.
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
@@ -245,6 +259,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </p>
           </div>
         </div>
+        <SectionQuestions section="classical-vs-pqc-algorithms" />
       </section>
 
       {/* Section 6: PQC Migration for PKI */}
@@ -273,12 +288,15 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-4">
           Key migration challenges include certificate size growth (ML-DSA-87 public keys are ~2,592
           B), constrained device support, and maintaining cross-signed trust chains during the
-          transition period. NIST SP 800-131A Rev 3 (Initial Public Draft) proposes algorithm
-          deprecation timelines.
+          transition period. NIST IR 8547 says NIST will deprecate quantum-vulnerable public-key
+          cryptography after 2030 and disallow it after 2035. On 3 December 2026 NIST said it will
+          soon release a revised, more aggressive deprecation timeline. NIST SP 800-131A Rev 3
+          (Initial Public Draft) proposes algorithm deprecation timelines.
         </p>
         <RoleButton emphasis="primary" onClick={() => onNavigateToWorkshop()}>
           Try It in the Workshop <ArrowRight size={16} />
         </RoleButton>
+        <SectionQuestions section="pqc-pki" />
       </section>
 
       {/* Section 7: Merkle Tree Certificates */}
@@ -313,12 +331,12 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           Internet-Draft, not yet proposed for publication), offer an elegant solution: instead of
           signing each certificate individually, a Merkle Tree CA (MTCA) batches thousands of
           certificates as leaves in a <InlineTooltip term="Merkle Tree">Merkle tree</InlineTooltip>,
-          signs only the root hash, and distributes compact <strong>inclusion proofs</strong>{' '}
-          (384&ndash;736 B in the draft&apos;s estimates) that let any relying party verify a
-          certificate belongs to the signed batch. In landmark mode, the certificate carries no
-          signatures at all: an inclusion proof to a landmark subtree, which the client already
-          trusts through predistributed log information, takes their place. It is an optional size
-          optimization that only works with an up-to-date client.
+          signs only the root hash, and distributes compact <strong>inclusion proofs</strong> (short
+          sequences of hashes, 384&ndash;736 B in the draft&apos;s estimates) that let any relying
+          party verify a certificate belongs to the signed batch. In landmark mode, the certificate
+          carries no signatures at all: an inclusion proof to a landmark subtree, which the client
+          already trusts through predistributed log information, takes their place. It is an
+          optional size optimization that only works with an up-to-date client.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -369,7 +387,8 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
               <strong className="text-foreground">Tradeoff:</strong> MTC clients that want smaller
               landmark-relative certificates may periodically fetch trusted-subtree updates (similar
               to CRLite). This trades per-handshake size for background data synchronization &mdash;
-              a favorable tradeoff for high-traffic servers and constrained IoT devices.
+              a favorable tradeoff for high-traffic servers and for clients that can stay up to
+              date.
             </p>
           </div>
         </div>
@@ -382,6 +401,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             <TreePine size={14} /> Full MTC Workshop Module
           </Link>
         </div>
+        <SectionQuestions section="merkle-tree-certificates" />
       </section>
 
       <RecordDecisionLink topic="pki-design" />

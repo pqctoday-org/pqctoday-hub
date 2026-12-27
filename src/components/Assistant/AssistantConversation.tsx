@@ -364,6 +364,11 @@ export function AssistantConversation() {
                     }
                   : undefined
               }
+              onAskOption={(q) => {
+                setStatusNotice('')
+                setOpened(null)
+                void ask(q, getContext(), { standalone: true })
+              }}
               onAskFollowUp={(q) => {
                 setStatusNotice('')
                 setOpened(null)

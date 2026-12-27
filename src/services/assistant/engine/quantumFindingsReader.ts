@@ -206,7 +206,7 @@ function scoreQtFinding(question: string, qTokens: string[], f: ParsedQuantumFin
 
   for (const tok of qTokens) {
     const isSpecific = !GENERIC_QT_TOKENS.has(tok)
-    const variants = [tok, ...(QT_SYNONYMS[tok] ?? [])]
+    const variants = [tok, ...(Object.hasOwn(QT_SYNONYMS, tok) ? QT_SYNONYMS[tok] : [])]
     let best = 0
     for (let i = 0; i < variants.length; i++) {
       const v = variants[i]

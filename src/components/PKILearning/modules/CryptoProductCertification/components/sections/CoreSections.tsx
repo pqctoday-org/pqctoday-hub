@@ -244,9 +244,9 @@ export const FourQuestions = () => (
       Notice what the table does <strong>not</strong> contain: a column that ranks the schemes.
       There is no exchange rate between a FIPS level, an EAL and a PCI approval, because they
       measure different things about different objects. A FIPS 140-3 validation says a defined{' '}
-      <em>module</em> meets FIPS requirements (<SourceLink source={CORE_SOURCES.fips1403} />, as
-      modified by SP 800-140A–F). A Common Criteria certificate says a <em>TOE</em> met the claims
-      in its Security Target, to the depth of a named assurance package (
+      <em>module</em> meets FIPS requirements (<SourceLink source={CORE_SOURCES.fips1403} />,
+      applied with SP 800-140 and SP 800-140A–F). A Common Criteria certificate says a <em>TOE</em>{' '}
+      met the claims in its Security Target, to the depth of a named assurance package (
       <SourceLink source={CORE_SOURCES.ccPart3} />
       ). EUCC does the same under EU law (
       <SourceLink source={CORE_SOURCES.eucc} />
@@ -483,11 +483,11 @@ export const ScopeBeforeLevel = () => {
             <em>Google Cloud single-tenant HSM</em>): the customer controls a single-tenant HSM
             cluster or customer-specific security domain (confirm in writing whether the underlying
             physical HSM hardware is unshared, because “single-tenant” alone does not prove
-            dedicated physical hardware). <strong>Record check:</strong> <em>AWS CloudHSM</em> pages
-            disagree on whether ML-DSA is available in FIPS mode, and they cite Marvell LS2
-            certificate #4703 (classical-only; ML-DSA and ML-KEM marked non-compliant) — ask AWS in
-            writing whether your cluster runs Marvell’s separate PQC-approved #5588 firmware (16
-            November 2026) or #4703 firmware.
+            dedicated physical hardware). <strong>Record check:</strong> <em>AWS CloudHSM</em>
+            documents ML-DSA in both FIPS and non-FIPS modes with Client SDK 5.18, and its pages
+            cite Marvell LS2 certificate #4703 (classical-only; ML-DSA and ML-KEM marked
+            non-compliant) — ask AWS in writing whether your cluster runs Marvell’s separate
+            PQC-approved #5588 firmware (16 November 2026) or #4703 firmware.
           </li>
           <li>
             <strong>1b. Single-tenant security domain on shared HSM hardware</strong> (such as{' '}
@@ -516,7 +516,7 @@ export const ScopeBeforeLevel = () => {
             <em>AWS KMS</em>, <em>Google Cloud KMS</em>, or <em>Azure Key Vault Premium</em>):
             customers hold no HSM partition or PKCS#11 session; tenant isolation lives in cloud IAM
             and the KMS control plane outside the HSM boundary. <strong>Record check:</strong>{' '}
-            <em>AWS KMS</em> documents ML-DSA keys and signing in FIPS 140-3 Level 3 HSMs while CMVP
+            <em>AWS KMS</em> documents ML-DSA and ML-KEM keys in FIPS 140-3 Level 3 HSMs while CMVP
             #4884 lists classical algorithms only (AWS-LC #5314 for ML-KEM and #5595 / #5596 for
             ML-KEM and ML-DSA are separate Level 1 software modules); <em>Google Cloud KMS</em>{' '}
             offers PQC at the software protection level only while citing #4700 (FIPS 140-3, active)
@@ -556,7 +556,7 @@ export const ScopeBeforeLevel = () => {
           <SourceLink source={CORE_SOURCES.en4192215} label="ANSSI-CC-PP-2016/05" />
           ), and the Security IC Platform PP requires EAL4 augmented with ALC_DVS.2, ALC_FLR.2 and
           AVA_VAN.5 (<SourceLink source={CORE_SOURCES.securityIc} label="BSI-CC-PP-0084-V2-2026" />
-          ). “EAL4+” alone tells you nothing.
+          ). “EAL4+” alone does not tell you which components were added.
         </li>
         <li>
           <strong>EUCC</strong> adds a legal assurance level: substantial or high.

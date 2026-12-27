@@ -19,7 +19,7 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       id: 'cert-rotation',
       title: 'Certificate Rotation at Scale',
       description:
-        'PQC signatures and public keys are much larger than ECDSA ones: GSMA PQ.04 (Table 5) lists an ML-DSA-65 signature of 3,309 B and a public key of 1,952 B, against 64 B for both an ECDSA-256 signature and public key. The key and signature in one ML-DSA-65 certificate therefore add up to 5,261 B, against 128 B for ECDSA-256, before any other fields. The whole-certificate sizes in the example below (about 5.5 KB for ML-DSA-65, about 1.4 KB for ECDSA) are illustrative figures for that example. Chains, extensions and SLH-DSA change the sizes. Automated certificate management (ACME, cert-manager) needs testing with new sizes.',
+        'PQC signatures and public keys are much larger than ECDSA ones: GSMA PQ.04 (Table 5) lists an ML-DSA-65 signature of 3,309 B and a public key of 1,952 B, against 64 B for both an ECDSA-256 signature and public key. The key and signature in one ML-DSA-65 certificate therefore add up to 5,261 B, against 128 B for ECDSA-256, before any other fields. With the same other fields, an ML-DSA-65 certificate is therefore about 5.1 KB larger than an ECDSA-256 one. Chains, extensions and SLH-DSA change the sizes. Automated certificate management (ACME, cert-manager) needs testing with new sizes.',
       severity: 'critical',
       timeframe: 'Planning window 2025-2028 (editorial estimate, not a regulatory date)',
       exampleScenario:
@@ -228,7 +228,8 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
     },
     {
       name: 'Key & Infrastructure Management',
-      description: 'Operate KMS and HSM infrastructure with PQC algorithms.',
+      description:
+        'Operate key management service (KMS) and hardware security module (HSM) infrastructure with PQC algorithms.',
       modules: [
         { id: 'kms-pqc', label: 'KMS & PQC' },
         { id: 'hsm-pqc', label: 'HSM & PQC' },
@@ -310,7 +311,7 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       id: 'qw-ssh-check',
       label: 'Check your OpenSSH version',
       description:
-        'OpenSSH 8.5 added sntrup761x25519-sha512@openssh.com (default from 9.0; 9.9 also accepts the name without the suffix); OpenSSH 9.9 added mlkem768x25519-sha256, which is the default from 10.0. Run `ssh -V` on your servers.',
+        'OpenSSH 8.5 added sntrup761x25519-sha512@openssh.com (default from 9.0; 9.9 also accepts the name without the suffix); OpenSSH 9.9 added mlkem768x25519-sha256, which is the default from 10.0. Both are hybrid post-quantum key exchanges. Run `sshd -V` on your servers; `ssh -V` shows only the client version.',
     },
     {
       id: 'qw-vpn-vendor',

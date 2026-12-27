@@ -124,7 +124,7 @@ export const ARM_WORK: ArmWork[] = [
     area: 'SLH-DSA',
     what: 'Use the Armv8 SHA-256/SHA-512 instructions for the SHA-2 variants',
     model: 'isa',
-    mechanism: 'Rust sha2 crate “asm” feature, Arm only',
+    mechanism: 'Rust sha2 crate “asm” feature, Arm only (later versions removed the feature)',
     measured: 'SHA2-128s sign 568 → 102 ms; SHAKE control unchanged (49.0 → 47.4 ms)',
     where: 'arm64 container on a Mac',
     status: 'shipped',
@@ -154,7 +154,8 @@ export const ARM_WORK: ArmWork[] = [
     area: 'SLH-DSA',
     what: 'Use the Arm SHA-3 instructions for SHAKE (M4-class cores)',
     model: 'isa',
-    mechanism: 'Rust keccak crate “asm” feature — tested as an A/B build, not yet in the engine',
+    mechanism:
+      'Rust keccak crate “asm” feature, tested as an A/B build and not yet in the engine (its ARMv8 assembly was later reported unsound, RUSTSEC-2026-0012)',
     measured:
       'M4 Pro: SHAKE 1.17–1.20×, SLH-DSA-SHAKE-128s sign 14.5 → 17.25/s (1.19×), SHA3-256 digest 1.14–1.15×; SHA-2 controls 1.00×. A55/A53 lack the instructions, so no effect there',
     where: 'M4 Pro A-B-A-B, 2026-09-27 (M5 Max partial run agrees: 1.17–1.22×)',

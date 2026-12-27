@@ -245,7 +245,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What is NIST IR 8547?',
         answer:
-          'NIST IR 8547 (Interagency Report) provides transition guidance for migrating federal cryptographic systems to post-quantum algorithms, deprecating quantum-vulnerable public-key algorithms such as RSA and ECDSA after 2030 and disallowing them under NIST standards after 2035, at every key size of 112 bits of security or more. NIST published the final report on 27 October 2026, replacing the November 2024 initial public draft. It is the most widely referenced US government transition timeline and complements the FIPS algorithm standards. The Reference Library links to the full document with implementation details.',
+          'NIST IR 8547 (Interagency Report) provides transition guidance for migrating federal cryptographic systems to post-quantum algorithms, deprecating quantum-vulnerable public-key algorithms such as RSA and ECDSA after 2030 and disallowing them under NIST standards after 2035, at every key size of 112 bits of security or more. NIST published the final report on 27 October 2026, replacing the November 2024 initial public draft. On 3 December 2026 NIST said it will soon release a revised, more aggressive deprecation timeline. It is the most widely referenced US government transition timeline and complements the FIPS algorithm standards. The Reference Library links to the full document with implementation details.',
         deepLink: '/library?ref=NIST%20IR%208547',
       },
       {

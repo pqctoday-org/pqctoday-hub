@@ -121,14 +121,16 @@ describe('city layout (Austin-to-Texas-Coast miniature)', () => {
     expect(cityPieces()).toEqual(cityPieces())
   })
 
-  it('ties every cab, robot and drone to a service of the building it opens, clear of the lots', () => {
+  it('ties every cab, robot, rover, drone and satellite to a service of the building it opens, clear of the lots', () => {
     const machines = cityPieces().filter((p) => p.opens)
-    expect(new Set(machines.map((p) => p.model))).toEqual(new Set(['robocab', 'robot', 'drone']))
+    expect(new Set(machines.map((p) => p.model))).toEqual(
+      new Set(['robocab', 'robot', 'delivery-rover', 'drone', 'satellite-leo'])
+    )
     for (const m of machines) {
       const b = ALL_BUILDINGS.find((x) => x.id === m.opens?.buildingId)
       expect(b?.useCaseIds, m.opens?.label).toContain(m.opens?.useCaseId)
-      // A robot walks in front of a building, on the side the default view looks from.
-      if (m.model === 'robot')
+      // A sidewalk robot or delivery rover travels in front of a building, on the side the default view looks from.
+      if (m.model === 'robot' || m.model === 'delivery-rover')
         for (const l of cityLots())
           expect(
             Math.abs(m.x - l.x) < l.w / 2 + 2 && m.z < l.z && m.z > l.z - l.d / 2 - 3,

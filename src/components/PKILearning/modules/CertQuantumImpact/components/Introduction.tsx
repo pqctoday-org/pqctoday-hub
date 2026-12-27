@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -61,7 +62,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 An <InlineTooltip term="ACVP">ACVP</InlineTooltip> validation record proves
                 algorithm vector conformance on a specific operating environment; it never
                 substitutes for an active <InlineTooltip term="CMVP">CMVP</InlineTooltip> FIPS 140-3
-                module Security Policy.
+                module certificate and its Security Policy, which cover the whole module.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -69,8 +70,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 PQC Harnesses &amp; Self-Tests
               </div>
               <p className="text-xs text-muted-foreground">
-                ML-KEM, ML-DSA, and SLH-DSA require deterministic seed-driven AFT{' '}
-                <code>keyGen</code> harnesses, IG 10.3.A CAST/PCT self-tests, and, where the entropy
+                ML-KEM, ML-DSA, and SLH-DSA require deterministic seed-driven key generation
+                harnesses for Algorithm Functional Tests (AFT), cryptographic algorithm self-tests
+                (CAST) and pairwise consistency tests (PCT) under IG 10.3.A, and, where the entropy
                 source is inside the TOEPP, an active SP 800-90B ESV certificate.
               </p>
             </div>
@@ -85,6 +87,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </div>
           </div>
         </div>
+        <SectionQuestions section="why-it-matters" />
       </section>
 
       {/* Section 2: Why Now? Key Validation & Regulatory Clocks */}
@@ -104,9 +107,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <p className="text-sm text-foreground/90">
               PQC Today summary: FIPS 140-2 certificates moved to the CMVP Historical List in
-              September 2026, NIST finalized SP 800-90C in September 2025 and NIST IR 8547 in
-              October 2026, and rules for National Security Systems and federal civilian agencies
-              set deadlines from 2027 to 2031.
+              September 2026, NIST finalized SP 800-90C (random bit generator constructions) in
+              September 2025 and NIST IR 8547 in October 2026, and rules for National Security
+              Systems and federal civilian agencies set deadlines from 2027 to 2031.
             </p>
             <p className="text-xs text-muted-foreground mt-2">
               Sources: NIST CMVP FIPS 140-2 to 140-3 Transition Timeline; NIST IR 8547 (final,
@@ -128,21 +131,22 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             <li className="flex items-start gap-2">
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
-                <strong>1 January 2027 (NSS / NIAP):</strong>{' '}
-                <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> FAQ v2.2 requires CNSA 2.0
-                algorithm support in new US National Security System acquisitions; under NIAP CCEVS
-                Policy Letter #33, products below CNSA 1.0 will not be accepted into evaluation (nor
-                posted to the Product Compliant List from 1 July 2027). The CNSA 2.0 cut-offs follow
-                on 1 January 2028 (evaluation) and 2029 (list).
+                <strong>1 January 2027 (NSS / NIAP):</strong> CNSS Policy 15 (CNSSP 15), as
+                explained in NSA&apos;s <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> FAQ
+                v2.2, requires CNSA 2.0 algorithm support in new US National Security System
+                acquisitions; under NIAP CCEVS Policy Letter #33, products below CNSA 1.0 will not
+                be accepted into evaluation (nor posted to the Product Compliant List from 1 July
+                2027). The CNSA 2.0 cut-offs follow on 1 January 2028 (evaluation) and 2029 (list).
               </span>
             </li>
             <li className="flex items-start gap-2">
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
                 <strong>31 December 2030 (Dual US clocks &amp; NIST IR 8547):</strong> EO 14412 /
-                OMB M-26-15 requires US federal civilian HVAs and high-impact systems to move key
-                establishment to PQC (ML-KEM, FIPS 203); CNSA 2.0 FAQ v2.2 phases out unsupported
-                NSS equipment; and NIST IR 8547 deprecates quantum-vulnerable public-key algorithms.
+                OMB M-26-15 requires US federal civilian high value assets (HVAs) and high-impact
+                systems to move key establishment to PQC (ML-KEM, FIPS 203); CNSA 2.0 FAQ v2.2
+                phases out unsupported NSS equipment; and NIST IR 8547 deprecates quantum-vulnerable
+                public-key algorithms.
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -165,6 +169,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </li>
           </ul>
         </div>
+        <SectionQuestions section="what-to-learn" />
       </section>
 
       {/* Section 3: What This Module Covers */}
@@ -177,15 +182,17 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <p>
-            This 25-minute role guide is designed for CSTL/ITSEF testers, module vendor validation
-            engineers, and scheme reviewers. The interactive workshop walks through four steps:
+            This 25-minute role guide is designed for testers in FIPS 140-3 laboratories (CSTLs) and
+            Common Criteria evaluation facilities (ITSEFs), module vendor validation engineers, and
+            scheme reviewers. The interactive workshop walks through four steps:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-status-error mb-1">Step 1: Why It Matters</div>
               <p className="text-xs text-muted-foreground">
                 Examine six certification-engineering impacts spanning CMVP queues, ACVP/IG 10.3.A,
-                ESV, EUCC/NIAP, PCI boundaries, and claim conflation.
+                ESV, EUCC/NIAP, PCI boundaries, and claim conflation (treating one test record or
+                certificate as proof of another).
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -215,6 +222,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </div>
           </div>
         </div>
+        <SectionQuestions section="how-to-act" />
       </section>
 
       {/* Workshop CTA */}

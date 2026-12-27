@@ -42,6 +42,8 @@ export const EXACT_NAMES: readonly string[] = [
   'a forged trade signature',
   'a forged update reaches every car of one model',
   "a genuine signed update lets attackers into customers' networks",
+  'the cabs obey a false control center',
+  'the real control center sends false orders',
   'a harmful update carries the genuine signature',
   "a payment service's traffic goes to the attacker",
   "a publisher's signature installs the attacker's software everywhere",

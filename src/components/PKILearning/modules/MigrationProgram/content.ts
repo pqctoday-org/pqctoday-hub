@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'migration-program',
   version: '1.1.8',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('NIST IR 8547'),
@@ -50,6 +50,22 @@ export const content: ModuleContent = {
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('NL-PQC-Migration-Handbook-2024'),
     getStandard('Singapore IMDA Cyber Security Guide'), // Quantum-Safe Migration Handbook, V1
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('Canada CSE PQC Guidance'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('ETSI TR 103 619'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('Migration-to-Post-Quantum-Cryptography-Project-Description'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-Selects-HQC-as-Fifth-Algorithm-for-Post-Quantum-Encrypt'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('US-CISA-PQC-OT-2024'),
+    getStandard('WH-PQC-Report-2024'),
   ],
 
   algorithms: [

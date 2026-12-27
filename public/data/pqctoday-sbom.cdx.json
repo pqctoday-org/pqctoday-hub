@@ -1,13 +1,13 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:9cc31a2d-b607-53b8-bc72-99b7db1fdf6a",
+  "serialNumber": "urn:uuid:bfd7c2ed-889a-5beb-a08a-c28a24d0ba5c",
   "version": 1,
   "metadata": {
     "component": {
       "type": "application",
       "name": "pqctoday-hub",
-      "version": "4.257.0"
+      "version": "4.258.0"
     },
     "properties": [
       {
@@ -8863,8 +8863,8 @@
     {
       "type": "library",
       "name": "tailwind-merge",
-      "version": "3.7.0",
-      "purl": "pkg:npm/tailwind-merge@3.7.0",
+      "version": "3.7.3",
+      "purl": "pkg:npm/tailwind-merge@3.7.3",
       "licenses": [
         {
           "license": {
@@ -8875,7 +8875,7 @@
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "5cf3d4c8073e72fb29cf79474dc47f4203df5b603496fff140d2235f71c684b47e36ada51da2eae4cb537ac1e7f0652bdd6dc382e4f6293e71dcd56046d63098"
+          "content": "9aca359c919e8698bee81f2f8f2db52aa4814621f4eceda04e885269fed38db353611b53f021ea289fba2329031217c4f1ed54a4a5fb0b1e568cbdd023b8dbad"
         }
       ],
       "properties": [

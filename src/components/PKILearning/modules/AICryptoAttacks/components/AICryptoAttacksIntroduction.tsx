@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -45,7 +46,7 @@ const TAKEAWAY_ROWS = [
     maturity:
       'Demonstrated (CVEs/patches, AISI/CAISI ranges) / Reported (AI discovery provenance, Glasswing totals)',
     impact:
-      'Immediate patching and maintainer-capacity pressure for PQC & classical crypto libraries (two weeks on average to patch a high- or critical-severity bug found by Mythos Preview).',
+      'Immediate patching and maintainer-capacity pressure for PQC & classical crypto libraries (a two-week average to patch a high- or critical-severity bug found by Mythos Preview, as of May 2026; a 4.7-day median in Anthropic’s December 2026 data).',
     defence:
       'Reproducible PoCs, human-in-the-loop review, fast patch SLAs and capacity, call-site audits for direct FIPS APIs, planning for open-weight parity.',
     link: { label: 'Software Supply Chain PQC (LM-078)', to: '/learn/software-supply-chain-pqc' },
@@ -111,8 +112,8 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           impact still sits in software secrets, implementation flaws, and lab side-channel
           evaluation. Field cases range from productivity help, through malware that prompts an
           open-weight model (PROMPTSTEAL), to a largely AI-run espionage campaign that harvested
-          credentials; the Binance branches show a <em>none shown</em>, <em>not stated</em>, or{' '}
-          <em>tool-mediated</em> AI role.
+          credentials; in the Binance incident covered in section 2, the three attack stages show no
+          AI role, an unstated AI role, and an internal AI tool used as a springboard.
         </p>
         <p className="text-muted-foreground">
           The two threats now meet. An AI model produced a new quantum algorithm for some lattice
@@ -148,6 +149,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
             .
           </p>
         </ReadingNote>
+        <SectionQuestions section="two-threats" />
       </LearnSection>
 
       {/* ── 2. keys-in-software ────────────────────────────────────────────── */}
@@ -184,11 +186,10 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-2.5" chip="Headline vs Detail" />
 
         <h3 className="type-block-title">
-          Binance 29 October 2026 Incident: Three Separate Branches (Shared Canonical Record)
+          Binance 29 October 2026 Incident: Three Separate Branches
         </h3>
         <p className="text-sm text-muted-foreground">
-          Imported directly from the shared canonical incident record:{' '}
-          {BINANCE_INCIDENT_IMPACT.totalImpactedUsdDisplay} impacted (
+          {BINANCE_INCIDENT_IMPACT.totalImpactedUsdDisplay} was impacted (
           {BINANCE_INCIDENT_IMPACT.frozenOrInterceptedUsdDisplay} frozen or intercepted).{' '}
           {BINANCE_INCIDENT_ATTRIBUTION.separationNote}
         </p>
@@ -204,7 +205,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
                   {branch.stage.dateDisplay}: {branch.stage.title}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30 font-semibold">
-                  Local AI causal role: {branch.causalRole}
+                  AI role in this stage: {branch.causalRole}
                 </span>
               </div>
               <p className="text-muted-foreground">{branch.stage.summary}</p>
@@ -250,6 +251,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         </p>
         <ClaimLine id="AI-2.6a" />
         <ClaimLine id="AI-2.6b" />
+        <SectionQuestions section="keys-in-software" />
       </LearnSection>
 
       {/* ── 3. finding-flaws ───────────────────────────────────────────────── */}
@@ -287,6 +289,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           </p>
         </ReadingNote>
         <ClaimLine id="AI-3.4" chip="Conceptual Classical Baseline" />
+        <SectionQuestions section="finding-flaws" />
       </LearnSection>
 
       {/* ── 4. side-channels ───────────────────────────────────────────────── */}
@@ -319,6 +322,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-4.4" chip="Lattice SCA/Fault Survey" />
         <ClaimLine id="AI-4.5" chip="CMVP / FIPS 140-3 IG Scope" />
         <ClaimLine id="AI-4.7" chip="SP 800-140F Caveat" />
+        <SectionQuestions section="side-channels" />
       </LearnSection>
 
       {/* ── 5. kms-hsm-attacks ─────────────────────────────────────────────── */}
@@ -351,6 +355,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-5.2" chip="PKCS #11 v3.2 Controls" />
         <ClaimLine id="AI-5.3" chip="Managed HSM vs Cloud HSM Audit Logs" />
         <ClaimLine id="AI-5.4" chip="Hypothesized AI Delta (As-of 2026-12-05)" />
+        <SectionQuestions section="kms-hsm-attacks" />
       </LearnSection>
 
       {/* ── 6. ai-cryptanalysis ────────────────────────────────────────────── */}
@@ -409,6 +414,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           <ClaimLine id="AI-6.7" chip="Search Protocol" />
           <ClaimLine id="AI-6.4" chip="Bounded Negative Finding" />
         </ReaderSubsection>
+        <SectionQuestions section="ai-cryptanalysis" />
       </LearnSection>
 
       {/* ── 7. defenses ────────────────────────────────────────────────────── */}
@@ -472,6 +478,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           <ClaimLine id="AI-7.3" chip="LLM Code-Review Limits" />
           <ClaimLine id="AI-7.4" chip="DevSecOps Propagation Risk" />
         </ReaderSubsection>
+        <SectionQuestions section="defences" />
       </LearnSection>
 
       {/* ── 8. takeaways ───────────────────────────────────────────────────── */}
@@ -541,8 +548,9 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
             <li>
               <strong>GRC &amp; Executive:</strong> Classify AI-and-crypto claims into demonstrated
               / reported / hypothesized without treating undisclosed statements as breaks of a named
-              algorithm; execute the NIST IR 8547 (2030/2035) and NSA CNSA 2.0 (2027/2030/2031)
-              schedules and decide whether earlier action fits your risk.
+              algorithm; execute the NIST IR 8547 (2030/2035) schedule and, for U.S. National
+              Security Systems, the NSA CNSA 2.0 (2027/2030/2031) schedule and decide whether
+              earlier action fits your risk.
             </li>
           </ul>
         </ReadingNote>
@@ -550,6 +558,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <RoleButton emphasis="secondary" onClick={onNavigateToWorkshop} className="gap-1.5 text-sm">
           Practice in the five toy-data Workshop labs <ArrowRight size={14} />
         </RoleButton>
+        <SectionQuestions section="takeaways" />
       </LearnSection>
 
       <ReadingCompleteButton />

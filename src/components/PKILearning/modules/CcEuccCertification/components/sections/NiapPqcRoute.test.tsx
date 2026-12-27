@@ -185,7 +185,9 @@ describe('niap-pqc-route section', () => {
       screen.getByText(/PP-Module for Email Client, version 1.0: 16 Jun 2025/)
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/PP-Module for Intrusion Prevention \(IPS\): date not captured/)
+      screen.getByText(
+        /PP-Module for Intrusion Prevention Systems \(IPS\), version 2\.0: 10 Mar 2026/
+      )
     ).toBeInTheDocument()
   })
 

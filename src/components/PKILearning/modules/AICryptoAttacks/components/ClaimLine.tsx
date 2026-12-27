@@ -38,9 +38,11 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
         >
           {claim.claimStatus}
         </TagChip>
-        <TagChip className="inline-block px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
-          AI role: {claim.causalRole}
-        </TagChip>
+        {claim.causalRole !== 'not applicable' ? (
+          <TagChip className="inline-block px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
+            AI role: {claim.causalRole}
+          </TagChip>
+        ) : null}
         <TagChip className="inline-block px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
           scope: {claim.scopeLevel}
         </TagChip>

@@ -37,37 +37,16 @@ describe('Track 1: AI-findings Assistant answers (real Hub knowledge files)', ()
     forgetAssistant()
   })
 
-  it('answers "Can AI break ML-KEM?" from reviewed findings with conditions and an /ai?id=AI: link (never a bare "No")', async () => {
-    const res = held(await answer('Can AI break ML-KEM?'))
-    expect(res.state).toBe('direct')
-    if (res.state !== 'direct') return
-    expect(res.direct.field).toBe('ai_findings')
-    expect(res.direct.value.trim().toLowerCase()).not.toBe('no')
-    expect(res.direct.value).toMatch(/Conditions:/i)
-    expect(res.direct.value).toMatch(/ML-KEM|lattice|broken/i)
-    const links = allLinks(res)
-    expect(links.some(isAiDocLink)).toBe(true)
-    const refGroup = res.groups.find((g) => g.name === 'References')
-    expect(refGroup?.rows.some((r) => isAiDocLink(r.link))).toBe(true)
-  })
-
-  it('answers "Can AI find and patch cryptographic vulnerabilities?" from reviewed findings with conditions and an /ai?id=AI: link', async () => {
-    const res = held(await answer('Can AI find and patch cryptographic vulnerabilities?'))
-    expect(res.state).toBe('direct')
-    if (res.state !== 'direct') return
-    expect(res.direct.field).toBe('ai_findings')
-    expect(res.direct.value).toMatch(/Conditions:/i)
-    expect(res.direct.value).toMatch(/vulnerabilit|patch|fix|repair|audit/i)
+  // findings put together from several documents are resources, not a direct answer
+  it.each([
+    'Can AI break ML-KEM?',
+    'Can AI find and patch cryptographic vulnerabilities?',
+    'How is AI used for proactive or reactive remediation?',
+  ])('lists the AI documents for "%s" and composes no answer', async (question) => {
+    const res = held(await answer(question))
+    expect(res.state).not.toBe('direct')
     expect(allLinks(res).some(isAiDocLink)).toBe(true)
-  })
-
-  it('answers "How is AI used for proactive or reactive remediation?" instead of refusing as not held', async () => {
-    const res = held(await answer('How is AI used for proactive or reactive remediation?'))
-    expect(res.state).toBe('direct')
-    if (res.state !== 'direct') return
-    expect(res.direct.field).toBe('ai_findings')
-    expect(res.direct.value).toMatch(/Conditions:/i)
-    expect(allLinks(res).some(isAiDocLink)).toBe(true)
+    expect('questions' in res && res.questions?.length).toBeTruthy()
   })
 })
 

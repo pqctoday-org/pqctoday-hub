@@ -34,7 +34,8 @@ for (const viewport of [
     await expect(glossary.locator('[data-citation-tag^="GL:"]')).toBeVisible()
 
     // A trusted source says where it comes from and opens through the Hub's own short address.
-    const trusted = await openTab(answer, /^More, \d+ resources?$/)
+    const other = await ask(page, drawer, 'What is the IETF?')
+    const trusted = await openTab(other, /^More, \d+ resources?$/)
     await expect(trusted.getByText('Trusted source', { exact: true })).toBeVisible()
     await expect(trusted.getByText(/^Source: Hub trusted sources/)).toBeVisible()
     await expect(trusted.locator('[data-citation-tag^="SRC:"]')).toBeVisible()

@@ -10,6 +10,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import emblemUrl from '@/assets/brand-emblem.png'
 import { ChoiceChips } from '@/components/grammar'
@@ -74,6 +75,13 @@ import {
 } from './cityLayout'
 import { LIMB_SWING, walkPose } from './robotWalk'
 import {
+  buildRoadGraph,
+  createRoadVehicle,
+  separateInitialOverlaps,
+  stepRoadTraffic,
+  type RoadVehicle,
+} from './cityTraffic'
+import {
   BuildingPanel,
   HoverCard,
   Legend,
@@ -91,6 +99,13 @@ export type { BreakMode } from './worldCrypto'
 const MODEL_DIR = '/models/world/city/'
 /** Radius of the unseen sphere that selects a cab, robot or drone. */
 const MACHINE_TARGET = 1.9
+/** Angular speed (rad/s) of each drone rotor mesh around its hub; diagonal pairs counter-rotate. */
+const DRONE_ROTOR_SPIN: Record<string, number> = {
+  'rotor-1': 24,
+  'rotor-2': -24,
+  'rotor-3': -24,
+  'rotor-4': 24,
+}
 
 const EXPLAINER_KEY = {
   quantum: 'world-city-quantum-explainer-seen',
@@ -325,7 +340,13 @@ export function CityView({
       },
     }
 
-    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.6))
+    const pmrem = new THREE.PMREMGenerator(renderer)
+    const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04)
+    scene.environment = envTarget.texture
+    scene.environmentIntensity = 0.45
+    pmrem.dispose()
+
+    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.5))
     const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 1.6)
     sun.position.set(40, 85, 30)
     sun.castShadow = true
@@ -360,53 +381,18 @@ export function CityView({
       scene.add(m)
       return m
     }
-    // North Austin + NE Texas headland (north of Lady Bird Lake / Gulf Bay) and South Austin (south of Lady Bird Lake).
+    // Continuous ocean water plane surrounding the sculpted island coastline.
+    const WATER_Y = -0.2
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), paint(PALETTE.water))
+    sea.rotation.x = -Math.PI / 2
+    sea.position.set(10, WATER_Y, 4)
+    sea.receiveShadow = true
+    scene.add(sea)
+
+    // Riverbank & bay quay walls, plus Tom Miller Dam weir on the west headwaters.
     const northLandW = GULF_MAX_X - LAND.minX
-    const northLandD = RIVER_MIN_Z - LAND.minZ
-    flat(
-      northLandW,
-      northLandD,
-      (LAND.minX + GULF_MAX_X) / 2,
-      (LAND.minZ + RIVER_MIN_Z) / 2,
-      -0.2,
-      PALETTE.ground,
-      0.2
-    )
     const southLandW = LAND.maxX - LAND.minX
     const southLandD = LAND.maxZ - RIVER_MAX_Z
-    flat(
-      southLandW,
-      southLandD,
-      (LAND.minX + LAND.maxX) / 2,
-      (RIVER_MAX_Z + LAND.maxZ) / 2,
-      -0.2,
-      PALETTE.ground,
-      0.2
-    )
-    const WATER_Y = -0.2
-    // Lady Bird Lake / Colorado River channel cutting east–west across Austin.
-    flat(
-      southLandW,
-      RIVER_W,
-      (LAND.minX + LAND.maxX) / 2,
-      RIVER_Z,
-      WATER_Y - 0.4,
-      PALETTE.water,
-      0.4
-    )
-    // Southeast Texas Gulf / Boca Chica Bay where the river mouth opens to the coast.
-    const gulfW = GULF_MAX_X - SHORE_X
-    const gulfD = LAND.maxZ - RIVER_MIN_Z
-    flat(
-      gulfW,
-      gulfD,
-      SHORE_X + gulfW / 2,
-      (RIVER_MIN_Z + LAND.maxZ) / 2,
-      WATER_Y - 0.4,
-      PALETTE.water,
-      0.4
-    )
-    // Riverbank & bay quay walls, plus Tom Miller Dam weir on the west headwaters.
     flat(northLandW, 1.1, (LAND.minX + GULF_MAX_X) / 2, RIVER_MIN_Z, -0.2, PALETTE.kerb, 0.35)
     flat(southLandW, 1.1, (LAND.minX + LAND.maxX) / 2, RIVER_MAX_Z, -0.2, PALETTE.kerb, 0.35)
     flat(1.2, southLandD, SHORE_X, (RIVER_MAX_Z + LAND.maxZ) / 2, -0.2, PALETTE.kerb, 0.35)
@@ -543,6 +529,14 @@ export function CityView({
     const ringMats = new Map<string, THREE.MeshStandardMaterial>()
     const badges = new Map<string, THREE.Object3D[]>()
     const spinners: THREE.Object3D[] = []
+    let rocketRig: {
+      rocket: THREE.Object3D
+      plume: THREE.Object3D | null
+      armLeft: THREE.Object3D | null
+      armRight: THREE.Object3D | null
+      baseX: number
+      baseY: number
+    } | null = null
 
     // Commuter train gliding along the railway and pausing at the station.
     const train = buildTrain()
@@ -763,6 +757,23 @@ export function CityView({
             if (!alive || !g) return
             const holder = place(src, b.size / n)
             holder.position.x = (i - (n - 1) / 2) * (b.size / n)
+            if (b.id === 'launch-site') {
+              const rocket = holder.getObjectByName('falcon-rocket')
+              const plume = holder.getObjectByName('falcon-plume') ?? null
+              const armLeft = holder.getObjectByName('catch-arm-left') ?? null
+              const armRight = holder.getObjectByName('catch-arm-right') ?? null
+              if (plume) plume.visible = false
+              if (rocket) {
+                rocketRig = {
+                  rocket,
+                  plume,
+                  armLeft,
+                  armRight,
+                  baseX: rocket.position.x,
+                  baseY: rocket.position.y,
+                }
+              }
+            }
             if (b.id === 'container-port') {
               // Turn the port so its quayside sits on the west (land) side and its ship lies in the
               // east river, drop its diorama plinth/basin, and seat its waterline on WATER_Y and its
@@ -969,6 +980,16 @@ export function CityView({
           if (alive) levelBridge(bx)
         })
     }
+    // Sculpted organic North/South islands, Starbase launch islet, and sandy coastal headlands.
+    model('island-terrain')
+      .then((src) => {
+        if (!alive) return
+        src.traverse((o) => {
+          o.receiveShadow = true
+        })
+        scene.add(src)
+      })
+      .catch(() => {})
     // Planted banks, trail and rocks, modelled in the City's own coordinates.
     model('lakeside')
       .then((src) => {
@@ -984,7 +1005,7 @@ export function CityView({
     scene.add(bats.mesh)
     // Dynamic vehicle instances (street cars, buses, river boats) updated in place with zero extra draw calls.
     type MovingInstanced = {
-      kind: 'road' | 'boat' | 'paddle' | 'walk' | 'fly'
+      kind: 'road' | 'boat' | 'paddle' | 'walk' | 'rover' | 'fly' | 'orbit'
       pieces: {
         x: number
         z: number
@@ -995,18 +1016,20 @@ export function CityView({
         speed: number
         phase: number
         reach: { x: number; z: number }
+        traffic?: RoadVehicle
       }[]
       /** Machines only: unseen spheres that make a small moving model easy to point at. */
       targets?: THREE.InstancedMesh
+      /** LEO satellites only: faint optical inter-satellite laser link line connecting the train. */
+      orbitLink?: THREE.Line
       centre: THREE.Matrix4
-      /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle. */
-      meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number }[]
+      /** `swing`: a limb that turns about its own hinge, as a share of the leg's angle.
+       *  `spin`: a rotor that turns continuously about its own Y axis, in rad/s. */
+      meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4; swing?: number; spin?: number }[]
     }
     const movingVehicles: MovingInstanced[] = []
-    const roadMinX = GRID_X[0] - PITCH / 2 + 2
-    const roadMaxX = GRID_X[GRID_X.length - 1] + PITCH / 2 - 2
-    const roadMinZ = NORTH_GRID_Z[0] - PITCH / 2 + 2
-    const roadMaxZ = SOUTH_GRID_Z[SOUTH_GRID_Z.length - 1] + PITCH / 2 - 2
+    const roadGraph = buildRoadGraph()
+    const roadVehicles: RoadVehicle[] = []
     const riverMinZ = RIVER_MIN_Z + 10
     const riverMaxZ = 56
 
@@ -1033,7 +1056,9 @@ export function CityView({
           const isMovingBoat = name === 'boat'
           const isPaddler = name === 'kayak' || name === 'paddleboard'
           const isWalker = name === 'robot'
+          const isRover = name === 'delivery-rover'
           const isFlyer = name === 'drone'
+          const isOrbit = name === 'satellite-leo'
           const instances = pieces.map((p) => {
             const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
             const y = name === 'boat' ? -0.3 : onRoad ? deckHeight(p.x, p.z) : (p.y ?? KERB)
@@ -1058,6 +1083,7 @@ export function CityView({
               inst,
               world: mesh.matrixWorld.clone(),
               swing: LIMB_SWING[mesh.name] ?? LIMB_SWING[mesh.parent?.name ?? ''],
+              spin: DRONE_ROTOR_SPIN[mesh.name] ?? DRONE_ROTOR_SPIN[mesh.parent?.name ?? ''],
             })
           })
           // A small moving machine is easier to select through a sphere around it than by its own shape.
@@ -1081,37 +1107,87 @@ export function CityView({
             for (const c of created) c.inst.frustumCulled = false
           }
           if (
-            (isMovingRoad || isMovingBoat || isPaddler || isWalker || isFlyer) &&
+            (isMovingRoad ||
+              isMovingBoat ||
+              isPaddler ||
+              isWalker ||
+              isRover ||
+              isFlyer ||
+              isOrbit) &&
             created.length > 0
           ) {
-            movingVehicles.push({
-              targets,
-              kind: isMovingBoat
-                ? 'boat'
-                : isPaddler
-                  ? 'paddle'
-                  : isWalker
-                    ? 'walk'
+            const kind = isMovingBoat
+              ? 'boat'
+              : isPaddler
+                ? 'paddle'
+                : isWalker
+                  ? 'walk'
+                  : isRover
+                    ? 'rover'
                     : isFlyer
                       ? 'fly'
-                      : 'road',
-              centre,
-              meshes: created,
-              pieces: pieces.map((p, i) => ({
+                      : isOrbit
+                        ? 'orbit'
+                        : 'road'
+            let orbitLink: THREE.Line | undefined
+            if (kind === 'orbit' && pieces.length > 1) {
+              const positions = new Float32Array(pieces.length * 3)
+              const geom = new THREE.BufferGeometry()
+              geom.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+              const mat = new THREE.LineBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.45,
+              })
+              orbitLink = new THREE.Line(geom, mat)
+              orbitLink.frustumCulled = false
+              scene.add(orbitLink)
+            }
+            const groupPieces = pieces.map((p, i) => {
+              const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
+              const speed = isMovingBoat
+                ? 2.6 + (i % 3) * 0.5
+                : name === 'bus'
+                  ? 4.2
+                  : 5.5 + (i % 4) * 0.9
+              let traffic: RoadVehicle | undefined
+              if (kind === 'road') {
+                const v = createRoadVehicle(
+                  roadGraph,
+                  p.x,
+                  p.z,
+                  p.turn,
+                  (Math.max(size.x, size.z) * s) / 2,
+                  (Math.min(size.x, size.z) * s) / 2,
+                  speed,
+                  roadVehicles.length + i
+                )
+                if (v) {
+                  traffic = v
+                  roadVehicles.push(v)
+                }
+              }
+              return {
                 x: p.x,
                 z: p.z,
                 turn: p.turn,
                 y: isMovingBoat ? -0.3 : isPaddler ? PADDLE_Y : (p.y ?? STREET_Y),
-                s: p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE,
+                s,
                 tall: p.tall ?? 1,
-                speed: isMovingBoat
-                  ? 2.6 + (i % 3) * 0.5
-                  : name === 'bus'
-                    ? 4.2
-                    : 5.5 + (i % 4) * 0.9,
-                phase: i * 1.7,
+                speed,
+                phase: kind === 'orbit' ? i * 0.24 : i * 1.7,
                 reach: p.reach ?? { x: 0, z: 0 },
-              })),
+                traffic,
+              }
+            })
+            if (kind === 'road') separateInitialOverlaps(roadVehicles)
+            movingVehicles.push({
+              targets,
+              orbitLink,
+              kind,
+              centre,
+              meshes: created,
+              pieces: groupPieces,
             })
           }
         })
@@ -1264,14 +1340,21 @@ export function CityView({
     const scratchS = new THREE.Matrix4()
     const scratchM = new THREE.Matrix4()
     const scratchOut = new THREE.Matrix4()
-    const wrapRange = (v: number, min: number, max: number) => {
-      const span = max - min
-      return ((((v - min) % span) + span) % span) + min
-    }
+    let lastTickNow = trainStart
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick)
+      const dt = Math.min(0.05, Math.max(0, (now - lastTickNow) / 1000))
+      lastTickNow = now
       if (!reducedMotion && !document.hidden) {
         const elapsedSec = (now - trainStart) / 1000
+        // Slowly rotate the sun so architectural shadows and glass reflections sweep across the City.
+        const sunAngle = elapsedSec * 0.07 + 0.64
+        sun.position.set(
+          Math.cos(sunAngle) * 62,
+          72 + 14 * Math.sin(sunAngle * 0.5),
+          Math.sin(sunAngle) * 62
+        )
+        stepRoadTraffic(roadVehicles, dt)
         for (const s of spinners) s.rotation.y += 0.01
         // Smooth shuttle along the railway with a gentle stop beside the train station.
         const cycle = ((now - trainStart) / 26000) % 1
@@ -1330,6 +1413,11 @@ export function CityView({
               y = p.y + pose.lift
               turn = pose.turn
               swing = pose.swing
+            } else if (group.kind === 'rover') {
+              // Six-wheel delivery rover rolling smoothly along the sidewalk with flat wheels.
+              const pose = walkPose(elapsedSec * 1.35 + p.phase * 4, p.reach.x, p.s)
+              x = p.x + pose.x
+              turn = pose.turn
             } else if (group.kind === 'fly') {
               // A level loop above the roofs, nose along the path.
               const a = elapsedSec * 0.16 + p.phase
@@ -1337,17 +1425,36 @@ export function CityView({
               z = p.z + p.reach.z * Math.sin(a)
               turn = Math.atan2(-p.reach.z * Math.cos(a), -p.reach.x * Math.sin(a))
               y = p.y + 0.5 * Math.sin(elapsedSec * 0.7 + p.phase)
-            } else {
-              const dx = Math.cos(p.turn)
-              const dz = -Math.sin(p.turn)
-              if (Math.abs(dx) > 0.5) {
-                x = wrapRange(p.x + dx * p.speed * elapsedSec, roadMinX, roadMaxX)
-              } else {
-                z = wrapRange(p.z + dz * p.speed * elapsedSec, roadMinZ, roadMaxZ)
-                // Climb and descend the raised bridge decks, nose along the slope.
-                y = deckHeight(x, z)
-                roll = Math.atan(dz * deckSlope(x, z))
+            } else if (group.kind === 'orbit') {
+              // Low-Earth-orbit constellation train gliding steadily across the upper sky.
+              const a = elapsedSec * 0.11 + p.phase
+              const ca = Math.cos(a)
+              const sa = Math.sin(a)
+              // Tilted orbital ellipse (~-28 deg) crossing diagonally above the City and Launch site.
+              const lx = p.reach.x * ca
+              const lz = p.reach.z * sa
+              const tilt = -0.48
+              const ct = Math.cos(tilt)
+              const st = Math.sin(tilt)
+              x = p.x + lx * ct - lz * st
+              z = p.z + lx * st + lz * ct
+              const vx = -p.reach.x * sa * ct - p.reach.z * ca * st
+              const vz = -p.reach.x * sa * st + p.reach.z * ca * ct
+              turn = Math.atan2(-vz, vx)
+              y = p.y + 1.2 * Math.sin(a)
+              if (group.orbitLink) {
+                const attr = group.orbitLink.geometry.getAttribute(
+                  'position'
+                ) as THREE.BufferAttribute
+                attr.setXYZ(i, x, y + 0.35, z)
+                attr.needsUpdate = true
               }
+            } else if (p.traffic) {
+              x = p.traffic.x
+              z = p.traffic.z
+              turn = p.traffic.turn
+              y = deckHeight(x, z)
+              roll = Math.atan(-Math.sin(turn) * deckSlope(x, z))
             }
             scratchT.makeTranslation(x, y, z)
             scratchR.makeRotationY(turn)
@@ -1361,6 +1468,7 @@ export function CityView({
             for (const m of group.meshes) {
               scratchOut.copy(scratchM).multiply(m.world)
               if (m.swing) scratchOut.multiply(scratchZ.makeRotationZ(swing * m.swing))
+              if (m.spin) scratchOut.multiply(scratchR.makeRotationY(elapsedSec * m.spin + p.phase))
               m.inst.setMatrixAt(i, scratchOut)
             }
             if (group.targets) group.targets.setMatrixAt(i, scratchT.makeTranslation(x, y + 0.8, z))
@@ -1391,6 +1499,81 @@ export function CityView({
         } else {
           l.mat.color.set(PALETTE.link[l.to] ?? PALETTE.linkDefault)
           l.mat.opacity = 0.85
+        }
+      }
+      // SpaceX Falcon launch, retro-burn descent, and Mechazilla catch-arm landing cycle (26 s).
+      if (rocketRig && !reducedMotion) {
+        const rocketSec = now / 1000
+        const cycle = 26
+        const t = rocketSec % cycle
+        const smooth = (u: number) => {
+          const c = Math.max(0, Math.min(1, u))
+          return c * c * (3 - 2 * c)
+        }
+        let lift = 0
+        let driftX = 0
+        let tiltZ = 0
+        let armOpen = 0
+        let flame = 0
+        let showRocket = true
+        if (t < 2.5) {
+          // Resting caught in closed chopstick arms.
+          armOpen = 0
+        } else if (t < 4.2) {
+          // Arms swing open; Merlin engines ignite before liftoff.
+          armOpen = smooth((t - 2.5) / 1.1)
+          if (t > 3.2) flame = smooth((t - 3.2) / 0.9) * 1.15
+        } else if (t < 11.2) {
+          // Smooth accelerating liftoff with subtle downrange gravity turn.
+          armOpen = 1
+          const u = (t - 4.2) / 7.0
+          lift = 14.0 * u * u * (0.4 + 0.6 * u)
+          driftX = 1.4 * Math.pow(u, 2.2)
+          tiltZ = -0.14 * Math.pow(u, 1.5)
+          flame = 1.55
+        } else if (t < 13.5) {
+          // High-altitude apogee: hidden briefly while aligning vertical tail-first.
+          armOpen = 1
+          lift = 14.0
+          showRocket = false
+        } else if (t < 21.8) {
+          // Tail-first descent with retro-burn landing deceleration into the open arms.
+          armOpen = 1
+          const u = (t - 13.5) / 8.3
+          const inv = 1 - u
+          lift = 14.0 * inv * inv * (0.35 + 0.65 * inv)
+          // Gentle horizontal alignment into the tower catch slot.
+          driftX = 0.35 * inv * inv
+          tiltZ = 0.04 * inv * Math.sin(u * Math.PI)
+          if (t > 16.0) {
+            const burnIn = smooth((t - 16.0) / 0.8)
+            const burnOut = t > 21.1 ? 1 - smooth((t - 21.1) / 0.7) : 1
+            flame = 1.25 * burnIn * burnOut
+          }
+        } else if (t < 23.6) {
+          // Mechazilla catch: chopstick arms close smoothly around the booster.
+          armOpen = 1 - smooth((t - 21.8) / 1.4)
+        } else {
+          // Caught and resting in arms before the next launch cycle.
+          armOpen = 0
+        }
+        rocketRig.rocket.visible = showRocket
+        rocketRig.rocket.position.set(
+          rocketRig.baseX + driftX,
+          rocketRig.baseY + lift,
+          rocketRig.rocket.position.z
+        )
+        rocketRig.rocket.rotation.z = tiltZ
+        const armAngle = armOpen * 0.62
+        if (rocketRig.armLeft) rocketRig.armLeft.rotation.y = armAngle
+        if (rocketRig.armRight) rocketRig.armRight.rotation.y = -armAngle
+        if (rocketRig.plume) {
+          const on = showRocket && flame > 0.02
+          rocketRig.plume.visible = on
+          if (on) {
+            const flicker = 0.86 + 0.28 * Math.sin(rocketSec * 47) * Math.cos(rocketSec * 29)
+            rocketRig.plume.scale.set(0.92 + 0.14 * flicker, flame * flicker, 0.92 + 0.14 * flicker)
+          }
         }
       }
       controls.update()
@@ -1431,6 +1614,7 @@ export function CityView({
           for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
             mat.dispose()
         })
+      envTarget.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       renderer.domElement.remove()
@@ -1534,6 +1718,10 @@ export function CityView({
               onSelectBuilding={(id) => {
                 setSelectedId(id)
                 setUseCaseId(null)
+              }}
+              onSelectMachine={(machine) => {
+                setSelectedId(machine.buildingId)
+                setUseCaseId(machine.useCaseId)
               }}
             />
           </Suspense>

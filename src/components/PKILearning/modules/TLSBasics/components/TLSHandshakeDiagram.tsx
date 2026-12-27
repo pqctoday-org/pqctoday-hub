@@ -164,7 +164,7 @@ export const TLSHandshakeDiagram: React.FC<TLSHandshakeDiagramProps> = ({ mTLSEn
         // sigAlg is the first sigalg the server config OFFERS; the negotiated
         // CertificateVerify algorithm is ultimately determined by the server's
         // certificate key — see the live simulation results for the real value.
-        sublabel: `Signature proof — first offered sigalg ${sigAlg} (${sigSize})`,
+        sublabel: `Signature proof, using the first offered signature algorithm ${sigAlg} (${sigSize})`,
       }
     }
     return msg

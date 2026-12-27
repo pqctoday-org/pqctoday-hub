@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Layers, FileSearch, Route, ClipboardList } from 'lucide-react'
 import { CryptoAgilityIntroduction } from './components/CryptoAgilityIntroduction'
@@ -73,6 +74,7 @@ const PARTS: WorkshopPart[] = [
 export const CryptoAgilityModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="Crypto Agility & Architecture Patterns"
     description="Design systems that can rapidly swap cryptographic algorithms — the key to PQC migration readiness."
     learn={(api) => <CryptoAgilityIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

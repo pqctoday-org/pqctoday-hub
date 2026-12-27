@@ -511,7 +511,7 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
   },
   'vpn-pqc': {
     technical:
-      'Where the post-quantum key goes in IPsec and WireGuard tunnels, and whether it fits. It covers the two layers, the hybrid IKEv2 exchanges, message sizes, shared keys, downgrades, the Rosenpass add-on, vendor support and national security dates. Only key agreement and identity have to move; the data cipher stays.',
+      'Where the post-quantum key goes in IPsec and WireGuard tunnels, and whether it fits. It covers the two layers, the hybrid IKEv2 exchanges, message sizes, shared keys, downgrades, the Rosenpass add-on, vendor support and national security dates. Key agreement and identity need post-quantum algorithms; ESP can keep strong ciphers such as AES-GCM.',
     plain:
       "Whether traffic through your VPN can be recorded now and read later. Agreeing keys and proving identity have to change, while the cipher on your data stays. The handshake grows about 2.7 times in the lesson's model, so test network paths. Ask each vendor which version supports it, and test both ends.",
   },

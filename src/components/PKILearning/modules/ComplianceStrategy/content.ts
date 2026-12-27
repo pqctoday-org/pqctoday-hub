@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   moduleId: 'compliance-strategy',
   version: '1.0.4',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
   // IR 8547 added 2026-08-22: relatedStandards asserts a date or version for it, so
   // nothing could check that deprecation-timeline claim without it being declared.
 
@@ -98,6 +98,25 @@ export const content: ModuleContent = {
     getStandard('MAS-P019-2026-PQC-Consultation'),
     getStandard('Singapore IMDA Cyber Security Guide'), // Quantum-Safe Migration Handbook, V1
     getStandard('DORA-RTS-2024-1774'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('G7-Financial-PQC-Roadmap-2026'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-SP-800-171-Rev-2-Protecting-Controlled-Unclassified-Inf'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9964'),
+    getStandard('UK-DSIT-CNI-PQC-Perspectives-2025'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-becker-cnsa2-smime-profile'),
   ],
 
   algorithms: [getAlgorithm('ML-DSA-87'), getAlgorithm('ML-KEM-1024')],

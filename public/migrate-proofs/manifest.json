@@ -42034,6 +42034,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "tailscale-pqc",
+      "refId": "tailscale-pqc",
+      "file": "tailscale-pqc-df7b9464.html",
+      "sizeBytes": 241480,
+      "content_type": "text/html",
+      "url": "https://tailscale.com/docs/concepts/post-quantum-cryptography",
+      "sha256": "9f37dd8c4860c5bf78afa710dea4e24d6786f003f855d8e798bf0e65f79d8cba",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-26T11:09:19.357954+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."

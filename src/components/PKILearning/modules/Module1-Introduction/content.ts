@@ -23,7 +23,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-101',
   version: '2.0.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 203'),
@@ -217,7 +217,8 @@ export const timelineMilestones = [
   },
   {
     year: String(NIST_DEPRECATION.deprecateClassical),
-    event: 'NIST: RSA, ECC and DH deprecated after 2030 (all key sizes, 112-bit security and up)',
+    event:
+      'NIST: RSA, ECC, and DH are deprecated after 2030 across all key sizes at 112-bit security and up. Deprecated means use carries security risk that the data owner must examine before continuing.',
     phase: 'Deprecation',
   },
   {

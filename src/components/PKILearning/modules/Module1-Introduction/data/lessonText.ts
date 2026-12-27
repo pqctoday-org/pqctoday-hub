@@ -14,7 +14,7 @@ export const LESSON_TEXT = {
   },
   threat: {
     intro:
-      "Today's widely used public-key cryptography rests on integer factoring and discrete logarithms, including RSA, Diffie-Hellman (DH), and elliptic-curve algorithms (ECDH, ECDSA, and EdDSA). A sufficiently large, fault-tolerant quantum computer running Shor's algorithm could solve those problems efficiently. No such machine is publicly known to exist.",
+      "Today's widely used public-key cryptography, including RSA, Diffie-Hellman (DH), and elliptic-curve algorithms (ECDH, ECDSA, and EdDSA), relies on math problems called integer factoring and discrete logarithms. A sufficiently large, fault-tolerant quantum computer running Shor's algorithm could solve those problems efficiently and break these systems. No such machine is publicly known to exist.",
     riskBullets: [
       {
         bold: 'Online banking and payments',
@@ -64,7 +64,7 @@ export const LESSON_TEXT = {
           },
           {
             id: 'WN-02',
-            text: 'NIST IR 8547 (October 2026) deprecates RSA, elliptic-curve cryptography, and Diffie-Hellman (112 bits of security and up) after 2030 and disallows them under NIST standards and guidelines after 2035.',
+            text: 'NIST IR 8547 (October 2026) deprecates RSA, elliptic-curve cryptography, and Diffie-Hellman (112 bits of security and up) after 2030, meaning they may still be used but carry security risk. After 2035, NIST disallows them under its standards and guidelines, meaning they are no longer permitted. On 3 December 2026 NIST said it will soon release a revised, more aggressive deprecation timeline.',
           },
         ],
       },
@@ -155,7 +155,7 @@ export const LESSON_TEXT = {
       },
       {
         who: 'Australia (ASD)',
-        text: 'Under the Australian Signals Directorate (ASD) Information Security Manual cryptography guidelines, Diffie-Hellman (DH), ECDH, ECDSA, and RSA will not be approved beyond 2030. The June 2026 version also ends approval after 2030 for ML-KEM-768, ML-DSA-65, SHA-224, SHA-256, AES-128, and AES-192.',
+        text: 'Under the Australian Signals Directorate (ASD) Information Security Manual cryptography guidelines, Diffie-Hellman (DH), ECDH, ECDSA, and RSA will not be approved beyond 2030. The June 2026 version also ends approval after 2030 for ML-KEM-768, ML-DSA-65, SHA-224, SHA-256, AES-128, and AES-192. ASD has since published a December 2026 edition of the Information Security Manual.',
       },
     ],
     takeaway:

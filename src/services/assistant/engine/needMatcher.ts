@@ -467,6 +467,12 @@ export class HybridNeedMatcher {
     return out
   }
 
+  /** The direction a text points in, from the meanings of its words (unit length), or null when none is known. */
+  meaning(text: string): Float32Array | null {
+    const bag = this.makeSparseBag(text)
+    return bag ? this.makeQueryDenseVec(bag) : null
+  }
+
   /** Ranks the closest needs for a single question clause. */
   rank(question: string, topK = 5): NeedMatchHit[] {
     const q = question.trim()

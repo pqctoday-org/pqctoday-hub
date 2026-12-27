@@ -52,7 +52,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     whyKept:
       'Three of the six second-round MPC-in-the-Head candidates were kept (NIST IR 8610): FAEST (AES; NIST found most confidence in its security), MQOM (MQ problem; strongest performance numbers) and SDitH (syndrome decoding for random linear codes; algorithmic diversity).',
     openConcerns:
-      'Signatures are kilobytes (2,932 to 5,170 B at the sizes shown in the comparator). NIST asks for further analysis of these complex designs and their proofs: for MQOM, the ROM and QROM security proofs might not be considered mature or complete, and SDitH typically costs more computation than its peers.',
+      'Signatures are kilobytes (2,932 to 5,170 B at the sizes shown in the comparator). NIST asks for further analysis of these complex designs and their proofs: for MQOM, the security proofs in the random oracle model, against classical attackers (ROM) and quantum attackers (QROM), might not be considered mature or complete, and SDitH typically costs more computation than its peers.',
     candidateIds: ['faest', 'mqom', 'sdith'],
     colorClass: 'text-status-success',
     borderClass: 'border-status-success/40',
@@ -75,7 +75,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     whyKept:
       'Potentially smallest signatures of any PQC family. Some SNOVA parameter sets have combined sizes below those of FN-DSA (Falcon). No attack has broken the underlying UOV construction itself.',
     openConcerns:
-      "In Round 2, the 2025 Ran wedge attack cut the margins of 3 of UOV's 4 parameter sets and left MAYO2 about 30 bits short; 2026 attacks then took those UOV sets below their targets and broke most SNOVA parameter sets. UOV, MAYO and SNOVA published revised versions in August 2026. QR-UOV (odd characteristic) was unaffected.",
+      "In Round 2, the 2025 Ran wedge attack cut the margins of 3 of UOV's 4 parameter sets and left MAYO2 about 30 bits short; 2026 attacks then took those UOV sets below their targets and broke most SNOVA parameter sets. UOV, MAYO and SNOVA published revised versions in August 2026. QR-UOV was unaffected because it works over a field of odd characteristic, while the wedge attack targets fields of characteristic 2.",
     candidateIds: ['uov', 'mayo', 'qr-uov', 'snova'],
     colorClass: 'text-status-warning',
     borderClass: 'border-status-warning/40',
@@ -99,7 +99,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     whyKept:
       'At NIST Category 1, SQIsign signatures are 200 B and combined pk+sig fits in a single Ethernet frame — transformative for IoT, certificates, firmware. Round 2 redesign (higher-dimensional isogenies) cut signing time ~20×.',
     openConcerns:
-      'Isogeny cryptography is young. The 2022 SIKE break (auxiliary torsion-point attack) is the cautionary backdrop — SQIsign avoids that structure, but the math is hard to audit. Constant-time signing remains an open implementation challenge.',
+      'Isogeny cryptography is young. The 2022 SIKE break is the cautionary backdrop. That attack does not affect SQIsign, which rests on a different problem, but the math is hard to audit. Constant-time signing, where timing reveals nothing about the key, remains an open implementation challenge.',
     candidateIds: ['sqisign'],
     colorClass: 'text-status-info',
     borderClass: 'border-status-info/40',

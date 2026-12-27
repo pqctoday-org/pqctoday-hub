@@ -322,7 +322,7 @@ function takeTabMove(label: string, slug: string): boolean {
   return true
 }
 
-/** At most 6 tabs. `role="tablist"`: arrows, Home and End move; scrolls sideways on phones. */
+/** At most 7 tabs (7 only for a lesson with Q&A). `role="tablist"`: arrows, Home and End move; scrolls sideways on phones. */
 export function PageTabBar({
   tabs,
   value,
@@ -333,8 +333,7 @@ export function PageTabBar({
   panelId,
 }: PageTabBarProps) {
   const visible = tabs.filter((t) => !t.hidden)
-  if (import.meta.env.DEV && visible.length > 6)
-    throw new Error('A page has at most 6 tabs (handoff 4.1, part C)')
+  if (import.meta.env.DEV && visible.length > 7) throw new Error('A page has at most 7 tabs')
   const refs = React.useRef<Record<string, HTMLButtonElement | null>>({})
   const listRef = React.useRef<HTMLDivElement>(null)
   const [canScrollRight, setCanScrollRight] = React.useState(false)
@@ -773,6 +772,16 @@ export function FilterRow({
 
 /* ------------------------------------------------------------------ F Record row */
 
+function recordMetaLine(fields: readonly React.ReactNode[]) {
+  if (fields.every((field) => typeof field === 'string')) return fields.join(' · ')
+  return fields.map((field, i) => (
+    <React.Fragment key={i}>
+      {i > 0 && ' · '}
+      {field}
+    </React.Fragment>
+  ))
+}
+
 export interface RecordRowProps {
   /** The full row a guided workshop scrolls into view. */
   workshopTarget?: string
@@ -782,7 +791,7 @@ export interface RecordRowProps {
   /** Shown when the title was taken from the summary (D2): "title taken from the summary". */
   titleFromSummary?: boolean
   /** The two-field meta line: ["Issued by NIST", "Published 2024"]. */
-  meta?: string[]
+  meta?: React.ReactNode[]
   /** The status chip(s) at the end of the row. */
   chips?: React.ReactNode
   /** A chip before the title (the record's type: "Standard"). */
@@ -960,7 +969,7 @@ export function RecordRow({
                 >
                   {before && <span className="shrink-0">{before}</span>}
                   {meta && meta.length > 0 && (
-                    <span className="truncate">{meta.slice(0, metaLimit).join(' · ')}</span>
+                    <span className="truncate">{recordMetaLine(meta.slice(0, metaLimit))}</span>
                   )}
                 </div>
               )}
@@ -972,7 +981,7 @@ export function RecordRow({
                   className="line-clamp-1 text-xs leading-[1.3] text-muted-foreground max-md:hidden"
                   data-row-line2
                 >
-                  {line2.join(' · ')}
+                  {recordMetaLine(line2)}
                 </p>
               )}
               {(before || (meta && meta.length > 0)) && (
@@ -983,7 +992,7 @@ export function RecordRow({
                 >
                   {before && <span className="shrink-0">{before}</span>}
                   <span className="truncate">
-                    {(meta ?? []).slice(0, metaLimit).slice(-2).join(' · ')}
+                    {recordMetaLine((meta ?? []).slice(0, metaLimit).slice(-2))}
                   </span>
                 </div>
               )}

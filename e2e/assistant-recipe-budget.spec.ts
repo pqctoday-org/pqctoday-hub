@@ -136,10 +136,17 @@ for (const [width, height, drawer] of [
         await expect(panel).toBeVisible()
         await expect(panel).toHaveAttribute('data-assistant-dock', 'bottom')
         await expect(panel.getByRole('button', { name: 'Dock Assistant to side' })).toBeVisible()
+        // Wait for the bottom dock's Framer Motion spring slide-up (y: '100%' -> 0) to settle
+        await expect
+          .poll(
+            async () => {
+              const box = await panel.boundingBox()
+              return box ? Math.round(box.y + box.height) : Infinity
+            },
+            { message: 'the dock ends at the bottom of the screen' }
+          )
+          .toBeLessThanOrEqual(height + 1)
         const d = (await panel.boundingBox())!
-        expect(d.y + d.height, 'the dock ends at the bottom of the screen').toBeLessThanOrEqual(
-          height + 1
-        )
         expect(d.height, 'the tool keeps more than half of the screen above the dock').toBeLessThan(
           height / 2
         )

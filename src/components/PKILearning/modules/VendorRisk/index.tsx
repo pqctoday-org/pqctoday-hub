@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useState, type FC } from 'react'
 import { ClipboardCheck, ScrollText, Network, Package } from 'lucide-react'
 import { Introduction } from './components/Introduction'
@@ -147,6 +148,7 @@ export const VendorRiskModule: FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       description="Assess vendor PQC readiness, build scorecards, and manage supply chain cryptographic risk."
       learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
       exercises={(api) => <ExercisesTab onNavigateToWorkshop={api.goToWorkshop} />}
