@@ -47,7 +47,7 @@ describe('Entropy Learn tab — "Which IG says what" box', () => {
       'Start with these four sections of the FIPS 140-3 Implementation Guidance (IG), edition of 3 December 2026.'
     )
     expect(box).toHaveTextContent(
-      'Does my module need an entropy estimate? Which certificate caveat applies? IG 9.3.A, Entropy Caveats'
+      "Does my module need an entropy estimate? Which caveat (a limitation stated on the module's certificate) applies? IG 9.3.A, Entropy Caveats"
     )
     expect(box).toHaveTextContent('It also says which module designs need an ESV certificate.')
     expect(box).toHaveTextContent(
@@ -62,7 +62,7 @@ describe('Entropy Learn tab — "Which IG says what" box', () => {
     expect(box).toHaveTextContent(
       'A lab submits a source through the ESV Server to receive an Entropy Validation Certificate. ' +
         'Validated sources are listed in the CMVP Entropy Source Validation search. ' +
-        'The older ENT entries are legacy. Where D.J applies, new submissions need ESV.'
+        'ENT entries on module certificates are legacy: they mark entropy sources that were checked as part of a module submission, which is no longer accepted. Where D.J applies, new submissions need ESV.'
     )
   })
 
@@ -135,7 +135,7 @@ describe('Entropy Learn tab — XOR bullet', () => {
         'If the inputs are correlated, or an attacker can influence one of them, that guarantee is gone.'
     )
     expect(bullet).toHaveTextContent(
-      'For a CMVP certificate, IG D.O says entropy sources can be combined only by concatenating ' +
+      "For a certificate from NIST's Cryptographic Module Validation Program (CMVP), section D.O of the FIPS 140-3 Implementation Guidance (IG) says entropy sources can be combined only by concatenating " +
         'their output strings, and IG D.K treats XOR of copies of a noise source as a digitization ' +
         'step that needs extra justification.'
     )

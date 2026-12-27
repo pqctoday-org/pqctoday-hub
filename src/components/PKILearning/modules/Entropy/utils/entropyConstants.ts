@@ -130,7 +130,7 @@ export const DRBG_MECHANISMS = [
     section: 'SP 800-90A Rev. 1 §10.1.2',
     basis: 'HMAC with an approved hash function',
     description:
-      'Uses HMAC for state update and output. RFC 6979 deterministic (EC)DSA derives its per-signature k from HMAC_DRBG.',
+      'Uses HMAC for state update and output. RFC 6979 deterministic (EC)DSA derives k, the secret number needed for each signature, from HMAC_DRBG instead of fresh randomness.',
     strengths: 'Engineering note: simple construction built only on HMAC.',
   },
 ] as const
@@ -162,12 +162,12 @@ export const RNG_COMPARISON = [
   },
   {
     property: 'Validation criteria (FIPS 140-3)',
-    trng: 'SP 800-90B: noise-source model, entropy estimate from raw data, health tests',
+    trng: 'SP 800-90B: noise-source description, technical argument for its entropy, entropy estimate from raw data, health tests',
     qrng: 'The same SP 800-90B requirements',
   },
   {
     property: 'Example Entropy Validation Certificates',
-    trng: 'E19 SUSE Kernel CPU Time Jitter RNG; E280 AWS-LC CPU Jitter RNG Entropy Source (both classified non-physical)',
+    trng: 'E19 SUSE Kernel CPU Time Jitter RNG; E280 AWS-LC CPU Jitter RNG Entropy Source (both classified non-physical, because they do not use dedicated randomness hardware)',
     qrng: 'E63 IDQ Quantis IID QRNG (QRNG chips); E145 QuintessenceLabs qStream 100',
   },
   {
@@ -178,6 +178,6 @@ export const RNG_COMPARISON = [
   {
     property: 'What output statistics show',
     trng: 'Passing statistical tests on output is not an entropy estimate; SP 800-90B estimates come from raw noise-source data',
-    qrng: 'Same — a working CSPRNG passes the same tests, so passing cannot tell the two apart',
+    qrng: 'Same — a working CSPRNG, which only expands a seed, passes the same tests, so passing cannot tell the two apart',
   },
 ] as const
