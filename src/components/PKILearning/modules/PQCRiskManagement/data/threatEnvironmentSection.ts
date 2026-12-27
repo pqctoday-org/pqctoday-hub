@@ -48,7 +48,7 @@ export const THREAT_ENVIRONMENT_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0804-08',
-          text: 'The ENISA PQC Guidelines position paper notes that Advanced Persistent Threats and nation-state actors record encrypted internet traffic for retrospective decryption, so data needing confidentiality after quantum computers arrive needs alternative encryption.',
+          text: 'The ENISA study Post-Quantum Cryptography: Current State and Quantum Mitigation notes that Advanced Persistent Threats and nation-state actors record encrypted internet traffic for retrospective decryption, so data needing confidentiality after quantum computers arrive needs alternative encryption.',
           sourceId: 'ENISA PQC Guidelines',
           edition: 'Post-Quantum Cryptography: Current State and Quantum Mitigation, 2021-05',
           locator: 'Section 1 Introduction, PDF p. 7',

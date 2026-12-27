@@ -58,8 +58,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="text-xs font-bold text-primary mb-1">Harvest Now, Decrypt Later</div>
               <p className="text-xs text-muted-foreground">
                 Vendors handling sensitive data in transit are immediate{' '}
-                <InlineTooltip term="HNDL">HNDL</InlineTooltip> targets. Every unpatched vendor
-                extends your exposure window. For the full HNDL risk quantification framework, see{' '}
+                <InlineTooltip term="HNDL">HNDL</InlineTooltip> targets, because attackers can
+                collect encrypted data now and decrypt it once quantum technology matures. Every
+                unpatched vendor extends your exposure window. For the full HNDL risk quantification
+                framework, see{' '}
                 <Link to="/learn/pqc-risk-management" className="text-primary hover:underline">
                   PQC Risk Management
                 </Link>
@@ -70,16 +72,16 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="text-xs font-bold text-primary mb-1">Compliance Cascade</div>
               <p className="text-xs text-muted-foreground">
                 Ask first which requirement applies to you.{' '}
-                <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> sets algorithm requirements
-                for national security systems; NSA encourages adoption elsewhere but says it is not
-                an NSA requirement there.{' '}
-                <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip> applies to federal
-                agencies that use cryptography to protect sensitive information and to modules
-                operated for them under contract; private and commercial organizations may adopt it
-                voluntarily. Where a requirement applies, it attaches to the specific product,
-                module and configuration in scope. Module validation and PQC transition dates are
-                separate questions: a validated module shows what was tested, not that a transition
-                date is met.
+                <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip>, an algorithm suite from the
+                U.S. National Security Agency (NSA), sets algorithm requirements for national
+                security systems; NSA encourages adoption elsewhere but says it is not an NSA
+                requirement there. <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip>{' '}
+                applies to federal agencies that use cryptography to protect sensitive information
+                and to modules operated for them under contract; private and commercial
+                organizations may adopt it voluntarily. Where a requirement applies, it attaches to
+                the specific product, module and configuration in scope. Module validation and PQC
+                transition dates are separate questions: a validated module shows what was tested,
+                not that a transition date is met.
               </p>
             </div>
             <div className="rounded-lg border border-border p-3">
@@ -118,7 +120,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </li>
                 <li>&bull; FIPS 140-3 validation status</li>
                 <li>&bull; Published PQC migration roadmap</li>
-                <li>&bull; Crypto agility capability</li>
+                <li>
+                  &bull; Crypto agility capability (replacing or adapting algorithms while
+                  preserving security and ongoing operations)
+                </li>
                 <li>&bull; SBOM/CBOM delivery</li>
                 <li>&bull; Hybrid mode support</li>
               </ul>
@@ -153,13 +158,14 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <Link to="/learn/sbom" className="text-primary hover:underline">
               SBOM
             </Link>{' '}
-            concept to list the cryptographic algorithms, keys, certificates, and protocols a
-            software product uses. It supports component visibility: you can see what a product
-            contains and judge which parts can be updated and which must be replaced. It is also a
-            supplier-produced inventory, so it stays self-attestation until you check it against
-            scoped independent testing, validation records, and change evidence, and it does not
-            show on its own which product versions will be supported. Use it alongside version
-            support, testing, and contractual commitments rather than in place of them.
+            (Software Bill of Materials, a list of a product&apos;s software components) concept to
+            list the cryptographic algorithms, keys, certificates, and protocols a software product
+            uses. It supports component visibility: you can see what a product contains and judge
+            which parts can be updated and which must be replaced. It is also a supplier-produced
+            inventory, so it stays self-attestation until you check it against scoped independent
+            testing, validation records, and change evidence, and it does not show on its own which
+            product versions will be supported. Use it alongside version support, testing, and
+            contractual commitments rather than in place of them.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-lg border border-border p-3">
@@ -208,7 +214,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               {
                 tier: 'FIPS 140-3 Validated',
                 color: 'text-status-success',
-                desc: 'Module has an active CMVP certificate. Check its overall level, operational environments, caveats and approved-algorithm list, and that the product uses that module in that configuration.',
+                desc: 'Module has an active CMVP certificate. Check its overall level, operational environments, caveats and approved-algorithm list (look for ML-KEM, ML-DSA or SLH-DSA if you need PQC), and that the product uses that module in that configuration.',
               },
               {
                 tier: 'FIPS 140-3 In Process (MIP)',
@@ -274,9 +280,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div className="rounded-lg border border-border p-3">
               <div className="text-xs font-bold text-primary mb-1">Validation and testing</div>
               <p className="text-xs text-muted-foreground">
-                Where your policy or contract requires validated modules, ask for the CMVP
-                certificate, the module name and version, and the tested configuration. Add scoped
-                independent testing results where the risk justifies them.
+                Where your policy or contract requires validated modules, ask for the Cryptographic
+                Module Validation Program (CMVP) certificate, the module name and version, and the
+                tested configuration. Add scoped independent testing results where the risk
+                justifies them.
               </p>
             </div>
             <div className="rounded-lg border border-border p-3">

@@ -67,7 +67,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             NIST IR 8547 explains the urgency with Mosca&apos;s theorem. Let X be the number of
             years data must be kept secure, Y the estimated time to complete the transition and Z
             the expected time until a CRQC is built. Organizations must start the transition before
-            X + Y exceeds Z.
+            X + Y exceeds Z. The two times add up because data encrypted just before the migration
+            ends can still be recorded, and it must stay secret for another X years.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <blockquote className="text-sm italic text-foreground/90">
@@ -93,7 +94,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="text-xs font-bold text-primary mb-1">Quantify</div>
               <p className="text-xs text-muted-foreground">
                 Assign likelihood and impact scores to each risk, multiply them into a risk level,
-                and note which data must stay secret past your planning year.
+                and note which data must stay secret past the CRQC arrival year you choose for
+                planning.
               </p>
             </div>
             <div>
@@ -198,10 +200,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             A common scoring mistake is to rank likelihood by an algorithm&apos;s <em>classical</em>{' '}
-            strength. Against a <InlineTooltip term="CRQC">CRQC</InlineTooltip> that ranking
-            inverts. Under <strong>Shor&apos;s algorithm</strong>, what matters is the public-key
-            size and math family relative to the quantum resources needed to break it &mdash; not
-            how many years a classical attacker would need.
+            strength. Against a <InlineTooltip term="CRQC">CRQC</InlineTooltip> that ranking does
+            not hold: RSA and elliptic-curve keys of every common size are vulnerable to Shor&apos;s
+            algorithm, while AES-256 is not. Under <strong>Shor&apos;s algorithm</strong>, what
+            matters is the public-key size and math family relative to the quantum resources needed
+            to break it &mdash; not how many years a classical attacker would need.
           </p>
           <div className="bg-status-error/5 rounded-lg p-4 border border-status-error/20">
             <p className="text-sm text-foreground/90">
@@ -248,7 +251,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     algo: 'AES-256 (symmetric)',
                     classical: 'Strong',
                     quantum:
-                      'Key-search reference — Category 5 for AES-256. About 2^128 sequential queries in the idealized model.',
+                      "Not broken by Shor's algorithm. Reference for Category 5, the highest of NIST's five post-quantum security categories: a quantum key search needs about 2^128 sequential queries in the idealized model.",
                   },
                 ].map((row) => (
                   <tr key={row.algo} className="border-b border-border/50 align-top">
@@ -292,7 +295,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               {
                 n: 1,
                 t: 'CRQC Scenario Planning',
-                d: 'Choose a hypothetical CRQC year to view modeled vulnerable algorithms, reference dates, and retention overlap; it is not a forecast or compliance assessment.',
+                d: 'Choose a hypothetical CRQC year to view modeled vulnerable algorithms, reference dates, and whether your data must stay secret past that year (retention overlap); it is not a forecast or compliance assessment.',
                 icon: Clock,
               },
               {
@@ -346,8 +349,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <p>
             For CISOs and security leaders, quantum risk management is not a future concern &mdash;
             it&apos;s a present-day requirement. Regulatory bodies worldwide are setting transition
-            timelines within their respective scopes, and the HNDL threat means long-lived sensitive
-            data carried over quantum-vulnerable key establishment can already be captured today.
+            timelines within their respective scopes, and the Harvest Now, Decrypt Later (HNDL)
+            threat means long-lived sensitive data carried over quantum-vulnerable key establishment
+            can already be captured today.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -363,13 +367,16 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </li>
                 <li>
                   &bull; EO 14412 &amp; OMB M-26-15 (June 2026): U.S. federal civilian High Value
-                  Assets and high-impact systems (excludes NSS; does not directly bind private
-                  contractors until finalized in contract rules)
+                  Assets and high-impact systems must adopt PQC for key establishment by 31 December
+                  2030 and for digital signatures by 31 December 2031 (excludes National Security
+                  Systems; does not directly bind private contractors until finalized in contract
+                  rules)
                 </li>
                 <li>
                   &bull; NIST IR 8547 (final, October 2026): quantum-vulnerable public-key
                   algorithms deprecated after 2030, disallowed under NIST standards and guidelines
-                  after 2035
+                  after 2035. On 3 December 2026 NIST said it will soon release a revised, more
+                  aggressive deprecation timeline
                 </li>
                 <li>
                   &bull; EU Coordinated Implementation Roadmap v1.1 (June 2025): advisory; high-risk
