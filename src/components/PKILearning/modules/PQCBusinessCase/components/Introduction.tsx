@@ -156,8 +156,8 @@ const Step1WhyConceptsCosts: React.FC = () => (
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Building a compelling case requires fluency in three financial frameworks that
-            executives use to evaluate technology investments:
+            Building a compelling case requires fluency in two financial measures that executives
+            use to evaluate technology investments, and in explaining them to a board:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
@@ -324,7 +324,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Program management overhead',
-                d: 'QRPM, PMO tooling, SteerCo facilitation, training, compliance tracking, board reporting.',
+                d: 'Program manager, project office tools, steering committee support, training, compliance tracking, board reporting.',
               },
             ].map((c, i) => (
               <div key={i} className="space-y-1.5">
@@ -417,7 +417,7 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Probabilistic (Monte Carlo)',
-                d: 'Choose distributions for uncertain cost drivers and simulate a range of outcomes. P10, P50 and P90 are percentiles of those simulated outcomes, conditional on the chosen model and assumptions. They do not establish the probability of the actual cost falling within the range. Test how the results change when assumptions change.',
+                d: 'Choose distributions for uncertain cost drivers and simulate a range of outcomes. P10, P50 and P90 are the costs that 10%, 50% and 90% of those simulated outcomes stay at or below, conditional on the chosen model and assumptions. They do not establish the probability of the actual cost falling within the range. Test how the results change when assumptions change.',
               },
               {
                 t: 'Judgmental / scenario',
@@ -425,11 +425,11 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Analogical / historical',
-                d: 'Calibrate against prior cryptographic transitions — SHA-1→SHA-2, TLS 1.3, Y2K — adjusting for PQC’s larger keys and longer-lived assets.',
+                d: 'Calibrate against prior cryptographic transitions (SHA-1→SHA-2, TLS 1.3) and other large IT programs such as Y2K, adjusting for PQC’s larger keys and longer-lived assets.',
               },
               {
                 t: 'Risk / expected breach loss (ALE)',
-                d: 'The risk side: annualized loss expectancy (impact × likelihood) plus harvest-now-decrypt-later exposure scored by data longevity, sensitivity, and current crypto strength.',
+                d: 'The risk side: annualized loss expectancy (loss per incident × expected incidents per year) plus harvest-now-decrypt-later exposure scored by data longevity, sensitivity, and current crypto strength.',
               },
             ].map((c, i) => (
               <div key={i} className="space-y-1.5">
@@ -472,12 +472,13 @@ const Step1WhyConceptsCosts: React.FC = () => (
               <li>
                 &bull; <strong>Mosca&apos;s inequality (X + Y &gt; Z):</strong> if data secrecy
                 shelf-life (X) plus migration time (Y) exceeds time-to-quantum (Z), you are already
-                late — the arithmetic, not a Q-Day prediction, is what justifies starting now.
+                late. You do not need an exact Q-Day date: Z is an estimate, so test the sum against
+                both early and late values.
               </li>
               <li>
-                &bull; A major cost driver is legacy systems with cryptography hardwired in hardware
-                or firmware — the OMB report attributes a significant share of the federal total to
-                replacing exactly those.
+                &bull; A major cost driver is systems that cannot accept new cryptography, because
+                it is hardwired in hardware or firmware or because they lack capacity. The OMB
+                report attributes a significant share of its estimate to replacing those systems.
               </li>
             </ul>
           </div>
@@ -507,11 +508,11 @@ const Step1WhyConceptsCosts: React.FC = () => (
               },
               {
                 t: 'Regulatory trust & approval acceleration',
-                d: 'A documented CBOM, risk assessment, and roadmap signal proactive risk management to regulators and can smooth supervisory review of new products.',
+                d: 'A documented cryptography bill of materials (CBOM, an inventory of the algorithms, keys and certificates your systems use), risk assessment, and roadmap signal proactive risk management to regulators and can smooth supervisory review of new products.',
               },
               {
                 t: 'Competitive differentiation & market access',
-                d: 'Quantum readiness may become a procurement criterion; demonstrable PQC infrastructure may help win bids that require it.',
+                d: 'Quantum readiness is starting to become a procurement criterion: a June 2026 U.S. executive order directs a proposed rule requiring covered federal contractors to meet NIST standards, including post-quantum ones, by December 31, 2030. Demonstrable PQC infrastructure may help win bids that require it.',
               },
               {
                 t: 'Talent attraction & retention',
