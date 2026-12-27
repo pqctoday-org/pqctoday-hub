@@ -30,7 +30,7 @@ export const content: ModuleContent = {
   // lastReviewed is the owner's sign-off of 1 November 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
   version: '1.0.1',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     // ── FIPS 140-3 / CMVP (Path A) ──
@@ -75,6 +75,15 @@ export const content: ModuleContent = {
     getStandard('ENISA-EUCC-HSM-PP-FPT-PHP-Interpretation'),
     getStandard('ENISA-EUCC-Assurance-Continuity-Change-Scenarios'),
     getStandard('NIST-CMVP-Programmatic-Transitions'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('45-CFR-164-312-Technical-safeguards'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('ENISA-EUCC-the-European-Common-Criteria-based-certification'),
+    getStandard('NIST SP 800-53'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-SP-800-171-Rev-2-Protecting-Controlled-Unclassified-Inf'),
+    getStandard('NIST-SP-800-90B'),
+    getStandard('NIST-SP-800-90B-Entropy-Assessment-tool-usnistgov-GitHub'),
   ],
 
   // The anchor product's change (build spec §5): adding ML-KEM and ML-DSA. The

@@ -29,7 +29,7 @@ export const content: ModuleContent = {
   // lastReviewed is the owner's sign-off of 19 December 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
   version: '1.0.1',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     // ── FIPS 140-3 / CMVP (Path A) ──
@@ -89,6 +89,21 @@ export const content: ModuleContent = {
     getStandard('PCI-DSS-v4-0-1-Requirements-and-Testing-Procedures'),
     getStandard('ETSI-EN-319-411'), // second source for claim:6c7319b5f7fff220
     getStandard('NIST-CMVP-FIPS-140-3-Standards-page'), // second source for claim:58f696df5ca2fd80
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Accessing-the-ACVTS-Demo-and-Prod-Environments'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('ENISA-EUCC-Guidelines-on-vulnerability-management-and-disclo'),
+    getStandard('ENISA-EUCC-the-European-Common-Criteria-based-certification'),
+    getStandard('European-Commission-EU-cybersecurity-certification-framework'),
+    getStandard('NIST-CMVP-ESV-Program'),
+    getStandard('NIST-CMVP-Programmatic-Transitions'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-SP-800-131A-Rev2'),
+    getStandard('NIST-SP-800-140'),
+    getStandard('NIST-SP-800-140A'),
+    getStandard('NIST-SP-800-171-Rev-3-Protecting-Controlled-Unclassified-Inf'),
+    getStandard('NIST-SP-800-90B'),
+    getStandard('PCI-PTS-Program-Guide-v1-9'),
   ],
 
   // The anchor product's change (build spec §5): adding ML-KEM and ML-DSA. The

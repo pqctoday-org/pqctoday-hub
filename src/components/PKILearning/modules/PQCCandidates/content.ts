@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-candidates',
   version: '1.0.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     // ORDERED FOR THE SAMPLER, and this module is the clearest case for why.
@@ -69,6 +69,26 @@ export const content: ModuleContent = {
     getStandard('ANSSI-PQC-FAQ-2025'),
     getStandard('Japan CRYPTREC Report 2024'),
     getStandard('ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('ANSSI PQC Follow-up Paper'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST SP 800-208'),
+    getStandard('NIST SP 800-227'),
+    getStandard('NIST-FN-DSA-Status-Talk-2025'),
+    getStandard('NIST-Selects-HQC-as-Fifth-Algorithm-for-Post-Quantum-Encrypt'),
+    getStandard('RFC 8554'),
+    getStandard('RFC 9814'),
+    getStandard('RFC 9881'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-9909'),
+    getStandard('RFC-9935'),
+    getStandard('RFC-9958'),
+    getStandard('Round-3-Additional-Signatures-Post-Quantum-Cryptography-Addi'),
+    getStandard('SPHINCS-Plus-Spec-v31'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-becker-cnsa2-smime-profile'),
+    getStandard('draft-becker-cnsa2-ssh-profile-08'),
+    getStandard('draft-guthrie-cnsa2-ipsec-profile-06'),
   ],
 
   algorithms: [

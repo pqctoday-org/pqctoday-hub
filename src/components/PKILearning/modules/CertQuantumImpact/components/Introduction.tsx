@@ -62,7 +62,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 An <InlineTooltip term="ACVP">ACVP</InlineTooltip> validation record proves
                 algorithm vector conformance on a specific operating environment; it never
                 substitutes for an active <InlineTooltip term="CMVP">CMVP</InlineTooltip> FIPS 140-3
-                module Security Policy.
+                module certificate and its Security Policy, which cover the whole module.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -106,9 +106,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <p className="text-sm text-foreground/90">
               PQC Today summary: FIPS 140-2 certificates moved to the CMVP Historical List in
-              September 2026, NIST finalized SP 800-90C in September 2025 and NIST IR 8547 in
-              October 2026, and rules for National Security Systems and federal civilian agencies
-              set deadlines from 2027 to 2031.
+              September 2026, NIST finalized SP 800-90C (random bit generator constructions) in
+              September 2025 and NIST IR 8547 in October 2026, and rules for National Security
+              Systems and federal civilian agencies set deadlines from 2027 to 2031.
             </p>
             <p className="text-xs text-muted-foreground mt-2">
               Sources: NIST CMVP FIPS 140-2 to 140-3 Transition Timeline; NIST IR 8547 (final,
@@ -142,9 +142,10 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
                 <strong>31 December 2030 (Dual US clocks &amp; NIST IR 8547):</strong> EO 14412 /
-                OMB M-26-15 requires US federal civilian HVAs and high-impact systems to move key
-                establishment to PQC (ML-KEM, FIPS 203); CNSA 2.0 FAQ v2.2 phases out unsupported
-                NSS equipment; and NIST IR 8547 deprecates quantum-vulnerable public-key algorithms.
+                OMB M-26-15 requires US federal civilian high value assets (HVAs) and high-impact
+                systems to move key establishment to PQC (ML-KEM, FIPS 203); CNSA 2.0 FAQ v2.2
+                phases out unsupported NSS equipment; and NIST IR 8547 deprecates quantum-vulnerable
+                public-key algorithms.
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -180,15 +181,17 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
         </div>
         <div className="space-y-3 text-sm text-foreground/80">
           <p>
-            This 25-minute role guide is designed for CSTL/ITSEF testers, module vendor validation
-            engineers, and scheme reviewers. The interactive workshop walks through four steps:
+            This 25-minute role guide is designed for testers in FIPS 140-3 laboratories (CSTLs) and
+            Common Criteria evaluation facilities (ITSEFs), module vendor validation engineers, and
+            scheme reviewers. The interactive workshop walks through four steps:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-status-error mb-1">Step 1: Why It Matters</div>
               <p className="text-xs text-muted-foreground">
                 Examine six certification-engineering impacts spanning CMVP queues, ACVP/IG 10.3.A,
-                ESV, EUCC/NIAP, PCI boundaries, and claim conflation.
+                ESV, EUCC/NIAP, PCI boundaries, and claim conflation (treating one test record or
+                certificate as proof of another).
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">

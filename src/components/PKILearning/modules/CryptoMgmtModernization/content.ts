@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'crypto-mgmt-modernization',
   version: '1.1.3',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   // ORDERED FOR A READER. It used to be ordered for the SAMPLER, and that constraint is
   // gone: accuracy_spotcheck.py opened four entries by even stride, so which four a
@@ -135,6 +135,25 @@ export const content: ModuleContent = {
     getStandard('The-Total-Economic-Impact-Of-DigiCert-ONE'), // m-crypto-mgmt-modernization: $10.1M; m-crypto-mgmt-modernization: $2.8M; m-crypto-mgmt-modernization: $7.9M
     getStandard('RFC 9810'),
     getStandard('OMB-M-26-15'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('ASC-X9-IR-F01-2022'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('ESAs-JC-2023-86-Final-report-on-draft-RTS-on-ICT-risk-manage'),
+    getStandard('FIPS-200-Minimum-Security-Requirements-for-Federal-Informati'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST SP 800-218'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-SP-1800-16-Securing-Web-Transactions-TLS-Server-Certifi'),
+    getStandard('NIST-SP-800-38D'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('PCI-DSS-v4-0-1-Requirements-and-Testing-Procedures'),
+    getStandard('RFC-8995-Bootstrapping-Remote-Secure-Key-Infrastructure-BRSK'),
+    getStandard('RFC-9148'),
+    getStandard('Reducing-Risk-SSL-Early-TLS-Mitigation-and-Migration'),
+    getStandard('Secrets-Management-OWASP-Cheat-Sheet-Series'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('US-CISA-ACDI-Strategy-2024'),
   ],
 
   algorithms: [

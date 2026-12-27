@@ -29,7 +29,7 @@ export const content: ModuleContent = {
   // lastReviewed is the owner's sign-off of 19 December 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
   version: '1.0.1',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     // ── FIPS 140-3 / CMVP (Path A) ──
@@ -106,6 +106,25 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-56B'),
     getStandard('RFC 5869'),
     getStandard('RFC 7748'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('AICPA-SOC-2-Trust-Services-Criteria'),
+    getStandard('BSI-AIS-20-31'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('ENISA-About-EU-cybersecurity-certification'),
+    getStandard('ENISA-EU-regulatory-context-for-cybersecurity-certification'),
+    getStandard('ENISA-EUCC-Accreditation-of-ITSEFs-for-the-EUCC-scheme-v1-6c'),
+    getStandard('ENISA-EUCC-Composite-product-evaluation-and-certification-fo'),
+    getStandard('ENISA-EUCC-Guidelines-on-vulnerability-management-and-disclo'),
+    getStandard('ENISA-EUCC-Minimum-ITSEF-requirements-for-security-evaluatio'),
+    getStandard('ENISA-EUCC-the-European-Common-Criteria-based-certification'),
+    getStandard('ENISA-Security-evaluation-and-certification-of-qualified-ele'),
+    getStandard('European-Commission-EU-cybersecurity-certification-framework'),
+    getStandard('FIPS-140-3-STANDARD'),
+    getStandard('Federal-Office-for-Information-Security-BSI-Germany-Product'),
+    getStandard('NIS2-DIRECTIVE-2022-2555'),
+    getStandard('NIST SP 800-53'),
+    getStandard('NIST-Cryptographic-Algorithm-Validation-Program-CAVP'),
+    getStandard('NIST-SP-800-90B'),
   ],
 
   // The anchor product's change (build spec §5): adding ML-KEM and ML-DSA. The

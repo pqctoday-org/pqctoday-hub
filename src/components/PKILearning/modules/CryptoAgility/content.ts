@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   moduleId: 'crypto-agility',
   version: '1.1.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('NIST SP 800-208'),
@@ -60,6 +60,24 @@ export const content: ModuleContent = {
     getStandard('RFC 10042'),
     getStandard('EO-2026-06-22-Securing-the-Nation'),
     getStandard('OMB-M-26-15'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('An-Assessment-Framework-for-Application-Level-Cryptographic'),
+    getStandard('CAB-Forum-SC-081v3'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('CMVP-MGMT-MANUAL'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST SP 800-82 Rev. 3'),
+    getStandard('OMB-M-23-02'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('PKCS11-V32-OS-OASIS'),
+    getStandard('RFC 8725'),
+    getStandard('RFC 9019'),
+    getStandard('RFC-9124'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 
   algorithms: [

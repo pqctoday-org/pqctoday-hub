@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-business-case',
   version: '1.0.2',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('NIST IR 8547'),
@@ -42,6 +42,21 @@ export const content: ModuleContent = {
     getStandard('HIPAA-Administrative-Simplification-Enforcement-Interim-Fina'), // bt-breach-simulator: $1.5M; bt-roi-calculator: $1.5M
     getStandard('Regulation-EU-2016-679-General-Data-Protection-Regulation'), // bt-board-pitch: EUR 20M; bt-breach-simulator: EUR 20M; bt-roi-calculator: EUR 20M
     getStandard('Summary-of-the-HIPAA-Privacy-Rule'), // bt-board-pitch: $1.9M; bt-breach-simulator: $1.9M; bt-cost-of-inaction: $1.9M; bt-roi-calculator: $1.9M
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('ETSI TR 103 619'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIST SP 800-66'),
+    getStandard('NSA CNSA 2.0 FAQ'),
+    getStandard('OMB-M-23-02'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
+    getStandard('RFC 9794'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

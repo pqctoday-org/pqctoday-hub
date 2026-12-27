@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'kms-pqc',
   version: '1.1.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 203'),
@@ -104,6 +104,28 @@ export const content: ModuleContent = {
     // Interim PQC key-wrapping around classical HSM operations (v3.0; v2.1 is superseded).
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('kms-pqc'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('BSI TR-02102-1'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('ESAs-JC-2023-86-Final-report-on-draft-RTS-on-ICT-risk-manage'),
+    getStandard('ETSI-GR-QSC-004'),
+    getStandard('EU-BSI-PQC-Joint-Statement-2024'),
+    getStandard('Key-Management-Interoperability-Protocol-Specification-Versi'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST SP 800-66'),
+    getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
+    getStandard('RFC 9629'),
+    getStandard('RFC 9794'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-connolly-cfrg-xwing-kem-11'),
+    getStandard('draft-guthrie-cnsa2-ipsec-profile-06'),
   ],
 
   algorithms: [

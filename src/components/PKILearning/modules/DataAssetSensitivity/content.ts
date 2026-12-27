@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'data-asset-sensitivity',
   version: '1.0.2',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 199'),
@@ -71,6 +71,27 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-82 Rev. 3'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('45-CFR-164-312-Technical-safeguards'), // m-data-asset-sensitivity: §164.312
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('GDPR-REG-2016-679'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-SP-800-57-Pt1-R6'),
+    getStandard('NL-PQC-Migration-Handbook-2024'),
+    getStandard('OMB-M-26-15'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC 9370'),
+    getStandard('RFC 9629'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('US-CISA-PQC-OT-2024'),
+    getStandard('draft-becker-cnsa2-smime-profile'),
   ],
 
   algorithms: [

@@ -66,7 +66,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'web-crypto-api-used-same-thing-as',
     question: 'What is the Web Crypto API used for, and is it the same thing as the HTTPS padlock?',
     answer: [
-      'No, the Web Crypto API is a browser JavaScript interface, accessed through SubtleCrypto, that lets web applications run encryption, signing, hashing, and key management directly.',
+      'The Web Crypto API is a browser JavaScript interface, accessed through SubtleCrypto, that lets web applications run encryption, signing, hashing, and key management directly.',
       "A website's HTTPS padlock is separate because HTTPS uses Transport Layer Security (TLS), the network protocol that encrypts communication between a browser and a server.",
       "Browsers handle that TLS connection through built-in native libraries, such as Google's BoringSSL in Chrome and Chromium or Mozilla's Network Security Services (NSS) for TLS.",
     ],

@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'exec-quantum-impact',
   version: '1.3.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('NSA CNSA 2.0'),
@@ -32,6 +32,29 @@ export const content: ModuleContent = {
     // module already names to a reader. Mechanical since the four-document
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('FIPS 203'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CCCS-ITSAP40018'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('G7-Financial-PQC-Roadmap-2026'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-Selects-HQC-as-Fifth-Algorithm-for-Post-Quantum-Encrypt'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('Post-Quantum-Cryptography-Recommendations-for-Key-Fragmentat'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9155'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('US-CISA-PQC-OT-2024'),
+    getStandard('WH-PQC-Report-2024'),
   ],
 
   algorithms: [

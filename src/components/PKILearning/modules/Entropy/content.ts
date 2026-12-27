@@ -12,7 +12,7 @@ export const content: ModuleContent = {
   // Keep the review date tied to the latest recorded content review; this audit's
   // implementation work is tracked separately by lastEdited.
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
   // Added 2026-08-22: relatedStandards asserts a date or version for this document,
   // so nothing could check the claim without it (the prose calls it a draft, which is right — Rev 3 is Initial Public Draft). The list stays short enough
   // that accuracy_spotcheck.py's four-document stride still opens every entry.
@@ -74,6 +74,15 @@ export const content: ModuleContent = {
     // quotes D.O and D.K; the edition is the 3 December 2026 FIPS 140-3 IG.
     getStandard('NIST-FIPS140-3-IG-PQC'),
     getStandard('NIST-SP-800-90B-Entropy-Assessment-tool-usnistgov-GitHub'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('BSI TR-02102-1'),
+    getStandard('CMVP-MGMT-MANUAL'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-SP-800-63-3'),
+    getStandard('RFC 9053'),
+    getStandard('UK NCSC PQC Guidance'),
   ],
 
   algorithms: [getAlgorithm('ML-KEM-1024')],

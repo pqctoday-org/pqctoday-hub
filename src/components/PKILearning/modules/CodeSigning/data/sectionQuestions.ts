@@ -276,7 +276,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'both-developer-app-store-sign-app-both',
     question: 'When both the developer and app store sign an app, do both need post-quantum keys?',
     answer: [
-      "No, not today, because app stores separate the developer's upload signature from the store signature that is verified on user devices.",
+      "Not today, because app stores separate the developer's upload signature from the store signature that is verified on user devices.",
       'Google states that Play App Signing requires developers to sign uploaded bundles with a classical RSA upload key of at least 2048 bits.',
       'Google states that Google Play signs final packages for devices and offers quantum-ready hybrid signing combining RSA 4096-bit with ML-DSA-65, a post-quantum standard, on Android 17.',
       'Apple states that all apps distributed through the App Store are signed by Apple to show they have not been tampered with or altered.',
@@ -336,7 +336,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How does Google Play App Signing handle post-quantum signatures, and is there a new Android APK Signature Scheme for ML-DSA?',
     answer: [
-      'Yes, Android 17 introduces APK Signature Scheme v3.2, a hybrid signing format that requires both a classical algorithm and a post-quantum algorithm on Android app packages.',
+      'Android 17 introduces APK Signature Scheme v3.2, a hybrid signing format that requires both a classical algorithm and a post-quantum algorithm on Android app packages.',
       'Google Play App Signing pairs a classical RSA 4096-bit key with a post-quantum ML-DSA-65 key, plus a separate classical key for devices running Android 16 or lower.',
       'Google enables this hybrid signing by default for new Play apps, offers key rotation for existing apps, and lets older Android versions verify previous signature schemes.',
     ],
