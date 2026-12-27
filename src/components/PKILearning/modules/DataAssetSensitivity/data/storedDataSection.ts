@@ -36,7 +36,7 @@ export const STORED_DATA_SECTION: SourcedSectionData = {
         },
         {
           id: 'VLT-05',
-          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft observes that encrypted information that was never transmitted may still remain confidential even when the encryption algorithm or key length no longer provides the initially required protection.',
+          text: 'NIST SP 800-57 Part 1 Revision 6 initial public draft observes that encrypted information that was never exposed (for example, never transmitted) may still remain confidential even when the encryption algorithm or key length no longer provides the initially required protection.',
           sourceId: 'NIST-SP-800-57-Pt1-R6',
           edition:
             'Recommendation for Key Management: Part 1 – General (Revision 6, initial public draft), 2025-12',

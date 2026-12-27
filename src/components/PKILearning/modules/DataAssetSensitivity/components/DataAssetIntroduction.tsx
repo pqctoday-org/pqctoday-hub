@@ -271,6 +271,12 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
         </div>
 
         <p>
+          The status uses the typical number of years, not the whole range. Check your own figure:
+          data that must stay confidential for {ESTIMATED_CRQC_YEAR - CURRENT_YEAR} years or more is
+          already at risk, even when its row says the window is open.
+        </p>
+
+        <p>
           Migration takes time too. Michele Mosca&apos;s rule of thumb: if the years the data must
           stay confidential (X) plus the years your migration will take (Y) are more than the years
           until a CRQC (Z), you already have a problem. The workshop score does not include
@@ -326,8 +332,8 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                 {
                   name: 'HIPAA',
                   region: 'US',
-                  scope: 'Protected Health Information (ePHI)',
-                  req: '45 CFR §164.312: encryption is an addressable specification; no PQC algorithm named',
+                  scope: 'Electronic protected health information (ePHI)',
+                  req: '45 CFR §164.312: encryption is an addressable specification, which does not mean optional: implement it if reasonable and appropriate, or document why not and use an equivalent measure if reasonable and appropriate; no PQC algorithm named',
                   deadline: null,
                 },
                 {
@@ -347,7 +353,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                 {
                   name: 'PIPL',
                   region: 'China',
-                  scope: 'Chinese resident personal info',
+                  scope: 'Personal info of natural persons in China',
                   req: 'Art. 51: security measures such as encryption and de-identification; names no algorithm',
                   deadline: null,
                 },
@@ -360,7 +366,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                 },
                 {
                   name: 'PDPA',
-                  region: 'Singapore/ASEAN',
+                  region: 'Singapore',
                   scope: 'Personal data',
                   req: 'Separately from the PDPA, the Monetary Authority of Singapore (MAS) advised financial institutions on quantum risk in February 2024',
                   deadline: null,
@@ -478,7 +484,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   detail: 'EU legal duties, not a risk method',
                   origin: 'European Parliament and Council',
                   output: 'Hub teaching score: ICT resilience gap (0–10) + articles affected',
-                  audience: 'EU financial entities, essential service operators',
+                  audience: 'EU financial entities, essential and important entities',
                   pqc: 'Cyber risk-management duties (DORA Art. 9, NIS2 Art. 21(2)(h)) require documented crypto policies; EU PQC Roadmap v1.1 guides timelines',
                 },
               ].map(({ name, detail, origin, output, audience, pqc }) => (
@@ -567,7 +573,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             {
               step: 3,
               title: 'Conflict Resolver',
-              desc: 'Resolve multi-framework sensitivity conflicts. When GDPR, HIPAA, CNSA 2.0, and FIPS 140-3 disagree on a tier, apply the four resolution rules to determine the governing classification.',
+              desc: 'Resolve multi-framework sensitivity conflicts. When requirements from GDPR, HIPAA, CNSA 2.0, and FIPS 140-3 point to different tiers, apply the four resolution rules to determine the governing classification.',
             },
             {
               step: 4,

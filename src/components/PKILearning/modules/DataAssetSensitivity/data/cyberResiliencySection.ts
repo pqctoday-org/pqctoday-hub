@@ -44,7 +44,7 @@ export const CYBER_RESILIENCY_SECTION: SourcedSectionData = {
           text: 'The NIS2 Directive requires cybersecurity risk-management measures to follow an all-hazards approach and include business continuity, backup management, disaster recovery, crisis management, and supply chain security between an entity and its direct suppliers or service providers.',
           sourceId: 'NIS2-DIRECTIVE-2022-2555',
           edition: 'Network and Information Security Directive 2 (NIS2), 2022-12',
-          locator: 'Paragraphs 2(c) and 2(d), PDF p. 48',
+          locator: 'Article 21(2)(c) and (d), PDF p. 48',
         },
         {
           id: 'K1277-05',
@@ -68,7 +68,7 @@ export const CYBER_RESILIENCY_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'K1277-10',
-          text: 'The CISA, NSA, and NIST Quantum-Readiness Roadmap states that early planning is necessary against harvest now, decrypt later threats to long-lived data, and recommends feeding a quantum-vulnerable inventory into risk assessments to prioritize PQC adoption.',
+          text: 'The CISA, NSA, and NIST factsheet on quantum readiness states that early planning is necessary against harvest now, decrypt later threats to long-lived data, and recommends feeding a quantum-vulnerable inventory into risk assessments to prioritize PQC adoption.',
           sourceId: 'CISA-Quantum-Readiness-Roadmap',
           edition:
             'CISA/NSA/NIST Quantum-Readiness — Migration to Post-Quantum Cryptography, 2023-08',

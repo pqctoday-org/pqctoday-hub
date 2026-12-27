@@ -41,7 +41,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-005/s:classification':
     'Classifying protected assets and keys requires investigating trust lifetimes, cryptographic dependencies, and exposure rather than relying only on sensitivity tiers.',
   'LM-005/s:compliance':
-    'Global data protection laws impose varying cryptographic mandates and timelines for PQC, with some regional rules like PIPL conflicting with NIST standards.',
+    'Data protection laws such as GDPR and PIPL call for security measures such as encryption without naming a PQC algorithm, while dated PQC timelines come from government directives and roadmaps.',
   'LM-005/s:cyber-resiliency-goals':
     'Cyber resiliency focuses on continuing mission essential functions during disruptions, alongside recovery objectives and early, crypto-agile planning for cryptographic transitions.',
   'LM-005/s:methodology':
