@@ -10,6 +10,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import emblemUrl from '@/assets/brand-emblem.png'
 import { ChoiceChips } from '@/components/grammar'
@@ -339,7 +340,13 @@ export function CityView({
       },
     }
 
-    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.6))
+    const pmrem = new THREE.PMREMGenerator(renderer)
+    const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04)
+    scene.environment = envTarget.texture
+    scene.environmentIntensity = 0.45
+    pmrem.dispose()
+
+    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.5))
     const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 1.6)
     sun.position.set(40, 85, 30)
     sun.castShadow = true
@@ -374,53 +381,21 @@ export function CityView({
       scene.add(m)
       return m
     }
-    // North Austin + NE Texas headland (north of Lady Bird Lake / Gulf Bay) and South Austin (south of Lady Bird Lake).
-    const northLandW = GULF_MAX_X - LAND.minX
-    const northLandD = RIVER_MIN_Z - LAND.minZ
-    flat(
-      northLandW,
-      northLandD,
-      (LAND.minX + GULF_MAX_X) / 2,
-      (LAND.minZ + RIVER_MIN_Z) / 2,
-      -0.2,
-      PALETTE.ground,
-      0.2
+    // Continuous ocean water plane surrounding the sculpted island coastline.
+    const WATER_Y = -0.2
+    const sea = new THREE.Mesh(
+      new THREE.PlaneGeometry(900, 900),
+      paint(PALETTE.water)
     )
+    sea.rotation.x = -Math.PI / 2
+    sea.position.set(10, WATER_Y, 4)
+    sea.receiveShadow = true
+    scene.add(sea)
+
+    // Riverbank & bay quay walls, plus Tom Miller Dam weir on the west headwaters.
+    const northLandW = GULF_MAX_X - LAND.minX
     const southLandW = LAND.maxX - LAND.minX
     const southLandD = LAND.maxZ - RIVER_MAX_Z
-    flat(
-      southLandW,
-      southLandD,
-      (LAND.minX + LAND.maxX) / 2,
-      (RIVER_MAX_Z + LAND.maxZ) / 2,
-      -0.2,
-      PALETTE.ground,
-      0.2
-    )
-    const WATER_Y = -0.2
-    // Lady Bird Lake / Colorado River channel cutting east–west across Austin.
-    flat(
-      southLandW,
-      RIVER_W,
-      (LAND.minX + LAND.maxX) / 2,
-      RIVER_Z,
-      WATER_Y - 0.4,
-      PALETTE.water,
-      0.4
-    )
-    // Southeast Texas Gulf / Boca Chica Bay where the river mouth opens to the coast.
-    const gulfW = GULF_MAX_X - SHORE_X
-    const gulfD = LAND.maxZ - RIVER_MIN_Z
-    flat(
-      gulfW,
-      gulfD,
-      SHORE_X + gulfW / 2,
-      (RIVER_MIN_Z + LAND.maxZ) / 2,
-      WATER_Y - 0.4,
-      PALETTE.water,
-      0.4
-    )
-    // Riverbank & bay quay walls, plus Tom Miller Dam weir on the west headwaters.
     flat(northLandW, 1.1, (LAND.minX + GULF_MAX_X) / 2, RIVER_MIN_Z, -0.2, PALETTE.kerb, 0.35)
     flat(southLandW, 1.1, (LAND.minX + LAND.maxX) / 2, RIVER_MAX_Z, -0.2, PALETTE.kerb, 0.35)
     flat(1.2, southLandD, SHORE_X, (RIVER_MAX_Z + LAND.maxZ) / 2, -0.2, PALETTE.kerb, 0.35)
@@ -983,6 +958,16 @@ export function CityView({
           if (alive) levelBridge(bx)
         })
     }
+    // Sculpted organic North/South islands, Starbase launch islet, and sandy coastal headlands.
+    model('island-terrain')
+      .then((src) => {
+        if (!alive) return
+        src.traverse((o) => {
+          o.receiveShadow = true
+        })
+        scene.add(src)
+      })
+      .catch(() => {})
     // Planted banks, trail and rocks, modelled in the City's own coordinates.
     model('lakeside')
       .then((src) => {
@@ -1525,6 +1510,7 @@ export function CityView({
           for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
             mat.dispose()
         })
+      envTarget.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       renderer.domElement.remove()
