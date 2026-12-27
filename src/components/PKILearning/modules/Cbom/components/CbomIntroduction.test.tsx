@@ -29,7 +29,7 @@ describe('CBOM introduction: key identity', () => {
     const t = contextText()
     expect(t).toMatch(/can correlate, but only when the scheme, hash and input encoding match/)
     expect(t).toMatch(/RFC 5280 also allows other methods/)
-    expect(t).toMatch(/so it is not an SPKI hash/)
+    expect(t).toMatch(/so it is not a hash of the SubjectPublicKeyInfo \(SPKI\) structure/)
     expect(t).toMatch(/KMIP Digest is computed over the key material in a stated key format type/)
     expect(t).not.toMatch(/Correlate .* on the SPKI fingerprint/)
   })

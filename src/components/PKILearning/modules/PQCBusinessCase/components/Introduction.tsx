@@ -199,8 +199,8 @@ const Step1WhyConceptsCosts: React.FC = () => (
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            PQC migration costs span four major categories. Each must be estimated and presented
-            alongside the cost of <em>not</em> migrating:
+            The financial case has four parts: the migration costs, and three groups of benefits or
+            avoided losses. Estimate each one, and do not count the same avoided loss twice:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex flex-col">
