@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -107,6 +108,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             </div>
           ))}
         </div>
+        <SectionQuestions section="why-data-classification" />
       </LearnSection>
 
       {/* Section 2: The Four-Tier Classification Model */}
@@ -180,6 +182,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             context rather than an automatic tier based only on asset type.
           </p>
         </div>
+        <SectionQuestions section="classification" />
       </LearnSection>
 
       {/* Section 3: HNDL Implications for Data Governance */}
@@ -282,6 +285,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           module has a CRQC Scenario Planner where you can adjust the CRQC arrival year and model
           your organizational risk profile in detail.
         </div>
+        <SectionQuestions section="hndl-implications" />
       </LearnSection>
 
       {/* Section 4: Global Data Protection Laws */}
@@ -412,6 +416,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           China and the EU or US should seek legal advice on whether other Chinese rules set
           cryptography requirements for their systems.
         </p>
+        <SectionQuestions section="compliance" />
       </LearnSection>
 
       {/* Section 5: Risk Management Methodology Overview */}
@@ -499,6 +504,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           EU regulation. For a hands-on deep dive applying all of these to your assets, see the{' '}
           <strong>PQC Risk Management</strong> module.
         </p>
+        <SectionQuestions section="methodology" />
       </LearnSection>
 
       {/* Section 6: Stored data, backups and key recovery */}
@@ -509,6 +515,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
         bodyClassName="text-sm text-foreground/80"
       >
         <SourcedSectionBody section={STORED_DATA_SECTION} />
+        <SectionQuestions section="stored-data-key-recovery" />
       </LearnSection>
 
       <LearnSection
@@ -518,6 +525,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
         bodyClassName="text-sm text-foreground/80"
       >
         <SourcedSectionBody section={CIA_PRINCIPLES_SECTION} />
+        <SectionQuestions section="cia-quantum-threat" />
       </LearnSection>
 
       <LearnSection
@@ -527,6 +535,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
         bodyClassName="text-sm text-foreground/80"
       >
         <SourcedSectionBody section={CYBER_RESILIENCY_SECTION} />
+        <SectionQuestions section="cyber-resiliency-goals" />
       </LearnSection>
 
       {/* Section 7: Workshop Overview */}
@@ -606,6 +615,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             </Link>
           </div>
         </div>
+        <SectionQuestions section="workshop-overview" />
       </LearnSection>
       <ReadingCompleteButton />
     </div>

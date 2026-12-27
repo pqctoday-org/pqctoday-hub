@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -40,6 +41,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <InlineTooltip term="Certificate Authority">Certificate Authorities</InlineTooltip> (CAs)
           that vouch for the binding between a public key and an identity.
         </p>
+        <SectionQuestions section="fundamentals" />
       </section>
 
       {/* Section 1b: CA hierarchies and trust models */}
@@ -76,6 +78,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
         </div>
+        <SectionQuestions section="ca-hierarchy" />
       </section>
 
       {/* Section 2: Certificate Lifecycle */}
@@ -92,6 +95,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           (CRLs are published periodically; OCSP answers on demand).
         </p>
         <PKICertificateLifecycleDiagram />
+        <SectionQuestions section="lifecycle" />
       </section>
 
       {/* Section 3: X.509 Certificate Structure */}
@@ -152,6 +156,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </span>
           </div>
         </div>
+        <SectionQuestions section="cert-structure" />
       </section>
 
       {/* Section 4: Digital Signatures in PKI */}
@@ -195,6 +200,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </ol>
           </div>
         </div>
+        <SectionQuestions section="digital-signatures-in-pki" />
       </section>
 
       {/* Section 5: Classical vs PQC Algorithms */}
@@ -245,6 +251,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             </p>
           </div>
         </div>
+        <SectionQuestions section="classical-vs-pqc-algorithms" />
       </section>
 
       {/* Section 6: PQC Migration for PKI */}
@@ -279,6 +286,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <RoleButton emphasis="primary" onClick={() => onNavigateToWorkshop()}>
           Try It in the Workshop <ArrowRight size={16} />
         </RoleButton>
+        <SectionQuestions section="pqc-pki" />
       </section>
 
       {/* Section 7: Merkle Tree Certificates */}
@@ -382,6 +390,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             <TreePine size={14} /> Full MTC Workshop Module
           </Link>
         </div>
+        <SectionQuestions section="merkle-tree-certificates" />
       </section>
 
       <RecordDecisionLink topic="pki-design" />

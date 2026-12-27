@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
@@ -215,6 +216,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </p>
           </div>
         </div>
+        <SectionQuestions section="ssh" />
       </section>
 
       {/* CNSA 2.0 profile (draft-becker-cnsa2-ssh-profile-08) */}
@@ -356,6 +358,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </p>
           </div>
         </div>
+        <SectionQuestions section="ssh-cnsa2" />
       </section>
 
       {/* Who ships post-quantum SSH, and what else a migration touches */}
@@ -643,6 +646,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </p>
           </div>
         </div>
+        <SectionQuestions section="ssh-who-ships" />
       </section>
 
       {/* Operations: moving a fleet and finding classical connections */}
@@ -711,6 +715,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </li>
           </ol>
         </div>
+        <SectionQuestions section="ssh-fleet" />
       </section>
 
       <section data-section-id="ssh-detect" className="glass-panel p-6 scroll-mt-20">
@@ -799,6 +804,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             users.
           </p>
         </div>
+        <SectionQuestions section="ssh-detect" />
       </section>
 
       {/* Message sizes */}
@@ -853,6 +859,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             WireGuard figures, so its totals differ.
           </p>
         </div>
+        <SectionQuestions section="ssh-size-impact" />
       </section>
 
       {/* Authentication */}
@@ -905,6 +912,7 @@ export const SshIntroduction: React.FC<SshIntroductionProps> = ({ onNavigateToSi
             </div>
           </div>
         </div>
+        <SectionQuestions section="ssh-authentication" />
       </section>
 
       {/* CTA */}

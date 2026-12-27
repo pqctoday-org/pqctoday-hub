@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import React, { useEffect, useRef, useState } from 'react'
 import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
 import {
@@ -449,6 +450,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       title="PKI Workshop"
       description={
         <>

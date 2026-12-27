@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import { SECTION_QUESTIONS } from './sectionQuestions'
 import { useState, type FC } from 'react'
 import { Link } from 'react-router'
 import { AlertTriangle, ArrowRight, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
@@ -207,6 +208,7 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
 export const DevQuantumImpactModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Understand how the quantum threat impacts your code, libraries, and protocols — and what to do about it."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => <ExercisesTab onGoToWorkshop={api.goToWorkshop} />}

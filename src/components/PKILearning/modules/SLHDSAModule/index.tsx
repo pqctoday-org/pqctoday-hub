@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { KeyRound, Fingerprint, Lock, ArrowLeftRight } from 'lucide-react'
 import { SLHDSAIntroduction } from './components/SLHDSAIntroduction'
@@ -74,6 +75,7 @@ const PARTS: WorkshopPart[] = [
 export const SLHDSAModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="SLH-DSA: Stateless Hash Signatures (FIPS 205)"
     description={
       <>

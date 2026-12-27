@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useState } from 'react'
 import type { FC } from 'react'
 import { BarChart3, Calculator, ShieldAlert, Presentation, TrendingDown } from 'lucide-react'
@@ -99,6 +100,7 @@ export const PQCBusinessCaseModule: FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       title="Building the PQC Business Case"
       description="Quantify costs, model ROI, and build compelling investment cases for post-quantum cryptography migration."
       learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}

@@ -4,7 +4,8 @@
  * `data/sectionQuestions.ts`; the block shows those of one section, each answer behind its
  * question. A native `<details>` keeps it usable by keyboard and by Find in page.
  */
-import React from 'react'
+import React, { useContext } from 'react'
+import { SectionQuestionsContext } from './sectionQuestionsContext'
 
 export interface SectionQuestion {
   /** Section the question belongs to. */
@@ -18,11 +19,13 @@ export interface SectionQuestion {
 
 interface SectionQuestionsProps {
   section: string
-  items: readonly SectionQuestion[]
+  /** Left out: the questions `ModuleShell` was given for this lesson. */
+  items?: readonly SectionQuestion[]
 }
 
 export const SectionQuestions: React.FC<SectionQuestionsProps> = ({ section, items }) => {
-  const own = items.filter((item) => item.section === section)
+  const shared = useContext(SectionQuestionsContext)
+  const own = (items ?? shared).filter((item) => item.section === section)
   if (own.length === 0) return null
   return (
     <div className="mt-6 border-t border-border pt-4" data-section-questions={section}>

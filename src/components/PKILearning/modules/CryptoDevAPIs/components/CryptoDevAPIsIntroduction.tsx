@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
 import React from 'react'
 import { Link } from 'react-router'
@@ -75,6 +76,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               </div>
             ))}
           </div>
+          <SectionQuestions section="landscape" />
         </LearnSection>
       </div>
 
@@ -120,6 +122,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               </li>
             ))}
           </ul>
+          <SectionQuestions section="principles" />
         </LearnSection>
       </div>
 
@@ -158,6 +161,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             write PKCS#11-style code, not JCA calls. Choose by whether you want JCA portability or
             direct control of PKCS#11 objects.
           </p>
+          <SectionQuestions section="jca-bc" />
         </LearnSection>
       </div>
 
@@ -193,6 +197,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             and storage that hold them), key encodings, TLS group and signature negotiation, and the
             error paths for peers or builds that lack the algorithm.
           </p>
+          <SectionQuestions section="openssl" />
         </LearnSection>
       </div>
 
@@ -232,6 +237,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               open session, so your code has to manage sessions.
             </p>
           </div>
+          <SectionQuestions section="pkcs11" />
         </LearnSection>
       </div>
 
@@ -261,6 +267,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
             identifier; check the exact module certificate and approved-mode scope for the target
             system.
           </p>
+          <SectionQuestions section="cng" />
         </LearnSection>
       </div>
 
@@ -327,6 +334,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               </div>
             ))}
           </div>
+          <SectionQuestions section="build-buy" />
         </LearnSection>
       </div>
 
@@ -411,6 +419,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               </tbody>
             </table>
           </div>
+          <SectionQuestions section="pqc-libs" />
         </LearnSection>
       </div>
 
@@ -500,6 +509,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               </div>
             ))}
           </div>
+          <SectionQuestions section="languages" />
         </LearnSection>
       </div>
 
@@ -628,6 +638,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               </li>
             </ul>
           </div>
+          <SectionQuestions section="pqc-roadmap" />
         </LearnSection>
       </div>
 

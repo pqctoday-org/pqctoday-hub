@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // OWNER: Scaffold
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { ArrowRightLeft, Frame, GitCompareArrows, Globe, ListChecks } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
@@ -97,6 +98,7 @@ const stepIndex = (stepId: string): number =>
 export const CryptoProductCertificationModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="What a FIPS 140-3, Common Criteria, EUCC or PCI certificate proves, how to read one, and how to add post-quantum cryptography to a certified product without losing certification."
     learn={(api) => (
       <CertIntroduction

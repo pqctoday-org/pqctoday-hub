@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { FileJson, ListChecks, Scale } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
@@ -61,6 +62,7 @@ const PARTS: WorkshopPart[] = [
 export const AcvpLabWorkflowModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="ACVP Lab Workflow: From Vector Set to Evidence"
     description="How algorithm validation testing runs end to end — and how to state a result at exactly the evidence level it reached."
     learn={(api) => <AcvpLabIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}

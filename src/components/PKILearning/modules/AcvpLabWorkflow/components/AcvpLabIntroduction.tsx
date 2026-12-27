@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -45,6 +46,7 @@ const Section: React.FC<SectionProps> = ({ id, title, icon, children }) => (
       <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+    <SectionQuestions section={id} />
   </section>
 )
 

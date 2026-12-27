@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -90,6 +91,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </div>
+        <SectionQuestions section="readiness" />
       </section>
 
       {/* Section 2: Vendor Scorecards */}
@@ -133,6 +135,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </div>
+        <SectionQuestions section="supply-chain" />
       </section>
 
       {/* Section 3: CBOM — Crypto Bill of Materials */}
@@ -184,6 +187,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </div>
+        <SectionQuestions section="cbom" />
       </section>
 
       {/* Section 4: FIPS Validation Tiers */}
@@ -234,6 +238,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             ))}
           </div>
         </div>
+        <SectionQuestions section="fips-validation-tiers" />
       </section>
 
       {/* Section 4b: PQC Contract Requirements */}
@@ -286,6 +291,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </div>
+        <SectionQuestions section="contracts" />
       </section>
 
       {/* Section 5: Vendor Assessment Framework */}
@@ -341,6 +347,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             ))}
           </div>
         </div>
+        <SectionQuestions section="risk-matrix" />
       </section>
 
       {/* CTA */}

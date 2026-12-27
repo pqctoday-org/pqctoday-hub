@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Monitor, Settings, Key, Package, Shield, ArrowRight } from 'lucide-react'
@@ -108,6 +109,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             </p>
           </div>
         </div>
+        <SectionQuestions section="os-crypto-landscape" />
       </LearnSection>
 
       {/* Section 2: System-Wide TLS Policy */}
@@ -209,6 +211,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             configure GnuTLS.
           </p>
         </div>
+        <SectionQuestions section="system-tls" />
       </LearnSection>
 
       {/* Section 3: SSH Host Key Migration */}
@@ -324,6 +327,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             </div>
           </div>
         </div>
+        <SectionQuestions section="ssh-host-keys" />
       </LearnSection>
 
       {/* Section 4: Package Signing */}
@@ -383,6 +387,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             without RPM 6 signature support does not check the post-quantum signature at all.
           </p>
         </div>
+        <SectionQuestions section="package-signing" />
       </LearnSection>
 
       {/* Section 5: FIPS Mode + PQC */}
@@ -467,6 +472,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             </div>
           </div>
         </div>
+        <SectionQuestions section="fips-mode" />
       </LearnSection>
 
       {/* CTA */}

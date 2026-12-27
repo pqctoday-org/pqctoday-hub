@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -170,6 +171,7 @@ export function OperationsWorkedChecks() {
       >
         Reset worked checks
       </Button>
+      <SectionQuestions section="worked-operations-checks" />
     </ReaderSection>
   )
 }

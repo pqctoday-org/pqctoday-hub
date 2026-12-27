@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
@@ -88,6 +89,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </ul>
           </div>
         </div>
+        <SectionQuestions section="entropy" />
       </section>
 
       {/* Section 2: NIST SP 800-90 Family */}
@@ -152,6 +154,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             <div className="text-muted-foreground">RBG construction (90C)</div>
           </div>
         </div>
+        <SectionQuestions section="nist-sp-800-90-family" />
       </section>
 
       {/* Section 3: DRBG Mechanisms (SP 800-90A) */}
@@ -208,6 +211,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           2015) is the current final version. It specifies Hash_DRBG and HMAC_DRBG (§10.1) and
           CTR_DRBG (§10.2).
         </p>
+        <SectionQuestions section="drbg" />
       </section>
 
       {/* Section 4: Entropy Testing (SP 800-90B) */}
@@ -304,6 +308,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </a>
           .
         </p>
+        <SectionQuestions section="testing" />
       </section>
 
       {/* Section 5: CMVP ESV process */}
@@ -415,6 +420,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             The older ENT entries are legacy. Where D.J applies, new submissions need ESV.
           </p>
         </div>
+        <SectionQuestions section="esv" />
       </section>
 
       {/* Section 6: TRNG vs QRNG */}
@@ -466,6 +472,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           A certificate covers the implementation and versions it lists, not a vendor&apos;s whole
           product line.
         </p>
+        <SectionQuestions section="qrng" />
       </section>
 
       {/* Section 7: Combining Sources for PQC */}
@@ -598,6 +605,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
         >
           Try It in the Workshop <ArrowRight size={16} />
         </RoleButton>
+        <SectionQuestions section="combining" />
       </section>
 
       <ReadingCompleteButton />

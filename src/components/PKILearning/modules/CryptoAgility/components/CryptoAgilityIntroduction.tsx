@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { Link } from 'react-router'
@@ -78,6 +79,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             </div>
           </div>
         </div>
+        <SectionQuestions section="what-is-crypto-agility" />
       </section>
 
       {/* Section 2: Architecture Patterns */}
@@ -170,6 +172,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             </div>
           </div>
         </div>
+        <SectionQuestions section="abstraction" />
       </section>
 
       {/* Section 3: CBOM */}
@@ -227,6 +230,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             .
           </p>
         </div>
+        <SectionQuestions section="cbom" />
       </section>
 
       {/* Section 4: 7-Phase Migration */}
@@ -267,6 +271,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             ))}
           </div>
         </div>
+        <SectionQuestions section="migration" />
       </section>
 
       {/* Section 5: Industry Examples */}
@@ -305,6 +310,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             </p>
           </div>
         </div>
+        <SectionQuestions section="industry-case-studies" />
       </section>
 
       <SourcedSectionPanel section={SYSTEMS_ENGINEERING_SECTION} />

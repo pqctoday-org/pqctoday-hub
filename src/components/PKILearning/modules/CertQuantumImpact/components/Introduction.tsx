@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -85,6 +86,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </div>
           </div>
         </div>
+        <SectionQuestions section="why-it-matters" />
       </section>
 
       {/* Section 2: Why Now? Key Validation & Regulatory Clocks */}
@@ -165,6 +167,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </li>
           </ul>
         </div>
+        <SectionQuestions section="what-to-learn" />
       </section>
 
       {/* Section 3: What This Module Covers */}
@@ -215,6 +218,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </div>
           </div>
         </div>
+        <SectionQuestions section="how-to-act" />
       </section>
 
       {/* Workshop CTA */}

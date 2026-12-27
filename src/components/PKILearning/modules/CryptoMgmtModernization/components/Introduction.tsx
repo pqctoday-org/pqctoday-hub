@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -135,6 +136,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </li>
           </ul>
         </div>
+        <SectionQuestions section="why-now" />
       </section>
 
       {/* Section 1b: CSWP.39 Crypto Agility Strategic Plan */}
@@ -399,6 +401,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             with your own.
           </p>
         </div>
+        <SectionQuestions section="cpm-defined" />
       </section>
 
       {/* Section 3: Four Asset Classes */}
@@ -452,6 +455,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </div>
+        <SectionQuestions section="asset-classes" />
       </section>
 
       {/* Section 4: Five Pillars */}
@@ -680,6 +684,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </div>
+        <SectionQuestions section="five-pillars" />
       </section>
 
       {/* Section 5: Dual-Loop Iterative Process */}
@@ -754,6 +759,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </p>
           </div>
         </div>
+        <SectionQuestions section="dual-loop" />
       </section>
 
       {/* Section 6: No-Regret ROI */}
@@ -840,6 +846,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </Link>
           </div>
         </div>
+        <SectionQuestions section="no-regret-roi" />
       </section>
 
       {/* Section 7: Program Office Model */}

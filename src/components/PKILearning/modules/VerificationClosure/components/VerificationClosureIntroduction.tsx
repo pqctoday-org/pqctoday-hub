@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import type { FC } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Trash2, Activity, ClipboardCheck, Archive } from 'lucide-react'
@@ -33,6 +34,7 @@ const Section: FC<{
       <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm leading-relaxed text-foreground/90">{children}</div>
+    <SectionQuestions section={id} />
   </section>
 )
 

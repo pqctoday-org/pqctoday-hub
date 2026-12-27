@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useState, useMemo, type FC } from 'react'
 import { Database, ListChecks, Scale, SlidersHorizontal, Map } from 'lucide-react'
 import { DataAssetIntroduction } from './components/DataAssetIntroduction'
@@ -170,6 +171,7 @@ const DataAssetWorkshop: FC<{
 export const DataAssetSensitivityModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="Data &amp; Asset Sensitivity Assessment"
     description="Classify your data assets, map compliance obligations across GDPR, HIPAA, NIS2, and CNSA 2.0, then generate a prioritized PQC migration list from a weighted sensitivity, retention, compliance, and HNDL-window score."
     learn={(api) => <DataAssetIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

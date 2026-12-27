@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { AlertTriangle, BookOpen, Rocket, ArrowRight, Shield, Clock, Target } from 'lucide-react'
 import { Link } from 'react-router'
@@ -116,6 +117,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
             </div>
           </div>
         </ReaderSubsection>
+        <SectionQuestions section="why-it-matters" />
       </ReaderSection>
 
       {/* What you'll learn */}
@@ -143,6 +145,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
             </div>
           ))}
         </div>
+        <SectionQuestions section="what-to-learn" />
       </div>
 
       {/* Workshop overview */}
@@ -220,6 +223,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
             </div>
           )}
         </ReaderSubsection>
+        <SectionQuestions section="how-to-act" />
       </ReaderSection>
     </div>
   )

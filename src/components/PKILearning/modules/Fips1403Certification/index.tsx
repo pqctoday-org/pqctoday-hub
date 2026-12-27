@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // OWNER: Scaffold
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Link } from 'react-router'
 import { Layers, ScrollText } from 'lucide-react'
@@ -54,6 +55,7 @@ const stepIndex = (stepId: string): number =>
 export const Fips1403CertificationModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description={
       <>
         FIPS 140-3 and the CMVP in depth: what a certificate proves, how to read one, and what

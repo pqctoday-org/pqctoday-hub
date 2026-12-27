@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './sectionQuestions'
 import type { FC } from 'react'
 import { ArrowRight, MessageSquareWarning, MessagesSquare } from 'lucide-react'
 import { Expander, RoleButton } from '@/components/grammar'
@@ -69,6 +70,7 @@ const EXERCISES: { prompt: string; selfCheck: string; step: number; cta: string 
 export const TalkingAboutPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="What is true today, which dates are real, what a certificate proves, and which words to avoid — for anyone who has to talk about post-quantum cryptography at work."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
@@ -104,6 +105,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </div>
+        <SectionQuestions section="crqc" />
       </section>
 
       {/* Section 2: Key Concepts */}
@@ -177,6 +179,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </div>
+        <SectionQuestions section="register" />
       </section>
 
       {/* Section 2b: Algorithm-Specific Vulnerability Weighting */}
@@ -269,6 +272,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Source: NIST IR 8547 Table 1 and FIPS 203/204/205.
           </p>
         </div>
+        <SectionQuestions section="weight-by-quantum-vulnerability" />
       </section>
 
       {/* Section 3: The Risk Management Process */}
@@ -327,6 +331,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             })}
           </div>
         </div>
+        <SectionQuestions section="risk-management-process" />
       </section>
 
       {/* Section 4: Why This Matters for Executives */}
@@ -395,6 +400,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
           </div>
         </div>
+        <SectionQuestions section="heatmap" />
       </section>
 
       <SourcedSectionPanel section={THREAT_ENVIRONMENT_SECTION} />

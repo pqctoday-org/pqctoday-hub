@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import { KeyEncodingSizingExercise } from '@/components/ui/KeyEncodingSizingExercise'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -415,6 +416,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             bytes between keys.
           </p>
         </div>
+        <SectionQuestions section="key-hierarchy" />
       </LearnSection>
 
       {/* Section 2: Envelope Encryption with ML-KEM */}
@@ -507,6 +509,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
+        <SectionQuestions section="envelope" />
       </LearnSection>
 
       {/* Section 3: Hybrid Key Wrapping */}
@@ -569,6 +572,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             </div>
           ))}
         </div>
+        <SectionQuestions section="hybrid-wrap" />
       </LearnSection>
 
       {/* Section 4: KMS Provider PQC Landscape */}
@@ -672,6 +676,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             )
           })}
         </div>
+        <SectionQuestions section="kms-provider-landscape" />
       </LearnSection>
 
       {/* Section 5: PQC Key Rotation Strategies */}
@@ -778,6 +783,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             ))}
           </div>
         </div>
+        <SectionQuestions section="rotation" />
       </LearnSection>
 
       {/* Section 6: Enterprise Architecture Patterns */}
@@ -915,6 +921,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
             ))}
           </div>
         </div>
+        <SectionQuestions section="kmip" />
       </LearnSection>
 
       <LearnSection
@@ -1032,6 +1039,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           </Link>
           . What was missing was this ownership framing.
         </p>
+        <SectionQuestions section="cloud-responsibility" />
       </LearnSection>
 
       <SourcedLearnSection

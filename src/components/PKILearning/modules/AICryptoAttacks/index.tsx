@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Search, KeyRound, Activity, ListChecks, Shield } from 'lucide-react'
 import { AICryptoAttacksIntroduction } from './components/AICryptoAttacksIntroduction'
@@ -92,6 +93,7 @@ const PARTS: WorkshopPart[] = [
 export const AICryptoAttacksModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Evidence-bounded assessment of AI threats across software secret leakage, cryptographic implementation flaws, side-channel trace learning, KMS/HSM policy, and mathematical cryptanalysis as of 2026-12-05."
     learn={(api) => <AICryptoAttacksIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

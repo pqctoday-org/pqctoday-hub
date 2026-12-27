@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -148,6 +149,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
             .
           </p>
         </ReadingNote>
+        <SectionQuestions section="two-threats" />
       </LearnSection>
 
       {/* ── 2. keys-in-software ────────────────────────────────────────────── */}
@@ -250,6 +252,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         </p>
         <ClaimLine id="AI-2.6a" />
         <ClaimLine id="AI-2.6b" />
+        <SectionQuestions section="keys-in-software" />
       </LearnSection>
 
       {/* ── 3. finding-flaws ───────────────────────────────────────────────── */}
@@ -287,6 +290,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           </p>
         </ReadingNote>
         <ClaimLine id="AI-3.4" chip="Conceptual Classical Baseline" />
+        <SectionQuestions section="finding-flaws" />
       </LearnSection>
 
       {/* ── 4. side-channels ───────────────────────────────────────────────── */}
@@ -319,6 +323,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-4.4" chip="Lattice SCA/Fault Survey" />
         <ClaimLine id="AI-4.5" chip="CMVP / FIPS 140-3 IG Scope" />
         <ClaimLine id="AI-4.7" chip="SP 800-140F Caveat" />
+        <SectionQuestions section="side-channels" />
       </LearnSection>
 
       {/* ── 5. kms-hsm-attacks ─────────────────────────────────────────────── */}
@@ -351,6 +356,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-5.2" chip="PKCS #11 v3.2 Controls" />
         <ClaimLine id="AI-5.3" chip="Managed HSM vs Cloud HSM Audit Logs" />
         <ClaimLine id="AI-5.4" chip="Hypothesized AI Delta (As-of 2026-12-05)" />
+        <SectionQuestions section="kms-hsm-attacks" />
       </LearnSection>
 
       {/* ── 6. ai-cryptanalysis ────────────────────────────────────────────── */}
@@ -409,6 +415,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           <ClaimLine id="AI-6.7" chip="Search Protocol" />
           <ClaimLine id="AI-6.4" chip="Bounded Negative Finding" />
         </ReaderSubsection>
+        <SectionQuestions section="ai-cryptanalysis" />
       </LearnSection>
 
       {/* ── 7. defenses ────────────────────────────────────────────────────── */}
@@ -472,6 +479,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           <ClaimLine id="AI-7.3" chip="LLM Code-Review Limits" />
           <ClaimLine id="AI-7.4" chip="DevSecOps Propagation Risk" />
         </ReaderSubsection>
+        <SectionQuestions section="defences" />
       </LearnSection>
 
       {/* ── 8. takeaways ───────────────────────────────────────────────────── */}
@@ -550,6 +558,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <RoleButton emphasis="secondary" onClick={onNavigateToWorkshop} className="gap-1.5 text-sm">
           Practice in the five toy-data Workshop labs <ArrowRight size={14} />
         </RoleButton>
+        <SectionQuestions section="takeaways" />
       </LearnSection>
 
       <ReadingCompleteButton />

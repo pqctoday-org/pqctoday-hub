@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
@@ -98,6 +99,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
             2025 wedge attack and ongoing reparameterizations.
           </p>
         </div>
+        <SectionQuestions section="rolling-process" />
       </section>
 
       {/* Section 2 — How candidates are validated */}
@@ -165,6 +167,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
         <div className="mt-4">
           <LifecycleOutcomeExamples />
         </div>
+        <SectionQuestions section="validation" />
       </section>
 
       {/* Section 3 — Four math families */}
@@ -210,6 +213,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
             </div>
           ))}
         </div>
+        <SectionQuestions section="families" />
       </section>
 
       {/* Section 4 — Worldwide parallel processes */}
@@ -293,6 +297,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
             ))}
           </div>
         </div>
+        <SectionQuestions section="worldwide" />
       </section>
 
       {/* Section 5 — What's coming next */}
@@ -350,6 +355,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
             Explore the workshop <ArrowRight size={16} />
           </RoleButton>
         </div>
+        <SectionQuestions section="whats-next" />
       </section>
 
       <ReadingCompleteButton />

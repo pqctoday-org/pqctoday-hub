@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -85,6 +86,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             because public keys and certificates are already public.
           </p>
         </div>
+        <SectionQuestions section="why-code-signing-matters" />
       </section>
 
       {/* Section 2: Supply Chain Risk & the Quantum Amplifier */}
@@ -231,6 +233,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             verification to certificate chain management.
           </p>
         </div>
+        <SectionQuestions section="supply-chain-risk" />
       </section>
 
       {/* Section 3: Classical vs PQC Code Signing */}
@@ -333,6 +336,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             </p>
           </div>
         </div>
+        <SectionQuestions section="classical" />
       </section>
 
       {/* Section 4: Code Signing Certificate Chains */}
@@ -404,6 +408,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             </p>
           </div>
         </div>
+        <SectionQuestions section="code-signing-certificate-chains" />
       </section>
 
       {/* Section 5: Package Manager Signing */}
@@ -483,6 +488,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             </p>
           </div>
         </div>
+        <SectionQuestions section="packages" />
       </section>
 
       {/* Section 6: Sigstore & Keyless Signing */}
@@ -547,6 +553,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             </div>
           </div>
         </div>
+        <SectionQuestions section="sigstore" />
       </section>
 
       {/* Section 7: Secure Boot & Firmware Signing */}
@@ -694,6 +701,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             .
           </p>
         </div>
+        <SectionQuestions section="secure-boot" />
       </section>
 
       {/* CTA */}

@@ -7,6 +7,7 @@
  * owner's section component via sectionRegistry.ts (build spec §4). Authors
  * never edit this file.
  */
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import { Link } from 'react-router'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -149,6 +150,7 @@ export const CertIntroduction = ({
             icon={<Icon size={20} className="text-primary" />}
           >
             <Component />
+            <SectionQuestions section={section.id} />
           </LearnSection>
         )
       })}

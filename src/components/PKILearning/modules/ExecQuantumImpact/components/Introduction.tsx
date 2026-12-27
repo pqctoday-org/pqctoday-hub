@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -82,6 +83,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </div>
           </div>
         </div>
+        <SectionQuestions section="why-it-matters" />
       </section>
 
       {/* Section 2: Why Now? */}
@@ -211,6 +213,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             .
           </p>
         </div>
+        <SectionQuestions section="what-to-learn" />
       </section>
 
       {/* Section 2B: Business Services vs. Protected Assets & Educational Checklists */}
@@ -306,6 +309,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             ))}
           </div>
         </div>
+        <SectionQuestions section="service-checklists" />
       </section>
 
       {/* Section 3: What You Will Learn */}
@@ -396,6 +400,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </div>
           </div>
         </div>
+        <SectionQuestions section="how-to-act" />
       </section>
 
       {/* Workshop CTA */}
