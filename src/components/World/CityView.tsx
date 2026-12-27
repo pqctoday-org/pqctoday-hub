@@ -39,6 +39,7 @@ import {
   type QuantumFocus,
 } from './worldCrypto'
 import { personaBuildingIds, roleDecisionForBuilding } from './worldPersona'
+import { createSpeedCheck, readCityChoice, saveCityChoice, type CityChoice } from './citySpeed'
 import { buildWorldSearchIndex, type WorldSearchEntry } from './worldSearch'
 
 const MobileCityMap = lazy(() =>
@@ -156,6 +157,18 @@ export function CityView({
     zoom: (factor: number) => void
   } | null>(null)
   const [webglFallback, setWebglFallback] = useState(false)
+  // The flat map can also be chosen, when the 3D City turns out to be slow on this computer.
+  const [choice, setChoice] = useState<CityChoice | null>(readCityChoice)
+  const [slow, setSlow] = useState(false)
+  const flatMap = webglFallback || choice === 'flat'
+  const offerFlatMap = slow && choice === null && !flatMap
+  const focusBackTo3d = useRef(false)
+  const chooseView = (next: CityChoice) => {
+    saveCityChoice(next)
+    setChoice(next)
+    setHover(null)
+    focusBackTo3d.current = next === 'flat'
+  }
   const [hover, setHover] = useState<{
     id: string
     /** Set over a driverless cab, robot or drone: its own name, shown in place of the building. */
@@ -286,7 +299,7 @@ export function CityView({
   }, [filter, linkedIds, selectedId, highlightIds, quantumFocus, mode])
 
   useEffect(() => {
-    if (webglFallback) return
+    if (flatMap) return
     const mount = mountRef.current
     if (!mount) return
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -383,10 +396,7 @@ export function CityView({
     }
     // Continuous ocean water plane surrounding the sculpted island coastline.
     const WATER_Y = -0.2
-    const sea = new THREE.Mesh(
-      new THREE.PlaneGeometry(900, 900),
-      paint(PALETTE.water)
-    )
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), paint(PALETTE.water))
     sea.rotation.x = -Math.PI / 2
     sea.position.set(10, WATER_Y, 4)
     sea.receiveShadow = true
@@ -713,13 +723,20 @@ export function CityView({
     const loader = new GLTFLoader()
     const cache = new Map<string, Promise<THREE.Object3D>>()
     const loaded: THREE.Object3D[] = []
+    /** Models still on their way. */
+    let loading = 0
     const model = (name: string) => {
       let p = cache.get(name)
       if (!p) {
+        loading++
         p = loader.loadAsync(`${MODEL_DIR}${name}.glb`).then((gltf) => {
           loaded.push(gltf.scene)
           return gltf.scene
         })
+        const arrived = () => {
+          loading--
+        }
+        p.then(arrived, arrived)
         cache.set(name, p)
       }
       return p
@@ -1319,8 +1336,10 @@ export function CityView({
     const scratchM = new THREE.Matrix4()
     const scratchOut = new THREE.Matrix4()
     let lastTickNow = trainStart
+    const checkSpeed = createSpeedCheck()
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick)
+      if (checkSpeed(now, loading > 0 || document.hidden) === 'slow') setSlow(true)
       const dt = Math.min(0.05, Math.max(0, (now - lastTickNow) / 1000))
       lastTickNow = now
       if (!reducedMotion && !document.hidden) {
@@ -1522,7 +1541,7 @@ export function CityView({
       renderer.forceContextLoss()
       renderer.domElement.remove()
     }
-  }, [facts, webglFallback])
+  }, [facts, flatMap])
 
   // Tour: each stop glides to its building and opens its panel.
   const goTour = (i: number | null) => {
@@ -1598,12 +1617,20 @@ export function CityView({
     : null
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      {webglFallback ? (
-        <div className="flex h-full flex-col overflow-y-auto bg-background pt-28">
-          <p className="mx-auto mb-2 max-w-xl rounded-xl border border-border bg-card px-3 py-1.5 text-center text-xs text-fg2">
-            3D WebGL view is unavailable on this device — showing the interactive 2D city map.
-          </p>
+    <div
+      className={`relative h-full w-full overflow-hidden ${flatMap ? 'flex flex-col pt-16' : ''}`}
+    >
+      {flatMap ? (
+        <div
+          className={`order-2 flex min-h-0 flex-1 flex-col overflow-y-auto bg-background ${
+            explainer ? 'mt-14' : 'mt-2'
+          }`}
+        >
+          {webglFallback && (
+            <p className="mx-auto mb-2 max-w-xl rounded-xl border border-border bg-card px-3 py-1.5 text-center text-xs text-fg2">
+              3D WebGL view is unavailable on this device — showing the interactive 2D city map.
+            </p>
+          )}
           <Suspense
             fallback={
               <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
@@ -1656,13 +1683,40 @@ export function CityView({
           data-testid="city-context-banner"
           data-building-open={selected ? 'true' : 'false'}
           className={
-            selected
-              ? 'pointer-events-none absolute left-16 right-[calc(min(390px,92vw)+1.5rem)] top-16 z-30 flex flex-col items-center gap-1.5'
-              : 'pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5'
+            flatMap
+              ? `pointer-events-none z-30 order-1 flex shrink-0 flex-col items-center gap-1.5 pl-32 ${
+                  selected ? 'pr-[calc(min(390px,92vw)+1.5rem)]' : 'pr-32'
+                }`
+              : selected
+                ? 'pointer-events-none absolute left-16 right-[calc(min(390px,92vw)+1.5rem)] top-16 z-30 flex flex-col items-center gap-1.5'
+                : 'pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5'
           }
         >
           <p className="glass-panel pointer-events-auto flex max-w-[740px] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
-            {mode === 'normal' ? (
+            {offerFlatMap ? (
+              <>
+                <span role="status">
+                  The 3D City is running slowly on this computer. The flat map has the same places
+                  and stories.
+                </span>
+                <Button
+                  variant="link"
+                  type="button"
+                  className="h-auto p-0 text-xs font-bold"
+                  onClick={() => chooseView('flat')}
+                >
+                  Use the flat map
+                </Button>
+                <Button
+                  variant="link"
+                  type="button"
+                  className="h-auto p-0 text-xs font-bold"
+                  onClick={() => chooseView('3d')}
+                >
+                  Keep 3D
+                </Button>
+              </>
+            ) : mode === 'normal' ? (
               <>
                 <span>
                   <span className="font-semibold text-heading">
@@ -1765,7 +1819,27 @@ export function CityView({
           )}
         </div>
       )}
-      {!webglFallback && (
+      {flatMap && !webglFallback && (
+        <div className="glass-panel absolute left-3 top-[4.25rem] z-30 p-1">
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className="min-h-touch"
+            ref={(el) => {
+              // The button that was pressed is gone, so focus moves to the way back.
+              if (el && focusBackTo3d.current) {
+                focusBackTo3d.current = false
+                el.focus()
+              }
+            }}
+            onClick={() => chooseView('3d')}
+          >
+            Back to 3D
+          </Button>
+        </div>
+      )}
+      {!flatMap && (
         <div
           className="glass-panel absolute left-3 top-[4.25rem] z-30 flex flex-col gap-1 p-1"
           role="group"
@@ -1807,6 +1881,8 @@ export function CityView({
         </div>
       )}
       <Legend
+        key={flatMap ? 'flat' : '3d'}
+        startCollapsed={flatMap}
         filter={filter}
         setFilter={setFilter}
         showLinks={showLinks}

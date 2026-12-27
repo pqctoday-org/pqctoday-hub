@@ -19,6 +19,9 @@ test.beforeEach(async ({ page }) => {
       'pqc-version-storage',
       JSON.stringify({ state: { lastSeenVersion: '99.0.0' }, version: 0 })
     )
+    // The software renderer is slow, so the City would offer its flat map: keep 3D here.
+    if (!sessionStorage.getItem('world-city-view-choice') && !location.hash.includes('no-choice'))
+      sessionStorage.setItem('world-city-view-choice', '3d')
   })
 })
 
@@ -232,4 +235,32 @@ test.describe('with the service worker in control', () => {
     await page.reload()
     await expectGlobe()
   })
+})
+
+test('a slow 3D City offers the flat map, keeps it on reload and gives a way back', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.goto('/world?level=city#no-choice')
+  const offer = page.getByRole('button', { name: 'Use the flat map' })
+  await expect(offer).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByRole('button', { name: 'Keep 3D' })).toBeVisible()
+  await offer.click()
+  const map = page.locator('[data-mobile-city-map]')
+  const back = page.getByRole('button', { name: 'Back to 3D' })
+  await expect(map).toBeVisible()
+  await expect(back).toBeFocused()
+
+  // The map opens the same stories as the 3D City.
+  await page.getByRole('button', { name: /^Cabs/ }).click()
+  await page.getByRole('button', { name: 'See what happens: Quantum break' }).click()
+  await expect(page.locator('aside[data-world-story]')).toContainText('false control center')
+  await page.keyboard.press('Escape')
+
+  await page.reload()
+  await expect(map).toBeVisible({ timeout: 60_000 })
+  await back.click()
+  await expect(map).toHaveCount(0)
+  await expect(page.getByRole('group', { name: 'Camera controls' })).toBeVisible()
+  expect(await page.evaluate(() => sessionStorage.getItem('world-city-view-choice'))).toBe('3d')
 })
