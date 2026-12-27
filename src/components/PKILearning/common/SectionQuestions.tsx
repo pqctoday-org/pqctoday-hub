@@ -5,6 +5,7 @@
  * answer behind its question. A native `<details>` keeps it usable by keyboard and by Find in page.
  */
 import React, { useContext } from 'react'
+import { Expander } from '@/components/grammar'
 import { SectionQuestionsContext } from './sectionQuestionsContext'
 
 export interface SectionQuestion {
@@ -28,20 +29,18 @@ export const SectionQuestions: React.FC<SectionQuestionsProps> = ({ section, ite
   const own = (items ?? shared).filter((item) => item.section === section)
   if (own.length === 0) return null
   return (
-    <details className="mt-6 border-t border-border pt-4" data-section-questions={section}>
-      <summary className="type-block-title cursor-pointer max-md:min-h-touch">
-        Common questions ({own.length})
-      </summary>
-      <div className="mt-2 divide-y divide-border">
-        {own.map((item) => (
-          <details key={item.id} id={`q-${item.id}`} className="py-2">
-            <summary className="cursor-pointer text-sm font-medium text-foreground">
-              {item.question}
-            </summary>
-            <p className="mt-2 text-sm text-muted-foreground">{item.answer.join(' ')}</p>
-          </details>
-        ))}
-      </div>
-    </details>
+    <div className="mt-6 border-t border-border pt-4" data-section-questions={section}>
+      <Expander title={`Common questions (${own.length})`}>
+        <div className="mt-2 divide-y divide-border">
+          {own.map((item) => (
+            <div key={item.id} id={`q-${item.id}`} className="py-1">
+              <Expander title={item.question} compact>
+                <p className="mt-1 text-sm text-muted-foreground">{item.answer.join(' ')}</p>
+              </Expander>
+            </div>
+          ))}
+        </div>
+      </Expander>
+    </div>
   )
 }
