@@ -13,6 +13,8 @@ import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSecti
 import { BUILDING_BLOCKS_SECTION } from './data/buildingBlocksSection'
 import { FIRST_ACTIONS_SECTION, WHY_NOW_SECTION } from './data/sourcedSections'
 import { LESSON_TEXT } from './data/lessonText'
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 
 const MODULE_ID = 'pqc-101'
 
@@ -530,6 +532,7 @@ export const PQC101Module: React.FC = () => {
             <h2 className="type-section-title mb-6">{step.title}</h2>
             <div className="space-y-4">
               {step.component}
+              <SectionQuestions section={step.section} items={SECTION_QUESTIONS} />
               <SectionReadControl moduleId={MODULE_ID} sectionId={step.section} />
             </div>
           </section>

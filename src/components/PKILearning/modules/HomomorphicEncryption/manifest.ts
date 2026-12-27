@@ -74,6 +74,7 @@ const manifest: ModuleManifest = {
     { value: 'exercises', label: 'Exercises' },
     { value: 'references', label: 'References' },
     { value: 'tools', label: 'Tools & Products' },
+    { value: 'qa', label: 'Q&A' },
   ],
   startHere: {
     step: 'fhe-concepts',

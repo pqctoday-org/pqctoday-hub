@@ -3,6 +3,8 @@
  * "Hybrid or pure PQC" — the risks on each side, then who recommends what.
  * Every statement is taken from the library document it links to.
  */
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { ShieldAlert, Landmark, Lock, Fingerprint, Layers, FlaskConical } from 'lucide-react'
@@ -376,6 +378,7 @@ export const HybridRisks: React.FC = () => (
         <RiskList items={COMMON_RISKS} />
       </div>
     </div>
+    <SectionQuestions section="hybrid-risks" items={SECTION_QUESTIONS} />
   </section>
 )
 
@@ -434,5 +437,6 @@ export const HybridPositions: React.FC = () => (
         </table>
       </div>
     </div>
+    <SectionQuestions section="who-recommends" items={SECTION_QUESTIONS} />
   </section>
 )

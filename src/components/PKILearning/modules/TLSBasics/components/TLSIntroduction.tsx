@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -53,6 +55,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <li>Compare overhead of classical, hybrid, and PQC TLS configurations quantitatively</li>
           <li>Configure a web server for hybrid PQC TLS key exchange</li>
         </ol>
+        <SectionQuestions section="before-you-start" items={SECTION_QUESTIONS} />
       </section>
 
       {/* What is TLS 1.3? */}
@@ -109,6 +112,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             </ul>
           </div>
         </div>
+        <SectionQuestions section="what-is-tls-13" items={SECTION_QUESTIONS} />
       </section>
 
       {/* The Handshake */}
@@ -126,6 +130,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         </p>
         <TLSHandshakeDiagram />
         <TLSKeyShareBudget />
+        <SectionQuestions section="handshake" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Cipher Suites Explained */}
@@ -174,6 +179,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             </span>
           </div>
         </div>
+        <SectionQuestions section="ciphers" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Key Exchange */}
@@ -219,6 +225,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             </p>
           </div>
         </div>
+        <SectionQuestions section="key-exchange" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Key Schedule */}
@@ -273,6 +280,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             with no prior session, the PSK input is zero.
           </p>
         </div>
+        <SectionQuestions section="key-schedule" items={SECTION_QUESTIONS} />
       </section>
 
       {/* HelloRetryRequest */}
@@ -343,6 +351,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           X25519MLKEM768 only to observe an HRR. Set the client to ML-KEM-1024 only and the server
           to X25519 only to observe a handshake failure with no common group.
         </p>
+        <SectionQuestions section="hello-retry-request" items={SECTION_QUESTIONS} />
       </section>
 
       {/* PQC in TLS */}
@@ -396,6 +405,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
         >
           Try It in the Simulator <ArrowRight size={16} />
         </RoleButton>
+        <SectionQuestions section="pqc-tls" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Certificate Overhead Mitigations */}
@@ -540,6 +550,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             Google Security Blog: Quantum-safe HTTPS <ExternalLink size={11} />
           </a>
         </div>
+        <SectionQuestions section="certificates" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Encrypted Client Hello */}
@@ -585,6 +596,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             site&apos;s ECH configuration, which this lesson does not assume is post-quantum.
           </p>
         </div>
+        <SectionQuestions section="encrypted-client-hello" items={SECTION_QUESTIONS} />
       </section>
 
       <ReadingCompleteButton />

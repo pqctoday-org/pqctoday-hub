@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import React from 'react'
 import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -75,6 +77,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             structure.
           </p>
         </div>
+        <SectionQuestions section="qubits-superposition" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Shor's Algorithm */}
@@ -166,6 +169,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             do not help because Shor&apos;s algorithm scales polynomially.
           </p>
         </div>
+        <SectionQuestions section="shors-algorithm" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Grover's Algorithm */}
@@ -264,6 +268,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             AES-128 derived from the 64-bit figure.
           </p>
         </div>
+        <SectionQuestions section="grovers-algorithm" items={SECTION_QUESTIONS} />
       </section>
 
       {/* CRQC Timeline */}
@@ -353,6 +358,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             </p>
           </div>
         </ReaderSubsection>
+        <SectionQuestions section="crqc" items={SECTION_QUESTIONS} />
       </ReaderSection>
 
       {/* HNDL Attack Model */}
@@ -422,6 +428,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           </p>
         </div>
         <UnresolvedEstimatesNotice detail="oneFigure" className="mt-3" />
+        <SectionQuestions section="hndl" items={SECTION_QUESTIONS} />
       </section>
 
       {/* HNFL Attack Model */}
@@ -519,6 +526,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             5 workshop to calculate your credential migration window.
           </p>
         </div>
+        <SectionQuestions section="security-levels" items={SECTION_QUESTIONS} />
       </section>
 
       {/* CTA */}

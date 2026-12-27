@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -195,6 +197,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           connection; the figures above are a component model, not measured connection times or a
           universal client-size limit.
         </p>
+        <SectionQuestions section="cert-bloat" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 2: How Merkle Tree Certificates Work */}
@@ -298,6 +301,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             root
           </div>
         </div>
+        <SectionQuestions section="how-mtc-works" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 3: MTC Architecture */}
@@ -365,6 +369,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </p>
           </div>
         </div>
+        <SectionQuestions section="mtc-architecture" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 4: Certificate Types & Tradeoffs */}
@@ -452,6 +457,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
         </div>
+        <SectionQuestions section="cert-types" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 4.2: Adoption tension */}
@@ -525,6 +531,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </li>
           </ul>
         </div>
+        <SectionQuestions section="adoption-tension" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 4.5: Advanced — Signatureless Certificates */}
@@ -667,6 +674,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             better than air-gapped or intermittently connected devices.
           </div>
         </div>
+        <SectionQuestions section="landmark-certs" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Section 5: IETF Standardization */}
@@ -781,6 +789,7 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             </ul>
           </div>
         </div>
+        <SectionQuestions section="ietf-status" items={SECTION_QUESTIONS} />
       </section>
 
       {/* CTA */}

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import { KeyEncodingSizingExercise } from '@/components/ui/KeyEncodingSizingExercise'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
@@ -207,6 +209,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
+        <SectionQuestions section="hsm-architecture" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* Section 2: PKCS#11 v3.2 PQC Mechanisms */}
@@ -347,6 +350,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             ])}
           />
         </div>
+        <SectionQuestions section="pkcs11" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* Section 3: On-Prem HSM PQC Deep Dive */}
@@ -638,6 +642,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
+        <SectionQuestions section="vendors" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* Section 4: Cloud HSM PQC Deep Dive */}
@@ -1070,6 +1075,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
+        <SectionQuestions section="cloud-hsm-deep-dive" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* Section 5: Side-Channel Attack Surfaces */}
@@ -1196,6 +1202,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
+        <SectionQuestions section="side-channel-attack-surfaces" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* Section 6: HSM Firmware Migration */}
@@ -1528,6 +1535,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </p>
           </div>
         </div>
+        <SectionQuestions section="migration" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* Section 7: Stateful Signature State in HSMs */}
@@ -1634,6 +1642,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             </p>
           </div>
         </div>
+        <SectionQuestions section="stateful-signature-state" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -1642,6 +1651,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
         title={HARDWARE_MAINTENANCE_SECTION.title}
       >
         <SourcedSectionBody section={HARDWARE_MAINTENANCE_SECTION} />
+        <SectionQuestions section="hardware-maintenance" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* Try Workshop CTA */}

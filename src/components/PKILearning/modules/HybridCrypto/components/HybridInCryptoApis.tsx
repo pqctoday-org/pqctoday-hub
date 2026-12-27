@@ -5,6 +5,8 @@
  * which libraries and APIs now offer hybrid as one algorithm or mechanism.
  * Every statement comes from the library document it links to.
  */
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { Link } from 'react-router'
@@ -419,5 +421,6 @@ export const HybridInCryptoApis: React.FC = () => (
         </p>
       </div>
     </div>
+    <SectionQuestions section="crypto-apis" items={SECTION_QUESTIONS} />
   </ReaderSection>
 )

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -201,6 +203,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             “ML-DSA vs SLH-DSA” below.
           </Ours>
         </div>
+        <SectionQuestions section="where-time-goes" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* 2 — Building blocks */}
@@ -244,6 +247,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             can check by hand and an NTT butterfly network diagram.
           </p>
         </div>
+        <SectionQuestions section="building-blocks" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* 3 — Models */}
@@ -315,6 +319,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             Cortex-A53 and A55 do not implement them.
           </Cited>
         </div>
+        <SectionQuestions section="acceleration-models" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* 4 — Arm generations */}
@@ -397,6 +402,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             across all seven platforms, then inspect the older focused Arm/FPGA experiments.
           </p>
         </div>
+        <SectionQuestions section="arm-generations" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <LearnSection
@@ -455,6 +461,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             not implied by these CPU numbers and need their own workload and evidence.
           </p>
         </div>
+        <SectionQuestions section="amd64-instructions" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* 4b — What we built */}
@@ -554,6 +561,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             </Ours>
           </ReaderSubsection>
         </div>
+        <SectionQuestions section="our-arm-work" items={SECTION_QUESTIONS} />
       </ReaderSection>
 
       <LearnSection
@@ -626,6 +634,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             .
           </p>
         </div>
+        <SectionQuestions section="hybrid-mechanisms" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* 5 — ML-DSA vs SLH-DSA */}
@@ -704,6 +713,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             while the faster i.MX 95 managed {SIGN_BENCH_0926[6].ops.mx95} in software.
           </Ours>
         </div>
+        <SectionQuestions section="mldsa-vs-slhdsa" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* 6 — FPGA limits */}
@@ -818,6 +828,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             Workshop steps 4 and 5 turn these into interactive labs.
           </p>
         </div>
+        <SectionQuestions section="fpga-limits" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* 6b — Crypto agility */}
@@ -963,6 +974,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             ))}
           </div>
         </div>
+        <SectionQuestions section="crypto-agility" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       {/* 7 — GPU, ASIC, NPU */}
@@ -1321,6 +1333,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             </Cited>
           </ReaderSubsection>
         </div>
+        <SectionQuestions section="gpu-asic-npu" items={SECTION_QUESTIONS} />
       </ReaderSection>
 
       {/* 8 — Lessons */}
@@ -1363,6 +1376,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             end to end, under concurrency, against the best CPU path — not the reference code.
           </p>
         </div>
+        <SectionQuestions section="lessons" items={SECTION_QUESTIONS} />
       </LearnSection>
 
       <div className="text-center">

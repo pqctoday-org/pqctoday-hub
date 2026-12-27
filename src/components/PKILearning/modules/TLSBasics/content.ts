@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'tls-basics',
   version: '1.1.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 203'),
@@ -60,6 +60,8 @@ export const content: ModuleContent = {
     getStandard('RFC 9180'),
     getStandard('RFC-8032'),
     getStandard('RFC-8410'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('RFC-9851-TLS-1-2-is-in-Feature-Freeze'),
   ],
 
   algorithms: [

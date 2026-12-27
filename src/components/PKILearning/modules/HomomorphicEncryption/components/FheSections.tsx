@@ -762,11 +762,12 @@ export const FheQuantumSection: React.FC = () => (
       </h3>
       <p className="text-xs text-muted-foreground">
         Lattice FHE has <strong>no known quantum break</strong>. It rests on the (Ring-)Learning
-        With Errors family behind ML-KEM; for a stated post-quantum level, pick parameters from the
-        quantum-security tables in the community&apos;s 2024 Security Guidelines for Implementing
-        Homomorphic Encryption, because common defaults target classical 128-bit security. FHE
-        schemes themselves are not NIST-standardized. An FHE <em>deployment</em> is a different
-        matter, because the parts around the scheme are usually still classical:
+        With Errors family behind ML-KEM; for a stated post-quantum level, pick parameters from
+        tables computed for an attacker with a quantum computer, such as the
+        &ldquo;Post-quantum&rdquo; tables in the community&apos;s 2018 Homomorphic Encryption
+        Standard v1.1, because common defaults target classical 128-bit security. FHE schemes
+        themselves are not NIST-standardized. An FHE <em>deployment</em> is a different matter,
+        because the parts around the scheme are usually still classical:
       </p>
       <p className="text-xs text-muted-foreground">
         The UK ICO says the security of most HE schemes rests on hard mathematical problems
