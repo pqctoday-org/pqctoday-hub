@@ -563,7 +563,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'you-use-ml-kem-versus-ml-dsa',
     question: 'When should you use ML-KEM versus ML-DSA or SLH-DSA inside a cloud KMS?',
     answer: [
-      'No, they serve different jobs inside a cloud key management service (KMS): ML-KEM establishes shared secret keys, whereas ML-DSA and SLH-DSA create and verify digital signatures.',
+      'They serve different jobs inside a cloud key management service (KMS): ML-KEM establishes shared secret keys, whereas ML-DSA and SLH-DSA create and verify digital signatures.',
       'AWS states that an ML-KEM key pair seals, or encapsulates, a shared secret with the public key so the KMS private key can unlock, or decapsulate, it.',
       'For digital signatures, NIST designates lattice-based ML-DSA (FIPS 204) as the primary standard, while stateless hash-based SLH-DSA (FIPS 205) serves as a backup built on different math.',
       'The UK NCSC notes that ML-DSA suits general signing, while SLH-DSA trades larger signatures and slower speed for hash-based security in software and firmware signing.',

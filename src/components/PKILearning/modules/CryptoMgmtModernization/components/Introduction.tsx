@@ -85,12 +85,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <StatTile
               label="Application Software — OMB M-23-02 inventory"
               value="Annual"
-              note="US federal agencies must submit a prioritized cryptographic inventory, excluding national security systems, annually until 2035 or as directed by superseding guidance (M-23-02 §II.A, Nov 2022)."
+              note="US federal agencies must submit a prioritized cryptographic inventory, excluding national security systems, annually until 2035 or as directed by superseding guidance (M-23-02 §II.A, Nov 2022). OMB M-26-15 (June 2026) adds a required PQC migration plan and the objective of mitigating as much quantum risk as feasible by 31 December 2030."
             />
             <StatTile
               label="Key Material — CNSA 2.0 deadlines"
               value="2030 / 2031"
-              note="CNSSP 15 requires new NSS acquisitions to be CNSA 2.0-compliant from 1 Jan 2027, phases out equipment and services that cannot support CNSA 2.0 by 31 Dec 2030 unless excepted, and mandates CNSA 2.0 algorithms by 31 Dec 2031 unless otherwise noted (NSA CNSA 2.0 FAQ Ver. 2.2, October 2026). Earlier category dates remain historical context; use the current FAQ for planning."
+              note="CNSSP 15, the US cryptographic policy for National Security Systems (NSS), requires new NSS acquisitions to be CNSA 2.0-compliant from 1 Jan 2027, phases out equipment and services that cannot support CNSA 2.0 by 31 Dec 2030 unless excepted, and mandates CNSA 2.0 algorithms by 31 Dec 2031 unless otherwise noted (NSA CNSA 2.0 FAQ Ver. 2.2, October 2026). Earlier category dates remain historical context; use the current FAQ for planning."
             />
           </div>
           <Quote cite="NIST CSWP.39 (upd1) §5, Considerations for Achieving Crypto Agility (December 2025, updated June 2026)">
@@ -387,7 +387,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       )
                     </div>
                   </td>
-                  <td className="p-2">Operating model &mdash; RACI, ownership, skills</td>
+                  <td className="p-2">
+                    Operating model &mdash; RACI (who is responsible, accountable, consulted and
+                    informed), ownership, skills
+                  </td>
                   <td className="p-2">&ldquo;Who owns it?&rdquo;</td>
                 </tr>
               </tbody>
@@ -422,8 +425,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div className="p-4">
               <div className="font-bold text-primary mb-1">Certificates &amp; PKI</div>
               <p className="text-xs text-muted-foreground">
-                Discovery via CT-log ingest, ACME/EST/CMP inventories, internal CA enumeration,
-                passive TLS scanning. Lives mostly in the Lifecycle pillar (CLM).
+                Discovery via public Certificate Transparency (CT) logs, inventories from enrollment
+                protocols (ACME, EST, CMP), lists from internal certificate authorities (CAs), and
+                passive TLS scanning. Lives mostly in the Lifecycle pillar, certificate lifecycle
+                management (CLM).
               </p>
             </div>
             <div className="p-4">
@@ -445,8 +450,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div className="p-4">
               <div className="font-bold text-status-warning mb-1">Key Material</div>
               <p className="text-xs text-muted-foreground">
-                Keys, secrets, and HSM/KMS entries. CPM tracks inventory and policy enforcement;
-                technical depth (hierarchies, KMIP, envelope encryption) stays in{' '}
+                Keys, secrets, and HSM/KMS entries. Discovery via HSM and KMS key listings and scans
+                that locate credentials in code and files. CPM tracks inventory and policy
+                enforcement; technical depth (hierarchies, KMIP, envelope encryption) stays in{' '}
                 <Link to="/learn/kms-pqc" className="underline">
                   LM-024 KMS &amp; PQC
                 </Link>
@@ -513,7 +519,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <FileBadge size={18} className="text-status-warning mt-0.5" />
               <div>
                 <div className="font-bold text-foreground text-sm mb-1">
-                  FIPS 140-3 Level 3 tracking is a continuous program, not an audit
+                  FIPS 140-3 validation tracking is a continuous program, not a one-time audit
                 </div>
                 <p className="text-xs text-muted-foreground">
                   When a validated module is revalidated, the CMVP Management Manual (section
@@ -548,9 +554,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   documentation of SP 800-90B conformance where it applies, but a module certificate
                   can still say little about key strength: certificate #4985 (OpenSSL FIPS Provider)
                   carries the caveat &ldquo;No assurance of the minimum strength of generated SSPs
-                  (e.g., keys).&rdquo; Read the caveat and the Security Policy to see which entropy
-                  source the module uses and whether that source holds an ESV certificate; do not
-                  infer entropy quality from the module certificate alone.
+                  (e.g., keys).&rdquo; SSPs are sensitive security parameters, such as keys. Read
+                  the caveat and the Security Policy to see which entropy source the module uses and
+                  whether that source holds an ESV certificate; do not infer entropy quality from
+                  the module certificate alone.
                 </p>
                 <p className="text-xs text-muted-foreground mt-2">
                   How much randomness an operation needs is set per algorithm, not by a general rule
@@ -585,7 +592,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   <Link to="/learn/entropy-randomness" className="underline">
                     Entropy &amp; Randomness (LM-009)
                   </Link>{' '}
-                  covers the technical depth; the CMM process obligation is to track and close the
+                  covers the technical depth; the CPM process obligation is to track and close the
                   status gap.
                 </p>
               </div>
@@ -613,7 +620,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   endpoints still negotiating deprecated suites.
                 </p>
                 <p className="text-xs text-muted-foreground mt-2">
-                  The CMM Assurance pillar must maintain a{' '}
+                  The CPM Assurance pillar must maintain a{' '}
                   <strong>standards-watch subscription</strong> across the relevant bodies: IETF RFC
                   Obsoletes/Updates, NIST SP 800-131A revision cycle, NSA CNSA suite announcements,
                   CA/B Forum ballot outcomes, ETSI TS 119 312, BSI TR-02102, and ANSSI RGS. When a
@@ -752,8 +759,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="bg-accent/5 rounded-lg p-3 border border-accent/20">
             <div className="text-xs font-bold text-accent mb-1">Canonical worked examples</div>
             <p className="text-xs text-muted-foreground">
-              <strong>CLM quarterly review:</strong> shadow-cert count trend, % certs auto-renewed,
-              root-CA rotation readiness, 47-day-cadence simulation. <br />
+              <strong>CLM quarterly review:</strong> trend in the number of shadow certificates
+              (certificates missing from the inventory), % certs auto-renewed, root-CA rotation
+              readiness, 47-day-cadence simulation. <br />
               <strong>FIPS monthly monitor:</strong> CMVP validation status diff, CAVP re-validation
               backlog, IG-update applicability check, MIP-queue tracking.
             </p>
@@ -772,8 +780,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Five potential operational benefit streams do not depend on CRQC arrival. Whether they
-            outweigh program costs depends on the selected scope and assumptions.
+            Five potential operational benefit streams do not depend on when a cryptographically
+            relevant quantum computer (CRQC) arrives. Whether they outweigh program costs depends on
+            the selected scope and assumptions.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
             <div className="p-3">
@@ -1279,7 +1288,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <h2 className="type-section-title">Where this module sits</h2>
         </div>
         <p className="text-xs text-muted-foreground">
-          Pair CMM with{' '}
+          Pair CPM with{' '}
           <Link to="/learn/crypto-agility" className="underline">
             Crypto Agility (LM-007)
           </Link>{' '}

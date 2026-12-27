@@ -437,7 +437,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How does EUCC fit with the EU Cyber Resilience Act and eIDAS 2.0, and does EUCC automatically satisfy CRA conformity for critical products?',
     answer: [
-      'No, holding an EUCC certificate does not automatically satisfy Cyber Resilience Act conformity for critical products.',
+      'Holding an EUCC certificate does not automatically satisfy Cyber Resilience Act conformity for critical products.',
       'Under the Cyber Resilience Act, a European cybersecurity certificate grants a presumption of conformity only if the European Commission specifies that scheme in a delegated act.',
       'Critical products require third-party conformity assessment, which can use a specified European cybersecurity certification scheme at assurance level substantial or higher.',
       'Under eIDAS 2.0, the European digital identity regulation, EUCC also provides state-of-the-art guidance for certifying qualified electronic signature and seal creation devices.',
@@ -484,7 +484,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       "How do testing labs evaluate a chip's cryptography, and when do they use power probes, electromagnetic probes, and lasers?",
     answer: [
-      'Yes, for high-assurance security chips, testing labs combine functional testing with physical attacks using power probes, electromagnetic probes, and lasers.',
+      'For high-assurance security chips, testing labs combine functional testing with physical attacks using power probes, electromagnetic probes, and lasers.',
       'Labs first check that security interfaces work as specified, then run vulnerability tests matched to the AVA_VAN attack-resistance level chosen in the Security Target.',
       'For smartcards and security chips, often targeting AVA_VAN.5 for high attack resistance, evaluators measure power consumption and electromagnetic radiation to check for leaked secrets.',
       'Evaluators also use perturbation equipment such as power glitching and lasers to inject faults during cryptographic operations and verify that the chip resists key extraction.',

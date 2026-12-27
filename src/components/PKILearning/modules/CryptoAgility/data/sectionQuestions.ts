@@ -556,7 +556,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'Why invest in cryptographic agility before a cryptographically relevant quantum computer exists?',
     answer: [
-      'No, security agencies urge organizations to start preparing now because attackers can already collect encrypted data today to decrypt later.',
+      'Security agencies urge organizations to start preparing now because attackers can already collect encrypted data today to decrypt later.',
       'NIST notes that cryptographic transitions historically take decades, and the UK National Cyber Security Centre says migration spans multiple leadership cycles.',
       'The UK agency also sets a target route to full migration by 2035 and notes that many organizations will face regulatory requirements.',
       'Even without quantum computers, the Canadian Centre for Cyber Security notes that breakthroughs in research and computing can leave algorithms weaker than their intended design.',

@@ -313,7 +313,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'What does ML-DSA do versus ML-KEM in a post-quantum PKI, and can ML-KEM sign a certificate?',
     answer: [
-      'No, ML-KEM cannot sign certificates because it is a key encapsulation mechanism that establishes a shared secret key, whereas ML-DSA generates and verifies digital signatures.',
+      'ML-KEM cannot sign certificates because it is a key encapsulation mechanism that establishes a shared secret key, whereas ML-DSA generates and verifies digital signatures.',
       'In a post-quantum public key infrastructure, RFC 9881 uses ML-DSA to sign and verify X.509 certificates and certificate revocation lists.',
       "By contrast, RFC 9935 restricts an ML-KEM certificate's key usage solely to key encipherment, so its public key establishes shared secrets instead of signing certificates.",
       "An ML-KEM public key can therefore appear only as a certificate's subject public key, while a signature algorithm such as ML-DSA signs the certificate itself.",
@@ -466,7 +466,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'merkle-tree-certificates-they-still-x-509',
     question: 'What are Merkle Tree Certificates, and are they still X.509 certificates?',
     answer: [
-      'Yes, Merkle Tree Certificates are still X.509 certificates, the standard digital format for website identities, adapted to integrate public logging with certificate issuance.',
+      'Merkle Tree Certificates are still X.509 certificates, the standard digital format for website identities, adapted to integrate public logging with certificate issuance.',
       'Instead of signing every certificate separately, a certificate authority signs one batch tree head, and each certificate carries a small proof of inclusion.',
       'Google Chrome is developing Merkle Tree Certificates with industry partners instead of adding traditional post-quantum X.509 certificates to its public root store.',
       "Let's Encrypt plans to support Merkle Tree Certificates for post-quantum web security and aims for general availability in early February 2027.",

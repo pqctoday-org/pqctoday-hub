@@ -20,7 +20,7 @@ export const SYSTEMS_ENGINEERING_PRACTICE_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0928-02',
-          text: 'NIST SP 800-37 states that defining clear, consistent, and unambiguous security and privacy requirements early in the system development life cycle, in collaboration with senior leaders, and integrating them into acquisition processes is important for executing the RMF.',
+          text: 'NIST SP 800-37 states that defining clear, consistent, and unambiguous security and privacy requirements early in the system development life cycle, in collaboration with senior leaders, and integrating them into acquisition processes is important for executing the Risk Management Framework (RMF).',
           sourceId: 'NIST SP 800-37',
           edition: 'Risk Management Framework for Information Systems and Organizations, 2018-12',
           locator: 'PDF p. 45',

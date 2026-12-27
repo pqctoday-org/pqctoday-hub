@@ -173,7 +173,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
     mission:
       'Open standards body for Internet protocols, operating via rough consensus and running code. No membership fee — any individual can participate. Key home for integrating NIST PQC algorithms into Internet protocols (TLS, CMS, SSH, JOSE, COSE).',
     decisionMaking:
-      'Working Groups (WGs) produce Internet-Drafts (I-D) → Proposed Standard (RFC, after IESG review) → Internet Standard. Key PQC WGs: PQUIP (post-quantum use in protocols, coordination), LAMPS (PKIX/CMS PQC), TLS (X25519MLKEM768), COSE (IoT), SSHM (SSH; hybrid key exchange).',
+      'Working Groups (WGs) produce Internet-Drafts (I-D) → Proposed Standard (RFC, after IESG review) → Internet Standard. Key PQC WGs: PQUIP (post-quantum use in protocols, coordination; now concluded), LAMPS (PKIX/CMS PQC), TLS (X25519MLKEM768), COSE (IoT), SSHM (SSH; hybrid key exchange).',
     keyPqcOutputs: [
       'RFC 9629 (KEM Algorithms in CMS, LAMPS WG)',
       'RFC 9882 (ML-DSA in CMS)',
@@ -627,7 +627,7 @@ export const CHAIN_SCENARIOS: ChainScenario[] = [
         label: 'FIPS 203, 204 and 205',
         body: 'NIST',
         description:
-          'FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA), published in August 2024, are the technical specifications a cloud service implements. NIST IR 8547, the transition plan (final, October 2026; it replaced the November 2024 draft), gives the timeline: it deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST standards and guidelines after 2035.',
+          'FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA), published in August 2024, are the technical specifications a cloud service implements. NIST IR 8547, the transition plan (final, October 2026; it replaced the November 2024 draft), gives the timeline: it deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST standards and guidelines after 2035. Federal high value assets and high impact systems move earlier under OMB M-26-15: key establishment by 31 December 2030 and digital signatures by 31 December 2031.',
       },
       {
         id: 'acvp-cert',
