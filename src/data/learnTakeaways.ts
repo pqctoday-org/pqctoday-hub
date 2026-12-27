@@ -159,7 +159,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-029/s:secure-boot':
     'Boot trust chains start at immutable roots, and because deployed verification is often hard to update, firmware signing is a critical PQC migration target.',
   'LM-029/s:sigstore':
-    'Sigstore replaces long-term developer keys with identity-based ephemeral signing, yet PQC migration still requires coordinated updates across clients, Fulcio, Rekor, and verifiers.',
+    'Sigstore replaces long-term developer keys with identity-based ephemeral signing, yet PQC migration still requires coordinated updates across clients, the transparency log, the trust root and verifiers.',
   'LM-034/s:crqc':
     'PQC risk management provides a framework to identify exposed cryptographic assets, score risks, and prioritize migration before quantum computers could break public-key algorithms.',
   'LM-034/s:heatmap':

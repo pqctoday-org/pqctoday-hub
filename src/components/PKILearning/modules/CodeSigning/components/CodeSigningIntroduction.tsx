@@ -42,10 +42,10 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            <strong>Code signing</strong> is the cryptographic mechanism that guarantees software
-            integrity and publisher authenticity. Every operating system, package manager, and app
-            store relies on digital signatures to ensure that binaries have not been tampered with
-            after publication.
+            <strong>Code signing</strong> is the cryptographic mechanism that shows who signed a
+            piece of software and that it has not changed since it was signed. Every operating
+            system, package manager, and app store relies on digital signatures to ensure that
+            binaries have not been tampered with after publication.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <p className="text-sm font-medium text-foreground/90">
@@ -60,11 +60,11 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
               },
               {
                 t: '3CX Supply Chain (2023)',
-                d: 'Mandiant found that 3CX\u2019s network was first breached through malicious software downloaded from the Trading Technologies website: a tampered X_TRADER installer, signed with the subject \u201cTrading Technologies International, Inc\u201d. The attackers then distributed a trojanized 3CX DesktopApp (18.12.416 and earlier) that 3CX offered for download. Mandiant called it the first time it had seen one software supply chain attack lead to another.',
+                d: 'Mandiant found that 3CX\u2019s network was first breached through malicious software downloaded from the Trading Technologies website: a tampered X_TRADER installer, signed with the subject \u201cTrading Technologies International, Inc\u201d. The attackers then distributed trojanized 3CX DesktopApp builds (Windows 18.12.407 and 18.12.416, and four Mac versions) that 3CX offered for download. Mandiant called it the first time it had seen one software supply chain attack lead to another.',
               },
               {
                 t: 'Codecov Bash Uploader (2021)',
-                d: 'A malicious party gained access to Codecov’s Bash Uploader script and modified it without authorization, so it exported CI-related information to a third-party server. That information could include API keys, deploy keys, passwords and authentication tokens.',
+                d: 'A malicious party gained access to Codecov’s Bash Uploader script and modified it without authorization, so it exported continuous integration (CI) information to a third-party server. That information could include API keys, deploy keys, passwords and authentication tokens.',
               },
             ].map((attack) => (
               <div key={attack.t} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
@@ -78,12 +78,12 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
           </div>
           <p className="text-xs text-muted-foreground">
             These attacks abused the trust users place in how software is built, signed and
-            delivered. Post-quantum code signing must protect not only against today&apos;s threats
-            but also against future signature forgery: once a quantum computer can derive private
-            keys from public keys, an attacker could sign code that verifiers still accept. Unlike{' '}
-            <InlineTooltip term="HNDL">harvest-now-decrypt-later</InlineTooltip>, which concerns
-            encrypted data recorded today, this risk needs nothing to be collected in advance,
-            because public keys and certificates are already public.
+            delivered. Post-quantum code signing would not by itself stop attacks like these. It
+            addresses a different risk, future signature forgery: once a quantum computer can derive
+            private keys from public keys, an attacker could sign code that verifiers still accept.
+            Unlike <InlineTooltip term="HNDL">harvest-now-decrypt-later</InlineTooltip>, which
+            concerns encrypted data recorded today, this risk needs nothing to be collected in
+            advance, because public keys and certificates are already public.
           </p>
         </div>
         <SectionQuestions section="why-code-signing-matters" />
@@ -99,7 +99,7 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            The attacks above are symptoms of deeper structural problems in modern{' '}
+            Software supply chain attacks are symptoms of deeper structural problems in modern{' '}
             <InlineTooltip term="Software Supply Chain">software supply chains</InlineTooltip>. As
             software composition grows more complex, the attack surface expands &mdash; and quantum
             computing threatens to break the cryptographic foundations that hold it together.
@@ -125,11 +125,11 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
               },
               {
                 t: 'Build Provenance & SBOM',
-                d: 'An SBOM documents what goes into a build, but build provenance answers how it was built and who built it. Without cryptographically signed provenance, an attacker can substitute a tampered artifact that passes all hash checks.',
+                d: 'An SBOM (software bill of materials) documents what goes into a build, but build provenance answers how it was built and who built it. Without cryptographically signed provenance, an attacker who can also replace the published hash, or who tampers with the build before the hash is made, can deliver a tampered artifact that passes all hash checks.',
               },
               {
                 t: 'Verification Frameworks',
-                d: 'Frameworks like SLSA and in-toto provide structured approaches to supply chain verification \u2014 defining security levels based on how much of the build pipeline is cryptographically attested. Their guarantees depend entirely on the strength of the underlying signatures.',
+                d: 'Frameworks like SLSA and in-toto provide structured approaches to supply chain verification: SLSA defines security levels for builds, while in-toto records what steps were performed, by whom and in what order. Their guarantees depend entirely on the strength of the underlying signatures.',
               },
             ].map((challenge) => (
               <div key={challenge.t} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
@@ -246,10 +246,11 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Classical code signing relies on <InlineTooltip term="RSA">RSA</InlineTooltip> and{' '}
-            <InlineTooltip term="ECDSA">ECDSA</InlineTooltip>, both of which are vulnerable to{' '}
+            Classical code signing relies on <InlineTooltip term="RSA">RSA</InlineTooltip> and
+            elliptic curve algorithms (<InlineTooltip term="ECDSA">ECDSA</InlineTooltip>, Ed25519
+            and Ed448), all of which are vulnerable to{' '}
             <InlineTooltip term="Shor's Algorithm">Shor&apos;s algorithm</InlineTooltip> on a
-            cryptographically relevant quantum computer.{' '}
+            cryptographically relevant quantum computer, meaning one powerful enough to break them.{' '}
             <InlineTooltip term="NIST">NIST</InlineTooltip> has standardized{' '}
             <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (
             <InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>) and{' '}
@@ -404,7 +405,8 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
               <InlineTooltip term="Time Stamping Authority">
                 Time Stamping Authorities (TSAs)
               </InlineTooltip>{' '}
-              &mdash; a critical dependency for migration.
+              &mdash; a critical dependency for migration, because an attacker who derived a
+              classical TSA&apos;s private key could forge backdated timestamps.
             </p>
           </div>
         </div>
@@ -540,15 +542,13 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-primary mb-1">PQC Migration Path</div>
               <p className="text-xs text-muted-foreground">
-                Sigstore centralizes the CA and the log in{' '}
-                <InlineTooltip term="Fulcio">Fulcio</InlineTooltip> and{' '}
-                <InlineTooltip term="Rekor">Rekor</InlineTooltip>, but migration still needs
-                coordinated change in the signing clients (key generation, signature algorithm,
-                certificate requests), the artifact signatures themselves, the CA chain, the
-                transparency log, and verifiers (algorithm support, trust-root distribution and
-                identity policy). Upgrading Fulcio and Rekor does not change signatures already
-                made, and a client or verifier that does not support the new algorithm cannot use
-                the new ones.
+                Sigstore&apos;s post-quantum design does not upgrade the public service in place. It
+                plans a separate infrastructure stack with separate client APIs, where keyless
+                signing no longer needs a <InlineTooltip term="Fulcio">Fulcio</InlineTooltip>{' '}
+                certificate. Migration still needs coordinated change in the signing clients, the
+                transparency log (<InlineTooltip term="Rekor">Rekor</InlineTooltip>), the trust root
+                and the verifiers. The new stack does not change signatures already made, and a
+                client or verifier that does not support the new algorithm cannot use the new ones.
               </p>
             </div>
           </div>
@@ -670,10 +670,11 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 Compact signatures (LMS-SHA256 H20/W8: 1,776 B in the one-level HSS encoding, 1,772
                 B as a bare LMS signature) and tiny public keys (60 B and 56 B), per RFC 8554
                 &mdash; ideal for hardware-constrained boot ROM. Fast verification (~0.1 ms,
-                indicative). CNSA 2.0 compliant. Security derives solely from hash functions
-                (minimal cryptographic assumptions). Trade-off: the signer must manage a monotonic
-                state counter, and SP 800-208 requires a hardware cryptographic module to hold the
-                key and its state; verification keeps no state.
+                indicative). CNSA 2.0 approves single-tree LMS but does not allow multi-tree HSS.
+                Security derives solely from hash functions (minimal cryptographic assumptions).
+                Trade-off: the signer must keep a counter that only goes up, because signing twice
+                with the same one-time key allows forgeries, and SP 800-208 requires a hardware
+                cryptographic module to hold the key and its state; verification keeps no state.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-success/20">
