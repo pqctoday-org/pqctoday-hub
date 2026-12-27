@@ -13,7 +13,7 @@ export const COLLABORATION_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'S0430-01',
-          text: 'OMB Memorandum M-26-15 states that agencies must establish or update an internal governance structure to oversee PQC migration, requiring defined roles and accountability across leadership teams beyond the CIO and CISO.',
+          text: 'OMB Memorandum M-26-15 states that U.S. federal agencies must establish or update an internal governance structure to oversee PQC migration, requiring defined roles and accountability across leadership teams beyond the CIO and CISO.',
           sourceId: 'OMB-M-26-15',
           edition:
             'OMB Memorandum M-26-15 — Execution of the Migration to Post-Quantum Cryptography, 2026-06',
@@ -21,7 +21,7 @@ export const COLLABORATION_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0430-02',
-          text: 'To create a quantum-readiness roadmap, the authoring agencies encourage organizations to establish a project management team to plan and scope PQC migration, lead inventory creation, and include cybersecurity and privacy risk managers.',
+          text: 'To create a quantum-readiness roadmap, CISA, NSA, and NIST encourage organizations to establish a project management team to plan and scope PQC migration, lead inventory creation, and include cybersecurity and privacy risk managers.',
           sourceId: 'CISA-Quantum-Readiness-Roadmap',
           edition:
             'CISA/NSA/NIST Quantum-Readiness — Migration to Post-Quantum Cryptography, 2023-08',
@@ -58,7 +58,7 @@ export const COLLABORATION_SECTION: SourcedSectionData = {
         },
         {
           id: 'S0430-06',
-          text: 'The CISA/NSA/NIST Quantum-Readiness Roadmap encourages organizations to engage technology vendors and cloud service providers to learn their quantum-readiness roadmaps, including timelines for testing and integrating PQC into products.',
+          text: 'The CISA/NSA/NIST Quantum-Readiness factsheet encourages organizations to engage technology vendors and cloud service providers to learn their quantum-readiness roadmaps, including timelines for testing and integrating PQC into products.',
           sourceId: 'CISA-Quantum-Readiness-Roadmap',
           edition:
             'CISA/NSA/NIST Quantum-Readiness — Migration to Post-Quantum Cryptography, 2023-08',
