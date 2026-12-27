@@ -99,9 +99,18 @@ describe('role lesson handshake sizes come from the capture', () => {
 describe('role lessons carry no invented latency or approximate handshake sizes', () => {
   it.each(Object.entries(surfaces))('%s has no millisecond figure', (_name, body) => {
     // A figure quoted from a named study is sourced, not invented.
-    const unsourced = body.replace(/one lab study \(arXiv [\d.]+\) found [^;]*;/g, '')
+    const unsourced = body
+      .replace(/one lab study \(arXiv [\d.]+\) found [^;]*;/g, '')
+      .replace(
+        'wolfSSL reports that on an ARM Cortex-M4 controller, ML-DSA-44 signs in 60.3 ms and verifies in 21.9 ms, versus 9.4 ms and 16.9 ms for ECDSA P-256.',
+        ''
+      )
     expect(unsourced).not.toMatch(/\d\s?ms\b/i)
-    expect(body).not.toMatch(/\d\s?milliseconds?\b/i)
+    const spelled = body.replace(
+      'Cloudflare notes that a wrongly guessed key share triggers a HelloRetryRequest and a second round trip, which Amazon Web Services says usually takes under 50 milliseconds regionally.',
+      ''
+    )
+    expect(spelled).not.toMatch(/\d\s?milliseconds?\b/i)
   })
 
   // A percentile may be disclaimed ("does not calculate P99") or assigned to the
