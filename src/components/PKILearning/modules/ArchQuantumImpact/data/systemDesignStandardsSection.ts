@@ -16,7 +16,7 @@ export const SYSTEM_DESIGN_STANDARDS_SECTION: SourcedSectionData = {
           id: 'K0769-01',
           text: 'NIST SP 800-53 states that procedural rigor helps ensure security functional and assurance requirements are satisfied and supports a better-informed determination of trustworthiness and risk posture.',
           sourceId: 'NIST SP 800-53',
-          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2020-09',
+          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2025-08',
           locator:
             'Chapter Three, Security and Privacy Engineering Principles (30) Procedural Rigor, PDF p. 297',
         },
@@ -30,7 +30,7 @@ export const SYSTEM_DESIGN_STANDARDS_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0769-03',
-          text: 'Common Criteria (CC:2022 Release 1) defines a multi-assurance evaluation paradigm that applies different assurance requirements to different parts of the TSF while enforcing a global set of SARs for the entire TOE.',
+          text: "Common Criteria (CC:2022 Release 1) defines a multi-assurance evaluation paradigm that applies different assurance requirements to different parts of a product's security functions (the TSF) while enforcing a global set of security assurance requirements (SARs) for the entire product under evaluation (the TOE).",
           sourceId: 'COMMON-CRITERIA',
           edition:
             'Common Criteria for Information Technology Security Evaluation, CC:2022 Release 1, Part 1, 2022-11',
@@ -51,7 +51,7 @@ export const SYSTEM_DESIGN_STANDARDS_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0769-08',
-          text: 'The IETF Internet-Draft draft-elekula-rats-pqc-attestation-01 states that a deployment must not infer that a RATS artifact has post-quantum signature protection merely because its transport channel uses post-quantum or hybrid key establishment; each independently protected artifact must be evaluated according to its own authentication mechanism, key, trust relationship, and cryptographic policy.',
+          text: 'The IETF Internet-Draft draft-elekula-rats-pqc-attestation-01, a work in progress and not a standard, states that a deployment must not infer that a RATS (Remote ATtestation procedureS) artifact has post-quantum signature protection merely because its transport channel uses post-quantum or hybrid key establishment; each independently protected artifact must be evaluated according to its own authentication mechanism, key, trust relationship, and cryptographic policy.',
           sourceId: 'draft-elekula-rats-pqc-attestation-01',
           edition:
             'Post-Quantum Cryptographic Considerations for RATS Evidence and Attestation Results, 2026-11',

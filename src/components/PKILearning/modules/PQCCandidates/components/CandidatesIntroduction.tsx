@@ -153,9 +153,9 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
                 Cryptanalysis is a feature, not a failure
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                When the Ran wedge attack revealed an exterior-product weakness in characteristic-2
-                UOV parameter sets, three of UOV's four parameter sets lost security margin (a later
-                small-field attack pushed them below target), MAYO-2 lost ~30 bits, and a
+                When the Ran wedge attack revealed a weakness in UOV parameter sets built on binary
+                fields (characteristic 2), three of UOV's four parameter sets lost security margin
+                (a later small-field attack pushed them below target), MAYO-2 lost ~30 bits, and a
                 wedge-attack variant broke most SNOVA parameter sets. The process worked: public
                 review found the attacks, and in their August 2026 Round 3 updates UOV and MAYO
                 changed parameters and kept characteristic 2, while SNOVA reformulated its scheme
@@ -222,11 +222,12 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           <Globe size={20} /> Worldwide parallel processes
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
-          NIST is not the only show. Korea and China have run national competitions and Japan's
-          CRYPTREC studies PQC; international bodies (ISO/IEC, IETF, ETSI) layer compatibility and
-          protocol bindings on top; and regional regulators (BSI, ANSSI) overlay deployment
-          guidance. Different jurisdictions will ship different combinations of these outputs — your
-          migration plan needs to know which ones apply to you.
+          NIST is not the only show. Korea and China have run national competitions and Japan&apos;s
+          CRYPTREC evaluates PQC and now recommends ML-KEM, ML-DSA and SLH-DSA parameter sets;
+          international bodies (ISO/IEC, IETF, ETSI) layer compatibility and protocol bindings on
+          top; and regional regulators (BSI, ANSSI) overlay deployment guidance. Different
+          jurisdictions will ship different combinations of these outputs — your migration plan
+          needs to know which ones apply to you.
         </p>
         <div className="space-y-3">
           {drillDowns.map((body) => (
@@ -310,11 +311,11 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           candidate. Teams could revise their schemes until 14 August 2026, and the Round 3
           specifications change several parameter sets. NIST signals a longer expected timeline for
           multivariate schemes, which are unlikely to be standardized without a further round. HAWK,
-          the only lattice candidate, was withdrawn in July 2026. KpqC concluded its competition on
-          16 January 2025, and in its 22 April 2026 notice reported that Korean Standard (KS)
-          proposals had been submitted for the two KEMs (NTRU+ and SMAUG-T) while proposals for the
-          two signatures (AIMer and HAETAE) remained under review, with no final KS publication date
-          set.
+          the only lattice candidate, was withdrawn in July 2026. KpqC, South Korea&apos;s national
+          PQC competition, concluded on 16 January 2025, and in its 22 April 2026 notice reported
+          that Korean Standard (KS) proposals had been submitted for the two KEMs (NTRU+ and
+          SMAUG-T) while proposals for the two signatures (AIMer and HAETAE) remained under review,
+          with no final KS publication date set.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="rounded-lg border border-status-success/30 bg-status-success/5 p-4">
@@ -325,8 +326,9 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               </span>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Our guess, not a NIST ranking: SQIsign, FAEST and MQOM. NIST has set no
-              standardization year for any candidate. HAWK was withdrawn in July 2026.
+              Our guess, not a NIST ranking: SQIsign, FAEST and MQOM. SDitH also remains in the
+              third round. NIST has set no standardization year for any candidate. HAWK was
+              withdrawn in July 2026.
             </p>
           </div>
           <div className="rounded-lg border border-status-warning/30 bg-status-warning/5 p-4">

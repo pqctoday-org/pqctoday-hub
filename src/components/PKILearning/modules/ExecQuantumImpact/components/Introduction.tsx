@@ -49,10 +49,10 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
             As an executive or business leader, the quantum threat impacts you differently than it
-            does engineers, architects, or GRC specialists. Your responsibility is not to implement
-            cryptographic changes &mdash; it is to ensure the organization is{' '}
-            <strong>prepared, funded, governed, and accountable</strong> for a multi-year
-            cryptographic transition.
+            does engineers, architects, or governance, risk, and compliance (GRC) specialists. Your
+            responsibility is not to implement cryptographic changes &mdash; it is to ensure the
+            organization is <strong>prepared, funded, governed, and accountable</strong> for a
+            multi-year cryptographic transition.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -118,8 +118,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             </p>
           </div>
           <p>
-            Two separate US clocks run in parallel, and boards routinely conflate them. CNSA 2.0
-            governs <em>National Security Systems</em>. Executive Order 14412, &ldquo;Securing the
+            Two separate US clocks run in parallel, and boards routinely conflate them. CNSA 2.0,
+            the NSA&apos;s Commercial National Security Algorithm Suite, governs{' '}
+            <em>National Security Systems</em> (NSS). Executive Order 14412, &ldquo;Securing the
             Nation Against Advanced Cryptographic Attacks&rdquo; (signed 22 June 2026), sets
             deadlines for federal <em>civilian</em> systems — with OMB Memorandum M-26-15 (24 June
             2026) as its implementing guidance — and separately directs a proposed FAR rule for
@@ -131,13 +132,17 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             <li className="flex items-start gap-2">
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
-                <strong>19 December 2026 (due date, 180 days after EO 14412):</strong> the order
-                directs the FAR Council to publish a <em>proposed</em> rule that would require
-                covered federal contractors to comply by 31 December 2030 with NIST FIPS, including
-                all applicable FIPS that incorporate PQC-compliant algorithms. The order does not
-                define &ldquo;covered contractors&rdquo;, and a proposed rule binds no contractor
-                until it is finalized and appears in a contract. M-26-15 required agency PQC
-                migration plans at OMB within 120 days of issue
+                <strong>
+                  19 December 2026 (due date, now past, 180 days after EO 14412; check the Federal
+                  Register for the status of the rule):
+                </strong>{' '}
+                the order directed the FAR Council to publish a <em>proposed</em> rule that would
+                require covered federal contractors to comply by 31 December 2030 with NIST FIPS,
+                including all applicable FIPS that incorporate PQC-compliant algorithms. The order
+                does not define &ldquo;covered contractors&rdquo;, and a proposed rule binds no
+                contractor until it is finalized and appears in a contract. M-26-15 required agency
+                PQC migration plans at OMB and the Office of the National Cyber Director within 120
+                days of issue
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -168,10 +173,11 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
                 <strong>2031 (federal agencies):</strong> EO 14412 Sec. 4 — the same agency systems
-                on PQC for <em>digital signatures</em> by 31 December 2031. Key establishment comes
-                a year earlier; it is the part that carries the harvest-now-decrypt-later risk. The
-                2031 date is for agency systems; the contractor direction above carries only the
-                2030 date
+                on PQC for <em>digital signatures</em> by 31 December 2031. Key establishment, the
+                step that sets up the secret keys for encrypted data, comes a year earlier; it is
+                the part that carries the harvest-now-decrypt-later risk, because recorded traffic
+                can be decrypted later. The 2031 date is for agency systems; the contractor
+                direction above carries only the 2030 date
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -203,7 +209,8 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             <Link to="/compliance" className="text-primary underline-offset-2 hover:underline">
               Compliance Tracker
             </Link>
-            , including EU milestones under the Coordinated PQC Roadmap, DORA, and{' '}
+            , including EU milestones under the Coordinated PQC Roadmap, alongside related EU rules
+            such as DORA and{' '}
             <Link
               to="/library?ref=eIDAS-2-Regulation"
               className="text-primary underline-offset-2 hover:underline"
@@ -362,9 +369,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
             <h3 className="type-block-title">Executive Planning &amp; Governance Tools</h3>
             <p className="text-xs text-muted-foreground">
-              Draft educational planning templates in the Business Center, then replace sample
-              inputs with verified figures from your own production governance, finance, and
-              inventory tools:
+              Draft educational planning templates for post-quantum cryptography (PQC) in the
+              Business Center, then replace sample inputs with verified figures from your own
+              production governance, finance, and inventory tools:
             </p>
             <div className="flex flex-wrap gap-3 text-xs font-medium">
               <Link

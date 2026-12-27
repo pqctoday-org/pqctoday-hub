@@ -249,9 +249,9 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-053/s:rolling-process':
     'PQC standardization is ongoing across NIST, national tracks, and international bodies, making how quickly your stack can adopt arriving algorithms the main operational question.',
   'LM-053/s:validation':
-    'Public cryptanalysis and four evaluation criteria test candidates over time, sometimes leading authors to withdraw schemes or national bodies to advise against new use.',
+    'Public cryptanalysis and the evaluation criteria of NIST test candidates over time, sometimes leading authors to withdraw schemes or national bodies to advise against new use.',
   'LM-053/s:whats-next':
-    'With no NIST standardization year set, SQIsign and MPCitH are the most mature candidates, HAWK was withdrawn, and multivariate schemes need another round.',
+    'With no NIST standardization year set, our guess is that SQIsign, FAEST and MQOM are further along, HAWK was withdrawn, and multivariate schemes need another round.',
   'LM-053/s:worldwide':
     'Beyond NIST, national tracks, international standards bodies, and regional regulators issue separate algorithm selections, protocol bindings, and deployment guidance across jurisdictions.',
   'LM-058/s:appetite':

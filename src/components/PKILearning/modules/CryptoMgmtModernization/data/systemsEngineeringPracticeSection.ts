@@ -15,7 +15,7 @@ export const SYSTEMS_ENGINEERING_PRACTICE_SECTION: SourcedSectionData = {
           id: 'K0928-01',
           text: 'A NIST SP 800-53 discussion notes that a system development life cycle with state-of-the-practice software development, systems engineering, security and privacy engineering, and quality control processes helps reduce the number and severity of latent errors in systems, components, and services.',
           sourceId: 'NIST SP 800-53',
-          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2020-09',
+          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2025-08',
           locator: 'PDF p. 280',
         },
         {
@@ -36,7 +36,7 @@ export const SYSTEMS_ENGINEERING_PRACTICE_SECTION: SourcedSectionData = {
           id: 'K0928-04',
           text: 'NIST SP 800-53 notes that assessments can be conducted throughout the system development life cycle as part of systems engineering to verify that requirements are met and identify design and development weaknesses.',
           sourceId: 'NIST SP 800-53',
-          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2020-09',
+          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2025-08',
           locator: 'PDF p. 111',
         },
       ],
@@ -86,7 +86,7 @@ export const SYSTEMS_ENGINEERING_PRACTICE_SECTION: SourcedSectionData = {
           id: 'K0928-10',
           text: 'NIST SP 800-53 notes that controlling system maintenance applies to all component maintenance by local or nonlocal entities, and that organizations consider supply chain-related risks associated with replacement components.',
           sourceId: 'NIST SP 800-53',
-          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2020-09',
+          edition: 'NIST SP 800-53 Rev. 5 - Security and Privacy Controls (Release 5.2.0), 2025-08',
           locator: 'PDF p. 190',
         },
         {

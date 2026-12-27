@@ -20,7 +20,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       id: 'kms-migration',
       title: 'Key Management Infrastructure',
       description:
-        'KMS, HSM, and key hierarchy designs are the most complex and expensive components to migrate to PQC.',
+        'Key management system (KMS), hardware security module (HSM), and key hierarchy designs are the most complex and expensive components to migrate to PQC.',
       severity: 'critical',
       timeframe: '2025-2030 design window',
       exampleScenario:
@@ -50,7 +50,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       id: 'algorithm-selection',
       title: 'Algorithm Selection Complexity',
       description:
-        'Different use cases require different PQC algorithms (ML-KEM for KEM, ML-DSA for signing, SLH-DSA for long-lived signatures). Move key establishment first: an attacker can record encrypted traffic today and decrypt it once a capable quantum computer exists (\u201charvest now, decrypt later\u201d). Signatures are not exposed to that attack, but their migration takes longer and involves more parties, so start planning it now too.',
+        'Different use cases require different PQC algorithms (ML-KEM for key establishment, ML-DSA for signing, SLH-DSA for long-lived signatures). Move key establishment first: an attacker can record encrypted traffic today and decrypt it once a capable quantum computer exists (\u201charvest now, decrypt later\u201d). Signatures are not exposed to that attack, but their migration takes longer and involves more parties, so start planning it now too.',
       severity: 'high',
       timeframe: '2025-2028',
       exampleScenario:
@@ -165,7 +165,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       category: 'Algorithm Governance',
       skill: 'PQC Algorithm Selection',
       description:
-        'Choosing the right PQC algorithm for each use case: ML-KEM for KEM, ML-DSA for signing, SLH-DSA for firmware.',
+        'Choosing the right PQC algorithm for each use case: ML-KEM for key establishment, ML-DSA for signing, SLH-DSA for firmware.',
       targetLevel: 'intermediate',
       linkedModules: [
         { id: 'pqc-101', label: 'PQC 101' },
@@ -229,7 +229,8 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
     },
     {
       name: 'Specialized Infrastructure',
-      description: 'Address quantum-safe requirements for TEEs, IoT, and constrained environments.',
+      description:
+        'Address quantum-safe requirements for trusted execution environments (TEEs), IoT, and constrained environments.',
       modules: [
         { id: 'confidential-computing', label: 'Confidential Computing' },
         { id: 'merkle-tree-certs', label: 'Merkle Tree Certs' },
@@ -308,7 +309,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
       id: 'qw-cert-size',
       label: 'Calculate your PQC certificate chain size',
       description:
-        'Multiply your chain depth by the 1952 B public key plus the 3309 B signature of each ML-DSA-65 cert. Does it fit your budget?',
+        'Multiply your chain depth by the 1952 B public key plus the 3309 B signature of each ML-DSA-65 cert. Does the total fit your TLS handshake and device memory limits?',
     },
   ],
 
