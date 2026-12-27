@@ -318,6 +318,14 @@ const STATEMENTS = 2
 const STATEMENT_MIN = 0.45
 /** The same when nothing else was found for the question. */
 const ALONE_MIN = 0.5
+/** Everyday subjects the Hub does not cover (the weather, a price, a recipe), and the words of its own subject. */
+const OFF_SUBJECT_RE = new RegExp(dataFile.rules.off_topic_rx, 'i')
+const OWN_SUBJECT_RE = new RegExp(dataFile.rules.scope_rx, 'i')
+const MARKET_RE =
+  /\bhow\s+much\s+(?:is|are)\b.*\bworth\b|\b(?:buy|sell|invest(?:ing)?\s+in)\s+(?:some\s+|a\s+|more\s+)?(?:bitcoins?|ether(?:eum)?|shares|stocks|gold)\b/i
+/** A question about such a subject, with no word of the Hub's own: a lesson that shares a word with it does not make it one for the Hub. */
+const offSubject = (question: string) =>
+  (OFF_SUBJECT_RE.test(question) || MARKET_RE.test(question)) && !OWN_SUBJECT_RE.test(question)
 /** A technical name of the Hub written as one ("IND-CCA2", "SP 800-90B"): the question is on the subject. */
 const namesHubTerm = (
   question: string,
@@ -592,18 +600,19 @@ export async function answerOnThisThread(
   ].slice(0, 5)
   // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine and specialised readers returned zero matches!
   if (
-    !had.length &&
-    !specialHit &&
-    !storedHit &&
-    (REVISION_QUERY_RE.test(question) ||
-      !(
-        CRYPTO_QUERY_RE.test(question) ||
-        PATENT_NUMBER_RE.test(question) ||
-        loaded.hub.known(question) ||
-        lesson?.near.length ||
-        meant.offer.length ||
-        namesHubTerm(question, questionRead.names)
-      ))
+    (offSubject(question) && !specialHit && !storedHit) ||
+    (!had.length &&
+      !specialHit &&
+      !storedHit &&
+      (REVISION_QUERY_RE.test(question) ||
+        !(
+          CRYPTO_QUERY_RE.test(question) ||
+          PATENT_NUMBER_RE.test(question) ||
+          loaded.hub.known(question) ||
+          lesson?.near.length ||
+          meant.offer.length ||
+          namesHubTerm(question, questionRead.names)
+        )))
   ) {
     return {
       state: 'not-held',
