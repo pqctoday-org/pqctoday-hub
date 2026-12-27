@@ -772,10 +772,6 @@ export function FilterRow({
 
 /* ------------------------------------------------------------------ F Record row */
 
-function metaHasElement(fields: readonly React.ReactNode[]) {
-  return fields.some((field) => typeof field !== 'string')
-}
-
 function recordMetaLine(fields: readonly React.ReactNode[]) {
   if (fields.every((field) => typeof field === 'string')) return fields.join(' · ')
   return fields.map((field, i) => (
@@ -972,20 +968,9 @@ export function RecordRow({
                   data-row-metadata
                 >
                   {before && <span className="shrink-0">{before}</span>}
-                  {meta &&
-                    meta.length > 0 &&
-                    (() => {
-                      const shown = meta.slice(0, metaLimit)
-                      return (
-                        <span
-                          className={
-                            metaHasElement(shown) ? 'min-w-0 break-words' : 'min-w-0 truncate'
-                          }
-                        >
-                          {recordMetaLine(shown)}
-                        </span>
-                      )
-                    })()}
+                  {meta && meta.length > 0 && (
+                    <span className="truncate">{recordMetaLine(meta.slice(0, metaLimit))}</span>
+                  )}
                 </div>
               )}
             </>
@@ -1006,18 +991,9 @@ export function RecordRow({
                   data-row-line2-phone
                 >
                   {before && <span className="shrink-0">{before}</span>}
-                  {(() => {
-                    const shown = (meta ?? []).slice(0, metaLimit).slice(-2)
-                    return (
-                      <span
-                        className={
-                          metaHasElement(shown) ? 'min-w-0 break-words' : 'min-w-0 truncate'
-                        }
-                      >
-                        {recordMetaLine(shown)}
-                      </span>
-                    )
-                  })()}
+                  <span className="truncate">
+                    {recordMetaLine((meta ?? []).slice(0, metaLimit).slice(-2))}
+                  </span>
                 </div>
               )}
             </>

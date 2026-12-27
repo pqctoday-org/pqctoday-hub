@@ -44,12 +44,12 @@ export function profileCheckedText(l: Leader): string | null {
   return `Profile checked ${formatDate(l.verifiedDate)}`
 }
 
-/** The place line: title, organisation and country, each only when recorded. */
+/** The place line: country (with flag), organization and title, each only when recorded. */
 function placeParts(l: Leader) {
   return [
-    l.title,
-    l.organizations[0],
     l.country ? <JurisdictionLabel key="country" label={l.country} /> : null,
+    l.organizations[0],
+    l.title,
   ].filter(Boolean)
 }
 
