@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Phones show the City as a flat map without its moving cabs, robots and drones, so the stories
-// about them have to open from their buildings. Each test goes from the map to the last picture.
+// Phones show the City as a list of places and a flat map. The stories about cabs, robots and drones
+// open from their buildings, and each kind of machine has its own marker on the map.
 import { test, expect } from '@playwright/test'
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
@@ -92,5 +92,29 @@ for (const { building, useCase, kind, title } of STORIES) {
         .poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
         .toBe(960)
     }
+  })
+}
+
+const MARKERS = [
+  { marker: /^Cabs/, useCase: 'Telematics & connected-car APIs — authentication' },
+  { marker: /^Rovers/, useCase: 'Robot fleet command authentication' },
+  { marker: /^Robots/, useCase: 'Robot fleet command authentication' },
+  { marker: /^Drones/, useCase: 'Drone command link and identification' },
+]
+
+for (const { marker, useCase } of MARKERS) {
+  test(`on a phone, the map marker ${marker.source.slice(1)} opens "${useCase}"`, async ({
+    page,
+  }) => {
+    await page.goto('/world?level=city&mode=quantum')
+    await page.getByRole('tab', { name: 'Map' }).tap()
+    const button = page.getByRole('button', { name: marker })
+    const box = await button.boundingBox()
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+    await button.tap()
+    const sheet = page.getByTestId('mobile-world-building-sheet')
+    await expect(sheet.getByRole('heading', { name: useCase })).toBeVisible()
+    await sheet.getByRole('button', { name: QUANTUM }).tap()
+    await expect(page.locator('[data-world-story]').first()).toBeVisible()
   })
 }

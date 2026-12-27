@@ -1100,7 +1100,13 @@ export function CityView({
             for (const c of created) c.inst.frustumCulled = false
           }
           if (
-            (isMovingRoad || isMovingBoat || isPaddler || isWalker || isRover || isFlyer || isOrbit) &&
+            (isMovingRoad ||
+              isMovingBoat ||
+              isPaddler ||
+              isWalker ||
+              isRover ||
+              isFlyer ||
+              isOrbit) &&
             created.length > 0
           ) {
             const kind = isMovingBoat
@@ -1423,7 +1429,9 @@ export function CityView({
               turn = Math.atan2(-vz, vx)
               y = p.y + 1.2 * Math.sin(a)
               if (group.orbitLink) {
-                const attr = group.orbitLink.geometry.getAttribute('position') as THREE.BufferAttribute
+                const attr = group.orbitLink.geometry.getAttribute(
+                  'position'
+                ) as THREE.BufferAttribute
                 attr.setXYZ(i, x, y + 0.35, z)
                 attr.needsUpdate = true
               }
@@ -1620,6 +1628,10 @@ export function CityView({
               onSelectBuilding={(id) => {
                 setSelectedId(id)
                 setUseCaseId(null)
+              }}
+              onSelectMachine={(machine) => {
+                setSelectedId(machine.buildingId)
+                setUseCaseId(machine.useCaseId)
               }}
             />
           </Suspense>

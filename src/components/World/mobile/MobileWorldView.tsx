@@ -19,6 +19,7 @@ import {
 } from '../CityPanels'
 import { ALL_BUILDINGS, CITY_BUILDINGS } from '../cityBuildings'
 import { hasUnlistedProtocols } from '../cityLinks'
+import type { MachineLink } from '../cityLayout'
 import { storiesForBuilding, storiesForUseCase, type CityStory } from '../cityStories'
 import { globeLayersOf } from '../globeCrypto'
 import { useCityFacts } from '../useCityFacts'
@@ -129,6 +130,12 @@ export function MobileWorldView() {
     setUseCaseId(null)
     setExplainerOpen(false)
     selectBuilding(id)
+  }
+
+  const handleOpenMachine = (machine: MachineLink) => {
+    setUseCaseId(machine.useCaseId)
+    setExplainerOpen(false)
+    go({ level: 'city', building: machine.buildingId, usecase: machine.useCaseId })
   }
 
   const handleOpenUseCase = (id: string | null) => {
@@ -271,6 +278,7 @@ export function MobileWorldView() {
             selectedId={activeBuildingId}
             highlightIds={highlightIds}
             onSelectBuilding={handleOpenBuilding}
+            onSelectMachine={handleOpenMachine}
           />
         )}
 
