@@ -301,7 +301,7 @@ export const PqcImpact = () => (
       </li>
       <li>
         Which <strong>services</strong> use it in approved mode — key generation, encapsulation,
-        signing, verification — and which roles may call them?
+        decapsulation, signing, verification — and which roles may call them?
       </li>
       <li>
         Which <strong>self-tests</strong> cover it, and when do they run?
@@ -508,14 +508,14 @@ export const HybridScope = () => (
       <strong className="text-foreground">In a Common Criteria or EUCC certificate</strong> the
       algorithm claims sit in the Security Target’s cryptographic requirements, not in the assurance
       level. The EU’s agreed cryptographic mechanisms (
-      <SourceLink source={SHARED_SOURCES.acm3} label="ECCG ACM v3, Note 41" />) say LWE- or
-      MLWE-based mechanisms “shouldn’t be used in a standalone way to provide the intended security
-      functionality, but should be combined with a well established classical cryptomechanism”, and
-      ENISA’s <SourceLink source={SHARED_SOURCES.enisaHybrid} label="survey of hybrid standards" />{' '}
-      states that its alignment tables are “indicative, not recommendations”. Ask whether the
-      Security Target lists the combined construction or only its components, and what the
-      evaluator’s cryptographic assessment covered.{' '}
-      <ModuleAnalysisNote>(Module analysis.)</ModuleAnalysisNote>
+      <SourceLink source={SHARED_SOURCES.acm3} label="ECCG ACM v3, Note 41" />) say mechanisms based
+      on LWE or MLWE, the lattice family that includes ML-KEM, “shouldn’t be used in a standalone
+      way to provide the intended security functionality, but should be combined with a well
+      established classical cryptomechanism”, and ENISA’s{' '}
+      <SourceLink source={SHARED_SOURCES.enisaHybrid} label="survey of hybrid standards" /> states
+      that its alignment tables are “indicative, not recommendations”. Ask whether the Security
+      Target lists the combined construction or only its components, and what the evaluator’s
+      cryptographic assessment covered. <ModuleAnalysisNote>(Module analysis.)</ModuleAnalysisNote>
     </p>
 
     <H3>Related in the Hub</H3>
@@ -771,7 +771,12 @@ const PLATFORM_ROUTE_ROWS: readonly {
   },
   {
     situation: 'Other source changes are needed to run there',
-    route: <>Revalidation (UPDT, NSRL; {MANUAL_LINK('Management Manual 7.1')})</>,
+    route: (
+      <>
+        Revalidation (UPDT for an update, NSRL for changes that are not security relevant;{' '}
+        {MANUAL_LINK('Management Manual 7.1')})
+      </>
+    ),
     result: (
       <>
         “This is not porting or vendor affirming the OE” but putting the new environment onto the
@@ -1232,8 +1237,9 @@ export const ChangeRoutesDetail = () => (
       </li>
       <li>
         <strong>UPDT</strong> — security changes under 30% overall, with none of five categories
-        (functions / algorithms, SSPs, services, self-tests, FSM states) above 30% on its own. The
-        CMVP may decide the change is a Full Submission.
+        (functions / algorithms, sensitive security parameters or SSPs such as keys, services,
+        self-tests, finite state model or FSM states) above 30% on its own. The CMVP may decide the
+        change is a Full Submission.
       </li>
       <li>
         <strong>CVE</strong> — vulnerability and security-relevant maintenance fixes; changes “shall
@@ -1263,8 +1269,8 @@ export const ChangeRoutesDetail = () => (
       </li>
       <li>
         <strong>Re-evaluation</strong> (major change): prior results reused where still valid; a new
-        ETR, certification report and certificate. The probable route when PQC changes the ST
-        claims, the TSF interfaces or the vulnerability analysis.
+        evaluation technical report (ETR), certification report and certificate. The probable route
+        when PQC changes the ST claims, the TSF interfaces or the vulnerability analysis.
       </li>
       <li>
         <strong>Re-assessment</strong> (unchanged TOE, new attack landscape): certificate validity
@@ -1384,8 +1390,9 @@ export const ElectronicExchange = () => (
         <strong>Broader evidence exchange (draft).</strong> SP 1800-40B, an Initial Public Draft of
         15 April 2026, demonstrates JSON-schema certificate requests and evidence catalogues sent by
         an accredited lab (<SourceLink source={SHARED_SOURCES.sp180040b} />
-        ). It covers <strong>first (full) submissions only</strong>; CVE and added-OE submissions
-        are named as future phases. Comments closed on 1 June 2026.
+        ). It covers <strong>first (full) submissions only</strong>; submissions that fix a
+        vulnerability (CVE) or add an operating environment (OE) are named as future phases.
+        Comments closed on 1 June 2026.
       </li>
     </ol>
 
