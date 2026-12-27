@@ -39,7 +39,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
 
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <div className="text-sm font-bold text-foreground mb-3">
-            OS Cryptographic Stack (top to bottom)
+            OS Cryptographic Stack (sshd and package managers are programs that call the libraries,
+            like the applications at the top)
           </div>
           <div className="space-y-2 text-center">
             {[
@@ -54,7 +55,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                 color: 'bg-secondary/10 text-tertiary-legible',
               },
               {
-                label: 'OS Crypto Framework (CNG / Security.framework / OpenSSL)',
+                label:
+                  'OS Crypto Framework (Windows CNG / Apple Security.framework / OpenSSL on Linux)',
                 level: 'framework',
                 color: 'bg-accent/10 text-accent',
               },
@@ -97,8 +99,9 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               recorded today and decrypted later if their key exchange is classical-only. Every TLS
               1.3 session using only classical key exchange is a potential HNDL target. A hybrid
               group such as X25519MLKEM768 protects the sessions that actually negotiate it, so both
-              ends must support it and a capture must show the group that was selected. Server and
-              signer authentication is a separate, later concern (see the SSH section).
+              ends must support it and a packet capture or a test connection must show the group
+              that was selected. Server and signer authentication is a separate, later concern (see
+              the SSH section).
             </p>
           </div>
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
@@ -126,8 +129,9 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
           <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip> as a TLS 1.3 KEM
           group, applications must load the relevant system policy or library configuration. Restart
           them after a change and test their actual TLS connections: a local capability or a
-          ClientHello offer does not establish the selected group. The peer must support the group
-          too; a permitted classical fallback remains classical.
+          ClientHello offer (the client&apos;s opening message, which only lists the groups it
+          supports) does not establish the selected group. The peer must support the group too; a
+          permitted classical fallback remains classical.
         </p>
 
         <div className="space-y-3">
@@ -135,9 +139,10 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             {
               os: 'RHEL 9.7 / 10.1+',
               mechanism: 'crypto-policies',
-              command: 'update-crypto-policies --set DEFAULT:PQ',
+              command:
+                'update-crypto-policies --set DEFAULT:PQ  # RHEL 9.7 and later 9.x only; RHEL 10.1+ needs no change',
               effect:
-                'Red Hat documents the DEFAULT:PQ policy for RHEL 9.7; on RHEL 10.1 the DEFAULT policy is the documented route',
+                'Red Hat documents the DEFAULT:PQ policy for RHEL 9.7 and later RHEL 9 releases, with GnuTLS covered from 9.8; on RHEL 10.1 and later the DEFAULT policy is the documented route',
               status: 'available',
             },
             {
@@ -150,10 +155,11 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             },
             {
               os: 'Windows Server 2025',
-              mechanism: 'Schannel (hybrid groups)',
-              command: 'Enable X25519MLKEM768 via Group Policy or TLS cmdlets',
+              mechanism: 'Schannel, the Windows TLS stack that uses CNG (hybrid groups)',
+              command:
+                'Enable x25519_mlkem768 (the Windows name for X25519MLKEM768) via Group Policy or TLS cmdlets',
               effect:
-                'Disabled by default — hybrid groups are available from KB5089573 / KB5099536 and require explicit enablement',
+                'Disabled by default — hybrid groups are available from KB5099536 on Windows Server 2025 (KB5089573 on Windows 11 24H2 and 25H2) and require explicit enablement',
               status: 'off by default',
             },
             {
@@ -232,8 +238,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
           was recorded earlier, so replacing it is not an HNDL control. OpenSSH&apos;s own
           post-quantum page makes the same distinction: signature algorithms have no analogue of
           store now, decrypt later, and the only urgency is retiring classical signature keys before
-          cryptographically relevant quantum computers arrive. Migrating to{' '}
-          <strong>ssh-mldsa65</strong> addresses that second exposure only.
+          cryptographically relevant quantum computers arrive. Migrating to an ML-DSA host key (
+          <strong>ssh-mldsa65</strong> for short) addresses that second exposure only.
         </p>
 
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
@@ -241,7 +247,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
           <div className="space-y-2">
             {[
               {
-                year: '1995-2010',
+                year: 'On by default until OpenSSH 8.8 (2021)',
                 keyType: 'ssh-rsa (RSA-1024/2048)',
                 status: 'vulnerable',
                 note: 'OpenSSH 8.8 (2021) turned off its SHA-1 signatures by default; RSA keys still work with rsa-sha2-256/512',
@@ -260,7 +266,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               },
               {
                 year: '2026+',
-                keyType: 'ssh-mldsa65 (ML-DSA-65)',
+                keyType: 'ssh-mldsa-65 (ML-DSA-65)',
                 status: 'pqc',
                 note: 'Internet-Draft stage; not a standard',
               },
@@ -274,7 +280,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                 </span>
                 <span className="font-mono text-xs text-foreground">{entry.keyType}</span>
                 <span
-                  className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ml-auto ${
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold ml-auto text-right ${
                     entry.status === 'pqc'
                       ? 'text-status-success bg-status-success/10 border-status-success/30'
                       : entry.status === 'current-best'
@@ -284,7 +290,9 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                           : 'text-muted-foreground bg-muted border-border'
                   }`}
                 >
-                  {entry.status}
+                  {entry.status === 'current-best'
+                    ? 'best classical choice, still quantum-vulnerable'
+                    : entry.status}
                 </span>
               </div>
             ))}
@@ -366,8 +374,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               <li>&bull; InRelease: signed repo metadata (APT)</li>
               <li>&bull; apt: verifies the InRelease OpenPGP signature on update</li>
               <li>
-                &bull; PQC path: this lesson cites no Debian or Ubuntu ML-DSA plan or date (DEP-18
-                covers CI and merge-request workflow, not signatures)
+                &bull; PQC path: this lesson has no confirmed Debian or Ubuntu plan or date for
+                ML-DSA signatures
               </li>
             </ul>
           </div>
@@ -406,7 +414,8 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
 
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <div className="text-sm font-bold text-foreground mb-3">
-            OS Vendor PQC Readiness Overview
+            OS Vendor PQC Readiness Overview (a FIPS 140-3 label does not mean that ML-KEM or ML-DSA
+            is validated)
           </div>
           <div className="space-y-2">
             {OS_VENDORS.slice(0, 5).map((vendor) => {
@@ -422,11 +431,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                       <span className="text-xs font-bold text-foreground">{vendor.vendor}</span>
                       <span className="type-small text-muted-foreground">{vendor.platform}</span>
                     </div>
-                    <div className="type-small text-muted-foreground">
-                      {vendor.notes.length > 120
-                        ? `${vendor.notes.substring(0, 120)}...`
-                        : vendor.notes}
-                    </div>
+                    <div className="type-small text-muted-foreground">{vendor.notes}</div>
                   </div>
                   <div className="flex flex-col gap-1 shrink-0">
                     <span
@@ -464,10 +469,11 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               <div className="type-small font-bold text-foreground mb-1">New PQC Services</div>
               <p className="text-xs text-muted-foreground">
                 Where your assessor accepts PQC services outside the validated boundary, new
-                services can use a non-validated PQC provider: the default OpenSSL provider on
-                OpenSSL 3.5 or later, or oqsprovider on older releases. Whether it may run next to
-                the FIPS provider is the assessor&apos;s decision. Document the non-FIPS status and
-                include it in compliance assessment until new FIPS certs are issued.
+                services can use a non-validated PQC provider: the default OpenSSL provider (a
+                provider is a module that supplies algorithms) on OpenSSL 3.5 or later, or the
+                separate oqsprovider module on older releases. Whether it may run next to the FIPS
+                provider is the assessor&apos;s decision. Document the non-FIPS status and include
+                it in compliance assessment until new FIPS certs are issued.
               </p>
             </div>
           </div>

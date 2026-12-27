@@ -55,7 +55,7 @@ const DATES: { what: string; who: string; status: string }[] = [
     status: 'In force for federal agencies',
   },
   {
-    what: `A FAR rule for covered federal contractors, to be proposed (31 Dec ${KEY_EST_YEAR} target to comply with NIST FIPS, including all applicable PQC FIPS; the ${EO_14412.digitalSignatures} digital-signatures date applies to federal agencies)`,
+    what: `A Federal Acquisition Regulation (FAR) rule for covered federal contractors, to be proposed (31 Dec ${KEY_EST_YEAR} target to comply with NIST FIPS, including all applicable PQC FIPS; the ${EO_14412.digitalSignatures} digital-signatures date applies to federal agencies)`,
     who: 'Covered US federal contractors (EO 14412 Sec. 6(c) procurement rulemaking direction to FAR Council)',
     status:
       'Rulemaking directed — not binding on contractors until finalized in the FAR and incorporated into contracts',
@@ -66,7 +66,7 @@ const DATES: { what: string; who: string; status: string }[] = [
     status: 'In force',
   },
   {
-    what: `Deprecate quantum-vulnerable public-key algorithms after ${NIST_DEPRECATION.deprecateClassical}; disallow them after ${NIST_DEPRECATION.disallowClassical}`,
+    what: `Deprecate quantum-vulnerable public-key algorithms after ${NIST_DEPRECATION.deprecateClassical} (still usable, but with some security risk); disallow them after ${NIST_DEPRECATION.disallowClassical} (no longer allowed)`,
     who: 'Systems that follow NIST rules (NIST IR 8547, final, Oct 2026)',
     status: 'Final NIST guidance',
   },
@@ -91,7 +91,8 @@ const WORDS: { phrase: string; problem: string; instead: string }[] = [
   {
     // claims-lint-allow: quotes the overclaim this table teaches readers to avoid
     phrase: '“NIST-approved product”, “NIST-certified”',
-    problem: 'NIST standardizes algorithms. It does not approve or certify products.',
+    problem:
+      'NIST standardizes algorithms and validates cryptographic modules. It does not approve or certify whole products.',
     instead: '“Implements ML-DSA (FIPS 204); FIPS 140-3 certificate #…”',
   },
   {
@@ -108,7 +109,8 @@ const WORDS: { phrase: string; problem: string; instead: string }[] = [
     phrase: '“CNSA 2.0 compliant”',
     problem:
       'CNSA 2.0 names specific algorithms and sizes, and applies to US national security systems.',
-    instead: 'Name the CNSA 2.0 algorithms the product supports, if it does.',
+    instead:
+      'Name the CNSA 2.0 algorithms and sizes the product supports, such as ML-KEM-1024, if it does.',
   },
 ]
 
@@ -135,7 +137,7 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           relies on mathematics that a large enough quantum computer could break. No such computer
           exists yet. But data copied today could be read once one does, which is why people call
           the risk <strong>“harvest now, decrypt later”</strong>. Signatures face a different risk:
-          they could be forged.
+          once such a computer exists, they could be forged.
         </p>
         <p>
           The replacements already exist. NIST published three post-quantum standards in{' '}
@@ -143,8 +145,8 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           connections, and ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) for digital signatures.
         </p>
         <p className="text-muted-foreground">
-          That is the whole story in three sentences: a real risk, a published fix, and years of
-          work to apply it.
+          That is the whole story in short: a real risk, a published fix, and years of work to apply
+          it.
         </p>
       </Section>
 
@@ -206,8 +208,12 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </p>
         <ul className="list-disc pl-5 space-y-2">
           <li>
-            <strong>Algorithm tested (CAVP certificate).</strong> One implementation passed tests
-            for the algorithms the certificate lists. It says nothing about the rest of the product.
+            <strong>
+              Algorithm tested (a certificate from the Cryptographic Algorithm Validation Program,
+              or CAVP).
+            </strong>{' '}
+            One implementation passed tests for the algorithms the certificate lists. It says
+            nothing about the rest of the product.
           </li>
           <li>
             <strong>In process.</strong> The module appears on NIST’s Modules In Process list:
@@ -216,8 +222,8 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <li>
             <strong>Validated (FIPS 140-3 certificate).</strong> The module passed. The certificate
             has a number anyone can look up, and it covers a specific version and configuration.
-            Check that the certificate or its security policy lists the post-quantum algorithm as
-            approved.
+            Check that the certificate or its security policy (the public document posted with it)
+            lists the post-quantum algorithm as approved.
           </li>
         </ul>
         <div className="rounded-lg border border-status-warning/30 bg-status-warning/10 p-3 text-xs text-foreground/90">

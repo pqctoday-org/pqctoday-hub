@@ -55,7 +55,7 @@ export const OS_VENDOR_STATUS_LABELS: Record<OsPqcStatus, PqcStatusLabel> = {
     className: 'text-status-success bg-status-success/10 border-status-success/30',
   },
   preview: {
-    label: 'Preview',
+    label: 'GA',
     className: 'text-status-warning bg-status-warning/10 border-status-warning/30',
   },
   roadmap: {
@@ -102,7 +102,8 @@ export const OS_VENDORS: OSVendorStatus[] = [
     mlKemSupport:
       'ML-KEM GA in RHEL 10.1+ via OpenSSL 3.5 / GnuTLS / NSS; preferred by the default crypto policy',
     mlDsaSupport: 'ML-DSA GA in RHEL 10.1+ (OpenSSL/GnuTLS/NSS); ML-DSA TLS certificates supported',
-    notes: 'RHEL 10.1 and later enable and prefer hybrid post-quantum TLS key exchange by default.',
+    notes:
+      'RHEL 10.1 and later enable and prefer hybrid post-quantum TLS key exchange by default. The RHEL 10 kernel module was still in FIPS 140-3 review in December 2026.',
   },
   {
     id: 'ubuntu',
