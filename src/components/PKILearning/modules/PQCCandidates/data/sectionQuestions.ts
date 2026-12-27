@@ -160,8 +160,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Switching from ML-KEM to HQC brings roughly three to five times larger public keys, six to nine times larger ciphertexts, and higher CPU costs.',
       'At NIST security level 3, ML-KEM-768 uses a 1,184-byte public key and 1,088-byte ciphertext, whereas the HQC team lists 4,514 B and 8,978 B for HQC-3.',
-      'The CRYSTALS-Kyber team reports 67,624 CPU cycles to encapsulate a key and 53,156 to decapsulate it for Kyber-768 using AVX2 processor instructions.',
-      'The HQC team reports 349,000 cycles for encapsulation and 812,000 for decapsulation of HQC-3 with AVX2, reflecting higher computing demands than ML-KEM.',
+      'The CRYSTALS-Kyber team reports 67,624 CPU cycles to encapsulate a key and 53,156 to decapsulate it for Kyber-768 with AVX2 on an Intel Core i7-4770K (Haswell), while the HQC team reports about 349,000 and 812,000 cycles for HQC-3 with AVX2 on an Intel Core i7-11850H.',
+      'Because the processors differ, these cycle counts show only the rough scale of the gap, but NIST also says that HQC demands more computing resources than ML-KEM.',
     ],
   },
   {
@@ -172,8 +172,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'NIST advises not waiting for future standards like FN-DSA, so constrained firmware teams today choose between stateful hash-based LMS or XMSS and lattice-based ML-DSA.',
       'NIST says LMS and XMSS may fit firmware updates for constrained devices, giving small public keys, compact verifiers, and fast verification, but larger signatures and strict key tracking.',
-      'Both ML-DSA and FN-DSA verify in under 8 kilobytes of RAM and code storage, and ML-DSA avoids floating-point math using 1,312-byte keys and 2,420-byte signatures.',
-      "FN-DSA offers fast verification with smaller 897-byte public keys and 666-byte signatures, the smallest combined size among NIST's third-round signature schemes.",
+      'NIST reported that signature verification for Dilithium and FALCON, the designs behind ML-DSA and FN-DSA, could each be implemented with less than 8 KiB of RAM and less than 8 KiB of code, and Dilithium avoids floating-point math.',
+      "FALCON-512 (security level 1) has an 897-byte public key and a 666-byte signature, against 1,312 and 2,420 bytes for the smallest Dilithium set (security level 2), and FALCON has the smallest combined size among NIST's third-round signature schemes.",
     ],
   },
   {

@@ -105,10 +105,10 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'post-quantum-ssh-adoption-ahead-behind-web',
     question: 'Is post-quantum SSH adoption ahead of or behind web TLS?',
     answer: [
-      'SSH shipped default post-quantum key exchange earlier than web browsers, but recent adoption figures are higher for web connections, although the two studies measure different things.',
-      'OpenSSH enabled hybrid post-quantum key exchange by default in April 2022, whereas Chrome announced its switch from Kyber to the standardized ML-KEM for TLS in September 2024.',
-      'Cloudflare reported 73% of human connections use post-quantum encryption in December 2026, whereas a November 2026 Bitsight study found 45.2% of public SSH hosts support it.',
-      'For post-quantum signatures, OpenSSH 10.6 enabled hybrid ssh-mldsa44-ed25519 keys in October 2026, while Cloudflare noted its post-quantum web connections still use classical certificates.',
+      'The latest published figures are higher for web connections than for SSH, although the two studies measure different things.',
+      'Cloudflare reported on 3 December 2026 that 73% of human connections to its network use post-quantum encryption, whereas a Bitsight scan of 1.52 million public SSH hosts on 16 February 2026 found that 45.2% support a post-quantum key exchange.',
+      'OpenSSH 9.0 first introduced a hybrid post-quantum key exchange in 2022, and in September 2024 Google said it had already enabled hybrid Kyber for all desktop Chrome clients and would switch to the standardized ML-KEM in Chrome 131.',
+      'Cloudflare notes that its post-quantum web connections still use classical certificates.',
     ],
   },
   {
@@ -210,9 +210,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How do ML-DSA, SLH-DSA, and stateful hash-based signatures like XMSS compare for SSH authentication?',
     answer: [
       'ML-DSA balances moderate key and signature sizes with stateless signing, SLH-DSA trades tiny public keys for large slow signatures, and XMSS carries severe state-tracking risks.',
-      'IETF specifications list ML-DSA public keys from 1,312 to 2,592 B and signatures from 2,420 to 4,627 B, without requiring signing state.',
+      'IETF specifications list public keys from 1,312 bytes (ML-DSA-44) to 2,592 bytes (ML-DSA-87) and signatures from 2,420 to 4,627 bytes, without requiring signing state.',
       'SLH-DSA, a stateless hash-based signature scheme, uses 32 to 64 byte public keys but produces 7,856 to 49,856 byte signatures with slower signing and verification than ML-DSA.',
-      'XMSS, a stateful hash-based scheme with 2,500 to 2,820 byte signatures at 256-bit security, lets attackers forge signatures if any one-time signing key is ever reused.',
+      'XMSS, a stateful hash-based scheme, has 2,500 to 2,820 byte signatures in its required SHA2-256 parameter sets (128-bit post-quantum security), and it becomes feasible for attackers to forge signatures if any one-time signing key is ever reused.',
     ],
   },
   {

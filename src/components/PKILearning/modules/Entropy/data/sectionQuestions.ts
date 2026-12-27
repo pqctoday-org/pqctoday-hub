@@ -296,10 +296,10 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'statistical-test-suite-run-hardware-rng-at',
     question: 'Which statistical test suite should be run on a hardware RNG, and at what stage?',
     answer: [
-      'General statistical suites like NIST SP 800-22, Dieharder, and TestU01 belong on conditioned or final output rather than raw hardware noise.',
-      'At the raw noise stage, NIST SP 800-90B requires collecting raw samples for min-entropy estimation and running health tests before any conditioning occurs.',
-      "Once output is conditioned into unbiased bitstreams, NIST SP 800-22 serves as a first check, while TestU01's Alphabit battery specifically targets hardware random bit generators.",
-      "Robert G. Brown's Dieharder is likewise designed to test running generators rather than static files, though NIST notes that no statistical test suite replaces cryptanalysis.",
+      'General statistical suites like NIST SP 800-22 belong on conditioned or final output rather than raw hardware noise, because NIST says such tests almost always fail on a raw noise source.',
+      'At the raw noise stage, NIST SP 800-90B requires collecting at least 1,000,000 raw samples for min-entropy estimation and running health tests before any conditioning occurs.',
+      'Once output is conditioned into unbiased bitstreams, NIST SP 800-22 serves as a first check, though NIST notes that no statistical test suite replaces cryptanalysis.',
+      "Robert G. Brown's Dieharder is likewise designed to test running generators rather than static files.",
     ],
   },
   {

@@ -359,7 +359,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Published Darmstadt Shortest Vector Problem challenge records near dimension 180 require weeks of server compute and roughly one terabyte of memory.',
       'Ducas, Stevens, and van Woerden solved dimension 180 in 51.6 days on a server with four NVIDIA Turing graphics processors and 1.5 terabytes of RAM.',
       'Zhao, Ding, and Yang later solved dimension 183 in 30 days on a 112-core server using 0.87 terabytes of RAM.',
-      'The Darmstadt Hall of Fame now lists sieving records up to dimensions 200 and 210, though exponential memory growth remains a major scaling challenge.',
+      'Exponential memory growth remains a major challenge when scaling sieving to larger dimensions.',
     ],
   },
   {

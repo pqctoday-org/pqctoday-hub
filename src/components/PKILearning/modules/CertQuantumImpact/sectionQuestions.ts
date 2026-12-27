@@ -459,7 +459,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'What changes in a FIPS 140-3 CMVP submission when adding ML-KEM and ML-DSA to a cryptographic module?',
     answer: [
       'Adding ML-KEM, a post-quantum key encapsulation scheme, and ML-DSA, a post-quantum signature scheme, requires an accredited lab to submit a revalidation or full submission package.',
-      'Before module listing, both algorithms must pass the Cryptographic Algorithm Validation Program (CAVP), which tests algorithm implementations on NIST automated test servers.',
+      "Before module listing, both algorithms must pass the Cryptographic Algorithm Validation Program (CAVP), in which NIST's automated test system generates test cases, the implementation runs them, and its outputs are sent back for checking.",
       'The submission updates the Security Policy, approved security services, sensitive security parameters, self-tests, design documentation, source code, and the Revalidation Change Document.',
       'Under the FIPS 140-3 Management Manual, an Update revalidation applies only when each security change category stays below 30 percent, otherwise a Full Submission is required.',
     ],

@@ -88,8 +88,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'When does a GPU make more sense than an FPGA for post-quantum cryptography in a data center?',
     answer: [
-      'GPUs suit high-throughput concurrent workloads, where Dilithium implementations use task-level batching and memory pools to fill parallel compute units and speed up memory access.',
-      'FPGAs suit low-latency, agile deployments: implementations on modern platforms such as Xilinx UltraScale+ report latencies as low as 224 cycles, and a single reconfigurable FPGA can support multiple PQC primitives such as ML-KEM and ML-DSA.',
+      'GPUs suit high-throughput concurrent workloads, where a Dilithium implementation uses task-level batching and a memory pool to fill parallel compute units and speed up memory access.',
+      'FPGAs suit low-latency, agile deployments: a survey reports designs on Xilinx UltraScale+ devices that finish one number-theoretic transform (NTT, a building block of the algorithm) for Kyber in as little as 224 clock cycles, which is not the time for a full key exchange or signature.',
+      'A single reconfigurable FPGA can support multiple PQC primitives such as ML-KEM and ML-DSA.',
       'In survey comparisons of FPGAs and ASICs, selecting a hardware platform balances development cost, performance, power efficiency, and deployment flexibility.',
     ],
   },
@@ -129,9 +130,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'asic-pqc-area-sram',
     question: 'How much SRAM and silicon area do ML-KEM and ML-DSA need on an embedded ASIC?',
     answer: [
-      "In Caliptra's Adams Bridge engine, on-chip SRAM accounts for 33,500 square micrometers of the approximately 45,900 square micrometers total, compared with 12,387 square micrometers of standard-cell logic.",
-      'Enabling side-channel masking in Adams Bridge adds four extra SRAM blocks to hold the second share of all masked operands.',
-      'On an embedded Cortex-M0+ microcontroller, ML-DSA signing peak memory reaches 50.6 KB for ML-DSA-44, 77.6 KB for ML-DSA-65, and 119.6 KB for ML-DSA-87.',
+      "In a 5 nm process, Caliptra's Adams Bridge 3.0 engine, which covers ML-DSA-87 and ML-KEM-1024, takes approximately 45,900 square micrometers in total: 33,500 for on-chip SRAM and 12,387 for standard-cell logic.",
+      'Those figures are for the version with core side-channel masking enabled but without masked SHA-3, and they already include the four extra SRAM blocks that masking adds to hold the second share of all masked operands.',
+      'For comparison, software on a microcontroller rather than an ASIC (PQClean reference C code on an RP2040 with a Cortex-M0+ core) reaches a peak stack use when signing of 50.6 KB for ML-DSA-44, 77.6 KB for ML-DSA-65, and 119.6 KB for ML-DSA-87.',
     ],
   },
   {
@@ -192,10 +193,10 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How much extra CPU and power does hybrid PQC add on edge proxies without hardware accelerators?',
     answer: [
-      'AWS states that switching to hybrid ML-KEM in TLS adds about 1,600 B and 80 to 150 microseconds of compute per handshake.',
-      'AWS reports that enabling hybrid post-quantum TLS cut average throughput by about 2.3 percent, from 108.7 to 106.2 transactions per second.',
-      'An arXiv study of mutual TLS found that under 5 percent packet loss, X25519 plus ML-KEM-768 used 10 percent more energy per connection than X25519 alone.',
-      'That study also measured 41 percent more energy and 40 percent more CPU cycles for SECP384r1 plus ML-KEM-1024 than for ML-KEM-512 (while SECP384r1 alone used 24 percent more energy than ML-KEM-512).',
+      'Neither source here tested an edge proxy, so these figures are only a guide: AWS states that moving from classical to hybrid key agreement (X25519 with ML-KEM-768) adds about 1,600 bytes and 80 to 150 microseconds of compute per TLS handshake.',
+      'In an AWS KMS GenerateDataKey test, hybrid TLS cut average throughput by about 2.3 percent (108.7 to 106.2 transactions per second) when every request opened a new connection, and by only 0.05 percent when connections were reused.',
+      'An arXiv study of mutual TLS 1.3 between two containers (OpenSSL 3.5.0, RSA-2048 authentication) measured about 17 percent more CPU-package energy (343.18 versus 293.62 mJ) and 17 percent more CPU cycles per connection for X25519 plus ML-KEM-768 than for X25519 alone at 0.01 percent packet loss.',
+      'At 5 percent packet loss the energy gap was 10 percent, because waiting for the network then dominates the total.',
     ],
   },
   {
@@ -215,9 +216,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'Why are cloud providers concerned about power costs for post-quantum TLS handshakes?',
     answer: [
-      'Post-quantum and hybrid TLS handshakes can increase energy use and CPU load, which studies indicate can become significant under production traffic.',
+      'Hybrid TLS handshakes can increase energy use and CPU load, and one study extrapolates that the server overhead could become significant under production-scale traffic.',
       'Larger public keys can exceed the network Maximum Transmission Unit (MTU), splitting the initial handshake across packets and raising energy use under delay or loss.',
-      'One study measured 41% higher energy (411.70 mJ) and 40% more CPU cycles for hybrid SECP384r1+ML-KEM-1024.',
+      'In a containerized mutual TLS 1.3 test on an ideal link, hybrid SECP384r1+ML-KEM-1024 used 411.70 mJ of CPU-package energy per connection, about 14% more than classical SECP384r1 (361.69 mJ) and 41% more than ML-KEM-512 alone (291.30 mJ), while ML-KEM-512 alone used 2.6% less than classical X25519 (299.12 mJ).',
       'Under the same handshake attack intensity, post-quantum TLS also keeps server CPU utilization high for a longer time.',
     ],
   },

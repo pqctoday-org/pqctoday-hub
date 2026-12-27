@@ -470,7 +470,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'What are the trade-offs between pure ML-KEM-1024 and hybrid X-Wing for long-lived KMS key wrapping?',
     answer: [
-      'Pure ML-KEM-1024 provides NIST security category 5 with a 1,568-byte ciphertext, while hybrid X-Wing pairs category 3 ML-KEM-768 with classical X25519 in 1,120 B.',
+      'Pure ML-KEM-1024 provides NIST security category 5 with a 1,568-byte ciphertext, while hybrid X-Wing pairs category 3 ML-KEM-768 with classical X25519 and has a 1,120-byte ciphertext.',
       'X-Wing hedges against a flaw in ML-KEM because hybrid schemes remain secure against classical attackers if the classical component stays unbroken.',
       "Government guidance splits: NSA selected pure ML-KEM-1024 for its CNSA 2.0 suite, while Germany's BSI prioritizes hybrid post-quantum solutions for key establishment.",
       'Cloud support differs: Google Cloud offers X-Wing and ML-KEM, AWS KMS offers hardware-backed pure ML-KEM without X-Wing, and Microsoft Azure Key Vault lists classical and AES keys.',

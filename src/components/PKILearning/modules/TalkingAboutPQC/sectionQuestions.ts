@@ -92,8 +92,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How do larger post-quantum keys and signatures affect website speed, bandwidth, and certificates?',
     answer: [
       'Cloudflare reports that post-quantum keys and signatures grow from bytes to kilobytes, yet its fast key exchange math is hard to notice on typical connections.',
-      'Cloudflare calculates that post-quantum certificates using the ML-DSA signature standard add about 15 kilobytes to each TLS connection setup, which is small beside typical webpage files.',
-      'Cloudflare warns that extra bytes affect every API call, can time out spotty cellular links, and can break some clients or network devices above 10 kilobytes.',
+      'Cloudflare calculates that switching all signatures in a TLS handshake to ML-DSA-44 adds about 15 kilobytes to each connection setup, which is a lot compared with a typical handshake today but small beside the JavaScript and images on many web pages.',
+      'Cloudflare warns that extra bytes affect every API call, can time out spotty cellular links, and that some clients or network devices do not accept certificate chains larger than 10 kilobytes.',
       'Google notes that extra network round trips are costly with large post-quantum algorithms, and Cloudflare adds that teams can test today with preliminary software or dummy certificates.',
     ],
   },
@@ -288,8 +288,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How do you warn teams about larger post-quantum certificate chains breaking MTU limits or legacy parsers?',
     answer: [
-      'Microsoft reports that a post-quantum ML-DSA digital signature certificate chain with its handshake signature reaches about 14 kilobytes, far larger than classical chains.',
-      'Microsoft explains that larger payloads exceed the 1,500-byte maximum transmission unit (MTU), the most a link carries intact, forcing splits and sometimes extra handshake round trips.',
+      'Microsoft reports that an ML-DSA-65 certificate chain of a leaf and one intermediate, together with the handshake signature, reaches about 14 kilobytes, far larger than classical chains.',
+      'Microsoft explains that larger payloads exceed the maximum transmission unit (MTU), the largest packet a link carries intact and typically 1,500 bytes on conventional Ethernet, forcing splits and sometimes extra handshake round trips.',
       'Microsoft warns that larger post-quantum objects can expose hidden size assumptions, causing custom parsers to drop segmented records and fixed buffers to truncate application data.',
       'Microsoft recommends testing full certificate chains, constrained MTUs, proxies, and older clients end to end before deployment to catch size limits early.',
     ],
