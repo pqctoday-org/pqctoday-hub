@@ -2,7 +2,7 @@
 
 ## Overview
 
-This module covers the end of a post-quantum migration — two jobs that are routinely neglected: decommissioning classical cryptography on a defensible schedule, and closing the program into business-as-usual. The schedule comes from the deprecation timeline (NIST IR 8547, final October 2026: deprecate quantum-vulnerable public-key after 2030, disallow after 2035). Verification-by-observed-behavior, the estate-scale sampling approach, and the PQC-specific closure detail are presented as practitioner guidance.
+This module covers the end of a post-quantum migration — two jobs that are routinely neglected: decommissioning classical cryptography on a defensible schedule, and closing the program into business-as-usual. The schedule comes from the deprecation timeline (NIST IR 8547, final October 2026: deprecate quantum-vulnerable public-key after 2030, disallow after 2035). NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline. Verification-by-observed-behavior, the estate-scale sampling approach, and the PQC-specific closure detail are presented as practitioner guidance.
 
 ## Key Concepts
 
