@@ -29,7 +29,7 @@ export const INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'dev-quantum-impact': '258462ac1a68403b',
   'digital-assets': '2120b487f49e7042',
   'digital-id': '2fe5ca9364437401',
-  'dnssec-pqc': 'fd85cbd336349a72',
+  'dnssec-pqc': '3cdc63765a9c3458',
   'email-signing': '0a14c46a132dfa34',
   'emv-payment-pqc': 'd924a485259e07d5',
   'energy-utilities-pqc': '033aec592508e80d',
@@ -84,7 +84,7 @@ export const INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'vendor-risk': '0c69c6cb962d53b4',
   'verification-closure': '33a5b8ff852d3989',
   'ssh-pqc': '949fd6993e94f66b',
-  'vpn-pqc': '2b880e36b4ca2a6b',
+  'vpn-pqc': '6e480d56624e7379',
   'web-crypto-pqc': '71681453d3ac70a7',
   'web-gateway-pqc': '065a4e589652b931',
 }
