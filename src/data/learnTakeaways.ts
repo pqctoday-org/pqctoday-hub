@@ -281,7 +281,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-061/s:verify-coverage':
     'Verifying a large estate means choosing proof per tier, checking business-critical systems fully and applying practitioner-guided wave sampling that widens on failure.',
   'LM-061/s:verify-evidence':
-    'Under practitioner guidance, proving migration depends on observed ML-KEM/ML-DSA handshake behavior from scanning and passive capture, not change tickets or vendor claims.',
+    'Under practitioner guidance, migration is proven by observed handshake behavior, not change tickets or vendor claims: a capture shows the ML-KEM key exchange, while the ML-DSA signature is read from the client’s own log.',
   'LM-065/s:agility-latency':
     'Cryptographic changes alter evaluated baselines, so agile releases must keep certified artifacts distinct and clearly show what is covered, under evaluation, or outside scope.',
   'LM-065/s:change-routes-detail':

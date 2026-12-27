@@ -33986,6 +33986,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-27T09:30:59.191862+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "SSH-Strict-KEX-extension",
+      "title": "SSH Strict KEX extension",
+      "url": "https://datatracker.ietf.org/doc/html/draft-ietf-sshm-strict-kex",
+      "status": "downloaded",
+      "filename": "SSH-Strict-KEX-extension.html",
+      "sizeBytes": 97346,
+      "contentType": "text/html",
+      "sha256": "15b2030f5d0f86e60fb694658c21ac64115e00b3d857df7908f6f13aa2bc16ec",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-27T09:46:42.582290+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
