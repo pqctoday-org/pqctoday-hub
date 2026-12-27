@@ -588,8 +588,9 @@ export async function answerOnThisThread(
   // what the lessons say to this question in their own sentences
   const byWords = specialHit || notStatable(question) ? null : loaded.hub.lessonAnswer(question)
   // the lesson question the visitor means, however they put it, by the table made for the lessons that have one
+  // (a question about the site itself asks for a page of it, not for a lesson's question)
   const meant =
-    specialHit || notStatable(question)
+    specialHit || intent === 'site' || notStatable(question)
       ? { hit: null, offer: [], unsure: new Set<string>() }
       : loaded.hub.meant(question)
   // shared words alone do not make a question the same where a table knows better; the same kind, subject and object do

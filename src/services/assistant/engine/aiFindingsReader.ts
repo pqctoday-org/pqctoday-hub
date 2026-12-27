@@ -298,7 +298,7 @@ function scoreFinding(question: string, qTokens: string[], finding: ParsedAiFind
 
   for (const tok of qTokens) {
     const isSpecific = !GENERIC_AI_QUERY_TOKENS.has(tok) && !entities.includes(tok)
-    const variants = isSpecific ? [tok, ...(QUERY_SYNONYMS[tok] ?? [])] : [tok]
+    const variants = isSpecific ? [tok, ...(Object.hasOwn(QUERY_SYNONYMS, tok) ? QUERY_SYNONYMS[tok] : [])] : [tok]
     let bestHit = 0
     for (let i = 0; i < variants.length; i++) {
       const v = variants[i]

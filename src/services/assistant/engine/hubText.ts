@@ -70,7 +70,9 @@ export function stem(w: string): string {
 /** A word as every comparison here writes it. */
 export const folded = (w: string) => {
   const s = stem(w)
-  return SAME[s] ?? SAME[w] ?? s
+  // Own entries only: "constructors" is a word too, and every object answers to that name.
+  if (Object.hasOwn(SAME, s)) return SAME[s]
+  return Object.hasOwn(SAME, w) ? SAME[w] : s
 }
 
 const SUBJECT =
