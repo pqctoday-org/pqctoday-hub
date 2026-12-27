@@ -184,7 +184,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'ADRS is a 32-byte public address passed into SLH-DSA hash and pseudorandom function calls to mark the exact position of each computed value.',
       'It encodes the hypertree layer, tree position, and one of seven address types separating WOTS+, XMSS tree, and FORS operations.',
-      'Depending on that type, the final 12 bytes specify component fields such as key pair index, hash chain position, or tree height and node index.',
+      'Depending on that type, the final 12 B specify component fields such as key pair index, hash chain position, or tree height and node index.',
       'SLH-DSA uses a different ADRS in every call so one seed produces many distinct secrets and the hash functions mitigate multi-target attacks.',
     ],
   },
@@ -255,7 +255,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'much-larger-slower-slh-dsa-rsa-2048',
     question: 'How much larger and slower is SLH-DSA than RSA-2048 and Ed25519?',
     answer: [
-      'SLH-DSA signatures span 7,856 to 49,856 bytes, roughly 31 to 195 times larger than 256-byte RSA-2048 signatures and 123 to 779 times larger than 64-byte Ed25519 signatures.',
+      'SLH-DSA signatures span 7,856 to 49,856 B, roughly 31 to 195 times larger than 256-byte RSA-2048 signatures and 123 to 779 times larger than 64-byte Ed25519 signatures.',
       "Cloudflare's benchmark table puts small 128-bit SLH-DSA signing at 175 times slower than RSA-2048 and about 93,000 times slower than Ed25519.",
       'Cloudflare lists the faster 128-bit SLH-DSA variant as 9 times slower to sign than RSA-2048 and 4,800 times slower than Ed25519, with 17,088-byte signatures.',
       "Cloudflare's same table reports 128-bit SLH-DSA verification as 100 to 275 times slower than RSA-2048 and roughly 31 to 85 times slower than Ed25519.",
@@ -280,7 +280,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How does SLH-DSA compare with FN-DSA on signature size and implementation simplicity?',
     answer: [
       'FN-DSA, the NIST name for Falcon, produces much smaller signatures and faster verification than SLH-DSA, but it is significantly harder to implement safely.',
-      'NIST lists Falcon signatures at 666 and 1,280 bytes, and its designers credit NTRU lattices, a structured grid math problem, for that compactness.',
+      'NIST lists Falcon signatures at 666 and 1,280 B, and its designers credit NTRU lattices, a structured grid math problem, for that compactness.',
       'However, NIST notes that Falcon signing uses floating-point arithmetic and complex structures, making constant-time signing, where timing hides secrets, difficult to implement.',
       'By contrast, SLH-DSA signatures start around 8 kilobytes with slower signing, yet resisting side-channel leaks, which expose secrets through hardware signals, mainly means protecting hash code.',
     ],
@@ -293,7 +293,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       "No, Grover's quantum search algorithm gives at most a quadratic speedup, meaning a square-root reduction in steps, which does not make hash-based signatures useless.",
       "NIST notes that Grover's algorithm requires long serial computations, so running attacks in parallel across machines reduces its practical quantum speedup.",
       "When hardware speed and parallelization limits are counted, NIST says Grover's algorithm may offer no practical advantage for attacks completed over years or decades.",
-      'Even against quantum attackers, FIPS 205 sets SLH-DSA hash output lengths of 16, 24, and 32 bytes to reach NIST security categories 1, 3, and 5.',
+      'Even against quantum attackers, FIPS 205 sets SLH-DSA hash output lengths of 16, 24, and 32 B to reach NIST security categories 1, 3, and 5.',
     ],
   },
   {
@@ -325,7 +325,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'low-ram-iot-microcontroller-verify-slh-dsa',
     question: 'Can a low-RAM IoT microcontroller verify an SLH-DSA firmware signature during boot?',
     answer: [
-      'Yes, a constrained microcontroller can verify an SLH-DSA firmware signature because verification is lightweight and the public key is only 32 bytes at the 128-bit level.',
+      'Yes, a constrained microcontroller can verify an SLH-DSA firmware signature because verification is lightweight and the public key is only 32 B at the 128-bit level.',
       'The main memory hurdle on constrained devices is receiving and buffering the large signature, which can exceed receive buffers sized for traditional algorithms.',
       'Researchers demonstrated on an ARM Cortex-M4 microcontroller that streaming a SPHINCS+ signature, the basis of SLH-DSA, avoids storing the full signature and lowers stack memory.',
       'IETF RFC 9909 notes that streaming a message for pure SLH-DSA verification requires the signature before the message, while HashSLH-DSA pre-hashing shrinks the buffered data.',
@@ -337,8 +337,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'How do SLH-DSA and ML-DSA compare on key size, signature size, speed, and security?',
     answer: [
       'Compared with ML-DSA, SLH-DSA uses much smaller keys, produces much larger signatures, and runs slower for both signing and verification.',
-      'SLH-DSA public keys are 32 to 64 bytes and private keys are 64 to 128 bytes, while signatures run from 7,856 to 49,856 bytes.',
-      'ML-DSA public keys are 1,312 to 2,592 bytes and private keys are 2,560 to 4,896 bytes, with signatures from 2,420 to 4,627 bytes.',
+      'SLH-DSA public keys are 32 to 64 B and private keys are 64 to 128 B, while signatures run from 7,856 to 49,856 B.',
+      'ML-DSA public keys are 1,312 to 2,592 B and private keys are 2,560 to 4,896 B, with signatures from 2,420 to 4,627 B.',
       'ML-DSA relies on module lattices, which are structured geometric math problems, whereas NIST intends hash-only SLH-DSA as a backup using established hash assumptions.',
     ],
   },
@@ -359,7 +359,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'big-slh-dsa-signatures-they-affect-bandwidth',
     question: 'How big are SLH-DSA signatures, and how do they affect bandwidth and storage?',
     answer: [
-      'SLH-DSA signatures run from 7,856 to 49,856 bytes, raising bandwidth and storage costs far more on small messages than on large files.',
+      'SLH-DSA signatures run from 7,856 to 49,856 B, raising bandwidth and storage costs far more on small messages than on large files.',
       'An IETF draft notes that signature size stays fixed regardless of content length, dominating small payloads while adding minor relative overhead to large firmware images.',
       'The same draft adds that base64url text encoding stretches a 7,856-byte signature to 10,475 characters, raising storage needs in token stores, audit logs, and transparency services.',
       'In multi-signature protocols, Cloudflare calculates that a TLS handshake carries at least five signatures and two public keys, adding 39 kilobytes with SLH-DSA.',

@@ -81,7 +81,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Oversized JSON Web Tokens (JWTs) in HTTP headers trigger server rejections such as HTTP 431 Request Header Fields Too Large or HTTP 400 Bad Request errors.',
       'NGINX documentation states that a request header field exceeding its default 8 KB buffer causes NGINX to return a 400 Bad Request error to the client.',
-      'Browsers only guarantee 4,096 bytes per cookie under RFC 6265, so larger post-quantum tokens stored in cookies exceed that limit and can fail to store.',
+      'Browsers only guarantee 4,096 B per cookie under RFC 6265, so larger post-quantum tokens stored in cookies exceed that limit and can fail to store.',
       'Cloudflare reports that adding more than 10 KB to X.509 certificate chains caused a steep rise in TLS handshake failures across clients and network middleboxes.',
     ],
   },
@@ -252,7 +252,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Merkle Tree Certificates are X.509 web certificates that prove a certificate sits in a Certificate Authority (CA) log using a compact hash-based inclusion proof.',
       'Each CA maintains public issuance logs and signs views of those logs with independent cosigners, rather than placing a separate signature on every certificate.',
       'The web Public Key Infrastructure (PKI) is studying them because post-quantum signatures like ML-DSA add thousands of bytes to handshakes and Certificate Transparency logs.',
-      'With predistributed log checkpoints called landmarks, a landmark-relative proof takes about 736 bytes with no signatures, nearly ten times smaller than three ML-DSA-44 signatures.',
+      'With predistributed log checkpoints called landmarks, a landmark-relative proof takes about 736 B with no signatures, nearly ten times smaller than three ML-DSA-44 signatures.',
     ],
   },
   {
@@ -274,7 +274,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Merkle Tree Certificates and KEMTLS both cut post-quantum TLS handshake size by reducing the number of large post-quantum signatures sent over the connection.',
       'In Merkle Tree Certificates, a certificate authority logs certificates in a hash tree, letting servers send compact hash inclusion proofs instead of full signature chains.',
-      'With predistributed log landmarks, a landmark-relative Merkle Tree Certificate avoids signatures altogether and needs only 736 bytes for an inclusion proof instead of multi-kilobyte ML-DSA signatures.',
+      'With predistributed log landmarks, a landmark-relative Merkle Tree Certificate avoids signatures altogether and needs only 736 B for an inclusion proof instead of multi-kilobyte ML-DSA signatures.',
       'KEMTLS instead authenticates servers with a key-encapsulation mechanism, a shared-secret exchange method, avoiding handshake signatures and cutting size-optimized bandwidth by more than half.',
     ],
   },

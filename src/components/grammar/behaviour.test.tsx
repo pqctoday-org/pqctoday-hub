@@ -78,11 +78,11 @@ describe('part C: tab bar', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Delta' }))
     expect(screen.getByRole('tab', { name: 'Delta' })).toHaveAttribute('aria-selected', 'true')
   })
-  it('refuses more than 6 tabs in development', () => {
-    const seven = Array.from({ length: 7 }, (_, i) => ({ slug: `t${i}`, label: `T${i}` }))
+  it('refuses more than 7 tabs in development', () => {
+    const eight = Array.from({ length: 8 }, (_, i) => ({ slug: `t${i}`, label: `T${i}` }))
     expect(() =>
-      render(<PageTabBar tabs={seven} value="t0" onChange={() => {}} label="Tabs" />)
-    ).toThrow(/at most 6/)
+      render(<PageTabBar tabs={eight} value="t0" onChange={() => {}} label="Tabs" />)
+    ).toThrow(/at most 7/)
   })
 })
 

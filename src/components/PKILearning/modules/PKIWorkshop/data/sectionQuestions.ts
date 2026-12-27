@@ -328,7 +328,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How should organizations choose between ML-DSA-44, ML-DSA-65, and ML-DSA-87 for issuing CAs and leaf certificates?',
     answer: [
       'The UK National Cyber Security Centre recommends ML-DSA-65 for most use cases, saying it provides appropriate levels of security and efficiency.',
-      'ML-DSA-44, ML-DSA-65, and ML-DSA-87 match NIST categories 2, 3, and 5, with public keys of 1,312, 1,952, and 2,592 bytes and signatures of 2,420, 3,309, and 4,627.',
+      'ML-DSA-44, ML-DSA-65, and ML-DSA-87 match NIST categories 2, 3, and 5, with public keys of 1,312, 1,952, and 2,592 B and signatures of 2,420, 3,309, and 4,627.',
       'Larger parameter sets give higher security margins but need more processing power and bandwidth, while smaller sets fit size-constrained or performance-sensitive environments.',
       'NSA CNSA 2.0 rules require ML-DSA-87 for all certificates, while the UK NCSC says the highest level may also suit long-lived keys such as roots of trust.',
     ],
@@ -341,7 +341,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       "SLH-DSA is mainly worth its extra size for long-lived offline root certificate authorities, whereas ML-DSA's smaller signatures and faster signing better suit active intermediate certificate authorities.",
       'NIST intends stateless hash-based SLH-DSA as a backup to lattice-based ML-DSA, and Cloudflare notes that its hash-only security assumptions are much better understood.',
-      "SLH-DSA uses tiny public keys of 32 to 64 bytes, and TLS 1.3 allows omitting the root trust anchor's self-signed certificate from the handshake chain.",
+      "SLH-DSA uses tiny public keys of 32 to 64 B, and TLS 1.3 allows omitting the root trust anchor's self-signed certificate from the handshake chain.",
       'The UK NCSC says hash-based signatures such as SLH-DSA are not suitable for general purpose use because signatures are large and the algorithms are much slower than ML-DSA.',
     ],
   },
@@ -434,7 +434,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Will ML-DSA signing for OCSP and CRLs raise CDN egress costs and lower HSM throughput?',
     answer: [
       'Yes, signing OCSP (Online Certificate Status Protocol) responses with post-quantum ML-DSA signatures raises CDN (content delivery network) traffic and lowers HSM (hardware security module) throughput.',
-      "ML-DSA-44 signatures are about 2,420 bytes versus 64 bytes for ECDSA P-256, and Let's Encrypt's OCSP service once handled about 340 billion requests per month.",
+      "ML-DSA-44 signatures are about 2,420 B versus 64 B for ECDSA P-256, and Let's Encrypt's OCSP service once handled about 340 billion requests per month.",
       'Thales reports its Luna 8 Network HSM signs 1,100 to 18,000 ML-DSA-65 transactions per second, versus 12,200 to 164,000 for ECDSA P-256 and 9,700 to 145,000 for RSA-2048.',
       'Operators cut this load with short-lived certificates lacking revocation URLs, OCSP stapling during TLS handshakes, or partitioned CRLs (Certificate Revocation Lists) carrying one signature per shard.',
     ],
@@ -447,7 +447,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Large post-quantum signatures expand individual OCSP (Online Certificate Status Protocol) responses much more than large CRLs (Certificate Revocation Lists).',
       'A CRL carries one Certificate Authority signature over the entire revoked list, whereas each OCSP response carries its own signature and optional responder certificates.',
-      'For comparison, an ML-DSA-44 post-quantum signature is roughly 2,420 bytes, versus 64 bytes for ECDSA P-256 and 256 bytes for RSA-2048.',
+      'For comparison, an ML-DSA-44 post-quantum signature is roughly 2,420 B, versus 64 B for ECDSA P-256 and 256 B for RSA-2048.',
       'To limit overhead, systems can use OCSP stapling in TLS handshakes, browser-compressed CRLs like Mozilla CRLite, or short-lived certificates that omit revocation URLs.',
     ],
   },

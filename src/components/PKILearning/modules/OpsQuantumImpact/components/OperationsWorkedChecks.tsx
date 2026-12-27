@@ -44,8 +44,9 @@ export function OperationsWorkedChecks() {
         <p className="text-sm">
           The existing AES-256-GCM96 example rotates the same named key, sample-app, to version 2. A
           and B start at version 1; C is already at version 2. The caller correlates each result
-          with its item and requested key. The ciphertext prefix alone cannot establish key identity
-          or authenticate a response.
+          with its item and requested key. The ciphertext prefix, such as vault:v2:, shows the key
+          version but not which named key was used, so it alone cannot establish key identity or
+          authenticate a response.
         </p>
         <ul className="text-sm" aria-label="Rewrap inventory">
           {inventory.map((item) => (

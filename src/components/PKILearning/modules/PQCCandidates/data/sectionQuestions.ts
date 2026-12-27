@@ -159,7 +159,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'How does HQC compare to ML-KEM in public key size, ciphertext size, and CPU cost?',
     answer: [
       'Switching from ML-KEM to HQC brings roughly three to five times larger public keys, six to nine times larger ciphertexts, and higher CPU costs.',
-      'At NIST security level 3, ML-KEM-768 uses a 1,184-byte public key and 1,088-byte ciphertext, whereas the HQC team lists 4,514 bytes and 8,978 bytes for HQC-3.',
+      'At NIST security level 3, ML-KEM-768 uses a 1,184-byte public key and 1,088-byte ciphertext, whereas the HQC team lists 4,514 B and 8,978 B for HQC-3.',
       'The CRYSTALS-Kyber team reports 67,624 CPU cycles to encapsulate a key and 53,156 to decapsulate it for Kyber-768 using AVX2 processor instructions.',
       'The HQC team reports 349,000 cycles for encapsulation and 812,000 for decapsulation of HQC-3 with AVX2, reflecting higher computing demands than ML-KEM.',
     ],
@@ -195,8 +195,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How do organizations choose between ML-DSA-44, ML-DSA-65, and ML-DSA-87 for certificates and code signing?',
     answer: [
       'Neither NIST nor the IETF assigns fixed ML-DSA digital signature levels to leaf certificates, intermediate authorities, or code signing, leaving the choice to organizational policy.',
-      'FIPS 204 places ML-DSA-44 in security category 2, ML-DSA-65 in category 3, and ML-DSA-87 in category 5, with public keys from 1,312 to 2,592 bytes.',
-      'Their signatures grow from 2,420 bytes for ML-DSA-44 to 3,309 bytes for ML-DSA-65 and 4,627 bytes for ML-DSA-87.',
+      'FIPS 204 places ML-DSA-44 in security category 2, ML-DSA-65 in category 3, and ML-DSA-87 in category 5, with public keys from 1,312 to 2,592 B.',
+      'Their signatures grow from 2,420 B for ML-DSA-44 to 3,309 B for ML-DSA-65 and 4,627 B for ML-DSA-87.',
       "The UK NCSC recommends ML-DSA-65 for most uses and smaller sets when size or device performance matters, while NSA's CNSA 2.0 national security suite specifies ML-DSA-87.",
     ],
   },
@@ -231,7 +231,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Organizations weigh security margin, compliance mandates, and bandwidth or speed limits when choosing between Category 3 defaults and Category 5 parameter sets.',
       'NIST recommends ML-KEM-768 as its default for a large security margin at reasonable performance cost, and the UK NCSC recommends ML-KEM-768 and ML-DSA-65 for most use cases.',
-      'Stepping up to Category 5 increases sizes, moving ML-KEM public keys from 1,184 to 1,568 bytes and ML-DSA signatures from 3,309 to 4,627 bytes.',
+      'Stepping up to Category 5 increases sizes, moving ML-KEM public keys from 1,184 to 1,568 B and ML-DSA signatures from 3,309 to 4,627 B.',
       "NSA's CNSA 2.0 national security suite specifies ML-KEM-1024 and ML-DSA-87, while NIST notes that some parameter sets may be unacceptably slow or large for an application.",
     ],
   },
@@ -287,7 +287,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Why are Classic McEliece public keys hundreds of kilobytes, and what use cases can tolerate them?',
     answer: [
       'Classic McEliece public keys are hundreds of kilobytes because each key stores a large binary parity-check matrix, a bit table defining an error-correcting Goppa code.',
-      'NIST lists Classic McEliece public keys from 261,120 to 1,357,824 bytes across security levels, while its encrypted ciphertexts are only 96 to 208 bytes.',
+      'NIST lists Classic McEliece public keys from 261,120 to 1,357,824 B across security levels, while its encrypted ciphertexts are only 96 to 208 B.',
       'NIST notes this profile fits applications sensitive to ciphertext size where a static public key is reused many times and rarely transmitted.',
     ],
   },
@@ -297,7 +297,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'Why did NIST not select Classic McEliece for everyday internet encryption?',
     answer: [
       'NIST did not select Classic McEliece for everyday internet encryption because its very large public keys and slow key generation make it undesirable in most common settings.',
-      'In NIST benchmarks, Classic McEliece public keys reach 261,120 to 1,357,824 bytes, and its key generation is three orders of magnitude more costly than HQC.',
+      'In NIST benchmarks, Classic McEliece public keys reach 261,120 to 1,357,824 B, and its key generation is three orders of magnitude more costly than HQC.',
       'Because of those size and speed trade-offs, NIST remained skeptical that Classic McEliece would see widespread general use and did not find standardization compelling.',
     ],
   },
@@ -364,7 +364,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How do ML-DSA, SLH-DSA, and FN-DSA compare on signature size, signing speed, and verification speed?',
     answer: [
-      'ML-DSA offers medium signatures from 2,420 to 4,627 bytes with fast signing and verification, whereas FN-DSA has compact signatures and SLH-DSA has large ones.',
+      'ML-DSA offers medium signatures from 2,420 to 4,627 B with fast signing and verification, whereas FN-DSA has compact signatures and SLH-DSA has large ones.',
       'The Falcon team reports 666 or 1,280-byte signatures and verification five to ten times faster than signing, while NIST noted in 2022 its floating-point math complicates secure signing.',
       'In 2022 NIST found that Dilithium, now ML-DSA, signs slightly faster than Falcon on desktop processors and much faster on small chips without floating-point support.',
       'SLH-DSA has 7,856 to 49,856-byte signatures and 32 to 64-byte public keys, and signs orders of magnitude slower than ML-DSA but verifies much faster than it signs.',
@@ -377,7 +377,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How do the twelve SLH-DSA parameter sets compare across SHA2, SHAKE, small, and fast variants?',
     answer: [
       'FIPS 205 defines twelve SLH-DSA parameter sets across NIST security categories 1, 3, and 5, combining two hash families with small and fast size versus speed tradeoffs.',
-      'Small variants, marked s, produce smaller signatures from 7,856 to 29,792 bytes and verify faster, while fast variants, marked f, sign faster with 17,088 to 49,856-byte signatures.',
+      'Small variants, marked s, produce smaller signatures from 7,856 to 29,792 B and verify faster, while fast variants, marked f, sign faster with 17,088 to 49,856-byte signatures.',
       'Choosing SHA2 or SHAKE selects the internal hash function family without changing key or signature sizes, so platforms can pick whichever hash function they support or accelerate.',
     ],
   },
@@ -412,7 +412,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Why are SLH-DSA signatures so large and slow to generate, and what hardware or bandwidth penalties do they create?',
     answer: [
       'SLH-DSA signatures are large and slow because each signature packs a randomization value, a message signature, and one-time signatures with tree paths up to the root.',
-      'Generating one signature requires a very large number of hash function calls, producing outputs from 7,856 to 49,856 bytes across FIPS 205 parameter sets.',
+      'Generating one signature requires a very large number of hash function calls, producing outputs from 7,856 to 49,856 B across FIPS 205 parameter sets.',
       'Because even the smallest signature exceeds a typical Internet packet limit, it cannot fit in one packet and adds substantial time and energy cost on low-bandwidth networks.',
       'On constrained hardware such as microcontrollers and smart cards, heavy hashing can push signing to seconds or minutes, and on-demand signers face high CPU load from triggered requests.',
     ],

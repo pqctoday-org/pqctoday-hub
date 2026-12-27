@@ -47,7 +47,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Verification fails because pure ML-DSA and pre-hash HashML-DSA are incompatible algorithms in FIPS 204 that require matching signing and verification routines.',
       'Before signing, FIPS 204 adds a one-byte domain separator, a marker separating the two modes, using a value of one for pre-hash signing instead of zero.',
       'HashML-DSA also encodes an object identifier, a numeric tag naming the pre-hash function, so the verifier needs to digest the message the same way.',
-      'Both signer and verifier also need to supply the same optional context string, an application label up to 255 bytes long.',
+      'Both signer and verifier also need to supply the same optional context string, an application label up to 255 B long.',
     ],
   },
   {
@@ -70,7 +70,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'No, double-signing adds only kilobytes per app package, which is tiny compared to typical multi-megabyte mobile app downloads.',
       'Android 17 introduces APK Signature Scheme v3.2, a hybrid scheme that signs an app with both a classical algorithm and ML-DSA-65 or ML-DSA-87.',
-      'OpenSSL notes ML-DSA signatures run roughly 2.5 to 4.5 kilobytes, and IETF RFC 10073 lists composite ML-DSA-65 plus RSA-3072 signatures at 3,693 bytes.',
+      'OpenSSL notes ML-DSA signatures run roughly 2.5 to 4.5 kilobytes, and IETF RFC 10073 lists composite ML-DSA-65 plus RSA-3072 signatures at 3,693 B.',
       'Google Play even supports new apps larger than 200 MB through its delivery features, so a few extra kilobytes are negligible by comparison.',
     ],
   },
@@ -81,7 +81,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Will switching from ECDSA to ML-DSA noticeably bloat mobile apps, container layers, or IoT firmware updates?',
     answer: [
       'Switching from ECDSA to ML-DSA (a lattice signature) adds a few kilobytes, which is negligible for mobile apps and containers but significant on constrained IoT links.',
-      'OpenSSL notes ML-DSA signatures run roughly 2.5 to 4.5 kilobytes, and IETF RFC 10073 lists ML-DSA-44 through ML-DSA-87 public keys from 1,312 to 2,592 bytes.',
+      'OpenSSL notes ML-DSA signatures run roughly 2.5 to 4.5 kilobytes, and IETF RFC 10073 lists ML-DSA-44 through ML-DSA-87 public keys from 1,312 to 2,592 B.',
       'Sigstore documents that container signatures are stored separately using the OCI 1.1 referrer specification (a registry link alongside the image), so they do not bloat container layers.',
       'By contrast, IETF RFC 9019 notes low-end IoT firmware is often just multiple kilobytes, and RFC 9958 warns larger messages can raise latency, energy use, and fragmentation.',
     ],
@@ -161,7 +161,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How much bigger are ML-DSA and LMS than ECDSA, and what is the flash and OTA impact?',
     answer: [
       'Compared to a 64-byte ECDSA-P256 public key and 64-byte signature, ML-DSA-65 uses a 1,952-byte public key and 3,309-byte signature, roughly 30 and 52 times larger.',
-      'With a 32-byte hash digest, LMS keeps a 56-byte public key, smaller than ECDSA-P256, while signatures span 1,292 to 9,324 bytes depending on tree parameters.',
+      'With a 32-byte hash digest, LMS keeps a 56-byte public key, smaller than ECDSA-P256, while signatures span 1,292 to 9,324 B depending on tree parameters.',
       'An IETF draft on constrained devices notes these larger keys and signatures are a major factor for devices with limited flash storage and memory.',
       'That draft adds that on small-frame wireless links like IEEE 802.15.4, larger artifacts require fragmentation across many frames, raising latency, energy use, and packet loss.',
     ],

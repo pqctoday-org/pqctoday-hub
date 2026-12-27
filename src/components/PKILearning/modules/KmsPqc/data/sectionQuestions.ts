@@ -12,7 +12,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'AWS KMS Encapsulate and Decapsulate replace single-step Encrypt and Decrypt calls in envelope encryption, where one key protects a data key, with a multi-step client workflow.',
       'AWS states that Encapsulate uses an ML-KEM post-quantum public key to return a random 32-byte shared secret and its encapsulated ciphertext, rather than encrypting plaintext directly.',
       'AWS documents that callers use that shared secret directly or run a key derivation function to derive symmetric keys for encrypting data outside KMS.',
-      'AWS states that the recipient calls Decapsulate with the encapsulated ciphertext to recover the same 32-byte shared secret, whereas Encrypt directly encrypts plaintext up to 4,096 bytes.',
+      'AWS states that the recipient calls Decapsulate with the encapsulated ciphertext to recover the same 32-byte shared secret, whereas Encrypt directly encrypts plaintext up to 4,096 B.',
     ],
   },
   {
@@ -423,8 +423,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How much bigger is an encrypted data key blob with ML-KEM-768 or X-Wing, and how does that affect database storage?',
     answer: [
-      'Replacing a 40-byte symmetric wrapped key with ML-KEM-768 or X-Wing expands the raw key blob to 1,128 bytes or 1,160 bytes before metadata.',
-      'Google Cloud lists ciphertexts of 1,088 bytes for ML-KEM-768 and 1,120 bytes for X-Wing, a hybrid combining ML-KEM-768 with X25519.',
+      'Replacing a 40-byte symmetric wrapped key with ML-KEM-768 or X-Wing expands the raw key blob to 1,128 B or 1,160 B before metadata.',
+      'Google Cloud lists ciphertexts of 1,088 B for ML-KEM-768 and 1,120 B for X-Wing, a hybrid combining ML-KEM-768 with X25519.',
       'RFC 3394 specifies that AES Key Wrap adds one 64-bit integrity block, turning a 32-byte data encryption key into a 40-byte wrapped value.',
       'Storing that blob per database row adds over one kilobyte per record, and RFC 4648 Base64 text encoding expands every three binary bytes into four characters.',
     ],
@@ -434,7 +434,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'there-compact-ml-kem-format-fits-varchar',
     question: 'Is there a compact ML-KEM format that fits in a VARCHAR(512) column?',
     answer: [
-      'No compact format fits ML-KEM, a post-quantum key encapsulation mechanism, into a 512-character column because its ciphertexts are fixed at 768, 1,088, or 1,568 bytes.',
+      'No compact format fits ML-KEM, a post-quantum key encapsulation mechanism, into a 512-character column because its ciphertexts are fixed at 768, 1,088, or 1,568 B.',
       'Base64 text encoding expands every three bytes into four characters, and AWS KMS rejects truncated blobs when their length mismatches the key spec.',
       'Databases can store raw binary bytes without text expansion by changing the column to variable-length binary types such as MySQL VARBINARY or PostgreSQL bytea.',
       'Alternatively, AWS states that symmetric AES-256-GCM keys, which use one shared secret for encryption, are quantum-resistant and protect generated data keys directly.',
@@ -470,7 +470,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'What are the trade-offs between pure ML-KEM-1024 and hybrid X-Wing for long-lived KMS key wrapping?',
     answer: [
-      'Pure ML-KEM-1024 provides NIST security category 5 with a 1,568-byte ciphertext, while hybrid X-Wing pairs category 3 ML-KEM-768 with classical X25519 in 1,120 bytes.',
+      'Pure ML-KEM-1024 provides NIST security category 5 with a 1,568-byte ciphertext, while hybrid X-Wing pairs category 3 ML-KEM-768 with classical X25519 in 1,120 B.',
       'X-Wing hedges against a flaw in ML-KEM because hybrid schemes remain secure against classical attackers if the classical component stays unbroken.',
       "Government guidance splits: NSA selected pure ML-KEM-1024 for its CNSA 2.0 suite, while Germany's BSI prioritizes hybrid post-quantum solutions for key establishment.",
       'Cloud support differs: Google Cloud offers X-Wing and ML-KEM, AWS KMS offers hardware-backed pure ML-KEM without X-Wing, and Microsoft Azure Key Vault lists classical and AES keys.',

@@ -22,7 +22,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How do Merkle Tree Certificates compare to standard ML-DSA certificates for keeping TLS handshakes fast?',
     answer: [
       "Google Chrome's security team states that Merkle Tree Certificates aim to keep post-quantum web connections fast by minimizing the authentication data sent in a TLS handshake.",
-      'Standard ML-DSA-44 signatures are 2,420 bytes long (compared with 64 bytes for ECDSA-P256), adding significant handshake overhead, whereas Merkle Tree Certificates are designed to shrink authentication data by replacing multiple large chain signatures with compact inclusion proofs.',
+      'Standard ML-DSA-44 signatures are 2,420 B long (compared with 64 B for ECDSA-P256), adding significant handshake overhead, whereas Merkle Tree Certificates are designed to shrink authentication data by replacing multiple large chain signatures with compact inclusion proofs.',
     ],
   },
   {
@@ -55,7 +55,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'How do ECDSA certificates compare to RSA certificates in TLS 1.3 handshakes?',
     answer: [
       'ECDSA certificates are smaller than RSA certificates—reducing the data transmitted during a TLS handshake—and allow servers to generate handshake signatures faster.',
-      "Let's Encrypt notes that using an ECDSA key and signature instead of RSA saves nearly 400 bytes per certificate.",
+      "Let's Encrypt notes that using an ECDSA key and signature instead of RSA saves nearly 400 B per certificate.",
       'RFC 6605 reports that ECDSA signing is significantly faster than RSA signing, whereas validating RSA signatures is significantly faster than validating ECDSA signatures.',
     ],
   },
@@ -130,8 +130,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'tls13-downgrade-protection',
     question: 'How does TLS 1.3 downgrade protection stop an active attacker from forcing TLS 1.2?',
     answer: [
-      'When negotiating TLS 1.2, a TLS 1.3 server must set the last 8 bytes of its ServerHello random value to the downgrade sentinel 444F574E47524401.',
-      'Any TLS 1.3 client offered TLS 1.2 or lower must check those 8 bytes and abort with an illegal_parameter alert if a downgrade sentinel matches.',
+      'When negotiating TLS 1.2, a TLS 1.3 server must set the last 8 B of its ServerHello random value to the downgrade sentinel 444F574E47524401.',
+      'Any TLS 1.3 client offered TLS 1.2 or lower must check those 8 B and abort with an illegal_parameter alert if a downgrade sentinel matches.',
       'Because TLS 1.2 signs both random values inside ServerKeyExchange when ephemeral ciphers are used, an active attacker cannot erase that sentinel without detection.',
     ],
   },
@@ -152,9 +152,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How does a hybrid ML-KEM-768 key share affect ClientHello packet size and connection setup?',
     answer: [
-      'Cloudflare reports that an X25519MLKEM768 key share is 1,216 bytes instead of 32 bytes for X25519, pushing the ClientHello past a single network packet.',
+      'Cloudflare reports that an X25519MLKEM768 key share is 1,216 B instead of 32 B for X25519, pushing the ClientHello past a single network packet.',
       'An IETF draft notes that splitting a ClientHello across multiple packets beyond the Maximum Transmission Unit raises the risk of packet loss, retransmissions, and handshake delays.',
-      "Although RFC 6928 allows TCP's initial congestion window up to 10 segments (14,600 bytes), Cloudflare notes that some legacy middleboxes and origin servers fail on multi-packet ClientHellos.",
+      "Although RFC 6928 allows TCP's initial congestion window up to 10 segments (14,600 B), Cloudflare notes that some legacy middleboxes and origin servers fail on multi-packet ClientHellos.",
     ],
   },
   {

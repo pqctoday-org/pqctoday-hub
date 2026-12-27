@@ -103,7 +103,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'How does ML-DSA signing code differ from ECDSA for tokens and artifacts?',
     answer: [
       'OpenSSL 3.5 signs and verifies raw messages in one shot with ML-DSA rather than hashing separately, and legacy digest calls must pass a null digest.',
-      'OpenSSL lets code pass an optional context string up to 255 bytes to separate uses, and defaults to randomized signing unless callers select deterministic mode.',
+      'OpenSSL lets code pass an optional context string up to 255 B to separate uses, and defaults to randomized signing unless callers select deterministic mode.',
       'OpenSSL 3.5 does not support pre-hashed ML-DSA signing directly, so callers who need it pre-hash externally and disable internal message encoding.',
       'For JSON Web Signatures, IETF RFC 9964 registers the ML-DSA-44, ML-DSA-65, and ML-DSA-87 identifiers under a new Algorithm Key Pair type using 32-byte private key seeds.',
     ],
@@ -475,7 +475,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Database schemas need wider variable-length columns and indexing reviews, while wire protocols need larger header budgets, streaming reassembly, and no fixed-size frames.',
       'Microsoft explains that columns like binary(64) or varbinary(128) cannot hold 2,420- to 4,627-byte post-quantum ML-DSA signatures, and larger signatures can require large-object storage that limits indexing.',
-      'Microsoft notes that browsers drop cookies over 4,096 bytes and proxies cap request lines near 8 kilobytes, so engineers should keep large signatures out of cookies and headers.',
+      'Microsoft notes that browsers drop cookies over 4,096 B and proxies cap request lines near 8 kilobytes, so engineers should keep large signatures out of cookies and headers.',
       'Microsoft also advises replacing fixed-size buffers and single-packet assumptions with length-aware, bounded processing and streaming reassembly across parsers, queues, and serialization schemas.',
     ],
   },

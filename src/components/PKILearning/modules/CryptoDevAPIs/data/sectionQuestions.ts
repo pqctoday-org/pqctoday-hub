@@ -245,7 +245,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'ml-dsa-context-strings-work-openssl-jca',
     question: 'How do ML-DSA context strings work in OpenSSL and JCA, and when should one be set?',
     answer: [
-      'In NIST FIPS 204, an ML-DSA context string is an optional label up to 255 bytes long that defaults to empty unless an application requires one.',
+      'In NIST FIPS 204, an ML-DSA context string is an optional label up to 255 B long that defaults to empty unless an application requires one.',
       'NIST FIPS 204 states that a non-empty context string should be used when the signature identifier or the application using the signature specifies it.',
       'OpenSSL documents that callers pass the context-string parameter in an OSSL_PARAM array to EVP_PKEY_sign_message_init for signing and to EVP_PKEY_verify_message_init for verification.',
       'OpenJDK JEP 497 states that standard Java Cryptography Architecture (JCA) ML-DSA support does not yet allow users to set application-specific context strings.',
@@ -384,7 +384,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Why do applications fail or truncate signatures when switching from RSA to ML-DSA or SLH-DSA?',
     answer: [
       'Applications with fixed memory buffers sized for smaller classical signatures fail or cut off output because post-quantum ML-DSA and SLH-DSA signatures are much larger.',
-      'OpenSSL lists ML-DSA signatures at roughly 2.5 to 4.5 kilobytes and SLH-DSA signatures from 7,856 to 49,856 bytes depending on the variant.',
+      'OpenSSL lists ML-DSA signatures at roughly 2.5 to 4.5 kilobytes and SLH-DSA signatures from 7,856 to 49,856 B depending on the variant.',
       'In OpenSSL, passing a NULL output buffer to EVP_PKEY_sign writes the maximum required size into siglen before allocating memory for signing.',
       'In PKCS#11, a standard hardware token interface, passing NULL_PTR returns the needed byte count, while an undersized buffer returns CKR_BUFFER_TOO_SMALL with the required length.',
     ],

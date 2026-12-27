@@ -466,9 +466,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'How much HSM partition memory do thousands of ML-DSA-87 and ML-KEM-1024 keys use?',
     answer: [
       'Replacing thousands of elliptic curve keys with post-quantum ML-DSA-87 signing keys and ML-KEM-1024 key exchange keys requires tens of megabytes before storage metadata.',
-      'NIST specifies 7,488 bytes per ML-DSA-87 key pair and 4,736 bytes per ML-KEM-1024 key pair, totaling about 12.2 megabytes for one thousand pairs of each.',
+      'NIST specifies 7,488 B per ML-DSA-87 key pair and 4,736 B per ML-KEM-1024 key pair, totaling about 12.2 megabytes for one thousand pairs of each.',
       'Thales states that its Luna hardware security module trades storage for speed by keeping both the full expanded key and compact generation seed inside an isolated partition.',
-      'Thales also notes that each Luna partition reserves 9,648 bytes for security metadata, and a 16 megabyte device with ten partitions averages 1.6 megabytes each.',
+      'Thales also notes that each Luna partition reserves 9,648 B for security metadata, and a 16 megabyte device with ten partitions averages 1.6 megabytes each.',
     ],
   },
   {

@@ -322,7 +322,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       "ANSSI's security visas generally require hybrid mode, which pairs a classical algorithm with a quantum-resistant one, and the EU Common Criteria scheme's guidance recommends it.",
       "In ANSSI's second evaluation phase, security visa assessments analyze all classical and post-quantum algorithms with mandatory hybridization and can recognize post-quantum protection in the report.",
-      'ANSSI requires hybrid mode for final products except for signatures built from hash functions, while platform products need a test hybrid mode and hybrid user guidance.',
+      'For these visas, ANSSI requires hybrid mode for final products except for signatures built from hash functions, while platform products need a test hybrid mode and hybrid user guidance.',
       'Under the EU Common Criteria scheme, the December 2026 Agreed Cryptographic Mechanisms list accepted post-quantum algorithms for evaluators and recommend rolling them out in hybrid mode.',
     ],
   },

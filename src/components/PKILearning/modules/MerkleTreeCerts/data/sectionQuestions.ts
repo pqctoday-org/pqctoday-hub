@@ -246,7 +246,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'split-view-and-cosigners',
     question: 'Do Merkle Tree Certificates solve split-view attacks in Certificate Transparency?',
     answer: [
-      'Merkle Tree Certificates defend against split-view attacks using cosigners rather than leaving detection to undefined gossip protocols, as Certificate Transparency version 2.0 did.',
+      'Merkle Tree Certificates defend against split-view attacks using cosigners rather than leaving detection to unspecified gossip protocols, as Certificate Transparency version 2.0 did.',
       'Each cosigner follows only one append-only history of a log, and relying parties can require larger groups of cosigners to reduce trust in any single one.',
       'If a relying party accepts any one of several cosigners, monitors should check all of their checkpoints so a malicious authority cannot split views across them.',
     ],
@@ -324,7 +324,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How much smaller and faster is a Merkle Tree Certificate handshake than a post-quantum X.509 chain?',
     answer: [
-      'In a QUIC benchmark with ML-DSA-44 keys, a landmark-relative certificate is 2,367 bytes and a standalone one is 6,837 bytes, versus 12,307 bytes for an X.509 chain.',
+      'In a QUIC benchmark with ML-DSA-44 keys, a landmark-relative certificate is 2,367 B and a standalone one is 6,837 B, versus 12,307 B for an X.509 chain.',
       'The IETF draft notes a landmark proof is much smaller than one 2,420-byte ML-DSA-44 signature and nearly ten times smaller than the three ML-DSA-44 signatures needed to include post-quantum SCTs.',
       'On LTE, a three-certificate ML-DSA-44 chain needs two round trips taking 126 ms, compared to 65 ms for classical ECDSA.',
       'A landmark-relative certificate restores a single 65 ms round trip after a post-quantum ClientHello because its second datagram doubles the response budget, whereas the same certificate still stalls after an X25519 ClientHello.',
@@ -348,7 +348,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       "Chrome's Quantum-resistant Root Program policy says CAs issuing up to 7-day certificates should create landmarks about hourly and must not exceed 220 landmarks in any 7-day period.",
       "Each landmark's expiration time should be set to the current time plus the CA's maximum certificate lifetime.",
-      'With a 7-day maximum lifetime and hourly landmarks, the IETF draft calculates a client holds at most 169 active landmarks, or 10,816 bytes using SHA-256 hashes.',
+      'With a 7-day maximum lifetime and hourly landmarks, the IETF draft calculates a client holds at most 169 active landmarks, or 10,816 B using SHA-256 hashes.',
       'To cap local storage, a client should enforce a per-CA limit on active landmarks and drop the newest ones if a CA exceeds that limit.',
     ],
   },

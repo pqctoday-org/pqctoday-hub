@@ -192,7 +192,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How much extra CPU and power does hybrid PQC add on edge proxies without hardware accelerators?',
     answer: [
-      'AWS states that switching to hybrid ML-KEM in TLS adds about 1,600 bytes and 80 to 150 microseconds of compute per handshake.',
+      'AWS states that switching to hybrid ML-KEM in TLS adds about 1,600 B and 80 to 150 microseconds of compute per handshake.',
       'AWS reports that enabling hybrid post-quantum TLS cut average throughput by about 2.3 percent, from 108.7 to 106.2 transactions per second.',
       'An arXiv study of mutual TLS found that under 5 percent packet loss, X25519 plus ML-KEM-768 used 10 percent more energy per connection than X25519 alone.',
       'That study also measured 41 percent more energy and 40 percent more CPU cycles for SECP384r1 plus ML-KEM-1024 than for ML-KEM-512 (while SECP384r1 alone used 24 percent more energy than ML-KEM-512).',
@@ -237,7 +237,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'Post-quantum algorithms change hardware demands by using SHA-3 and SHAKE hashing and needing much more working memory than RSA.',
       'Utimaco reports that ML-DSA signing inside an HSM can outperform RSA, but it requires substantially more working memory per operation.',
-      'Utimaco also notes that an ML-DSA-65 signature is 3,309 bytes, compared with 256 bytes for RSA-2048 and about 64 bytes for ECDSA.',
+      'Utimaco also notes that an ML-DSA-65 signature is 3,309 B, compared with 256 B for RSA-2048 and about 64 B for ECDSA.',
       "NIST's FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) standards use SHA-3 and SHAKE functions, while NIST says current applications can keep using AES.",
     ],
   },

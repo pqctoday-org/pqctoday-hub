@@ -141,7 +141,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'Do hybrid algorithms drain battery life or overload small IoT microcontrollers?',
     answer: [
       'A 2026 energy model of a hybrid key exchange finds radio transmission uses 11.45 mJ, or 86% of the 13.28 mJ total, while computation uses 1.83 mJ.',
-      'In that model, peak stack memory reaches 6,468 bytes, driven mostly by ML-KEM-768, which fits within a Class-2 constrained-node memory budget.',
+      'In that model, peak stack memory reaches 6,468 B, driven mostly by ML-KEM-768, which fits within a Class-2 constrained-node memory budget.',
       'On ARM Cortex-M4 microcontrollers, 2026 benchmarks report 3.7 to 8.8 million cycles for lattice hybrid KEMs and 19.6 to 74.5 million cycles for HQC hybrids.',
     ],
   },
@@ -174,7 +174,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       "Do composite ML-DSA certificate chains exceed QUIC's initial anti-amplification limit?",
     answer: [
       "Yes, even an ML-DSA-65 leaf-plus-intermediate chain with CertificateVerify reaches about 14 KB, which is several times larger than QUIC's initial response limit.",
-      "Microsoft notes that because a QUIC client's first Initial datagram must be padded to at least 1,200 bytes, the server's initial unvalidated budget is roughly 3,600 bytes.",
+      "Microsoft notes that because a QUIC client's first Initial datagram must be padded to at least 1,200 B, the server's initial unvalidated budget is roughly 3,600 B.",
       'Each ML-DSA-65 certificate is roughly 5.3 KB, and RFC 10073 composite ML-DSA presents a single public key and a single signature value so protocols can treat the pair as one atomic algorithm.',
     ],
   },
@@ -196,7 +196,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'wolfSSL reports that its reworked low-memory paths in wolfCrypt run ML-KEM-768 key decapsulation on a Cortex-M microcontroller using under 3 KB of heap memory.',
       'wolfSSL says its small-memory ML-KEM code processes one polynomial at a time instead of holding whole vectors, roughly halving heap usage.',
-      'wolfSSL also reports that its WOLFSSL_SMALL_STACK option cuts call stack usage from roughly 23–42 KB down to 2,112 bytes.',
+      'wolfSSL also reports that its WOLFSSL_SMALL_STACK option cuts call stack usage from roughly 23–42 KB down to 2,112 B.',
     ],
   },
   {

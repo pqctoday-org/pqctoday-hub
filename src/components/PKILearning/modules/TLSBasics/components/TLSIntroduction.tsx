@@ -338,9 +338,9 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
                 HRR costs a round trip; a server with no group in common fails the handshake instead
               </li>
               <li>
-                A hybrid key share (such as X25519MLKEM768 at 1,216 bytes) can push the ClientHello
-                past the Maximum Transmission Unit (MTU) and split it across two network packets,
-                and some servers and middleboxes (intermediary devices such as firewalls, load
+                A hybrid key share (such as X25519MLKEM768 at 1,216 B) can push the ClientHello past
+                the Maximum Transmission Unit (MTU) and split it across two network packets, and
+                some servers and middleboxes (intermediary devices such as firewalls, load
                 balancers, or inspection appliances) fail on that, so test before you enable it
               </li>
             </ul>

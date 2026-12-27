@@ -100,8 +100,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'What is the trade-off between hybrid X25519MLKEM768 and pure ML-KEM in OS TLS settings?',
     answer: [
       'Hybrid X25519MLKEM768, which pairs classical X25519 with post-quantum ML-KEM-768, hedges against a break in either algorithm and has wide TLS 1.3 deployment support.',
-      'In message size, X25519MLKEM768 sends a 1,216-byte client share and a 1,120-byte server share, adding only 32 bytes each over pure ML-KEM-768.',
-      'Pure ML-KEM-1024 raises key and ciphertext sizes to 1,568 bytes each for a higher security margin without a classical backup.',
+      'In message size, X25519MLKEM768 sends a 1,216-byte client share and a 1,120-byte server share, adding only 32 B each over pure ML-KEM-768.',
+      'Pure ML-KEM-1024 raises key and ciphertext sizes to 1,568 B each for a higher security margin without a classical backup.',
       'For compliance, RFC 10024 notes that X25519MLKEM768 requires a FIPS-certified ML-KEM module, while the IETF leaves pure ML-KEM groups unmarked as recommended for general use.',
     ],
   },

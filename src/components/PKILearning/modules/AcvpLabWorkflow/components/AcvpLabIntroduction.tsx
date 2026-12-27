@@ -663,9 +663,9 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               <>
                 CKM_ML_DSA implements FIPS 204 Algorithms 2 and 3 on the message M{' '}
                 <Cite s="pkcs11" at="§6.67.5" />, but the internal interface only ever signs μ =
-                SHAKE256(tr ‖ M′) with 64 bytes of output <Cite s="fips204" at="Alg. 7, line 6" />.
-                The harness computes μ from the public key and M′ and uses the non-standard
-                external-μ mechanism below
+                SHAKE256(tr ‖ M′) with 64 B of output <Cite s="fips204" at="Alg. 7, line 6" />. The
+                harness computes μ from the public key and M′ and uses the non-standard external-μ
+                mechanism below
               </>,
               <>
                 Playground suite: executed on both engines (sigGen byte-match and sigVer). Step 3
