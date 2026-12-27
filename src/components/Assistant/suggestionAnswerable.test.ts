@@ -151,7 +151,10 @@ describe('every suggested question can be answered from the Hub', () => {
         }
 
         // findings put together from several documents are listed, never composed into an answer (aiAssistant.test)
-        if (starter.question === 'Can AI break ML-KEM?') {
+        if (
+          starter.question === 'Can AI break ML-KEM?' ||
+          starter.question === 'Can AI find and patch cryptographic vulnerabilities?'
+        ) {
           expect(res.state, starter.question).toBe('resources')
           if (res.state === 'resources') {
             expect(res.groups.length, starter.question).toBeGreaterThan(0)
