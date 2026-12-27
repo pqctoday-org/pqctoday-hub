@@ -425,7 +425,7 @@ export function stepRoadTraffic(vehicles: RoadVehicle[], dt: number): void {
         const candidates = pickCandidateNodes(a)
         const busy = intersectionBoxBusy(a, a.to, vehicles, heldBy)
         const openNext = !busy
-          ? candidates.find((cand) => exitLaneHasRoom(a, a.to, cand, vehicles)) ?? null
+          ? (candidates.find((cand) => exitLaneHasRoom(a, a.to, cand, vehicles)) ?? null)
           : null
 
         if (openNext && rem <= 0.6) {
