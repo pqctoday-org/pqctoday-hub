@@ -2296,7 +2296,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'The real control center sends false orders',
     kind: 'ai',
     useCaseId: 'auto-telematics-authentication',
-    recordId: 'CARMAKER-REPORT-PENDING',
+    recordId: 'Hacking-Subaru-Tracking-and-Controlling-Cars-via-the-STARLIN',
     cause:
       'AI helps an attacker find a flaw in the staff website that runs the fleet, so harmful orders go out from the genuine control center.',
     gain: { actor: 'Extortionist', gain: 'They stop the fleet and demand money to release it.' },
