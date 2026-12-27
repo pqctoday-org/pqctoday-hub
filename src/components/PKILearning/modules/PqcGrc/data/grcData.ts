@@ -74,7 +74,8 @@ export const KRIS: Kri[] = [
     level: 'board',
     cadence: 'Quarterly',
     answers: 'How much sensitive data is harvestable now?',
-    threshold: 'Any quarter where this fails to decrease triggers a risk-committee escalation.',
+    threshold:
+      'This is the share of long-lived sensitive data still protected by quantum-vulnerable algorithms, open to harvest now, decrypt later (HNDL). Any quarter where it fails to decrease triggers a risk-committee escalation.',
     audience: 'Risk Committee',
   },
   {
@@ -101,7 +102,8 @@ export const KRIS: Kri[] = [
     level: 'board',
     cadence: 'Quarterly',
     answers: 'Has the risk picture changed?',
-    threshold: 'Qualitative — produced by the CTI function, packaged by GRC for the board.',
+    threshold:
+      'Qualitative — produced by the cyber threat intelligence (CTI) function, packaged by GRC for the board.',
     audience: 'Board of Directors',
   },
 
@@ -130,7 +132,8 @@ export const KRIS: Kri[] = [
     level: 'ciso',
     cadence: 'Monthly',
     answers: 'Are we creating new technical debt?',
-    threshold: 'Any month below 95% triggers an architecture-governance review.',
+    threshold:
+      'Any month when fewer than 95% of newly deployed systems are crypto-agile triggers an architecture-governance review.',
     audience: 'CISO',
   },
   {
@@ -210,7 +213,7 @@ export const KRIS: Kri[] = [
   },
   {
     id: 'ttr-pqc',
-    name: 'TTR-PQC',
+    name: 'TTR-PQC (time to remediate)',
     level: 'operational',
     cadence: 'Real-time',
     answers: 'How fast do we remediate?',
@@ -239,7 +242,7 @@ export const STRATEGIC_APPETITE =
 export const RISK_TOLERANCES: RiskTolerance[] = [
   {
     id: 'hndl',
-    dimension: 'HNDL exposure tolerance',
+    dimension: 'Harvest now, decrypt later (HNDL) exposure tolerance',
     statement:
       'No more than 20% of data classified as having secrecy requirements exceeding ' +
       '10 years will remain protected by quantum-vulnerable algorithms by end of 2027.',
@@ -247,7 +250,7 @@ export const RISK_TOLERANCES: RiskTolerance[] = [
   },
   {
     id: 'tnfl',
-    dimension: 'TNFL exposure tolerance',
+    dimension: 'Trust now, forge later (TNFL) exposure tolerance',
     statement:
       'This module’s advice: All production software and firmware signing will use ' +
       'quantum-resistant signatures (SP 800-208 hash-based, ML-DSA or SLH-DSA) by end of 2027.',
