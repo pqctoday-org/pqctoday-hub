@@ -227,6 +227,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Yes for RSA key transport (sending a secret key using RSA), which NIST IR 8547 deprecates after 2030 and disallows after 2035.',
       'By contrast, NIST IR 8547 treats symmetric key wrapping separately and does not expect to transition away from symmetric cryptography standards during migration.',
       'NIST IR 8547 provides the technical framework for federal high value assets and serves as a blueprint for critical infrastructure and other organizations.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

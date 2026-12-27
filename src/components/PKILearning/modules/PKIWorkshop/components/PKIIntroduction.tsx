@@ -289,8 +289,9 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           Key migration challenges include certificate size growth (ML-DSA-87 public keys are ~2,592
           B), constrained device support, and maintaining cross-signed trust chains during the
           transition period. NIST IR 8547 says NIST will deprecate quantum-vulnerable public-key
-          cryptography after 2030 and disallow it after 2035. NIST SP 800-131A Rev 3 (Initial Public
-          Draft) proposes algorithm deprecation timelines.
+          cryptography after 2030 and disallow it after 2035. On 3 December 2026 NIST said it will
+          soon release a revised, more aggressive deprecation timeline. NIST SP 800-131A Rev 3
+          (Initial Public Draft) proposes algorithm deprecation timelines.
         </p>
         <RoleButton emphasis="primary" onClick={() => onNavigateToWorkshop()}>
           Try It in the Workshop <ArrowRight size={16} />

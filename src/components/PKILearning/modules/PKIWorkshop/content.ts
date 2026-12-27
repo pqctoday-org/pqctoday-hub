@@ -86,6 +86,7 @@ export const content: ModuleContent = {
     getStandard('IETF-RFC-7030-EST'),
     getStandard('NIST SP 800-208'),
     getStandard('NIST-SP-800-63-3'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('NSA CSfC PQC Guidance Addendum'),
     getStandard('OpenJDK-JEP-497-ML-DSA'),
     getStandard('Post-Quantum-Cryptography-Recommendations-for-TLS-based-Appl'),

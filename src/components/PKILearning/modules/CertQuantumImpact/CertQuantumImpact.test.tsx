@@ -109,7 +109,7 @@ describe('CertQuantumImpact content metadata', () => {
   it('shows its first recorded review and resolves all standards', () => {
     expect(content.moduleId).toBe('cert-quantum-impact')
     expect(content.lastReviewed).toBe('2026-12-24')
-    expect(content.lastEdited).toBe('2026-12-24')
+    expect(content.lastEdited).toBe('2026-12-27')
     expect(content.standards.length).toBeGreaterThanOrEqual(15)
     expect(content.algorithms.length).toBe(3)
     expect(content.deadlines.length).toBeGreaterThanOrEqual(6)

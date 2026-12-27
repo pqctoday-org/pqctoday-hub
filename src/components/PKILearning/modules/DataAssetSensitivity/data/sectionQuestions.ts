@@ -142,6 +142,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Deprecated means an algorithm may still be used with some security risk, and the data owner must examine that risk before deciding to continue using it.',
       'Disallowed means the algorithm is no longer permitted for the stated purpose, though NIST defines legacy use for processing already protected data like decrypting ciphertext or verifying signatures.',
       'NIST also states that systems protecting data with long-term confidentiality needs warrant the earliest transitions rather than waiting for the 2035 cutoff.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {
@@ -209,6 +210,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST IR 8547 explains that its algorithm standards may generally allow those classical techniques until 2035, while application guidelines can require earlier transitions.',
       'However, a harvest now, decrypt later attack lets adversaries collect encrypted data today and decrypt it once quantum computers mature.',
       'Because ten-year secrets protected in late 2026 still need confidentiality in 2036, NIST stresses acting immediately for data with long-term sensitivity.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

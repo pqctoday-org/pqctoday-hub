@@ -13,7 +13,7 @@ export const ARCH_GUIDE_DATA: RoleGuideData = {
     'Architecture decisions have 10-20 year lifespans. Every system you design today must be quantum-safe by design.',
 
   urgencyStatement:
-    'As a security architect, your designs define the cryptographic foundation for systems that will operate well into the quantum era. Key management infrastructure, certificate hierarchies, and protocol choices made now will be the hardest and most expensive components to migrate later. Crypto-agile architecture is not optional \u2014 it is a survival requirement. The dates are set: NIST IR 8547 deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035. For US federal civilian high value assets and high-impact systems, Executive Order 14412 requires post-quantum key establishment by 31 December 2030 and signatures by 31 December 2031.',
+    'As a security architect, your designs define the cryptographic foundation for systems that will operate well into the quantum era. Key management infrastructure, certificate hierarchies, and protocol choices made now will be the hardest and most expensive components to migrate later. Crypto-agile architecture is not optional \u2014 it is a survival requirement. The published dates are close: NIST IR 8547 deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035. On 3 December 2026 NIST said it will soon release a revised, more aggressive deprecation timeline. For US federal civilian high value assets and high-impact systems, Executive Order 14412 requires post-quantum key establishment by 31 December 2030 and signatures by 31 December 2031.',
 
   threatImpacts: [
     {

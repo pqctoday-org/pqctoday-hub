@@ -163,6 +163,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST IR 8547 urges organizations to start cryptographic inventories now, while the most sensitive federal systems face December 31, 2030 key-establishment and December 31, 2031 signature deadlines.',
       "For National Security Systems, NSA's Commercial National Security Algorithm Suite 2.0 requires quantum-resistant algorithms in all new acquisitions by January 1, 2027.",
       'For these systems, unless exempted, NSA requires phasing out equipment that cannot support CNSA 2.0 by December 31, 2030, and using CNSA 2.0 by December 31, 2031.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

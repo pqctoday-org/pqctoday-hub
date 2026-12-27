@@ -107,6 +107,7 @@ export const content: ModuleContent = {
     getStandard('GSA-PQC-Buyers-Guide-2025'),
     getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
     getStandard('NIST-SP-800-171-Rev-2-Protecting-Controlled-Unclassified-Inf'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
     getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
     getStandard('RFC 8603'),

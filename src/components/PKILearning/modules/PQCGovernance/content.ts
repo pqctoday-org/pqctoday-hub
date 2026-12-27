@@ -65,6 +65,7 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-37'),
     getStandard('NIST SP 800-82 Rev. 3'),
     getStandard('NIST-SP-800-131A-Rev2'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('NL-PQC-Migration-Handbook-2024'),
     getStandard('NSA CNSA 2.0 FAQ'),
     getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),

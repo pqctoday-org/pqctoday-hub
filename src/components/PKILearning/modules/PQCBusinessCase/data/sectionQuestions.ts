@@ -283,6 +283,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST explains that deprecated algorithms may still be used if the data owner examines the security risk, whereas disallowed algorithms are no longer allowed for cryptographic protection.',
       'NIST states that the 2030 to 2035 deprecation window accommodates lower-risk systems and legacy constraints, while systems unable to support post-quantum algorithms should be replaced or decommissioned.',
       'Systems protecting long-term confidential data warrant earlier transitions, and federal agencies must migrate high-impact key establishment by December 31, 2030, and digital signatures by December 31, 2031.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

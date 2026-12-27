@@ -95,6 +95,7 @@ export const content: ModuleContent = {
     getStandard('ENISA-EUCC-Guidelines-on-vulnerability-management-and-disclo'),
     getStandard('ENISA-EUCC-the-European-Common-Criteria-based-certification'),
     getStandard('European-Commission-EU-cybersecurity-certification-framework'),
+    getStandard('NIAP-Frequently-Asked-Questions-for-NIAP-Policy-5'),
     getStandard('NIST-CMVP-ESV-Program'),
     getStandard('NIST-CMVP-Programmatic-Transitions'),
     getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),

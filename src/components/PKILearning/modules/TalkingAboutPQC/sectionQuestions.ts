@@ -221,6 +221,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST states that data owners must examine the security risk before keeping a deprecated algorithm, whereas disallowed means the algorithm is no longer allowed.',
       'NIST notes that moving from new cryptographic standards to full system integration can take 10 to 20 years because products need building, procurement, and integration.',
       'NIST also warns that starting now is critical because attackers can collect encrypted data today and decrypt it once quantum computers mature.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

@@ -108,6 +108,7 @@ export const content: ModuleContent = {
     getStandard('RFC 7748'),
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
     getStandard('AICPA-SOC-2-Trust-Services-Criteria'),
+    getStandard('Application-of-Attack-Potential-to-Smartcards-and-Similar-De'),
     getStandard('BSI-AIS-20-31'),
     getStandard('Cryptographic-Module-Validation-Program-FAQs'),
     getStandard('ENISA-About-EU-cybersecurity-certification'),

@@ -57,6 +57,7 @@ export const content: ModuleContent = {
     getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
     getStandard('NIST-FIPS140-3-IG-PQC'),
     getStandard('NIST-Selects-HQC-as-Fifth-Algorithm-for-Post-Quantum-Encrypt'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
     getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
     getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),

@@ -655,8 +655,9 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
               2035 goal for quantum-resistant NSS. Check NSA&apos;s current documents for the date
               that applies to your equipment type. For non-NSS systems, NIST IR 8547 (final, October
               2026) deprecates quantum-vulnerable signatures after 2030 and disallows them after
-              2035, while EO 14412 and OMB M-26-15 require prioritized civilian federal systems to
-              complete digital signature migration by 31 December 2031.
+              2035 (on 3 December 2026 NIST said it will soon release a revised, more aggressive
+              deprecation timeline), while EO 14412 and OMB M-26-15 require prioritized civilian
+              federal systems to complete digital signature migration by 31 December 2031.
             </p>
           </div>
 

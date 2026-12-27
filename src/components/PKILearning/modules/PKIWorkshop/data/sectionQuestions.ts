@@ -142,6 +142,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST plans to deprecate quantum-vulnerable public-key cryptography after 2030 and disallow it under NIST standards after 2035, and UK guidance also targets full migration by 2035.',
       'On security, the UK National Cyber Security Centre warns that a quantum computer could forge classical signatures, leaving authentication vulnerable until traditional certificates expire or are revoked.',
       'Operationally, replacing that root early requires building a new post-quantum root of trust, issuing new certificates to every network entity, and physically updating some devices.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {
@@ -153,6 +154,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'That schedule applies to RSA and ECDSA keys providing at least 112 bits of classical security strength, including RSA-2048 and 256-bit ECDSA keys.',
       'Under NIST definitions, deprecated means an algorithm carries some security risk if still used, while disallowed means it is no longer permitted.',
       'NIST IR 8547 sets transition guidance, while NIST will revise Special Publication 800-131A with more detailed federal transition guidelines and schedules.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

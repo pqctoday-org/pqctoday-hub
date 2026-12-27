@@ -53,9 +53,10 @@ const Step1WhyConceptsCosts: React.FC = () => (
             </p>
             <p className="text-xs text-muted-foreground mt-2">
               Our summary. Sources for the dates: NIST IR 8547 (final, October 2026) deprecates RSA
-              and elliptic-curve algorithms after 2030 and disallows them after 2035; the joint
-              CISA, NSA and NIST quantum-readiness factsheet (2023) urges organizations to start
-              inventories and roadmaps now.
+              and elliptic-curve algorithms after 2030 and disallows them after 2035, and NIST said
+              on 3 December 2026 that it will soon release a revised, more aggressive timeline; the
+              joint CISA, NSA and NIST quantum-readiness factsheet (2023) urges organizations to
+              start inventories and roadmaps now.
             </p>
           </div>
           <p>

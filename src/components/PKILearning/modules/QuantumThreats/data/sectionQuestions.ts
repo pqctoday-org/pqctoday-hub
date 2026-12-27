@@ -23,6 +23,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST plans to deprecate quantum-vulnerable public-key cryptography after 2030 and disallow it after 2035, and these rules bind private companies mainly through federal contracts.',
       'NIST develops Federal Information Processing Standards (FIPS) for the federal government, though many private organizations choose to adopt them voluntarily.',
       'Private companies holding U.S. government contracts must comply with FISMA, which mandates the use of FIPS.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {
@@ -243,6 +244,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Under NIST definitions, deprecated means an algorithm may still be used if the user accepts some security risk, whereas disallowed means it is no longer permitted.',
       'NIST IR 8547 applies these approval statuses from NIST SP 800-131A to quantum vulnerable public key algorithms such as RSA and elliptic curve cryptography.',
       'In practice, RSA and elliptic curve cryptography carry accepted risk after 2030 and cannot be used under NIST standards and guidelines after 2035.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

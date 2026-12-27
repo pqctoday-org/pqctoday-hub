@@ -68,6 +68,7 @@ export const content: ModuleContent = {
     getStandard('NIST NCCoE SP 1800-38B'),
     getStandard('NIST SP 800-82 Rev. 3'),
     getStandard('OMB-M-23-02'),
+    getStandard('OWASP-Cryptographic-Storage-Cheat-Sheet'),
     getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
     getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
     getStandard('PKCS11-V32-OS-OASIS'),

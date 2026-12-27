@@ -146,6 +146,7 @@ export const content: ModuleContent = {
     getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
     getStandard('NIST-SP-1800-16-Securing-Web-Transactions-TLS-Server-Certifi'),
     getStandard('NIST-SP-800-38D'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
     getStandard('PCI-DSS-v4-0-1-Requirements-and-Testing-Procedures'),
     getStandard('RFC-8995-Bootstrapping-Remote-Secure-Key-Infrastructure-BRSK'),

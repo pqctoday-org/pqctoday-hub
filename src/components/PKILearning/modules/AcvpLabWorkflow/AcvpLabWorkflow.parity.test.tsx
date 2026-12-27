@@ -67,7 +67,7 @@ describe('AcvpLabWorkflowModule render parity', () => {
     )
     const notice = screen.getByTestId('acvp-lab-status-notice')
     expect(notice).toHaveTextContent(
-      'Owner review recorded on 1 November 2026. Content updated 24 December 2026 since that review; these changes are not covered by that recorded review.'
+      'Owner review recorded on 1 November 2026. Content updated 27 December 2026 since that review; these changes are not covered by that recorded review.'
     )
     expect(notice).not.toHaveTextContent(/draft/i)
     // the same lab-review sentence the other four certification modules show
@@ -91,7 +91,7 @@ describe('AcvpLabWorkflowModule render parity', () => {
     expect(screen.getByText(/so the signatures can differ without/)).toHaveTextContent(
       'different bytes alone do not establish a fault'
     )
-    expect(screen.getByText(/In an ACVP signature-generation test, however/)).toHaveTextContent(
+    expect(screen.getByText(/In an ACVP test of hedged signing, however/)).toHaveTextContent(
       'Successful verification alone is not enough to pass that test'
     )
     expect(screen.getByText(/The expected result is the fallback shared secret/)).toHaveTextContent(

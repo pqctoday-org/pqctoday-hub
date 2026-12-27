@@ -425,6 +425,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'The UK National Cyber Security Centre sets 2028 for completing discovery and initial planning, 2031 for highest-priority migrations, and 2035 for all systems and services.',
       'Under US Executive Order 14412 and OMB Memorandum M-26-15, federal agencies must move their most sensitive systems to post-quantum key establishment, or key exchange, by December 31, 2030.',
       'Those US systems face a December 31, 2031 deadline for digital signatures, while NIST deprecates vulnerable public-key algorithms after 2030 and disallows them after 2035.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {
@@ -461,6 +462,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'A cryptographic inventory identifies where systems and assets rely on quantum-vulnerable public-key algorithms such as RSA and elliptic curve cryptography.',
       'Next, NIST IR 8547 notes that systems protecting long-term confidential data warrant the earliest transitions because adversaries can collect encrypted data today for future decryption.',
       'NIST also identifies TLS, the protocol securing network traffic, as an early priority for quantum-resistant key exchange ahead of 2030 deprecation and 2035 disallowance.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

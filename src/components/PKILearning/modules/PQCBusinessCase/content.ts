@@ -48,6 +48,7 @@ export const content: ModuleContent = {
     getStandard('ETSI TR 103 619'),
     getStandard('GSA-PQC-Buyers-Guide-2025'),
     getStandard('NIST SP 800-66'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('NSA CNSA 2.0 FAQ'),
     getStandard('OMB-M-23-02'),
     getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),

@@ -163,6 +163,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'In NIST terms, deprecated means an algorithm may be used but carries some security risk, while disallowed means it is no longer allowed for that purpose.',
       'This timeline covers approved RSA and ECC key sizes of at least 112 bits of classical security strength, replacing an earlier projected 2031 cutoff for 112-bit strength.',
       'However, application-specific NIST guidelines may set earlier dates, and federal high-value systems must move to quantum-resistant key establishment by December 31, 2030.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

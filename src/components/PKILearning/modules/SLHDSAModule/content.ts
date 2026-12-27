@@ -7,7 +7,7 @@ export const content: ModuleContent = {
   moduleId: 'slh-dsa',
   version: '1.0.0',
   lastReviewed: '2026-10-27',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     getStandard('FIPS 205'),
@@ -27,6 +27,23 @@ export const content: ModuleContent = {
     getStandard('ACVP-SLH-DSA-JSON-Specification'),
     getStandard('NIST-FIPS140-3-IG-PQC'),
     getStandard('NSA CNSA 2.0 FAQ'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('FIPS 186-5'),
+    getStandard('FIPS 203'),
+    getStandard('NIST IR 8413'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-CMVP-MIP-List'),
+    getStandard('NIST-Cryptographic-Algorithm-Validation-Program-CAVP'),
+    getStandard('PKCS11-V32-OS-OASIS'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-8032'),
+    getStandard('RFC-9763'),
+    getStandard('RFC-9958'),
+    getStandard('SPHINCS-Plus-Spec-v31'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('WebPKI PQC Timeline'),
   ],
   algorithms: [
     getAlgorithm('SLH-DSA-SHA2-128s'),

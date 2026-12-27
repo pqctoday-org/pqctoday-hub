@@ -307,7 +307,7 @@ export const LEARN_TAKEAWAYS: Readonly<Record<string, string>> = {
   'LM-066/s:cross-implementation-limits':
     'Engine agreement is not independent validation when code is shared, and results cover only the tested operational environment and confirmed execution path.',
   'LM-066/s:deterministic-randomized':
-    'Hedged signing allows differing signatures that still verify, whereas deterministic variants and ACVP tests injecting randomness via internal interfaces require byte-exact matches.',
+    'Hedged signing allows differing signatures that still verify, whereas deterministic variants and ACVP tests that supply the random value require byte-exact matches.',
   'LM-066/s:pkcs11-adapter-boundaries':
     'When standard interfaces lack required ACVP fields, the Hub uses labeled test inputs outside the standard and records answered, unsupported, or error outcomes.',
   'LM-066/s:prompt-response-lifecycle':

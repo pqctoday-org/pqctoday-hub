@@ -157,6 +157,7 @@ const manifest: ModuleManifest = {
     'RFC 7748': ['cc', 'eucc'],
     // Sources of the answers to common questions.
     'AICPA-SOC-2-Trust-Services-Criteria': ['cc'],
+    'Application-of-Attack-Potential-to-Smartcards-and-Similar-De': ['cc'],
     'BSI-AIS-20-31': ['cc', 'eucc', 'eucc-eidas'],
     'Cryptographic-Module-Validation-Program-FAQs': ['cc'],
     'ENISA-About-EU-cybersecurity-certification': ['eucc'],

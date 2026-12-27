@@ -389,7 +389,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   name: 'CNSA 2.0',
                   region: 'US NSS',
                   scope: 'National Security Systems only',
-                  req: 'FAQ v2.2: new NSS acquisitions Jan 2027, phase-out Dec 2030, mandated Dec 2031; NSM-10 targets 2035. Federal civilian HVAs/high-impact systems follow EO 14412 & OMB M-26-15 (2030/2031) + directed FAR contractor rule; NIST IR 8547 (final Oct 2026) deprecates classical PKC after 2030 and disallows after 2035',
+                  req: 'FAQ v2.2: new NSS acquisitions Jan 2027, phase-out Dec 2030, mandated Dec 2031; NSM-10 targets 2035. Federal civilian HVAs/high-impact systems follow EO 14412 & OMB M-26-15 (2030/2031) + directed FAR contractor rule; NIST IR 8547 (final Oct 2026) deprecates classical PKC after 2030 and disallows after 2035; NIST said on 3 December 2026 that a revised, more aggressive timeline is coming soon',
                   deadline: '2031',
                 },
               ].map(({ name, region, scope, req, deadline }) => (

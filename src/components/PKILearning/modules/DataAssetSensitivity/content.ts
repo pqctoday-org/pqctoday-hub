@@ -80,6 +80,7 @@ export const content: ModuleContent = {
     getStandard('NIST NCCoE SP 1800-38B'),
     getStandard('NIST PQC FAQ'),
     getStandard('NIST-SP-800-57-Pt1-R6'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('NL-PQC-Migration-Handbook-2024'),
     getStandard('OMB-M-26-15'),
     getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),

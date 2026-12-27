@@ -210,6 +210,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'In NIST IR 8547, the 2030 deprecation date means an algorithm may still be used with some security risk, while the 2035 disallowance date means it is no longer allowed for the stated purpose.',
       'When an algorithm or key strength is deprecated, the data owner must examine the security risk before deciding whether to continue using it.',
       'NIST also defines legacy use, which limits an algorithm to processing already protected information such as decrypting ciphertext or verifying a digital signature.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

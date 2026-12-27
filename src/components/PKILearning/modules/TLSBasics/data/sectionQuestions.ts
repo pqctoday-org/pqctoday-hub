@@ -596,6 +596,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST will deprecate quantum-vulnerable public-key cryptography after 2030, meaning it is being phased out, and disallow its use under NIST standards and guidelines after 2035.',
       'NSA Commercial National Security Algorithm Suite 2.0 schedules web browsers, servers, and cloud services to support and prefer it by 2025 and use it exclusively by 2033.',
       'Traditional networking equipment, such as routers and virtual private networks, follows a faster NSA schedule: support and prefer it by 2026 and use it exclusively by 2030.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
 ]

@@ -226,6 +226,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'For transition timelines, NIST IR 8547 states that NIST will deprecate quantum-vulnerable public-key cryptography after 2030 and disallow its use under NIST standards after 2035.',
       'For practical migration steps, NIST SP 1800-38 provides preliminary practice guides covering cryptographic discovery in Volume B and interoperability and performance testing in Volume C.',
       'For technical implementation rules, NIST SP 800-227 gives recommendations for securely implementing and using key-encapsulation mechanisms, which establish shared secret keys over public channels.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {
@@ -274,6 +275,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST IR 8547 states that systems protecting long-term confidential data warrant the earliest transitions, while signature transitions are also urgent due to greater complexity.',
       'NIST IR 8547 adds that systems unable to support post-quantum cryptography should be identified and prioritized for replacement or decommissioning.',
       'OMB Memorandum M-26-15 requires federal development practices to mandate post-quantum agile libraries, which ease algorithm swaps, for all new applications.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

@@ -59,6 +59,7 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-207'),
     getStandard('NIST SP 800-82 Rev. 3'),
     getStandard('NIST-SP-1800-16-Securing-Web-Transactions-TLS-Server-Certifi'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('NSA CNSA 2.0 FAQ'),
     getStandard('OMB-M-23-02'),
     getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),

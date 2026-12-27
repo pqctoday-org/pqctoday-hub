@@ -119,7 +119,8 @@ export function Cnsa20Panel({ bare = false }: { bare?: boolean } = {}) {
             (June 2026) directs agencies to move high-value assets and high-impact systems to
             post-quantum key establishment by 31 Dec 2030 and post-quantum signatures by 31 Dec
             2031. NIST IR 8547 (final, October 2026) deprecates quantum-vulnerable public-key
-            algorithms after 2030 and disallows them under NIST standards after 2035.
+            algorithms after 2030 and disallows them under NIST standards after 2035. On 3 December
+            2026 NIST said it will soon release a revised, more aggressive deprecation timeline.
           </li>
           <li>
             <strong className="text-foreground">IETF / ETSI:</strong> specify hybrid/composite

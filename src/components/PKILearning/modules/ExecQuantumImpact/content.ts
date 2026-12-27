@@ -43,6 +43,7 @@ export const content: ModuleContent = {
     getStandard('NIST NCCoE SP 1800-38B'),
     getStandard('NIST PQC FAQ'),
     getStandard('NIST-Selects-HQC-as-Fifth-Algorithm-for-Post-Quantum-Encrypt'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
     getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
     getStandard('Post-Quantum-Cryptography-Recommendations-for-Key-Fragmentat'),

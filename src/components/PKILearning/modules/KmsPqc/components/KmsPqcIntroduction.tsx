@@ -751,7 +751,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               phase: 'Phase 3: Full PQC',
               timeline: '2028-2031',
               description:
-                'Complete the in-scope migration using approved profiles. CNSA 2.0 FAQ version 2.2 mandates its algorithms for NSS by 31 December 2031 unless otherwise noted; NIST IR 8547 (final, October 2026) sets a separate transition horizon for systems that follow NIST standards: deprecated after 2030, disallowed after 2035.',
+                'Complete the in-scope migration using approved profiles. CNSA 2.0 FAQ version 2.2 mandates its algorithms for NSS by 31 December 2031 unless otherwise noted; NIST IR 8547 (final, October 2026) sets a separate transition horizon for systems that follow NIST standards: deprecated after 2030, disallowed after 2035. On 3 December 2026 NIST said it will soon release a revised, more aggressive deprecation timeline.',
             },
           ].map((p) => (
             <div key={p.phase} className="bg-muted/50 rounded-lg p-3 border border-border">

@@ -293,7 +293,8 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             {[
               {
                 org: 'NIST IR 8547',
-                timeline: 'Deprecate after 2030, disallow after 2035',
+                timeline:
+                  'Deprecate after 2030, disallow after 2035; NIST said on 3 December 2026 that a revised, more aggressive timeline is coming soon',
                 color: 'primary',
               },
               {

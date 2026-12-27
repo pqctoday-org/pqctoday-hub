@@ -126,7 +126,7 @@ export const CONCEPT_CHECKS: ConceptCheck[] = [
     correct: 1,
     explanation:
       'In the ACVP specification isSample is a test-session property that makes the server able to return expected results. It is not a provenance record — the Hub identifies its public samples by SHA-256 against a pinned ACVP-Server commit, not by any flag inside the file.',
-    cites: [{ s: 'acvpSpec', at: '§12.16, §12.17.7' }, { s: 'acvpServer' }],
+    cites: [{ s: 'acvpSpec', at: '§12.16, §12.17.8' }, { s: 'acvpServer' }],
   },
   {
     id: 'mct',

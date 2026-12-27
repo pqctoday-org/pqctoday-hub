@@ -146,8 +146,9 @@ const Step1LandscapeAndFrameworks: React.FC = () => (
               NIST&apos;s transition guidance for post-quantum cryptography standards (final,
               October 2026; it replaced the November 2024 draft). Deprecates RSA, ECC, and other
               quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST
-              standards and guidelines after 2035. Allows hybrid solutions during the transition and
-              points to cryptographic agility.
+              standards and guidelines after 2035. On 3 December 2026 NIST said it will soon release
+              a revised, more aggressive deprecation timeline. Allows hybrid solutions during the
+              transition and points to cryptographic agility.
             </p>
           </div>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">

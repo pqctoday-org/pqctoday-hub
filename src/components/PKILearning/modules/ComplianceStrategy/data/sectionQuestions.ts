@@ -57,6 +57,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST approves multiple security levels, recommending ML-KEM-768 as default while allowing other parameter sets, and also approves stateless hash-based signatures under FIPS 205 (SLH-DSA).',
       "In contrast, NSA's CNSA 2.0 selects only ML-KEM-1024 for key establishment and ML-DSA-87 for signing, alongside SHA-384, SHA-512, AES-256, and stateful LMS or XMSS.",
       'NIST deprecates quantum-vulnerable public-key cryptography after 2030 and disallows it after 2035, while NSA oversees National Security System migration separately through the Committee on National Security Systems.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

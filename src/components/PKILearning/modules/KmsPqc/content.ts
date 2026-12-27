@@ -115,6 +115,7 @@ export const content: ModuleContent = {
     getStandard('NIST CSWP 39'),
     getStandard('NIST PQC FAQ'),
     getStandard('NIST SP 800-66'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
     getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
     getStandard('RFC 9629'),
     getStandard('RFC 9794'),
