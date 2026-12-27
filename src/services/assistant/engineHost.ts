@@ -403,6 +403,20 @@ function withSources(
     allowKats
   )
 }
+/** The record a direct answer is read from is always among the rows shown: the last of its group's rows makes room for it. */
+function withAnswerRecord(groups: AssistantGroup[], own: AssistantRow | null): AssistantGroup[] {
+  if (!own || groups.some((g) => g.rows.some((r) => r.link === own.link))) return groups
+  if (!groups.some((g) => g.name === own.group)) return groups
+  return groups.map((g) => {
+    if (g.name !== own.group) return g
+    const kept = g.rows.length < SHOWN ? g.rows : g.rows.slice(0, -1)
+    return {
+      ...g,
+      rows: [...kept, own],
+      more: [...g.rows.slice(kept.length), ...g.more.filter((r) => r.link !== own.link)],
+    }
+  })
+}
 /**
  * Puts a list's products first in their group: the link to the whole filtered list, then the products, the first few as rows
  * and the rest behind "more", ahead of the rows the group already had.
@@ -964,6 +978,12 @@ ${meant.hit.answer}`,
           return rawRow ? [toRow(rawRow, loaded)] : []
         })
       : []
+  // the record the shown answer comes from: the older reader's own, or the one found here
+  const answeredBy =
+    found?.id ?? (!suppressDirect && olderFits && raw.direct?.value ? String(raw.direct.tag) : null)
+  const answerRow = answeredBy
+    ? loaded.rowOf(answeredBy, clip(found?.value ?? String(raw.direct.value)))
+    : null
   const base = {
     question,
     intent,
@@ -972,7 +992,10 @@ ${meant.hit.answer}`,
     answerText: String(raw.answerText),
     note: String(raw.note),
     groups: withListedProducts(
-      withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks, statementLinks),
+      withAnswerRecord(
+        withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks, statementLinks),
+        answerRow && !specialHit ? toRow(answerRow, loaded) : null
+      ),
       listedRows,
       listHit?.deepLink ?? ''
     ),

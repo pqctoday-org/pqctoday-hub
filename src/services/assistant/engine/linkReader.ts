@@ -148,7 +148,7 @@ const NOT_FOR_LINKS =
 const LIGHT = new Set(
   ('a an the of to for in on at by with from and or any all some other are is be been do does did has have had can could will would may that which what who whom whose there ' +
     'this these those it its their our we us my me i you your site hub here today now currently already yet still right current please list name show give tell find about related relevant ' +
-    'support supports supporting supported offer offers implement implements implementing provide provides ship ships include includes including included have use uses using used work works working ' +
+    'support supports supporting supported hold holds holding held carry carries carrying offer offers implement implements implementing provide provides ship ships include includes including included have use uses using used work works working ' +
     'apply applies applying applicable cover covers covering covered describe describes both mention mentions name names exist exists available ready safe resistant enabled native natively security secure ' +
     'pqc post quantum postquantum cryptography crypto cryptographic algorithm algorithms encryption signature signatures key keys exchange kem scheme schemes ' +
     'recorded record records many how much teach teaches learn publish publishes published publishing make makes made produce produces makers contribute contributes contributed wrote write ' +
