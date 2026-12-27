@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Common questions at the end of a lesson section. Each lesson keeps its questions in
- * `data/sectionQuestions.ts`; the block shows those of one section, each answer behind its
- * question. A native `<details>` keeps it usable by keyboard and by Find in page.
+ * `data/sectionQuestions.ts`; the block shows those of one section, closed under one line, each
+ * answer behind its question. A native `<details>` keeps it usable by keyboard and by Find in page.
  */
 import React, { useContext } from 'react'
 import { SectionQuestionsContext } from './sectionQuestionsContext'
@@ -28,9 +28,11 @@ export const SectionQuestions: React.FC<SectionQuestionsProps> = ({ section, ite
   const own = (items ?? shared).filter((item) => item.section === section)
   if (own.length === 0) return null
   return (
-    <div className="mt-6 border-t border-border pt-4" data-section-questions={section}>
-      <h3 className="type-block-title mb-2">Common questions</h3>
-      <div className="divide-y divide-border">
+    <details className="mt-6 border-t border-border pt-4" data-section-questions={section}>
+      <summary className="type-block-title cursor-pointer max-md:min-h-touch">
+        Common questions ({own.length})
+      </summary>
+      <div className="mt-2 divide-y divide-border">
         {own.map((item) => (
           <details key={item.id} id={`q-${item.id}`} className="py-2">
             <summary className="cursor-pointer text-sm font-medium text-foreground">
@@ -40,6 +42,6 @@ export const SectionQuestions: React.FC<SectionQuestionsProps> = ({ section, ite
           </details>
         ))}
       </div>
-    </div>
+    </details>
   )
 }

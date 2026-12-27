@@ -357,10 +357,10 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How fast is ML-DSA signing on a real network HSM compared with ECDSA P-256 or RSA-2048?',
     answer: [
-      'Thales reports Luna 8 Network HSM signing rates in transactions per second (TPS) across the Luna 100, Luna 150, and Luna 190 models.',
-      'Thales lists ML-DSA-65 signing at 1,100 TPS on Luna 100, 7,000 TPS on Luna 150, and 18,000 TPS on Luna 190.',
-      'Thales lists ECDSA P-256 on those same models at 12,200 TPS on Luna 100, 71,000 TPS on Luna 150, and 164,000 TPS on Luna 190, and RSA-2048 signing at 9,700, 58,000, and 145,000 TPS.',
-      'Thales states that Luna 8 uses a custom cryptographic processor to handle both traditional and post-quantum workloads.',
+      'Thales publishes Luna 8 Network HSM maximums per crypto module, in transactions per second, for three models: Luna 100, Luna 150 and Luna 190.',
+      'For ML-DSA-65 signing they are 1,100, 7,000 and 18,000.',
+      'For ECDSA P-256 they are 12,200, 71,000 and 164,000, and for RSA-2048 signing 9,700, 58,000 and 145,000.',
+      "These are the vendor's own figures, and they apply to Luna 8 only, not to older Luna models.",
     ],
   },
   {

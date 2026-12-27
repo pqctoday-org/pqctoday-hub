@@ -123,10 +123,10 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'Will post-quantum algorithms hit HSM throughput limits or cloud KMS rate quotas faster?',
     answer: [
-      'Switching to post-quantum algorithms hits on-premises hardware security module (HSM) throughput limits much faster, while cloud KMS rate quotas stay at classical asymmetric levels.',
-      'Thales reports that a Luna 190 HSM reaches 18,000 transactions per second for ML-DSA-65 and 73,000 for ML-KEM-768, versus 145,000 for RSA-2048 and 164,000 for ECDSA P-256.',
-      'AWS sets a default shared quota of 1,000 requests per second each for ML-DSA and ML-KEM keys, matching RSA and elliptic curve keys.',
-      'Google Cloud charges 100 quota tokens per cryptographic operation, including signing and decapsulation, for all software-backed keys against a soft 6,000,000-token-per-minute default.',
+      'At default settings, the AWS KMS quota is a lower ceiling than a Thales Luna 8 HSM: AWS allows 1,000 ML-DSA signing requests a second, while every Luna 8 model is rated at 1,100 or more for ML-DSA-65.',
+      "AWS gives ML-KEM, RSA and elliptic-curve keys the same 1,000, and Google Cloud's default for software-backed keys averages 1,000 operations a second; you can ask either provider for more.",
+      'Post-quantum signing does reduce what an HSM can do: Thales rates the Luna 100 at 1,100 ML-DSA-65 signatures a second against 9,700 for RSA-2048, and the Luna 190 at 18,000 against 145,000 (maximums per crypto module).',
+      'These HSM figures are for Luna 8 only, not older models, and keys held in a cloud HSM have separate limits.',
     ],
   },
   {

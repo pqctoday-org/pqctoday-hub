@@ -433,9 +433,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'Will ML-DSA signing for OCSP and CRLs raise CDN egress costs and lower HSM throughput?',
     answer: [
-      'Yes, signing OCSP (Online Certificate Status Protocol) responses with post-quantum ML-DSA signatures raises CDN (content delivery network) traffic and lowers HSM (hardware security module) throughput.',
+      'Yes, signing OCSP (Online Certificate Status Protocol) responses with post-quantum ML-DSA signatures raises CDN (content delivery network) traffic and lowers HSM (hardware security module) signing capacity.',
       "ML-DSA-44 signatures are about 2,420 B versus 64 B for ECDSA P-256, and Let's Encrypt's OCSP service once handled about 340 billion requests per month.",
-      'Thales reports its Luna 8 Network HSM signs 1,100 to 18,000 ML-DSA-65 transactions per second, versus 12,200 to 164,000 for ECDSA P-256 and 9,700 to 145,000 for RSA-2048.',
+      "On Thales's Luna 8, ML-DSA-44 signing is rated at 1,900 a second on the Luna 100 and 31,000 on the Luna 190, against 12,200 and 164,000 for ECDSA P-256 (maximums per crypto module).",
       'Operators cut this load with short-lived certificates lacking revocation URLs, OCSP stapling during TLS handshakes, or partitioned CRLs (Certificate Revocation Lists) carrying one signature per shard.',
     ],
   },

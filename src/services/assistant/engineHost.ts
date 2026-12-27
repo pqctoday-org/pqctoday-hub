@@ -782,12 +782,14 @@ ${meant.hit.answer}`,
   const priorityLinks = new Set<string>()
   // the questions the visitor most likely means bring the resources stored with them, whether or not an answer is shown
   const meantQuestions = [storedHit, meant.hit, ...meant.offer].flatMap((q) => q ?? [])
+  const plainDefinition = !storedHit && !meant.hit && found?.field === 'definition'
   for (const id of new Set(meantQuestions.slice(0, WITH_SOURCES).flatMap((q) => q.sources ?? []))) {
     const rec = loaded.core.records.find((r) => r.id === id)
     const rawRow = rec ? loaded.rowOf(id, clip(rec.extract ?? rec.label)) : null
     if (!rawRow) continue
     const row = toRow(rawRow, loaded)
-    priorityLinks.add(row.link)
+    // a plain definition keeps the term's own records in front; a suggested question's sources follow them
+    if (!plainDefinition) priorityLinks.add(row.link)
     if (!checkRows.some((r) => r.link === row.link)) checkRows.push(row)
   }
   // what the closest records say about the question, each with its own words
