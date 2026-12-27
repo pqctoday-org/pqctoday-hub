@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useCallback, useState, type FC } from 'react'
 import { Users, FileText, BarChart3, GitBranch } from 'lucide-react'
 import { Introduction } from './components/Introduction'
@@ -84,6 +85,7 @@ export const PQCGovernanceModule: FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       description="Establish governance frameworks, define roles, and create policies that guide your organization's PQC transition."
       learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
       exercises={(api) => <PQCGovernanceExercises onNavigateToWorkshop={api.goToWorkshop} />}

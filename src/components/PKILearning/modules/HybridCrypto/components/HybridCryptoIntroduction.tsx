@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
+import { SECTION_QUESTIONS } from '../data/sectionQuestions'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -92,6 +94,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             component separate in its usual format.
           </p>
         </div>
+        <SectionQuestions section="why-hybrid" items={SECTION_QUESTIONS} />
       </section>
 
       <HybridRisks />
@@ -335,6 +338,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             X-Wing and concatenation-only combiners on the same two secrets.
           </p>
         </div>
+        <SectionQuestions section="kem" items={SECTION_QUESTIONS} />
       </ReaderSection>
 
       {/* Hybrid KEMs in TLS 1.3 */}
@@ -419,6 +423,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             module.
           </p>
         </div>
+        <SectionQuestions section="kem-tls" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Implementation and validation (SP 800-227, FIPS 140-3 IG D.S) */}
@@ -561,9 +566,9 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               Everything above is about how a hybrid KEM works. Whether a FIPS 140-3 validated
               module may offer it as an <em>approved service</em> is a separate question, answered
               by CMVP Implementation Guidance (IG) D.S, Key Encapsulation Mechanisms (last modified
-              20 November 2026). The IG calls an approved ML-KEM combined with one or more
-              non-ML-KEM schemes &ldquo;Scenario 2&rdquo;. The non-ML-KEM part may be approved or
-              non-approved (the IG&apos;s examples are X25519 and X448).
+              20 November 2026). The FIPS 140-3 IG calls an approved ML-KEM combined with one or
+              more non-ML-KEM schemes &ldquo;Scenario 2&rdquo;. The non-ML-KEM part may be approved
+              or non-approved (the IG&apos;s examples are X25519 and X448).
             </p>
             <div className="space-y-1">
               <p className="text-xs font-bold text-foreground">
@@ -682,6 +687,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             choose to combine keying material securely.
           </p>
         </div>
+        <SectionQuestions section="kem-implementation" items={SECTION_QUESTIONS} />
       </ReaderSection>
 
       {/* Section: HPKE */}
@@ -901,6 +907,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </p>
           </div>
         </div>
+        <SectionQuestions section="hpke" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Hybrid signatures */}
@@ -1170,6 +1177,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           composite signature can be offered as an approved service is not answered in the published
           guidance; ask the lab.
         </p>
+        <SectionQuestions section="composite" items={SECTION_QUESTIONS} />
       </section>
 
       {/* Hybrid certificates */}
@@ -1451,6 +1459,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             S/MIME once published.
           </p>
         </div>
+        <SectionQuestions section="cert-formats" items={SECTION_QUESTIONS} />
       </ReaderSection>
 
       <HybridInCryptoApis />

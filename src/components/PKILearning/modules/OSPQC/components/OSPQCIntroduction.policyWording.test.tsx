@@ -25,7 +25,7 @@ describe('OSPQC introduction: Red Hat crypto-policies row', () => {
     const text = introText()
     expect(text).toContain('update-crypto-policies --set DEFAULT:PQ')
     expect(text).toContain(
-      'Red Hat documents the DEFAULT:PQ policy for RHEL 9.7; on RHEL 10.1 the DEFAULT policy is the documented route'
+      'Red Hat documents the DEFAULT:PQ policy for RHEL 9.7 and later RHEL 9 releases, with GnuTLS covered from 9.8; on RHEL 10.1 and later the DEFAULT policy is the documented route'
     )
     expect(text).not.toContain('update-crypto-policies --set FUTURE')
     expect(text).not.toContain('X25519MLKEM768 hybrid group systemwide')
@@ -57,7 +57,9 @@ describe('OSPQC introduction: FIPS + PQC hybrid strategy', () => {
     expect(text).toContain(
       'Where your assessor accepts PQC services outside the validated boundary'
     )
-    expect(text).toContain('the default OpenSSL provider on OpenSSL 3.5 or later')
+    expect(text).toContain(
+      'the default OpenSSL provider (a provider is a module that supplies algorithms) on OpenSSL 3.5 or later'
+    )
     expect(text).toContain(
       "Whether it may run next to the FIPS provider is the assessor's decision"
     )

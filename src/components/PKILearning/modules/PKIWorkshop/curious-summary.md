@@ -8,7 +8,7 @@ Because Root Certificate Authorities can live for 20+ years, they are highly vul
 
 ### What to remember from PKI
 
-Migration to PQC is urgent: NIST IR 8547 (final, October 2026) deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035, while NSA's current CNSA 2.0 FAQ requires compliant new **national security system** acquisitions from 2027, phase-out of unsupported equipment and services by 2030, and CNSA 2.0 algorithms by 2031 unless otherwise noted. Organizations should test the certificate profiles appropriate to their authority and interoperability needs, including hybrid or emerging solutions such as Merkle Tree Certificates (MTCs).
+Migration to PQC is urgent: NIST IR 8547 (final, October 2026) deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035, while NSA's current CNSA 2.0 FAQ requires compliant new **national security system** acquisitions from 2027, phase-out of unsupported equipment and services by 2030, and CNSA 2.0 algorithms by 2031 unless otherwise noted. NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline. Organizations should test the certificate profiles appropriate to their authority and interoperability needs, including hybrid or emerging solutions such as Merkle Tree Certificates (MTCs).
 
 ### How PKI is changing in practice
 

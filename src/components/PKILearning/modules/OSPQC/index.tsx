@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Monitor, Settings, Key, Package, CheckCircle } from 'lucide-react'
 import { OSPQCIntroduction } from './components/OSPQCIntroduction'
@@ -92,6 +93,7 @@ const PARTS: WorkshopPart[] = [
 export const OSPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="OS & Platform Crypto PQC"
     description="Migrate OS-level cryptography to post-quantum algorithms: system TLS policies, SSH host keys, package signing, and FIPS mode compatibility."
     learn={(api) => <OSPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

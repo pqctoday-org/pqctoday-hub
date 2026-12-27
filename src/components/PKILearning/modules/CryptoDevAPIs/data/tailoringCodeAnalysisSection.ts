@@ -13,10 +13,10 @@ export const TAILORING_CODE_ANALYSIS_SECTION: SourcedSectionData = {
       sentences: [
         {
           id: 'S0382-12',
-          text: 'NIST SP 800-131A Revision 3 states that large-scale quantum computers will threaten NIST-approved public-key algorithms, so digital signature schemes and Diffie-Hellman, MQV, and RSA key establishment will need quantum-resistant replacements.',
+          text: 'The draft NIST SP 800-131A Revision 3 states that large-scale quantum computers will threaten NIST-approved public-key algorithms, so digital signature schemes and Diffie-Hellman, MQV, and RSA key establishment will need quantum-resistant replacements.',
           sourceId: 'NIST-SP-800-131A-Rev3',
           edition:
-            'Transitioning the Use of Cryptographic Algorithms and Key Lengths (Rev 3), 2024-10',
+            'Transitioning the Use of Cryptographic Algorithms and Key Lengths (Rev 3, Initial Public Draft), 2024-10',
           locator:
             'Section 1.2.3, Transition Strategy from the 112-Bit Security Strength, PDF p. 13',
         },
@@ -25,15 +25,15 @@ export const TAILORING_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           text: "NIST SP 800-131A Revision 3 notes that an algorithm's approval status often depends on its key length or strength, its domain parameters, and the mode or manner of use.",
           sourceId: 'NIST-SP-800-131A-Rev3',
           edition:
-            'Transitioning the Use of Cryptographic Algorithms and Key Lengths (Rev 3), 2024-10',
+            'Transitioning the Use of Cryptographic Algorithms and Key Lengths (Rev 3, Initial Public Draft), 2024-10',
           locator: 'Section 1.2.2, Definition of Status Approval Terms, PDF p. 12',
         },
         {
           id: 'S0382-15',
-          text: 'NIST NCCoE SP 1800-38B notes that existing cryptographic CWEs include CWE-327 for broken or risky cryptographic algorithms and CWE-326 for inadequate encryption strength.',
+          text: 'The preliminary draft of NIST NCCoE SP 1800-38B notes that existing cryptographic CWEs include CWE-327 for broken or risky cryptographic algorithms and CWE-326 for inadequate encryption strength.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 3.4.2, Vulnerabilities, PDF p. 28',
         },
         {
@@ -48,7 +48,7 @@ export const TAILORING_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           text: 'In the NIST NCCoE SP 1800-38B IDE demonstration, discovery tools identify files and lines of code making post-quantum vulnerable cryptographic API calls such as RSA and ECDSA.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Appendix D.4, Use Case 4, PDF pp. 66–67',
         },
       ],
@@ -63,7 +63,7 @@ export const TAILORING_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           text: 'In the NIST NCCoE SP 1800-38B pipeline demonstration, an analyst can extract data from an existing codebase to create a queryable database and execute a query that detects vulnerable algorithm usage.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 4.1.1, Protecting the Code Development Pipeline, PDF p. 34',
         },
         {
@@ -71,7 +71,7 @@ export const TAILORING_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           text: 'In the NIST NCCoE SP 1800-38B COBOL use case, users update a JSON configuration file to identify the cryptographic calls they want to search for when discovering post-quantum vulnerable algorithms.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Appendix D.3, Use Case 3, PDF p. 66',
         },
         {
@@ -108,7 +108,7 @@ export const TAILORING_CODE_ANALYSIS_SECTION: SourcedSectionData = {
           text: 'NIST NCCoE SP 1800-38B notes that weaknesses associated with future vulnerabilities from a quantum threat only manifest if certain conditions are met, creating the potential for many false positives.',
           sourceId: 'NIST NCCoE SP 1800-38B',
           edition:
-            'Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
+            'NIST SP 1800-38B (Preliminary Draft), Migration to Post-Quantum Cryptography: Quantum Readiness — Cryptographic Discovery, 2023-12',
           locator: 'Section 3.4.2, Vulnerabilities, PDF p. 28',
         },
         {

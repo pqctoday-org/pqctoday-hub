@@ -12,6 +12,7 @@ import {
 } from './moduleRedirects'
 import { MODULE_ID_RENAMES } from './contentVersion'
 import { MANIFESTS } from './registry'
+import { withQaTab } from './types'
 
 const LIVE = new Set(MANIFESTS.map((m) => m.id))
 
@@ -261,8 +262,8 @@ describe('renamed module tabs', () => {
     expect(resolveRenamedTabRedirect('hsm-pqc', '?tab=downgrade-attack')).toBeNull()
   })
 
-  it('TLS Basics uses the standard tab set in the standard order', () => {
+  it('TLS Basics uses the standard tab set in the standard order, then Q&A', () => {
     const manifest = MANIFESTS.find((m) => m.id === 'tls-basics')
-    expect(manifest?.tabs ?? null).toBeNull()
+    expect(manifest?.tabs).toEqual(withQaTab())
   })
 })

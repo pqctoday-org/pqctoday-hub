@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './sectionQuestions'
 import { useState, useEffect, type FC } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -267,6 +268,7 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
 export const CertQuantumImpactModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Understand how post-quantum cryptography transforms cryptographic module validation — why it matters, what to learn, and how to act."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => <ExercisesTab onGoToWorkshop={api.goToWorkshop} />}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Trash2, ClipboardCheck, Archive } from 'lucide-react'
 import { VerificationClosureIntroduction } from './components/VerificationClosureIntroduction'
@@ -58,6 +59,7 @@ const PARTS: WorkshopPart[] = [
 export const VerificationClosureModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="Decommissioning & Program Closure"
     description="Retire classical cryptography on a defensible schedule, prove the migration happened from observed behavior, and hand the program to business-as-usual."
     learn={(api) => <VerificationClosureIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

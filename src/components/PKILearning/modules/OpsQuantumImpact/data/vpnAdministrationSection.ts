@@ -47,7 +47,7 @@ export const VPN_ADMINISTRATION_SECTION: SourcedSectionData = {
         },
         {
           id: 'T1268-08',
-          text: 'ANSSI reports that strongSwan implements the proposed fragmentation management and, from version 6.0, hybrid key exchange with ML-KEM.',
+          text: 'ANSSI reports that strongSwan implements IKEv2 message fragmentation (RFC 7383) and, from version 6.0, hybrid key exchange with ML-KEM.',
           sourceId: 'ANSSI-PQC-IPsec-Transition',
           edition: 'Post-Quantum Transition of IPsec / IKEv2 (ANSSI-FT-117), 2026-02',
           locator: 'Section 3.2.1 Hybridation des échanges de clés, PDF p. 14',
@@ -70,14 +70,14 @@ export const VPN_ADMINISTRATION_SECTION: SourcedSectionData = {
           text: 'RFC 9370 specifies that unless both peers support and agree to use its additional key exchanges, they obtain the shared secret specified in RFC 7296, ensuring hybrid post-quantum and standard IKEv2 implementations are interoperable. A peer can instead be set to require an additional key exchange; the negotiation then fails instead of falling back.',
           sourceId: 'RFC 9370',
           edition: 'Multiple Key Exchanges in IKEv2, 2023-05',
-          locator: 'Section 1.2 Proposed Extension; Appendix B Design Criteria',
+          locator: 'Section 1.2 Proposed Extension; Appendix A.4; Appendix B Design Criteria',
         },
         {
           id: 'T1268-11',
-          text: 'The IETF draft draft-ietf-ipsecme-ikev2-downgrade-prevention states that during migration to quantum-resistant algorithms, an attacker able to break a traditional key exchange method can mount KCI or identity misbinding attacks to prevent peers from executing quantum-resistant key exchanges.',
+          text: 'The IETF draft draft-ietf-ipsecme-ikev2-downgrade-prevention states that during migration to quantum-resistant algorithms, an attacker on the path who can break a traditional key exchange method in real time, and who also holds a long-term authentication key or can break authentication, can mount key compromise impersonation (KCI) or identity misbinding attacks to prevent peers from executing quantum-resistant key exchanges.',
           sourceId: 'draft-ietf-ipsecme-ikev2-downgrade-prevention',
           edition:
-            'Downgrade Prevention for the Internet Key Exchange Protocol Version 2 (IKEv2), 2026-05',
+            'Downgrade Prevention for the Internet Key Exchange Protocol Version 2 (IKEv2), 2026-07',
           locator: 'Section 4 Downgrade Attacks Description',
         },
       ],

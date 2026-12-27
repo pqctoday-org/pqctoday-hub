@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { getStandard } from '@/data/standardsRegistry'
 import { Expander, slugify } from '@/components/grammar'
 import { LearnSection } from './LearnSection'
+import { SectionQuestions } from './SectionQuestions'
 import { ReaderSection, ReaderSubsection } from './ReaderSection'
 import { formatInlineCitationLabel } from './inlineCitationFormat'
 
@@ -176,6 +177,7 @@ export const SourcedSectionPanel: React.FC<{
   <ReaderSection sectionId={section.id} steps={steps} bodyClassName="space-y-4">
     <h2 className="type-section-title">{section.title}</h2>
     <SourcedSectionBody section={section} />
+    <SectionQuestions section={section.id} />
   </ReaderSection>
 )
 
@@ -189,6 +191,7 @@ export const SourcedLearnSection: React.FC<{
   <div data-section-id={section.id} className="scroll-mt-20">
     <LearnSection sectionId={section.id} title={section.title} icon={icon} steps={steps}>
       <SourcedSectionBody section={section} />
+      <SectionQuestions section={section.id} />
     </LearnSection>
   </div>
 )

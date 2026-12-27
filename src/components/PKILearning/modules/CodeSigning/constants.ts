@@ -50,7 +50,7 @@ export const PACKAGE_MANAGERS: PackageManager[] = [
     adopted: false,
   },
   {
-    name: 'dpkg (Debian)',
+    name: 'APT (Debian)',
     sigAlg: 'OpenPGP signature on the repository Release file',
     pqcStatus: 'No PQC signing rollout documented yet; classical signatures only',
     adopted: false,
@@ -89,14 +89,15 @@ export const SIGSTORE_STEPS: SigstoreStep[] = [
   {
     step: 1,
     title: 'Identity Verification',
-    description: 'Developer authenticates via OIDC (GitHub, Google, Microsoft)',
+    description:
+      'Developer logs in through OpenID Connect (OIDC) with an identity provider such as GitHub, Google or Microsoft',
     icon: 'User',
   },
   {
     step: 2,
     title: 'Ephemeral Key Generation',
     description:
-      'Ephemeral ECDSA P-256 keypair created in memory; ML-DSA is a proposed future upgrade',
+      "Ephemeral ECDSA P-256 keypair created in memory; Sigstore's post-quantum design removes this key for keyless signing and has the log check the identity token directly",
     icon: 'Key',
   },
   {

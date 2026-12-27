@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Workflow, Boxes, GitCompare, ShieldOff, Compass, Globe } from 'lucide-react'
 import { CandidatesIntroduction } from './components/CandidatesIntroduction'
@@ -107,6 +108,7 @@ const PARTS: WorkshopPart[] = [
 export const PQCCandidatesModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="PQC Candidates & Standardization Lifecycle"
     description="How NIST evaluates new post-quantum mechanisms, the nine third-round signature on-ramp candidates (NIST IR 8610, May 2026) across four math families, and the worldwide parallel tracks that decide what actually ships."
     learn={(api) => <CandidatesIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

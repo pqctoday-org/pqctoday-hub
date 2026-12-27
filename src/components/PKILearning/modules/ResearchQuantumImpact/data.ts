@@ -25,7 +25,7 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
       id: 'academic-publishing',
       title: 'Publication & Peer Review Integrity',
       description:
-        'Digital signatures on academic publications, peer reviews, and grant proposals will need post-quantum algorithms to stay verifiable.',
+        "Digital signatures on academic publications, peer reviews, and grant proposals will need post-quantum algorithms, because an attacker with a cryptographically relevant quantum computer (CRQC) could forge today's signatures.",
       severity: 'high',
       timeframe: 'When a CRQC exists',
       exampleScenario:
@@ -35,7 +35,7 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
       id: 'research-infra',
       title: 'Research Infrastructure Vulnerability',
       description:
-        'HPC clusters, data repositories, and collaborative platforms use cryptography that will be broken by quantum computers.',
+        'HPC clusters, data repositories, and collaborative platforms use public-key cryptography that will be broken by large quantum computers.',
       severity: 'high',
       timeframe: 'Recorded traffic at risk now (HNDL)',
       exampleScenario:
@@ -311,7 +311,7 @@ export const RESEARCH_GUIDE_DATA: RoleGuideData = {
       id: 'qw-playground',
       label: 'Try the PQC Playground',
       description:
-        'Generate ML-KEM and ML-DSA keys in your browser to see how PQC algorithms work hands-on.',
+        'Generate ML-KEM (key encapsulation) and ML-DSA (digital signature) keys in your browser to see how PQC algorithms work hands-on.',
     },
   ],
 

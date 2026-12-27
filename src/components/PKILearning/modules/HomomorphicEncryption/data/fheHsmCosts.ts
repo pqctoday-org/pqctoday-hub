@@ -148,7 +148,7 @@ export const FHE_STEP_COSTS: Record<FheFlowId, StepCost[]> = {
       4,
       'sec–min',
       'cloud GPU/CPU',
-      'Additions are cheap. A multiply plus relinearize takes tens of ms, and each bootstrap takes seconds on a CPU (measured: 6.7–7.3 s on a Mac (M5 Max) with the keys the boards streamed out) and GPUs are faster: one peer-reviewed implementation (Jung et al., TCHES 2021) reports 257× over a single-threaded CPU. The cloud also needs the GB-scale keys in memory.'
+      'Additions are cheap. A multiply plus relinearize takes tens of ms, and each bootstrap takes seconds on a CPU (measured: 6.7–7.3 s on a Mac (M5 Max) with the keys the boards streamed out) and GPUs are faster: one peer-reviewed implementation (Jung et al., TCHES 2021) reports 257× faster amortized bootstrapping per bit than a single-threaded CPU. The cloud also needs the GB-scale keys in memory.'
     ),
     c(
       2,
@@ -490,7 +490,7 @@ export const FHE_STEP_COSTS: Record<FheFlowId, StepCost[]> = {
       3,
       'below CPU',
       'GPU / FPGA',
-      'GPUs shorten CKKS bootstrapping: one peer-reviewed implementation (Jung et al., TCHES 2021) reports 257× over a single-threaded CPU, measured against its own baseline.'
+      'GPUs shorten CKKS bootstrapping: one peer-reviewed implementation (Jung et al., TCHES 2021) reports a 257× amortized per-bit speedup over a single-threaded CPU, measured against its own baseline.'
     ),
     c(2, '~1 MB', 0, '—', 'network', 'One small result ciphertext.'),
     c(2, '~1 MB', 0, '—', 'network', 'One small result ciphertext.'),

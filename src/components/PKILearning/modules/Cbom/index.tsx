@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Layers, FileText, ShieldCheck, Fingerprint } from 'lucide-react'
 import { CbomIntroduction } from './components/CbomIntroduction'
@@ -75,6 +76,7 @@ const PARTS: WorkshopPart[] = [
 export const CbomModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="Cryptography Bill of Materials (CBOM)"
     description="Choose a format, discover all your cryptography — including the crypto nobody tracks — and make the inventory machine-verifiable."
     learn={(api) => <CbomIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

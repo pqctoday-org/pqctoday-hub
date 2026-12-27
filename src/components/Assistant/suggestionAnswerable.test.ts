@@ -118,7 +118,7 @@ describe('every suggested question can be answered from the Hub', () => {
     }
   }, 60_000)
 
-  it('answers all 24 persona starter prompts with a direct answer, PQC 101 lead, or deadline overview (never bare resources alone)', async () => {
+  it('answers all 24 persona starter prompts with a direct answer, a PQC 101 lead, a deadline overview, or AI documents with offered questions', async () => {
     const personaIds = Object.keys(PERSONAS) as PersonaId[]
     expect(personaIds).toHaveLength(8)
 
@@ -146,6 +146,19 @@ describe('every suggested question can be answered from the Hub', () => {
             expect(res.overview?.items.length, starter.question).toBeGreaterThan(0)
           } else {
             expect(res.state, starter.question).toBe('direct')
+          }
+          continue
+        }
+
+        // findings put together from several documents are listed, never composed into an answer (aiAssistant.test)
+        if (
+          starter.question === 'Can AI break ML-KEM?' ||
+          starter.question === 'Can AI find and patch cryptographic vulnerabilities?'
+        ) {
+          expect(res.state, starter.question).toBe('resources')
+          if (res.state === 'resources') {
+            expect(res.groups.length, starter.question).toBeGreaterThan(0)
+            expect(res.questions?.length, starter.question).toBeGreaterThan(0)
           }
           continue
         }

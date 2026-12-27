@@ -393,7 +393,7 @@ export const EXEC_SERVICE_CHECKLISTS: ExecutiveServiceChecklist[] = [
     protectedAsset:
       'Live customer sessions, authentication tokens, and confidential transaction payloads in transit',
     productionToolCapabilities:
-      'Production edge proxies and load balancers must support hybrid TLS 1.3 key exchange (such as X25519MLKEM768, which uses ML-KEM from FIPS 203), export per-group negotiation telemetry to SIEM/observability tools, and provide immediate configuration rollback if legacy middleboxes drop larger ClientHello messages.',
+      'Production edge proxies and load balancers must support hybrid TLS 1.3 key exchange (such as X25519MLKEM768, which uses ML-KEM from FIPS 203), export per-group negotiation telemetry to SIEM/observability tools, and provide immediate configuration rollback if older network devices block the larger opening messages (ClientHello) of these connections and cut customers off.',
     capabilityQuestions: [
       'Which external hostnames terminate TLS at gateways we control versus vendor-managed SaaS edges, and what percentage of live handshakes negotiate hybrid ML-KEM key exchange today?',
       'Do our internal hops behind the edge gateway re-terminate on classical-only TLS across shared or untrusted networks?',
@@ -450,8 +450,8 @@ export const EXEC_SERVICE_CHECKLISTS: ExecutiveServiceChecklist[] = [
       'Production signing HSMs and release pipelines must protect private signing keys inside hardware boundaries, support FIPS 204 (ML-DSA) or NIST SP 800-208 stateful hash-based schemes (LMS/XMSS with strict state-counter enforcement), and support dual/hybrid trust-anchor rollout so existing field endpoints verify updates cleanly during transition.',
     capabilityQuestions: [
       'Which software, container, or firmware update verifiers remain deployed in the field beyond 2030, and can their trust anchors be updated remotely to verify ML-DSA or LMS/XMSS signatures?',
-      'Are production signing keys generated and held inside a FIPS 140-3 validated HSM (rather than a retired Historical FIPS 140-2 module or software build runner)?',
-      'If stateful hash-based signatures (LMS or XMSS) are used for firmware signing, what hardware control prevents catastrophic state-counter reuse across backup or disaster-recovery HSMs?',
+      'Are production signing keys generated and held inside a FIPS 140-3 validated HSM (rather than a software build runner, or a FIPS 140-2 module on the Historical List, which NIST supports for existing systems only)?',
+      'If stateful hash-based signatures (LMS or XMSS) are used for firmware signing, what hardware control makes sure each one-time key signs only once, since reuse can let an attacker forge updates, and does disaster recovery use separate keys, given that NIST SP 800-208 does not allow private keys to be exported?',
     ],
     fictionalEvidenceExample: {
       organization: 'Northbridge Regional Bank',

@@ -93,12 +93,13 @@ const Step1ThreeRoles: React.FC = () => (
                 &bull; <InlineTooltip term="CMVP">CMVP</InlineTooltip> → FIPS 140-3 certs
               </div>
               <div>
-                &bull; <InlineTooltip term="CAVP">CAVP</InlineTooltip> → algorithm validation
-                (tested via ACVP)
+                &bull; <InlineTooltip term="CAVP">CAVP</InlineTooltip> (Cryptographic Algorithm
+                Validation Program) → algorithm validation, tested via ACVP (Automated Cryptographic
+                Validation Protocol)
               </div>
               <div>
-                &bull; <InlineTooltip term="Common Criteria">Common Criteria</InlineTooltip> → CC
-                certificates
+                &bull; <InlineTooltip term="Common Criteria">Common Criteria</InlineTooltip>{' '}
+                certification bodies → CC certificates
               </div>
               <div>
                 &bull; EUCC certification bodies → EU product certs (
@@ -125,8 +126,8 @@ const Step1ThreeRoles: React.FC = () => (
                 &bull; <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> (NSA NSS mandate)
               </div>
               <div>
-                &bull; <InlineTooltip term="NIS2">NIS2 Directive</InlineTooltip> (EU essential
-                entities)
+                &bull; <InlineTooltip term="NIS2">NIS2 Directive</InlineTooltip> (EU essential and
+                important entities)
               </div>
               <div>
                 &bull; <InlineTooltip term="eIDAS">eIDAS 2.0</InlineTooltip> (EU digital identity)
@@ -168,7 +169,7 @@ const Step1ThreeRoles: React.FC = () => (
             {
               step: '2',
               who: 'CAVP / CMVP',
-              what: 'CAVP validates the ML-KEM implementation (algorithm certificate); CMVP validates the HSM module (FIPS 140-3 certificate)',
+              what: 'CAVP validates the ML-KEM implementation (algorithm certificate); CMVP validates the whole cryptographic module, here a hardware security module or HSM (FIPS 140-3 certificate)',
               color: 'bg-secondary/5 border-secondary/30',
             },
             {
@@ -279,7 +280,7 @@ const Step2GovVsNonGov: React.FC = () => (
                 { body: 'BSI', role: 'Germany: TR-02102 series', region: '🇩🇪' },
                 {
                   body: 'ANSSI',
-                  role: 'France: phased PQC guidance; hybridization mandatory inside the regulated perimeter',
+                  role: 'France: phased PQC guidance; hybridization (combining a classical algorithm with a post-quantum one) mandatory inside the regulated perimeter',
                   region: '🇫🇷',
                 },
                 {
@@ -367,6 +368,7 @@ const Step2GovVsNonGov: React.FC = () => (
             <p className="text-xs text-muted-foreground">
               China&apos;s Office of State Commercial Cryptography Administration (OSCCA) mandates
               SM2 (asymmetric), SM3 (hash), and SM4 (symmetric) algorithms for regulated sectors.
+              These are classical algorithms, not post-quantum ones.
             </p>
           </div>
           <div className="py-3">
@@ -381,7 +383,8 @@ const Step2GovVsNonGov: React.FC = () => (
               Standard proposals for the two KEMs have been submitted and the two signature
               algorithms are under review; no standardization date is published. The July 2023
               national master plan (NIS and the Ministry of Science and ICT) targets 2035 for
-              spreading PQC.
+              spreading PQC. Press reports of November 2026 say a draft NIS guidebook moves the date
+              for critical systems up to 2031.
             </p>
           </div>
           <div className="py-3">
@@ -423,13 +426,13 @@ const Step3GlobalRegional: React.FC = () => (
             {
               name: 'ISO/IEC JTC 1/SC 27',
               role: 'Information security standards',
-              pqc: 'ISO/IEC 14888-4 (hash-based sigs), ISO/IEC 18033-2 Amd 2 (Classic McEliece, FrodoKEM, ML-KEM)',
+              pqc: 'ISO/IEC 14888-4 (stateful hash-based sigs), ISO/IEC 18033-2 Amd 2 (Classic McEliece, FrodoKEM, ML-KEM)',
               members: `${SC27_MEMBERS.participating} participating and ${SC27_MEMBERS.observing} observing national bodies (${SC27_MEMBERS.source}, read ${SC27_MEMBERS.readOn})`,
             },
             {
               name: 'IETF',
               role: 'Internet protocol standards',
-              pqc: 'PQUIP WG, LAMPS WG (RFC 9629), TLS WG',
+              pqc: 'PQUIP WG (now concluded), LAMPS WG (RFC 9629, RFC 9881), TLS WG',
               members: 'Open — any individual',
             },
             {
@@ -441,7 +444,7 @@ const Step3GlobalRegional: React.FC = () => (
             {
               name: '3GPP SA3',
               role: '5G and mobile security',
-              pqc: 'TR 33.938 (3GPP Cryptographic Inventory, 5G System), an input to PQC planning',
+              pqc: 'TR 33.938 (3GPP Cryptographic Inventory, 5G System), an input to PQC planning, and TR 33.703 (Release 20 study on transitioning to PQC in 3GPP)',
               members: `${THREEGPP_MEMBERSHIP.summary} (${THREEGPP_MEMBERSHIP.source}, read ${THREEGPP_MEMBERSHIP.readOn})`,
             },
           ].map((item) => (
@@ -488,7 +491,7 @@ const Step3GlobalRegional: React.FC = () => (
             region: 'European Union',
             bodies: [
               'ETSI TC CYBER — TS 103 744 (quantum-safe hybrid key establishment)',
-              'ENISA — supports the EUCC scheme and the ECCG, which agrees the ACM',
+              'ENISA — supports the EUCC scheme and the European Cybersecurity Certification Group (ECCG), which agrees the list of Agreed Cryptographic Mechanisms (ACM)',
               'EU legislators (Parliament and Council) — NIS2 Directive, eIDAS 2.0, DORA; the Commission proposes and adopts implementing acts',
             ],
           },
@@ -504,7 +507,7 @@ const Step3GlobalRegional: React.FC = () => (
             flag: '🇬🇧',
             region: 'United Kingdom',
             bodies: [
-              'NCSC — PQC migration targets for 2028, 2031 and 2035; CAPS assurance of High Grade products (the NCSC no longer runs CPA)',
+              'NCSC — PQC migration targets: discovery and a first plan by 2028, highest-priority migrations by 2031, full migration by 2035; CAPS assurance of High Grade products (the NCSC no longer runs CPA)',
               'BSI UK — post-Brexit standards alignment',
             ],
           },
@@ -516,7 +519,7 @@ const Step3GlobalRegional: React.FC = () => (
               'Digital Agency, MIC and METI (Japan) — CRYPTREC cipher list, PQC guidance',
               'OSCCA (China) — SM2/SM3/SM4 mandate',
               'ICCS (China) — NGCC program, which has run a call for next-generation algorithms',
-              'MAS (Singapore) — Technology Risk Management (TRM) guidelines',
+              'MAS (Singapore) — Technology Risk Management (TRM) guidelines and a 2024 advisory on quantum cybersecurity risks',
             ],
           },
         ].map((item) => (
@@ -536,9 +539,10 @@ const Step3GlobalRegional: React.FC = () => (
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Practical guidance:</strong> For most products,
             start with <strong>NIST FIPS 203/204/205</strong> (US procurement), add{' '}
-            <strong>ETSI TS 103 744</strong> (hybrid key establishment, if you need it), then layer
-            national guidance (BSI TR-02102 for Germany, ANSSI hybrid for France). Check CMVP for US
-            federal sales and EUCC for EU government sales.
+            <strong>ETSI TS 103 744</strong> (hybrid key establishment, which BSI recommends and
+            ANSSI requires inside its regulated perimeter), then layer national guidance (BSI
+            TR-02102 for Germany, ANSSI hybrid for France). Check CMVP for US federal sales and EUCC
+            for EU government sales.
           </p>
         </div>
       </div>
@@ -684,8 +688,8 @@ const Step4AppPagesGuide: React.FC = () => (
                 <span className="font-semibold text-sm text-foreground">CAVP only</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                The algorithms are CAVP-validated. That is a prerequisite for a module certificate,
-                not a certificate.
+                The algorithms hold CAVP certificates. That is a prerequisite for a module
+                certificate, not a module certificate.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -736,19 +740,19 @@ const Step4AppPagesGuide: React.FC = () => (
                 n: 1,
                 title: 'NIST publishes FIPS 203',
                 body: 'Standards body',
-                desc: 'Defines the ML-KEM algorithm specification, parameters (ML-KEM-512/768/1024), and security levels.',
+                desc: 'Defines the ML-KEM algorithm specification, parameter sets (ML-KEM-512/768/1024), and security categories.',
               },
               {
                 n: 2,
                 title: 'CAVP algorithm validation (via ACVP)',
                 body: 'NIST CAVP (algorithm testing)',
-                desc: 'An accredited lab tests the ML-KEM implementation through NIST’s ACVTS: ACVP delivers FIPS 203 test vector sets, the implementation returns its answers, and NIST issues a CAVP algorithm certificate once they are accepted.',
+                desc: 'An accredited lab tests the ML-KEM implementation through NIST’s automated test system (ACVTS): it sends FIPS 203 test inputs using the ACVP protocol, the implementation returns its answers, and NIST issues a CAVP algorithm certificate once they are accepted.',
               },
               {
                 n: 3,
                 title: 'CMVP lab validates module',
                 body: 'Certification body',
-                desc: 'An NVLAP-accredited lab tests the HSM against FIPS 140-3; CMVP (NIST/CSE) reviews the report and issues the certificate. The time this takes varies; the CMVP Modules in Process list shows where a submission is.',
+                desc: "An NVLAP-accredited lab tests the hardware security module (HSM) against FIPS 140-3; CMVP, run jointly by NIST and Canada's Communications Security Establishment (CSE), reviews the report and issues the certificate. The time this takes varies; the CMVP Modules in Process list shows where a submission is.",
               },
               {
                 n: 4,
@@ -760,7 +764,7 @@ const Step4AppPagesGuide: React.FC = () => (
                 n: 5,
                 title: 'Agency procurement requires CMVP certificate',
                 body: 'Procurement',
-                desc: 'Federal agency buyers verify the product uses a module with an active CMVP certificate whose approved-algorithm list includes ML-KEM (with the parameter set they need, e.g. ML-KEM-1024 for CNSA 2.0), used in its validated configuration. For National Security Systems a commercial product also needs NIAP validation (or an NSA risk determination). The certificate states one overall security level for the module; it does not assign a level to each algorithm.',
+                desc: 'Federal agency buyers verify the product uses a module with an active CMVP certificate whose approved-algorithm list includes ML-KEM (with the parameter set they need, e.g. ML-KEM-1024 for CNSA 2.0), used in its validated configuration. For National Security Systems a commercial product also needs validation by the National Information Assurance Partnership (NIAP), or an NSA risk determination. The certificate states one overall security level for the module; it does not assign a level to each algorithm.',
               },
             ].map((step) => (
               <div key={step.n} className="flex gap-3 py-3">
@@ -814,15 +818,15 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
             {[
               {
                 wg: 'PQUIP (Post-Quantum Use in Protocols)',
-                role: 'PQC transition guidance WG',
+                role: 'PQC transition guidance WG (concluded)',
                 output:
-                  'RFC 9958 (formerly draft-ietf-pquip-pqc-engineers), an Informational document on PQC for engineers. The WG does not specify new protocols; its output is meant to inform protocol work and guidance developed by other WGs.',
+                  'RFC 9958 (formerly draft-ietf-pquip-pqc-engineers), an Informational document on PQC for engineers. The WG did not specify new protocols; its output is meant to inform protocol work and guidance developed by other WGs.',
               },
               {
                 wg: 'LAMPS (Limited Additional Mechanisms for PKIX and SMIME)',
                 role: 'CMS / PKIX PQC',
                 output:
-                  'RFC 9629 (KEM in CMS), RFC 9882 (ML-DSA in CMS), RFC 9814 (SLH-DSA in CMS), RFC 10073 (composite ML-DSA for X.509/PKIX), and RFC 10082 (composite ML-DSA for CMS).',
+                  'RFC 9629 (KEM in CMS, the Cryptographic Message Syntax for signed and encrypted messages), RFC 9882 (ML-DSA in CMS), RFC 9814 (SLH-DSA in CMS), RFC 10073 (composite ML-DSA for X.509/PKIX), and RFC 10082 (composite ML-DSA for CMS).',
               },
               {
                 wg: 'TLS Working Group',
@@ -833,7 +837,8 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               {
                 wg: 'COSE (CBOR Object Signing and Encryption)',
                 role: 'IoT / CBOR-based PQC',
-                output: 'PQC algorithm profiles for COSE headers (ML-DSA, SLH-DSA for IoT).',
+                output:
+                  'RFC 9964 (ML-DSA for JOSE and COSE); SLH-DSA for JOSE and COSE is still an Internet-Draft.',
               },
               {
                 wg: 'SSHM (Secure Shell Maintenance) WG',
@@ -888,7 +893,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
               {
                 when: 'You see "CNSA 2.0"',
                 meaning:
-                  'NSA published it (US governmental); binding mandate for National Security Systems. It names ML-KEM (FIPS 203) and ML-DSA (FIPS 204); SLH-DSA (FIPS 205) is not part of CNSA and is not approved for any use in NSS.',
+                  'NSA published it (US governmental); binding mandate for National Security Systems. It names ML-KEM (FIPS 203), ML-DSA (FIPS 204) and, for uses such as firmware and software signing, the stateful hash-based schemes LMS and XMSS; SLH-DSA (FIPS 205) is not part of CNSA and is not approved for any use in NSS.',
               },
               {
                 when: 'You see "EUCC"',

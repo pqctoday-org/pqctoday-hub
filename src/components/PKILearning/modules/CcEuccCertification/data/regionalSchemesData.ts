@@ -91,7 +91,7 @@ export const COVERAGE_MAP: readonly MapEntry[] = [
     country: 'Russia',
     region: 'Europe',
     role: 'outside',
-    note: 'GOST R ISO/IEC 15408 (2009 edition); FSTEC certification',
+    note: 'GOST R ISO/IEC 15408, parts dated 2012 and 2013; FSTEC certification',
   },
   {
     country: 'Kazakhstan',
@@ -349,11 +349,11 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
         text: 'Evaluation labs are licensed only after a trial evaluation.',
       },
     ],
-    pqc: 'NSM urges all organizations to address the quantum threat by 2030.',
+    pqc: 'NSM’s national roadmap (15 December 2026) sets deadlines for organizations under Norway’s security laws and recommends them to others: a migration strategy before 1 January 2028, high-risk systems before 1 January 2031, and remaining systems before 1 January 2035.',
     sources: [
       {
-        label: 'NSM — quantum migration',
-        url: 'https://nsm.no/fagomrader/digital-sikkerhet/kryptosikkerhet/kvantemigrasjon/',
+        label: 'NSM — national roadmap for the move to quantum-safe cryptography',
+        url: 'https://nsm.no/regelverk-og-hjelp/rad-og-anbefalinger/overgang-til-kvantesikker-kryptografi-nasjonalt-veikart',
       },
       { label: 'SERTIT', url: 'https://sertit.no/' },
     ],
@@ -410,11 +410,15 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
         text: 'A Japan-only “ST confirmation” track, lighter than full certification.',
       },
     ],
-    pqc: 'Cabinet Secretariat interim report (November 2025): government migration to PQC “in principle” by 2035. No JISEC-specific rule found.',
+    pqc: 'Cabinet Secretariat interim report (November 2025): government migration to PQC “in principle” by 2035. On 25 December 2026 the prime minister instructed ministers to move high-priority government systems by 2031. No JISEC-specific rule found.',
     sources: [
       {
         label: 'Cabinet Secretariat PQC interim report',
         libraryId: 'Cabinet-Secretariat-Japan-PQC-Migration-Interim-Report-for-G',
+      },
+      {
+        label: 'Prime Minister’s Office of Japan, 25 December 2026',
+        url: 'https://www.kantei.go.jp/jp/105/actions/202612/25security.html',
       },
     ],
   },
@@ -514,8 +518,13 @@ export const REGIONAL_SCHEMES: readonly RegionalScheme[] = [
     role: 'CCRA consuming',
     recognition: 'Recognizes CCRA certificates; agencies are directed to AISEP.',
     additions: [],
-    pqc: 'NZISM v3.9: no post-quantum cryptographic systems are yet approved for use; agencies should prepare.',
-    sources: [{ label: 'NZISM v3.9', libraryId: 'NZISM-V3-9' }],
+    pqc: 'NZISM v4.0 (December 2026): standardised post-quantum algorithms are approved for government use, and classical algorithms that are not quantum safe must be removed by 2035.',
+    sources: [
+      {
+        label: 'NCSC NZ: NZISM v4.0 released',
+        url: 'https://www.ncsc.govt.nz/news/new-zealand-information-security-manual-nzism-v4-0-released/',
+      },
+    ],
   },
   // ── Middle East ───────────────────────────────────────────────────────────
   {
@@ -545,7 +554,7 @@ export const OUTSIDE_CCRA: readonly OutsideCcra[] = [
   {
     country: 'China',
     standard:
-      'GB/T 18336.1 to GB/T 18336.5-2024 (Parts 1 and 3 identical to ISO/IEC 15408-1 and 15408-3:2022) and GB/T 30270-2024 (identical to ISO/IEC 18045:2022)',
+      'GB/T 18336.1 to GB/T 18336.5-2024 (identical to ISO/IEC 15408-1 to 15408-5:2022) and GB/T 30270-2024 (identical to ISO/IEC 18045:2022)',
     body: 'China Information Technology Security Evaluation Center (CNITSEC)',
     additions:
       'Listed network critical equipment and specialized cybersecurity products need security certification or security testing by a qualified body before sale (Cybersecurity Law; GB 42250 for specialized cybersecurity products); commercial cryptography is governed separately by the Cryptography Law, with testing mandatory only for listed products.',

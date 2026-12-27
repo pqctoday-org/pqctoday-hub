@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './sectionQuestions'
 import { useState, type FC } from 'react'
 import { Puzzle, Search, Link, Grid3x3, Lightbulb } from 'lucide-react'
 import { Introduction } from './components/Introduction'
@@ -125,6 +126,7 @@ const StandardsBodiesWorkshopSteps: FC<{ index: number }> = ({ index }) => {
 export const StandardsBodiesModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Understand who creates PQC standards, who certifies products, and who mandates compliance — worldwide and by region."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => <StandardsBodiesExercises onNavigateToWorkshop={api.goToWorkshop} />}

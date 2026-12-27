@@ -56,7 +56,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     kind: 'cryptanalysis',
     title: 'SIKE broken — Castryck–Decru attack',
     detail:
-      'A classical attack on Supersingular Isogeny Key Encapsulation recovers private keys in under an hour using a single core. SIKE eliminated. SQIsign is built on a different problem and is not affected.',
+      'A classical attack on Supersingular Isogeny Key Encapsulation breaks SIKEp434, its level 1 parameter set, in about ten minutes on a single core. SIKE eliminated. SQIsign also uses isogenies, but it rests on a harder problem, computing endomorphism rings, which this attack does not affect.',
   },
   {
     id: 'sig-on-ramp-call-2022',
@@ -68,7 +68,7 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
   },
   {
     id: 'sig-round-1-2023',
-    date: '2023-07-01',
+    date: '2023-07-17',
     kind: 'milestone',
     title: 'Signature on-ramp Round 1 begins',
     detail: '40 submissions accepted for evaluation. First public cryptanalysis period opens.',

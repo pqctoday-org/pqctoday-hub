@@ -111,11 +111,11 @@ const Step1Overview: React.FC = () => (
       <p className="text-xs text-muted-foreground leading-relaxed">
         The tradeoff: SLH-DSA signatures are significantly larger (7,856 to 49,856 B, FIPS 205 Table
         2, against about 0.8 to 9 KB for LMS across the SP 800-208 parameter sets, by the RFC 8554
-        byte layout) and signing is slower due to the hypertree traversal. Whether the stateless
-        design is worth that cost depends on the deployment: a signing key that is used from several
-        places, or restored from a backup, makes a leaf counter hard to keep safe. The three lists
-        below are planning heuristics drawn from the sizes and speeds above, not requirements of
-        FIPS 205 or of any policy.
+        byte layout) and signing is slower because each signature needs a very large number of hash
+        computations. Whether the stateless design is worth that cost depends on the deployment: a
+        signing key that is used from several places, or restored from a backup, makes a leaf
+        counter hard to keep safe. The three lists below are planning heuristics drawn from the
+        sizes and speeds above, not requirements of FIPS 205 or of any policy.
       </p>
     </section>
 
@@ -202,7 +202,9 @@ const Step2Internals: React.FC = () => (
       <div className="bg-muted/40 rounded-lg p-4 text-xs font-mono space-y-1 text-muted-foreground">
         <div>sk_i → H(sk_i) → H²(sk_i) → … → H^(w−1)(sk_i) = pk_i</div>
         <div className="text-muted-foreground mt-1">
-          Sign digit d: output chain[d]. Verify: apply w−1−d more hashes and compare to pk_i.
+          Sign digit d: output chain[d]. Verify: apply w−1−d more hashes to reach the end of each
+          chain. The chain ends together give a candidate WOTS+ public key, which is used to compute
+          a candidate PK.root and compare it with the real one.
         </div>
       </div>
       <div className="grid sm:grid-cols-2 gap-3 text-xs">
@@ -234,7 +236,8 @@ const Step2Internals: React.FC = () => (
       <p className="text-sm text-muted-foreground leading-relaxed">
         FORS is a <em>few-time</em> signature scheme. It holds <em>k</em> binary trees each of
         height <em>a</em>, giving <em>k × 2^a</em> leaf secret values. To sign, the message digest
-        selects one leaf per tree; the signature reveals those leaves plus authentication paths.
+        selects one leaf per tree; the signature reveals those leaves plus authentication paths, the
+        sibling nodes a verifier needs to recompute each tree&apos;s root.
       </p>
       <div className="grid sm:grid-cols-3 gap-3 text-xs">
         {[
@@ -291,7 +294,8 @@ const Step2Internals: React.FC = () => (
             Fewer layers (<em>d</em> small, e.g. 7) and taller per-layer trees (<em>h/d</em> large,
             e.g. 9). Each XMSS tree has more leaves and needs more hash rounds to traverse; fewer
             layers means fewer WOTS+ signatures, so the total signature is smaller (a hypertree
-            signature is (<em>h</em> + <em>d</em> · <em>len</em>) · <em>n</em> bytes, §7.1).
+            signature is (<em>h</em> + <em>d</em> · <em>len</em>) · <em>n</em> bytes, §7.1, where{' '}
+            <em>len</em> is the number of hash chains in a WOTS+ key).
           </p>
         </div>
         <div className="rounded-lg border border-border p-3 space-y-1">
@@ -401,7 +405,9 @@ const Step3Parameters: React.FC = () => (
       <p className="text-sm text-muted-foreground leading-relaxed">
         FIPS 205 defines 12 parameter sets (6 SHA-2 variants shown, each has a SHAKE counterpart
         with identical parameters). Every set uses{' '}
-        <strong className="text-foreground">lg_w = 4</strong> (Winternitz parameter w = 16).
+        <strong className="text-foreground">lg_w = 4</strong> (Winternitz parameter w = 16). In the
+        table, n is the hash output size in bytes, h is the total hypertree height, d is its number
+        of layers, and a and k are the height and number of FORS trees.
       </p>
       <ResponsiveTable
         caption="FIPS 205 parameter sets"
@@ -442,7 +448,7 @@ const Step3Parameters: React.FC = () => (
       />
       <p className="type-small text-muted-foreground leading-relaxed">
         SHAKE variants (SHAKE-128s/f, SHAKE-192s/f, SHAKE-256s/f) use identical (n,h,d,a,k) values
-        but replace SHA-2 with SHAKE-256 as the tree hash function.
+        but use SHAKE256 instead of SHA-2 for all internal functions, not only for the trees.
       </p>
       <p className="type-small text-muted-foreground leading-relaxed">
         <strong className="text-foreground">Smaller sets (draft):</strong> NIST&apos;s{' '}
@@ -487,7 +493,7 @@ const Step3Parameters: React.FC = () => (
       <div className="grid sm:grid-cols-2 gap-3 text-xs">
         {[
           {
-            variant: '-s (small signature, slower signing)',
+            variant: '-s (small signature, slower signing, faster verification)',
             uses: [
               'Code signing artifacts (minimize download size)',
               'Long-term archival (minimize storage)',
@@ -540,7 +546,10 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
             </ul>
           </div>
           <div className="rounded-lg border border-border p-4 space-y-2">
-            <div className="font-semibold text-foreground">HashSLH-DSA (CKM_HASH_SLH_DSA_*)</div>
+            <div className="font-semibold text-foreground">
+              HashSLH-DSA (CKM_HASH_SLH_DSA for a digest computed beforehand, CKM_HASH_SLH_DSA_*
+              when the token hashes M itself)
+            </div>
             <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside leading-relaxed">
               <li>Pre-hashes M with an external hash function before signing</li>
               <li>
@@ -566,7 +575,9 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
         <div className="px-3 py-2 text-xs text-muted-foreground">
           <strong className="text-foreground">HashSLH-DSA message construction (§10.2.2):</strong>{' '}
           M&apos; = <span className="font-mono">0x01 ‖ len(ctx) ‖ ctx ‖ OID_DER ‖ H(M)</span>. The
-          OID identifies the pre-hash algorithm; example DER encodings appear in Algorithm 23.
+          first byte is 0x01 here and 0x00 for pure signing, so a signature of one kind cannot
+          verify as the other. The OID identifies the pre-hash algorithm; example DER encodings
+          appear in Algorithm 23.
         </div>
       </section>
     </ReaderSubsection>
@@ -851,7 +862,7 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
             {
               label: 'SPHINCS+ Round 3',
               url: 'https://sphincs.org/data/sphincs+-r3.1-specification.pdf',
-              desc: 'Original SPHINCS+ paper with detailed security analysis and parameter justification',
+              desc: 'SPHINCS+ submission for round three of the NIST process, with detailed security analysis and parameter justification',
             },
           ].map((link) => (
             <a

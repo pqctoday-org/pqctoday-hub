@@ -202,6 +202,24 @@ function tokenize(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9]{2,}/g) ?? []).filter((t) => !STOP.has(t))
 }
 
+/** Words many vendors and products carry; alone they name none of them. */
+const COMMON = new Set(
+  `algorithm algorithms application authority based chain cloud computer core crypto cryptographic cryptography data device
+  dsa encryption engine enterprise firmware general hardware hash implementation information java kem key keys level levels library
+  linux management mbedtls ml mode modes network platform pqc post public quantum random root safe secure security self server service
+  services signature signing slh software standard state store system systems tests tls trust trusted version virtual web`.split(/\s+/)
+)
+/**
+ * Does the question name this vendor or product? A certificate answers a question about that certificate; a question about
+ * the scheme's rules ("security levels explained", "how long does validation take") shares words with thousands of them.
+ */
+export function namesHolder(tokens: readonly string[], vendor: string, product: string): boolean {
+  const held = new Set(`${vendor} ${product}`.toLowerCase().match(/[a-z0-9]{2,}/g) ?? [])
+  const own = tokens.filter((t) => !COMMON.has(t))
+  const hit = own.filter((t) => held.has(t))
+  return hit.length > 0 && own.length - hit.length <= 1
+}
+
 export async function queryCertsAndMip(
   question: string,
   coreIds: ReadonlySet<string>
@@ -265,7 +283,7 @@ export async function queryCertsAndMip(
             else if (hay.includes(t)) s += 1
           }
           if (!entry.leftListOn) s += 0.25
-          if (s > bestScore && s >= 2.5) {
+          if (s > bestScore && s >= 2.5 && namesHolder(qToks, entry.vendor, entry.module)) {
             bestScore = s
             bestHit = formatMipHit(entry, kind, coreIds)
           }
@@ -351,7 +369,7 @@ export async function queryCertsAndMip(
       else if ((c.productName ?? '').toLowerCase().includes(t)) s += 2.5
       else if (hay.includes(t)) s += 1.2
     }
-    if (s > bestScore && s >= 3) {
+    if (s > bestScore && s >= 3 && namesHolder(qToks, c.vendor ?? '', c.productName ?? '')) {
       bestScore = s
       bestCert = c
     }

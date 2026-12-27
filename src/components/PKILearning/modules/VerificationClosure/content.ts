@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'verification-closure',
   lastReviewed: '2026-10-28',
   version: '1.1.1',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   // CORRECTED 2026-08-23. This read that NCSC-UK's 2028/2031/2035 targets and ISO/IEC
   // 27001 "have no ACTIVE library row to cite". Both halves were wrong by the time it was
@@ -47,6 +47,33 @@ export const content: ModuleContent = {
     // reader. Verified against this row's own cached PDF before declaring.
     getStandard('UK-NCSC-Migration-Timelines-2025'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('ACVP-ML-DSA-JSON-Specification'),
+    getStandard('ACVP-ML-KEM-JSON-Specification'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('ESAs-JC-2023-86-Final-report-on-draft-RTS-on-ICT-risk-manage'),
+    getStandard('FIPS-140-3-STANDARD'),
+    getStandard('FIPS-200-Minimum-Security-Requirements-for-Federal-Informati'),
+    getStandard('HHS-HIPAA-Security-Rule-NPRM-2025'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST SP 800-88'),
+    getStandard('NIST-CMVP-MIP-List'),
+    getStandard('NIST-CMVP-Validated-Modules'),
+    getStandard('NIST-Cryptographic-Algorithm-Validation-Program-CAVP'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-SP-800-57-Pt1-R5'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
+    getStandard('RFC 4998'),
+    getStandard('RFC 5280'),
+    getStandard('RFC 9794'),
+    getStandard('RFC 9881'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('UK-BoE-PRA-FCA-Quantum-Effective-Practices-2026'),
   ],
 
   algorithms: [
@@ -75,6 +102,6 @@ export const content: ModuleContent = {
     verification:
       'A system is "migrated" when its behavior shows it — the handshake negotiates ML-KEM, the certificate and handshake signature use ML-DSA, and classical-only fallback is verified removed — not when a change ticket or vendor marketing sheet says so. Distinguish ACVP algorithm conformance from active CMVP FIPS 140-3 module validation. This evidence-by-observed-behavior standard and the estate-scale sampling approach are practitioner guidance; NIST CSWP 48 (draft) maps the NCCoE project\'s discovery/inventory and interoperability/performance capabilities to CSF 2.0 and SP 800-53, and is not a test of retirement.',
     closure:
-      "Close deliberately: define closure criteria in advance, accept residual risk with a named owner and re-evaluation date, and hand the standing capabilities (CBOM, continuous discovery, vendor cadence, SOC content, KRIs, crypto-agility) to permanent owners with an archived evidence dossier. Distinguish business services (such as an archiving and retrieval service) from protected data assets (long-lived records). The generic governance hooks are ISO/IEC 27001 and the NIST Risk Management Framework (SP 800-37); ongoing procurement should follow CISA's product-category list for PQC-capable technologies (2026); the PQC-specific closure detail is practitioner guidance.",
+      "Close deliberately: define closure criteria in advance, accept residual risk with a named owner and re-evaluation date, and hand the standing capabilities (the cryptographic inventory (CBOM), continuous discovery, regular vendor reviews, security operations center (SOC) detection rules, key risk indicators (KRIs) and crypto-agility) to permanent owners with an archived evidence dossier. Distinguish business services (such as an archiving and retrieval service) from protected data assets (long-lived records). The generic governance hooks are ISO/IEC 27001 and the NIST Risk Management Framework (SP 800-37); ongoing procurement should follow CISA's product-category list for PQC-capable technologies (2026); the PQC-specific closure detail is practitioner guidance.",
   },
 }

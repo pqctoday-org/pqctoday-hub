@@ -179,7 +179,7 @@ export const PQC_SOFTWARE_CHANGES: ImpactItem[] = [
   },
   {
     change: 'Updated power-up and conditional self-tests, pairwise-consistency behavior',
-    why: 'FIPS 140-3 Implementation Guidance 10.3.A (last modified 20 November 2026) covers PQC self-tests, including the stored-seed PCT rule introduced on 19 August 2026.',
+    why: 'FIPS 140-3 Implementation Guidance 10.3.A (last modified 20 November 2026) covers PQC self-tests, including the stored-seed rule introduced on 19 August 2026: a pairwise consistency test (PCT) before the key pair is first exported or used, and none when it is later rebuilt from the stored seed.',
   },
   {
     change: 'New entropy and random-bit consumption patterns',
@@ -254,7 +254,7 @@ export interface SchemePqcRow {
 export const PQC_SCHEME_TABLE: SchemePqcRow[] = [
   {
     scheme: 'FIPS 140-3',
-    current: `FIPS 203, 204 and 205 are approved. The Implementation Guidance (updated 3 December 2026) covers PQC self-tests (10.3.A), KEMs and hybrid KEMs (D.S, updated 20 November 2026) and hybrid modules (1.B). Six active Level 3 certificates approve ML-KEM and ML-DSA as of ${PQC_LEVEL3_COHORT_AS_OF}: #5282, #5450, #5497, #5503, #5567 and #5588 (checked against CMVP certificate records).`,
+    current: `FIPS 203, 204 and 205 are approved. The Implementation Guidance (updated 3 December 2026) covers PQC self-tests (10.3.A), KEMs and hybrid KEMs (D.S, updated 20 November 2026) and, separately, hybrid modules (1.B), which combine hardware with software or firmware and are not hybrid cryptography. Six active Level 3 certificates approve ML-KEM and ML-DSA as of ${PQC_LEVEL3_COHORT_AS_OF}: #5282, #5450, #5497, #5503, #5567 and #5588 (checked against CMVP certificate records).`,
     currentSources: [
       SHARED_SOURCES.fips203,
       SHARED_SOURCES.fips204,
@@ -449,7 +449,7 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
         then: 'ALG may fit — “Code or configuration changes are not permitted.”',
       },
       {
-        ask: 'Are the security changes under 30% overall, with none of the five categories (functions / algorithms, SSPs, services, self-tests, FSM states) above 30%?',
+        ask: 'Are the security changes under 30% overall, with none of the five categories (functions / algorithms, sensitive security parameters or SSPs such as keys, services, self-tests, finite state model or FSM states) above 30%?',
         then: 'UPDT is the candidate. The lab justifies it; the CMVP may decide it is a Full Submission.',
       },
       { ask: 'None of the above?', then: 'Full Submission (FS): a new validation baseline.' },
@@ -464,8 +464,8 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
         then: 'Maintenance: a maintenance addendum and Maintenance Report — with “no implied issuance of an updated certificate”.',
       },
       {
-        ask: 'Does the change alter the Security Target claims, the TSF interfaces or the vulnerability analysis materially?',
-        then: 'Re-evaluation: reuse what is still valid; a new ETR, certification report and certificate.',
+        ask: 'Does the change alter the Security Target claims, the interfaces of the product’s security functions (TSF) or the vulnerability analysis materially?',
+        then: 'Re-evaluation: reuse what is still valid; a new evaluation technical report (ETR), certification report and certificate.',
       },
       {
         ask: 'Is the TOE unchanged but the attack landscape new?',
@@ -480,11 +480,11 @@ export const ROUTE_DECISION_AID: RouteAid[] = [
     steps: [
       {
         ask: 'Is the change minor under the amended EUCC rules (CIR 2025/2462)?',
-        then: 'A maintenance report, and “no new certificate shall be issued”; if the security measures of the development environment change, the certification body may ask for a subset evaluation.',
+        then: 'A maintenance report, and “no new certificate shall be issued”; if the assurance measures in the development environment change, the certification body may ask for a subset evaluation and then confirm whether the change is minor or major.',
       },
       {
-        ask: 'Is it major — a new primitive changing the ST, cryptographic SFRs, key management or attack potential?',
-        then: 'Evaluation under EUCC, in which ACM v3 is guidance. ENISA’s EUCC cryptography guideline of May 2025, written for ACM v2 and now archived, says evaluators should verify that products “preferably rely on agreed cryptographic mechanisms”.',
+        ask: 'Is it major — a new primitive changing the ST, cryptographic security functional requirements (SFRs), key management or attack potential?',
+        then: 'Evaluation under EUCC, in which the EU’s Agreed Cryptographic Mechanisms list (ACM v3) is guidance. ENISA’s EUCC cryptography guideline of May 2025, written for ACM v2 and now archived, says evaluators should verify that products “preferably rely on agreed cryptographic mechanisms”.',
       },
     ],
     caveat:

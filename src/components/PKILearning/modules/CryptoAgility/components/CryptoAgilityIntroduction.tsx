@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import React from 'react'
 import { Link } from 'react-router'
@@ -47,7 +48,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               firmware, and infrastructures while preserving security and ongoing operations.&rdquo;
             </blockquote>
             <p className="text-xs text-muted-foreground mt-2">
-              &mdash; NIST CSWP 39upd1, Considerations for Achieving Crypto Agility (December 2025,
+              &mdash; NIST CSWP 39-upd1, Considerations for Achieving Crypto Agility (December 2025,
               updated June 2026)
             </p>
           </div>
@@ -55,29 +56,34 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-primary mb-1">Algorithm Agility</div>
               <p className="text-xs text-muted-foreground">
-                Swap algorithms (<InlineTooltip term="RSA">RSA</InlineTooltip> &rarr;{' '}
-                <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>) in configuration rather than
-                hard-coded calls. A KEM cannot encrypt data directly (NIST SP 800-227), so RSA
-                encryption call patterns and buffer sizes still change.
+                Choose algorithms in configuration rather than in hard-coded calls. Some swaps still
+                need code changes: <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> is a key
+                encapsulation mechanism (KEM), which sets up a shared secret key and cannot encrypt
+                data directly (NIST SP 800-227), so replacing{' '}
+                <InlineTooltip term="RSA">RSA</InlineTooltip> encryption changes call patterns and
+                buffer sizes.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-primary mb-1">Protocol Agility</div>
               <p className="text-xs text-muted-foreground">
                 Support multiple protocol versions simultaneously (
-                <InlineTooltip term="TLS">TLS</InlineTooltip> 1.2/1.3, hybrid key exchange). The
-                negotiation must be integrity-protected, or an attacker can force the weaker choice.
+                <InlineTooltip term="TLS">TLS</InlineTooltip> 1.2/1.3, or hybrid key exchange, which
+                combines a classical and a post-quantum algorithm). The negotiation must be
+                integrity-protected, or an attacker can force the weaker choice.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-primary mb-1">Implementation Agility</div>
               <p className="text-xs text-muted-foreground">
-                Switch between crypto providers (OpenSSL, BoringSSL, AWS-LC) without application
-                changes.
+                Switch between crypto libraries (OpenSSL, BoringSSL, AWS-LC) behind a common
+                interface, because they are not guaranteed to be drop-in replacements for each
+                other.
               </p>
             </div>
           </div>
         </div>
+        <SectionQuestions section="what-is-crypto-agility" />
       </section>
 
       {/* Section 2: Architecture Patterns */}
@@ -105,7 +111,8 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               </div>
               <p className="text-xs text-muted-foreground mb-3 flex-grow">
                 Applications link to a crypto library through an abstraction API (like JCA or
-                OpenSSL Providers). The algorithm is selected in config, one application at a time.
+                OpenSSL Providers). The provider can be swapped in config, but the algorithm can be
+                changed there only if the application does not hard-code its name.
               </p>
               <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App Code</div>
@@ -128,7 +135,8 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               </div>
               <p className="text-xs text-muted-foreground mb-3 flex-grow">
                 Cryptography for data-in-transit (mTLS) is completely offloaded to an infrastructure
-                proxy (Envoy, Istio). The application behind the proxy needs no crypto code changes.
+                proxy (such as Envoy, which the Istio service mesh uses). The application behind the
+                proxy needs no crypto code changes.
               </p>
               <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App (Plaintext)</div>
@@ -170,6 +178,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             </div>
           </div>
         </div>
+        <SectionQuestions section="abstraction" />
       </section>
 
       {/* Section 3: CBOM */}
@@ -188,7 +197,9 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-xs font-bold text-foreground mb-1">What a CBOM tracks</div>
+              <div className="text-xs font-bold text-foreground mb-1">
+                What a CBOM, and the tools that analyze it, can tell you
+              </div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Algorithm name and key size</li>
                 <li>&bull; Where it&apos;s used (component, service, protocol)</li>
@@ -227,6 +238,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             .
           </p>
         </div>
+        <SectionQuestions section="cbom" />
       </section>
 
       {/* Section 4: 7-Phase Migration */}
@@ -252,7 +264,11 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               { n: 3, t: 'Preparation & Tooling', d: 'Select PQC-ready libraries and HSMs' },
               { n: 4, t: 'Testing & Validation', d: 'Pilot hybrid deployments' },
               { n: 5, t: 'Hybrid Migration', d: 'Deploy dual-algorithm configurations' },
-              { n: 6, t: 'Production Deployment', d: 'Full PQC across all systems' },
+              {
+                n: 6,
+                t: 'Production Deployment',
+                d: 'Replace quantum-vulnerable public-key algorithms with PQC across all systems',
+              },
               { n: 7, t: 'Monitoring', d: 'Continuous compliance and optimization' },
             ].map((phase) => (
               <div key={phase.n} className="flex items-start gap-3 bg-muted/50 rounded-lg p-3">
@@ -267,6 +283,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             ))}
           </div>
         </div>
+        <SectionQuestions section="migration" />
       </section>
 
       {/* Section 5: Industry Examples */}
@@ -305,6 +322,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
             </p>
           </div>
         </div>
+        <SectionQuestions section="industry-case-studies" />
       </section>
 
       <SourcedSectionPanel section={SYSTEMS_ENGINEERING_SECTION} />

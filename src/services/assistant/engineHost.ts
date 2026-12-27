@@ -27,6 +27,7 @@ import { HubAnswers, type HubNeed } from './engine/hubAnswers'
 import type { NeedVectorData } from './engine/needMatcher'
 import needs from './data/needs.generated.json'
 import needVectors from './data/needVectors.generated.json'
+import questionMatcher from './data/questionMatcher.generated.json'
 import { readable } from './engine/hubText'
 import { hubQuantumData } from './hubQuantumData'
 import { FAQ_DATA } from '@/components/FAQ/faqData'
@@ -37,6 +38,11 @@ import type { Reading } from './engine/engine'
 import { hasCertOrMipCue, queryCertsAndMip } from './engine/certMipReader'
 import { hasCveCue, queryCves } from './engine/cveReader'
 import { queryProductList } from './engine/productListReader'
+import { queryAlgorithmStatus } from './engine/algorithmStatusReader'
+import { queryLinks } from './engine/linkReader'
+import { notStatable, offTopic } from './engine/answerFit'
+import { isPlainLookup } from './engine/plainLookup'
+import { UNCHECKED } from './engine/statementReader'
 import { queryWorldAndCity, type WorldCityData } from './engine/worldCityReader'
 
 /**
@@ -131,8 +137,11 @@ async function load(): Promise<Loaded> {
     FAQ_DATA.flatMap((c) => c.items.map(({ question, answer }) => ({ question, answer }))),
     hubQuantumData(),
     needs as HubNeed[],
-    needVectors as NeedVectorData
+    needVectors as NeedVectorData,
+    questionMatcher
   )
+  // read while the Assistant opens, so the first question does not wait for it
+  hub.questions()
   const answerer = new GuardedAnswerer(dataFile, catalogue, model, patternFile, statements, {})
   const spec = dataFile as unknown as {
     roles: { roles: Record<string, unknown> }
@@ -304,6 +313,31 @@ function toGroups(
 
 /** Records added per group for checking the answer, beside the rows the group already shows. */
 const CHECKS = 1
+/** Statements of further records a group shows on top of its own rows. */
+const STATEMENTS = 2
+/** The least score at which a statement is listed. */
+const STATEMENT_MIN = 0.45
+/** The same when nothing else was found for the question. */
+const ALONE_MIN = 0.5
+/** Everyday subjects the Hub does not cover (the weather, a price, a recipe), and the words of its own subject. */
+const OFF_SUBJECT_RE = new RegExp(dataFile.rules.off_topic_rx, 'i')
+const OWN_SUBJECT_RE = new RegExp(dataFile.rules.scope_rx, 'i')
+const MARKET_RE =
+  /\bhow\s+much\s+(?:is|are)\b.*\bworth\b|\b(?:buy|sell|invest(?:ing)?\s+in)\s+(?:some\s+|a\s+|more\s+)?(?:bitcoins?|ether(?:eum)?|shares|stocks|gold)\b/i
+/** A question about such a subject, with no word of the Hub's own: a lesson that shares a word with it does not make it one for the Hub. */
+const offSubject = (question: string) =>
+  (OFF_SUBJECT_RE.test(question) || MARKET_RE.test(question)) && !OWN_SUBJECT_RE.test(question)
+/** A technical name of the Hub written as one ("IND-CCA2", "SP 800-90B"): the question is on the subject. */
+const namesHubTerm = (
+  question: string,
+  names: readonly { text: string; ids: readonly string[] }[]
+) =>
+  /\b(?:[A-Z]{2,}[-\s]?[A-Z]*\d|[A-Z]{3,}-[A-Z]{2,})/.test(question) &&
+  names.some(
+    (n) => n.ids.some((id) => /^(?:GL|ALG|CMP|LIB):/.test(id)) && /[\d-]|\b\w{2,}\s\w/.test(n.text)
+  )
+/** Questions whose stored resources are listed. */
+const WITH_SOURCES = 2
 /** Rows a group shows before "show more". */
 const SHOWN = 3
 /**
@@ -315,15 +349,25 @@ function withSources(
   rows: AssistantRow[],
   namedTagSet: ReadonlySet<string> = new Set(),
   allowKats = false,
-  priorityLinks: ReadonlySet<string> = new Set()
+  priorityLinks: ReadonlySet<string> = new Set(),
+  statementLinks: ReadonlySet<string> = new Set()
 ): AssistantGroup[] {
   if (!rows.length) return groups
   const names = [...new Set([...groups.map((g) => g.name), ...rows.map((r) => r.group)])]
   const merged = names.map((name) => {
     const g = groups.find((x) => x.name === name)
-    const shown = g?.rows ?? []
-    const links = new Set(shown.map((r) => r.link))
     const inGroup = rows.filter((r) => r.group === name)
+    // a listed record shows what it says about the question; a statement of another record follows the leading row
+    const says = new Map(inGroup.filter((r) => statementLinks.has(r.link)).map((r) => [r.link, r]))
+    const led = (g?.rows ?? []).map((r) => {
+      const own = says.get(r.link)
+      return own ? { ...r, extract: own.extract } : r
+    })
+    const said = [...says.values()]
+      .filter((r) => !led.some((x) => x.link === r.link))
+      .slice(0, STATEMENTS)
+    const shown = [...led.slice(0, 2), ...said, ...led.slice(2)]
+    const links = new Set(shown.map((r) => r.link))
     // the page the question asks for comes first, also when the group already lists it further down
     const priority = inGroup.filter((r) => priorityLinks.has(r.link)).slice(0, SHOWN)
     const add = inGroup
@@ -331,10 +375,10 @@ function withSources(
       .slice(0, CHECKS)
     const keepNamedCount =
       shown.length >= SHOWN &&
-      (shown.every((r) => namedTagSet.has(r.tag)) ||
+      (led.every((r) => namedTagSet.has(r.tag)) ||
         shown.some((r) => r.type === 'patent' || r.tag.startsWith('PAT:')))
-        ? SHOWN
-        : 2
+        ? SHOWN + said.length
+        : 2 + said.length
     const combined = priority.length
       ? [...priority, ...shown, ...add]
       : [...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)]
@@ -344,7 +388,8 @@ function withSources(
       seen.add(r.link)
       return true
     })
-    const top = Math.min(SHOWN, new Set(combined.map((r) => r.link)).size)
+    // statements add rows; they do not push another resource out of sight
+    const top = Math.min(SHOWN + said.length, new Set(combined.map((r) => r.link)).size)
     return {
       name,
       rows: unique.slice(0, top),
@@ -358,6 +403,20 @@ function withSources(
     new Set(),
     allowKats
   )
+}
+/** The record a direct answer is read from is always among the rows shown: the last of its group's rows makes room for it. */
+function withAnswerRecord(groups: AssistantGroup[], own: AssistantRow | null): AssistantGroup[] {
+  if (!own || groups.some((g) => g.rows.some((r) => r.link === own.link))) return groups
+  if (!groups.some((g) => g.name === own.group)) return groups
+  return groups.map((g) => {
+    if (g.name !== own.group) return g
+    const kept = g.rows.length < SHOWN ? g.rows : g.rows.slice(0, -1)
+    return {
+      ...g,
+      rows: [...kept, own],
+      more: [...g.rows.slice(kept.length), ...g.more.filter((r) => r.link !== own.link)],
+    }
+  })
 }
 /**
  * Puts a list's products first in their group: the link to the whole filtered list, then the products, the first few as rows
@@ -405,6 +464,8 @@ const LOOSE = new Set([
   'requires_pqc',
 ])
 /** Readers of the data tables: they answer the exact question, so they come first. */
+/** Readers that found the record by the name in the question. */
+const NAMED = new Set(['definition', 'compareTerms'])
 const TABLES = new Set(['timing', 'qubits', 'sizes', 'compare', 'replacement'])
 const OUTSIDE = /outside what the hub states/i
 
@@ -496,22 +557,81 @@ export async function answerOnThisThread(
     !keepDirectNameCard && !worldHit && !cveHit && !certMipHit
       ? queryProductList(question, loaded.core, loaded.coreIdSet)
       : null
-  const specialHit = worldHit ?? cveHit ?? certMipHit ?? productListHit
+  // a list, a yes or no, or a side-by-side table read from the links between the Hub's records
+  const questionRead = loaded.answerer.engine.read(question)
+  const linkRead =
+    !worldHit && !cveHit && !certMipHit
+      ? queryLinks(question, loaded.core, questionRead.names, questionRead.filters)
+      : null
+  // one value of one record: the reader that already answers from the record's own field goes first
+  const linkHit = linkRead?.single && raw.direct?.value ? null : linkRead
+  // the catalogue opened at the kind asked about, where the page can filter by it
+  if (linkHit?.field === 'linked_products' && productListHit)
+    linkHit.deepLink = productListHit.deepLink
+  const listHit = linkHit ?? productListHit
+  // "Is RSA-2048 quantum-safe?": the status the algorithm's own record states
+  const statusHit =
+    !keepDirectNameCard && !listHit ? queryAlgorithmStatus(question, loaded.core) : null
+  // a question the Hub offered itself, or one asked in the same words: the answer stored with it
+  const storedHit = keepDirectNameCard ? null : loaded.hub.questions().answerTo(question)
+  // a value read from the records is given only for a plain lookup; for any other question it is a resource
+  const plain = (field: string | null, value: string, id: string) =>
+    isPlainLookup(question, field, () =>
+      loaded.hub.covers(question, value, loaded.labelOf(id)?.title ?? '')
+    )
+  const readHit = storedHit ? null : (worldHit ?? cveHit ?? certMipHit ?? listHit ?? statusHit)
+  const specialHit =
+    readHit && plain(readHit.field, `${readHit.value} ${readHit.rowExtract}`, readHit.id)
+      ? readHit
+      : null
 
   const REVISION_QUERY_RE =
     /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
   const CRYPTO_QUERY_RE =
     /\b(?:known[- ]answer|kats?|acvp|pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing|esv|eucc|cspn|cmvp|mip|iut|cve-\d{4}-\d+)\b/i
+  // what the lessons say to this question in their own sentences
+  const byWords = specialHit || notStatable(question) ? null : loaded.hub.lessonAnswer(question)
+  // the lesson question the visitor means, however they put it, by the table made for the lessons that have one
+  // (a question about the site itself asks for a page of it, not for a lesson's question)
+  const meant =
+    specialHit || intent === 'site' || notStatable(question)
+      ? { hit: null, offer: [], unsure: new Set<string>() }
+      : loaded.hub.meant(question)
+  // shared words alone do not make a question the same where a table knows better; the same kind, subject and object do
+  const lesson =
+    byWords?.answer && !byWords.answer.parts.same && meant.unsure.has(byWords.answer.asked)
+      ? { ...byWords, answer: null }
+      : byWords
+  // the closest questions the Hub can answer: offered with an answer, and instead of one
+  // (when a record was last checked is the Hub's own upkeep, not something its statements tell)
+  const asksUpkeep = /\blast\s+(?:verified|updated|reviewed|checked|refreshed)\b/i.test(question)
+  const wordOptions =
+    asksUpkeep && !had.length
+      ? []
+      : loaded.hub
+          .questions()
+          .closest(question)
+          // where the engine found nothing, only a clearly close question shows that the Hub covers the subject
+          .filter((o) => had.length > 0 || o.score >= ALONE_MIN)
+  const options = [
+    ...meant.offer.map((o) => ({ ...o, score: 1 })),
+    ...wordOptions.filter((o) => !meant.offer.some((m) => m.question === o.question)),
+  ].slice(0, 5)
   // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine and specialised readers returned zero matches!
   if (
-    !had.length &&
-    !specialHit &&
-    (REVISION_QUERY_RE.test(question) ||
-      !(
-        CRYPTO_QUERY_RE.test(question) ||
-        PATENT_NUMBER_RE.test(question) ||
-        loaded.hub.known(question)
-      ))
+    (offSubject(question) && !specialHit && !storedHit) ||
+    (!had.length &&
+      !specialHit &&
+      !storedHit &&
+      (REVISION_QUERY_RE.test(question) ||
+        !(
+          CRYPTO_QUERY_RE.test(question) ||
+          PATENT_NUMBER_RE.test(question) ||
+          loaded.hub.known(question) ||
+          lesson?.near.length ||
+          meant.offer.length ||
+          namesHubTerm(question, questionRead.names)
+        )))
   ) {
     return {
       state: 'not-held',
@@ -555,19 +675,94 @@ export async function answerOnThisThread(
     asksRoleOrLessonList ||
     asksFutureBreakByYear ||
     (intent === 'broad' && !isQuestionPhrase && !specialHit)
-  const found = specialHit
+  const unstatable = !listHit && notStatable(question)
+  const candidate = specialHit
     ? {
         reader: 'special' as const,
         id: specialHit.id,
         field: specialHit.field,
         value: specialHit.value,
-        ...(productListHit && specialHit === productListHit
-          ? { comparison: productListHit.comparison }
+        ...(listHit?.comparison && specialHit === listHit
+          ? { comparison: listHit.comparison }
           : {}),
       }
     : suppressDirect
       ? null
       : (exactFaqHit ?? loaded.hub.answer(question, scope))
+  // a quoted text about something else is worse than no answer: the closest statements are listed instead
+  const fits = (value: string, id: string, match?: number) =>
+    !offTopic(
+      value,
+      loaded.hub.coverOf(question, `${loaded.labelOf(id)?.title ?? ''} ${value}`),
+      match
+    )
+  const chosen =
+    candidate &&
+    (unstatable ||
+      (!specialHit &&
+        candidate !== exactFaqHit &&
+        !plain(candidate.field, candidate.value, candidate.id)) ||
+      (!specialHit &&
+        candidate !== exactFaqHit &&
+        !('exact' in candidate && candidate.exact) &&
+        !TABLES.has(candidate.reader) &&
+        !NAMED.has(candidate.reader) &&
+        !fits(
+          candidate.value,
+          candidate.id,
+          candidate.reader.startsWith('need') && 'score' in candidate ? candidate.score : undefined
+        )))
+      ? null
+      : candidate
+  // a lesson's answer comes before a loose match, never before a table or an exact answer
+  const firm =
+    chosen &&
+    (specialHit ||
+      candidate === exactFaqHit ||
+      ('exact' in chosen && chosen.exact) ||
+      TABLES.has(chosen.reader) ||
+      NAMED.has(chosen.reader))
+  const taught =
+    meant.hit && !firm && !suppressDirect
+      ? {
+          reader: 'lesson' as const,
+          id: meant.hit.id,
+          field: 'lesson_answer',
+          value: `“${meant.hit.question}”
+${meant.hit.answer}`,
+        }
+      : lesson?.answer && !firm && !suppressDirect
+        ? {
+            reader: 'lesson' as const,
+            id: lesson.answer.id,
+            field: 'lesson_answer',
+            value: `“${lesson.answer.asked}”\n${lesson.answer.value}`,
+          }
+        : null
+  const found = storedHit
+    ? {
+        reader: 'stored' as const,
+        id: storedHit.id,
+        field: 'stored_question',
+        value: storedHit.answer,
+      }
+    : (taught ?? chosen)
+  // the question whose answer is already shown is not offered again
+  const offered = options.filter((o) => !found || !found.value.includes(o.answer))
+  // a withdrawn text is still listed, as what its record says and not as the answer
+  const withdrawn = candidate && !chosen && !unstatable ? candidate : null
+  const olderFits =
+    !unstatable &&
+    (!raw.direct ||
+      plain(raw.direct.field ?? null, String(raw.direct.value), String(raw.direct.tag))) &&
+    (!raw.direct ||
+      !LOOSE.has(String(raw.direct.field ?? '')) ||
+      fits(String(raw.direct.value), String(raw.direct.tag)))
+  const closest =
+    unstatable || (asksUpkeep && !had.length) ? [] : loaded.hub.closestStatements(question, 5)
+  const near = closest.filter((x) => x.score >= STATEMENT_MIN)
+  // where the engine found nothing at all, only a clearly close statement shows that the Hub covers the question
+  const statements = had.length ? near : near.filter((x) => x.score >= ALONE_MIN)
   // a question the Hub does not cover gets no resources of its own, unless it is a known gap with a reading list or answered by HubAnswers
   const checks =
     (intent === 'name' && !suppressNameCard) ||
@@ -589,6 +784,38 @@ export async function answerOnThisThread(
     return rawRow ? [toRow(rawRow, loaded)] : []
   })
   const priorityLinks = new Set<string>()
+  // the questions the visitor most likely means bring the resources stored with them, whether or not an answer is shown
+  const meantQuestions = [storedHit, meant.hit, ...meant.offer].flatMap((q) => q ?? [])
+  const plainDefinition = !storedHit && !meant.hit && found?.field === 'definition'
+  for (const id of new Set(meantQuestions.slice(0, WITH_SOURCES).flatMap((q) => q.sources ?? []))) {
+    const rec = loaded.core.records.find((r) => r.id === id)
+    const rawRow = rec ? loaded.rowOf(id, clip(rec.extract ?? rec.label)) : null
+    if (!rawRow) continue
+    const row = toRow(rawRow, loaded)
+    // a plain definition keeps the term's own records in front; a suggested question's sources follow them
+    if (!plainDefinition) priorityLinks.add(row.link)
+    if (!checkRows.some((r) => r.link === row.link)) checkRows.push(row)
+  }
+  // what the closest records say about the question, each with its own words
+  const statementLinks = new Set<string>()
+  if (!(intent === 'name' && !suppressNameCard)) {
+    const say = (id: string, text: string) => {
+      const rawRow = loaded.rowOf(id, clip(text, 340))
+      if (!rawRow) return
+      const row = toRow(rawRow, loaded)
+      if (statementLinks.has(row.link)) return
+      const at = checkRows.findIndex((x) => x.link === row.link)
+      if (at >= 0) checkRows.splice(at, 1)
+      statementLinks.add(row.link)
+      checkRows.push(row)
+    }
+    for (const x of lesson?.near ?? []) if (x.id !== found?.id) say(x.id, `“${x.asked}” ${x.value}`)
+    // where a close question is answered is a resource for this one too
+    for (const o of options.slice(0, 3))
+      if (o.id !== found?.id) say(o.id, `“${o.question}” ${readable(o.answer)}`)
+    for (const st of statements) say(st.id, `${st.summary ? UNCHECKED : ''}${st.text}`)
+    if (withdrawn) say(withdrawn.id, readable(withdrawn.value))
+  }
   if (specialHit) {
     const baseRaw =
       loaded.rowOf(specialHit.id, clip(specialHit.rowExtract)) ??
@@ -751,12 +978,19 @@ export async function answerOnThisThread(
     }
   }
   // a list's products: each linked to its own place on the Migrate page, the first few shown and the rest behind "more"
-  const listedRows: AssistantRow[] = productListHit
-    ? productListHit.moreRows.flatMap((m) => {
-        const rawRow = loaded.rowOf(m.id, clip(m.extract))
-        return rawRow ? [toRow(rawRow, loaded)] : []
-      })
-    : []
+  const listedRows: AssistantRow[] =
+    listHit && specialHit === listHit
+      ? listHit.moreRows.flatMap((m) => {
+          const rawRow = loaded.rowOf(m.id, clip(m.extract))
+          return rawRow ? [toRow(rawRow, loaded)] : []
+        })
+      : []
+  // the record the shown answer comes from: the older reader's own, or the one found here
+  const answeredBy =
+    found?.id ?? (!suppressDirect && olderFits && raw.direct?.value ? String(raw.direct.tag) : null)
+  const answerRow = answeredBy
+    ? loaded.rowOf(answeredBy, clip(found?.value ?? String(raw.direct.value)))
+    : null
   const base = {
     question,
     intent,
@@ -765,11 +999,17 @@ export async function answerOnThisThread(
     answerText: String(raw.answerText),
     note: String(raw.note),
     groups: withListedProducts(
-      withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks),
+      withAnswerRecord(
+        withSources(had, checkRows, new Set(namedTags), allowKats, priorityLinks, statementLinks),
+        answerRow && !specialHit ? toRow(answerRow, loaded) : null
+      ),
       listedRows,
-      productListHit?.deepLink ?? ''
+      listHit?.deepLink ?? ''
     ),
     ...(namedTags.length ? { namedTags } : {}),
+    ...(offered.length
+      ? { questions: offered.map((o) => ({ question: o.question, tag: o.id })) }
+      : {}),
   }
 
   if (intent === 'name' && (!suppressNameCard || !found)) {
@@ -841,13 +1081,13 @@ export async function answerOnThisThread(
     }
   }
   const read =
-    !suppressDirect && raw.direct && raw.source && base.groups.length
+    !suppressDirect && olderFits && raw.direct && raw.source && base.groups.length
       ? String(raw.direct.field ?? '')
       : null
   if (
     read !== null &&
     !LOOSE.has(read) &&
-    !(found && (TABLES.has(found.reader) || found.reader === 'special'))
+    !(found && (TABLES.has(found.reader) || ['special', 'stored'].includes(found.reader)))
   )
     return older()
   const label = found ? loaded.labelOf(found.id) : null
@@ -888,7 +1128,8 @@ export async function answerOnThisThread(
   )
     return older()
   if (intent === 'broad' && base.groups.length) return { ...base, state: 'broad' }
-  if (intent === 'not_fact' && base.groups.length) return { ...base, state: 'not-a-fact' }
+  if ((intent === 'not_fact' || unstatable) && base.groups.length)
+    return { ...base, state: 'not-a-fact' }
   if (!base.groups.length) {
     return {
       state: 'not-held',

@@ -365,7 +365,7 @@ export const BINANCE_INCIDENT_CONTAINMENT = {
 
 export const BINANCE_INCIDENT_ATTRIBUTION = {
   separationNote:
-    'Binance’s 2026-11-03 initial findings report and the FBI’s 2026-10-31 public alert (updated 2026-11-02) are tracked separately with distinct source IDs and publication dates.',
+    'Two sources are used here: Binance’s 2026-11-03 initial findings report, and the FBI’s 2026-10-31 public alert (updated 2026-11-02), which attributes the theft to North Korea’s TraderTraitor group.',
   victimStatementReference: {
     organization: 'Binance',
     publishedDate: '2026-11-03',

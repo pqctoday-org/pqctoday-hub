@@ -136,9 +136,9 @@ export const CombinerComparison: React.FC = () => (
           of ML-KEM-768 and the gap-CDH security of Curve25519.
         </li>
         <li>
-          <strong className="text-foreground">Binding.</strong> The draft states that X-Wing binds
-          the shared key to the public key and to the ciphertext (MAL-BIND-K-PK and MAL-BIND-K-CT),
-          properties ML-KEM on its own does not achieve.
+          <strong className="text-foreground">Binding.</strong> The X-Wing draft states that it
+          binds the shared key to the public key and to the ciphertext (MAL-BIND-K-PK and
+          MAL-BIND-K-CT), properties ML-KEM on its own does not achieve.
         </li>
         <li>
           <strong className="text-foreground">One fixed KEM with a seed key.</strong> X-Wing pairs

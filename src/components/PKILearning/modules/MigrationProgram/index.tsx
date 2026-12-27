@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useState } from 'react'
 import type { FC } from 'react'
 import { Map, MessageSquare, Target, BookOpen } from 'lucide-react'
@@ -79,6 +80,7 @@ export const MigrationProgramModule: FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       title="Migration Program Management"
       description="Plan, execute, and track enterprise-wide PQC migration programs with structured frameworks and stakeholder alignment."
       learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { BarChart3, GitMerge } from 'lucide-react'
 import { Introduction } from './components/Introduction'
@@ -44,6 +45,7 @@ const PARTS: WorkshopPart[] = [
 export const PqcGrcModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Make the post-quantum migration governable, measurable, and auditable: the KRI cascade, risk appetite, regulatory horizon, and the GRC-SOC handoff."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => <PqcGrcExercises onNavigateToWorkshop={api.goToWorkshop} />}

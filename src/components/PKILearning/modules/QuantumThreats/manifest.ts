@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 const manifest: ModuleManifest = {
   id: 'quantum-threats',
@@ -27,6 +27,7 @@ const manifest: ModuleManifest = {
     step: 'security-levels',
     text: 'Pick an algorithm in Security Level Degradation: its classical and quantum security bits are drawn as two bars, with a CRQC-vulnerable, weakened or no known efficient attack verdict and the model-specific quantum resource estimates.',
   },
+  tabs: withQaTab(),
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.QuantumThreatsModule })),
 }

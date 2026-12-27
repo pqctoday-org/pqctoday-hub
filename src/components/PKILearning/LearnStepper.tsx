@@ -6,6 +6,8 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { LEARN_SECTIONS } from './moduleData'
 import { Button } from '@/components/ui/button'
 import { SectionReadControl } from './common/SectionReadControl'
+import { SectionQuestions } from './common/SectionQuestions'
+import { NO_SECTION_QUESTIONS, SectionQuestionsContext } from './common/sectionQuestionsContext'
 import { SubsectionSteps } from './common/ReaderSection'
 import { READER_SCROLL_MARGIN_CLASS } from './common/readerConfig'
 
@@ -121,11 +123,15 @@ export const LearnStepper = ({ steps }: LearnStepperProps) => {
             }}
             className={`glass-panel p-6 md:p-8 ${READER_SCROLL_MARGIN_CLASS}`}
           >
-            {step.steps ? (
-              <SubsectionSteps steps={step.steps}>{step.content}</SubsectionSteps>
-            ) : (
-              step.content
-            )}
+            {/* The step shows the questions itself, so a section renderer inside it must not repeat them. */}
+            <SectionQuestionsContext.Provider value={NO_SECTION_QUESTIONS}>
+              {step.steps ? (
+                <SubsectionSteps steps={step.steps}>{step.content}</SubsectionSteps>
+              ) : (
+                step.content
+              )}
+            </SectionQuestionsContext.Provider>
+            <SectionQuestions section={step.id} />
             {moduleId ? <SectionReadControl moduleId={moduleId} sectionId={step.id} /> : null}
           </section>
         ))}

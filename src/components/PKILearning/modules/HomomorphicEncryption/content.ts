@@ -9,7 +9,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'homomorphic-encryption',
   version: '1.3.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   // ORDER MATTERS (see ModuleContent.standards): the documents this module's own
   // claims come from go first. The FHE sections cite ISO/IEC 28033 for the scheme
@@ -44,6 +44,23 @@ export const content: ModuleContent = {
     getStandard('NIST-IR-8214C-NIST-First-Call-for-Multi-Party-Threshold-Sche'),
     getStandard('NSA CNSA 2.0 FAQ'),
     getStandard('BSI TR-02102-1'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Advanced-Cryptography'),
+    getStandard('BTS-An-Accelerator-for-Bootstrappable-Fully-Homomorphic-Encr'),
+    getStandard('CAT-A-GPU-Accelerated-FHE-Framework-with-Its-Application-to'),
+    getStandard('Does-Fully-Homomorphic-Encryption-Need-Compute-Acceleration'),
+    getStandard('Fully-Homomorphic-Encryption-Using-Ideal-Lattices'),
+    getStandard('Guidelines-02-2026-on-Anonymisation'),
+    getStandard('HEIR-A-Universal-Compiler-for-Homomorphic-Encryption'),
+    getStandard('Hermes-Efficient-Global-Homomorphic-Aggregation-over-Mutable'),
+    getStandard('Interpreting-and-Mitigating-Leakage-abuse-Attacks-in-Searcha'),
+    getStandard('NSHEDB-Noise-Sensitive-Homomorphic-Encrypted-Database-Query'),
+    getStandard('Obfuscated-Access-and-Search-Patterns-in-Searchable-Encrypti'),
+    getStandard('PEGASUS-Bridging-Polynomial-and-Non-polynomial-Evaluations-i'),
+    getStandard('Privacy-Enhancing-Cryptography-Fully-Homomorphic-Encryption'),
+    getStandard('Secure-Multi-Key-Homomorphic-Encryption-with-Application-to'),
+    getStandard('Timing-leakage-analysis-of-non-constant-time-NTT-implementat'),
+    getStandard('Towards-the-AlexNet-Moment-for-Homomorphic-Encryption-HCNN-t'),
   ],
 
   algorithms: [getAlgorithm('ML-KEM-768'), getAlgorithm('ML-DSA-65')],
@@ -58,6 +75,6 @@ export const content: ModuleContent = {
     workshopSummary:
       'The core concepts lab covers noise, bootstrapping, encoding, rounding and data-oblivious circuits. The advanced HSM custody lab then groups the existing single-custodian, threshold, transciphering, rotation and shared-decryption scenarios and shows what measured evidence supports.',
     relatedStandards:
-      'ISO/IEC 28033 (fully homomorphic encryption; under development, not yet published). TFHE-rs, OpenFHE, Lattigo and fhe.rs as the open-source implementations the scenarios follow. IACR ePrint 2025/075 (AES execution over TFHE). FIPS 203 (ML-KEM-768) and FIPS 204 (ML-DSA-65) for the post-quantum signing and sealing of the key set and the seed backup.',
+      'ISO/IEC 28033 (fully homomorphic encryption; Part 4 published 14 December 2026). TFHE-rs, OpenFHE, Lattigo and fhe.rs as the open-source implementations the scenarios follow. IACR ePrint 2025/075 (AES execution over TFHE). FIPS 203 (ML-KEM-768) and FIPS 204 (ML-DSA-65) for the post-quantum signing and sealing of the key set and the seed backup.',
   },
 }

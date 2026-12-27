@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'ops-quantum-impact',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Five entries, so all are sampled. RFC 4253 leads because SSH host-key
@@ -58,6 +58,43 @@ export const content: ModuleContent = {
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('CAB-Forum-SC-081v3'), // m-ops-quantum-impact: March 2026, 2029
     getStandard('GSMA-PQ-04-Post-Quantum-Cryptography-in-the-IoT-Ecosystem'), // ML-DSA-65 and ECDSA-256 signature and key sizes (Table 5)
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('5G-Americas-PQCS-2025'),
+    getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('Advancing-Our-Amazing-Bet-on-Asymmetric-Cryptography'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('Cryptographic-Algorithm-Plans-and-Recommendations-Let-s-Encr'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('GSA-PQC-Buyers-Guide-2025'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST NCCoE SP 1800-38A'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST-SP-1800-16-Securing-Web-Transactions-TLS-Server-Certifi'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OpenJDK-JEP-496-ML-KEM'),
+    getStandard('OpenJDK-JEP-497-ML-DSA'),
+    getStandard('PKCS11-V32-OS-OASIS'),
+    getStandard('RFC 10042'),
+    getStandard('RFC 8784'),
+    getStandard('RFC 9370'),
+    getStandard('RFC 9794'),
+    getStandard('RFC 9867'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-7383'),
+    getStandard('RFC-9329'),
+    getStandard('RFC-9715-IP-Fragmentation-Avoidance-in-DNS-over-UDP'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('WebPKI PQC Timeline'),
+    getStandard('draft-ietf-plants-merkle-tree-certs'),
+    getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 
   algorithms: [getAlgorithm('ML-DSA-65'), getAlgorithm('ML-KEM-768')],

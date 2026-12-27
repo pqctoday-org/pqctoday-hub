@@ -157,7 +157,7 @@ describe('product list in the Assistant', () => {
     const list = await answer('Which cryptographic libraries support PQC?')
     if (list.state !== 'direct') throw new Error(`state ${list.state}`)
     const text = JSON.stringify(list)
-    expect(text).toContain('recorded with PQC support')
+    expect(text).toContain('recorded with post-quantum support')
     const rows = list.groups.flatMap((g) => [...g.rows, ...g.more])
     const productLinks = rows.filter(
       (r) => r.tag.startsWith('PRD:') && /^\/migrate\?product=/.test(r.link)
@@ -166,9 +166,10 @@ describe('product list in the Assistant', () => {
       '/migrate?domain=foundations&support=available'
     )
     expect(productLinks.length).toBeGreaterThanOrEqual(10)
-    expect(list.state === 'direct' && list.direct.comparison?.rows).toHaveLength(10)
+    const table = (list.state === 'direct' && list.direct.comparison?.rows) || []
+    expect(table.filter((r) => r.cells[0].value === 'Yes')).toHaveLength(10)
     const choose = await answer('Which library should I choose for PQC?')
-    expect(JSON.stringify(choose)).not.toContain('recorded with PQC support')
+    expect(JSON.stringify(choose)).not.toMatch(/recorded with (?:PQC|post-quantum) support/)
     forgetAssistant()
   }, 120_000)
 })

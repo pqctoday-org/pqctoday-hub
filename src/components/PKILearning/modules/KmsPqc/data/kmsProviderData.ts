@@ -125,7 +125,11 @@ aws kms decapsulate \\
         },
       ],
       sign: [
-        { name: 'ML-DSA-44/65/87', status: 'GA (16 Jul 2026), incl. external-μ' },
+        {
+          name: 'ML-DSA-44/65/87',
+          status:
+            'GA (16 Jul 2026), incl. external-μ (the caller computes the 64-byte message representation μ itself)μ',
+        },
         { name: 'SLH-DSA-SHA2-128s', status: 'GA (16 Jul 2026)' },
       ],
     },
@@ -133,14 +137,14 @@ aws kms decapsulate \\
       'KEM keys use the KEY_ENCAPSULATION purpose: you encapsulate on the client with the public key, and Cloud KMS decapsulates with the private key. PQC keys are at the SOFTWARE protection level only.',
     autoRotation: true,
     autoRotationNote:
-      'Scheduled rotation creates new key versions in Cloud KMS. Imported keys have automatic rotation disabled by default, and a key created import-only must be rotated manually.',
+      'Scheduled rotation creates new key versions in Cloud KMS for symmetric keys only. Asymmetric keys, post-quantum ones included, must be rotated manually. Imported keys have automatic rotation disabled by default, and a key created import-only must be rotated manually.',
     launchStageNote:
       'Signing: GA since 16 Jul 2026. Key encapsulation: Preview in the Cloud KMS release notes (since 23 Sep 2025), GA in the 28 Jul 2026 blog post. Quantum-safe key import: GA since 17 Dec 2026.',
     keyImportPath:
       'Import jobs offer RSA-based methods (RSAES-OAEP with SHA-1 plus AES-KWP, or with SHA-256 with or without AES-KWP) and quantum-safe HPKE methods. Only the HPKE methods protect the key in transit against a quantum attacker, and they cover software-protected keys only.',
     kmipSupport: false,
     fipsLevel:
-      'Cloud HSM keys: FIPS 140-2 Level 3 (classical keys). The post-quantum key types listed here are at the SOFTWARE protection level only; the Cloud KMS pages this module cites state no FIPS validation for them.',
+      'Cloud HSM keys: HSMs certified at FIPS 140-3 Level 3 or FIPS 140-2 Level 3 (classical keys). The post-quantum key types listed here are at the SOFTWARE protection level only; the Cloud KMS pages this module cites state no FIPS validation for them.',
     hybridSupport: true,
     apiPattern: `# Google Cloud KMS — ML-KEM key (SOFTWARE protection level)
 gcloud kms keys create my-pqc-kem-key \\
@@ -222,7 +226,7 @@ az keyvault key import \\
 // Microsoft roadmap aims for early adoption of quantum-safe capabilities by 2029 and complete transition of services and products by 2033
 // SymCrypt library supports ML-KEM/ML-DSA internally`,
     notes:
-      'PQC APIs available on Windows Server 2025, Windows 11, and .NET 10 via SymCrypt. Microsoft targets early quantum-safe adoption by 2029 and complete transition by 2033 (a Microsoft-wide goal; no Key Vault-specific date is sourced here). Symmetric oct-HSM 256-bit AES keys are available in Managed HSM and are quantum-resistant for symmetric operations.',
+      'PQC APIs available on Windows Server 2025, Windows 11, and .NET 10 via SymCrypt. In December 2026 Microsoft moved its target for critical products and services from 2029 to the end of 2027 (a Microsoft-wide goal; no Key Vault-specific date is sourced here). Symmetric oct-HSM 256-bit AES keys are available in Managed HSM and are quantum-resistant for symmetric operations.',
   },
   {
     // Stable selection ID retained for saved learner choices.
@@ -248,7 +252,7 @@ az keyvault key import \\
     hybridSupport: false,
     apiPattern: OPENBAO_SIGNING_RECIPE + '\n\n' + OPENBAO_PROVIDER_COMMANDS.wrap,
     notes:
-      'The copied examples target OpenBao 2.7.2 and its native Transit API: https://openbao.org/docs/api/secret/transit/. Use type=mldsa-65 for this signing example; no parameter_set field is used. The lifecycle examples test signing, tamper rejection, AES-GCM data-key recovery, rotation and deletion. They do not demonstrate a hybrid signature, a KEM, KMIP, or the transport/seal configuration. Evaluate those separate capabilities with the production tools and configuration you intend to use.',
+      'The copied examples target OpenBao 2.7.2 and its native Transit API: https://openbao.org/docs/api/secret/transit/. Use type=mldsa-65 for this signing example; no parameter_set field is used. The lifecycle examples test signing, tamper rejection, AES-GCM data-key recovery and rotation. They do not demonstrate a hybrid signature, a KEM, KMIP, or the transport/seal configuration. Evaluate those separate capabilities with the production tools and configuration you intend to use.',
   },
   {
     id: 'thales-ciphertrust',
@@ -292,7 +296,7 @@ az keyvault key import \\
 # Hybrid post-quantum TLS protects the API calls to AWS KMS.
 # It does not make the RSA wrap in step 2 quantum-safe.`,
     notes:
-      'Enterprise multi-cloud key management that integrates with Luna HSMs (firmware 7.9+) for ML-KEM and ML-DSA. Post-quantum curves are configurable in TLS groups on the Web interface from v2.20.0 as a technology preview, and the v2.21.0 notes still label the Web interface setting a technical preview. ML-KEM on the SSH interface is a technical preview from v2.21.0, and v2.21.0 also lists post-quantum TLS channels between CCKM and Google Chrome as technical previews. CipherTrust Manager and CCKM v2.22.0 enable quantum-resilient ciphers for Google Workspace CSE connections between Chrome and CipherTrust. This module does not state a later ML-KEM status because no later release note is held in its sources. KMIP and NAE protocol support for legacy integration.',
+      'Enterprise multi-cloud key management that integrates with Luna HSMs (firmware 7.9+) for ML-KEM and ML-DSA. Post-quantum curves are configurable in TLS groups on the Web interface from v2.20.0 as a technology preview, and the v2.21.0 notes still label the Web interface setting a technical preview. ML-KEM on the SSH interface is a technical preview from v2.21.0, and v2.21.0 also lists post-quantum TLS channels between CCKM and Google Chrome as technical previews. CipherTrust Manager and CCKM v2.22.0 enable quantum-resilient ciphers for Google Workspace CSE connections between Chrome and CipherTrust. CipherTrust Manager 2.24.0 (September 2026) supports ML-KEM key exchange for NAE-XML and KMIP server TLS connections. KMIP and NAE protocol support for legacy integration.',
   },
   {
     id: 'fortanix-dsm',

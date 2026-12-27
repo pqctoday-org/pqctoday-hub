@@ -64,7 +64,7 @@ export const LESSON_TEXT = {
           },
           {
             id: 'WN-02',
-            text: 'NIST IR 8547 (October 2026) deprecates RSA, elliptic-curve cryptography, and Diffie-Hellman (112 bits of security and up) after 2030, meaning they may still be used but carry security risk. After 2035, NIST disallows them under its standards and guidelines, meaning they are no longer permitted.',
+            text: 'NIST IR 8547 (October 2026) deprecates RSA, elliptic-curve cryptography, and Diffie-Hellman (112 bits of security and up) after 2030, meaning they may still be used but carry security risk. After 2035, NIST disallows them under its standards and guidelines, meaning they are no longer permitted. On 3 December 2026 NIST said it will soon release a revised, more aggressive deprecation timeline.',
           },
         ],
       },

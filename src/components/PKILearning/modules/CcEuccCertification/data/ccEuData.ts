@@ -431,7 +431,7 @@ export const CC_DECODER_RECORDS: readonly CertRecordFixture[] = [
         id: 'c-ccra-mark',
         text: 'Being an EUCC certificate, it is automatically recognized by all CCRA members.',
         verdict: 'not-shown',
-        why: 'EUCC certificates can carry the CCRA mark only through the optional per-certificate oversight described in CCMC-011. Nothing on this certificate shows that mark, so recognition outside EUCC is not established by this record.',
+        why: 'An EUCC certificate from a commercial certification body, like this one, can carry the CCRA mark only through the optional per-certificate oversight described in CCMC-011. Nothing on this certificate shows that mark, so recognition outside EUCC is not established by this record.',
       },
     ],
     sources: [

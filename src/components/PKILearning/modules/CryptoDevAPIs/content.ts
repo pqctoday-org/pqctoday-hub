@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'crypto-dev-apis',
   version: '1.0.5',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   standards: [
     // Primary current JDK security-update and Bouncy Castle release evidence,
@@ -74,6 +74,31 @@ export const content: ModuleContent = {
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('Download-Bouncy-Castle-Java'), // m-crypto-dev-apis: wave 4c
     getStandard('BouncyCastle-Releases-Java-1-81-and-CSharp-2-6-1'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CMVP-MGMT-MANUAL'),
+    getStandard('FuSeCar-D3-1-Selection-of-Candidate-PQC-Algorithms'),
+    getStandard('KMIP-V2-1-OASIS'),
+    getStandard('Key-Management-Interoperability-Protocol-Specification-Versi'),
+    getStandard('Modern-Algorithms-in-the-Web-Cryptography-API-WICG-draft'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('OpenJDK-JEP-452-KEM-API'),
+    getStandard('OpenJDK-JEP-496-ML-KEM'),
+    getStandard('OpenJDK-JEP-497-ML-DSA'),
+    getStandard('PCI-PTS-HSM-Modular-Security-Requirements-v4-0'),
+    getStandard('RFC 9180'),
+    getStandard('RFC 9881'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9935'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('Web-Cryptography-API-W3C-Recommendation-2017'),
+    getStandard('Web-Cryptography-Level-2-W3C-Working-Draft'),
+    getStandard('WebKit-standards-position-modern-algorithms-in-Web-Cryptogra'),
   ],
 
   algorithms: [

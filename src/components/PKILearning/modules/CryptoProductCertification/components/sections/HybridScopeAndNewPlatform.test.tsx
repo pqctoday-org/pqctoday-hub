@@ -138,7 +138,9 @@ describe('new-platform section', () => {
     expect(table).toHaveTextContent(
       'Operational Environment Update (OEUP; Management Manual 7.1.7)'
     )
-    expect(table).toHaveTextContent('Revalidation (UPDT, NSRL; Management Manual 7.1)')
+    expect(table).toHaveTextContent(
+      'Revalidation (UPDT for an update, NSRL for changes that are not security relevant; Management Manual 7.1)'
+    )
     expect(table).toHaveTextContent('bears all responsibility')
     expect(table).toHaveTextContent('Not available when Physical Security is validated at Level 2')
   })

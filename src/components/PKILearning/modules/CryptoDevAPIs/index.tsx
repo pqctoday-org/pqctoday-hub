@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import {
   Network,
@@ -149,6 +150,7 @@ const PARTS: WorkshopPart[] = [
 export const CryptoDevAPIsModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Compare JCA/JCE, OpenSSL, PKCS#11, CNG, and Bouncy Castle across 7 languages — with PQC readiness, provider patterns, library selection, and migration guidance."
     learn={<CryptoDevAPIsIntroduction />}
     exercises={(api) => (

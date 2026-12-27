@@ -35,7 +35,7 @@ const RELATIONS: { name: string; question: string; value: RegExp; from: RegExp }
   {
     name: 'which certifications a product holds',
     question: 'Which certifications does Nuvoton Cryptographic Library 3.0 hold?',
-    value: /^ACVP #A5276: Nuvoton Technology Corporation, .*; FIPS 140-3 #5098/,
+    value: /ACVP #A5276: Nuvoton Technology Corporation, .*; FIPS 140-3 #5098/,
     from: /Product: Nuvoton Cryptographic Library 3\.0/,
   },
   {

@@ -155,7 +155,7 @@ describe('the Assistant answers from the Hub knowledge files', () => {
           expect(x.direct.tag).toBe(e.directTag)
           // the value is the record's own field, copied as it is held
           const record = reader.get(e.directTag) as KnowledgeRecord
-          if (e.directField === 'definition') {
+          if (['definition', 'scoped_rules'].includes(e.directField as string)) {
             expect(x.direct.value.length).toBeGreaterThanOrEqual(20)
           } else {
             expect(x.direct.value).toBe(String(record.fields?.[e.directField as string]))
@@ -185,14 +185,14 @@ describe('the Assistant answers from the Hub knowledge files', () => {
     })
   }
 
-  it('every answer follows the row contract (up to three rows, tags that resolve, short links, no NICE labels)', () => {
+  it('every answer follows the row contract (up to three rows and two statements, tags that resolve, short links, no NICE labels)', () => {
     for (const [id, a] of got) {
       expect(a.groups.length, id).toBeGreaterThan(0)
       expect(new Set(a.groups.map((g) => g.name)).size, id).toBe(a.groups.length)
       for (const g of a.groups) {
         expect(ASSISTANT_GROUPS, id).toContain(g.name)
         expect(g.rows.length, id).toBeGreaterThan(0)
-        expect(g.rows.length, id).toBeLessThanOrEqual(ASSISTANT_ROWS_PER_GROUP)
+        expect(g.rows.length, id).toBeLessThanOrEqual(ASSISTANT_ROWS_PER_GROUP + 2)
       }
       for (const r of allRows(a)) {
         expect(r.goLink).toBe(assistantGoLink(r.tag))
@@ -349,8 +349,8 @@ describe('lessons under their own name, plain matches, and questions nothing is 
       const a = held(await answer(q))
       expect(a.intent, q).toBe('products')
       const data = a.groups.find((g) => g.name === 'Data pages')
-      expect(data?.rows[0].kind, q).toBe('Product')
-      expect(data?.rows[0].title, q).toMatch(/MAYO|liboqs|PQClean/)
+      const product = data?.rows.find((r) => r.kind === 'Product')
+      expect(product?.title, q).toMatch(/MAYO|liboqs|PQClean/)
     }
   })
 
@@ -392,8 +392,27 @@ describe('lessons under their own name, plain matches, and questions nothing is 
       'pci dss quantum requirements',
     ]) {
       for (const r of allRows(held(await answer(q)))) {
-        expect(Array.from(r.extract).length).toBeLessThanOrEqual(241)
+        // a listed statement is longer than a record's first lines (240)
+        expect(Array.from(r.extract).length).toBeLessThanOrEqual(341)
         expect(r.extract).not.toMatch(/\*\*|^#|\bIndex: \d+/)
+      }
+    }
+  })
+
+  it('offers close questions that each lead to an answer, and never the one already shown', async () => {
+    for (const q of [
+      'how do hybrid certificates work',
+      'what is a protection profile',
+      'fips 140-3 validation time',
+    ]) {
+      const a = held(await answer(q))
+      if (a.state === 'not-held') throw new Error(q)
+      expect(a.questions?.length, q).toBeGreaterThan(0)
+      for (const o of a.questions ?? []) {
+        const next = held(await answer(o.question))
+        expect(next.state, o.question).toBe('direct')
+        if (a.state === 'direct' && next.state === 'direct')
+          expect(a.direct.value).not.toContain(next.direct.value)
       }
     }
   })
@@ -426,7 +445,9 @@ describe('lessons under their own name, plain matches, and questions nothing is 
 
   it('keeps a record that holds the name the question asks about, though it holds no other word of it', async () => {
     const a = held(await answer('who created sphincs+'))
-    expect(a.groups.flatMap((g) => g.rows.map((r) => r.title))).toContain('SPHINCS+ Team')
+    expect(a.groups.flatMap((g) => [...g.rows, ...g.more].map((r) => r.title))).toContain(
+      'SPHINCS+ Team'
+    )
   })
 })
 

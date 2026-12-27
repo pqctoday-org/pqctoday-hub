@@ -82,7 +82,7 @@ export const CIA_PRINCIPLES_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0728-10',
-          text: 'According to NIST IR 8547, unlike encryption, authentication has no HNDL threat: an authentication system stays secure while its algorithms and keys are secure when authentication is performed, and may use quantum-vulnerable algorithms until capable quantum computers exist, when it will need to transition immediately to quantum-resistant algorithms.',
+          text: 'According to NIST IR 8547, unlike encryption, authentication has no HNDL threat: an authentication system stays secure while its algorithms and keys are secure when authentication is performed, and may use quantum-vulnerable algorithms until capable quantum computers exist, when it will need to transition immediately to quantum-resistant algorithms. That switch needs upgrades to the systems on both sides and to supporting infrastructure, so prepare for it in advance.',
           sourceId: 'NIST IR 8547',
           edition: 'Transition to Post-Quantum Cryptography Standards, 2026-10',
           locator: 'Section 3.1.2 User and Machine Authentication, PDF page 16',

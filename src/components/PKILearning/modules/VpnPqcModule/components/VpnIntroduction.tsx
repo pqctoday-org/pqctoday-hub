@@ -414,13 +414,13 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">The CNSA 2.0 squeeze</div>
               <p className="text-xs text-muted-foreground">
-                CNSA 2.0 lists ML-KEM-1024 for key establishment. Its payload of 1,576 bytes is
-                larger than a common 1,500-byte packet, so the first message does not fit in a
-                single packet on such a network. The path MTU (PMTU) is the largest packet that a
-                route carries without splitting it. The draft says that ML-KEM-768 and ML-KEM-1024
-                SHOULD NOT be used in IKE_SA_INIT over UDP where that limit is unknown or restricted
-                and is not tested. Any ML-KEM parameter set MAY be used when the limit is known to
-                be high enough, or when IKE runs over a reliable transport such as TCP (RFC 9329).
+                CNSA 2.0 lists ML-KEM-1024 for key establishment. Its payload of 1,576 B is larger
+                than a common 1,500-byte packet, so the first message does not fit in a single
+                packet on such a network. The path MTU (PMTU) is the largest packet that a route
+                carries without splitting it. The draft says that ML-KEM-768 and ML-KEM-1024 SHOULD
+                NOT be used in IKE_SA_INIT over UDP where that limit is unknown or restricted and is
+                not tested. Any ML-KEM parameter set MAY be used when the limit is known to be high
+                enough, or when IKE runs over a reliable transport such as TCP (RFC 9329).
               </p>
             </div>
             <div className="p-3">
@@ -1431,12 +1431,12 @@ export const VpnIntroduction: React.FC<VpnIntroductionProps> = ({ onNavigateToSi
           <div>
             <h3 className="type-block-title mb-1">Does each message fit in one packet?</h3>
             <p className="text-xs text-muted-foreground">
-              An ML-KEM-768 payload takes 1,192 bytes one way and 1,096 bytes back, which fits in a
-              common 1,500-byte packet if the rest of the message is small. An ML-KEM-1024 payload
-              takes 1,576 bytes each way, which is more than such a packet holds. In the encrypted
-              exchanges after IKE_SA_INIT, IKEv2 fragmentation can split messages that are too large
-              into several smaller packets. Renewing keys with a hybrid exchange sends payloads of
-              the same size again, in an extra exchange called IKE_FOLLOWUP_KE.
+              An ML-KEM-768 payload takes 1,192 B one way and 1,096 B back, which fits in a common
+              1,500-byte packet if the rest of the message is small. An ML-KEM-1024 payload takes
+              1,576 B each way, which is more than such a packet holds. In the encrypted exchanges
+              after IKE_SA_INIT, IKEv2 fragmentation can split messages that are too large into
+              several smaller packets. Renewing keys with a hybrid exchange sends payloads of the
+              same size again, in an extra exchange called IKE_FOLLOWUP_KE.
             </p>
           </div>
           <div>

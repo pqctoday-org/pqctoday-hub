@@ -18,7 +18,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-grc',
   version: '1.0.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-27',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Governance, risk and compliance: the transition report, the NSS timeline and the
@@ -39,6 +39,39 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-208'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('ISO-31000-2018-Risk-management-Guidelines'), // m-pqc-grc: ISO 31000
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('ANSSI-PQC-Position-2022'),
+    getStandard('BSI TR-02102-1'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('CMVP-MGMT-MANUAL'),
+    getStandard('Cryptographic-Module-Validation-Program-FAQs'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('ETSI-TR-104-016'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NIST SP 800-37'),
+    getStandard('NIST SP 800-66'),
+    getStandard('NIST SP 800-82 Rev. 3'),
+    getStandard('NIST-CMVP-MIP-List'),
+    getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('NIST-SP-800-171Ar3'),
+    getStandard('NIST-SP-800-56C-R2'),
+    getStandard('OMB-M-23-02'),
+    getStandard('OMB-M-26-15'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
+    getStandard('RFC 4998'),
+    getStandard('RFC-10033-Hash-Based-Signatures-State-and-Backup-Management'),
+    getStandard('The-Importance-and-Effectiveness-of-Cyber-Risk-Quantificatio'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('US-CISA-ACDI-Strategy-2024'),
+    getStandard('US-CISA-PQC-OT-2024'),
+    getStandard('draft-becker-cnsa2-smime-profile'),
+    getStandard('draft-becker-cnsa2-tls-profile-07'),
   ],
 
   algorithms: [

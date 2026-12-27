@@ -50,7 +50,7 @@ describe('OSPQC introduction keeps SSH session privacy and server authentication
     const text = introText()
     expect(text).not.toMatch(/PQC path: DEP-18/)
     expect(text).not.toMatch(/Ubuntu 26\.04 LTS \(2026\) target/)
-    expect(text).toMatch(/covers CI and merge-request workflow, not signatures/)
+    expect(text).toMatch(/no confirmed Debian or Ubuntu plan or date for\s+ML-DSA signatures/)
   })
 
   it('describes the RPM path from the RPM 6 and Red Hat statements', () => {

@@ -190,7 +190,8 @@ const Step2AppetiteAndHorizon: React.FC = () => (
             post-quantum key establishment by 31 December 2030 and digital signatures by 31 December
             2031 (mandated for federal civilian agencies under EO 14412 and OMB M-26-15; the
             Executive Order also orders that a rule for federal contractors be proposed). NIST plans
-            to deprecate quantum-vulnerable public-key cryptography after 2030 and disallow it under
+            to deprecate quantum-vulnerable public-key cryptography after 2030 (it may still be
+            used, but with some security risk that the data owner must weigh) and disallow it under
             NIST standards and guidelines after 2035. Keep scopes separate. National Security
             Systems must meet CNSA 2.0 (CNSSP 15; see NSA&apos;s FAQ v2.2): in new acquisitions from
             1 January 2027, with equipment that cannot support it phased out by the end of 2030 and
@@ -242,7 +243,8 @@ const Step3HandoffAndVendors: React.FC = () => (
           The SOC&apos;s detection use cases depend on a queryable cryptographic-posture registry —
           which is a GRC asset. Beyond that registry, GRC produces four outputs the SOC consumes.
           The relationship is symbiotic, but only if both sides make their outputs consumable by the
-          other; designing these data flows is a Phase 0 governance decision.
+          other; designing these data flows is a governance decision for the setup stage of the
+          migration program (Phase 0).
         </p>
         <div className="space-y-2">
           {GRC_SOC_OUTPUTS.map((o) => (
@@ -297,8 +299,9 @@ const Step3HandoffAndVendors: React.FC = () => (
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          For Tier 1 vendors, consider making a machine-readable{' '}
-          <InlineTooltip term="CBOM">CBOM</InlineTooltip> (for example CycloneDX 1.6+) a procurement
+          For Tier 1 vendors, consider making a machine-readable cryptographic bill of materials (
+          <InlineTooltip term="CBOM">CBOM</InlineTooltip>), which lists a product&apos;s algorithms,
+          keys, protocols and certificates (for example in CycloneDX 1.6+), a procurement
           requirement — a control you choose, not an external mandate. A vendor who cannot produce
           one may not know what cryptography it uses, which is a concern in itself. Maintain a
           documented substitution assessment for each — concentration on a single HSM vendor, CA, or
@@ -325,9 +328,10 @@ const Step4AssuranceAndCrisis: React.FC = () => (
           A multi-year transformation with significant budget and risk should face the same audit
           oversight as any comparable enterprise program. The key audit question is whether systems
           are <em>actually migrated</em> or only <em>marked</em> migrated — evidenced through an
-          auditable artifact set (inventory database with timestamps, quarterly CBOM snapshots,
-          SteerCo minutes, the board-approved risk-appetite statement, Regulatory Horizon Reports,
-          vendor records, and the exception register).
+          auditable artifact set (inventory database with timestamps, quarterly snapshots of the
+          cryptographic bill of materials (CBOM), results of configuration tests on live systems,
+          Steering Committee minutes, the board-approved risk-appetite statement, Regulatory Horizon
+          Reports, vendor records, and the exception register).
         </p>
         <IllustrativeTemplate />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

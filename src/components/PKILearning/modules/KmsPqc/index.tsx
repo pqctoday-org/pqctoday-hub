@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { KeyRound, Lock, Shuffle, CalendarClock, Globe, ArrowLeftRight } from 'lucide-react'
 import { KmsPqcIntroduction } from './components/KmsPqcIntroduction'
@@ -122,6 +123,7 @@ const PARTS: WorkshopPart[] = [
 export const KmsPqcModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Master PQC key management patterns: envelope encryption with ML-KEM, hybrid key wrapping, and cross-provider KMS strategies."
     learn={(api) => <KmsPqcIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

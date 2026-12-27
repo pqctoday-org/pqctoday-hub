@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { useState } from 'react'
 import { Clock, ClipboardList, Grid3X3, GitCompareArrows } from 'lucide-react'
@@ -93,6 +94,7 @@ export const PQCRiskManagementModule: FC = () => {
   return (
     <ModuleShell
       manifest={manifest}
+      questions={SECTION_QUESTIONS}
       description="Identify, quantify, and prioritize quantum computing risks to your organization’s cryptographic infrastructure."
       learn={(api) => <Introduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
       exercises={(api) => (

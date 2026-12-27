@@ -32,7 +32,7 @@ const cases: Case[] = [
     present: [
       'event: CNSA_2022_PREFERRED_LABEL',
       'event: CNSA_ACQUISITION_LABEL',
-      '`${CNSA_PHASE_OUT_LABEL}; NIST RSA/ECC deprecated`',
+      '`${CNSA_PHASE_OUT_LABEL}; NIST deprecates RSA/ECC after 2030 (still usable if the data owner accepts the security risk)`',
     ],
   },
   {
