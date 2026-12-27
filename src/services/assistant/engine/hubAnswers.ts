@@ -6,7 +6,7 @@ import { actOf, clean, Folder, lead, sentences, substance, type Act } from './hu
 import { HybridNeedMatcher, type NeedVectorData } from './needMatcher'
 import { LessonAnswers, type LessonAnswer } from './lessonAnswerReader'
 import { isSure, offers, QuestionMatcher, type QuestionMatcherData } from './questionMatcher'
-import { asQuestion, QuestionOptions, type StoredQuestion } from './questionOptions'
+import { asQuestion, asShown, QuestionOptions, type StoredQuestion } from './questionOptions'
 import { Statements, type Statement } from './statementReader'
 
 /**
@@ -738,7 +738,7 @@ export class HubAnswers {
         if (u.kind === kind && /\?\s*$/.test(u.title)) out.push({ id: u.id, question: u.title, answer: lead(substance(u.body), 900) })
     for (const need of this.needs) {
       const a = need.answerable ? this.fromNeed({ need, score: 1 }, need.need) : null
-      if (a) out.push({ id: a.id, question: asQuestion(need.need, need.ask), answer: a.value })
+      if (a) out.push({ id: a.id, question: asShown(need.need, asQuestion(need.need, need.ask)), answer: a.value })
     }
     return out
   }

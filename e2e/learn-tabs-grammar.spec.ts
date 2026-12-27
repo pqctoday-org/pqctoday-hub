@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-const ORDER = ['Visual', 'Learn', 'Workshop', 'Exercises', 'References', 'Tools & Products']
+const ORDER = ['Visual', 'Learn', 'Q&A', 'Workshop', 'Exercises', 'References', 'Tools & Products']
 
 async function noSeriousViolations(page: Page) {
   await injectAxe(page)
@@ -55,7 +55,7 @@ for (const theme of ['light', 'dark'] as const) {
       const tablist = page.getByRole('tablist', { name: 'Module sections' })
       await expect(tablist).toBeVisible({ timeout: 30_000 })
       const names = (await tablist.getByRole('tab').allTextContents()).map((t) => t.trim())
-      expect(names.length).toBeLessThanOrEqual(6)
+      expect(names.length).toBeLessThanOrEqual(7)
       expect(names.filter((n) => ORDER.includes(n))).toEqual(ORDER.filter((n) => names.includes(n)))
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
       await noSeriousViolations(page)

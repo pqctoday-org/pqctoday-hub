@@ -39,6 +39,17 @@ export function asQuestion(topic: string, asked: readonly string[]): string {
   return ASKS.test(text) && !/[?]$/.test(text) ? `${text}?` : text
 }
 
+/** "What X means", "How X works", "Why X is Y": a topic, in statement order. */
+const TOPIC =
+  /^(?:what|when|where|why|how)\s+(?!(?:to|is|are|was|were|does|do|did|can|could|should|will|would|must|has|have|may|might|about|if|else|many|much|long|big|large|often|soon|fast|far|old|hard|happens?|makes?|goes|comes|counts|changes|stops|protects)\b)(?!\w+n't\b)/i
+
+/** A topic is shown as a title: no question mark after "How X works". A press on it asks for the same answer either way. */
+export function asShown(topic: string, question: string): string {
+  return TOPIC.test(topic) && !topic.trim().endsWith('?')
+    ? question.replace(/\?\s*$/, '')
+    : question
+}
+
 export class QuestionOptions {
   private readonly byQuestion = new Map<string, StoredQuestion>()
   private readonly ranker: LessonAnswers

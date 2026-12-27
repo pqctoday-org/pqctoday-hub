@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { Folder } from './engine/hubText'
-import { asQuestion, QuestionOptions } from './engine/questionOptions'
+import { asQuestion, asShown, QuestionOptions } from './engine/questionOptions'
 
 const stored = [
   { id: 'A:1', question: 'How often must a blue pump be serviced?', answer: 'Every 14 months.' },
@@ -61,5 +61,19 @@ describe('question options', () => {
       'How do I care for a pump?'
     )
     expect(asQuestion('Pump care', ['pump care tips'])).toBe('Pump care')
+  })
+
+  it('shows a topic as a title, and a press on it still finds its answer', () => {
+    const shown = (t: string) => asShown(t, asQuestion(t, []))
+    expect(shown('How a blue pump works')).toBe('How a blue pump works')
+    expect(shown('What a blue pump is and what it is for')).toBe(
+      'What a blue pump is and what it is for'
+    )
+    expect(shown('How to service a pump')).toBe('How to service a pump?')
+    expect(shown('What is a blue pump')).toBe('What is a blue pump?')
+    expect(shown('How many pumps are blue')).toBe('How many pumps are blue?')
+    expect(shown('Which pumps are blue')).toBe('Which pumps are blue?')
+    const list = [{ ...stored[0], question: 'How a blue pump works' }]
+    expect(read(list).answerTo('How a blue pump works?')?.id).toBe('A:1')
   })
 })
