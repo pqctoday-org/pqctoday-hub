@@ -116,6 +116,8 @@ export interface DataColumn<T> {
   sortable?: boolean
   /** The text a `title` or `meta` column shows on a phone, when `render` returns more than text. */
   phoneText?: (row: T) => string
+  /** Rich content for a phone metadata field, with the column name kept alongside it. */
+  phoneMeta?: (row: T) => React.ReactNode
   /** Classes of the header and cells (a minimum width for a column that holds chips). */
   className?: string
   /** A hover note on the header (a caveat that belongs to the whole column). */
@@ -349,7 +351,15 @@ export function DataTable<T>({
         }
         meta={phone('meta')
           .slice(0, 2)
-          .map((c) => `${c.header} ${phoneText(c, r)}`)}
+          .map((c) =>
+            c.phoneMeta ? (
+              <React.Fragment key={c.key}>
+                {c.header} {c.phoneMeta(r)}
+              </React.Fragment>
+            ) : (
+              `${c.header} ${phoneText(c, r)}`
+            )
+          )}
         chips={phone('status').map((c) => (
           <span key={c.key}>{cell(c, r)}</span>
         ))}
@@ -700,7 +710,7 @@ export function TableToggle({ on, onToggle }: { on: boolean; onToggle: () => voi
 }
 
 /** A plain data table (the same data a chart shows, as a table): headings from `columns`, one row each. */
-export function PlainTable({ columns, rows }: { columns: string[]; rows: (string | number)[][] }) {
+export function PlainTable({ columns, rows }: { columns: string[]; rows: React.ReactNode[][] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full type-small">
@@ -735,11 +745,11 @@ export interface ChartPanelProps extends BlockBase {
   /** A drawn chart of the page's own. Left out, the block draws `bars` itself (see `layout`). */
   children?: React.ReactNode
   /** The same data as a real table; "Show as table" swaps it in. */
-  table: { columns: string[]; rows: (string | number)[][] }
+  table: { columns: string[]; rows: React.ReactNode[][] }
   /** The source line under the chart. An empty string draws no line (a slot whose wording is not written yet). */
   source: string
   /** The values. With `children` they are the phone's horizontal bars; without, the block draws them at every width. */
-  bars?: { label: string; value: number }[]
+  bars?: { label: string; value: number; icon?: React.ReactNode }[]
   /**
    * How the block draws `bars` on a desktop when there is no `children`: `bars` (horizontal, the
    * default) or `columns` (vertical columns on a baseline, the value above and the label under each).
@@ -852,7 +862,7 @@ export function ChartPanel({
                     className="type-small min-w-0 flex-1 truncate text-center font-semibold"
                     title={b.label}
                   >
-                    {b.label}
+                    {b.icon} {b.label}
                   </li>
                 ))}
               </ul>
@@ -880,7 +890,7 @@ export function ChartPanel({
                         onClick={() => onSelectBar(b.label)}
                       >
                         <span className="max-md:truncate" title={b.label}>
-                          {b.label}
+                          {b.icon} {b.label}
                         </span>
                       </RoleButton>
                     ) : (
@@ -888,7 +898,7 @@ export function ChartPanel({
                         className="max-md:col-start-1 max-md:row-start-1 max-md:truncate"
                         title={b.label}
                       >
-                        {b.label}
+                        {b.icon} {b.label}
                       </span>
                     )}
                     <span className="font-semibold max-md:col-start-3 max-md:row-start-1 max-md:text-right">

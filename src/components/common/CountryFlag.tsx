@@ -24,7 +24,11 @@ export const CountryFlag = ({ code, className, style, alt, width, height }: Coun
   if (error) {
     // Fallback to text code if image fails
     return (
-      <span className={clsx('font-mono font-bold text-xs', className)} style={style}>
+      <span
+        className={clsx('font-mono font-bold text-xs', className)}
+        style={style}
+        aria-hidden={alt === '' || undefined}
+      >
         {code}
       </span>
     )
@@ -33,7 +37,7 @@ export const CountryFlag = ({ code, className, style, alt, width, height }: Coun
   return (
     <img
       src={flagPath}
-      alt={alt || `${code} flag`}
+      alt={alt ?? `${code} flag`}
       className={clsx('inline-block', className)}
       style={{ ...style }}
       width={width}

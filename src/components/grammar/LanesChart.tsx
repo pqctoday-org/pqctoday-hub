@@ -38,6 +38,8 @@ export interface LaneBar {
 export interface LaneRow {
   id: string
   label: string
+  /** Optional decoration for the visible lane label. */
+  icon?: React.ReactNode
   /** A second line under the label (the sources date, the organisation). */
   sub?: React.ReactNode
   /** The number shown after the label (records in view). */
@@ -73,7 +75,7 @@ export interface LanesChartProps extends BlockBase {
   /** The legend, as one line of prose under the chart. */
   legend?: React.ReactNode
   /** The same data as a table; "Show as table" swaps it in. */
-  table?: { columns: string[]; rows: (string | number)[][] }
+  table?: { columns: string[]; rows: React.ReactNode[][] }
 }
 
 /** A dot or a bar: a button when it has a record to open, a plain mark when it has none. */
@@ -177,7 +179,8 @@ export function LanesChart({
                 >
                   <div className="w-[250px] shrink-0 py-1.5 pr-3">
                     <div className="flex items-center gap-1">
-                      <p className="flex min-w-0 flex-1 items-baseline gap-1.5 text-[13px] font-bold">
+                      <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px] font-bold">
+                        {row.icon}
                         <span className="truncate">{row.label}</span>
                         <span className="type-small font-semibold text-muted-foreground">
                           {row.count}
@@ -255,7 +258,10 @@ export function LanesChart({
                 <>
                   <Chip family="category" word="Lane" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[13px] font-bold">{row.label}</span>
+                    <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-bold">
+                      {row.icon}
+                      <span className="truncate">{row.label}</span>
+                    </span>
                     <span className="type-small text-muted-foreground">
                       {row.count} {countWord}
                     </span>
