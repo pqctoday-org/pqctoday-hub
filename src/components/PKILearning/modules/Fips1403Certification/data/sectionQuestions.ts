@@ -19,7 +19,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'difference-fips-140-3-compliant-fips-140',
     question: 'What is the difference between FIPS 140-3 compliant and FIPS 140-3 validated?',
     answer: [
-      "Yes, calling a product FIPS 140-3 compliant usually means it lacks a certificate, because NIST defines compliant as a vendor's own belief without official validation.",
+      "Calling a product FIPS 140-3 compliant usually means it lacks a certificate, because NIST defines compliant as a vendor's own belief without official validation.",
       "NIST states that validated is the correct term, meaning an accredited testing lab evaluated the module and NIST's Cryptographic Module Validation Program (CMVP) issued a certificate.",
       'Under federal rules, NIST views non-validated cryptography as providing no protection, so a self-claimed compliant product does not satisfy federal validation mandates.',
       'When a vendor claims compliance, conformance, or certification, NIST recommends requesting the associated validation certificate number and checking it on the CMVP Validated Modules list.',
@@ -223,7 +223,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'What does SP 800-90B Entropy Source Validation require, and can a noise source be validated separately?',
     answer: [
-      'Yes, an accredited laboratory can submit an entropy source, including its noise source, for a standalone Entropy Validation Certificate that cryptographic modules can then cite.',
+      'An accredited laboratory can submit an entropy source, including its noise source, for a standalone Entropy Validation Certificate that cryptographic modules can then cite.',
       'NIST SP 800-90B requires documenting how the noise source works, where unpredictability comes from, and why its output provides acceptable entropy.',
       'Testing also estimates min-entropy, a conservative measure of unpredictability, from entropy source outputs and runs restart tests across many restarts to catch correlated startup sequences.',
       'An entropy source must run startup and continuous health tests, such as the Repetition Count Test and Adaptive Proportion Test, to detect failures.',

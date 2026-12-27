@@ -42,7 +42,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'What is the NIST PQC forum, and do researchers debate flaws there before standardization?',
     answer: [
-      'Yes, the NIST PQC forum is a public email mailing list where researchers, implementers, and NIST debate attacks, errors, and specifications before standards are finalized.',
+      'The NIST PQC forum is a public email mailing list where researchers, implementers, and NIST debate attacks, errors, and specifications before standards are finalized.',
       'NIST states that the pqc-forum mailing list is used to discuss the standardization and adoption of secure, interoperable, and efficient post-quantum algorithms.',
       'During earlier rounds, researchers publicly reported parameter errors in Saber and SHA-256 attacks on SPHINCS+ on pqc-forum, leading submitters to update estimates and propose patches.',
       'NIST also forwards official comments from pqc-forum subscribers to the list and posts updates there while the community evaluates Round 3 signature candidates.',
