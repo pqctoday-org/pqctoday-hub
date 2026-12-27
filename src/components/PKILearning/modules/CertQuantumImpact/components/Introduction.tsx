@@ -70,8 +70,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
                 PQC Harnesses &amp; Self-Tests
               </div>
               <p className="text-xs text-muted-foreground">
-                ML-KEM, ML-DSA, and SLH-DSA require deterministic seed-driven AFT{' '}
-                <code>keyGen</code> harnesses, IG 10.3.A CAST/PCT self-tests, and, where the entropy
+                ML-KEM, ML-DSA, and SLH-DSA require deterministic seed-driven key generation
+                harnesses for Algorithm Functional Tests (AFT), cryptographic algorithm self-tests
+                (CAST) and pairwise consistency tests (PCT) under IG 10.3.A, and, where the entropy
                 source is inside the TOEPP, an active SP 800-90B ESV certificate.
               </p>
             </div>
@@ -130,12 +131,12 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
             <li className="flex items-start gap-2">
               <AlertTriangle size={14} className="text-status-error mt-0.5 shrink-0" />
               <span>
-                <strong>1 January 2027 (NSS / NIAP):</strong>{' '}
-                <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> FAQ v2.2 requires CNSA 2.0
-                algorithm support in new US National Security System acquisitions; under NIAP CCEVS
-                Policy Letter #33, products below CNSA 1.0 will not be accepted into evaluation (nor
-                posted to the Product Compliant List from 1 July 2027). The CNSA 2.0 cut-offs follow
-                on 1 January 2028 (evaluation) and 2029 (list).
+                <strong>1 January 2027 (NSS / NIAP):</strong> CNSS Policy 15 (CNSSP 15), as
+                explained in NSA&apos;s <InlineTooltip term="CNSA 2.0">CNSA 2.0</InlineTooltip> FAQ
+                v2.2, requires CNSA 2.0 algorithm support in new US National Security System
+                acquisitions; under NIAP CCEVS Policy Letter #33, products below CNSA 1.0 will not
+                be accepted into evaluation (nor posted to the Product Compliant List from 1 July
+                2027). The CNSA 2.0 cut-offs follow on 1 January 2028 (evaluation) and 2029 (list).
               </span>
             </li>
             <li className="flex items-start gap-2">
