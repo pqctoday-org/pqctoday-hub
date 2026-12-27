@@ -383,10 +383,7 @@ export function CityView({
     }
     // Continuous ocean water plane surrounding the sculpted island coastline.
     const WATER_Y = -0.2
-    const sea = new THREE.Mesh(
-      new THREE.PlaneGeometry(900, 900),
-      paint(PALETTE.water)
-    )
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), paint(PALETTE.water))
     sea.rotation.x = -Math.PI / 2
     sea.position.set(10, WATER_Y, 4)
     sea.receiveShadow = true
@@ -532,6 +529,14 @@ export function CityView({
     const ringMats = new Map<string, THREE.MeshStandardMaterial>()
     const badges = new Map<string, THREE.Object3D[]>()
     const spinners: THREE.Object3D[] = []
+    let rocketRig: {
+      rocket: THREE.Object3D
+      plume: THREE.Object3D | null
+      armLeft: THREE.Object3D | null
+      armRight: THREE.Object3D | null
+      baseX: number
+      baseY: number
+    } | null = null
 
     // Commuter train gliding along the railway and pausing at the station.
     const train = buildTrain()
@@ -752,6 +757,23 @@ export function CityView({
             if (!alive || !g) return
             const holder = place(src, b.size / n)
             holder.position.x = (i - (n - 1) / 2) * (b.size / n)
+            if (b.id === 'launch-site') {
+              const rocket = holder.getObjectByName('falcon-rocket')
+              const plume = holder.getObjectByName('falcon-plume') ?? null
+              const armLeft = holder.getObjectByName('catch-arm-left') ?? null
+              const armRight = holder.getObjectByName('catch-arm-right') ?? null
+              if (plume) plume.visible = false
+              if (rocket) {
+                rocketRig = {
+                  rocket,
+                  plume,
+                  armLeft,
+                  armRight,
+                  baseX: rocket.position.x,
+                  baseY: rocket.position.y,
+                }
+              }
+            }
             if (b.id === 'container-port') {
               // Turn the port so its quayside sits on the west (land) side and its ship lies in the
               // east river, drop its diorama plinth/basin, and seat its waterline on WATER_Y and its
@@ -1477,6 +1499,81 @@ export function CityView({
         } else {
           l.mat.color.set(PALETTE.link[l.to] ?? PALETTE.linkDefault)
           l.mat.opacity = 0.85
+        }
+      }
+      // SpaceX Falcon launch, retro-burn descent, and Mechazilla catch-arm landing cycle (26 s).
+      if (rocketRig && !reducedMotion) {
+        const rocketSec = now / 1000
+        const cycle = 26
+        const t = rocketSec % cycle
+        const smooth = (u: number) => {
+          const c = Math.max(0, Math.min(1, u))
+          return c * c * (3 - 2 * c)
+        }
+        let lift = 0
+        let driftX = 0
+        let tiltZ = 0
+        let armOpen = 0
+        let flame = 0
+        let showRocket = true
+        if (t < 2.5) {
+          // Resting caught in closed chopstick arms.
+          armOpen = 0
+        } else if (t < 4.2) {
+          // Arms swing open; Merlin engines ignite before liftoff.
+          armOpen = smooth((t - 2.5) / 1.1)
+          if (t > 3.2) flame = smooth((t - 3.2) / 0.9) * 1.15
+        } else if (t < 11.2) {
+          // Smooth accelerating liftoff with subtle downrange gravity turn.
+          armOpen = 1
+          const u = (t - 4.2) / 7.0
+          lift = 14.0 * u * u * (0.4 + 0.6 * u)
+          driftX = 1.4 * Math.pow(u, 2.2)
+          tiltZ = -0.14 * Math.pow(u, 1.5)
+          flame = 1.55
+        } else if (t < 13.5) {
+          // High-altitude apogee: hidden briefly while aligning vertical tail-first.
+          armOpen = 1
+          lift = 14.0
+          showRocket = false
+        } else if (t < 21.8) {
+          // Tail-first descent with retro-burn landing deceleration into the open arms.
+          armOpen = 1
+          const u = (t - 13.5) / 8.3
+          const inv = 1 - u
+          lift = 14.0 * inv * inv * (0.35 + 0.65 * inv)
+          // Gentle horizontal alignment into the tower catch slot.
+          driftX = 0.35 * inv * inv
+          tiltZ = 0.04 * inv * Math.sin(u * Math.PI)
+          if (t > 16.0) {
+            const burnIn = smooth((t - 16.0) / 0.8)
+            const burnOut = t > 21.1 ? 1 - smooth((t - 21.1) / 0.7) : 1
+            flame = 1.25 * burnIn * burnOut
+          }
+        } else if (t < 23.6) {
+          // Mechazilla catch: chopstick arms close smoothly around the booster.
+          armOpen = 1 - smooth((t - 21.8) / 1.4)
+        } else {
+          // Caught and resting in arms before the next launch cycle.
+          armOpen = 0
+        }
+        rocketRig.rocket.visible = showRocket
+        rocketRig.rocket.position.set(
+          rocketRig.baseX + driftX,
+          rocketRig.baseY + lift,
+          rocketRig.rocket.position.z
+        )
+        rocketRig.rocket.rotation.z = tiltZ
+        const armAngle = armOpen * 0.62
+        if (rocketRig.armLeft) rocketRig.armLeft.rotation.y = armAngle
+        if (rocketRig.armRight) rocketRig.armRight.rotation.y = -armAngle
+        if (rocketRig.plume) {
+          const on = showRocket && flame > 0.02
+          rocketRig.plume.visible = on
+          if (on) {
+            const flicker = 0.86 + 0.28 * Math.sin(rocketSec * 47) * Math.cos(rocketSec * 29)
+            rocketRig.plume.scale.set(0.92 + 0.14 * flicker, flame * flicker, 0.92 + 0.14 * flicker)
+          }
         }
       }
       controls.update()
