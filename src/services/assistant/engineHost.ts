@@ -38,6 +38,7 @@ import type { Reading } from './engine/engine'
 import { hasCertOrMipCue, queryCertsAndMip } from './engine/certMipReader'
 import { hasCveCue, queryCves } from './engine/cveReader'
 import { queryProductList } from './engine/productListReader'
+import { queryAlgorithmStatus } from './engine/algorithmStatusReader'
 import { queryLinks } from './engine/linkReader'
 import { notStatable, offTopic } from './engine/answerFit'
 import { isPlainLookup } from './engine/plainLookup'
@@ -568,6 +569,9 @@ export async function answerOnThisThread(
   if (linkHit?.field === 'linked_products' && productListHit)
     linkHit.deepLink = productListHit.deepLink
   const listHit = linkHit ?? productListHit
+  // "Is RSA-2048 quantum-safe?": the status the algorithm's own record states
+  const statusHit =
+    !keepDirectNameCard && !listHit ? queryAlgorithmStatus(question, loaded.core) : null
   // a question the Hub offered itself, or one asked in the same words: the answer stored with it
   const storedHit = keepDirectNameCard ? null : loaded.hub.questions().answerTo(question)
   // a value read from the records is given only for a plain lookup; for any other question it is a resource
@@ -575,7 +579,7 @@ export async function answerOnThisThread(
     isPlainLookup(question, field, () =>
       loaded.hub.covers(question, value, loaded.labelOf(id)?.title ?? '')
     )
-  const readHit = storedHit ? null : (worldHit ?? cveHit ?? certMipHit ?? listHit)
+  const readHit = storedHit ? null : (worldHit ?? cveHit ?? certMipHit ?? listHit ?? statusHit)
   const specialHit =
     readHit && plain(readHit.field, `${readHit.value} ${readHit.rowExtract}`, readHit.id)
       ? readHit
