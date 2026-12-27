@@ -450,6 +450,11 @@
       "not bytes: step or section label": 1
     }
   },
+  "src/components/PKILearning/modules/PQCRiskManagement/data/sectionQuestions.ts": {
+    "byteCount": {
+      "not bytes: standard part number (SP 800-90B)": 2
+    }
+  },
   "src/components/PKILearning/modules/PQCTestingValidation/components/PQCTestingExercises.tsx": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
