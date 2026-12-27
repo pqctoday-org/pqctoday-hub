@@ -189,7 +189,13 @@ export const InlineTooltip: React.FC<InlineTooltipProps> & { displayName?: strin
         aria-haspopup="dialog"
         aria-controls={isOpen ? dialogId : undefined}
         aria-expanded={isOpen}
-        aria-label={`Definition of ${entry.term}`}
+        aria-label={(() => {
+          const visible = typeof children === 'string' ? children.trim() : term.trim()
+          const base = `Definition of ${entry.term}`
+          return visible && !base.toLowerCase().includes(visible.toLowerCase())
+            ? `${visible}: ${base}`
+            : base
+        })()}
       >
         {children ?? term}
       </Button>

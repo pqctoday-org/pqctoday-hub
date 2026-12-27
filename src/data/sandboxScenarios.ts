@@ -30,7 +30,7 @@ export const SANDBOX_SCENARIOS: SandboxScenario[] = [
     emoji: '🔐',
     useCase:
       'Execute OpenSSL TLS 1.3 handshakes with configurable certificate formats. In pure-ML-DSA mode the server cert is an ML-DSA-65 cert (key from openssl genpkey) and ML-DSA authenticates the connection. In composite mode an RFC 10073 composite CERTIFICATE (ML-DSA-65 + ECDSA-P256, OID 1.3.6.1.5.5.7.6.45) is constructed by composite_mkcert from softhsmv3 PKCS#11 keys — but the live TLS handshake authenticates with a fresh ephemeral ECDSA-P256 key (the composite SignatureScheme is not yet in OpenSSL mainline, so ML-DSA does not sign CertificateVerify). Both modes pair with the X25519MLKEM768 hybrid KEX for a quantum-safe key exchange.',
-    algorithms: ['ML-KEM-768', 'TLS 1.3', 'LAMPS Composite cert', 'softhsmv3 PKCS#11 keys'],
+    algorithms: ['ML-KEM-768', 'TLS 1.3', 'Composite cert (RFC 10073)', 'softhsmv3 PKCS#11 keys'],
     difficulty: 'advanced',
     trackId: 'protocol-simulation',
     tool: { name: 'OpenSSL', url: 'https://github.com/openssl/openssl' },

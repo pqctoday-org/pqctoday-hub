@@ -840,7 +840,7 @@ export function BuildingPanel({
   mode,
   quantumFocus = 'all',
   onClearQuantumFocus,
-  storyFor,
+  storiesFor,
   buildingStories,
   openUseCase,
   openStory,
@@ -865,7 +865,7 @@ export function BuildingPanel({
   mode: BreakMode
   quantumFocus?: QuantumFocus
   onClearQuantumFocus?: () => void
-  storyFor: (useCaseId: string) => CityStory | undefined
+  storiesFor: (useCaseId: string) => CityStory[]
   buildingStories: CityStory[]
   openUseCase: (id: string) => void
   openStory: (s: CityStory) => void
@@ -903,10 +903,7 @@ export function BuildingPanel({
     return true
   }
   const visibleBuildingStories = buildingStories.filter(matchesStoryMode)
-  const visibleStoryFor = (useCaseId: string) => {
-    const s = storyFor(useCaseId)
-    return s && matchesStoryMode(s) ? s : undefined
-  }
+  const hasVisibleStory = (useCaseId: string) => storiesFor(useCaseId).some(matchesStoryMode)
   const [params] = useSearchParams()
   const hasRoomDeepLink =
     (tower && !!params.get('role')) || (!!initialRoomId && building.rooms.includes(initialRoomId))
@@ -1043,7 +1040,7 @@ export function BuildingPanel({
                     <ul className="grid gap-0.5">
                       {shownCases.map((u) => {
                         const subjectKind = classifyUseCaseSubjectKind(u)
-                        const rowStory = visibleStoryFor(u.useCaseId)
+                        const rowStory = hasVisibleStory(u.useCaseId)
                         return (
                           <li key={u.useCaseId}>
                             <Button
@@ -1474,7 +1471,7 @@ export function UseCaseCard({
   useCase: u,
   broken,
   mode,
-  story,
+  stories,
   threats,
   onBack,
   openStory,
@@ -1482,7 +1479,7 @@ export function UseCaseCard({
   useCase: IndustryUseCase
   broken: boolean
   mode: BreakMode
-  story?: CityStory
+  stories: CityStory[]
   threats: BuildingThreats
   onBack: () => void
   openStory: (s: CityStory) => void
@@ -1514,15 +1511,25 @@ export function UseCaseCard({
           {MIGRATION_TEXT[u.migrationStatus]}
         </span>
       </p>
-      {story && (
-        <Button
-          variant="gradient"
-          type="button"
-          className="mb-3 w-full gap-2"
-          onClick={() => openStory(story)}
-        >
-          <Images className="h-4 w-4" aria-hidden /> See what happens
-        </Button>
+      {stories.length > 0 && (
+        <div className="mb-3 grid gap-2">
+          {stories.map((s) => (
+            <Button
+              key={s.id}
+              variant={
+                stories.length === 1 || (s.kind === 'ai') === (mode === 'ai')
+                  ? 'gradient'
+                  : 'outline'
+              }
+              type="button"
+              className="h-auto w-full gap-2 whitespace-normal"
+              onClick={() => openStory(s)}
+            >
+              <Images className="h-4 w-4 shrink-0" aria-hidden /> See what happens
+              {stories.length > 1 && `: ${STORY_KIND_LABEL[s.kind]}`}
+            </Button>
+          ))}
+        </div>
       )}
       {u.summary && <p className="mb-3 text-sm text-foreground">{u.summary}</p>}
       <dl>

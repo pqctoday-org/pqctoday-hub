@@ -566,6 +566,18 @@ describe('the move changed nothing a page shows', () => {
           if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
         }
         if (tool.id === 'sbx-hsm-perf-bench') tool.category = 'HSM / PKCS#11'
+        // 26 Dec 2026: the composite certificate label names the published standard, on the card and in its keywords.
+        const labels = tool as unknown as Record<string, unknown>
+        for (const [field, value] of Object.entries(labels))
+          if (Array.isArray(value))
+            // eslint-disable-next-line security/detect-object-injection
+            labels[field] = value.map((v) =>
+              v === 'LAMPS Composite cert'
+                ? 'Composite cert (RFC 10073)'
+                : v === 'lamps composite cert'
+                  ? 'composite cert (rfc 10073)'
+                  : v
+            )
         // Dec 2026: the SSH simulator lists the NTRU Prime and hybrid-key choices it offers, and
         // no longer asks for shared memory, which its OpenSSH build never used.
         if (tool.id === 'pqc-ssh-sim') {

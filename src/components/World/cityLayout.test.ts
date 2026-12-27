@@ -13,6 +13,9 @@ import {
   cityLots,
   cityPieces,
   cityStreets,
+  bankWidth,
+  deckHeight,
+  STREET_Y,
 } from './cityLayout'
 
 const overlap = (
@@ -90,7 +93,47 @@ describe('city layout (Austin-to-Texas-Coast miniature)', () => {
     expect(airportLot.z + airportLot.d / 2).toBeLessThan(LAND.maxZ)
   })
 
+  it('raises the modelled bridge decks over the lake and meets the street at both banks', () => {
+    for (const x of BRIDGE_XS) {
+      expect(deckHeight(x, RIVER_MIN_Z - 1)).toBeCloseTo(STREET_Y)
+      expect(deckHeight(x, RIVER_MAX_Z + 1)).toBeCloseTo(STREET_Y)
+      expect(deckHeight(x, (RIVER_MIN_Z + RIVER_MAX_Z) / 2)).toBeGreaterThan(1.5)
+      expect(deckHeight(x, -40)).toBe(STREET_Y)
+    }
+    expect(deckHeight(-30, 9)).toBe(STREET_Y)
+  })
+
+  it('keeps the planted banks off the bridges and the paddlers on open water', () => {
+    for (const side of [1, -1] as const) {
+      for (const bx of BRIDGE_XS) expect(bankWidth(bx + 4, side)).toBe(0)
+      for (let x = LAND.minX; x < SHORE_X; x++) expect(bankWidth(x, side)).toBeLessThan(3.3)
+    }
+    const paddlers = cityPieces().filter((p) => p.model === 'kayak' || p.model === 'paddleboard')
+    expect(paddlers.length).toBeGreaterThan(0)
+    for (const p of paddlers) {
+      for (const bx of BRIDGE_XS) expect(Math.abs(p.x - bx)).toBeGreaterThan(10)
+      expect(p.z).toBeGreaterThan(RIVER_MIN_Z + 6)
+      expect(p.z).toBeLessThan(RIVER_MAX_Z - 6)
+    }
+  })
+
   it('looks the same on every visit', () => {
     expect(cityPieces()).toEqual(cityPieces())
+  })
+
+  it('ties every cab, robot and drone to a service of the building it opens, clear of the lots', () => {
+    const machines = cityPieces().filter((p) => p.opens)
+    expect(new Set(machines.map((p) => p.model))).toEqual(new Set(['robocab', 'robot', 'drone']))
+    for (const m of machines) {
+      const b = ALL_BUILDINGS.find((x) => x.id === m.opens?.buildingId)
+      expect(b?.useCaseIds, m.opens?.label).toContain(m.opens?.useCaseId)
+      // A robot walks in front of a building, on the side the default view looks from.
+      if (m.model === 'robot')
+        for (const l of cityLots())
+          expect(
+            Math.abs(m.x - l.x) < l.w / 2 + 2 && m.z < l.z && m.z > l.z - l.d / 2 - 3,
+            `${m.x},${m.z}`
+          ).toBe(false)
+    }
   })
 })

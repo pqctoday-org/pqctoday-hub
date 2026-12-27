@@ -85,7 +85,13 @@ export function RibbonTermTooltip({
         onBlur={hide}
         onClick={() => (open ? hide() : show())}
         aria-expanded={open}
-        aria-label={`Definition of ${def.title}`}
+        aria-label={(() => {
+          const visible = typeof children === 'string' ? children.trim() : ''
+          const base = `Definition of ${def.title}`
+          return visible && !base.toLowerCase().includes(visible.toLowerCase())
+            ? `${visible}: ${base}`
+            : base
+        })()}
         className="h-auto p-0 cursor-help border-b border-dotted border-muted-foreground/50 text-inherit font-inherit transition-colors hover:border-primary hover:text-primary hover:bg-transparent"
       >
         {children}
