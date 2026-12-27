@@ -171,6 +171,7 @@ describe('useModuleStore', () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (useModuleStore.persist.getOptions() as any).migrate(structuredClone(state), 20)
     const VPN_SECTIONS = [
+      'vpn-risk-first',
       'ikev2-handshake-overview',
       'ikev2',
       'pure-ml-kem-ikev2',
@@ -179,6 +180,7 @@ describe('useModuleStore', () => {
       'ikev2-downgrade-prevention',
       'ikev2-cnsa2',
       'ikev2-who-ships',
+      'vpn-rollout',
       'wireguard',
       'openvpn',
       'protocol-size-impact',

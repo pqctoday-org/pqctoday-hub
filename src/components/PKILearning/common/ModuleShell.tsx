@@ -96,7 +96,7 @@ import { ModuleCommentsMount } from '@/components/Journey/mountPoints'
 import { useArrivalState } from '@/components/Journey/arrivalState'
 
 // When a module is embedded in the Simulation, keep only Learn / Visual / Workshop.
-const HIDE_IN_SIM = new Set(['exercises', 'references', 'tools'])
+const HIDE_IN_SIM = new Set(['qa', 'exercises', 'references', 'tools'])
 
 /** "Phase 4 · Execute" style label for the header context rail (P2.1). Spanning
  *  modules (frameworkPhase is an array) show their first/primary phase. */
@@ -390,6 +390,7 @@ function WorkshopStepperBody({
   )
 }
 
+const ModuleQaTab = lazy(() => import('./ModuleQaTab').then((m) => ({ default: m.ModuleQaTab })))
 const PolicyScopeExercise = lazy(() =>
   import('@/components/shared/PolicyScopeExercise').then((m) => ({
     default: m.PolicyScopeExercise,
@@ -486,7 +487,7 @@ export const ModuleShell = ({
     [parts, manifest]
   )
 
-  // The six tabs keep their fixed order; a tab with nothing to show is left out, never replaced
+  // The tabs keep their fixed order; a tab with nothing to show is left out, never replaced
   // (handoff 6.2). Each test below is the same one the tab's own body uses to decide it is empty.
   const declaredTabs = manifest.tabs ?? STANDARD_TABS
   const iframeEmbedded = useIsEmbedded()
@@ -996,7 +997,7 @@ export const ModuleShell = ({
           <div className="flex flex-col gap-6">
             {pathPicker}
             <div>
-              {/* The lesson's six tabs (kept first in the body until the reading shape has its own tabs slot). */}
+              {/* The lesson's tabs (kept first in the body until the reading shape has its own tabs slot). */}
               <PageTabBar
                 tabs={barTabs}
                 value={activeSlug}
@@ -1067,6 +1068,14 @@ export const ModuleShell = ({
                       <ExerciseCompletionBar moduleId={manifest.id} moduleTitle={manifest.title} />
                     </ModuleExercisesTab>
                   </div>
+                )}
+                {shownTab === 'qa' && (
+                  <Suspense fallback={null}>
+                    <ModuleQaTab
+                      moduleId={manifest.id}
+                      onOpenSection={() => navigateToTab('learn')}
+                    />
+                  </Suspense>
                 )}
                 {shownTab === 'references' && <ModuleReferencesTab moduleId={manifest.id} />}
                 {shownTab === 'tools' && (

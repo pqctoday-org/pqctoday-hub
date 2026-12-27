@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The six module tabs, their fixed order and their address slugs. A module may leave a tab out;
+ * The module tabs, their fixed order and their address slugs. A module may leave a tab out, and shows Q&A only when its
+ * manifest names it;
  * it never reorders the rest. The address carries the slug of the visible label, so Tools &
  * Products is `?tab=tools-products`; the old `?tab=tools` keeps working as an alias.
  */
@@ -10,6 +11,7 @@ import { slugify } from '@/components/grammar/url/recordUrl'
 export const MODULE_TAB_ORDER = [
   'visual',
   'learn',
+  'qa',
   'workshop',
   'exercises',
   'references',
@@ -22,6 +24,7 @@ export type ModuleTabValue = (typeof MODULE_TAB_ORDER)[number]
 export const MODULE_TAB_LABEL: Record<ModuleTabValue, string> = {
   visual: 'Visual',
   learn: 'Learn',
+  qa: 'Q&A',
   workshop: 'Workshop',
   exercises: 'Exercises',
   references: 'References',
@@ -44,7 +47,7 @@ export function moduleTabFromParam(param: string | null | undefined): ModuleTabV
   return hit ?? null
 }
 
-/** Puts tabs in the fixed order; a tab that is not one of the six keeps its place after them. */
+/** Puts tabs in the fixed order; a tab that is not one of these keeps its place after them. */
 export function orderModuleTabs<T extends { value: string }>(tabs: readonly T[]): T[] {
   const rank = (v: string) => {
     const i = (MODULE_TAB_ORDER as readonly string[]).indexOf(v)
