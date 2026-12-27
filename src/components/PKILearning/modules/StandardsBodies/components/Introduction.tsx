@@ -383,7 +383,8 @@ const Step2GovVsNonGov: React.FC = () => (
               Standard proposals for the two KEMs have been submitted and the two signature
               algorithms are under review; no standardization date is published. The July 2023
               national master plan (NIS and the Ministry of Science and ICT) targets 2035 for
-              spreading PQC; a 2026 NIS guidebook moves the date for critical systems up to 2031.
+              spreading PQC. Press reports of November 2026 say a draft NIS guidebook moves the date
+              for critical systems up to 2031.
             </p>
           </div>
           <div className="py-3">
