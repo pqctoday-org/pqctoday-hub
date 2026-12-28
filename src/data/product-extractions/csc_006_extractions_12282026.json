@@ -110,5 +110,58 @@
       "backend": "remote",
       "generated_at": "2026-12-28"
     }
+  },
+  {
+    "platform_name": "Typage",
+    "category": "Disk and File Encryption Software",
+    "product_name": "Typage",
+    "product_brief": "Encryption software generating post-quantum hybrid identities by default and encrypting to recipients, like age v1.4.0.",
+    "pqc_support": "Yes — post-quantum hybrid identities by default and mlkem768p256tagv2 stanzas in v0.4.0",
+    "pqc_capability_description": "v0.4.0 generates post-quantum hybrid identities (AGE-SECRET-KEY-PQ-1...) by default via generateIdentity and refuses to mix post-quantum and classic recipients (encrypting to both throws). age1tagpq1... recipients produce mlkem768p256tagv2 stanzas, requiring age-plugin-yubikey v0.6.0 or later to decrypt.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "X25519, ML-KEM-768 (mlkem768p256tagv2), P-256 (p256tagv2)",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Unknown",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "v0.4.0",
+    "release_date": "2026-12-20",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Unknown",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Breaking changes in v0.4.0: generateIdentity returns a post-quantum hybrid identity; generateX25519Identity is deprecated; encrypting to both post-quantum and classic recipients throws; decrypting p256tagv2 and mlkem768p256tagv2 stanzas needs age-plugin-yubikey v0.6.0 or later.",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "api",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "Typage now generates post-quantum hybrid identities by default and refuses to mix post-quantum and classic recipients, like age v1.4.0.",
+      "PQC Capability Description": "age1tag1... and age1tagpq1... recipients produce p256tagv2 and mlkem768p256tagv2 stanzas. Decrypting them needs age-plugin-yubikey v0.6.0 or later.",
+      "Latest Version": "v0.4.0 with post-quantum by default Latest Latest FiloSottile released this 20 Dec 18:27 v0.4.0 407bc3a",
+      "Release Date": "Page dates (from the page markup): <relative-time datetime> 2026-12-20",
+      "Crypto Primitives": "generateX25519Identity is deprecated. Encrypting to both post-quantum and classic recipients throws. age1tag1... and age1tagpq1... recipients produce p256tagv2 and mlkem768p256tagv2 stanzas.",
+      "Hybrid KEM Support": "generateIdentity returns a post-quantum hybrid identity ( AGE-SECRET-KEY-PQ-1... )."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
   }
 ]

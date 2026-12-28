@@ -104,5 +104,55 @@
       "backend": "remote",
       "generated_at": "2026-12-28"
     }
+  },
+  {
+    "platform_name": "QSE qREK",
+    "category": "Post-Quantum Cryptography Libraries",
+    "product_name": "QSE qREK",
+    "product_brief": "Re-encryption key bridge for legacy systems migrating to post-quantum cryptography.",
+    "pqc_support": "Partial — press release only: claims Hybrid RSA+ML-KEM, ECC+ML-KEM, and Pure PQC modes, wrapping legacy RSA/ECC payloads in ML-KEM envelopes",
+    "pqc_capability_description": "Ships with Hybrid envelopes (wrapping legacy RSA/ECC-encrypted payloads in ML-KEM envelopes), edge proxy re-encryption, hardware-enforced policy engine, migration telemetry, and a Linux entropy daemon. Supports Hybrid RSA+ML-KEM, ECC+ML-KEM, and Pure PQC modes with a CNSA 2.0 migration profile.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "RSA, ECC, ML-KEM, SHA-256",
+    "key_management_model": "Hardware-enforced per-tenant, per-jurisdiction key handling and rotation policies with proxy re-encryption and hybrid envelopes",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Proxy re-encryption bridge with KMIP, REST, and gRPC sidecar interfaces, hardware-enforced policy engine, and Linux entropy daemon",
+    "infrastructure_layer": "Security Stack, Hardware, Network",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Linux (qrek-linux-entropy-daemon), KMIP, REST, gRPC sidecar",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Migration telemetry providing live dashboards of remaining classical-crypto exposure across the estate",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Entropy daemon fetches 256 quantum-random bytes per batch from QSE’s Entropy API over TLS, optionally mixes with local randomness (with SHA-256 fingerprint logged for audit), and writes to the Linux kernel random pool via /dev/random",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Supports incremental migration without re-issuing data or full data re-encryption events on petabyte estates, maintains interoperability with non-PQC counterparties, and aims to cut PQC migration timelines from years to months",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "Wrap legacy RSA/ECC-encrypted payloads in ML-KEM envelopes without re-issuing data.",
+      "PQC Capability Description": "Hybrid RSA+ML-KEM · ECC+ML-KEM · Pure PQC",
+      "Crypto Primitives": "Wrap legacy RSA/ECC-encrypted payloads in ML-KEM envelopes without re-issuing data."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
   }
 ]
