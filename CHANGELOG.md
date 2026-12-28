@@ -47,6 +47,7 @@ Twenty-two more lessons gain a checked Q&A tab, every Q&A tab is now grouped by 
 ### Fixed
 
 - **Lesson facts brought up to December 2026** [view:/learn] [persona:architect] [persona:ops] [persona:developer] [persona:grc]: corrected facts that had changed or were wrong, including ICANN's reassessment of its DNSSEC root key plan, Microsoft's post-quantum targets, ETSI's algorithm recommendations and the 2026 SBOM standard edition.
+- **Korean and guidance-only algorithms are no longer labelled Final** [view:/algorithms] [persona:architect] [persona:developer] [persona:researcher]: the winners of Korea's competition, and algorithms listed only in national guidance, now show a status that says so.
 - **Eight technical posters corrected** [view:/learn] [persona:architect] [persona:ops] [persona:developer]: the DNSSEC, digital ID, software supply chain, network security, OT, AI security, SBOM and PKI enrollment posters now match their lessons.
 
 ### Data
