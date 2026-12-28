@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:5ab08321-f8ee-42e7-8a40-ed985fd4628f",
+  "serialNumber": "urn:uuid:a7f59bda-59ec-4ba3-9f35-92cd30cbc429",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-24T00:00:00.000Z",
+    "timestamp": "2026-12-28T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -7971,7 +7971,7 @@
           "primitive": "other"
         }
       },
-      "description": "PQC is not currently enabled for this specific product but is part of a broader Microsoft Quantum Safe Program (QSP). As of June 30, 2026, Microsoft accelerated the QSP roadmap: the goal is now to transition products and services to PQC by 2029, a four-year pull-forward from the previously stated 2033 full-transition target. Foundational components like SymCrypt already support ML-KEM and ML-DSA, which underpin future service updates including identity services such as Entra.",
+      "description": "PQC is not currently enabled for this specific product but is part of a broader Microsoft Quantum Safe Program (QSP). In December 2026 Microsoft moved its company-wide target for critical products and services from 2029 to the end of 2027 (Microsoft Security Blog, December 18, 2026). Foundational components like SymCrypt already support ML-KEM and ML-DSA, which underpin future service updates including identity services such as Entra.",
       "externalReferences": [
         {
           "type": "website",
@@ -8112,7 +8112,7 @@
           "primitive": "other"
         }
       },
-      "description": "PQC capabilities are previewed for Windows Insiders and Linux via SymCrypt updates supporting ML-KEM and ML-DSA. Microsoft Entra authentication is identified as a core infrastructure service for quantum safety transition. Full maturity expected by 2033, with early adoption starting in 2029 using hybrid or direct PQC approaches.",
+      "description": "PQC capabilities are previewed for Windows Insiders and Linux via SymCrypt updates supporting ML-KEM and ML-DSA. Microsoft Entra authentication is identified as a core infrastructure service for quantum safety transition. Microsoft's passkey FAQ targets the full quantum-safe transition of Entra authentication by 2033. In December 2026 Microsoft moved its company-wide target for critical products and services from 2029 to the end of 2027, without giving a date for Entra.",
       "externalReferences": [
         {
           "type": "website",
@@ -15866,7 +15866,7 @@
           "primitive": "other"
         }
       },
-      "description": "Microsoft's Quantum Safe Program now targets full transition of products and services to post-quantum cryptography by 2029 (accelerated from a prior 2033 target; announced 2026-06-30). Note this is Windows/SymCrypt-platform capability, not an Azure-service-specific claim: ML-KEM and ML-DSA are available via CNG and Certificate functions for Windows Insiders and Linux, and TLS 1.3 hybrid key exchange is enabled in SymCrypt-OpenSSL v1.9.0. As an Azure cloud service specifically, Azure Front Door, Microsoft's global edge service, now negotiates TLS 1.3 hybrid ML-KEM key establishment (X25519MLKEM768 and SecP256r1MLKEM768) with clients (6 November 2026); the post says extending it to connections to Azure services is the next phase. Azure Key Vault Premium and Managed HSM support quantum-resistant AES-256 symmetric key wrapping (AES-KW/AES-GCM/AES-CBC via oct-HSM keys) per CNSA 2.0 guidance; ML-KEM/ML-DSA asymmetric PQC support is not yet documented for Azure Key Vault as of the live Microsoft Learn documentation (updated 2026-07-30).",
+      "description": "In December 2026 Microsoft moved its company-wide target for critical products and services from 2029 to the end of 2027 (announced 2026-12-18). Note this is Windows/SymCrypt-platform capability, not an Azure-service-specific claim: ML-KEM and ML-DSA are available via CNG and Certificate functions for Windows Insiders and Linux, and TLS 1.3 hybrid key exchange is enabled in SymCrypt-OpenSSL v1.9.0. As an Azure cloud service specifically, Azure Front Door, Microsoft's global edge service, now negotiates TLS 1.3 hybrid ML-KEM key establishment (X25519MLKEM768 and SecP256r1MLKEM768) with clients (6 November 2026); the post says extending it to connections to Azure services is the next phase. Azure Key Vault Premium and Managed HSM support quantum-resistant AES-256 symmetric key wrapping (AES-KW/AES-GCM/AES-CBC via oct-HSM keys) per CNSA 2.0 guidance; ML-KEM/ML-DSA asymmetric PQC support is not yet documented for Azure Key Vault as of the live Microsoft Learn documentation (updated 2026-07-30).",
       "externalReferences": [
         {
           "type": "website",
@@ -16676,7 +16676,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
-      "description": "The cited Microsoft Quantum Safe Program post describes a company-wide roadmap: complete transition of Microsoft's services and products by 2033, aiming to enable early adoption of quantum-safe capabilities by 2029. It does not describe a PQC capability or plan specific to Defender for Endpoint.",
+      "description": "In December 2026 Microsoft moved its company-wide target for critical products and services from 2029 to the end of 2027. The announcement does not describe a PQC capability or plan specific to Defender for Endpoint.",
       "externalReferences": [
         {
           "type": "website",
@@ -21854,9 +21854,14 @@
       "name": "Tailscale PQC",
       "version": "v1.102.4",
       "cryptoProperties": {
-        "assetType": "related-crypto-material"
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
       },
-      "description": "Mesh VPN based on WireGuard. Tailscale's documentation states its WireGuard implementation is not post-quantum secure and does not use pre-shared keys, and that it intends to build automatic PSK provisioning and distribution to devices; it documents no post-quantum handshake.",
+      "description": "Mesh VPN based on WireGuard. Since v1.106, two devices that both run v1.106 or later automatically use a hybrid handshake that adds an ephemeral ML-KEM-768 key exchange to WireGuard's X25519. If either device is older, both use the standard WireGuard handshake, which is not post-quantum secure. Tailscale does not use WireGuard pre-shared keys. The connection to its coordination server still uses classical X25519.",
       "externalReferences": [
         {
           "type": "website",
@@ -34976,7 +34981,7 @@
           "primitive": "other"
         }
       },
-      "description": "Microsoft 365 (Exchange Online, Outlook, Teams) is on the Microsoft Quantum Safe Program roadmap. SymCrypt (underlying crypto library) includes ML-KEM/ML-DSA since 2025, but no end-user-facing PQC feature (ML-KEM TLS for Exchange Online, PQC S/MIME) has shipped. Timeline: early adoption by 2029, full completion by 2033.",
+      "description": "Microsoft 365 (Exchange Online, Outlook, Teams) is on the Microsoft Quantum Safe Program roadmap. SymCrypt (underlying crypto library) includes ML-KEM/ML-DSA since 2025, but no end-user-facing PQC feature (ML-KEM TLS for Exchange Online, PQC S/MIME) has shipped. In December 2026 Microsoft moved its company-wide target for critical products and services from 2029 to the end of 2027; no date is given for Microsoft 365.",
       "externalReferences": [
         {
           "type": "website",
