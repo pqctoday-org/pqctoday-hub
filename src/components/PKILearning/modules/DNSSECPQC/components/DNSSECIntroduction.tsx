@@ -272,10 +272,12 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             <em> proposal</em> for the next algorithm rollover is classical: generate an ECDSA Root
             KSK (the root zone&apos;s key signing key, at the top of the chain of trust) in{' '}
             <strong>2027</strong> and complete RSA key decommissioning in <strong>2030</strong>.
-            After public comment, ICANN said in May 2026 that it will proceed as proposed. This is
-            separate from the RSA-to-RSA rollover to KSK-2024, which began signing the root zone on
-            11 October 2026. For a possible later rollover, Verisign&apos;s December 2023 comments
-            say the second root algorithm rollover &ldquo;in the mid-2030s may well involve the
+            ICANN said in May 2026 that it would proceed, but on 21 December 2026 it said it is
+            reassessing both the choice of algorithm and the timing, taking into account the work on
+            post-quantum algorithms for DNSSEC. No new dates are published. This is separate from
+            the RSA-to-RSA rollover to KSK-2024, which began signing the root zone on 11 October
+            2026. For a possible later rollover, Verisign&apos;s December 2023 comments say the
+            second root algorithm rollover &ldquo;in the mid-2030s may well involve the
             incorporation of post-quantum cryptography&rdquo;, a dated, conditional scenario rather
             than an ICANN/IANA plan or a forecast. Every level of the chain needs PQ support before
             the downgrade-safety design above is fully post-quantum-secure, though the order in

@@ -80,10 +80,12 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-82 Rev. 3'),
     getStandard('NIST-IR-8259A'),
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('AmphiKey-A-Dual-Mode-Secure-Authenticated-Key-Encapsulation'),
     getStandard('Benchmarking-NIST-Standardised-ML-KEM-and-ML-DSA-on-ARM-Cort'),
     getStandard('CISA-Quantum-Readiness-Roadmap'),
     getStandard('Exploring-Side-Channel-Protections-in-Hardware-Implementatio'),
     getStandard('NIST CSWP 39'),
+    getStandard('NISTIR-7628-Revision-1-Guidelines-for-Smart-Grid-Cybersecuri'),
     getStandard('NTT-Algorithm-Targeted-NTT-Hardware-Acceleration-for-PQC'),
     getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
     getStandard('RFC-9958'),

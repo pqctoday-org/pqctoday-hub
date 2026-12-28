@@ -41,10 +41,13 @@ export const content: ModuleContent = {
     getStandard('CycloneDX-v1-6-JSON-Reference'),
     getStandard('CycloneDX-v1-6-Released'),
     getStandard('FDA-Cybersecurity-in-Medical-Devices-Premarket-Guidance-2023'),
+    getStandard('Minimum-Requirements-for-Vulnerability-Exploitability-eXchan'),
     getStandard('NIST SP 800-53'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
     getStandard('SBOM-Sharing-Primer'),
     getStandard('SLSA-Frequently-asked-questions'),
     getStandard('SaaSBOM'),
+    getStandard('When-to-Issue-VEX-Information'),
   ],
 
   algorithms: [],

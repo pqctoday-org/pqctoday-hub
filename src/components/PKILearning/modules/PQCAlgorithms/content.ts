@@ -37,6 +37,7 @@ export const content: ModuleContent = {
     // Sources of the answers in the "Common questions" blocks and the Q&A tab.
     getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
     getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
     getStandard('FIPS 186-5'),
     getStandard('NIST-FIPS140-3-IG-PQC'),
     getStandard('NIST-SP-800-152'),

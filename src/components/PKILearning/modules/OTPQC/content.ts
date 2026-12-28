@@ -86,6 +86,7 @@ export const content: ModuleContent = {
     getStandard('EU-Roadmap-on-PQC-Frequently-Asked-Questions'),
     getStandard('Guide-to-IPsec-VPNs'),
     getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8105'),
     getStandard('NIST-SP-800-193'),
     getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
     getStandard('RFC 8784'),

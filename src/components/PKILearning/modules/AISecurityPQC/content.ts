@@ -57,6 +57,7 @@ export const content: ModuleContent = {
     getStandard('NIST NCCoE SP 1800-38B'),
     getStandard('NIST SP 800-208'),
     getStandard('NIST-Cryptographic-Module-Validation-Program-program-page'),
+    getStandard('OMB-M-26-15'),
     getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
     getStandard('RFC 4998'),
     getStandard('RFC 8725'),

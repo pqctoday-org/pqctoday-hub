@@ -47,6 +47,7 @@ export const content: ModuleContent = {
     getStandard('Guide-to-IPsec-VPNs'),
     getStandard('NIST CSWP 39'),
     getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('NISTIR-7628-Revision-1-Guidelines-for-Smart-Grid-Cybersecuri'),
     getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
     getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),

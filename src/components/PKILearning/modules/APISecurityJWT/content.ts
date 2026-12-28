@@ -69,9 +69,11 @@ export const content: ModuleContent = {
     getStandard('RFC-7638'),
     getStandard('RFC-9110'),
     getStandard('RFC-9958'),
+    getStandard('SEC 1'),
     getStandard('The-Quantum-Leap-Preparing-for-Post-Quantum-Cryptography-Fea'),
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('draft-becker-cnsa2-smime-profile'),
+    getStandard('draft-ietf-httpbis-rfc6265bis-Cookies-HTTP-State-Management'),
   ],
 
   algorithms: [

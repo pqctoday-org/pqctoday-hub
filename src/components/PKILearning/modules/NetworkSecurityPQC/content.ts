@@ -66,6 +66,7 @@ export const content: ModuleContent = {
     getStandard('NIST PQC FAQ'),
     getStandard('NIST SP 800-82 Rev. 3'),
     getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('Post-Quantum-Cryptography-Recommendations-for-TLS-based-Appl'),
     getStandard('RFC-7383'),
     getStandard('RFC-9329'),
     getStandard('RFC-9958'),
