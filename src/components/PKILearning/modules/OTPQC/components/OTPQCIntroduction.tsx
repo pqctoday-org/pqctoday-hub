@@ -569,9 +569,9 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             That is why <strong>PQC stays out of the trip path</strong>. A{' '}
             {lmsH20Bytes.toLocaleString()}
             -byte single-level HSS (one LMS tree) or {mldsa87Bytes.toLocaleString()} B ML-DSA-87
-            signature on every GOOSE frame is neither needed nor practical: neither fits the 1,500
-            bytes a standard Ethernet frame usually carries, and where a symmetric MAC is in use, it
-            is already quantum-safe. The PQC work goes into key distribution, firmware and the
+            signature on every GOOSE frame is neither needed nor practical: neither fits the 1,500 B
+            a standard Ethernet frame usually carries, and where a symmetric MAC is in use, it is
+            already quantum-safe. The PQC work goes into key distribution, firmware and the
             boundary.
           </p>
           <p>
