@@ -71,7 +71,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'draft-ietf-suit-manifest',
     edition:
       'draft-ietf-suit-manifest-38, 4 November 2026 (Internet-Draft, in the RFC Editor queue)',
-    locator: '5.2 Authentication Block; manifest authentication',
+    locator: '5.2 Authentication Block and 8.3; manifest authentication',
   },
   'SC-2.6': {
     id: 'SC-2.6',
@@ -160,9 +160,9 @@ export const SOURCE_CLAIMS = {
   },
   'SC-2.11': {
     id: 'SC-2.11',
-    text: 'ETSI TS 119 312 V2.1.1 says ML-DSA (FIPS 204), SLH-DSA (FIPS 205, only the 192-bit and 256-bit parameter sets, so not SLH-DSA-SHA2-128s), and LMS (RFC 8554) and XMSS (RFC 8391) shall be used as recommended mechanisms; for LMS and XMSS it restricts use to deployment environments where state management can be strictly enforced, such as within a certified Hardware Security Module (HSM). It also recommends using ML-DSA in a hybrid signature scheme.',
-    sourceId: 'ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra',
-    edition: 'ETSI TS 119 312 V2.1.1 (2026-06)',
+    text: 'ETSI TS 119 312 V2.2.1 (December 2026) says ML-DSA (FIPS 204) and SLH-DSA (FIPS 205, only the 192-bit and 256-bit parameter sets, so not SLH-DSA-SHA2-128s) shall be used as recommended mechanisms, and that LMS (RFC 8554) and XMSS (RFC 8391) may be used where the signing entity enforces state management; for LMS and XMSS it restricts use to deployment environments where state management can be strictly enforced, such as within a certified Hardware Security Module (HSM). It also recommends using ML-DSA in a hybrid signature scheme.',
+    sourceId: 'ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra',
+    edition: 'ETSI TS 119 312 V2.2.1 (2026-12)',
     locator: '6.2.2.5 to 6.2.2.7',
   },
   'SC-3.1': {

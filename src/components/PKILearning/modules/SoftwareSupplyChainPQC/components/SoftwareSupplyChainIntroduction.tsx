@@ -150,7 +150,8 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
       >
         <p className="text-muted-foreground">
           TUF and Uptane are two update frameworks that spread trust across several roles and keys.
-          This section reads them from their specifications.
+          Uptane is made for ground vehicles, whose computing units are called electronic control
+          units (ECUs). This section reads them from their specifications.
         </p>
 
         <h3 className="type-block-title">TUF: roles and thresholds</h3>

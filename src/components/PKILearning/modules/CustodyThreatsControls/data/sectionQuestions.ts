@@ -170,18 +170,6 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     ],
   },
   {
-    section: 'mpc-plus-hsm',
-    id: 'team-choose-chain-multisig-over-off-chain',
-    question:
-      'When should a team choose on-chain multisig over off-chain MPC for gas, cross-chain support, and auditability?',
-    answer: [
-      'On-chain multisig fits teams needing publicly verifiable smart-contract rules, while off-chain MPC fits multi-chain operations seeking lower transaction overhead and flexible signer changes.',
-      'Safe explains that on-chain smart accounts define multi-signature authorization, access control, and validation rules directly in programmable contract code across Ethereum and EVM-compatible networks.',
-      'Fireblocks notes that multi-sig lacks a universal standard across blockchains and requires on-chain transactions to change signers, whereas MPC works consistently across chains off-chain.',
-      'Securosys adds that off-chain multi-party approval workflows can reduce transaction fees and improve privacy compared with multi-signature checks performed directly on-chain.',
-    ],
-  },
-  {
     section: 'signing-authority',
     id: 'institutional-custody-controls-needed-beyond-simple-2',
     question: 'Why are institutional custody controls needed beyond a simple 2-of-3 multisig?',

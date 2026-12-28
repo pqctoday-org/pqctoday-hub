@@ -30,7 +30,7 @@ export const content: ModuleContent = {
     getStandard('RFC 9802'),
     getStandard('RFC 9980'),
     getStandard('RFC 9580'),
-    getStandard('ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra'),
+    getStandard('ETSI-TS-119-312-V2-2-1-Electronic-Signatures-and-Trust-Infra'),
     getStandard('Uptane-Standard-2-1-0'),
     getStandard('TUF-Specification-v1-0-37'),
     getStandard('NIST-SP-800-193'),

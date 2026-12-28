@@ -139,8 +139,9 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
               CDN-to-origin pools, API gateways, and cross-region service meshes (Envoy/Istio) are
               configured independently. An external scanner showing{' '}
               <code className="text-xs">0x11EC</code> at the CDN does not verify the origin leg. As
-              of December 2026 CloudFront cannot use hybrid key exchange to origins, and Google load
-              balancers offer it on client connections only, so record those legs as gaps.
+              of December 2026 CloudFront cannot use hybrid key exchange to origins, Google load
+              balancers offer it on client connections only, and Azure Front Door’s key exchange
+              policy does not configure the origin connection, so record those legs as gaps.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
@@ -222,8 +223,8 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
               key (2048, 3072, or 4096 bits), with no documented KMIP endpoint. As of December 2026,
               Microsoft’s key-type pages for both list RSA, EC and symmetric keys, but no ML-KEM,
               ML-DSA or SLH-DSA. Across all three clouds, verify active FIPS 140-3 CMVP
-              certificates: NIST moved FIPS 140-2 validations to Historical status in September
-              2026.
+              certificates: NIST moved FIPS 140-2 validations to its Historical list in September
+              2026, so federal agencies may keep using those modules in existing systems only.
             </p>
           </div>
         </div>
