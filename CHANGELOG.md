@@ -31,7 +31,7 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.259.0] - 2026-12-28
 
-Twenty-two more lessons gain a checked Q&A tab, every Q&A tab is now grouped by what you want to know, and outdated facts in lessons, product records and eight technical posters are corrected to December 2026.
+Twenty-two more lessons gain a checked Q&A tab, every Q&A tab is now grouped by what you want to know, 22 lesson videos are remade, and outdated facts in lessons, product records and eight technical posters are corrected to December 2026.
 
 ### Added
 
@@ -41,6 +41,7 @@ Twenty-two more lessons gain a checked Q&A tab, every Q&A tab is now grouped by 
 ### Changed
 
 - **Q&A tabs grouped by what you want to know** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: questions now sit under six headings by purpose. All groups are open when you arrive, and you can fold the ones you don't need.
+- **22 lesson videos remade** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: the videos of the 22 lessons above have a cleaner narration without cut-off words, and eight of them now give the corrected facts.
 - **The Assistant answers from 65 lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: it can now use the checked answers of the 22 new lessons, and it no longer answers a "how do I check" question with the definition of a word.
 
 ### Fixed
