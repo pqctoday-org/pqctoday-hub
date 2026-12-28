@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { EmptyState, Expander, roleButtonClass } from '@/components/grammar'
 import { findLibraryItemByRef } from '@/data/libraryData'
-import { lessonQaAnchor, lessonQaFor, type LessonQa } from '@/data/lessonQa'
+import { QA_INTENTS, lessonQaAnchor, lessonQaFor, type LessonQa } from '@/data/lessonQa'
 import { formatDate } from '@/lib/format'
 import { MANIFEST_BY_ID } from '../manifest/registry'
 
@@ -60,8 +60,8 @@ function Answer({ qa, onOpenSection }: { qa: LessonQa } & Pick<ModuleQaTabProps,
 }
 
 /**
- * The Q&A tab: questions people ask about the lesson's subject, each with a short answer and the way to the section that
- * explains it in full. `#q-<name>` opens one question.
+ * The Q&A tab: questions people ask about the lesson's subject, grouped by what they want to know, each with a short answer
+ * and the way to the section that explains it in full. `#q-<name>` opens one question.
  */
 export function ModuleQaTab({ moduleId, onOpenSection }: ModuleQaTabProps) {
   const [linked] = useState(() => window.location.hash.replace(/^#/, ''))
@@ -72,15 +72,26 @@ export function ModuleQaTab({ moduleId, onOpenSection }: ModuleQaTabProps) {
   }, [linked])
   if (all.length === 0) return <EmptyState thing="questions" reason="not-reviewed" />
   return (
-    <div className="flex flex-col gap-2" data-testid="lesson-qa">
-      {all.map((qa) => {
-        const anchor = lessonQaAnchor(qa.id)
+    <div className="flex flex-col gap-6" data-testid="lesson-qa">
+      {QA_INTENTS.map(({ id, label }) => {
+        const group = all.filter((qa) => qa.intent === id)
+        if (group.length === 0) return null
         return (
-          <div key={qa.id} id={anchor} className="scroll-mt-20">
-            <Expander title={qa.question} defaultOpen={linked === anchor} printOpen>
-              <Answer qa={qa} onOpenSection={onOpenSection} />
-            </Expander>
-          </div>
+          <section key={id} aria-labelledby={`qa-group-${id}`} className="flex flex-col gap-2">
+            <h2 id={`qa-group-${id}`} className="type-section-title text-heading">
+              {label} ({group.length})
+            </h2>
+            {group.map((qa) => {
+              const anchor = lessonQaAnchor(qa.id)
+              return (
+                <div key={qa.id} id={anchor} className="scroll-mt-20">
+                  <Expander title={qa.question} defaultOpen={linked === anchor} printOpen>
+                    <Answer qa={qa} onOpenSection={onOpenSection} />
+                  </Expander>
+                </div>
+              )
+            })}
+          </section>
         )
       })}
     </div>
