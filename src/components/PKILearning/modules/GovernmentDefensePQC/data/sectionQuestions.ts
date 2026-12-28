@@ -29,7 +29,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'cnsa-suite',
     id: 'european-asian-governments-funding-quantum-key-distribution',
     question:
-      'Why are European and Asian governments funding Quantum Key Distribution networks while NSA and NCSC advise against QKD?',
+      'Why are European and Asian governments funding Quantum Key Distribution networks while the UK NCSC advises against QKD?',
     answer: [
       'The UK National Cyber Security Centre rejects Quantum Key Distribution (QKD), physics-based key sharing, for government and military use because it lacks authentication.',
       'NCSC states that QKD must be paired with other quantum-resistant cryptography and that mathematical post-quantum cryptography is the best mitigation against quantum computers.',

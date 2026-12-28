@@ -273,7 +273,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'AWS KMS, Google Cloud KMS, Thales Luna, and Entrust nShield hardware security modules (HSMs) support post-quantum keys, while Azure Key Vault lists only classical keys.',
       'AWS documents that AWS KMS supports both FIPS 203 ML-KEM keys for key establishment and FIPS 204 ML-DSA keys for post-quantum digital signatures.',
       'Google Cloud documents that Cloud KMS supports ML-KEM-768, ML-KEM-1024, hybrid X-Wing, and software-protected ML-DSA signing keys.',
-      'Microsoft lists only RSA, elliptic curve, and AES symmetric keys for Azure Key Vault, whereas Thales Luna 7.9.0 adds ML-KEM and Entrust nShield v13.9 adds both.',
+      'Microsoft lists only RSA, elliptic curve, and AES symmetric keys for Azure Key Vault, whereas Thales Luna firmware 7.9.0 and Entrust nShield v13.9 support both ML-KEM and ML-DSA.',
     ],
   },
   {

@@ -175,7 +175,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How does enrolling a post-quantum certificate differ from renewing a standard HTTPS certificate?',
     answer: [
-      'Yes. Enrolling a post-quantum certificate can require new post-quantum roots, updated libraries and compatible relying parties, unlike renewing an HTTPS certificate on an existing classical chain.',
+      'Enrolling a post-quantum certificate can require new post-quantum roots, updated libraries and compatible relying parties, unlike renewing an HTTPS certificate on an existing classical chain.',
       'RFC 9958 notes that post-quantum signatures affect certificates, certification authorities, certificate management protocols, Hardware Security Modules (HSMs), and trust anchors.',
       'The UK National Cyber Security Centre states that migrating an enterprise Public Key Infrastructure (PKI) requires creating a new post-quantum root and issuing new certificates.',
       'Smallstep notes that end-to-end post-quantum authentication requires every signature up to the trust anchor and every verifying service to support the new algorithm.',
