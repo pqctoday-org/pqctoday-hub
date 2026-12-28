@@ -111,7 +111,7 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     roadmapYear: 2025,
     hardwareOffload: true,
     notes:
-      'PAN-OS 12.1 Orion adds a quantum readiness inventory, cipher translation and new NGFW models built to decrypt and inspect PQC-encrypted traffic. The Palo Alto Networks pages cited here do not say that decryption supports ML-DSA; PAN-OS 12.1 can generate ML-DSA certificates.',
+      'PAN-OS 12.1 Orion adds a quantum readiness inventory, cipher translation (the firewall translates between post-quantum and classical encryption) and new NGFW models built to decrypt and inspect PQC-encrypted traffic. The Palo Alto Networks pages cited here do not say that decryption supports ML-DSA; PAN-OS 12.1 can generate ML-DSA certificates.',
   },
   {
     id: 'fortinet-fortigate',
@@ -139,7 +139,7 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     hybridSupport: false,
     hardwareOffload: false,
     notes:
-      'Junos OS 25.4R1 adds ML-DSA-87 signatures for software images only, not for TLS or IKE. For IPsec, Juniper documents post-quantum pre-shared keys (RFC 8784); an ML-KEM hybrid IKEv2 key exchange is not yet shipping as of Junos OS 26.2R1. No public Juniper PQC roadmap was found (checked December 2026).',
+      'Junos OS 25.4R1 adds ML-DSA-87 signatures for software images only, not for TLS or IKE. For IPsec, Juniper documents post-quantum pre-shared keys (RFC 8784), long secret keys that both VPN peers must already hold; an ML-KEM hybrid IKEv2 key exchange is not yet shipping as of Junos OS 26.2R1. No public Juniper PQC roadmap was found (checked December 2026).',
   },
   {
     id: 'check-point',
@@ -277,9 +277,9 @@ export const INSPECTION_CHALLENGES: InspectionChallenge[] = [
     title: 'Certificate Size and Middlebox Buffers',
     severity: 'critical',
     description:
-      'Many network devices (firewalls, IDS/IPS, WAFs, DLP) inspect TLS certificate chains, and larger certificates may exceed buffer sizes or parsing limits (Applied Quantum PQC Migration Framework v2.1, Activity 6.1). The framework adds that many middleboxes have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates. An ML-DSA-65 certificate holds a 1,952 B public key and a 3,309 B signature (FIPS 204 Table 2), at least 5.3KB together; in an IETF C509 draft example, a two-certificate ML-DSA-65 TLS chain is 11,869 B against 2,656 B for an RSA chain.',
+      'Many network devices (firewalls, IDS/IPS, WAFs, DLP) inspect TLS certificate chains, and larger certificates may exceed buffer sizes or parsing limits (Applied Quantum PQC Migration Framework v3.0, Activity 6.1). The framework adds that many middleboxes have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates. An ML-DSA-65 certificate holds a 1,952 B public key and a 3,309 B signature (FIPS 204 Table 2), 5,261 B together before any other field; in an IETF C509 draft example, a two-certificate ML-DSA-65 TLS chain is 11,869 B against 2,656 B for an RSA chain.',
     mitigation:
-      'Test every middlebox on every production network path (Applied Quantum PQC Migration Framework v2.1, Phase 6). This module also suggests updating NGFW firmware to support dynamic certificate buffer allocation and auditing all inspection policies for buffer size limits. A minimum buffer size of 16KB is this module’s own engineering figure, not a vendor or standards value.',
+      'Test every middlebox on every production network path (Applied Quantum PQC Migration Framework v3.0, Phase 6). This module also suggests updating NGFW firmware to support dynamic certificate buffer allocation and auditing all inspection policies for buffer size limits. A minimum buffer size of 16KB is this module’s own engineering figure, not a vendor or standards value.',
     affectedVendors: ['cisco-firepower', 'check-point', 'sonicwall', 'sophos-xgs'],
   },
   {
@@ -299,7 +299,7 @@ export const INSPECTION_CHALLENGES: InspectionChallenge[] = [
     description:
       'Larger PQC TLS records (up to 16KB) can fragment across multiple TCP segments. Some DPI engines reassemble IP fragments but not TLS record fragments, causing inspection failures or incorrect protocol classification.',
     mitigation:
-      'Enable TLS record reassembly in NGFW inspection profiles. Set maximum TCP segment size (MSS) limits to account for PQC overhead. Update application identification signatures to recognize hybrid TLS codepoints.',
+      'Enable TLS record reassembly in NGFW inspection profiles. Set maximum TCP segment size (MSS) limits on tunnel links to avoid IP fragmentation; a lower MSS does not keep a large TLS record in one segment. Update application identification signatures to recognize hybrid TLS codepoints.',
     affectedVendors: ['cisco-firepower', 'palo-alto-ngfw', 'check-point', 'juniper-srx'],
   },
   {
@@ -319,7 +319,7 @@ export const INSPECTION_CHALLENGES: InspectionChallenge[] = [
     description:
       'Online Certificate Status Protocol (OCSP) stapling responses contain certificate signatures. An ML-DSA-65 signature alone is 3,309 B (FIPS 204 Table 2), against 64 B for a raw ECDSA P-256 signature, so a stapled response grows by more than 3,000 B and may exceed size limits on older firewalls.',
     mitigation:
-      'Update TLS extension size limits in NGFW configuration. Evaluate CRLite or short-lived certificate approaches to avoid OCSP stapling overhead. Monitor TLS handshake failures for OCSP size issues during transition.',
+      'Update TLS extension size limits in NGFW configuration. Evaluate CRLite (a compact list of revoked certificates that Firefox downloads in advance) or short-lived certificate approaches to avoid OCSP stapling overhead. Monitor TLS handshake failures for OCSP size issues during transition.',
     affectedVendors: ['cisco-firepower', 'sonicwall', 'sophos-xgs'],
   },
   {
@@ -361,7 +361,7 @@ export const ZTNA_COMPONENTS: ZeroTrustComponent[] = [
   },
   {
     id: 'policy-engine',
-    name: 'Policy Engine / PEP',
+    name: 'Policy Engine / Policy Enforcement Point (PEP)',
     description:
       'Policy Enforcement Point that evaluates access requests against ZTNA policies in real-time.',
     pqcMigrationPath: 'hybrid',
@@ -414,7 +414,7 @@ export const IDS_RULE_CATEGORIES: IDSRuleCategory[] = [
     id: 'cert-size-anomaly',
     name: 'Certificate Size Threshold Anomalies',
     description:
-      'Alert on TLS Certificate messages where the certificate chain exceeds a size threshold that you set above your classical chains; the example thresholds below (4096 and 8192 B) are illustrations, not standard values. TLS 1.3 encrypts the Certificate message, so this rule works only where the sensor sees decrypted traffic (behind a TLS-inspecting proxy, or from server or endpoint logs). Identifies PQC certs, certificate stuffing attacks, and misconfigured chains.',
+      'Alert on TLS Certificate messages where the certificate chain exceeds a size threshold that you set above your classical chains; the example thresholds of 4096 and 8192 B are illustrations, not standard values. TLS 1.3 encrypts the Certificate message, so this rule works only where the sensor sees decrypted traffic (behind a TLS-inspecting proxy, or from server or endpoint logs). Identifies PQC certs, certificate stuffing attacks, and misconfigured chains.',
     examplePatterns: [
       'TLS Certificate record size > 4096 B (example threshold)',
       'TLS Certificate record size > 8192 B (example threshold)',

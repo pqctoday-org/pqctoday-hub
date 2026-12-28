@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Link } from 'react-router'
@@ -33,8 +34,9 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             9364/BCP 237 lists the DNSSEC RFCs) adds cryptographic signatures to DNS answers. A
             resolver that validates DNSSEC can prove a DNS record came from the zone&apos;s real
             owner and was not altered or forged in transit &mdash; it chains trust from the DNS
-            root, through each delegated zone&apos;s <strong>DS</strong> record, down to the{' '}
-            <strong>DNSKEY</strong>/<strong>RRSIG</strong> pair that signs the actual answer.
+            root, through each delegated zone&apos;s <strong>DS</strong> record (a fingerprint of
+            the child zone&apos;s key), down to the zone&apos;s public key (<strong>DNSKEY</strong>)
+            and the signature (<strong>RRSIG</strong>) on the actual answer.
           </p>
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
             <h4 className="type-block-title text-primary mb-1">
@@ -54,6 +56,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             &mdash; exactly the problems Shor&apos;s algorithm breaks.
           </p>
         </div>
+        <SectionQuestions section="dnssec-basics" />
       </section>
 
       {/* Section 2: ML-DSA-44 & Algorithm 18 */}
@@ -92,9 +95,10 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             >
               IANA registry
             </a>{' '}
-            currently records MAY for signing, validation, and implementation; that assignment is
-            not a standards-track approval or a general recommendation. Its reference remains draft
-            version 03, which the current version says uses the same codepoint.{' '}
+            currently records MAY (allowed but optional) for signing, validation, and
+            implementation; that assignment is not a standards-track approval or a general
+            recommendation. Its reference remains draft version 03, which the current version says
+            uses the same codepoint.{' '}
             <a
               className="text-primary underline"
               href="https://www.rfc-editor.org/rfc/rfc9904.html"
@@ -137,10 +141,11 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             >
               RFC 9715
             </a>{' '}
-            recommends up to 1,400 B. Responses over that limit need another transport, normally TCP
-            &mdash; a real operational cost, not just a theoretical one. Signature size is one of
-            several open migration challenges alongside compatibility and downgrade protection; the
-            specification remains an individual draft rather than a working-group-adopted standard.
+            recommends up to 1,400 B. Responses over that limit need another transport, normally
+            TCP, which costs an extra round trip to set up and makes clients and servers keep track
+            of connections. Signature size is one of several open migration challenges alongside
+            compatibility and downgrade protection; the specification remains an individual draft
+            rather than a working-group-adopted standard.
           </p>
           <p>
             DNSKEY responses are larger still: they carry the 1,312 B public key plus a 2,420 B
@@ -155,14 +160,16 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             </div>
             <p className="text-xs text-muted-foreground">
               RFC 6840 says validators should accept any single valid signature path. A validator
-              that does this is called lenient. If a zone is signed with <em>both</em> ML-DSA-44 and
-              a quantum-vulnerable algorithm, a future quantum attacker could strip the ML-DSA-44
+              that does this is called lenient. Zones will need to publish classical signatures for
+              older resolvers for years. If a zone is signed with <em>both</em> ML-DSA-44 and a
+              quantum-vulnerable algorithm, a future quantum attacker could strip the ML-DSA-44
               RRSIG and have a lenient validator accept the forged classical one instead. The
               draft&apos;s own fix: a validator that requires ML-DSA-44 whenever the zone&apos;s DS
               record advertises it avoids the downgrade.
             </p>
           </div>
         </div>
+        <SectionQuestions section="mldsa44-mechanism" />
       </section>
 
       {/* Section 3: Cloudflare's Real Pilot */}
@@ -200,10 +207,10 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             </div>
           </div>
           <p>
-            1.1.1.1 also requires a valid post-quantum path when the parent zone&apos;s DS records
-            signal ML-DSA-44. This is Cloudflare&apos;s local policy, not yet normal DNSSEC
-            behavior. It is post-quantum secure only if the protection reaches from the trust anchor
-            through every delegation.
+            1.1.1.1 also requires a valid post-quantum path when the parent zone&apos;s DS records,
+            which hold a fingerprint of the child zone&apos;s key, signal ML-DSA-44. This is
+            Cloudflare&apos;s local policy, not yet normal DNSSEC behavior. It is post-quantum
+            secure only if the protection reaches from the trust anchor through every delegation.
           </p>
           <p className="text-xs text-muted-foreground">
             See the{' '}
@@ -216,6 +223,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             for the full, continuously-tracked deployment record behind this claim.
           </p>
         </div>
+        <SectionQuestions section="cloudflare-pilot" />
       </section>
 
       {/* Section 4: What's Still Missing */}
@@ -262,11 +270,12 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             to adopt algorithm 18. Keep that distinct from the DNS root zone&apos;s own algorithm
             rollovers. ICANN&apos;s published
             <em> proposal</em> for the next algorithm rollover is classical: generate an ECDSA Root
-            KSK in <strong>2027</strong> and complete RSA key decommissioning in{' '}
-            <strong>2030</strong>. After public comment, ICANN said in May 2026 that it will proceed
-            as proposed. This is separate from the RSA-to-RSA rollover to KSK-2024 that began on 11
-            October 2026. For a possible later rollover, Verisign&apos;s December 2023 comments say
-            the second root algorithm rollover &ldquo;in the mid-2030s may well involve the
+            KSK (the root zone&apos;s key signing key, at the top of the chain of trust) in{' '}
+            <strong>2027</strong> and complete RSA key decommissioning in <strong>2030</strong>.
+            After public comment, ICANN said in May 2026 that it will proceed as proposed. This is
+            separate from the RSA-to-RSA rollover to KSK-2024, which began signing the root zone on
+            11 October 2026. For a possible later rollover, Verisign&apos;s December 2023 comments
+            say the second root algorithm rollover &ldquo;in the mid-2030s may well involve the
             incorporation of post-quantum cryptography&rdquo;, a dated, conditional scenario rather
             than an ICANN/IANA plan or a forecast. Every level of the chain needs PQ support before
             the downgrade-safety design above is fully post-quantum-secure, though the order in
@@ -279,10 +288,12 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             MTL mode), Falcon, XMSS, and LMS as DNSSEC candidates. The Fregly SLH-DSA-MTL draft -06
             expired on 1 October 2026, and it was an individual draft, never a standard. The Fregly
             and Kaizer drafts explore <em>Merkle Tree Ladder</em> mode with SLH-DSA and ML-DSA
-            respectively to shrink per-query signature cost. These remain individual drafts without
-            IETF working-group adoption.
+            respectively to shrink per-query signature cost: one signature covers many records, and
+            most answers carry only a short hash proof. These remain individual drafts without IETF
+            working-group adoption.
           </p>
         </div>
+        <SectionQuestions section="whats-missing" />
       </section>
 
       {/* CTA */}

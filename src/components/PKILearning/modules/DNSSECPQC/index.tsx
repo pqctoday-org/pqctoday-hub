@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Ruler, GitCompareArrows, ListChecks } from 'lucide-react'
 import { DNSSECIntroduction } from './components/DNSSECIntroduction'
@@ -59,6 +60,7 @@ const PARTS: WorkshopPart[] = [
 export const DNSSECPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="DNSSEC & Post-Quantum Signatures"
     description="How DNS Security Extensions are moving to post-quantum signatures, grounded in Cloudflare's real 2026-09-10 deployment."
     learn={(api) => <DNSSECIntroduction onNavigateToSimulate={() => api.goToWorkshop()} />}

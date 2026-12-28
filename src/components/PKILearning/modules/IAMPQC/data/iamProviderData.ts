@@ -78,7 +78,7 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
       'ISO 27001',
     ],
     notes:
-      'Our product catalog records no post-quantum support for Okta Workforce Identity yet. The dates come from Okta’s roadmap of 16 December 2026 and are plans, not commitments.',
+      'Our product catalog records no post-quantum support for Okta Workforce Identity yet. Okta’s roadmap of 16 December 2026 plans post-quantum key exchange and post-quantum token signatures by the end of 2027. These are plans, not commitments.',
   },
   {
     id: 'microsoft-entra',
@@ -117,7 +117,7 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
     roadmapYear: null,
     certifications: ['FIPS 140-3 (Bouncy Castle FIPS)', 'SOC 2 Type II', 'ISO 27001'],
     notes:
-      'Our product catalog lists PingFederate 13.0.3 with FIPS 140-3 validation via Bouncy Castle FIPS and records no post-quantum support.',
+      'Our product catalog lists PingFederate 13.0.3 with FIPS 140-3 validation via Bouncy Castle FIPS and records no post-quantum support. Ping’s release notes for PingFederate 13.2 (December 2026) report TLS 1.3 hybrid key exchange working with JDK 25.0.5, but not in FIPS mode.',
   },
   {
     id: 'forgerock',
@@ -133,7 +133,8 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
       'We found no published date for post-quantum TLS in Identity Gateway or the ForgeRock SDK.',
     roadmapYear: null,
     certifications: ['FIPS 140-3 (Bouncy Castle FIPS)', 'ISO 27001', 'SOC 2 Type II'],
-    notes: 'ForgeRock is now part of Ping Identity.',
+    notes:
+      'ForgeRock is now part of Ping Identity, and this product has been called PingAM since early 2024.',
   },
   {
     id: 'sailpoint',

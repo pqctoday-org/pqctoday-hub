@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import { KeyEncodingSizingExercise } from '@/components/ui/KeyEncodingSizingExercise'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -35,6 +36,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children
   <section data-section-id={sectionId} className="border-b border-border pb-6 scroll-mt-24">
     <h2 className="type-section-title mb-3 text-heading">{title}</h2>
     <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+    <SectionQuestions section={sectionId} />
   </section>
 )
 
@@ -115,7 +117,9 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           <strong>cryptographic chain of trust</strong> from hardware power-on through the OS
           kernel. Each stage must be verified by a trusted key before it executes. The hierarchy is:
           Platform Key (PK) &rarr; Key Exchange Key (KEK) &rarr; Authorized Signature Database (db)
-          &rarr; Bootloader/Kernel signatures.
+          → Bootloader/Kernel signatures. Beside db, the revoked signatures database (dbx) lists
+          items that are no longer trusted and may not be loaded, and a Machine Owner Key (MOK) is a
+          key that the machine owner or administrator controls, used by the shim bootloader.
         </p>
 
         <div className="bg-status-error/5 rounded-lg p-4 border border-status-error/20">
@@ -380,12 +384,13 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           <p className="text-xs text-muted-foreground">
             One possible transition pattern is a firmware image that carries both an RSA-2048 and an
             ML-DSA-65 signature: systems that cannot check ML-DSA verify the RSA one, and newer
-            systems verify the ML-DSA one. UEFI Secure Boot does not offer this today: the UEFI 2.11
-            Secure Boot rules use RSA to authorize changes to the Secure Boot variables and name no
-            ML-DSA, so it waits for specification and firmware support. Some vendors already
-            dual-sign their own firmware updates (Dell states classical plus LMS). This
-            dual-signature approach requires careful UEFI variable budget planning — the combined
-            overhead is 3,565 B (3,309 B ML-DSA-65 + 256 B RSA-2048) per signed component; with an
+            systems verify the ML-DSA one, or require both to be valid when hybrid protection is
+            wanted. UEFI Secure Boot does not offer this today: the UEFI 2.11 Secure Boot rules use
+            RSA to authorize changes to the Secure Boot variables and name no ML-DSA, so it waits
+            for specification and firmware support. Some vendors already dual-sign their own
+            firmware updates (Dell states classical plus LMS). Both signatures travel with the
+            signed image or update package, not in UEFI variables. The combined overhead is 3,565 B
+            of raw signatures (3,309 B ML-DSA-65 + 256 B RSA-2048) per signed component; with an
             RSA-4096 second signature it is about 3,821 B (3,309 B + 512 B).
           </p>
         </div>
@@ -484,8 +489,10 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               section 8.2 of SP 800-208, but do not need to meet requirements from section 8.1.
             </LabQuote>
             <p className="text-xs text-muted-foreground">
-              ACVP cannot check two of the signer requirements, the ban on exporting a private key
-              and the one-time use of each signing key:
+              If a one-time key signs two different messages, an attacker can forge signatures, and
+              copied keys raise that risk. ACVP cannot check the two signer requirements that
+              prevent this, the ban on exporting a private key and the one-time use of each signing
+              key:
             </p>
             <LabQuote source="ACVP draft-celi-acvp-lms-01, section 6.2.2">
               Many requirements outlined in this section are not testable by ACVP. ACVP does not
@@ -864,7 +871,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               step: 1,
               title: 'TPM RSA AIK signs quote (hardware-backed proof)',
               detail:
-                "The TPM's RSA-2048 AIK produces a quote over PCR values — this proves hardware integrity, but the quantum risk is a forged quote, not an exposed secret.",
+                "The TPM's RSA-2048 attestation identity key (AIK) signs a quote, a report of the boot measurements held in its Platform Configuration Registers (PCRs). This is hardware-backed evidence, but the quantum risk is a forged quote, not an exposed secret.",
             },
             {
               step: 2,
@@ -895,10 +902,11 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           <div className="text-sm font-bold text-foreground mb-2">PCR[7] and Key Migration</div>
           <p className="text-xs text-muted-foreground">
             PCR[7] records all Secure Boot key changes (PK/KEK/db enrollment). When you migrate UEFI
-            keys to ML-DSA, PCR[7] will change. Any secrets sealed against PCR[7] (notably{' '}
-            <strong>BitLocker TPM protectors</strong> on Windows) must be re-sealed after the key
-            migration. Plan for BitLocker recovery key backup and re-sealing as part of your UEFI
-            PQC migration procedure.
+            keys to ML-DSA, PCR[7] will change. A sealed secret can be released only while the
+            measurements match those recorded when it was sealed, so any secrets sealed against
+            PCR[7] (notably <strong>BitLocker TPM protectors</strong> on Windows) must be re-sealed
+            after the key migration. Plan for BitLocker recovery key backup and re-sealing as part
+            of your UEFI PQC migration procedure.
           </p>
         </div>
 
@@ -1064,7 +1072,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               title: 'Supply Chain Verification',
               icon: Shield,
               description:
-                'NIST SP 800-161r1-upd1 says the enterprise should ensure that code authentication mechanisms, such as digital signatures, are implemented to ensure the integrity of software, firmware, and information. Signing firmware manifests (SWID tags, SBOM attestations) with ML-DSA is one way to carry this out.',
+                'NIST SP 800-161r1-upd1 says the enterprise should ensure that code authentication mechanisms, such as digital signatures, are implemented to ensure the integrity of software, firmware, and information. Signing firmware manifests (software identification (SWID) tags, software bill of materials (SBOM) attestations) with ML-DSA is one way to carry this out.',
             },
             {
               title: 'Firmware Update Pipeline',
@@ -1076,7 +1084,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               title: 'Attestation at Scale',
               icon: Building2,
               description:
-                'Enterprise attestation services (Microsoft Azure Attestation, Google Confidential Space) must handle ML-DSA AIK certificates and PQC TPM quote signatures as hardware support becomes available.',
+                'Enterprise attestation services (Microsoft Azure Attestation, Google Confidential Space) must handle ML-DSA certificates for TPM attestation identity keys (AIKs) and post-quantum signatures on TPM quotes, the signed reports of boot measurements, as hardware support becomes available.',
             },
           ].map((item) => {
             const ItemIcon = item.icon

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { Link2, Map, RefreshCw, Stamp, Repeat, ArrowRight } from 'lucide-react'
@@ -93,6 +94,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
             ))}
           </ul>
         </ReadingNote>
+        <SectionQuestions section="chain" />
       </LearnSection>
 
       <LearnSection
@@ -138,6 +140,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
             not describe other editions of the same document.
           </p>
         </ReadingNote>
+        <SectionQuestions section="status" />
       </LearnSection>
 
       <LearnSection
@@ -191,6 +194,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
         <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
           Try Roles and Thresholds in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="updates" />
       </LearnSection>
 
       <LearnSection
@@ -227,6 +231,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
             provenance and verification and marks, at each signature, which section 2 entry applies.
           </p>
         </ReadingNote>
+        <SectionQuestions section="provenance" />
       </LearnSection>
 
       <LearnSection
@@ -292,6 +297,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
         <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
           Plan a transition in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="transition" />
       </LearnSection>
 
       <ReadingCompleteButton />

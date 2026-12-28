@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -122,6 +123,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
             ))}
           </ul>
         </div>
+        <SectionQuestions section="cnsa-suite" />
       </LearnSection>
 
       <LearnSection
@@ -187,6 +189,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
           Explore the mandates in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="cnsa-timeline" />
       </LearnSection>
 
       <LearnSection
@@ -221,14 +224,14 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         </p>
         <div className="p-4 rounded-lg bg-muted/50 border border-border">
           <p className="text-sm text-muted-foreground">
-            Systems validated against a NIAP or CSfC profile can stay in use while the transition
-            runs, but any reliance on non-CNSA-2.0 algorithms becomes reportable under NSM-10. NSA
-            expects that reporting to continue for many customers through 31 December 2031. NSA also
-            says that NIAP will begin archiving the certificates of partially quantum-resistant and
-            quantum-vulnerable products generally within a year of fully quantum-resistant products
-            coming on the market, that it expects this archiving to start in late 2027, and that
-            products with archived certificates will not comply with CNSSP 11 and will not be
-            appropriate for NSS.
+            Systems validated against a profile of the National Information Assurance Partnership
+            (NIAP) or of CSfC can stay in use while the transition runs, but any reliance on
+            non-CNSA-2.0 algorithms becomes reportable under NSM-10. NSA expects that reporting to
+            continue for many customers through 31 December 2031. NSA also says that NIAP will begin
+            archiving the certificates of partially quantum-resistant and quantum-vulnerable
+            products generally within a year of fully quantum-resistant products coming on the
+            market, that it expects this archiving to start in late 2027, and that products with
+            archived certificates will not comply with CNSSP 11 and will not be appropriate for NSS.
           </p>
           <div className="mt-2 flex flex-wrap gap-3 text-xs">
             <Link
@@ -245,6 +248,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
             </Link>
           </div>
         </div>
+        <SectionQuestions section="nss-csfc" />
       </LearnSection>
 
       <LearnSection
@@ -285,12 +289,13 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         </div>
 
         <p className="text-sm text-muted-foreground">
-          Two further details from the Federal PKI. The Federal PKI page announced that the Federal
-          Bridge Certification Authority (FBCA) G4 would be replaced by the FBCA G5 starting 27
-          August 2026, to meet federal cryptographic-strength requirements, and that applications
-          may need to update their trust stores with new intermediate CA certificates. And under the
-          Common Policy, CA private keys must be held in cryptographic modules validated to at least
-          FIPS 140 Level 3.
+          Two further details from the Federal PKI. The Federal PKI planned the replacement of the
+          Federal Bridge Certification Authority (FBCA) G4 (2048-bit RSA) by the FBCA G5 (4096-bit
+          RSA, still not post-quantum) from 27 August 2026, with the old G4 cross-certificates
+          revoked between 5 October 2026 and 11 January 2027, to meet federal cryptographic-strength
+          requirements, and that applications may need to update their trust stores with new
+          intermediate CA certificates. And under the Common Policy, CA private keys must be held in
+          cryptographic modules validated to at least FIPS 140 Level 3.
         </p>
 
         <p className="text-sm text-muted-foreground">
@@ -301,6 +306,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           </Link>
           .
         </p>
+        <SectionQuestions section="federal-pki" />
       </LearnSection>
 
       <LearnSection
@@ -335,13 +341,13 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           itself the rule.
         </p>
         <p className="text-muted-foreground">
-          Algorithm support is only one gate. CNSSP 11 requires commercial IA and IA-enabled IT
-          products bought to protect information on NSS to comply with the NIAP program, with
-          agencies selecting evaluated products from the NIAP Product Compliant List, and, where
-          applicable, with the FIPS cryptographic validation programs. NSA&rsquo;s CNSA 2.0 FAQ
-          (version 2.2, October 2026) says NIAP and FIPS validation are required in most
-          circumstances, so in most cases a product needs NIAP evaluation and FIPS validation as
-          well as CNSA 2.0 algorithm support.
+          Algorithm support is only one gate. CNSS Policy 11 (CNSSP 11) requires commercial
+          information assurance (IA) and IA-enabled IT products bought to protect information on NSS
+          to comply with the NIAP program, with agencies selecting evaluated products from the NIAP
+          Product Compliant List, and, where applicable, with the FIPS cryptographic validation
+          programs. NSA&rsquo;s CNSA 2.0 FAQ (version 2.2, October 2026) says NIAP and FIPS
+          validation are required in most circumstances, so in most cases a product needs NIAP
+          evaluation and FIPS validation as well as CNSA 2.0 algorithm support.
         </p>
         <div className="flex flex-wrap gap-3 text-xs">
           <Link
@@ -379,6 +385,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           </Link>{' '}
           — this section covers only what is specific to federal acquisition.
         </p>
+        <SectionQuestions section="procurement" />
       </LearnSection>
 
       <SourcedLearnSection

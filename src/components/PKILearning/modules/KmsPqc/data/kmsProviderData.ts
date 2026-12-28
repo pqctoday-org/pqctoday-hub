@@ -223,7 +223,7 @@ az keyvault key import \\
   --byok-file KeyTransferPackage-imported-key.byok
 
 // PQC: not available as a Key Vault key type
-// Microsoft roadmap aims for early adoption of quantum-safe capabilities by 2029 and complete transition of services and products by 2033
+// Microsoft goal (June 2026): transition products and services to PQC by 2029; the earlier roadmap ended in 2033
 // SymCrypt library supports ML-KEM/ML-DSA internally`,
     notes:
       'PQC APIs available on Windows Server 2025, Windows 11, and .NET 10 via SymCrypt. In December 2026 Microsoft moved its target for critical products and services from 2029 to the end of 2027 (a Microsoft-wide goal; no Key Vault-specific date is sourced here). Symmetric oct-HSM 256-bit AES keys are available in Managed HSM and are quantum-resistant for symmetric operations.',

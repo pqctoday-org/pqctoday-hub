@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Search, PenLine, Layers, Lock, BarChart3, Activity, ShieldAlert } from 'lucide-react'
 import { APISecurityIntroduction } from './components/APISecurityIntroduction'
@@ -119,6 +120,7 @@ const PARTS: WorkshopPart[] = [
 export const APISecurityJWTModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="API Security & JWT with PQC"
     description="JWT/JWS/JWE with post-quantum algorithms — ML-DSA signing, ML-KEM key agreement, and OAuth 2.0 migration."
     learn={(api) => <APISecurityIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

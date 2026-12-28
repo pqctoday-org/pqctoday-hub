@@ -18,7 +18,7 @@ describe('PCI lesson scope sentence', () => {
       </MemoryRouter>
     )
     const sentence =
-      'This lesson covers four PCI programs: PTS HSM, PIN Security, P2PE and key management operations. It does not cover PTS POI, card production and provisioning, 3-D Secure, or MPoC and CPoC.'
+      'This lesson covers four PCI programs: PTS HSM (approval of hardware security modules), PIN Security, P2PE (point-to-point encryption) and KMO (key management and operations). It does not cover PTS POI (devices at the point of interaction, such as payment terminals), card production and provisioning, 3-D Secure, or MPoC and CPoC.'
     const first = screen.getAllByText((_, el) => el?.tagName === 'P')[0]
     expect(first.textContent?.replace(/\s+/g, ' ').trim()).toBe(sentence)
   })

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { DPoPProofSizeExample } from './DPoPProofSizeExample'
@@ -44,7 +45,9 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             are the foundation of modern API authentication. A JWT is a compact, URL-safe means of
             representing claims between two parties. The token format is defined in RFC 7519, with
             signing (<InlineTooltip term="JWS">JWS</InlineTooltip>, RFC 7515) and encryption (
-            <InlineTooltip term="JWE">JWE</InlineTooltip>, RFC 7516) as separate specifications.
+            <InlineTooltip term="JWE">JWE</InlineTooltip>, RFC 7516) as separate specifications. A
+            signed token has three parts separated by dots, shown below. An encrypted token has
+            five: header, encrypted key, IV, ciphertext and authentication tag.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <div className="text-xs font-bold text-primary mb-2">
@@ -84,10 +87,10 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="text-xs font-bold text-primary mb-1">Payload</div>
               <p className="text-xs text-muted-foreground">
-                Claims: <code className="text-foreground/70">sub</code>,{' '}
-                <code className="text-foreground/70">iss</code>,{' '}
-                <code className="text-foreground/70">exp</code>,{' '}
-                <code className="text-foreground/70">aud</code>, plus custom claims.
+                Claims: <code className="text-foreground/70">sub</code> (subject),{' '}
+                <code className="text-foreground/70">iss</code> (issuer),{' '}
+                <code className="text-foreground/70">exp</code> (expiration time),{' '}
+                <code className="text-foreground/70">aud</code> (audience), plus custom claims.
                 Base64url-encoded JSON.
               </p>
             </div>
@@ -102,6 +105,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             </div>
           </div>
         </div>
+        <SectionQuestions section="jwt" />
       </section>
 
       {/* Section 2: Current JWT Algorithms & Quantum Vulnerability */}
@@ -172,8 +176,9 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <strong>forgery</strong>: a CRQC could recover a signing key from its public key and
                 mint new tokens that any verifier still trusting that key accepts. The public key is
                 often published, and with ES256 it can also be calculated from a signed token. What
-                matters is how long verifiers trust a key (JWKS rotation, pinned keys, signatures
-                kept as long-term evidence), not how long one token lives.
+                matters is how long verifiers trust a key (how often the published JSON Web Key Set,
+                or JWKS, is rotated; pinned keys; signatures kept as long-term evidence), not how
+                long one token lives.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -188,6 +193,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             </div>
           </div>
         </div>
+        <SectionQuestions section="current-jwt-algorithms" />
       </ReaderSection>
 
       {/* Section 3: PQC JWT Signing with ML-DSA */}
@@ -223,8 +229,10 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             Editor queue, plus the PQ suites in{' '}
             <code className="text-foreground/70">draft-ietf-jose-hpke-pq-pqt-02</code>, which
             entered JOSE Working Group Last Call on 4 December 2026), which the workshop&apos;s JWE
-            tab implements. An earlier draft put ML-KEM straight into JWE; its latest revision (
-            <code className="text-foreground/70">draft-ietf-jose-pqc-kem-06</code>) covers COSE
+            tab implements. An earlier draft (
+            <code className="text-foreground/70">draft-ietf-jose-pqc-kem</code>) put ML-KEM straight
+            into JWE; it has been replaced by{' '}
+            <code className="text-foreground/70">draft-ietf-cose-pqc-kem</code>, which covers COSE
             only. Track live JOSE specification and library maturity in the{' '}
             <Link to="/algorithms?tab=protocol-support" className="text-primary hover:underline">
               PQC Protocol Support Matrix
@@ -264,12 +272,14 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <p>Public key: 2,592 B</p>
                 <p>Signature: 4,627 B</p>
                 <p className="text-foreground/70 italic">
-                  Category 5 (≈ AES-256); the level CNSA 2.0 requires
+                  Category 5 (≈ AES-256); the level CNSA 2.0 requires for US National Security
+                  Systems
                 </p>
               </div>
             </div>
           </div>
         </div>
+        <SectionQuestions section="pqc-sign" />
       </section>
 
       {/* Section 4: PQC JWT Key Agreement with ML-KEM */}
@@ -288,14 +298,15 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             <InlineTooltip term="FIPS 203">FIPS 203</InlineTooltip>) replaces ECDH-ES for key
             agreement in JWE, using a{' '}
             <InlineTooltip term="KEM">Key Encapsulation Mechanism</InlineTooltip> instead of
-            Diffie-Hellman key exchange. The standards route is HPKE: ML-KEM (alone or combined with
-            X25519) supplies the KEM, and the HPKE suite fixes the key derivation and AEAD.
+            Diffie-Hellman key exchange. The standards route is HPKE (Hybrid Public Key Encryption):
+            ML-KEM (alone or combined with X25519) supplies the KEM, and the HPKE suite fixes the
+            key derivation and the authenticated encryption (AEAD).
           </p>
           <p>
             In HPKE <strong>Integrated Encryption</strong> (
             <code className="text-foreground/70">draft-ietf-jose-hpke-encrypt</code>) the JWE header
-            carries only <code className="text-foreground/70">&quot;alg&quot;</code>, such as{' '}
-            <code className="text-foreground/70">HPKE-12</code> (ML-KEM-768) or{' '}
+            names a single algorithm in <code className="text-foreground/70">&quot;alg&quot;</code>,
+            such as <code className="text-foreground/70">HPKE-12</code> (ML-KEM-768) or{' '}
             <code className="text-foreground/70">HPKE-9</code> (ML-KEM-768 + X25519, the X-Wing
             hybrid) from <code className="text-foreground/70">draft-ietf-jose-hpke-pq-pqt</code>.
             There is no <code className="text-foreground/70">&quot;enc&quot;</code>, because HPKE
@@ -341,7 +352,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 </div>
                 <div className="text-muted-foreground">&darr;</div>
                 <div className="p-2 rounded bg-muted text-foreground text-xs font-bold">
-                  AES-256-GCM-Encrypt(key, payload, AAD = header) &rarr; ciphertext
+                  AES-256-GCM-Encrypt(key, nonce, payload, AAD = header) &rarr; ciphertext
                 </div>
               </div>
               <p className="type-small text-muted-foreground mt-2">
@@ -351,6 +362,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             </div>
           </div>
         </div>
+        <SectionQuestions section="jwe" />
       </section>
 
       {/* Section 5: JOSE Header Changes */}
@@ -450,6 +462,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             </table>
           </div>
         </div>
+        <SectionQuestions section="jose-header-changes" />
       </ReaderSection>
 
       {/* Section 6: Token Size Implications */}
@@ -483,7 +496,9 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span className="text-muted-foreground">ML-DSA-65 JWT (4,687 B)</span>
-                <span className="font-mono text-foreground">~4.7 KB (4,412 + 275 B)</span>
+                <span className="font-mono text-foreground">
+                  ~4.7 KB (4,412 B for the 3,309 B signature in base64url + 275 B for the rest)
+                </span>
               </div>
               <div className="w-full bg-muted rounded-full h-3">
                 <div
@@ -515,7 +530,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
               },
               {
                 t: 'Cookie Storage',
-                d: 'Browsers cap a cookie at about 4 KB, so a ~4.7 KB ML-DSA-65 JWT does not fit in one. Rather than moving bearer tokens into request bodies, keep the JWT server-side and give the browser an opaque session cookie (the backend-for-frontend pattern), or use reference tokens. Measure the real limits of your browsers, proxies and servers — they vary.',
+                d: 'Browsers cap a cookie at about 4 KB, so a ~4.7 KB ML-DSA-65 JWT does not fit in one. Rather than moving bearer tokens into request bodies, keep the JWT server-side and give the browser an opaque session cookie (the backend-for-frontend pattern), or use reference tokens (short opaque strings that the API looks up on the server). Measure the real limits of your browsers, proxies and servers — they vary.',
               },
               {
                 t: 'Bandwidth',
@@ -532,6 +547,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             ))}
           </div>
         </div>
+        <SectionQuestions section="token-size-implications" />
       </ReaderSection>
 
       {/* Section 7: OAuth 2.0 / OIDC with PQC */}
@@ -585,6 +601,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             ))}
           </div>
         </div>
+        <SectionQuestions section="oauth" />
       </section>
 
       {/* Section 8: JWT validation basics PQC does not change */}
@@ -640,7 +657,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
               },
               {
                 t: 'Validate the claims',
-                d: 'Check iss and aud against what you expect, enforce exp and nbf with a small clock skew, and use jti where replay matters. A valid signature on the wrong audience is still the wrong token (RFC 8725 §3.8–3.9; exp, nbf and jti are defined in RFC 7519 §4.1).',
+                d: 'Check iss and aud against what you expect, enforce exp and nbf (not before) with a small allowance for clock differences, and use jti (a unique token ID) where replay matters. A valid signature on the wrong audience is still the wrong token (RFC 8725 §3.8–3.9; exp, nbf and jti are defined in RFC 7519 §4.1).',
               },
               {
                 t: 'Use explicit typing',
@@ -683,6 +700,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             trusts the header.
           </p>
         </div>
+        <SectionQuestions section="jwt-validation-basics" />
       </ReaderSection>
 
       {/* CTA */}

@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'iam-pqc',
   whyThisMatters:
-    'Public-key signatures in JWTs, SAML assertions, and OIDC tokens may eventually need post-quantum algorithms; HMAC-signed tokens use symmetric cryptography and have a different quantum risk. Track vendor support by feature: Microsoft now targets a full quantum-safe Entra authentication transition by 2033, while token-signing algorithm availability remains a separate implementation question.',
+    'Public-key signatures in JWTs, SAML assertions, and OIDC tokens may eventually need post-quantum algorithms; HMAC-signed tokens use symmetric cryptography and have a different quantum risk. Track vendor support by feature: Microsoft’s passkey FAQ gives 2033 for a full quantum-safe Entra authentication transition, its June 2026 company goal is products and services by 2029, and token-signing algorithm availability remains a separate implementation question.',
   learnSections: [
     { id: 'iam-crypto-foundations', label: 'IAM Crypto: Tokens & MFA' },
     { id: 'token-migration', label: 'JWT SAML OIDC Signing' },

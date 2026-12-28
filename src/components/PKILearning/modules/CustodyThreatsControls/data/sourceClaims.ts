@@ -84,7 +84,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-2.2b': {
     id: 'DA-2.2b',
-    text: 'NCC Group’s analysis reports that the signed transaction executed with operation: 1 (delegatecall) on data that reads as an ordinary transfer() call, pointing the Safe proxy implementation slot at attacker-controlled contract code and enabling theft of all funds in the wallet.',
+    text: 'NCC Group’s analysis reports that the signed transaction executed with operation: 1 (delegatecall, which runs another contract’s code as if it were the wallet’s own) on data that reads as an ordinary transfer() call, pointing the Safe proxy implementation slot at attacker-controlled contract code and enabling theft of all funds in the wallet.',
     sourceId: 'NCC-Group-Technical-Analysis-Bybit-SafeWallet-UI-Manipulatio',
     edition: 'NCC Group Technical Analysis (2025-03-10)',
     locator: 'The Exploit',
@@ -112,7 +112,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-2.4b': {
     id: 'DA-2.4b',
-    text: 'Chainalysis’s 9 April 2026 post (explicitly stating its account relays Drift’s post-mortem and had not yet been independently verified) reports that attackers spent months building relationships and used Solana durable nonces so Security Council members unknowingly pre-signed transactions handing over admin control; it also reports that on 26 March Drift had moved to a 2-of-5 Security Council multisig with zero timelock, removing the delay in which an attack could have been stopped.',
+    text: 'Chainalysis’s 9 April 2026 post (explicitly stating its account relays Drift’s post-mortem and had not yet been independently verified) reports that attackers spent months building relationships and used Solana durable nonces, which keep a signed transaction valid indefinitely, so Security Council members unknowingly pre-signed transactions handing over admin control; it also reports that on 26 March Drift had moved to a 2-of-5 Security Council multisig with zero timelock, removing the delay in which an attack could have been stopped.',
     sourceId: 'Drift-Protocol-Hack-How-Privileged-Access-Led-to-a-285M-Loss',
     edition: 'Chainalysis Drift Hack Post (2026-04-09)',
     locator: 'Summary & How the attack played out',
@@ -330,7 +330,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-8.1': {
     id: 'DA-8.1',
-    text: 'Cloud Security Alliance’s analysis of the Agent Payments Protocol (AP2) identifies mandate spoofing and agent coercion threats and recommends hardware-backed keys, decentralized allowlists, and bounded Intent Mandate TTLs.',
+    text: 'Cloud Security Alliance’s analysis of the Agent Payments Protocol (AP2) identifies mandate spoofing and agent coercion threats and recommends hardware-backed keys, decentralized allowlists, and bounded Intent Mandate TTLs. The current AP2 v0.2 specification defines Checkout Mandates and Payment Mandates instead.',
     sourceId: 'Secure-Use-of-the-Agent-Payments-Protocol-AP2',
     edition: 'CSA Secure Use of AP2 (2025-10-06)',
     locator: 'Abstract & Mitigations',
@@ -424,7 +424,7 @@ export const SOURCE_CLAIMS = {
     text: 'KMIP 2.1 (OASIS Standard, December 2020) defines Create Split Key and Join Split Key operations for secret-shared split key objects, distinct from threshold MPC signing protocols.',
     sourceId: 'KMIP-V2-1-OASIS',
     edition: 'OASIS KMIP v2.1 Standard (2020-12-14)',
-    locator: '§6.1.10 Create Split Key',
+    locator: '§6.1.10 Create Split Key and §6.1.27',
   },
   'DA-13.1': {
     id: 'DA-13.1',

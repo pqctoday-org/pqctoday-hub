@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import {
   Cloud,
@@ -98,6 +99,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             </ul>
           </div>
         </div>
+        <SectionQuestions section="shared-responsibility" />
       </section>
 
       {/* Section 2: Edge, CDN & Origin TLS */}
@@ -152,6 +154,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             </p>
           </div>
         </div>
+        <SectionQuestions section="edge-and-tls" />
       </section>
 
       {/* Section 3: Cloud KMS, BYOK & Storage */}
@@ -224,6 +227,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             </p>
           </div>
         </div>
+        <SectionQuestions section="kms-byok-storage" />
       </section>
 
       {/* Section 4: SaaS, Federation & Evidence */}
@@ -274,6 +278,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             <ArrowRight size={14} className="ml-1.5" />
           </RoleButton>
         </div>
+        <SectionQuestions section="saas-and-governance" />
       </section>
 
       <ReadingCompleteButton />

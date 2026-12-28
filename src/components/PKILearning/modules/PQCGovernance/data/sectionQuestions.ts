@@ -130,7 +130,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'CISA, NSA, and NIST advise tracking vendor roadmaps that chart timelines for testing post-quantum algorithms and integrating them into products.',
       'The U.S. General Services Administration states that NIST evaluates vendor modules under its Cryptographic Module Validation Program, and uncertified vendors should demonstrate how they meet those requirements.',
       'AWS states that AWS Key Management Service supports ML-DSA quantum-resistant signatures and builds on AWS-LC, its FIPS 140-3 validated cryptographic library.',
-      'Microsoft states its roadmap targets early adoption by 2029 and completion by 2033, and Thales states Luna 8 targets FIPS 140-3 Level 3 with compatible APIs.',
+      'Microsoft said in June 2026 that its goal is to move products and services to post-quantum cryptography by 2029 (its earlier plan ended in 2033), and Thales states Luna 8 targets FIPS 140-3 Level 3 with compatible APIs.',
     ],
   },
   {

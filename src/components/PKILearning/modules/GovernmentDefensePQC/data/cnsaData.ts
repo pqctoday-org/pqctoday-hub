@@ -29,14 +29,14 @@ export const SUITE_COMPARISON: SuiteAlgorithm[] = [
     cnsa1: 'RSA-3072 / ECDSA P-384',
     cnsa2: 'LMS or XMSS (NIST SP 800-208); ML-DSA-87 also approved',
     rationale:
-      'NSA moved this use case first, for three stated reasons: NIST had already standardized the algorithms, the use case is more urgent than others, and stateful hash-based signatures have the longest cryptanalytic history — the drawbacks of stateful signatures matter least here. LMS and XMSS are the approved SP 800-208 schemes (all parameter sets; NSA recommends LMS with SHA-256/192); the multi-tree variants HSS and XMSS^MT are not allowed. Validated ML-DSA-87 is also approved for software and firmware signing, but NSA wants LMS and XMSS adopted now where possible because validated implementations have been available longer. ML-DSA can make sense when a signing strategy needs more signatures than a single LMS or XMSS key can reasonably provide, or in distributed signing environments. Stateful means each one-time key may be used only once. Signers that are themselves NSS must sign in CMVP-validated hardware under SP 800-208 (or as other NSA guidance allows), with no waivers, and key backups must not allow state to be reused; a product that only verifies signatures needs algorithm (CAVP) testing.',
+      'NSA moved this use case first, for three stated reasons: NIST had already standardized the algorithms, the use case is more urgent than others, and stateful hash-based signatures have the longest cryptanalytic history — the drawbacks of stateful signatures matter least here. LMS and XMSS are the approved SP 800-208 schemes (all parameter sets; NSA recommends LMS with SHA-256/192); the multi-tree variants HSS and XMSS^MT are not allowed. Validated ML-DSA-87 is also approved for software and firmware signing, but NSA wants LMS and XMSS adopted now where possible because validated implementations have been available longer. ML-DSA can make sense when a signing strategy needs more signatures than a single LMS or XMSS key can reasonably provide, or in distributed signing environments. Stateful means each one-time key may be used only once. Signers that are themselves NSS must sign in CMVP-validated hardware under SP 800-208 (or as other NSA guidance allows), with no waivers, and key backups must not allow state to be reused, because two signatures made with the same one-time key can let an attacker forge others; a product that only verifies signatures needs algorithm (CAVP) testing.',
   },
   {
     purpose: 'Key establishment',
     cnsa1: 'ECDH P-384 / DH-3072 / RSA-3072',
     cnsa2: 'ML-KEM-1024 (FIPS 203)',
     rationale:
-      'Level-5 parameters only. CNSA 2.0 does not offer the lower ML-KEM parameter sets that FIPS 203 defines — an NSS-specific narrowing of the standard.',
+      'Only ML-KEM-1024, which is in NIST security category 5 (also called level 5), the highest category. CNSA 2.0 does not offer the lower ML-KEM parameter sets that FIPS 203 defines — an NSS-specific narrowing of the standard.',
   },
   {
     purpose: 'Digital signatures (general use)',
@@ -50,7 +50,7 @@ export const SUITE_COMPARISON: SuiteAlgorithm[] = [
     cnsa1: 'AES-256',
     cnsa2: 'AES-256',
     rationale:
-      'Unchanged. Grover gives at most a quadratic speed-up, so a 256-bit key retains a 128-bit security margin. The advisory describes its symmetric algorithms as only a modest change from CNSA 1.0, allowing a little more flexibility.',
+      "Unchanged. Grover's algorithm, a quantum method for searching all possible keys, gives at most a quadratic speed-up, so a 256-bit key retains a 128-bit security margin. The advisory describes its symmetric algorithms as only a modest change from CNSA 1.0, allowing a little more flexibility.",
   },
   {
     purpose: 'Hashing',

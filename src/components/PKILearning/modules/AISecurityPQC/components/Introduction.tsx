@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -60,7 +61,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           {[
             {
               stage: 'Data Ingestion',
-              crypto: 'TLS key exchange (ECDH → ML-KEM)',
+              crypto: 'TLS key exchange (ECDH → hybrid ECDH + ML-KEM)',
               risk: 'Channel harvest exposes raw training data',
             },
             {
@@ -70,7 +71,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             },
             {
               stage: 'Storage Encryption',
-              crypto: 'Key wrapping (RSA → ML-KEM)',
+              crypto: 'Key wrapping (RSA → ML-KEM plus symmetric key wrapping)',
               risk: 'HNDL on encrypted datasets',
             },
             {
@@ -93,6 +94,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           signatures.
         </p>
         <ReadingCompleteButton />
+        <SectionQuestions section="pipeline-threats" />
       </LearnSection>
 
       {/* Section 2: Synthetic Data & Model Collapse */}
@@ -174,6 +176,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </p>
         </div>
         <ReadingCompleteButton />
+        <SectionQuestions section="synthetic-data" />
       </LearnSection>
 
       {/* Section 3: Model Weight Protection */}
@@ -196,7 +199,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             {
               layer: 'Encryption at Rest',
               description:
-                'Model files encrypted with AES-256-GCM, keys wrapped with ML-KEM. Even if storage is compromised, weights remain protected.',
+                'Model files encrypted with AES-256-GCM, keys wrapped under a key established with ML-KEM. Even if storage is compromised, weights remain protected.',
               classical: 'RSA-2048 key wrapping',
               pqc: 'ML-KEM-768 / ML-KEM-1024',
               icon: <Lock size={16} className="text-primary" />,
@@ -253,6 +256,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           for hardware-enforced model protection during inference.
         </p>
         <ReadingCompleteButton />
+        <SectionQuestions section="model-weights" />
       </LearnSection>
 
       {/* Section 4: Agentic AI */}
@@ -299,8 +303,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <InlineTooltip term="Delegation Token">delegation token</InlineTooltip> — a
             cryptographic credential granting limited authority with scope, expiration, and a
             signature chain back to the original delegating human. For post-quantum tokens, RFC 9964
-            (May 2026) defines how ML-DSA signatures are carried in JOSE, which JSON Web Tokens use,
-            and in COSE.
+            (May 2026) defines how ML-DSA signatures are carried in JOSE (JSON Object Signing and
+            Encryption), which JSON Web Tokens use, and in COSE, its counterpart for the binary CBOR
+            format.
           </p>
         </div>
 
@@ -345,6 +350,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           for PQC migration patterns for JWT/DPoP tokens.
         </p>
         <ReadingCompleteButton />
+        <SectionQuestions section="agentic-ai" />
       </LearnSection>
 
       {/* Section 5: Scale */}
@@ -399,14 +405,15 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
         <h3 className="type-block-title mt-4">Key Management at Scale</h3>
         <p className="text-sm text-foreground/70">
-          One common design is a hierarchical KMS with envelope encryption: root keys wrap
-          intermediate keys, which wrap data encryption keys (DEKs), and{' '}
+          One common design is a hierarchical key management service (KMS) with envelope encryption:
+          root keys wrap intermediate keys, which wrap data encryption keys (DEKs), and{' '}
           <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> can be the KEM used to establish the
           wrapping keys higher in the hierarchy. This is a sample architecture, not a requirement:
           how many keys you manage, what each key covers and how it is wrapped follow your threat
           model and the volume of data each key protects.
         </p>
         <ReadingCompleteButton />
+        <SectionQuestions section="scale" />
       </LearnSection>
 
       {/* AI-Assisted Migration & the Human-Review Gate (Applied Quantum §5.7) */}
@@ -417,11 +424,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       >
         <p className="text-sm text-foreground/80">
           LLMs and code assistants are increasingly used to <em>accelerate</em> a PQC migration:
-          finding crypto call-sites, drafting CBOM entries, suggesting algorithm swaps, and
-          rewriting config. They are powerful, but cryptographic changes are exactly where a
-          confident-but-wrong suggestion is most dangerous. Treat AI as a drafting tool behind a
-          mandatory <strong>human-review gate</strong> &mdash; never an unattended committer of
-          cryptographic change.
+          finding crypto call-sites, drafting entries for a Cryptography Bill of Materials (CBOM),
+          suggesting algorithm swaps, and rewriting config. They are powerful, but cryptographic
+          changes are exactly where a confident-but-wrong suggestion is most dangerous. Treat AI as
+          a drafting tool behind a mandatory <strong>human-review gate</strong> &mdash; never an
+          unattended committer of cryptographic change.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -466,6 +473,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           Source: Applied Quantum PQC Migration Framework §5.7 (AI-assisted migration).
         </p>
         <ReadingCompleteButton />
+        <SectionQuestions section="ai-assisted-migration" />
       </LearnSection>
 
       {/* CTA */}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
@@ -91,8 +92,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
               <div className="text-xs font-bold text-primary mb-2">Chain size vs RSA</div>
               <div className="type-stat text-primary mb-1">4.5x</div>
               <p className="text-xs text-muted-foreground">
-                An IETF draft on C509 gives 11,869 B for a two-certificate ML-DSA-65 X.509 chain in
-                TLS against 2,656 B for an RSA chain.
+                An IETF draft on C509, a more compact certificate format, gives 11,869 B for a
+                two-certificate ML-DSA-65 X.509 chain in TLS against 2,656 B for an RSA chain.
               </p>
             </div>
           </div>
@@ -104,7 +105,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                 {
                   impact: 'Hardcoded Buffer Sizes',
                   detail:
-                    'Many middleboxes have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates, so every middlebox on a production network path should be tested (Applied Quantum PQC Migration Framework v2.1, Phase 6).',
+                    'Many middleboxes have hardcoded buffer sizes or parsing assumptions that break with PQC-sized handshakes and certificates, so every middlebox on a production network path should be tested (Applied Quantum PQC Migration Framework v3.0, Phase 6).',
                 },
                 {
                   impact: 'CPU Saturation on Software DPI',
@@ -192,6 +193,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </div>
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="pqc-network-impact" />
       </div>
 
       {/* Section 2: TLS Inspection & DPI Challenges */}
@@ -247,6 +249,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             ))}
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="tls-inspection-pqc" />
       </div>
 
       {/* Section 3: IDS/IPS Migration */}
@@ -262,7 +265,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             post-quantum part of hybrid key exchange. TLS 1.3 encrypts every handshake message after
             the ServerHello, so a passive tap sees the offered and chosen groups but not the
             certificates. Certificate rules need decrypted traffic (behind a TLS-inspecting proxy)
-            or server and endpoint logs.
+            or server and endpoint logs. In the list below, FP means false positive risk, and the
+            coverage percentages are illustrative simulator settings, not measurements.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -295,8 +299,8 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             <div className="space-y-2 text-xs text-muted-foreground">
               {[
                 'Phase 1 (Now): Enable inventory and hybrid KEM detection rules in log-only mode',
-                'Phase 2 (2026): Enable certificate size threshold alerts with tuned thresholds, where traffic is decrypted',
-                'Phase 3 (2027): Add downgrade attack detection with 30-day baselining period',
+                'Phase 2 (early 2027): Enable certificate size threshold alerts with tuned thresholds, where traffic is decrypted',
+                'Phase 3 (later in 2027): Add downgrade attack detection after a 30-day baseline that records which connections normally use hybrid key exchange',
               ].map((step) => (
                 <div key={step} className="flex items-start gap-2">
                   <span className="text-primary shrink-0">•</span>
@@ -306,6 +310,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             </div>
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="ids-ips-migration" />
       </div>
 
       {/* Section 4: Vendor Roadmaps */}
@@ -357,6 +362,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
             ))}
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="vendor-roadmaps" />
       </div>
 
       {/* Section 5: Zero Trust PQC */}
@@ -395,8 +401,9 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
               ZTNA PQC Migration Priority
             </div>
             <p className="text-xs text-muted-foreground mb-3">
-              Key exchange comes first wherever data must stay secret. The order below is for
-              signature migrations, which start with the Identity Provider.
+              Key exchange comes first wherever data must stay secret. The order below covers both
+              signatures and key exchange; the signature migrations start with the Identity
+              Provider.
             </p>
             <div className="space-y-2">
               {[
@@ -409,7 +416,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                   bg: 'bg-destructive/5 border-destructive/20',
                 },
                 {
-                  component: 'Policy Engine / PEP',
+                  component: 'Policy Engine / Policy Enforcement Point (PEP)',
                   priority: 'High',
                   reason:
                     'Policy enforcement channels must be quantum-safe to prevent MITM attacks on access control decisions.',
@@ -436,7 +443,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
                   component: 'Micro-Segmentation',
                   priority: 'Medium',
                   reason:
-                    'East-west IPsec/WireGuard tunnels. High volume means handshake overhead matters most. Measure it on your own hardware, and ask the vendor whether ML-KEM is accelerated.',
+                    'East-west IPsec/WireGuard tunnels. High volume means handshake overhead matters most. Measure it on your own hardware. For IPsec, ask the vendor whether ML-KEM is accelerated. The standard WireGuard protocol has no ML-KEM key exchange, so ask which post-quantum option the product adds.',
                   colorClass: 'text-primary',
                   bg: 'bg-primary/5 border-primary/20',
                 },
@@ -464,12 +471,15 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
               <InlineTooltip term="NIST SP 800-227">NIST SP 800-227</InlineTooltip> (2025), which
               covers KEMs generally rather than ZTNA. Read them together, not as one citing the
               other. Organizations implementing zero trust should plan PQC adoption in their ZTNA
-              architecture against the authority that actually applies. For NSS, CNSA 2.0 FAQ
-              version 2.2 records 2027, 2030 and 2031 milestones; the separate 2035 date is the
-              broader NSM-10 objective. CNSA 2.0 does not generally require hybrid constructions.
+              architecture against the authority that actually applies. For U.S. National Security
+              Systems (NSS), the FAQ version 2.2 of the Commercial National Security Algorithm Suite
+              2.0 (CNSA 2.0) records 2027, 2030 and 2031 milestones; the separate 2035 date is the
+              broader objective of National Security Memorandum 10 (NSM-10). CNSA 2.0 does not
+              generally require hybrid constructions.
             </p>
           </div>
         </CollapsibleSection>
+        <SectionQuestions section="zero-trust-pqc" />
       </div>
 
       {/* Section 6: Network operations during the PQC transition */}
@@ -480,6 +490,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
         >
           <SourcedSectionBody section={NETWORK_OPERATIONS_SECTION} />
         </CollapsibleSection>
+        <SectionQuestions section="network-operations-pqc" />
       </div>
 
       <div data-section-id="network-contingency-recovery" className="scroll-mt-20">
@@ -489,6 +500,7 @@ export const NetworkSecurityIntroduction: React.FC<NetworkSecurityIntroductionPr
         >
           <SourcedSectionBody section={CONTINGENCY_RECOVERY_SECTION} />
         </CollapsibleSection>
+        <SectionQuestions section="network-contingency-recovery" />
       </div>
 
       {/* CTA */}
