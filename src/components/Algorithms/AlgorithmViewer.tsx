@@ -109,7 +109,7 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
   const hasImplementations = xrefs.length > 0
   const worldMechanism = worldMechanismForAlgorithm(algo.name, algo.cryptoFamily)
   return {
-    status: tierChip(algo.statusTier),
+    status: tierChip(algo.statusTier, algo.region),
     sourceHref: algo.statusUrl || undefined,
     chips: [
       ...(showCnsa
