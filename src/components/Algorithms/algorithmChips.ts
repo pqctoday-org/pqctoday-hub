@@ -6,8 +6,30 @@
 import type { ChipProps } from '@/components/grammar'
 import { isCertifiedTier, tierBadge, type AlgorithmStatusTier } from '@/data/algorithmStatusTier'
 
-/** The status chip of a catalogue tier: Final for a published standard, Draft for a draft, a neutral chip for the rest. */
-export function tierChip(tier: AlgorithmStatusTier): ChipProps {
+/**
+ * A 'regional' row is not always a published standard: Korea's competition winners have no
+ * Korean Standard yet, and a national recommendation list is not a standard of the algorithm.
+ * Only China's SM2 (GB/T 32918) is one.
+ */
+function regionalChip(region: string): ChipProps {
+  if (region === 'CN') return { family: 'lifecycle', word: 'Final' }
+  if (region === 'KpqC' || region === 'KR')
+    return {
+      family: 'category',
+      word: 'Winner; standard pending',
+      title:
+        "Selected in Korea's KpqC competition (January 2025). No Korean Standard has been published.",
+    }
+  return {
+    family: 'category',
+    word: 'Listed in guidance',
+    title: 'Listed in a national or regional recommendation. This is not a standard.',
+  }
+}
+
+/** The status chip of a row: Final for a published standard, Draft for a draft, a neutral chip for the rest. */
+export function tierChip(tier: AlgorithmStatusTier, region: string): ChipProps {
+  if (tier === 'regional') return regionalChip(region)
   if (isCertifiedTier(tier)) return { family: 'lifecycle', word: 'Final' }
   const badge = tierBadge(tier)
   if (tier === 'sp-draft' || tier === 'ietf-draft')

@@ -119,7 +119,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
   const stance = HYBRID_FUNCTIONS.has(t.function) ? jurisdictionStanceForRegion(t.region) : null
   const source = transitionDateSource(t.deprecationDate, t.region, t.function)
   return {
-    status: t.status ? tierChip(t.statusTier) : undefined,
+    status: t.status ? tierChip(t.statusTier, t.region) : undefined,
     omitFacts: [
       'pqc_replacement',
       'Region',
@@ -428,7 +428,10 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
             const single = tiers[0]
             return (
               <span className="hidden flex-col items-start gap-1 md:flex">
-                <Chip {...tierChip(single.statusTier)} title={`Catalog status: ${single.status}`} />
+                <Chip
+                  {...tierChip(single.statusTier, single.region)}
+                  title={`Catalog status: ${single.status}`}
+                />
               </span>
             )
           }
@@ -442,7 +445,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
           isCertifiedTier(r.t.statusTier) && r.t.statusUrl ? (
             <>
               <span className="md:hidden">
-                <Chip {...tierChip(r.t.statusTier)} title={r.t.status} />
+                <Chip {...tierChip(r.t.statusTier, r.t.region)} title={r.t.status} />
               </span>
               <a
                 href={r.t.statusUrl}
@@ -450,11 +453,17 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
                 rel="noopener noreferrer"
                 className="hidden md:inline-flex"
               >
-                <Chip {...tierChip(r.t.statusTier)} title={`Catalog status: ${r.t.status}`} />
+                <Chip
+                  {...tierChip(r.t.statusTier, r.t.region)}
+                  title={`Catalog status: ${r.t.status}`}
+                />
               </a>
             </>
           ) : (
-            <Chip {...tierChip(r.t.statusTier)} title={`Catalog status: ${r.t.status}`} />
+            <Chip
+              {...tierChip(r.t.statusTier, r.t.region)}
+              title={`Catalog status: ${r.t.status}`}
+            />
           )
         ) : null
       },

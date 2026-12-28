@@ -138,7 +138,7 @@ const TIER_ROLE_NOTE: Partial<Record<AlgorithmStatusTier, string>> = {
   eliminated:
     'Publicly broken, withdrawn, not advanced to the next NIST round, or lost a national competition — do not deploy.',
   regional:
-    'A national/regional standard (e.g. BSI, KpqC) — final within that jurisdiction, but not a NIST FIPS.',
+    'A national or regional selection or recommendation (e.g. BSI, KpqC). It may not be a published standard, and it is not a NIST FIPS.',
   unverified: 'Status not yet fact-checked against an authoritative source.',
   'non-standardized':
     'Not on any FIPS/IETF/regional standards track — an actively-maintained implementation, not a certified or draft standard.',
