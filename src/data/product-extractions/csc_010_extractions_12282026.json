@@ -1,0 +1,53 @@
+[
+  {
+    "platform_name": "Fortinet FortiClient",
+    "category": "VPN and IPsec Software",
+    "product_name": "FortiClient",
+    "product_brief": "Endpoint agent for secure endpoint connectivity supporting PQC in IKEv2 IPsec VPN tunnels.",
+    "pqc_support": "Yes — IKEv2 IPsec VPN tunnels using ML-KEM-512, ML-KEM-768, ML-KEM-1024, and IKEv2 PPK (8.0.1)",
+    "pqc_capability_description": "FortiClient 8.0.1 supports PQC in IKEv2 IPsec VPN tunnels via IKEv2 Postquantum Preshared Key (PPK: Disable, Allow, Require) and NIST-standardized FIPS 203 compliant PQC KE groups (ML-KEM-512, ML-KEM-768, ML-KEM-1024) as additional key exchanges (ADDKE1–ADDKE7) in Phase 1 and Phase 2 alongside DH groups.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "ML-KEM-512, ML-KEM-768, ML-KEM-1024, ECDH (ECP521 / DH groups 20, 21), AES-128-CBC, AES-256, AES-128-GCM, AES-256-GCM, HMAC-SHA2-256, SHA-512, IKEv2 PSK, IKEv2 PPK",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Security Stack, Network",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "8.0.1",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Unknown",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "FortiClient now supports PQC in IKEv2 IPsec VPN tunnels to provide an extra layer of security against quantum threats.",
+      "PQC Capability Description": "Select up to three options in each round of additional key exchanges, including NONE and the following KE groups, which are standardized by NIST and are FIPS 203 compliant.",
+      "Latest Version": "Post Quantum Cryptography (PQC) support 8.0.1",
+      "Crypto Primitives": "set addke1 ml-kem-512 none ml-kem-768"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
+  }
+]

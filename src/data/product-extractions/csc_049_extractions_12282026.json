@@ -1,0 +1,52 @@
+[
+  {
+    "platform_name": "IBM Z Crypto Discovery and Inventory",
+    "category": "Cryptographic Discovery Platforms",
+    "product_name": "IBM Z Crypto Discovery & Inventory (IBM zCDI)",
+    "product_brief": "Helps organizations gain visibility into their cryptographic posture and inventory cryptographic assets across IBM Z environments.",
+    "pqc_support": "Unknown",
+    "pqc_capability_description": "Supports PQC readiness by discovering and inventorying cryptographic algorithms, keys, and protocols across IBM Z environments and exporting CBOMs; no specific PQC algorithms are stated.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Modern WebSphere Liberty-based architecture backed by IBM Db2 for z/OS",
+    "infrastructure_layer": "Security Stack",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "V1.4",
+    "release_date": "2026-12-11",
+    "fips_validated": "Unknown",
+    "primary_platforms": "IBM Z, z/OS",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Automated discovery and inventory of cryptographic algorithms, keys and protocols across IBM Z environments; visibility into cryptographic activity across applications, keys, and network communications; centralized inventory and reporting; capability to export CBOMs to a centralized cryptographic inventory platform.",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Capability to export CBOMs to a centralized cryptographic inventory platform for enterprise-wide visibility.",
+    "deployment_&_migration_complexity": "Native z/OS deployment option for IBM Z environments integrating with SAF and RACF security controls and familiar operational processes; notes that the journey to post-quantum cryptography will be a multiyear effort for most organizations.",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Helps security and compliance teams understand current cryptographic posture, assess potential risks, inform security governance and operational planning, and extend established SAF and RACF security policies to cryptographic inventory management.",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Capability Description": "zCDI helps teams build and maintain an inventory of cryptographic assets and their usage, helping inform security governance, operational planning and PQC readiness.",
+      "Latest Version": "On 8 December 2026, IBM announced a new deployment option for IBM Z Crypto Discovery & Inventory, V1.4, that introduces native z/OS® support.",
+      "Release Date": "Published 11 December 2026"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
+  }
+]

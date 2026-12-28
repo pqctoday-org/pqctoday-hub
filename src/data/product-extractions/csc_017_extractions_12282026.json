@@ -1,0 +1,53 @@
+[
+  {
+    "platform_name": "Google Binary Authorization",
+    "category": "Code Signing and Software Integrity",
+    "product_name": "Binary Authorization",
+    "product_brief": "Google Cloud service that verifies deployment attestations using attestors, Artifact Analysis notes, and PKIX or PQC keys.",
+    "pqc_support": "Yes — supports PQC signature algorithms such as ML-DSA-65 (Dilithium3) via Cloud KMS for creating and verifying attestations",
+    "pqc_capability_description": "Binary Authorization supports post-quantum cryptography (PQC) signature algorithms, such as ML-DSA-65 (Dilithium3), for creating and verifying attestations to address threats from future quantum computers. PQC keys are managed using Cloud Key Management Service (Cloud KMS) with asymmetric-signing purpose.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "ML-DSA-65 (Dilithium3), ECDSA (P-256 / prime256v1), RSA, PGP, SHA-256",
+    "key_management_model": "Cloud KMS-backed or local PKIX asymmetric key pairs",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Cloud, Security Stack",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Google Cloud",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "ML-DSA-65 (Dilithium3), ECDSA (ec-sign-p256-sha256, ecdsa-p256-sha256, prime256v1), RSA, PGP",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "Binary Authorization supports PQC signature algorithms, such as ML-DSA-65 (Dilithium3), for creating and verifying attestations.",
+      "PQC Capability Description": "To provide long-term security and address threats from future quantum computers, Binary Authorization supports keys that use post-quantum cryptography (PQC) algorithms.",
+      "Crypto Primitives": "In this guide, you use the recommended Elliptic Curve Digital Signature Algorithm (ECDSA) to generate a PKIX key pair. You can also use RSA or PGP key pairs.",
+      "Signature Schemes": "Binary Authorization supports PQC signature algorithms, such as ML-DSA-65 (Dilithium3), for creating and verifying attestations."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
+  }
+]

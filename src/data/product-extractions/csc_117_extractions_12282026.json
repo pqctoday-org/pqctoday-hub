@@ -1,0 +1,51 @@
+[
+  {
+    "platform_name": "Fortinet FortiSASE",
+    "category": "SASE & Zero Trust",
+    "product_name": "Fortinet FortiSASE",
+    "product_brief": "Fortinet Unified SASE solution providing secure private access, ZTNA, SWG, CASB, SSPM, DLP, and PQC-enabled IPsec connectivity.",
+    "pqc_support": "Partial — press release only: claims PQC support for IPsec key exchange in SPA and third-party branch on-ramp connectivity",
+    "pqc_capability_description": "Claims PQC support for IPsec key exchange in FortiSASE across two scenarios: secure private access (SPA) connectivity between FortiSASE and private application environments, and third-party branch on-ramp connectivity for supported third-party IPsec branch connections. Specific PQC algorithms and maturity details are not stated.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Security Stack, Network, Cloud",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Data centers, private clouds, public cloud environments, on-premises",
+    "target_industries": "Government, Telecommunications, Service Providers, Education, Enterprise",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "Fortinet Unified SASE is expanding support for PQC from secure SD-WAN to FortiSASE, with new capabilities for IPsec key exchange in two connectivity scenarios:",
+      "PQC Capability Description": "SPA connectivity: PQC support for IPsec key exchange helps strengthen protection for communications between FortiSASE and private application environments."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
+  }
+]
