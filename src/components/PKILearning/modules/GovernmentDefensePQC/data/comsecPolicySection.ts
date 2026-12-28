@@ -92,7 +92,7 @@ export const COMSEC_POLICY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0671-11',
-          text: 'NIAP Policy Letter #33 (31 August 2026) states that products not meeting CNSA 2.0 requirements for every cryptographic function will not be accepted into NIAP evaluation from 1 January 2028 and will not be posted from 1 January 2029 to the NIAP Product Compliant List (PCL), which makes a product eligible for purchase for NSS.',
+          text: 'NIAP Policy Letter #33 (31 August 2026) states that products not meeting CNSA 2.0 requirements for every cryptographic function will not be accepted into NIAP evaluation from 1 January 2028 and will not be posted from 1 January 2029 to the NIAP Product Compliant List (PCL), which makes a product eligible for purchase for NSS. For products that do not meet even the older CNSA 1.0 minimum for every cryptographic function, the dates are earlier: not accepted into evaluation from 1 January 2027 and not posted from 1 July 2027.',
           sourceId: 'NIAP-CCEVS-POLICY-33',
           edition:
             'NIAP CCEVS Policy Letter 33 — Post Quantum Cryptography Implementation, 2026-08',

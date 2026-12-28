@@ -276,7 +276,7 @@ export const DIRECTORY_SERVICES: DirectoryService[] = [
     migrationPath:
       'Planning target: assess post-quantum token signing when Microsoft documents the algorithm and deployment path; the published 2033 target covers the full Entra authentication transition, not a confirmed token-signing release date. Enable hybrid TLS for MSAL SDK connections only where the client, service and TLS path support and negotiate it.',
     vendorTimeline:
-      'Microsoft Entra (checked 2026-11-18): Microsoft says passkeys are not fully quantum safe today, and targets a full transition of Entra authentication, including passkeys, by 2033. In June 2026 Microsoft set a goal of moving its products and services to post-quantum cryptography by 2029 (https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts), without naming Entra. The FAQ does not give a separate token-signing algorithm release date. Source: https://learn.microsoft.com/en-us/entra/identity/authentication/passkey-faq',
+      'Microsoft Entra (checked 2026-12-28): Microsoft says passkeys are not fully quantum safe today, and targets a full transition of Entra authentication, including passkeys, by 2033. On 18 December 2026 Microsoft moved its company-wide target for critical products and services from 2029 to the end of 2027 (https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/), without giving a date for Entra; it plans an update of its roadmap in late January 2027. The FAQ does not give a separate token-signing algorithm release date. Source: https://learn.microsoft.com/en-us/entra/identity/authentication/passkey-faq',
   },
 ]
 
