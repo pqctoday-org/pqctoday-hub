@@ -37,7 +37,6 @@ Twenty-two more lessons gain a checked Q&A tab, every Q&A tab is now grouped by 
 
 - **Q&A tabs on 22 more lessons** [view:/learn] [persona:curious] [persona:developer] [persona:architect] [persona:ops] [persona:executive] [persona:grc] [persona:cert-engineer] [persona:researcher]: DNSSEC, software supply chain, network security, OT, IoT, AI security, SBOM, PKI enrollment, crypto registry, secure boot, cloud, email signing, identity and access, API security, web crypto, PQC algorithms, implementation security, energy, government and defense, PCI, custody threats, and skills and team structure now answer 494 common questions. That brings the Q&A tab to 65 lessons. Each answer comes from the lesson text and links to its sources in the Library.
 - **33 more sources in the Library** [view:/library] [persona:researcher] [persona:architect] [persona:grc] [persona:ops]: added the documents behind the new answers, including ICANN's DNSSEC advice, SBOM and VEX guidance, CycloneDX specifications and the EU post-quantum roadmap FAQ.
-
 - **104 more products in Migrate** [view:/migrate] [persona:architect] [persona:ops] [persona:developer] [persona:executive]: newly listed products include Fortinet FortiHSM, Google Apigee, Cosmos KMS, wolfHSM and Bitvise SSH Client. Each entry comes from the vendor's own page, and says so when that page or its documents don't mention post-quantum support.
 
 ### Changed
@@ -50,6 +49,7 @@ Twenty-two more lessons gain a checked Q&A tab, every Q&A tab is now grouped by 
 
 - **Lesson facts brought up to December 2026** [view:/learn] [persona:architect] [persona:ops] [persona:developer] [persona:grc]: corrected facts that had changed or were wrong, including ICANN's reassessment of its DNSSEC root key plan, Microsoft's post-quantum targets, ETSI's algorithm recommendations and the 2026 SBOM standard edition.
 - **Korean and guidance-only algorithms are no longer labelled Final** [view:/algorithms] [persona:architect] [persona:developer] [persona:researcher]: the winners of Korea's competition, and algorithms listed only in national guidance, now show a status that says so.
+- **Two smaller display fixes** [view:/navigate] [view:/learn] [persona:curious] [persona:architect]: on the Navigate map, dragging from a label now pauses the tour, and longer Assistant answers fit their card.
 - **Eight technical posters corrected** [view:/learn] [persona:architect] [persona:ops] [persona:developer]: the DNSSEC, digital ID, software supply chain, network security, OT, AI security, SBOM and PKI enrollment posters now match their lessons.
 
 ### Data
