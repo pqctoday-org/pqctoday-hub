@@ -30,7 +30,7 @@ export const content: ModuleContent = {
   // lastReviewed is the owner's sign-off of 1 November 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     // ── PCI (public PCI SSC pages only, plan r2 D4; Document Library PDFs are not declared) ──
@@ -47,6 +47,21 @@ export const content: ModuleContent = {
     getStandard('PCI-SSC-Key-Blocks-101-104-AES-TDES-key-management'),
     getStandard('PCI-SSC-blog-The-Quantum-Leap-Preparing-for-Post-Quantum-Cry'),
     getStandard('PCI-SSC-blog-The-Quantum-Leap-Preparing-for-Post-Quantum-Cry-2'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('About-Us'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('EMV-Payment-Tokenisation'),
+    getStandard('ESAs-JC-2023-86-Final-report-on-draft-RTS-on-ICT-risk-manage'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-SP-800-131A-Rev2'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('PCI-DSS-v4-0-Compensating-Controls-vs-Customized-Approach'),
+    getStandard('PCI-SSC-Issues-Statement-on-Acceptable-Cryptography'),
+    getStandard('RFC 8879'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   // The anchor product's change (build spec §5): adding ML-KEM and ML-DSA. The

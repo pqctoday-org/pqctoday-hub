@@ -336,9 +336,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             could forge the agent&apos;s identity and impersonate it. That is a forgery risk, not
             harvest-now-decrypt-later, which concerns encrypted data. NIST IR 8547 (final, October
             2026) deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them
-            after 2035. EO 14412 and OMB M-26-15 set earlier deadlines for US federal high value
-            assets and high impact systems, not national security systems: 31 December 2030 for key
-            establishment and 31 December 2031 for digital signatures.
+            after 2035. NIST said on 3 December 2026 that it will soon release a revised, more
+            aggressive deprecation timeline. EO 14412 and OMB M-26-15 set earlier deadlines for US
+            federal high value assets and high impact systems, not national security systems: 31
+            December 2030 for key establishment and 31 December 2031 for digital signatures.
           </p>
         </div>
 

@@ -11,7 +11,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'pqc-implementation-security',
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -26,6 +26,16 @@ export const content: ModuleContent = {
     getStandard('NIST IR 8547'),
     getStandard('NIST SP 800-227'),
     getStandard('PROACT-2025-SCA-Lattice-PQC'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Application-Specific-Power-Side-Channel-Attacks-and-Counterm'),
+    getStandard('CMVP-MGMT-MANUAL'),
+    getStandard('Differential-Fault-Attacks-on-Deterministic-Lattice-Signatur'),
+    getStandard('FIPS-197'),
+    getStandard('KyberSlash-Exploiting-secret-dependent-division-timings-in-K'),
+    getStandard('Masking-Kyber-First-and-Higher-Order-Implementations'),
+    getStandard('Navigating-Floating-Point-Challenges-in-the-Post-Quantum-Dig'),
+    getStandard('RFC-10024'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
   ],
 
   algorithms: [

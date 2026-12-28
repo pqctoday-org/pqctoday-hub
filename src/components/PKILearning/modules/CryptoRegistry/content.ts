@@ -7,7 +7,7 @@ export const content: ModuleContent = {
   moduleId: 'crypto-registry',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('CycloneDX-Cryptography-Registry'),
@@ -21,6 +21,10 @@ export const content: ModuleContent = {
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('EU-NIS-CG-Roadmap-v1.1'), // m-crypto-registry: 2026; m-crypto-registry: 23 Jun 2025
     getStandard('EO-2026-06-22-Securing-the-Nation'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CycloneDX-Bill-of-Materials-Specification-ECMA-424-project-r'),
+    getStandard('CycloneDX-v1-7-JSON-Schema'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
   ],
 
   algorithms: [getAlgorithm('ML-KEM-768'), getAlgorithm('ML-DSA-65'), getAlgorithm('ECDSA P-256')],

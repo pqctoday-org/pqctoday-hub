@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 const manifest: ModuleManifest = {
   id: 'custody-threats-controls',
@@ -29,6 +29,7 @@ const manifest: ModuleManifest = {
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.CustodyThreatsControlsModule })),
+  tabs: withQaTab(),
 }
 
 export default manifest

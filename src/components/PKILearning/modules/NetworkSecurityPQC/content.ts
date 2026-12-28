@@ -17,7 +17,7 @@ export const content: ModuleContent = {
   moduleId: 'network-security-pqc',
   version: '1.0.0',
   lastReviewed: '2026-10-27',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
   // Added 2026-08-22: relatedStandards asserts a date or version for this document,
   // so nothing could check the claim without it (deprecation-timeline claim). The list stays short enough
   // that accuracy_spotcheck.py's four-document stride still opens every entry.
@@ -58,6 +58,19 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-34-R1'),
     getStandard('ETSI-TR-103-966'),
     getStandard('ETSI-TR-104-016'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('Commercial-National-Security-Algorithm-CNSA-Suite-2-0-Profil'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST SP 800-82 Rev. 3'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('RFC-7383'),
+    getStandard('RFC-9329'),
+    getStandard('RFC-9958'),
+    getStandard('US-CISA-PQC-OT-2024'),
+    getStandard('draft-guthrie-cnsa2-ipsec-profile-06'),
   ],
 
   algorithms: [
@@ -94,7 +107,7 @@ export const content: ModuleContent = {
     workshopSummary:
       'NGFW Cipher Analyzer — cipher policy comparison (classical/hybrid/pure PQC), hardware tier impact and cert size metrics. TLS Inspection Lab — pass-through vs full inspection simulation, PQC cert chain sizes, inspection feasibility matrix. IDS Signature Updater — PQC-aware rule categories, false positive rate analysis, detection coverage balancing. Vendor Migration Matrix — interactive filtering by ML-KEM/ML-DSA support, TLS inspection, hardware offload, readiness status. ZTNA PQC Designer — component-by-component migration approach selection, risk score, and dependency review. Network Telemetry Analyzer — visualization of TCP initcwnd limits and multi-flight handshake overhead with larger PQC payloads.',
     relatedStandards:
-      'RFC 9846 (TLS 1.3, obsoletes RFC 8446). RFC 10024 (PQ/T hybrid key agreement for TLS 1.3, including X25519MLKEM768 / 0x11EC). NIST SP 800-227: Recommendations for Key-Encapsulation Mechanisms (KEMs generally, not TLS-specific). NIST SP 800-207A: access-control model for cloud-native/multi-cloud zero trust (no PQC content). RFC 9370: Multiple Key Exchanges in IKEv2. CNSA 2.0 FAQ version 2.2: compliant new NSS acquisitions from 2027, unsupported equipment and services phased out by 2030, and CNSA 2.0 algorithms mandated by 2031 unless otherwise noted; CNSA 2.0 does not generally require hybrid constructions. NSM-10 separately targets broader quantum-risk reduction by 2035. NIST IR 8547 (final, October 2026): quantum-vulnerable public-key algorithms deprecated after 2030 and disallowed after 2035.',
+      'RFC 9846 (TLS 1.3, obsoletes RFC 8446). RFC 10024 (PQ/T hybrid key agreement for TLS 1.3, including X25519MLKEM768 / 0x11EC). NIST SP 800-227: Recommendations for Key-Encapsulation Mechanisms (KEMs generally, not TLS-specific). NIST SP 800-207A: access-control model for cloud-native/multi-cloud zero trust (no PQC content). RFC 9370: Multiple Key Exchanges in IKEv2. CNSA 2.0 FAQ version 2.2: compliant new NSS acquisitions from 2027, unsupported equipment and services phased out by 2030, and CNSA 2.0 algorithms mandated by 2031 unless otherwise noted; CNSA 2.0 does not generally require hybrid constructions. NSM-10 separately targets broader quantum-risk reduction by 2035. NIST IR 8547 (final, October 2026): quantum-vulnerable public-key algorithms deprecated after 2030 and disallowed after 2035. NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
   },
 }
 

@@ -337,6 +337,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST IR 8547 plans to deprecate quantum-vulnerable signatures like RSA and ECDSA after 2030 and disallow them in federal standards after 2035.',
       "The European Union's coordinated roadmap targets migrating high-risk systems by the end of 2030 and completing transition for remaining systems by 2035.",
       "NSA's CNSA 2.0 applies to United States National Security Systems, and ICANN's advisory committee notes DNSSEC migration still needs IETF standards, registry support, and validators.",
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

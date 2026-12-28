@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 /**
  * OT & Industrial Control Systems PQC (LM-075).
@@ -39,6 +39,7 @@ const manifest: ModuleManifest = {
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.OTPQCModule })),
+  tabs: withQaTab(),
 }
 
 export default manifest

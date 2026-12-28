@@ -11,7 +11,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'energy-utilities-pqc',
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -40,6 +40,22 @@ export const content: ModuleContent = {
     getStandard('NERC-CIP-012-2'),
     getStandard('NERC-CIP-013-2'),
     getStandard('Fries-ITU-T-X509-Day-PQC-Transition-IEC-62351'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('EU-Roadmap-on-PQC-Frequently-Asked-Questions'),
+    getStandard('Guide-to-IPsec-VPNs'),
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST NCCoE SP 1800-38B'),
+    getStandard('OWASP-CycloneDX-Authoritative-Guide-to-CBOM-Second-Edition'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9958'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('US-CISA-PQC-OT-2024'),
+    getStandard('draft-ietf-pquip-pqc-hsm-constrained-12'),
   ],
 
   algorithms: [

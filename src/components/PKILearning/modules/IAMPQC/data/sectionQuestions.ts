@@ -328,6 +328,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST IR 8547 deprecates quantum-vulnerable digital signature algorithms including RSA after 2030 and disallows them under NIST standards after 2035.',
       'NIST IR 8547 adds that hardware modules must be upgraded or redesigned and smart card credentials follow multi-year replacement cycles, so updates must start early.',
       'The UK National Cyber Security Centre advises that new IT should either use post-quantum cryptography or be upgradable to it as systems are updated or replaced.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
 ]

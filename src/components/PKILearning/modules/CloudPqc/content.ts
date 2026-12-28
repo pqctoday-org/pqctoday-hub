@@ -11,7 +11,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'cloud-pqc',
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -35,6 +35,11 @@ export const content: ModuleContent = {
     getStandard('Google-Cloud-KMS-Release-Notes'),
     getStandard('Azure-Key-Vault-BYOK-Specification'),
     getStandard('Azure-Managed-HSM-BYOK'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('OWASP-CycloneDX-Cryptography-Bill-of-Materials-CBOM-capabili'),
+    getStandard('RFC-9958'),
   ],
 
   algorithms: [

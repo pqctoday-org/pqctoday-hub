@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'api-security-jwt',
   version: '1.0.0',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -60,6 +60,18 @@ export const content: ModuleContent = {
     getStandard('IETF RFC 6979'),
     getStandard('RFC-8032'),
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('NIST CSWP 39'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('NIST-FN-DSA-Status-Talk-2025'),
+    getStandard('RFC-6750'),
+    getStandard('RFC-7638'),
+    getStandard('RFC-9110'),
+    getStandard('RFC-9958'),
+    getStandard('The-Quantum-Leap-Preparing-for-Post-Quantum-Cryptography-Fea'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('draft-becker-cnsa2-smime-profile'),
   ],
 
   algorithms: [

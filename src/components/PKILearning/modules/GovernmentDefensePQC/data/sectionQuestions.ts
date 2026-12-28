@@ -83,6 +83,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'The EU roadmap wants national strategies started by the end of 2026, high-risk uses moved by 2030, and as many systems as feasible finished by 2035.',
       'NIST will deprecate quantum-vulnerable public-key cryptography after 2030 and disallow it after 2035, while Executive Order 14412 sets 2030 and 2031 deadlines for priority federal systems.',
       'For National Security Systems, CNSA 2.0 moves sooner, requiring contracts starting January 1, 2027 to specify products that implement post-quantum cryptography or can be updated.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

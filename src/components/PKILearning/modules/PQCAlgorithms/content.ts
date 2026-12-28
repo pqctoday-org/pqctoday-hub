@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'pqc-algorithms',
   version: '1.0.0',
   // lastReviewed is left unset: it is written together with the module's review record.
-  lastEdited: '2026-12-27',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -34,6 +34,14 @@ export const content: ModuleContent = {
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('RFC-10024'),
     getStandard('draft-ietf-tls-mlkem-11'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('FIPS 186-5'),
+    getStandard('NIST-FIPS140-3-IG-PQC'),
+    getStandard('NIST-SP-800-152'),
+    getStandard('RFC-8032'),
+    getStandard('RFC-9909'),
   ],
 
   algorithms: [

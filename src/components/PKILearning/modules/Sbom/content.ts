@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'sbom',
   lastReviewed: '2026-12-24',
   version: '1.1.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('SPDX-Spec-ISO-5962'),
@@ -34,6 +34,17 @@ export const content: ModuleContent = {
     getStandard('EO-2026-06-22-Securing-the-Nation'),
     getStandard('EU-CRA-REG-2024-2847'),
     getStandard('OMB-M-26-05'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Authoritative-Guide-to-SBOM'),
+    getStandard('CISA-Software-Bill-of-Materials-SBOM-Frequently-Asked-Questi'),
+    getStandard('Cyber-Resilience-Act-Reporting-obligations'),
+    getStandard('CycloneDX-v1-6-JSON-Reference'),
+    getStandard('CycloneDX-v1-6-Released'),
+    getStandard('FDA-Cybersecurity-in-Medical-Devices-Premarket-Guidance-2023'),
+    getStandard('NIST SP 800-53'),
+    getStandard('SBOM-Sharing-Primer'),
+    getStandard('SLSA-Frequently-asked-questions'),
+    getStandard('SaaSBOM'),
   ],
 
   algorithms: [],

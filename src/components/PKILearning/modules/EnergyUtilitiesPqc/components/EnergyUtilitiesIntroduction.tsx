@@ -266,9 +266,10 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             <p className="text-xs text-muted-foreground leading-relaxed">
               <InlineTooltip term="NIST IR 8547">NIST IR 8547</InlineTooltip> (final October 2026)
               deprecates quantum-vulnerable public-key cryptography after 2030 and disallows it
-              after 2035. EO 14412 and OMB M-26-15 apply to the high-value assets and high-impact
-              systems of US federal civilian agencies (such as federal power marketing
-              administrations), targeting 2030 key establishment and 2031 signatures.
+              after 2035. NIST said on 3 December 2026 that it will soon release a revised, more
+              aggressive deprecation timeline. EO 14412 and OMB M-26-15 apply to the high-value
+              assets and high-impact systems of US federal civilian agencies (such as federal power
+              marketing administrations), targeting 2030 key establishment and 2031 signatures.
             </p>
           </div>
         </div>

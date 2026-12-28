@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'software-supply-chain-pqc',
   version: '1.0.0',
   // lastReviewed is left unset: it is written together with the module's review record.
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('NIST SP 800-218'),
@@ -50,6 +50,16 @@ export const content: ModuleContent = {
     getStandard('RFC 8554'),
     getStandard('RFC 8391'),
     getStandard('FIPS-140-3-STANDARD'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-look-at-the-latest-post-quantum-signature-standardization'),
+    getStandard('CISA-PQC-CATEGORY-LIST-2026'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('EU-CRA-REG-2024-2847'),
+    getStandard('FIPS 186-5'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST PQC FAQ'),
+    getStandard('UK NCSC PQC Guidance'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
   ],
 
   algorithms: [

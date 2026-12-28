@@ -112,7 +112,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'jwt-validation-basics',
     id: 'design-crypto-agility-into-token-validation-middleware',
-    question: 'How to design crypto-agility into token validation middleware',
+    question: 'How do you design crypto-agility into token validation middleware?',
     answer: [
       'Crypto-agile validation middleware separates application logic from cryptographic libraries and drives algorithm allowlists from configuration rather than hardcoded checks.',
       'NIST defines cryptographic agility as the capability to replace and adapt algorithms across applications and software while preserving security and ongoing operations.',
@@ -123,7 +123,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'oauth',
     id: 'oauth-dpop-works-per-request-ml-dsa',
-    question: 'How OAuth DPoP works with per-request ML-DSA proofs',
+    question: 'How does OAuth DPoP work with per-request ML-DSA proofs?',
     answer: [
       'With Demonstrating Proof-of-Possession (DPoP), the client signs a fresh proof JWT for each HTTP request and sends it in the DPoP header.',
       'RFC 9449 requires every proof payload to carry a unique jti, the HTTP method htm, the target URI htu, and creation time iat.',
@@ -134,7 +134,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'oauth',
     id: 'jwks-endpoints-key-thumbprints-work-ml-dsa',
-    question: 'How JWKS endpoints and key thumbprints work for ML-DSA keys',
+    question: 'How do JWKS endpoints and key thumbprints work for ML-DSA keys?',
     answer: [
       'A JSON Web Key Set (JWKS) publishes a JSON keys array containing Algorithm Key Pair (AKP) public keys for ML-DSA.',
       'Under RFC 9964, each public AKP key requires kty set to AKP, an alg identifier such as ML-DSA-65, base64url-encoded pub bytes, and no priv field.',
@@ -145,7 +145,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'oauth',
     id: 'fedramp-pci-dss-european-regulators-ask-2026',
-    question: 'What FedRAMP, PCI-DSS, and European regulators ask for in 2026 PQC audits',
+    question: 'What do FedRAMP, PCI DSS, and European regulators ask for in 2026 PQC audits?',
     answer: [
       'In 2026, FedRAMP, payment card guidance, and European regulators focus on cryptographic inventories, validated module documentation, and migration roadmaps rather than immediate post-quantum token cutovers.',
       'FedRAMP 2026 rules require cloud providers to document all cryptographic modules protecting federal data and state whether each is NIST-validated or on an update stream.',
@@ -156,7 +156,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'pqc-sign',
     id: 'rfc-9964-akp-key-type-ml-dsa',
-    question: 'What the RFC 9964 AKP key type is and why ML-DSA could not reuse existing JWK types',
+    question:
+      'What is the RFC 9964 AKP key type, and why could ML-DSA not reuse existing JWK types?',
     answer: [
       'Algorithm Key Pair (AKP) in RFC 9964 is a generic JSON Web Key (JWK) type that binds raw public and private byte strings directly to an algorithm.',
       'Every AKP key must include an alg parameter naming the exact algorithm, a pub parameter for public bytes, and priv only in private keys.',
@@ -167,7 +168,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'pqc-sign',
     id: 'hybrid-composite-jwt-signatures-token-uses-two',
-    question: 'What hybrid composite JWT signatures are and why a token uses two signatures',
+    question: 'What are hybrid composite JWT signatures, and why does a token use two signatures?',
     answer: [
       'Hybrid composite JWT signatures combine a post-quantum signature algorithm with a traditional algorithm into a single token signature scheme.',
       'The IETF JOSE composite signatures draft pairs ML-DSA as the post-quantum component with either ECDSA or EdDSA as the traditional component.',
@@ -178,7 +179,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'pqc-sign',
     id: 'aws-kms-google-cloud-kms-azure-key',
-    question: 'Can AWS KMS, Google Cloud KMS, or Azure Key Vault sign ML-DSA JWTs today',
+    question: 'Can AWS KMS, Google Cloud KMS, or Azure Key Vault sign ML-DSA JWTs today?',
     answer: [
       'AWS KMS and Google Cloud KMS can generate raw ML-DSA signatures today that applications wrap into JSON Web Signatures (JWS), whereas Azure Key Vault does not.',
       'AWS states that AWS KMS supports ML_DSA_44, ML_DSA_65, and ML_DSA_87 keys through its Sign API for both raw and pre-hashed External Mu signatures.',

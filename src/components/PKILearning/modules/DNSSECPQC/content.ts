@@ -13,7 +13,7 @@ export const content: ModuleContent = {
   // module's factual claims via record_module_review.py. Leave it unset
   // (see ModuleContentTypes.ts) rather than claim a review that hasn't
   // happened; ModuleReferencesTab renders nothing when it's absent.
-  lastEdited: '2026-12-27',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('RFC 4034'),
@@ -25,6 +25,23 @@ export const content: ModuleContent = {
     getStandard('draft-sheth-pqc-dnssec-strategy-02'),
     getStandard('draft-fregly-dnsop-slh-dsa-mtl-dnssec-06'),
     getStandard('Module-Lattice-Based-Signatures-with-Merkle-Tree-Ladders-ML'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Considerations-for-Selecting-Post-Quantum-Algorithms-for-DNS'),
+    getStandard('DNS-over-Dedicated-QUIC-Connections'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
+    getStandard('NIST IR 8413'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST IR 8610'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('PKCS11-V32-OS-OASIS'),
+    getStandard('Post-Quantum-Signatures-in-DNSSEC-via-Request-Based-Fragment'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-6840-Clarifications-and-Implementation-Notes-for-DNS-Sec'),
+    getStandard('RFC-9715-IP-Fragmentation-Avoidance-in-DNS-over-UDP'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('SAC137-Preparing-DNSSEC-for-Post-Quantum-Cryptography'),
+    getStandard('UK-NCSC-Migration-Timelines-2025'),
   ],
 
   algorithms: [

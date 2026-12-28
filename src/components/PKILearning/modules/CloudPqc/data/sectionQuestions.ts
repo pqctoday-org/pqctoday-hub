@@ -180,6 +180,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST IR 8547 deprecates RSA, ECDSA, and ECDH after 2030 and disallows them after 2035, guiding federal high value assets and serving as a blueprint for others.',
       'Under Executive Order 14412 and OMB Memorandum M-26-15, federal civilian agencies target mitigating quantum risk by December 31, 2030, with top systems adopting post-quantum key establishment then.',
       'OMB M-26-15 excludes national security systems under CNSA 2.0, while CISA, the Department of War, and GSA lead migration for FedRAMP federal cloud and SaaS providers.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

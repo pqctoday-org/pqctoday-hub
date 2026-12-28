@@ -132,6 +132,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'NIST IR 8547 states that NIST plans to deprecate quantum-vulnerable public-key cryptography after 2030 and disallow its use under NIST standards and guidelines after 2035.',
       'By contrast, PCI SSC stated in December 2026 that its acceptable cryptographic minimums remain unchanged, while Requirement 12.3.3 requires cipher inventories, trend monitoring, and response plans.',
       'Similarly, DORA technical standards require financial entities to update cryptographic technology based on developments in cryptanalysis and follow a flexible monitoring approach covering quantum advancements.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
   {

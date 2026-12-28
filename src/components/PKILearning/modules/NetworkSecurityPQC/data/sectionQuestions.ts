@@ -249,6 +249,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'National Security Memorandum 10 sets 2035 as the overall federal target for completing post-quantum migration.',
       'Under OMB Memorandum M-26-15, federal civilian high-value assets and high-impact systems must adopt post-quantum key establishment earlier, by December 31, 2030.',
       'NIST also prioritizes interactive protocols like TLS and Internet Key Exchange (IKE) used by VPNs to counter harvest-now, decrypt-later collection.',
+      'NIST said on 3 December 2026 that it will soon release a revised, more aggressive deprecation timeline.',
     ],
   },
 ]
