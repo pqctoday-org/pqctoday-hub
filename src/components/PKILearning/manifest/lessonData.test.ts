@@ -481,6 +481,36 @@ describe('the move changed nothing a page shows', () => {
         'verification-closure',
       ]
       for (const id of REVISED_IN_4258) expected[id] += 1
+      // 4.259.0 revised the 22 lessons that gained a Q&A tab, and corrected four more
+      // (web-crypto-pqc is newer than the snapshot, so it is not in this list).
+      const REVISED_IN_4259 = [
+        'ai-security-pqc',
+        'api-security-jwt',
+        'cbom',
+        'cloud-pqc',
+        'crypto-registry',
+        'custody-threats-controls',
+        'digital-id',
+        'dnssec-pqc',
+        'email-signing',
+        'energy-utilities-pqc',
+        'government-defense-pqc',
+        'iam-pqc',
+        'iot-pqc',
+        'kms-pqc',
+        'network-security-pqc',
+        'ot-pqc',
+        'pci-certification',
+        'pki-enrollment-protocols',
+        'pqc-algorithms',
+        'pqc-governance',
+        'pqc-implementation-security',
+        'sbom',
+        'secure-boot-pqc',
+        'skills-team-structure',
+        'software-supply-chain-pqc',
+      ]
+      for (const id of REVISED_IN_4259) expected[id] += 1
     }
     if (key === 'catalog') {
       expect(expected['ai-crypto-attacks'].description).toBe(AI_ATTACKS_DESCRIPTION.was)
