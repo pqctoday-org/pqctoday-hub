@@ -1,0 +1,52 @@
+[
+  {
+    "platform_name": "Internxt Meet",
+    "category": "Email Encryption & Collaboration",
+    "product_name": "Internxt Meet",
+    "product_brief": "Private video calling platform with zero-knowledge and post-quantum encryption.",
+    "pqc_support": "Partial — press release only: claims video calls are protected with post-quantum encryption and Ultimate plans include 5TB post-quantum, zero-knowledge encryption",
+    "pqc_capability_description": "Claims video calls are protected with post-quantum encryption and Ultimate plans include 5TB post-quantum, zero-knowledge encryption; no specific PQC algorithms or implementation details are stated.",
+    "pqc_migration_priority": "Medium",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Application, Cloud",
+    "license_type": "Open Source/Commercial",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Web (https://meet.internxt.com/)",
+    "target_industries": "Personal, Business, Lawyers, Medical",
+    "regulatory_status": "GDPR, ISO 27001, SOC 2",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "https://meet.internxt.com/",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Open source on GitHub for public security and privacy verification",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "Now you can host video calls knowing that the privacy of your calls is completely protected with post-quantum encryption.",
+      "PQC Capability Description": "Now you can host video calls knowing that the privacy of your calls is completely protected with post-quantum encryption.",
+      "Authoritative Source URL": "You can access Internxt Meet here https://meet.internxt.com/"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
+  }
+]

@@ -346,11 +346,20 @@ test('tour: dragging the canvas pauses it, and Resume continues from the same st
   const canvas = page.locator('canvas').first()
   const box = await canvas.boundingBox()
   if (!box) throw new Error('canvas has no bounding box')
-  const cx = box.x + box.width / 2
-  const cy = box.y + box.height / 2
-  await page.mouse.move(cx, cy)
+  // Labels float over the canvas and move with the tour, so the drag starts at a spot none of them covers at that moment.
+  const spot = await canvas.evaluate((el, b) => {
+    for (const fy of [0.5, 0.6, 0.4, 0.7, 0.3])
+      for (const fx of [0.5, 0.4, 0.6, 0.3, 0.7]) {
+        const x = b.x + b.width * fx
+        const y = b.y + b.height * fy
+        if (document.elementFromPoint(x, y) === el) return { x, y }
+      }
+    return null
+  }, box)
+  if (!spot) throw new Error('no uncovered spot on the canvas')
+  await page.mouse.move(spot.x, spot.y)
   await page.mouse.down()
-  await page.mouse.move(cx + 40, cy + 20, { steps: 5 })
+  await page.mouse.move(spot.x + 40, spot.y + 20, { steps: 5 })
   await page.mouse.up()
 
   // "· Paused" and the Resume button are both inside MotionControls, i.e. inside

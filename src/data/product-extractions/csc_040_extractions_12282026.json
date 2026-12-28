@@ -1,0 +1,52 @@
+[
+  {
+    "platform_name": "Check Point CloudGuard WAF",
+    "category": "Web & Application Security",
+    "product_name": "Check Point CloudGuard WAF",
+    "product_brief": "Check Point WAF / CloudGuard WAF for protecting web applications, APIs, and web traffic.",
+    "pqc_support": "Partial — Early Availability (EA) support for hybrid quantum-safe key exchange (X25519MLKEM768) over TLS 1.3",
+    "pqc_capability_description": "Early Availability (EA) support for Post-Quantum Cryptography (PQC) to protect web traffic against future quantum decryption threats using hybrid quantum-safe key exchange methods (e.g., X25519MLKEM768) over TLS 1.3; requires contacting a Check Point representative to obtain a PQC-supported WAF version.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "X25519MLKEM768 (over TLS 1.3)",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Application, Security Stack",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "WAF Gateway / Virtual Machine, Linux (Linux/NGINX agent), WAF as a Service (WAF SaaS)",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Verification using `openssl s_client -groups X25519MLKEM768 -connect <WAF_IP>:443 < /dev/null 2>&1 | grep \"TLS1.3 group\"` to confirm `Negotiated TLS1.3 group: X25519MLKEM768`.",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "Status: Early Availability (EA)",
+      "PQC Capability Description": "CloudGuard WAF now introduces support for Post-Quantum Cryptography (PQC) to protect your web traffic against future quantum decryption threats.",
+      "Crypto Primitives": "We currently support hybrid quantum-safe key exchange methods (e.g., X25519MLKEM768) over TLS 1.3."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
+  }
+]
