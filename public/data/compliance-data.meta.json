@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "publicationId": "a593b1fd85bc3adc8a6c5407fbce52dbc429eca412676f0fb27d2eae56c56155",
-  "generatedAt": "2026-12-28T21:22:47+00:00",
+  "publicationId": "0ce70717a2f6b6782eca9f20abd30aad9703594f03cb3e9a347305c3a994e81f",
+  "generatedAt": "2026-12-28T21:24:18+00:00",
   "scope": {
     "fips": "FIPS 140-3 only (NIST CMVP)",
     "cavp": "NIST CAVP validations for ML-KEM, ML-DSA, SLH-DSA, LMS",
@@ -25,8 +25,8 @@
     "esv": {
       "label": "NIST CMVP \u2014 Entropy Source Validations",
       "sourceUrl": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/entropy-validations/search",
-      "retrievedAt": "2026-12-13T15:49:18+00:00",
-      "count": 368
+      "retrievedAt": "2026-12-28T21:24:33+00:00",
+      "count": 373
     },
     "cc": {
       "label": "Common Criteria Portal",
