@@ -441,9 +441,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "db6c8b90563c5ef0",
+      "bom-ref": "fa19d9bb20155510",
       "name": "Bouncy Castle Java",
-      "version": "1.86",
+      "version": "1.87",
       "purl": "pkg:maven/org.bouncycastle/bcprov-jdk18on",
       "cpe": "cpe:2.3:a:bouncycastle:bc-java:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -453,7 +453,7 @@
           "primitive": "other"
         }
       },
-      "description": "Java provider and lightweight API. The vendor's 1.86 announcement names ML-KEM, ML-DSA and SLH-DSA together with the stateful hash-based signatures LMS/HSS and XMSS/XMSS^MT in the core library with JCA support, and post-quantum and hybrid key encapsulation (FrodoKEM, Classic McEliece, NTRU LPRime, NTRU+, SMAUG-T, Composite ML-DSA per RFC 10073, Composite ML-KEM, the X-Wing hybrid and SecP/ML-KEM hybrids) through CMS/S-MIME (RFC 9629), HPKE, BCJSSE and the javax.crypto.KEM API.",
+      "description": "Java provider and lightweight API. The vendor's 1.86 announcement names ML-KEM, ML-DSA and SLH-DSA together with the stateful hash-based signatures LMS/HSS and XMSS/XMSS^MT in the core library with JCA support, and post-quantum and hybrid key encapsulation (FrodoKEM, Classic McEliece, NTRU LPRime, NTRU+, SMAUG-T, Composite ML-DSA per RFC 10073, Composite ML-KEM, the X-Wing hybrid and SecP/ML-KEM hybrids) through CMS/S-MIME (RFC 9629), HPKE, BCJSSE and the javax.crypto.KEM API. Release 1.87 implements post-quantum OpenPGP (RFC 9980), adds the post-quantum MLS cipher suites of draft-ietf-mls-pq-ciphersuites (with placeholder private-use code points) and new ML-KEM hybrids in HPKE, and BCJSSE now offers the X25519MLKEM768 hybrid first by default. HQC now follows the 2026-10-12 specification, so its keys and ciphertexts from earlier releases are not compatible, and Classic McEliece is deprecated as no longer believed safe.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -657,9 +657,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "a0c773806edebbde",
+      "bom-ref": "f1a84ef61734112b",
       "name": "Botan",
-      "version": "3.12.0",
+      "version": "3.14.1",
       "purl": "pkg:github/randombit/botan",
       "cpe": "cpe:2.3:a:botan_project:botan:1.10.0:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -669,7 +669,7 @@
           "primitive": "other"
         }
       },
-      "description": "Supports hybrid post-quantum key exchange in TLS 1.3 using ML-KEM or FrodoKEM. Includes post-quantum signature schemes: ML-DSA (Dilithium), SLH-DSA (SPHINCS+), HSS/LMS, XMSS. Includes post-quantum key encapsulation schemes: ML-KEM (Kyber), FrodoKEM, Classic McEliece.",
+      "description": "Supports hybrid post-quantum key exchange in TLS 1.3 using ML-KEM or FrodoKEM. Includes post-quantum signature schemes: ML-DSA (Dilithium), SLH-DSA (SPHINCS+), HSS/LMS, XMSS. Includes post-quantum key encapsulation schemes: ML-KEM (Kyber), FrodoKEM, Classic McEliece. ML-DSA signatures support the FIPS 204 application context string. PKCS #8 private key encodings for ML-DSA and ML-KEM conform to RFC 9881 and RFC 9935 respectively.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -1823,7 +1823,7 @@
           "primitive": "other"
         }
       },
-      "description": "Production-ready PQC with native ML-KEM (FIPS 203) ML-DSA (FIPS 204) and LMS/HSS (SP 800-208) support integrated into firmware v7.9+. Software v7.9.1 adds hybrid KEM (ML-KEM) for NTLS SSH and REST APIs. PQC key attestation requires firmware 7.9.1 or newer, with the cmu utility from Luna HSM Client 10.9.1 or newer. Software v7.9.1 also adds Cryptographic Bill of Materials (CBOM) collection through the REST API. Firmware 7.9.2 extends ML-KEM and ML-DSA support to the Luna USB HSM (G7). FIPS 140-3 Level 3 certificates #4684 (Luna K7, firmware 7.8.4 and 7.8.5) and #4962 (Luna G7, firmware 7.7.3) list classical algorithms only; the vendor's firmware 7.9.2 release notes describe 7.9.2 as the next candidate for FIPS 140 certification.",
+      "description": "Production-ready PQC with native ML-KEM (FIPS 203) ML-DSA (FIPS 204) and LMS/HSS (SP 800-208) support integrated into firmware v7.9+. Software v7.9.1 adds hybrid KEM (ML-KEM) for NTLS SSH and REST APIs. PQC key attestation requires firmware 7.9.1 or newer, with the cmu utility from Luna HSM Client 10.9.1 or newer. Software v7.9.1 also adds Cryptographic Bill of Materials (CBOM) collection through the REST API. Firmware 7.9.2 extends ML-KEM and ML-DSA support to the Luna USB HSM (G7). FIPS 140-3 Level 3 certificates #4684 (Luna K7, firmware 7.8.4 and 7.8.5) and #4962 (Luna G7, firmware 7.7.3) list classical algorithms only; the vendor's firmware 7.9.2 release notes describe 7.9.2 as the next candidate for FIPS 140 certification. The next-generation Luna 8 HSM is available as a network appliance with quantum-safe protection; its independent assessment for FIPS 140-3 Level 3 was still in progress at launch.",
       "externalReferences": [
         {
           "type": "website",
@@ -1871,7 +1871,7 @@
           "primitive": "signature"
         }
       },
-      "description": "Vault 2.2.0+ (2026-10-15) adds post-quantum signature support with ML-DSA keys in the PKI secrets engine. Vault Enterprise 2.0.0+ adds experimental PQC signature support for both ML-DSA and SLH-DSA in the Transit secrets engine (2.0.1 switched to Trail of Bits libraries for the PQC signature implementation and fixed ML-DSA/SLH-DSA key-from-storage bugs). ML-DSA sign/verify available since 1.19.",
+      "description": "Vault 2.2.0+ (2026-10-15) adds post-quantum signature support with ML-DSA keys in the PKI secrets engine. Vault Enterprise 2.0.0+ adds experimental PQC signature support for both ML-DSA and SLH-DSA in the Transit secrets engine (2.0.1 switched to Trail of Bits libraries for the PQC signature implementation and fixed ML-DSA/SLH-DSA key-from-storage bugs). ML-DSA sign/verify available since 1.19. Vault Enterprise 2.2.0 added changing the algorithm when creating a new Transit key version, so one key can migrate between algorithms, for example from ECDSA P-256 to ML-DSA.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -2408,9 +2408,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "a251b15eec9003a7",
+      "bom-ref": "5d439f46e31df677",
       "name": "wolfSSL",
-      "version": "5.9.0",
+      "version": "5.9.4",
       "purl": "pkg:github/wolfSSL/wolfssl",
       "cpe": "cpe:2.3:a:wolfssl:wolfssl:3.6.6:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -2420,7 +2420,7 @@
           "primitive": "other"
         }
       },
-      "description": "TLS/SSL library with PQC support across the FIPS 203/204/205 trio plus stateful-hash and Falcon families: ML-KEM-512/768/1024, ML-DSA-44/65/87, SLH-DSA-SHA2/SHAKE-128/192/256{s,f} (added in wolfSSL 5.9.0), FN-DSA (Falcon-512/1024), and LMS/HSS + XMSS/XMSSMT stateful-hash signatures. Hybrid X25519+ML-KEM-768 supported for TLS 1.3 key exchange.",
+      "description": "TLS/SSL library with PQC support across the FIPS 203/204/205 trio plus stateful-hash and Falcon families: ML-KEM-512/768/1024, ML-DSA-44/65/87, SLH-DSA-SHA2/SHAKE-128/192/256{s,f} (added in wolfSSL 5.9.0), FN-DSA (Falcon-512/1024), and LMS/HSS + XMSS/XMSSMT stateful-hash signatures. Hybrid X25519+ML-KEM-768 supported for TLS 1.3 key exchange. wolfSSL 5.9.4 adds SLH-DSA authentication in the TLS 1.3 and DTLS 1.3 handshake for all twelve parameter sets, and post-quantum-only TLS 1.3 builds using ML-KEM key exchange with ML-DSA or SLH-DSA authentication and no RSA/ECC/DH.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -2527,7 +2527,7 @@
           "primitive": "other"
         }
       },
-      "description": "strongSwan 6.0.0+ supports ML-KEM-512/768/1024 (FIPS 203; proposal keywords mlkem512/mlkem768/mlkem1024) as IKEv2 key exchanges via the botan (3.6.0+), wolfssl (5.7.4+), openssl (AWS-LC 1.37.0+; OpenSSL 3.5+ since 6.0.2) and ml plugins, combinable with classic (EC)DH via multiple key exchanges (RFC 9370 keX_ proposals over RFC 9242 IKE_INTERMEDIATE). strongSwan 6.2.0 adds ML-DSA (FIPS 204) in X.509 certificates and IKEv2 authentication through the botan, ml, openssl and wolfssl plugins, and composite keys and signatures in the style of RFC 10073 through the compsigs plugin. Its release notes do not list SLH-DSA.",
+      "description": "strongSwan 6.0.0+ supports ML-KEM-512/768/1024 (FIPS 203; proposal keywords mlkem512/mlkem768/mlkem1024) as IKEv2 key exchanges via the botan (3.6.0+), wolfssl (5.7.4+), openssl (AWS-LC 1.37.0+; OpenSSL 3.5+ since 6.0.2) and ml plugins, combinable with classic (EC)DH via multiple key exchanges (RFC 9370 keX_ proposals over RFC 9242 IKE_INTERMEDIATE). strongSwan 6.2.0 adds ML-DSA (FIPS 204) in X.509 certificates and IKEv2 authentication through the botan, ml, openssl, pkcs11 and wolfssl plugins, and composite keys and signatures in the style of RFC 10073 through the compsigs plugin. Its release notes do not list SLH-DSA.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -2618,9 +2618,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "9a08b13ca21d8ced",
+      "bom-ref": "a8ea98c4243f9971",
       "name": "OpenSSH",
-      "version": "10.6p2",
+      "version": "10.7p1",
       "purl": "pkg:github/openssh/openssh-portable",
       "cpe": "cpe:2.3:a:openbsd:openssh:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
@@ -2631,7 +2631,7 @@
           "algorithmFamily": "ML-KEM"
         }
       },
-      "description": "OpenSSH 9.0+ supports sntrup761x25519-sha512. Version 9.9+ supports mlkem768x25519-sha256. Version 10.0 (Apr 2025) made ML-KEM the DEFAULT key exchange.",
+      "description": "OpenSSH 9.0+ supports sntrup761x25519-sha512. Version 9.9+ supports mlkem768x25519-sha256. Version 10.0 (Apr 2025) made ML-KEM the DEFAULT key exchange. Version 10.6 enabled the hybrid post-quantum signature ssh-mldsa44-ed25519. Version 10.7 added the hybrid ssh-mldsa87-p384 signature and certificates, and by default prefers both post-quantum hybrid signature algorithms.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -4334,7 +4334,7 @@
           "primitive": "other"
         }
       },
-      "description": "Connect2id's 2026+ roadmap states Nimbus JOSE+JWT will track the IETF post-quantum JOSE specifications: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) for JWS, and HPKE with ML-KEM for JWE. No PQC algorithm is stated as shipped in the current 10.5 release.",
+      "description": "Connect2id's 2026+ roadmap states Nimbus JOSE+JWT will track the IETF post-quantum JOSE specifications: ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) for JWS, and HPKE with ML-KEM for JWE. ML-DSA is available in the 11.0 development build, whose release is pending final security reviews. No PQC algorithm is stated as shipped in the current 10.5 release.",
       "externalReferences": [
         {
           "type": "website",
@@ -9772,7 +9772,7 @@
           "primitive": "other"
         }
       },
-      "description": "The cited Falcon platform page does not mention post-quantum cryptography. CrowdStrike's Falcon for IT page lists post-quantum cryptography readiness among its operational use cases and describes visibility into endpoint cryptographic posture; it does not state that the Falcon sensor or platform uses post-quantum algorithms.",
+      "description": "The cited Falcon platform page does not mention post-quantum cryptography. CrowdStrike's Falcon for IT page lists post-quantum cryptography readiness among its operational use cases and describes visibility into endpoint cryptographic posture; it does not state that the Falcon sensor or platform uses post-quantum algorithms. A CrowdStrike blog says Falcon for IT's Certificate Inventory and PQC Readiness content pack uses the existing Falcon sensor to discover and assess cryptography on supported Windows, Linux, and macOS endpoints, maintains a cryptographic bill of materials (CBOM), and identifies assets and services that rely on quantum-vulnerable algorithms such as RSA, ECC, and DSA.",
       "externalReferences": [
         {
           "type": "website",
@@ -10850,11 +10850,11 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
-          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
           "primitive": "other"
         }
       },
-      "description": "PyCryptodome v4.1.0 (2026-10-19) added Crypto.PublicKey.MLDSA and Crypto.Signature.mldsa for ML-DSA (FIPS 204) keys and signatures, including HashML-DSA. v4.2.0 (2026-10-24) added Crypto.PublicKey.MLKEM for ML-KEM (FIPS 203) keys and Crypto.PublicKey.Hybrid with the MLKEM768-X25519 (X-Wing) hybrid KEM, which Crypto.Protocol.HPKE accepts. Hybrid keys can only be generated and used with HPKE; they cannot be exported or imported.",
+      "description": "PyCryptodome v4.1.0 (2026-10-19) added Crypto.PublicKey.MLDSA and Crypto.Signature.mldsa for ML-DSA (FIPS 204) keys and signatures, including HashML-DSA. v4.2.0 (2026-10-24) added Crypto.PublicKey.MLKEM for ML-KEM (FIPS 203) keys and Crypto.PublicKey.Hybrid with the MLKEM768-X25519 (X-Wing) hybrid KEM, which Crypto.Protocol.HPKE accepts. Hybrid keys can only be generated and used with HPKE; they cannot be exported or imported. The Crypto.Signature documentation also lists SLH-DSA and Composite ML-DSA.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -11287,7 +11287,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
-      "description": "MariaDB: database. Uses OpenSSL/wolfSSL for TLS. PQC available with OpenSSL 3.5+.",
+      "description": "MariaDB: database. Uses OpenSSL/wolfSSL for TLS. PQC available with OpenSSL 3.5+: TLS 1.3 connections can negotiate the hybrid X25519MLKEM768 key exchange by default, without MariaDB-specific configuration, if the client supports it and TLS policies permit it. Some packages, such as the generic Linux binary tarball, bundle wolfSSL without PQC enabled.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -11478,7 +11478,7 @@
           "algorithmFamily": "ML-DSA"
         }
       },
-      "description": "In May 2026 BitGo, with Silence Laboratories, completed what it describes as the first post-quantum MPC transaction simulation by a regulated custodian, using Silence Labs' PQ-MPC protocol built on ML-DSA (NIST FIPS 204) integrated with BitGo's custody platform. Described as a demonstration/simulation, with continued refinement through select partners rather than immediate production rollout.",
+      "description": "In May 2026 BitGo, with Silence Laboratories, completed what it describes as the first post-quantum MPC transaction simulation by a regulated custodian, using Silence Labs' PQ-MPC protocol built on ML-DSA (NIST FIPS 204) integrated with BitGo's custody platform. BitGo also states that the two demonstrated MPC-based ML-DSA signing on an Ethereum testnet in May 2026. Described as a demonstration/simulation, with continued refinement through select partners rather than immediate production rollout. BitGo's roadmap targets support for both lattice-based and hash-based post-quantum MPC signing across its HSMs and SDK by Q2 2027 (planned, not yet shipped).",
       "externalReferences": [
         {
           "type": "website",
@@ -11501,6 +11501,47 @@
         {
           "name": "pqctoday:fips_validated",
           "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "89a05a6ff6246954",
+      "name": "Anchorage Digital",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Federally chartered institutional digital-asset custody platform using an HSM-based architecture for classical blockchain signing schemes (ECDSA/EdDSA), with no post-quantum custody signing algorithms documented. As of 3 December 2026, the company says it has deployed quantum-resistant TLS on internal systems, with hybrid post-quantum key encapsulation on its managed ChromeOS workforce devices, and that it is deploying post-quantum cryptography within its HSM infrastructure and running post-quantum algorithms in production environments. It is also developing new HSM hardware and has open-sourced sqisign-rs, a Rust implementation of the SQIsign signature scheme.",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://www.anchorage.com/platform/custody"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "anchorage-digital"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Asset Custody"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Yes (FIPS 140-2)"
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -12072,7 +12113,7 @@
           "algorithmFamily": "SLH-DSA"
         }
       },
-      "description": "The referenced reporting describes an optional SLH-DSA-SHA2-128s account-signature proposal for Aptos. For the reported signature-size example, 7,856 bytes divided by a 64-byte Ed25519 signature is 122.75 times, comparing signatures only. Unconfirmed scope: Current AIP-137 status, merged milestones, SDK/CLI/indexer support, deployment timing, the reported 48-byte secret-key encoding and 294/60-microsecond verification benchmark are unconfirmed without the corresponding primary proposal and implementation records.",
+      "description": "A mainnet governance proposal for AIP-137, merged into the Aptos mainnet-proposals repository on 18 December 2026, would enable feature flag 107 for SLH-DSA-SHA2-128s (FIPS 205) transaction authentication, giving optional post-quantum accounts. Signatures are 7,856 bytes with a 32-byte public key; 7,856 bytes divided by a 64-byte Ed25519 signature is 122.75 times, comparing signatures only. Unconfirmed scope: Current AIP-137 status, on-chain approval and mainnet activation, SDK/CLI/indexer support, deployment timing, the reported 48-byte secret-key encoding and 294/60-microsecond verification benchmark are unconfirmed without the corresponding primary proposal and implementation records.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -12174,7 +12215,7 @@
           "primitive": "signature"
         }
       },
-      "description": "Sui/Mysten Labs has announced a concrete PQC implementation timeline (blog post 'Making Sui Quantum Ready', published Aug 6, 2026): quantum-safe SLH-DSA-SHA2-128s (FIPS 205) vaults for Move smart contracts are targeted for Mainnet in 2026; native ML-DSA-65 (FIPS 204) account support is targeted for Testnet by end of 2026, with Mainnet native account authentication targeted for Q1 2027. Sui's deterministic key derivation lets users move to a quantum-safe key using their existing recovery phrase, and ML-DSA-65 will be supported in Sui's multisig authenticator. Mysten Labs explicitly states this 'reflects current direction, not a finished, fully audited release' and that 'timelines are kept open while independent review continues.'",
+      "description": "Native ML-DSA-65 (FIPS 204) account signatures are live on Sui Mainnet as an opt-in feature (Sui Foundation post dated Dec 9, 2026). Developers and teams who manage their own keys can use Sui's SDK to rotate to ML-DSA-65 and sign transactions without changing address or moving assets, and recovery phrases stay the same. Post-quantum signing for consensus and checkpoints (ML-DSA-44) is planned for Feb 2027. An earlier Sui/Mysten Labs blog post ('Making Sui Quantum Ready', Aug 6, 2026) targeted quantum-safe SLH-DSA-SHA2-128s (FIPS 205) vaults for Move smart contracts for Mainnet in 2026, and said ML-DSA-65 will be supported in Sui's multisig authenticator. That post stated it 'reflects current direction, not a finished, fully audited release' and that 'timelines are kept open while independent review continues.'",
       "externalReferences": [
         {
           "type": "vcs",
@@ -12349,9 +12390,14 @@
       "version": "N2OS v26.4.0",
       "cpe": "cpe:2.3:a:nozominetworks:guardian:19.0.4:*:*:*:*:*:*:*",
       "cryptoProperties": {
-        "assetType": "related-crypto-material"
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
       },
-      "description": "The supplied Guardian Administrator and Installation Guides for N2OS v26.4.0 do not document post-quantum cryptography.",
+      "description": "The supplied Guardian Administrator and Installation Guides for N2OS v26.4.0 do not document post-quantum cryptography. The N2OS 26.6.0 Base OS release notes state that in non-FIPS mode the web console, outbound TLS connections and SSH (standard profile) support hybrid post-quantum key exchange based on ML-KEM.",
       "externalReferences": [
         {
           "type": "website",
@@ -12793,12 +12839,11 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
-          "parameterSetIdentifier": "ML-KEM",
-          "primitive": "kem",
-          "algorithmFamily": "ML-KEM"
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
         }
       },
-      "description": "1Password deployed hybrid post-quantum key exchange (X25519MLKEM768) for all 1Password web application TLS connections, announced 2026-03-31. Combines classical X25519 with ML-KEM-768; protects against harvest-now-decrypt-later. Works automatically in compatible browsers (Chrome, Firefox) with no config or performance penalty. This is phase one of a broader roadmap to expand PQC coverage across products.",
+      "description": "1Password deployed hybrid post-quantum key exchange (X25519MLKEM768) for all 1Password web application TLS connections, announced 2026-03-31, and every first-party 1Password app now uses post-quantum TLS 1.3. Combines classical X25519 with ML-KEM-768; protects against harvest-now-decrypt-later. Works automatically in compatible browsers (Chrome, Firefox) with no config or performance penalty. 1Password also supports ML-DSA passkeys on compatible sites and platforms. This is phase one of a broader roadmap to expand PQC coverage across products.",
       "externalReferences": [
         {
           "type": "website",
@@ -12821,6 +12866,56 @@
         {
           "name": "pqctoday:fips_validated",
           "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "b2cb8a23afa7ac2a",
+      "name": "Bitwarden",
+      "cpe": "cpe:2.3:a:bitwarden:server:1.0.0:*:*:*:*:*:*:*",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Zero-knowledge password and secrets manager encrypting vaults with symmetric AES-256-CBC/HMAC-SHA256 and sharing keys via classical RSA-OAEP. From release 2026.11.0, new accounts receive ML-DSA (FIPS 204) signature key pairs; other accounts and organizations are due to get them in 2027. The Bitwarden cloud uses post-quantum key exchange in TLS 1.3 with compatible clients. Post-quantum key encapsulation for key sharing is not yet implemented; hybrid ML-KEM is planned for 2027.",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/bitwarden"
+        },
+        {
+          "type": "website",
+          "url": "https://bitwarden.com/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "bitwarden"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Secrets Management"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "SecSoftware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Yes (FIPS 140-3 CMVP #5507 Bitwarden Cryptographic Module, Active)"
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -12886,7 +12981,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
-      "description": "The cited Signal PQXDH announcement describes PQXDH for the Signal Protocol; it does not mention WhatsApp.",
+      "description": "Meta's 21 December 2026 engineering post says the connection between WhatsApp apps and messaging servers already uses hybrid post-quantum protection at the transport layer. Meta has also begun rolling out hybrid post-quantum protection in WhatsApp's end-to-end encryption, starting with one-to-one messages on mobile and web; more surfaces and platforms are planned for the first half of 2027. The cited Signal PQXDH announcement describes PQXDH for the Signal Protocol; it does not mention WhatsApp.",
       "externalReferences": [
         {
           "type": "website",
@@ -13424,6 +13519,59 @@
         {
           "name": "pqctoday:fips_validated",
           "value": "Validation status not stated; conformance testing against FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) does not establish a CMVP FIPS 140 module validation."
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "60"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "eaab2a732a3ad5ed",
+      "name": "FusionAuth",
+      "version": "1.71.0",
+      "purl": "pkg:github/FusionAuth/fusionauth-issues",
+      "cpe": "cpe:2.3:a:fusionauth:fusionauth:1.0.13:*:*:*:*:*:*:*",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Self-hosted and cloud customer authentication platform supporting OAuth 2.0, OIDC, SAML, and optional classical FIPS cryptographic mode. Version 1.71 and later support hybrid X25519 + ML-KEM-768 key exchange in TLS 1.3, inbound where FusionAuth terminates TLS and offered on outbound connections such as webhooks; newer FusionAuth Cloud deployments support it for inbound connections. No post-quantum signature algorithms yet; post-quantum token signing is planned for the first half of 2027.",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/FusionAuth/fusionauth-issues"
+        },
+        {
+          "type": "website",
+          "url": "https://fusionauth.io/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "fusionauth"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Customer Identity & Access Management (CIAM)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "SecSoftware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
         },
         {
           "name": "pqctoday:algorithm_source",
@@ -15569,7 +15717,7 @@
           "primitive": "other"
         }
       },
-      "description": "Commvault reports that its Cloud crypto-agility framework has supported CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+ and FALCON since August 2024, with HQC added in its 9 June 2025 announcement. That announcement makes the capabilities available to customers running CPR 2024 (11.36) and later and describes safeguards for network tunnels, often enabled through checkbox configuration. These are the vendor's algorithm names and availability claims; final-standard variants and the protected connection must be checked in the selected product configuration.",
+      "description": "Commvault reports that its Cloud crypto-agility framework has supported CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+ and FALCON since August 2024, with HQC added in its 9 June 2025 announcement. That announcement makes the capabilities available to customers running CPR 2024 (11.36) and later and describes safeguards for network tunnels, often enabled through checkbox configuration. A later Commvault blog says new environments can opt in to PQC during setup to secure communication between Commvault components. It announces plans, not yet shipped, for January 2027 (in-place PQC upgrades for existing software installations and PQC enabled by default for SaaS customers) and for the first half of 2027 (PQC protection for every connection, including SaaS endpoints, AirGap storage and integrated services). These are the vendor's algorithm names and availability claims; final-standard variants and the protected connection must be checked in the selected product configuration.",
       "externalReferences": [
         {
           "type": "website",
@@ -19907,7 +20055,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
-      "description": "Quantum-Safe SASE with PQC enforcement, visibility, and gradual adoption. Hybrid cipher suites with TLS 1.3.",
+      "description": "Quantum-Safe SASE with PQC enforcement, visibility, and gradual adoption. Hybrid cipher suites with TLS 1.3. PQC can be enabled for all traffic between the Client and the PoP (Windows Client v6.0 and higher), and IPsec tunnels support PQC-capable IKEv2 negotiation using a hybrid-first approach.",
       "externalReferences": [
         {
           "type": "website",
@@ -20127,7 +20275,7 @@
           "primitive": "other"
         }
       },
-      "description": "TPM 2.0 Library v1.85 with PQC capabilities: ML-DSA signing/verification, ML-KEM encapsulation/decapsulation.",
+      "description": "TPM 2.0 Library v1.85 with PQC capabilities: ML-DSA signing/verification, ML-KEM encapsulation/decapsulation. The included firmware TPM (fwTPM) also implements these algorithms.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -22030,9 +22178,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "afc06817b030b4c1",
+      "bom-ref": "9654eec0ffeb6209",
       "name": "ZeroTier Quantum",
-      "version": "RC2",
+      "version": "RC3",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
         "algorithmProperties": {
@@ -22040,7 +22188,7 @@
           "primitive": "other"
         }
       },
-      "description": "Software-defined networking platform with hybrid FIPS-compliant PQC at the transport layer (ZTP). Combines ML-KEM-1024, ML-DSA-87, P-384 ECC. First SDN solution meeting NSA CNSA 2.0. Announced at RSAC 2026 on March 23, 2026; reached Release Candidate 2 (RC2) on June 25, 2026, described by ZeroTier as one step from general availability pending third-party code audit and penetration testing. As of the Aug 6, 2026 Carahsoft/SEWP V partnership announcement, no distinct GA release or new version had been separately confirmed.",
+      "description": "Software-defined networking platform with hybrid FIPS-compliant PQC at the transport layer (ZTP). Combines ML-KEM-1024, ML-DSA-87, P-384 ECC. First SDN solution meeting NSA CNSA 2.0. Announced at RSAC 2026 on March 23, 2026; reached Release Candidate 2 (RC2) on June 25, 2026, described by ZeroTier as one step from general availability pending third-party code audit and penetration testing. As of the Aug 6, 2026 Carahsoft/SEWP V partnership announcement, no distinct GA release or new version had been separately confirmed. Release Candidate 3 (RC3) was announced on October 14, 2026, described by ZeroTier as the final production step towards full deployment.",
       "externalReferences": [
         {
           "type": "website",
@@ -30671,9 +30819,9 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "8287091d6fa4bf97",
+      "bom-ref": "e78cb887ca5dff4b",
       "name": "OpenPGP.js",
-      "version": "v6.3.2",
+      "version": "v6.4.0",
       "cpe": "cpe:2.3:a:openpgpjs:openpgpjs:-:*:*:*:*:*:*:*",
       "cryptoProperties": {
         "assetType": "related-crypto-material",
@@ -30682,7 +30830,7 @@
           "primitive": "other"
         }
       },
-      "description": "PR #2022, titled \"[v7] PQC: implement ML-KEM-768+X25519 and ML-DSA-65+Ed25519\", was merged into the v7 branch on July 10, 2026. The supplied document does not identify a released PQC version.",
+      "description": "OpenPGP.js v6.4.0 adds post-quantum cryptography support as specified in RFC 9980, limited for now to ML-DSA-65+Ed25519 for signing (v6 keys only) and ML-KEM-768+X25519 for encryption (v6 and v4 keys). Separately, PR #2022, titled \"[v7] PQC: implement ML-KEM-768+X25519 and ML-DSA-65+Ed25519\", was merged into the v7 branch on July 10, 2026.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -31893,7 +32041,7 @@
           "primitive": "kem"
         }
       },
-      "description": "Classic McEliece is a code-based KEM using binary Goppa codes in the Niederreiter variant. NIST's March 2025 fourth-round report describes large public keys and slower key generation, with small ciphertexts and fast encapsulation/decapsulation offering advantages when a public key is reused across many encapsulations. Its NIST Round 4 candidate status is historical.",
+      "description": "Classic McEliece is a code-based KEM using binary Goppa codes in the Niederreiter variant. NIST's March 2025 fourth-round report describes large public keys and slower key generation, with small ciphertexts and fast encapsulation/decapsulation offering advantages when a public key is reused across many encapsulations. Its NIST Round 4 candidate status is historical. The official Classic McEliece integration is libmceliece, a shared library packaging slightly modified versions of the vec and avx implementations, with automatic selection between them based on CPU support.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -35680,7 +35828,7 @@
           "primitive": "other"
         }
       },
-      "description": "CAVP-validated (cert A7584, 2025-10-27) FIPS OpenSSL provider version 3.6.0-r2, ARMv7 NEON SHA implementation: ML-KEM (KeyGen, EncapDecap), ML-DSA (KeyGen, SigGen, SigVer), SLH-DSA (KeyGen, SigGen, SigVer), plus AES-GCM/GMAC, SHA-2/3, ECDSA, RSA, EdDSA, HMAC, KDF.",
+      "description": "CAVP-validated (cert A7584, 2025-10-27) FIPS OpenSSL provider version 3.6.0-r2, ARMv7 NEON SHA implementation: ML-KEM (KeyGen, EncapDecap), ML-DSA (KeyGen, SigGen, SigVer), SLH-DSA (KeyGen, SigGen, SigVer), plus AES-GCM/GMAC, SHA-2/3, ECDSA, RSA, EdDSA, HMAC, KDF. The v3.6 module is FIPS 140-3 validated (CMVP #5523), with post-quantum TLS hybrid key exchange as an approved service.",
       "externalReferences": [],
       "properties": [
         {
@@ -42461,44 +42609,6 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "7a727fc90b6487f2",
-      "name": "OP Stack",
-      "manufacturer": {
-        "name": "OP Labs"
-      },
-      "cryptoProperties": {
-        "assetType": "related-crypto-material"
-      },
-      "externalReferences": [],
-      "properties": [
-        {
-          "name": "pqctoday:product_id",
-          "value": "OP-Stack"
-        },
-        {
-          "name": "pqctoday:category",
-          "value": "Blockchain & DLT Protocols"
-        },
-        {
-          "name": "pqctoday:layer",
-          "value": "AppServers"
-        },
-        {
-          "name": "pqctoday:fips_validated",
-          "value": "false"
-        },
-        {
-          "name": "pqctoday:algorithm_source",
-          "value": "capability_description"
-        },
-        {
-          "name": "pqctoday:confidence_score",
-          "value": "0"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
       "bom-ref": "fc254a6b79f84cfb",
       "name": "Pyth",
       "manufacturer": {
@@ -43028,7 +43138,7 @@
       "cryptoProperties": {
         "assetType": "related-crypto-material"
       },
-      "description": "Quantum random number generators: Nellite (FMC, 1 Gbit/s), Garnet (PCIe) and Ruby (embedded chipset) series, which Quside states are SP800-90B certified, plus the Entropy Core software for enterprise applications. Quside supplies entropy for key generation; it does not implement PQC algorithms itself.",
+      "description": "Quantum random number generators: Nellite (FMC, 1 Gbit/s), Garnet (PCIe) and Ruby (embedded chipset) series, which Quside states are SP800-90B certified, plus the Entropy Core software for enterprise applications. Quside describes Garnet as a crypto-agile platform combining quantum entropy and cryptographic acceleration, for servers, HSMs and network appliances, in new or already deployed systems. Quside supplies entropy for key generation; it does not implement PQC algorithms itself.",
       "externalReferences": [],
       "properties": [
         {
@@ -44850,7 +44960,7 @@
           "primitive": "other"
         }
       },
-      "description": "SecureBlackbox 2026 (released 2026-10-09) implements NIST ML-KEM-512/768/1024 (FIPS 203) and ML-DSA-44/65/87 (FIPS 204) enabled by default across .NET, Java, C++, Delphi, PHP, Python, Go, and Rust on Windows, macOS, Linux, iOS, and Android. Includes pure and hybrid TLS 1.3 key exchange and ML-DSA X.509 certificate authentication, SSH hybrid key exchange and ssh-mldsa-44/65/87 authentication, and ML-DSA signing and verification for X.509 PKI, CAdES, XAdES, PAdES, and JAdES.",
+      "description": "SecureBlackbox 2026 (released 2026-10-09) implements NIST ML-KEM-512/768/1024 (FIPS 203) and ML-DSA-44/65/87 (FIPS 204) enabled by default across .NET, Java, C++, Delphi, PHP, and Python on Windows, macOS, Linux, iOS, and Android. Includes pure and hybrid TLS 1.3 key exchange and ML-DSA X.509 certificate authentication, SSH hybrid key exchange and ssh-mldsa-44/65/87 authentication, and ML-DSA signing and verification for X.509 PKI, CAdES, XAdES, PAdES, and JAdES.",
       "externalReferences": [
         {
           "type": "website",
@@ -45072,6 +45182,4489 @@
         {
           "name": "pqctoday:layer",
           "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ca098d81ee6156a7",
+      "name": "Fortinet FortiHSM",
+      "version": "7.0.1",
+      "manufacturer": {
+        "name": "Fortinet Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Provides out-of-the-box support for post-quantum safe cryptography in keeping with NIST 203 / 204 (ML-KEM / ML-DSA). Performance profile includes ML-DSA-44 (7,034 sign / 27,452 verify ops/sec), ML-DSA-65 (4,328 sign / 21,129 verify ops/sec), and ML-DSA-87 (3,844 sign / 14,632 verify ops/sec) at <80% CPU utilization.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Fortinet-FortiHSM"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security Module (HSM) Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No certificate. The vendor states FIPS 140-3 Level 3 is pending."
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "0198d16f99abac15",
+      "name": "Fortinet FortiADC",
+      "version": "8.0.4",
+      "manufacturer": {
+        "name": "Fortinet Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "FortiADC 8.0.3 supports ML-KEM (mlkem512, mlkem768, mlkem1024), hybrid key exchange groups (secp256r1mlkem768, secp384r1mlkem1024, x25519mlkem768), and ML-DSA signature algorithms (mldsa44, mldsa65, mldsa87) for TLS 1.3 handshakes and authentication in Client and Real Server SSL Profiles. In Client SSL Profiles, the ML-KEM and hybrid groups are selected under Supported Groups, which is available when RFC 7919 Comply is enabled and requires at least one FFDHE group to be selected. On hardware platforms with SSL cards, hardware-ssl-load-provider must be enabled for x25519mlkem768.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Fortinet-FortiADC"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Security Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ee4f4afbd5017002",
+      "name": "Fortinet FortiClient",
+      "version": "8.0.1",
+      "manufacturer": {
+        "name": "Fortinet Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "FortiClient 8.0.1 supports PQC in IKEv2 IPsec VPN tunnels via IKEv2 Postquantum Preshared Key (PPK: Disable, Allow, Require) and NIST-standardized FIPS 203 compliant PQC KE groups (ML-KEM-512, ML-KEM-768, ML-KEM-1024) as additional key exchanges (ADDKE1–ADDKE7) in Phase 1 and Phase 2 alongside DH groups.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Fortinet-FortiClient"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "VPN and IPsec Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "328c2989e456a312",
+      "name": "Fortinet FortiSASE",
+      "manufacturer": {
+        "name": "Fortinet Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, HQC, FrodoKEM",
+          "primitive": "kem"
+        }
+      },
+      "description": "Supports PQC for IPsec key exchange on secure private access (SPA) service connections, branch on-ramp tunnels using FortiGate or third-party IPsec devices, and FortiSASE Application Connector tunnels. Uses IKEv2 hybrid key exchange (RFC 9370), adding post-quantum KEMs to classic Diffie-Hellman, including ML-KEM-512, ML-KEM-768 and ML-KEM-1024 (FIPS 203), as well as others such as BIKE, HQC and FrodoKEM.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Fortinet-FortiSASE"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "SASE & Zero Trust"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "608194ed5d218458",
+      "name": "IBM Semeru Runtimes",
+      "version": "27.0.1",
+      "manufacturer": {
+        "name": "IBM Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Supports ML-KEM (FIPS 203: 512/768/1024), ML-DSA (FIPS 204: 44/65/87), and PKCS#12 PQC keystores via OpenJCEPlus (opt-in Q3 2025: 25.0.1.0, 21.0.8.0, 17.0.16.0; default Q2 2026: 27.0.1, 25.0.3.0, 21.0.11.0, 17.0.19.0). TLS 1.3 hybrid key exchange (X25519MLKEM768 default, SecP256r1MLKEM768, SecP384r1MLKEM1024) and QuantumSafe.BaseTest profile shipped Q4 2026 (27.0.1, 25.0.5, 21.0.13, 17.0.21); ML-DSA jarsigner in 27.0.1.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "IBM-Semeru-Runtimes"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "1dd8f2b776c9bd53",
+      "name": "IBM Z Crypto Discovery and Inventory",
+      "version": "V1.4",
+      "manufacturer": {
+        "name": "IBM Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Supports PQC readiness by discovering and inventorying cryptographic algorithms, keys, and protocols across IBM Z environments and exporting CBOMs; includes predefined Quantum Safe and CNSA 2.0 profiles and helps estimate and prioritize migration to quantum-safe algorithms and protocols.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "IBM-Z-Crypto-Discovery-and-Inventory"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Discovery Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "2f11a5e461879413",
+      "name": "Amazon Corretto Crypto Provider",
+      "version": "2.6.0",
+      "manufacturer": {
+        "name": "Amazon Web Services Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Supports ML-DSA (ML-DSA-44, ML-DSA-65, ML-DSA-87, ML-DSA-ExtMu) for signatures, KeyPairGenerator, and KeyFactory. Supports ML-KEM (ML-KEM-512, ML-KEM-768, ML-KEM-1024) on JDK 17 or 21+ via Multi-Release JAR, importing RFC 9935 seed and expandedKey PKCS#8 formats (rejecting both). Supports RFC 9180 base mode HPKE on JDK 8+ with ML-KEM-768/HKDF-SHA256/AES-128-GCM and ML-KEM-1024/HKDF-SHA384/AES-256-GCM (not registered in ACCP-FIPS by default).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Amazon-Corretto-Crypto-Provider"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Yes (ACCP-FIPS uses AWS-LC-FIPS 4.x with FIPS certificates 5595 (dynamic) and 5596 (static), supported on linux-x86_64 and linux-aarch_64 since 2.3.0)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "2ca101afea7dcf45",
+      "name": "Google Cloud Service Mesh",
+      "version": "1.32",
+      "manufacturer": {
+        "name": "Google LLC"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "In-cluster Cloud Service Mesh enables hybrid post-quantum key exchange (X25519MLKEM768) over TLS 1.3 by default starting in version 1.32 to protect traffic in transit against harvest now, decrypt later attacks. Peers that don't support X25519MLKEM768 or TLS 1.3 fall back automatically to classical key exchange or TLS 1.2.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Google-Cloud-Service-Mesh"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Container Orchestration & Service Mesh"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 (data plane component uses FIPS 140-3 validated encryption modules)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "2df83a051b6d84dd",
+      "name": "Google Apigee",
+      "version": "v1.17.9",
+      "manufacturer": {
+        "name": "Google LLC"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Production in Apigee hybrid v1.17.9 (December 23, 2026): Message Processor outbound TLS 1.3 connections to targets and syslog servers use Conscrypt to offer post-quantum key exchange (X25519MLKEM768) by default, with automatic fallback to classical TLS. Configurable via conf_http_HTTPClient.outbound.tls.pqc.enabled, conf_http_HTTPClient.tls.pqc.fallback.ttl.seconds (default 3600), and allow.pqc.key.exchange; negotiated key exchange is reported in actualTargetTlsKeyExchange.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Google-Apigee"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "API Security and JWT Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Cloud"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Boring FIPS build of Envoy supported; v1.9.2 fixed build issues to achieve FIPS compliance (specific FIPS 140-2/140-3 validation status not stated)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "50cc89a9d33638af",
+      "name": "Google Binary Authorization",
+      "manufacturer": {
+        "name": "Google LLC"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Binary Authorization supports post-quantum cryptography (PQC) signature algorithms, such as ML-DSA-65 (Dilithium3), for creating and verifying attestations to address threats from future quantum computers. PQC keys are managed using Cloud Key Management Service (Cloud KMS) with asymmetric-signing purpose.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Google-Binary-Authorization"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Code Signing and Software Integrity"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "d73a94fbcc870df1",
+      "name": "Securosys CyberVault KMS",
+      "manufacturer": {
+        "name": "Securosys SA"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Supports NIST-standardized post-quantum cryptographic algorithms including ML-DSA, ML-KEM, SLH-DSA, and LMS, and the Key Manager can create supported post-quantum keys on the HSM.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Securosys-CyberVault-KMS"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Key Management Systems (KMS)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-2 Level 3 certified (FIPS 140-3 Level 3 in certification)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "1c3a5dc4609ee10f",
+      "name": "YubiKey post-quantum public beta",
+      "manufacturer": {
+        "name": "Yubico AB"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "In Public Beta (early access for testing and evaluation, not production use, starting November 3, 2026). Includes a new secure element with NIST-standard ML-DSA (FIPS 204) for digital signatures and ML-KEM (FIPS 203) for key encapsulation, supporting passkey generation/authentication, X.509 credentials for PIV PKI, new FIDO attestation, and updated FIDO2 and Java libraries.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "YubiKey-post-quantum-public-beta"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Smart Cards & Secure Elements"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "c5a8b17f66c1ee80",
+      "name": "Sansec SecQuan PQC Migration Platform",
+      "manufacturer": {
+        "name": "Sansec Technology Co., Ltd."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "PQC migration platform covering discovery, assessment, planning, execution and verification, with crypto-agile policies for hybrid protocol support or quantum enforcement and alignment with NIST PQC standards. Works with existing HSM/KMS and CA infrastructure, where keys and cryptographic operations remain. Vendor claims ML-DSA, ML-KEM and SLH-DSA support, FIPS 140-3 Level 3 (certificate #5503) and PCI PTS HSM v4 approval.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Sansec-SecQuan-PQC-Migration-Platform"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI-Assisted PQC Migration Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 Level 3 (certificate #5503)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "8f578107f1a6b2d3",
+      "name": "F5 Distributed Cloud Services",
+      "manufacturer": {
+        "name": "F5 Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Makes hybrid post-quantum key exchange (X25519MLKEM768, combining X25519 with NIST FIPS 203 ML-KEM-768) available by default at the proxy edge for compatible TLS 1.3 connections, falling back to classical key exchange when unsupported. All Envoy TLS configurations use a prioritized curve list of X25519MLKEM768, X25519, P-256 and P-384. Extends to origin connections, compatible TCP, control plane/API traffic, Synthetic Monitoring, and Global Log Receiver. Reports 94% of load balancers configured with TLS 1.3 and 54% of traffic using hybrid ML-KEM.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "F5-Distributed-Cloud-Services"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Security Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "a6e4b461a21c9464",
+      "name": "BlackBerry SecuSUITE",
+      "version": "v6.0",
+      "manufacturer": {
+        "name": "Blackberry Limited"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "BlackBerry SecuSUITE is moving its key exchange from CNSA 1.0 to the post-quantum algorithms in CNSA 2.0 for government voice and messaging, and BlackBerry is prepared to put the implementation forward for independent review.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "BlackBerry-SecuSUITE"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Secure Messaging and Communication"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "486b7a50783d23cc",
+      "name": "IDEMIA post-quantum Java Card payment platform",
+      "manufacturer": {
+        "name": "IDEMIA Group"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "EMVCo-certified Java Card payment platform on an IST-designed secure chip with a dedicated hardware post-quantum accelerator and the IDEMIA Sphere PQC library, supporting NIST-standardized ML-KEM (key establishment) and ML-DSA (digital signatures), plus crypto-agility services.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "IDEMIA-post-quantum-Java-Card-payment-pl"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Smart Cards & Secure Elements"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "6214a58b76f4f0fe",
+      "name": "wolfHSM",
+      "version": "1.5.0",
+      "manufacturer": {
+        "name": "wolfSSL Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "wolfHSM runs a wolfCrypt-backed server on an isolated HSM core, protecting ML-DSA, ML-KEM, SLH-DSA, LMS, and XMSS. It stores stateful LMS and XMSS private keys and counters persistently inside the HSM and signs and verifies there.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "wolfHSM"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security Module (HSM) Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 certificate #4718 (via wolfCrypt; new certificate for PQC algorithms in process)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "01e0a38d9da78f9e",
+      "name": "Cloudflare Geo Key Manager",
+      "manufacturer": {
+        "name": "Cloudflare Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Closed beta for Data Localization Suite and Cloudflare One. Uses HPKE (RFC 9180) combining hybrid ML-KEM-768 and X25519, with HKDF-SHA-256 and AES-256-GCM, deriving application-specific asymmetric key pairs from 256-bit symmetric regional root keys. Protects private-key material against harvest now, decrypt later. GA is planned for Q1 2027; CDN integration is in development.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Cloudflare-Geo-Key-Manager"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Key Management Systems (KMS)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Supports FIPS 140-3 compliance (via Zinc associating a registered hardware identity with a server and physical location; validation certificate not stated)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "e02e3158f581b3d9",
+      "name": "Samsung Exynos 2600",
+      "manufacturer": {
+        "name": "Samsung Electronics Co."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Exynos has adopted ML-DSA and supports a hybrid ECDSA + ML-DSA signing scheme from the Boot ROM using an AND-policy validation model. The Boot ROM and secure core reside in an isolated Primary Security Processor (enclave). Memory usage is optimized for embedded systems, NTT operations are hardware-accelerated to match ECDSA performance, ECDSA and ML-DSA are verified in parallel, and it is used in conjunction with Samsung’s S3SSE2A security chip.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Samsung-Exynos-2600"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "da081a0ca5665d70",
+      "name": "STM32G5 microcontroller series",
+      "manufacturer": {
+        "name": "STMicroelectronics N.V."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "The single-core STM32G5 is available now with PQC libraries and can run LMS, ML-KEM (FIPS 203), ML-DSA (FIPS 204), and SLH-DSA (FIPS 205) in software. The dual-core version is coming soon and is planned to be ST's first mixed-signal MCU with a hardware crypto core capable of accelerating these algorithms.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "STM32G5-microcontroller-series"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "d577ee374f9bb48e",
+      "name": "Cosmos KMS",
+      "version": "v0.1.0 (Ledger Security 2026.1)",
+      "manufacturer": {
+        "name": "Interchain Foundation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Announced in Ledger Security 2026.1 (cosmos/kms v0.1.0, Cosmos SDK v0.55.0, CometBFT v0.40.0). Supports ML-DSA (FIPS 204) / ml_dsa_65 signatures for consensus and user-account keys across HSM (PKCS#11), AWS KMS, and local file-based backends. Validators can rotate to ML-DSA keys without downtime; a chain reaches post-quantum security once validators holding two-thirds of voting power rotate.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Cosmos-KMS"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Key Management Systems (KMS)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Supports FIPS 140-3 validated cryptographic modules via remote KMS/HSM backends"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "64fb151e21aac54d",
+      "name": "QRL Web3 Wallet",
+      "version": "v1.0.1",
+      "manufacturer": {
+        "name": "QRL Foundation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Chromium browser extension wallet for creating accounts and sending transactions on the QRL 2.0 blockchain (RC1 testnet built in), which uses NIST-standardized ML-DSA to protect transactions.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "QRL-Web3-Wallet"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Wallets and Payment Applications"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "aa29ee6cc5b9d603",
+      "name": "Microchip Switchtec Gen 6 PCIe Switches",
+      "manufacturer": {
+        "name": "Microchip Technology Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Press release states Switchtec™ Gen 6 PCIe ® switches support CNSA 2.0 for network infrastructure and include integrated on-die engines for FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) to provide hardware-based post-quantum protection.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Microchip-Switchtec-Gen-6-PCIe-Switches"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "6965800adc401d39",
+      "name": "Mullvad Browser",
+      "manufacturer": {
+        "name": "Mullvad VPN AB"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Mullvad Browser defaults to using post-quantum cryptography (PQC) with any web server that offers it, though there is not yet a warning for websites that do not offer PQC. Specific PQC algorithms used by the browser are not stated.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Mullvad-Browser"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Web Browsers"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "3431a4f608a539c6",
+      "name": "Avalanche Quill",
+      "manufacturer": {
+        "name": "Ava Labs / Avalanche Foundation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA, SLH-DSA",
+          "primitive": "signature"
+        }
+      },
+      "description": "Live as a demo on a dedicated Avalanche testnet L1, not yet usable for real funds; independent audit scheduled for early 2027, with C-Chain mainnet release once it passes. Uses an EVM precompile to verify ML-DSA (FIPS 204) signatures and immutable Quill Verifier smart contracts for ERC-1271 compatible smart accounts (compatible with Safe v1.5.0). Defines scaffolding for SLH-DSA (FIPS 205).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Avalanche-Quill"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Wallets and Payment Applications"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "b529b94427537772",
+      "name": "AppViewX PKI",
+      "manufacturer": {
+        "name": "AppViewX Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA, SLH-DSA, Falcon",
+          "primitive": "signature"
+        }
+      },
+      "description": "AppViewX Native CA (PKIaaS Native backend only) supports PQC CA creation and certificate signing with ML-DSA (Dilithium) and SLH-DSA (SPHINCS+), with Falcon in beta. Also claims hybrid composite certificates, HSM-backed PQC key generation, CLM-automated rollout, and crypto-agility capabilities (inventorying cryptographic assets, identifying dependencies, assessing algorithm usage, and migration planning).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "AppViewX-PKI"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Public Key Infrastructure (PKI) Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "37bd72959e588dd3",
+      "name": "Traefik Hub API Gateway",
+      "version": "v3.21.14",
+      "manufacturer": {
+        "name": "Traefik Labs"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Traefik Hub has offered X25519MLKEM768 by default since v3.16.3 and negotiates X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024 for frontend and backend TLS, using a post-quantum hybrid key exchange with each TLS 1.3 client that supports one. Supports optional MLKEM1024 and logs warnings for non-PQC TLS options since v3.21.14. FIPS 140-3 build retains ML-KEM via Go Cryptographic Module (CMVP #5247).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Traefik-Hub-API-Gateway"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "API Security and JWT Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 (via Go Cryptographic Module, CMVP certificate #5247)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "2510e7c8c1a593a7",
+      "name": "Cryptomathic Mobile Application Security Core",
+      "version": "v3 (PQC Device Binding)",
+      "manufacturer": {
+        "name": "Cryptomathic A/S"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Cryptomathic announces PQC Device Binding (v3) in Mobile Application Security Core (MASC), based on unspecified post-quantum algorithms, to provide non-exportable device cryptographic blueprints, cloning/replay resistance, and long-term assurance without requiring hardware keystores (TEE/SE). Cryptomathic testing indicates >50% higher efficiency than traditional ECC-based device binding.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Cryptomathic-Mobile-Application-Security"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Encryptors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "8cc28f06c47d7e68",
+      "name": "Sectigo PQC Labs",
+      "manufacturer": {
+        "name": "Sectigo Ltd."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Early access controlled sandbox for existing customers to experiment with post-quantum certificates and algorithms before production adoption. A secure web portal simulates creation and issuance of X.509v3 post-quantum certificates signed by a PQC private CA, isolated from live systems. Related offerings in the same announcement include Private ML-DSA certificate testing in SCM, DV-only ML-DSA evaluation in the Microsoft PQC pilot program, and Merkle Tree Certificates (MTCs) targeted for February 2027 GA.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Sectigo-PQC-Labs"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Testing & Validation Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "21c04195f2fefa0d",
+      "name": "Kong AI Gateway",
+      "version": "2.x (2.0.0+)",
+      "manufacturer": {
+        "name": "Kong Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Kong AI Gateway 2.x (starting with 2.0.0, using OpenSSL 3.5) supports hybrid post-quantum key exchange for TLS 1.3 on standard non-FIPS builds for both downstream and upstream traffic. It supports RFC 10024 hybrid groups pairing classical algorithms with ML-KEM (FIPS 203): X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024. FIPS builds ship with OpenSSL FIPS provider 3.1.2, which lacks ML-KEM, though PQC support for FIPS builds is in progress.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Kong-AI-Gateway"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "API Security and JWT Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "f2035a1342e513ed",
+      "name": "Chelpis PQ-IC",
+      "manufacturer": {
+        "name": "Chelpis Quantum Corp."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "CHELPIS is designing a post-quantum security chip (mass production expected 2027) embedding hardware PQC algorithms and key protection for secure boot, key protection, device identity authentication, and encrypted communication. CHELPIS holds NIST CAVP validations for FIPS 203 ML-KEM (#A7024), FIPS 204 ML-DSA (#A8021), and FIPS 205 SLH-DSA (#A8023), extending algorithms from software to chip IP and firmware.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Chelpis-PQ-IC"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No (NIST CAVP validated #A7024, #A8021, #A8023; prerequisite for future FIPS 140-3 module validation)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "a9e014c72a1a7d74",
+      "name": "CIQ RLC Pro Hardened",
+      "version": "9.7-20260131",
+      "manufacturer": {
+        "name": "Ctrl IQ, Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Inherits RLC Pro's FIPS 140-3 validated cryptographic modules, including validated post-quantum cryptography (ML-KEM and ML-DSA) in the RLC Pro LTS 9.6 NSS module.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "CIQ-RLC-Pro-Hardened"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Operating Systems & Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": ""
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Yes — extends RLC Pro's five active NIST-issued cryptographic certificates (Nos. 5200, 5117, 5116, 5113, and 5095); full federal module validation for NSS ML-KEM/ML-DSA projected for Q2 2027"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "e27c5bc57c7ea05e",
+      "name": "FortifyIQ FortiPQC Hardware IP Cores",
+      "manufacturer": {
+        "name": "FortifyIQ, Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Provides PQC hardware IP cores, CryptoBoxes, and PQC cryptographic libraries with ML-KEM, ML-DSA, SLH-DSA, XMSS, LMS, and hybrid PQC + classical RSA/ECC (Compact, Balanced, and Fast variants), with side-channel and fault-injection countermeasures and support for FIPS 140-3 (up to Level 4), Common Criteria AVA_VAN.5, and SESIP (up to Level 5) certification targets.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "FortifyIQ-FortiPQC-Hardware-IP-Cores"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "4e334fae506202a1",
+      "name": "Docker Sandboxes",
+      "version": "sbx 0.55",
+      "manufacturer": {
+        "name": "Docker"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Docker Sandboxes (sbx) offers hybrid post-quantum key exchange by default on outbound connections; the tls.postQuantumKeyExchange setting (sbx 0.55 or later) can disable it. For cloud sandboxes, the Docker Sandboxes cloud API and hosted MCP gateway use hybrid key exchange, while the scheduling service does not yet.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Docker-Sandboxes"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Supply Chain & DevSecOps"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "a6e25a77ce89f0f8",
+      "name": "Codegic Khatim Timestamp Server",
+      "manufacturer": {
+        "name": "Codegic"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Khatim Timestamp Server supports the post-quantum algorithm ML-DSA alongside RSA (2048, 3072, 4096, 8192), ECDSA (160, 192, 224, 256, 384, 521), and SHA-256, 384, and 512 hashing, allowing operators to test, phase, and deploy quantum-resistant capabilities without disrupting live services.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Codegic-Khatim-Timestamp-Server"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Signature Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "b8e5b5fc1d837ee0",
+      "name": "TOPPAN PQC CARD Dual",
+      "manufacturer": {
+        "name": "Toppan Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Dual-interface (contact and contactless) Java Card smart card with ML-KEM and ML-DSA alongside RSA and ECC; developed and announced August 2026, with proof-of-concept testing planned in fiscal 2026 and offering planned from fiscal 2027",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "TOPPAN-PQC-CARD-Dual"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Smart Cards & Secure Elements"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "fc99e5b249684c6f",
+      "name": "Nuvoton NuMicro M2354",
+      "manufacturer": {
+        "name": "Nuvoton Technology Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Implemented PQC based on the MicroPQC framework on the Cortex-M23 platform, optimizing NTT (reducing cycle count by ~30%) and reducing ML-KEM-768 RAM usage below 12 KB. Supports NIST-recommended ML-KEM and ML-DSA, plus K-PQC candidates AIMer128f and SMAUG-T1, combined with Arm TrustZone and PSA Certified / SESIP Level 3 capabilities.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Nuvoton-NuMicro-M2354"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "5dc3579395ebc9c9",
+      "name": "ASUS ExpertGuardian",
+      "manufacturer": {
+        "name": "ASUSTeK Computer Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "ASUS ExpertGuardian integrates post-quantum cryptography (PQC) into the hardware root of trust. Building on select 2026 models and expanding across most of the 2027 ExpertBook and ExpertCenter lineup, the ASUS Security Processor Unit (SPU) verifies its own firmware using ML-DSA, a NIST-standardized post-quantum signature algorithm selected for CNSA 2.0.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ASUS-ExpertGuardian"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Secure Boot and Firmware Security"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "2e112ca35685ce79",
+      "name": "ExeQuantum EQCore",
+      "manufacturer": {
+        "name": "ExeQuantum"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA, FrodoKEM",
+          "primitive": "other"
+        }
+      },
+      "description": "Claims production-performant, formally verified PQC via CipherForge using a hybrid Jasmin/C architecture, supporting ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205), Mceliece, FrodoKEM (ISO/IEC 18033-2 Amd 2:2026), and custom/national-standard algorithms, paired with CipherScout discovery and CipherWatch compliance monitoring.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ExeQuantum-EQCore"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Agility Frameworks"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Cloud"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ea63a00bdf3f441b",
+      "name": "Phison PS5303-X3",
+      "manufacturer": {
+        "name": "Phison Electronics Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Integrates LMS, ML-DSA-87, and ML-KEM-1024, and is designed to support PQC-enabled Secure Boot and SPDM 1.4 from the early stages of mass production. International PQC-related certification processes are scheduled to commence shortly. (General PQC-enabled solutions are stated to be in full-scale mass production with customer evaluations underway.)",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Phison-PS5303-X3"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No (international PQC-related certification processes for PS5303-X3 are scheduled to commence shortly; FIPS 140-3 validation is progressing on Phison SSD controller platforms)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "69642aa515410dd3",
+      "name": "ProVision PQC6000 Security Card",
+      "manufacturer": {
+        "name": "Provision"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "ProVision's 13 self-developed PQC algorithm programs passed NIST FIPS 140-3 CAVP validation (record A9146), covering FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), and AES (CBC, ECB, GCM). Presentation materials state the PQC6000 hardware security chip has FIPS 140-3 Level 3 and CC EAL 4+ certifications, hardware Secure Area key storage, and supports AES, RSA, and FIPS 203, 204, 205.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ProVision-PQC6000-Security-Card"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security Module (HSM) Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 Level 3 (hardware security chip, per presentation materials); FIPS 140-3 CAVP record A9146 (13 PQC algorithms covering FIPS 203, 204, 205 and AES CBC, ECB, GCM)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "b4b5ded659fa1bf7",
+      "name": "QSE qREK",
+      "manufacturer": {
+        "name": "Quantum Secure Encryption Corp."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Ships with Hybrid envelopes (wrapping legacy RSA/ECC-encrypted payloads in ML-KEM envelopes), edge proxy re-encryption, hardware-enforced policy engine, migration telemetry, and a Linux entropy daemon. Supports Hybrid RSA+ML-KEM, ECC+ML-KEM, and Pure PQC modes with a CNSA 2.0 migration profile.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "QSE-qREK"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Post-Quantum Cryptography Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "83d3b8445a14eda5",
+      "name": "Check Point CloudGuard WAF",
+      "manufacturer": {
+        "name": "Check Point Software Technologies Ltd."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Early Availability (EA) support for Post-Quantum Cryptography (PQC) to protect web traffic against future quantum decryption threats using hybrid quantum-safe key exchange methods (e.g., X25519MLKEM768) over TLS 1.3; requires contacting a Check Point representative to obtain a PQC-supported WAF version.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Check-Point-CloudGuard-WAF"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Security Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "55327848fd9250a3",
+      "name": "JISA CryptoBind KMS",
+      "manufacturer": {
+        "name": "JISA Softech Private Limited"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Supports the post-quantum algorithms ML-KEM (CRYSTALS-Kyber), ML-DSA (CRYSTALS-Dilithium) and SLH-DSA (SPHINCS+), with hybrid cryptography and crypto-agility for algorithm and key migration. Claims algorithm-agnostic key lifecycle management (generation, rotation, revocation, archival) for AES-256 and CRYSTALS-Kyber / ML-KEM key material, side-by-side execution of classical and post-quantum algorithms, native support for hybrid key encapsulation algorithms (KMA) and composite signature schemes via a single API endpoint, policy-driven algorithm governance, and tamper-evident audit trails.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "JISA-CryptoBind-KMS"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Key Management Systems (KMS)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "8fd33b7af1a18c8d",
+      "name": "DigiCert Private CA",
+      "version": "DigiCert® Private CA 1.1249.0 (DigiCert® ONE 1.13697.20)",
+      "manufacturer": {
+        "name": "DigiCert Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA, Falcon",
+          "primitive": "other"
+        }
+      },
+      "description": "Production support for NIST-standardized ML-DSA (SoftHSM, Crypto4A HSM, and Thales HSM firmware >= 7.9.0) and SLH-DSA (key generation, certificate issuance, code signing, Root/intermediate/end-entity CAs, CRL signing). Supports issuing X.509 certificates with ML-KEM-512/768/1024 public keys (RFC 9935) and PQC escrow key recovery. Composite and FN-DSA (Falcon) are hidden from UI; experimental PQC algorithms are available via PQC Labs.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "DigiCert-Private-CA"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Public Key Infrastructure (PKI) Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "d78825028b07c799",
+      "name": "Intel Cryptography Primitives Library",
+      "version": "2.4.0",
+      "manufacturer": {
+        "name": "Intel Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Supports ML-KEM (FIPS 203: key generation, encapsulation, decapsulation), ML-DSA (FIPS 204: key generation, signing, verification, external Mu verification, FIPS self-tests), LMS (key/signature generation, verification), and XMSS (key/signature generation, verification). In v2.4.0, all four are no longer preview features. Includes AVX-512 (ML-KEM) and AVX2 (ML-DSA, SHAKE128/256) optimizations. ippsXMSSSign() and ippsXMSSKeyGen() are not validated with constant-time execution tests.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Intel-Cryptography-Primitives-Library"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "63e859d9fcb26cb6",
+      "name": "wolfCOSE",
+      "version": "2.0.0",
+      "manufacturer": {
+        "name": "wolfSSL Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "v1.0.0 shipped ML-DSA (FIPS 204 / RFC 9964) at all three security levels (requires wolfSSL 5.9.2 or later). v2.0.0 adds HSS/LMS (RFC 8778), working with COSE_Sign1, multi-signer COSE_Sign, delegated signing, and lean sign-only or verify-only profiles.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "wolfCOSE"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "API Security and JWT Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 path through wolfCrypt FIPS Certificate #4718"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "e222776cce64f48f",
+      "name": "wolfProvider",
+      "version": "1.1.1",
+      "manufacturer": {
+        "name": "wolfSSL Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Opt-in PQC support (--enable-pqc) via wolfCrypt backend (NIST CAVP #5041): ML-KEM (FIPS 203: ML-KEM-512/768/1024), ML-DSA (FIPS 204: ML-DSA-44/65/87), and Hybrid ML-KEM + ECDHE (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024) for TLS 1.3. LMS is also supported. PQC algorithms and LMS require OpenSSL 3.6 or later. Added in PR #399; validated with OpenSSL PQC KATs, 3-way interop tests (24 cross-pairs), and oqs-demos nginx TLS 1.3 tests.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "wolfProvider"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Uses FIPS-validated wolfCrypt module (NIST CAVP #5041 for ML-KEM and ML-DSA)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "07312e69c19fb0ce",
+      "name": "wolfJSSE and wolfJCE",
+      "manufacturer": {
+        "name": "wolfSSL Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "wolfJSSE supports TLS 1.3 with post-quantum and hybrid key exchange groups, including ML-KEM-768, ML-KEM-1024, X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024, ML-DSA-87 X.509 certificate authentication, and TLS_AES_256_GCM_SHA384. ML-DSA-44, ML-DSA-65 and ML-DSA-87 signature scheme names are accepted; ML-DSA requires a native wolfSSL release newer than 5.9.1. wolfJCE registers ML-DSA-87 (Signature, KeyPairGenerator, KeyFactory), ML-KEM-1024 (KeyPairGenerator, KeyFactory, javax.crypto.KEM on JDK 21+), and LMS/XMSS signature verification. Available in the master branch of wolfssljni and wolfcrypt-jni on GitHub and planned for the next stable releases.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "wolfJSSE-and-wolfJCE"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Can be used with wolfCrypt FIPS 140-3"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "7aa18d5d86cbd794",
+      "name": "ThunderID",
+      "version": "1.1 line",
+      "manufacturer": {
+        "name": "Linux Foundation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "kem",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Crypto-agile cryptographic foundation with configurable algorithms, key types and signing methods, and bring-your-own-key support. Supports ML-DSA for JWT signing and X25519MLKEM768 hybrid key exchange for post-quantum TLS on inbound and outbound connections, addressing harvest-now-decrypt-later exposure. The hybrid exchange applies to TLS 1.3 connections where both ends support it; TLS server certificate authentication remains classical.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ThunderID"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Identity & Access Management (IAM)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "1c975221a58b316c",
+      "name": "Apache APISIX",
+      "version": "3.20.0",
+      "manufacturer": {
+        "name": "Apache Software Foundation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Starting with Apache APISIX 3.20.0 (apisix-runtime 1.4.2+ with OpenSSL 3.5.9+), hybrid post-quantum TLS 1.3 key exchange (X25519MLKEM768, combining X25519 with ML-KEM-768 / NIST FIPS 203) is active by default for Client-to-APISIX, APISIX-to-Upstream, and APISIX-to-etcd (mTLS) connections, with automatic fallback to classical curves. On the etcd connection, hybrid key exchange requires etcd running on Go 1.24+. Classical RSA and ECDSA certificates remain in use for authentication.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Apache-APISIX"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "API Security and JWT Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "df2b246c2deb6d9b",
+      "name": "Apache Camel PQC",
+      "version": "4.19",
+      "manufacturer": {
+        "name": "Apache Software Foundation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Camel 4.19 enhances camel-pqc with hybrid cryptography (hybridSign/hybridVerify with ECDSA, Ed25519, RSA + ML-DSA, SLH-DSA; hybrid KEMs with ECDH, X25519, X448 + ML-KEM using HKDF-SHA256/384/512), key lifecycle management (FileBased, HashicorpVault, AwsSecretsManager), stateful key tracking (XMSS, XMSSMT, LMS/HSS), and PQC TLS auto-configuration (X25519MLKEM768, ML-DSA) on JDK 25+.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Apache-Camel-PQC"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "27eb8c8ba2f698a7",
+      "name": "Red Hat build of Trustee",
+      "version": "1.2",
+      "manufacturer": {
+        "name": "Red Hat Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Version 1.2 includes post-quantum cryptography (PQC) readiness with validation of ML-KEM, preparing attestation for a post-quantum world (stated in a Red Hat blog announcement).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Red-Hat-build-of-Trustee"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Confidential Computing"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "9d7e11d86f39ea90",
+      "name": "AppViewX SIGN+",
+      "manufacturer": {
+        "name": "AppViewX Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Supports ML-DSA (ML-DSA-44, ML-DSA-65, ML-DSA-87) code signing with keys held in Fortanix DSM, accessed via PKCS#11, as of AppViewX v2026.3.0.0. Requires commercially licensed IAIK cryptographic libraries. Utimaco HSM support is planned for a later release.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "AppViewX-SIGN"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Code Signing and Software Integrity"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ce98c883f53b9b7c",
+      "name": "ExpressKeys",
+      "version": "3.5.2",
+      "manufacturer": {
+        "name": "Kape Technologies / ExpressVPN"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "As of Version 3.5.2 (2026-12-18), ExpressKeys supports post-quantum (ML-DSA) passkeys on Android and the browser extension for websites that request them; support on iPhone, iPad and Mac built-in autofill depends on Apple. Existing passkeys are not converted. Connections from the ExpressKeys apps also use post-quantum (ML-KEM) key exchange.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ExpressKeys"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Identity & Access Management (IAM)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "c1bafdbd2ae50a02",
+      "name": "AMD EPYC Embedded 9006 Series",
+      "manufacturer": {
+        "name": "Advanced Micro Devices Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Supports LMS post-quantum signature verification for firmware authentication workflows via the AMD Root of Trust (ART), which supports post-quantum cryptography for firmware signing. Preliminary model specifications; subject to change when products are released in market.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "AMD-EPYC-Embedded-9006-Series"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "a8711edd3e48b960",
+      "name": "openSUSE Tumbleweed",
+      "manufacturer": {
+        "name": "SUSE LLC (openSUSE)"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "The system-wide FIPS crypto policy includes hybrid ML-KEM key exchange and pure ML-DSA signatures. GnuPG 2.5.23 adds an --allow-9980 option for processing RFC 9980 data structures, supporting post-quantum encryption using ML-KEM (Kyber) with X448, X25519, Brainpool, or NIST curves, along with ED25519 and X25519 under RFC 9580 names. GnuPG does not follow the system-wide crypto policy.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "openSUSE-Tumbleweed"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Operating Systems & Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": ""
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "da238f5cabe96ba1",
+      "name": "JFrog Advanced Security",
+      "manufacturer": {
+        "name": "JFrog Ltd."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "JFrog-Advanced-Security"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Discovery Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "80965aafbd756c63",
+      "name": "QuintessenceLabs Trusted Security Foundation",
+      "manufacturer": {
+        "name": "QuintessenceLabs Pty Ltd."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "The qCrypt key and policy manager supports the NIST-standardized post-quantum algorithms ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "QuintessenceLabs-Trusted-Security-Founda"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Key Management Systems (KMS)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "43a708f0d9629e47",
+      "name": "Session Router",
+      "version": "1.1.0",
+      "manufacturer": {
+        "name": "Session Technology Foundation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Session Router 1.1.0 adds forward-secret, post-quantum session encryption between 1.1.0+ endpoints. Each side contributes ephemeral X25519 keys and mixes in ML-KEM-768 key encapsulation to protect against \"harvest now, decrypt later\" attacks, with per-direction encryption keys and no extra round trips. Falls back to the 1.0 handshake for older peers until 1.1.0+ is mandatory across service nodes. ML-KEM-768 functions are also exposed in the public API for libsession.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Session-Router"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "VPN and IPsec Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "4d5424283243d7b9",
+      "name": "PowerDNS DNSdist",
+      "manufacturer": {
+        "name": "PowerDNS BV / deSEC e.V."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "For encrypted transports (DoT, DoH, DoH/3, DoQ), PowerDNS DNSdist supports post-quantum/hybrid key exchanges, negotiating X25519MLKEM768 when supported by the client. Post-quantum certificates (such as MLDSA44 or MLDSA87) also work when generated by an administrator, with key overhead mitigated via Session Ticket Encrypted Key Sharing.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "PowerDNS-DNSdist"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "DNS Security"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ea297e7293676d68",
+      "name": "Docker Hardened Images",
+      "manufacturer": {
+        "name": "Docker"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Docker Hardened Images on Debian 13 or Alpine 3.22+ ship OpenSSL 3.5+ and offer X25519MLKEM768 (RFC 10024) TLS 1.3 hybrid key exchange by default for applications using system OpenSSL. Applications bundling their own TLS library (e.g., Go crypto/tls 1.24+) depend on that library's support. FIPS variants use OpenSSL 3.1.2 FIPS provider and do not offer hybrid key exchange yet.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Docker-Hardened-Images"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Supply Chain & DevSecOps"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "Yes (FIPS variants use the validated OpenSSL 3.1.2 FIPS provider; specific FIPS 140-2/140-3 standard not stated)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "f5aa6c7fbb3555f3",
+      "name": "C-DOT Q-SETU",
+      "manufacturer": {
+        "name": "Centre for Development of Telematics (C-DOT)"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Supports Post Quantum Cryptography (PQC) including ML-KEM (FIPS-203) for key exchange, ML-DSA for digital signatures, and hybrid key exchange combining classical and quantum-safe algorithms in IPSec, as well as integration with any QKD system for key loading via RS232 serial interface.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "C-DOT-Q-SETU"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Security Appliances"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "5a07fd12763780f2",
+      "name": "Kiteworks Secure MCP Server",
+      "manufacturer": {
+        "name": "Kiteworks Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Provides post-quantum forward secrecy through hybrid X25519 + ML-KEM-768 TLS key exchange (FIPS 203).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Kiteworks-Secure-MCP-Server"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI/ML Security Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 Cryptography (AES-256-GCM, RSA, SHA-256, TLS 1.3 with NIST-approved curves; certificate number not stated)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "87d44cab450721c2",
+      "name": "Bitvise FlowSsh",
+      "version": "9.69",
+      "manufacturer": {
+        "name": "Bitvise"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "kem",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Production support in FlowSsh 9.51+ for hybrid post-quantum key exchange (mlkem1024nistp384-sha384, mlkem768x25519-sha256) and in FlowSsh 9.67+ for hybrid post-quantum/classical signatures using MLDSA44_Ed25519 (ssh-mldsa44-ed25519, combining ML-DSA-44 and Ed25519) for server and client authentication. Both require Windows Vista or newer and are only available when FIPS 140 cryptography mode is not enabled in Windows.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Bitvise-FlowSsh"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "SSH Implementation Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "d59c64017e3edc23",
+      "name": "Bitvise SSH Client",
+      "version": "9.67",
+      "manufacturer": {
+        "name": "Bitvise"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Production support (not in FIPS mode). Hybrid post-quantum key exchange (ML-KEM 1024 + ECDH/nistp384 and ML-KEM 768 + Curve25519) is supported in versions 9.51 and newer. Versions 9.67 and newer support hybrid ML-DSA-44 + Ed25519 signatures (ssh-mldsa44-ed25519) for server and client authentication, and use mlkem-native v2.0.0 and mldsa-native v2.0.0.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Bitvise-SSH-Client"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "SSH Implementation Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "When FIPS cryptography is enabled in Windows, Bitvise software uses Windows built-in cryptography, validated by NIST under certificates specific for the Windows version in use"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "94eeea04f7527ea5",
+      "name": "pqcrypto-rust",
+      "manufacturer": {
+        "name": "Backbone HQ"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA, HQC, Classic-McEliece",
+          "primitive": "other"
+        }
+      },
+      "description": "Pure Rust implementations of ML-KEM (FIPS 203), ML-DSA (FIPS 204), SPHINCS+ (FIPS 205), HQC (FIPS 207), Streamlined NTRU Prime, NTRU LPRime, and Classic McEliece with zero unsafe code. ML-KEM, ML-DSA, and SPHINCS+ validate against NIST ACVP vectors; HQC against the FIPS 207 reference; others against submission vectors. Optional SIMD (AVX2, PCLMULQDQ) designed for constant-time behavior. Academic and experimental; not formally security audited; detailed expert security review required before production use.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "pqcrypto-rust"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Post-Quantum Cryptography Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "f7c0b42f7344ed98",
+      "name": "Tor",
+      "manufacturer": {
+        "name": "Tor Project"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Tor's channel protocol recommends (SHOULD, not MUST) that implementations support the hybrid post-quantum key exchanges X25519MLKEM768 and P256MLKEM768 for TLS 1.3 connections.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Tor"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Secure Messaging and Communication"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": ""
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "c78e4a8413ca790a",
+      "name": "Veeam Data Cloud",
+      "manufacturer": {
+        "name": "Veeam"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "Every Veeam Data Cloud web domain uses hybrid post-quantum key exchange combining X25519 with ML-KEM-768 (FIPS 203) over TLS 1.3 (tested across 96 public web domains). Internal SSH uses hybrid post-quantum key exchange (ML-KEM with X25519) and AES-256-GCM. Backups at rest are encrypted with AES-256. Plans include ML-KEM-1024 edge key exchange in 2027 and post-quantum certificates and code signing.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Veeam-Data-Cloud"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Data Storage & Protection"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "SecSoftware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "9f03990ccaa7b716",
+      "name": "go-slh-dsa",
+      "manufacturer": {
+        "name": "Trail of Bits"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "SLH-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "SLH-DSA"
+        }
+      },
+      "description": "Implements the Stateless Hash Digital Signature Algorithm (SLH-DSA, FIPS 205) in Go via the slh_dsa package, supporting parameter set selection (e.g., SLH-DSA-SHA2-128f), key generation, key serialization/loading, signing (implementing crypto.Signer), and signature verification/serialization.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "go-slh-dsa"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Post-Quantum Cryptography Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "953691f46163c3fa",
+      "name": "Codegic Khatim Verification Server",
+      "manufacturer": {
+        "name": "Codegic"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Validates ML-DSA (FIPS 204) signatures at security levels 44, 65 and 87 through the same engine and policies as RSA and ECDSA, with post-quantum acceptance configured per verification policy.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Codegic-Khatim-Verification-Server"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Signature Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "4460d72d91fe14c8",
+      "name": "Nexus Smart ID Digital Access",
+      "version": "6.14.0",
+      "manufacturer": {
+        "name": "Technology Nexus Secured Business Solutions AB"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Smart ID Digital Access issues OpenID Connect access and identity tokens post-quantum-signed with ML-DSA (NIST FIPS-204) using RFC 9964 JOSE algorithms ML-DSA-44/65/87. Its Access Point TLS supports custom Key Exchange Groups such as X25519MLKEM768 (NIST ML-KEM-768 + classical X25519) to enforce strict hybrid post-quantum key exchange and reject peers without ML-KEM support.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Nexus-Smart-ID-Digital-Access"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Identity & Access Management (IAM)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "fc6aa7707221ac30",
+      "name": "Nexus Smart ID Mobile App",
+      "version": "7.2",
+      "manufacturer": {
+        "name": "Technology Nexus Secured Business Solutions AB"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Release 7.2 introduces the initial (\"Genesis\") PQC implementation for Android, supporting FIPS-204 compliant ML-DSA-65 and ML-DSA-87 for Mobile Virtual Smart Card issuance via Hermod, online authentication, and digital signing workflows.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Nexus-Smart-ID-Mobile-App"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Identity & Access Management (IAM)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ab91a13fd90b84f3",
+      "name": "RadiantOne Identity Data Management",
+      "version": "v9.0",
+      "manufacturer": {
+        "name": "Radiant Logic, Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "IDDM v9 (moving to OpenJDK v25) supports TLS 1.3, modern cipher suites, the KEM API, and the first post-quantum algorithms (ML-KEM/ML-DSA); IDDM v8 (OpenJDK v8) does not support them.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "RadiantOne-Identity-Data-Management"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Identity & Access Management (IAM)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "c6e63a04836a735a",
+      "name": "SSH NQX",
+      "manufacturer": {
+        "name": "SSH Communications Security"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, FrodoKEM",
+          "primitive": "kem"
+        }
+      },
+      "description": "Network encryptor for Layer 2 (Ethernet) and Layer 3 (IP) traffic at up to 100 Gbps, using hybrid post-quantum key exchange that combines classical algorithms with ML-KEM (FIPS 203) and FrodoKEM.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "SSH-NQX"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Security Appliances"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "07029780edaee96c",
+      "name": "Verifpal",
+      "version": "1.6.4",
+      "manufacturer": {
+        "name": "Symbolic Software"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, HQC, Classic-McEliece",
+          "primitive": "kem"
+        }
+      },
+      "description": "Verifpal provides generic KEM_ENCAP and KEM_DECAP primitives (introduced in 0.70.0) to model post-quantum and hybrid key exchange, such as X25519 + KEM via HKDF or PQXDH. In its symbolic model, ML-KEM, HQC, and Classic McEliece are treated identically. A shared secret is recovered only from a matching encapsulation, so KEM re-encapsulation attacks cannot be represented.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Verifpal"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Protocol Analyzers"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "4c4379d4865495b8",
+      "name": "MinIO AIStor MinKMS",
+      "manufacturer": {
+        "name": "MinIO"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "kem",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Released on December 4, 2026, AIStor MinKMS uses ML-DSA (ML-DSA-44 by default, plus ML-DSA-65 and ML-DSA-87) for internode mutual TLS, API keys, and generated certificates. MinIO's server code has also included TLS 1.3 hybrid post-quantum key exchange since July 2025 (X25519MLKEM768 in standard builds; SecP256r1MLKEM768 or SecP384r1MLKEM1024 in FIPS builds).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "MinIO-AIStor-MinKMS"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Key Management Systems (KMS)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 (available in FIPS builds using FIPS 140-3 validated cryptographic modules)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "afcada512148b556",
+      "name": "CipherKem",
+      "version": "v1",
+      "manufacturer": {
+        "name": "CipherPlus Pte. Ltd."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Uses NIST FIPS 203 ML-KEM (ML-KEM-768 default, configurable to ML-KEM-512 or ML-KEM-1024) in Static KEM mode (v1) for session key encapsulation, and NIST FIPS 204 ML-DSA (ML-DSA-44) for signing envelopes, Contact Cards, and group descriptors. Combined with AES-256-GCM and HKDF-derived keys. Validated under NIST CAVP Certificate A7970.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "CipherKem"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Disk and File Encryption Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "1649649d2ed35713",
+      "name": "CipherSign",
+      "manufacturer": {
+        "name": "CipherPlus Pte. Ltd."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Implements NIST FIPS 204 (ML-DSA), validated under NIST CAVP Certificate A7970 (vendor also cites ML-KEM + ML-DSA), for offline document signing, signature verification, and .proof file original document extraction on Windows 10 and 11.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "CipherSign"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Signature Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "948e0b4bb1f58031",
+      "name": "Chainguard Containers",
+      "manufacturer": {
+        "name": "Chainguard, Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Uses ML-KEM (RFC 10024 hybrid X25519MLKEM768, SecP256r1MLKEM768, plus MLKEM1024, SecP384r1MLKEM1024) by default for TLS 1.3 key exchange in OpenSSL 3.5+, Go 1.24+, Java 27+, BoringSSL, and rustls. OpenSSH 10+ uses mlkem768x25519-sha256 by default. OpenSSL also supports ML-DSA (including mldsa87) and SLH-DSA when certificates and keys are configured. OpenSSL-based FIPS images default to the Chainguard FIPS Provider for OpenSSL 3.6 (CMVP #5523), FIPS 140-3 validated with hybrid post-quantum key exchange as an approved service. Certificates, PKI, code/artifact signing, and data at rest are not covered.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Chainguard-Containers"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Supply Chain & DevSecOps"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "480d44f67c81d305",
+      "name": "Anvil PQCDump",
+      "manufacturer": {
+        "name": "Anvil Secure"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Passive PCAP analysis tool that parses SSH and TLS handshakes and outputs a self-contained HTML report of advertised host capabilities and negotiated sessions. For SSH, it matches KEX algorithms against OpenSSH and OQS-OpenSSH databases (e.g., mlkem768nistp256-sha256, sntrup761x25519-sha512@openssh.com). For TLS 1.3, it identifies X25519MLKEM768, SECP256R1MLKEM768, SECP384R1MLKEM1024, MLKEM512, MLKEM768, and MLKEM1024.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Anvil-PQCDump"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Discovery Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "5443fa4515dda798",
+      "name": "Quranium QSafe Wallet",
+      "manufacturer": {
+        "name": "Quranium"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Uses NIST-standardized SLH-DSA (Stateless Hash-Based Digital Signature) for signing transactions on Quranium Chain (QL1EVM) and for signing encrypted wallet backups, and ML-KEM (Module Lattice-Based Key Encapsulation Mechanism) for encrypting wallet backups (recovery phrase and private keys).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Quranium-QSafe-Wallet"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Wallets and Payment Applications"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "e0a24be7818eea88",
+      "name": "CHIPS Alliance Adams Bridge",
+      "version": "v3.0.0",
+      "manufacturer": {
+        "name": "CHIPS Alliance"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Adams-Bridge 3.0.0 RTL supports ML-DSA-87 (FIPS 204) and ML-KEM-1024 (FIPS 203), with architectural-level arithmetic masking across polynomial operations, masked Keccak, polynomial coefficient shuffling, Trivium-based randomness for masked Keccak, updated key vault and PCR signing interfaces, and first-order TVLA results.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "CHIPS-Alliance-Adams-Bridge"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "98ce4a25a4e2debd",
+      "name": "Encryption Consulting CodeSign Secure",
+      "version": "3.02",
+      "manufacturer": {
+        "name": "Encryption Consulting"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Generates and uses ML-DSA (44, 65, 87; FIPS 204) or LMS (SP 800-208) signing keys directly in the HSM, in hybrid mode alongside classical RSA/ECDSA, via the CodeSign Secure UI or the PQSDK command-line tools.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Encryption-Consulting-CodeSign-Secure"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Code Signing and Software Integrity"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 Level 3 HSM enforcement (private keys stored in FIPS-certified HSMs)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "4d8726dd7c65e7c3",
+      "name": "Encryption Consulting PKI-as-a-Service",
+      "manufacturer": {
+        "name": "Encryption Consulting"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Issues post-quantum ML-DSA certificates as well as hybrid and composite certificates, and supports hybrid and composite CAs. Also claims pairing of ML-DSA with classical RSA or ECDSA, crypto-agility with one-click CA switching, and automated PQC policy governance.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Encryption-Consulting-PKI-as-a-Service"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Public Key Infrastructure (PKI) Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 Level 3 (HSMs)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "55c4fe456da82c22",
+      "name": "ZKNox HybridSigner",
+      "manufacturer": {
+        "name": "ZKNox"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA, Falcon",
+          "primitive": "signature"
+        }
+      },
+      "description": "Ledger app supporting classical, post-quantum, or hybrid signing behind one on-device review. Implements ML-DSA-44/65/87 (FIPS 204 pure, SDK implementation), Falcon-512/1024 (ZKNOX-HW-FALCON, one NVM-cached key per variant, bound to its path), stateful HSS (LMS, ledger-hss core, random TRNG key), SHRINCS (stateful with stateless fallback, shrincs-bip core), and ETHSHRINCS (Keccak-256, EVM verifier ZKNOX_ethshrincs).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ZKNox-HybridSigner"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Wallets and Payment Applications"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bd65fe33c4ab16b1",
+      "name": "ZKNox pq-wallet",
+      "manufacturer": {
+        "name": "ZKNox"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA, Falcon",
+          "primitive": "signature"
+        }
+      },
+      "description": "Experimental, unaudited post-quantum Ethereum accounts using hybrid ECDSA and ML-DSA (ETHDILITHIUM mldsa65-calldata) signatures, plus a Falcon adapter (ETHFALCON). Includes an ERC-4337 vault (ZKNOX_PQAccount7702), an EIP-7702 satellite (ZKNOX_PQSatellite7702), and Safe 1.5.0 multisig post-quantum owners.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ZKNox-pq-wallet"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Digital Wallets and Payment Applications"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ad08ca7ce8ce243e",
+      "name": "Jmem Zanker security chip",
+      "manufacturer": {
+        "name": "Jmem Technology"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Hardware-accelerated architecture supporting NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) alongside traditional encryption algorithms, with ML-KEM and ML-DSA implementations validated under NIST's Cryptographic Algorithm Validation Program (CAVP).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Jmem-Zanker-security-chip"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Hardware Security & Semiconductors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "db68b7c2c7d45d43",
+      "name": "Gpg4win",
+      "version": "5.1.1 (Gpg4win); 2.5.24 (GnuPG)",
+      "manufacturer": {
+        "name": "GnuPG Project"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "GnuPG 2.5 series introduces Kyber (ML-KEM / FIPS-203) as a PQC encryption algorithm, including the LibrePGP Kyber algorithm introduced 2 years prior. In --allow-9980 mode (RFC-9980), gpg supports PQC encryption using ML-KEM (Kyber) with X448, X25519, Brainpool, or NIST curves. Kyber is available as ML-KEM768 and ML-KEM1024, always in a composite scheme with a classic ECC algorithm.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Gpg4win"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Disk and File Encryption Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No (experimental --compliance=fips mode added in GnuPG 2.5.24)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "dccdc63b00b884df",
+      "name": "Prisma Browser",
+      "manufacturer": {
+        "name": "Palo Alto Networks Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Claims native PQC support for quantum-resistant connections to compatible web apps, downgrade protection, centralized PQC visibility and compliance reporting, and granular access/DLP policies based on connection PQC status. No specific PQC algorithms are named.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Prisma-Browser"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Web Browsers"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "c92ff0c6074e336c",
+      "name": "AdGuard VPN",
+      "manufacturer": {
+        "name": "AdGuard"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "All AdGuard VPN apps support optional post-quantum encryption using X25519MLKEM768, configurable via an option in Advanced settings with negligible performance drop. The white-label VPN solution also includes the post-quantum encryption setting.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "AdGuard-VPN"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "VPN and IPsec Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ff27b9d049b33b4b",
+      "name": "Toshiba Quantum-Safe Networking Platform",
+      "manufacturer": {
+        "name": "Toshiba Corporation"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "The QSN Platform combines Quantum Key Distribution (QKD) and Post-Quantum Cryptography (PQC) for a crypto-agile, defence-in-depth approach. Its Key Delivery System (KDS) can combine QKD and PQC keys into hybrid quantum-safe keys, with standards-based interfaces including ETSI GS QKD 014 and ETSI GS QKD 020 for key delivery to encryptors, applications and other key management systems. Specific PQC algorithms are not named.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Toshiba-Quantum-Safe-Networking-Platform"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Encryptors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "6cbd2c0c7202336e",
+      "name": "NordLayer",
+      "version": "Windows 4.2.0, macOS 3.14.0, Linux 3.6.1, iOS 4.14.0, Android 4.19.1",
+      "manufacturer": {
+        "name": "Nord Security"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "NordLynx pairs a standard WireGuard session with a post-quantum key exchange (hybrid). Sites (IPsec site-to-site, IKEv2) offers selectable hybrid key exchange groups: x25519 + ML-KEM-768 (31+36), x25519 + ML-KEM-1024 (31+37) and ECP384 + ML-KEM-1024 (20+37), with AES-256-GCM or ChaCha20-Poly1305; classical groups remain available and the peer device must be configured to match. Hybrid post-quantum encryption is also claimed for OpenVPN (via OpenVPN 2.7.10 and newer OpenSSL, with classical fallback) and NordLayer Browser (on supported TLS connections by default). Specific PQC algorithms are not named for NordLynx, OpenVPN or the Browser.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "NordLayer"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "VPN and IPsec Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "189d572e24bdbb0c",
+      "name": "C-DOT Q-VIKRAM Post-Quantum Network Encryptor",
+      "manufacturer": {
+        "name": "Centre for Development of Telematics (C-DOT)"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM",
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM"
+        }
+      },
+      "description": "FPGA-based 1 Gbps network encryptor providing post-quantum protection for Layer 2 (Ethernet) and Layer 3 (IP) data. Combines FIPS 203 ML-KEM (ML-KEM-1024) with AES-256-GCM and hybrid session-key derivation based on NIST SP 800-56C Rev. 2, supporting pre-shared keys and optional QKD-provided key material.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "C-DOT-Q-VIKRAM-Post-Quantum-Network-Encr"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Encryptors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ef929bda2d4df40a",
+      "name": "C-DOT QSWP2P Quantum-Safe Wireless Link",
+      "manufacturer": {
+        "name": "Centre for Development of Telematics (C-DOT)"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Built-in support for hybrid cryptographic (NIST PQC + classical) algorithms resistant to current and post-quantum computing threats, with periodic encryption key refreshment. The vendor states that the PQC module is NIST CAVP certified. No specific PQC algorithms are named.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "C-DOT-QSWP2P-Quantum-Safe-Wireless-Link"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Encryptors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "877eab912a9b59af",
+      "name": "SSH PrivX PAM",
+      "version": "v46",
+      "manufacturer": {
+        "name": "SSH Communications Security"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Claims quantum readiness with hybrid cryptographic schemes for classical and post-quantum cryptography and easy adoption of new quantum-safe algorithms; no specific PQC algorithms are named.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "SSH-PrivX-PAM"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Identity & Access Management (IAM)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "f01f3b15cb6b1c39",
+      "name": "Kryptus CommGuard Network Encryptor",
+      "manufacturer": {
+        "name": "Kryptus Segurança da Informação S.A."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "CommGuard 3 supports ML-KEM-512, ML-KEM-768 and ML-KEM-1024 as key exchange groups (FIPS 203) and ML-DSA-44/65/87 for certificates and signatures (FIPS 204).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Kryptus-CommGuard-Network-Encryptor"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Encryptors"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "bb1a2ec389d6341c",
+      "name": "Brocade X8 Director",
+      "manufacturer": {
+        "name": "Broadcom Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Integrated quantum-resistant encryption and post-quantum cryptography (PQC) for SAN fabric security. Fabric OS 10.0.0 introduced quantum-safe cryptography configuration for HTTPS and SSH.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Brocade-X8-Director"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Operating Systems"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "OS"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 compliant"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "e028c864d25309d3",
+      "name": "Broadcom Layer7 API Gateway",
+      "version": "11.2.2",
+      "manufacturer": {
+        "name": "Broadcom Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Gateway 11.2 introduces optional (disabled by default) hybrid PQC key exchange (X25519 + MLKEM768) in TLS 1.3 handshakes for inbound protocols (HTTP 1.1, HTTP2, WebSocket) using the Bouncy Castle provider (BCJSSE). Not supported in FIPS mode or HSM. Gateway 11.2.2 adds context variables to read the named group negotiated in hybrid or PQC inbound TLS handshakes.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Broadcom-Layer7-API-Gateway"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "API Security and JWT Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "c5c8ae97b2f2d5aa",
+      "name": "Internxt Meet",
+      "manufacturer": {
+        "name": "Internxt SL"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Claims video calls are protected with post-quantum encryption and Ultimate plans include 5TB post-quantum, zero-knowledge encryption; no specific PQC algorithms or implementation details are stated.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Internxt-Meet"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Email Encryption & Collaboration"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "98eea8cb150533be",
+      "name": "Typage",
+      "version": "v0.4.0",
+      "manufacturer": {
+        "name": "age Project"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "v0.4.0 generates post-quantum hybrid identities (AGE-SECRET-KEY-PQ-1...) by default via generateIdentity and refuses to mix post-quantum and classic recipients (encrypting to both throws). age1tagpq1... recipients produce mlkem768p256tagv2 stanzas, requiring age-plugin-yubikey v0.6.0 or later to decrypt.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Typage"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Disk and File Encryption Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "f8c2c6985f7543b7",
+      "name": "A10 Thunder CFW",
+      "manufacturer": {
+        "name": "A10 Networks, Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "ADC features include Hybrid-KEM for TLS 1.3 (ACOS 7.0.3), combining post-quantum and traditional algorithms in software SSL mode using TLS library v3. Hybrid groups such as X25519MLKEM768 can be configured on client and server SSL templates, with fallback to traditional ECDHE. SSLi and explicit proxy use cases are not supported.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "A10-Thunder-CFW"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Security Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-2 Level 2 (FIPS model must be purchased; varies by appliance, listed on Thunder 3360S CFW and 7655S CFW)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "73d384349cae17d0",
+      "name": "Tutus Farist Mobile",
+      "manufacturer": {
+        "name": "Tutus Data AB"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Färist Mobile T160, based on the Google Pixel 10a, provides post-quantum-safe encryption for calls, messages and apps. It connects to an accreditable system owned and managed by the organisation, with traffic passing through a post-quantum VPN tunnel for protected communication over untrusted networks.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Tutus-Farist-Mobile"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Secure Messaging and Communication"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "AppServers"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "1617c6a64e0f292f",
+      "name": "Gigamon GigaSMART SSL/TLS Decryption",
+      "manufacturer": {
+        "name": "Gigamon Inc."
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Supports SSL 3.0, TLS 1.1, TLS 1.2 and TLS 1.3. Inline TLS/SSL decryption negotiates and processes sessions using ML-KEM (mlkem512, mlkem768, mlkem1024), hybrid key exchange (e.g., X25519_MLKEM768, SecP256r1_MLKEM768, SecP384r1MLKEM1024) and ML-DSA signatures (mldsa44, mldsa65, mldsa87). PQC limitations include no client authentication with PQC certificates (such sessions are bypassed), no PQC support on Luna or nCipher HSMs, incompatibility with GEN2 Inline SSL flex and Classic Inline Bypass configurations, no support where NAT/PAT needs multiple Client Hello messages, and no PQC details in the FHA inline SSL dashboard. Also provides network traffic insights for building cryptographic inventories for PQC transition and migration.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Gigamon-GigaSMART-SSL-TLS-Decryption"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Network Security Software"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Network"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "FIPS 140-3 Level 1 (FIPS 140-3 Inside #5046)"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "9a587f21f5f7ae85",
+      "name": "CipherIQ CBOM Generator",
+      "version": "1.9.3",
+      "manufacturer": {
+        "name": "CipherIQ"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Classifies cryptographic assets into 4 categories (SAFE, TRANSITIONAL, DEPRECATED, UNSAFE), analyzes 48 NIST-finalized OIDs, detects hybrid classical+PQC algorithms (including OpenSSH PQC hybrid KEX sntrup761x25519-sha512@openssh.com), estimates break years (2030/2035/2040/2045 via NIST IR 8413 + NSA CNSA 2.0), and generates PQC migration reports referencing FIPS 203/204/205. Recommends OpenSSL 3.5+ for PQC support.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "CipherIQ-CBOM-Generator"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Discovery Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
         },
         {
           "name": "pqctoday:fips_validated",
