@@ -102,8 +102,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'The UK NCSC recommends ML-DSA-65 for most use cases, and stepping up to ML-DSA-87 increases verification time, memory usage, and certificate size.',
       'On an ARM Cortex-M0+ microcontroller, researchers measured mean ML-DSA-87 verification at 120.31 milliseconds versus 72.20 milliseconds for ML-DSA-65.',
-      'wolfSSL reports that default small-code builds use 140,336 bytes of total stack and heap memory for ML-DSA-87 versus 95,392 bytes for ML-DSA-65.',
-      'Cisco reports that a self-signed binary DER X.509 digital certificate grows from 5,516 bytes with ML-DSA-65 to 7,474 bytes with ML-DSA-87.',
+      'wolfSSL reports that default small-code builds use 140,336 B of total stack and heap memory for ML-DSA-87 versus 95,392 B for ML-DSA-65.',
+      'Cisco reports that a self-signed binary DER X.509 digital certificate grows from 5,516 B with ML-DSA-65 to 7,474 B with ML-DSA-87.',
     ],
   },
   {

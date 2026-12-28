@@ -10,7 +10,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Why do IDS and IPS signatures stop matching TLS 1.3 flows after browsers enable post-quantum ClientHellos?',
     answer: [
       'Existing intrusion detection and prevention signatures stop matching post-quantum TLS 1.3 flows because oversized ClientHello messages split across packets and alter inspected handshake fields.',
-      'RFC 10024 specifies that an X25519MLKEM768 client key share is 1216 bytes, combining 1184 bytes for ML-KEM with 32 bytes for X25519.',
+      'RFC 10024 specifies that an X25519MLKEM768 client key share is 1,216 B, combining 1,184 B for ML-KEM with 32 B for X25519.',
       'Cloudflare explains that classical ClientHello messages fit inside one packet, so some middleboxes and inspection software tacitly assume a ClientHello never spans multiple packets.',
       'Cloudflare also notes that JA3 fingerprints hash the ordered list of ClientHello cipher suites, extensions, and parameters, meaning new hybrid extensions change existing fingerprint matches.',
     ],
@@ -57,8 +57,8 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'What MTU and IKEv2 fragmentation settings should be tuned before enabling hybrid ML-KEM on site-to-site IPsec tunnels?',
     answer: [
       'Before enabling hybrid ML-KEM on site-to-site IPsec tunnels, administrators should enable RFC 7383 IKEv2 fragmentation on both peers and set a fragment size below the path MTU.',
-      'RFC 7383 recommends using known Path MTU (PMTU) information, or defaulting to a maximum IP datagram size of 1280 bytes for IPv6 and 576 bytes for IPv4.',
-      'strongSwan documents setting charon.fragment_size to 1280 bytes by default for both IPv4 and IPv6, or 0 to use RFC 7383 address-family defaults.',
+      'RFC 7383 recommends using known Path MTU (PMTU) information, or defaulting to a maximum IP datagram size of 1,280 B for IPv6 and 576 B for IPv4.',
+      'strongSwan documents setting charon.fragment_size to 1,280 B by default for both IPv4 and IPv6, or 0 to use RFC 7383 address-family defaults.',
       'Fortinet documents enabling IKEv2 fragmentation with set fragmentation enable and tuning set fragmentation-mtu on the phase1-interface so oversized setup packets split before IP transmission.',
     ],
   },

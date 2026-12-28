@@ -58,7 +58,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Will kilobyte-sized ML-DSA signatures and certificates blow up HTTP headers or slow down chatty agent RPCs?',
     answer: [
       'Yes, kilobyte-sized ML-DSA signatures and certificates can exceed default HTTP header limits and add noticeable overhead to frequent, non-resumed agent calls.',
-      'NIST FIPS 204 specifies ML-DSA public keys from 1,312 to 2,592 bytes and signatures from 2,420 to 4,627 bytes, far larger than 64-byte elliptic-curve signatures.',
+      'NIST FIPS 204 specifies ML-DSA public keys from 1,312 to 2,592 B and signatures from 2,420 to 4,627 B, far larger than 64-byte elliptic-curve signatures.',
       'Under IETF RFC 6585, servers reject oversized HTTP headers with status 431, which larger signed bearer tokens can trigger if header limits stay small.',
       'Cloudflare reports that post-quantum certificate chains add tens of kilobytes per fresh TLS handshake, noticeably impacting connection performance unless connections or sessions are reused.',
     ],
@@ -165,7 +165,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'SLH-DSA signing is hundreds to thousands of times slower than ML-DSA, while its extra signature storage is only tens of kilobytes per artifact.',
       "Cloudflare's 2026 comparison puts SLH-DSA-128f signing at 720 times and SLH-DSA-128s signing at 14,000 times the CPU time of ML-DSA-44.",
-      'NIST FIPS 204 lists ML-DSA signatures from 2,420 to 4,627 bytes, whereas Cloudflare lists SLH-DSA-128s at 7,856 bytes and SLH-DSA-128f at 17,088 bytes.',
+      'NIST FIPS 204 lists ML-DSA signatures from 2,420 to 4,627 B, whereas Cloudflare lists SLH-DSA-128s at 7,856 B and SLH-DSA-128f at 17,088 B.',
       'Adding tens of kilobytes per signed checkpoint or shard is tiny next to multi-gigabyte model files, so signing CPU time is the main trade-off.',
     ],
   },
@@ -259,7 +259,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How much extra latency does a hybrid ML-KEM TLS handshake add to LLM inference time-to-first-token?',
     answer: [
       'Hybrid ML-KEM TLS 1.3 adds sub-millisecond compute time on a new connection, though a mismatched key share can add one network round trip.',
-      'AWS reports that hybrid ML-KEM adds roughly 80 to 150 microseconds of compute time and 1,600 bytes, or about 12 microseconds with optimized AWS-LC X25519MLKEM768.',
+      'AWS reports that hybrid ML-KEM adds roughly 80 to 150 microseconds of compute time and 1,600 B, or about 12 microseconds with optimized AWS-LC X25519MLKEM768.',
       'AWS notes this one-time handshake cost is amortized across subsequent HTTP requests over reused connections, minimizing impact on high-throughput inference endpoints.',
       'Cloudflare reports that a wrong initial key-share guess triggers a HelloRetryRequest retry round trip, whereas matching the group cut 90th-percentile handshake latency by over 150 milliseconds.',
     ],
@@ -284,7 +284,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'No, ML-KEM envelope encryption adds negligible processor load and bandwidth cost on terabyte-scale buckets because bulk data still uses symmetric AES encryption.',
       'Google Cloud documents that envelope encryption uses a local symmetric data encryption key (DEK) like AES-256-GCM for bulk data, while a key encryption key wraps that DEK.',
-      'NIST FIPS 203 specifies that an ML-KEM-768 ciphertext is 1,088 bytes and ML-KEM-1024 is 1,568 bytes, adding roughly one kilobyte per wrapped data key.',
+      'NIST FIPS 203 specifies that an ML-KEM-768 ciphertext is 1,088 B and ML-KEM-1024 is 1,568 B, adding roughly one kilobyte per wrapped data key.',
       'AWS reports that ML-KEM cryptographic operations require roughly 80 to 150 microseconds, a tiny overhead compared with encrypting and transferring terabytes of training data.',
     ],
   },

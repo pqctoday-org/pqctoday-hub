@@ -69,7 +69,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       'How much extra latency and bandwidth do ML-KEM-768 and ML-DSA-65 chains add to TLS handshakes?',
     answer: [
-      'ML-KEM-768 adds 2,272 bytes for its key share and ciphertext, while ML-DSA-65 adds 1,952 bytes per public key and 3,309 bytes per signature across a certificate chain.',
+      'ML-KEM-768 adds 2,272 B for its key share and ciphertext, while ML-DSA-65 adds 1,952 B per public key and 3,309 B per signature across a certificate chain.',
       'Cloudflare notes that Chrome measured a 4% TLS handshake slowdown from post-quantum key agreement alone, which adds about 1.2 kilobytes client-to-server and 1.1 kilobytes server-to-client.',
       'For certificates, Cloudflare reports that adding more than about 10 kilobytes with a typical congestion window likely costs an extra round trip, which could slow handshakes over 60%.',
       "Total peak bandwidth scales with a server's handshake rate, and Cloudflare found that even smaller ML-DSA-44 chains already add 14.7 kilobytes to each TLS handshake.",
@@ -84,7 +84,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'ML-KEM runs much faster than RSA-2048 on CPU because its polynomial math uses the fast Number Theoretic Transform, yet its temporary matrices and keys require more stack RAM.',
       'wolfSSL benchmarks on an STM32 ARM Cortex-M4 microcontroller measured ML-KEM-768 decapsulation at 8.333 milliseconds compared to 324.500 milliseconds for an RSA-2048 private operation.',
       'However, wolfSSL reports that default ML-KEM builds consume roughly 23 to 42 kilobytes of stack memory across parameter sets, which can overflow small microcontroller stacks.',
-      'wolfSSL shows that enabling its WOLFSSL_SMALL_STACK option moves large buffers off the call stack, cutting ML-KEM stack usage down to 2,112 bytes while shifting memory to the heap.',
+      'wolfSSL shows that enabling its WOLFSSL_SMALL_STACK option moves large buffers off the call stack, cutting ML-KEM stack usage down to 2,112 B while shifting memory to the heap.',
     ],
   },
   {
@@ -195,7 +195,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question:
       "Which post-quantum signature is closest to Ed25519's 64-byte size without losing speed?",
     answer: [
-      "FN-DSA-512 (Falcon-512) comes closest to Ed25519's 64-byte signatures at 666 bytes, while ML-DSA-44 is the closest finalized general-purpose NIST standard at 2,420 bytes.",
+      "FN-DSA-512 (Falcon-512) comes closest to Ed25519's 64-byte signatures at 666 B, while ML-DSA-44 is the closest finalized general-purpose NIST standard at 2,420 B.",
       'RFC 8032 notes that EdDSA uses small 32-byte or 57-byte public keys and 64-byte or 114-byte signatures.',
       'Cloudflare reports that Falcon-512 verifies faster than ML-DSA-44, but fast signing needs floating-point arithmetic that is hard to secure, and safe emulation is roughly twenty times slower.',
       "Because NIST's standardization of Falcon as FIPS 206 is still underway, Cloudflare calls standardized ML-DSA the most viable general-purpose post-quantum signature today.",

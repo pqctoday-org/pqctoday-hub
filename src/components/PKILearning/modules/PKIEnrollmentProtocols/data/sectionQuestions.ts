@@ -235,7 +235,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Why do EST enrollments time out over cellular and LoRa links after switching from ECDSA to ML-DSA-65?',
     answer: [
       'Switching from ECDSA to ML-DSA-65 multiplies key and signature sizes to several kilobytes, causing extra round trips, fragmentation, and packet loss that can trigger EST timeouts.',
-      'EST (Enrollment over Secure Transport, RFC 7030) sends enrollment requests over HTTPS/TLS, while RFC 9881 defines ML-DSA-65 public keys alone at 1,952 bytes.',
+      'EST (Enrollment over Secure Transport, RFC 7030) sends enrollment requests over HTTPS/TLS, while RFC 9881 defines ML-DSA-65 public keys alone at 1,952 B.',
       'Cloudflare reports that adding post-quantum certificate bytes to TLS handshakes forces extra round trips and can make connections time out over spotty cellular reception.',
       'IETF drafts on constrained devices note that large post-quantum objects exceed small link-layer Maximum Transmission Units (MTUs), requiring multi-frame fragmentation that raises latency and loss.',
     ],

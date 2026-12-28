@@ -80,7 +80,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How do larger ML-DSA signatures affect Exchange server storage and mail gateway bandwidth?',
     answer: [
       'With a leaf and an intermediate certificate, each ML-DSA-65 signature adds about 14 kilobytes, or 19 after Base64, so Exchange storage and gateway bandwidth grow with signed volume.',
-      'NIST FIPS 204 specifies that ML-DSA-65 uses a 1,952-byte public key and a 3,309-byte signature, compared to roughly 64 bytes for classical ECDSA.',
+      'NIST FIPS 204 specifies that ML-DSA-65 uses a 1,952-byte public key and a 3,309-byte signature, compared to roughly 64 B for classical ECDSA.',
       'Microsoft documents that Base64 encoding, which converts binary email attachments into text for transport, increases message size by approximately 33 percent across Exchange.',
       'The UK National Cyber Security Centre notes that larger post-quantum parameter sets require greater processing power and bandwidth, and have larger keys or signatures.',
     ],
@@ -94,7 +94,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'No, post-quantum S/MIME chains using ML-DSA add tens of kilobytes after Base64 encoding, staying far below common email message size limits of 25 megabytes or more.',
       'Microsoft documents that Exchange Online defaults to 35 megabytes for sending and 36 megabytes for receiving, supporting custom mailbox limits up to 150 megabytes.',
       'Google documents a 25 megabyte attachment limit for personal Gmail accounts, while Microsoft notes Base64 encoding expands binary email data by approximately 33 percent.',
-      'Even with SLH-DSA signatures reaching up to 49,856 bytes under FIPS 205, only messages already near a tight attachment cap would exceed limits.',
+      'Even with SLH-DSA signatures reaching up to 49,856 B under FIPS 205, only messages already near a tight attachment cap would exceed limits.',
     ],
   },
   {
@@ -105,7 +105,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       "ML-DSA is NIST's fast, compact primary signing standard built on lattice math, while SLH-DSA is a larger, slower backup built purely on hash functions.",
       'NIST standardized ML-DSA (FIPS 204) for general digital signatures and SLH-DSA (FIPS 205) on a different mathematical approach in case ML-DSA ever proves vulnerable.',
-      'ML-DSA-65 signatures take 3,309 bytes under FIPS 204, while RFC 9980 notes that SLH-DSA signing can take over two thousand times as long as ML-DSA-87.',
+      'ML-DSA-65 signatures take 3,309 B under FIPS 204, while RFC 9980 notes that SLH-DSA signing can take over two thousand times as long as ML-DSA-87.',
       "The UK National Cyber Security Centre notes that ML-DSA fits general use, while SLH-DSA's large signatures and slower speed restrict it to specialized roles.",
     ],
   },

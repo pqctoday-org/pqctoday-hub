@@ -32,7 +32,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'How much bigger do Kerberos PKINIT packets and Active Directory LDAPS traffic get with PQC?',
     answer: [
       'Post-quantum algorithms add several kilobytes to each Kerberos PKINIT login exchange and each Active Directory LDAPS handshake.',
-      'In the IETF PKINIT draft, ML-KEM-768 key encapsulation uses a 1,184-byte client key and 1,088-byte ciphertext, while an ML-DSA-65 signature adds 3,309 bytes.',
+      'In the IETF PKINIT draft, ML-KEM-768 key encapsulation uses a 1,184-byte client key and 1,088-byte ciphertext, while an ML-DSA-65 signature adds 3,309 B.',
       'For LDAPS over TLS 1.3, IETF RFC 10024 specifies that hybrid X25519MLKEM768 key exchange sends a 1,216-byte client share and a 1,120-byte server share.',
       'Each ML-DSA-65 certificate also carries a 1,952-byte public key and a 3,309-byte signature, while the symmetric encryption used after the handshake does not need replacing.',
     ],
@@ -232,17 +232,17 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'ML-DSA signing uses the same compact JSON Web Signature (JWS) structure as classical JWTs, but base64url encoding expands the multi-kilobyte signature into an even larger text string.',
       'IETF RFC 7515 encodes the protected header, payload, and signature using base64url, a URL-safe text format, joined by periods into one string.',
       'Connect2id notes that an ML-DSA-65 signature is 3,309 raw bytes and grows to 4,412 characters once base64url-encoded inside a JWS.',
-      'RFC 6265 only asks browsers to support at least 4,096 bytes per cookie, so an ML-DSA-65 JWT no longer fits the guaranteed cookie size.',
+      'RFC 6265 only asks browsers to support at least 4,096 B per cookie, so an ML-DSA-65 JWT no longer fits the guaranteed cookie size.',
     ],
   },
   {
     section: 'token-migration',
     id: 'teams-stop-storing-oidc-id-tokens-browser',
     question:
-      'Should teams stop storing OIDC ID tokens in browser cookies before ML-DSA exceeds the 4 KB limit?',
+      'Should teams stop storing OIDC ID tokens in browser cookies before ML-DSA exceeds the 4 KiB limit?',
     answer: [
       'Yes, because an ML-DSA-65 signed token alone exceeds the 4,096-byte minimum browser cookie limit before adding any claims or cookie attributes.',
-      'IETF RFC 6265 specifies that browsers should support at least 4,096 bytes per cookie, counting the cookie name, value, and attributes together.',
+      'IETF RFC 6265 specifies that browsers should support at least 4,096 B per cookie, counting the cookie name, value, and attributes together.',
       'Connect2id notes that a base64url-encoded ML-DSA-65 JWS signature reaches 4,412 characters on its own.',
       'IETF RFC 10017 describes the Backend for Frontend (BFF) pattern, where a server-side component stores OAuth tokens and gives the browser only a session cookie.',
     ],

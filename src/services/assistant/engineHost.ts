@@ -787,13 +787,15 @@ ${meant.hit.answer}`,
   // the questions the visitor most likely means bring the resources stored with them, whether or not an answer is shown
   const meantQuestions = [storedHit, meant.hit, ...meant.offer].flatMap((q) => q ?? [])
   const plainDefinition = !storedHit && !meant.hit && found?.field === 'definition'
+  // people, lessons and pages are answered by the rows found for them: a question that is only offered does not lead there
+  const rowsLead = plainDefinition || (!storedHit && !meant.hit && effectiveRowsAnswer)
   for (const id of new Set(meantQuestions.slice(0, WITH_SOURCES).flatMap((q) => q.sources ?? []))) {
     const rec = loaded.core.records.find((r) => r.id === id)
     const rawRow = rec ? loaded.rowOf(id, clip(rec.extract ?? rec.label)) : null
     if (!rawRow) continue
     const row = toRow(rawRow, loaded)
     // a plain definition keeps the term's own records in front; a suggested question's sources follow them
-    if (!plainDefinition) priorityLinks.add(row.link)
+    if (!rowsLead) priorityLinks.add(row.link)
     if (!checkRows.some((r) => r.link === row.link)) checkRows.push(row)
   }
   // what the closest records say about the question, each with its own words

@@ -128,7 +128,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'With Demonstrating Proof-of-Possession (DPoP), the client signs a fresh proof JWT for each HTTP request and sends it in the DPoP header.',
       'RFC 9449 requires every proof payload to carry a unique jti, the HTTP method htm, the target URI htu, and creation time iat.',
       "RFC 9449 also allows servers to supply an opaque nonce to limit proof lifetime, while the proof header must embed the client's public key.",
-      "Because ML-DSA signatures alone start at 2,420 bytes under FIPS 204 and RFC 9964, embedding key and signature enlarges every request's headers.",
+      "Because ML-DSA signatures alone start at 2,420 B under FIPS 204 and RFC 9964, embedding key and signature enlarges every request's headers.",
     ],
   },
   {
@@ -195,7 +195,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'The UK National Cyber Security Centre recommends ML-DSA-65 for most general uses because it balances security and efficiency.',
       "The UK NCSC notes that smaller sets like ML-DSA-44 help when signature size or performance is tight, while NSA's CNSA 2.0 suite specifies ML-DSA-87.",
-      'Raw signatures of 2,420 to 4,627 bytes grow by one third under base64url text encoding, which maps every three bytes to four characters.',
+      'Raw signatures of 2,420 to 4,627 B grow by one third under base64url text encoding, which maps every three bytes to four characters.',
       "Sender-constrained OAuth tokens using DPoP, a signed proof header carrying the client's public key, add a second signature and key to the same header budget.",
     ],
   },
@@ -214,7 +214,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'token-size-implications',
     id: 'much-extra-bandwidth-cloud-egress-cost-5',
     question:
-      'How much extra bandwidth and cloud egress cost do 5 KB access tokens add across billions of microservice calls?',
+      'How much extra bandwidth and cloud egress cost do 5 KiB access tokens add across billions of microservice calls?',
     answer: [
       'Growing access tokens by 4.5 kilobytes across one billion daily calls adds roughly 4.5 terabytes per day, or about 135 terabytes per month.',
       'AWS documentation states that data transfer between Availability Zones costs $0.01 per gigabyte in each direction, or $0.02 per gigabyte total.',
@@ -250,11 +250,11 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'token-size-implications',
     id: 'proxy-load-balancer-settings-control-header-limits',
     question:
-      'Which proxy and load balancer settings control header limits for 6 KB Authorization headers?',
+      'Which proxy and load balancer settings control header limits for 6 KiB Authorization headers?',
     answer: [
       'Operators preparing for 6-kilobyte Authorization headers need to review per-header and total-header buffer directives across reverse proxies, web servers, and HTTP/2 endpoints.',
       'NGINX documentation defines large_client_header_buffers (default four 8-kilobyte buffers) for incoming request headers and proxy_buffer_size (default 4 or 8 kilobytes) for proxied response headers.',
-      'Apache HTTP Server documentation defines LimitRequestFieldSize (default 8,190 bytes) for individual request headers, while Envoy documentation defines max_request_headers_kb (default 60 kibibytes).',
+      'Apache HTTP Server documentation defines LimitRequestFieldSize (default 8,190 B) for individual request headers, while Envoy documentation defines max_request_headers_kb (default 60 kibibytes).',
       'For HTTP/2 connections, IETF RFC 9113 defines SETTINGS_MAX_HEADER_LIST_SIZE so endpoints can advertise the maximum uncompressed header block size they accept.',
     ],
   },
@@ -262,7 +262,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     section: 'token-size-implications',
     id: 'gzip-brotli-shrink-5-kb-ml-dsa',
     question:
-      'Can gzip or Brotli shrink a 5 KB ML-DSA JWT before placing it in an Authorization header?',
+      'Can gzip or Brotli shrink a 5 KiB ML-DSA JWT before placing it in an Authorization header?',
     answer: [
       'Compressing an ML-DSA JWT with gzip or Brotli saves almost nothing and breaks standard OAuth and JOSE interoperability.',
       'IETF RFC 4413 notes that cryptographically secure data is incompressible, so lossless compressors cannot shrink the large random-looking ML-DSA signature.',

@@ -9,7 +9,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'Will ML-DSA signatures in JWTs or cookies exceed HTTP header size limits?',
     answer: [
       'Yes, placing multi-kilobyte ML-DSA signatures inside JSON Web Tokens (JWTs) or browser cookies can exceed cookie and default HTTP header limits.',
-      'RFC 9964 lists ML-DSA signatures from 2,420 to 4,627 bytes before base64url encoding, while RFC 6265 asks browsers to support at least 4,096 bytes per cookie.',
+      'RFC 9964 lists ML-DSA signatures from 2,420 to 4,627 B before base64url encoding, while RFC 6265 asks browsers to support at least 4,096 B per cookie.',
       'NGINX documentation states that a request header field larger than one buffer, 8 kilobytes by default, returns a 400 Bad Request error.',
       'To avoid oversized browser headers, RFC 10017 describes a Backend for Frontend pattern that keeps tokens on the server behind a cookie-based session.',
     ],

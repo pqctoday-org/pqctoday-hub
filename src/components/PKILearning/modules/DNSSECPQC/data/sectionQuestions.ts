@@ -151,9 +151,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'big-post-quantum-dnssec-signature-compared-rsa',
     question: 'How big is a post-quantum DNSSEC signature compared to RSA-2048 and ECDSA P-256?',
     answer: [
-      'An ML-DSA-44 post-quantum signature is 2,420 bytes, roughly 9.5 times larger than a 256-byte RSA-2048 signature and nearly 38 times larger than a 64-byte ECDSA P-256 signature.',
-      'ML-DSA signatures range from 2,420 bytes for ML-DSA-44 to 4,627 bytes for the largest parameter set.',
-      'Hash-based SLH-DSA (Stateless Hash-Based Digital Signature Algorithm) produces even larger signatures ranging from 7,856 to 49,856 bytes.',
+      'An ML-DSA-44 post-quantum signature is 2,420 B, roughly 9.5 times larger than a 256-byte RSA-2048 signature and nearly 38 times larger than a 64-byte ECDSA P-256 signature.',
+      'ML-DSA signatures range from 2,420 B for ML-DSA-44 to 4,627 B for the largest parameter set.',
+      'Hash-based SLH-DSA (Stateless Hash-Based Digital Signature Algorithm) produces even larger signatures ranging from 7,856 to 49,856 B.',
     ],
   },
   {
@@ -169,9 +169,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'mldsa44-mechanism',
     id: 'not-raise-edns0-udp-buffer-size-4',
-    question: 'Why not raise the EDNS0 UDP buffer size to 4,096 bytes instead of using TCP?',
+    question: 'Why not raise the EDNS0 UDP buffer size to 4,096 B instead of using TCP?',
     answer: [
-      'Raising the EDNS0 (Extension Mechanisms for DNS) UDP buffer size to 4,096 bytes triggers IP fragmentation (splitting large packets across network links), which breaks delivery and weakens security.',
+      'Raising the EDNS0 (Extension Mechanisms for DNS) UDP buffer size to 4,096 B triggers IP fragmentation (splitting large packets across network links), which breaks delivery and weakens security.',
       'RFC 9715 explains that UDP packets larger than the path Maximum Transmission Unit (MTU, the largest packet a link carries) get fragmented at the IP layer.',
       'RFC 7766 notes that many firewalls routinely block fragmented IP packets, so a large fragmented DNS answer may never arrive.',
       'RFC 9715 adds that fragmented DNS over UDP responses expose resolvers to off-path DNS cache poisoning attacks, so it recommends limiting UDP payloads and upgrading to TCP.',
@@ -180,7 +180,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'mldsa44-mechanism',
     id: 'udp-truncation-tcp-fallback-work-signature-exceeds',
-    question: 'How does UDP truncation and TCP fallback work when a signature exceeds 2,400 bytes?',
+    question: 'How does UDP truncation and TCP fallback work when a signature exceeds 2,400 B?',
     answer: [
       'When a DNS response with a 2,420-byte RRSIG exceeds the UDP limit, the authoritative server sends a minimal UDP reply with the TC (truncation) header bit set.',
       'Seeing the TC bit, the resolver opens a TCP connection on port 53 and retries the query to retrieve the full signed response without IP fragmentation.',
@@ -319,7 +319,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
   {
     section: 'whats-missing',
     id: 'where-dns-slh-dsa-still-make-sense',
-    question: 'Where in DNS does SLH-DSA still make sense despite signatures of 8 KB or larger?',
+    question: 'Where in DNS does SLH-DSA still make sense despite signatures of 7,856 B or larger?',
     answer: [
       'SLH-DSA can still make sense in DNS for rarely fetched Key-Signing Keys (KSKs) or when its large signatures are amortized with Merkle Tree Ladders.',
       'An IETF algorithm-split draft proposes confining a large-signature algorithm to the KSK, whose signature appears only on the cached DNSKEY record set at the zone apex.',

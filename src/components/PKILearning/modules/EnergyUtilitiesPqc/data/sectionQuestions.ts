@@ -258,7 +258,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
       'Why does hybrid ML-KEM in TLS 1.3 cause fragmentation and timeouts on industrial firewalls?',
     answer: [
       'Enabling hybrid ML-KEM expands the opening TLS 1.3 ClientHello message beyond a single Ethernet packet, causing legacy firewalls and constrained middleboxes to drop or stall handshakes.',
-      'Cloudflare reports that a 1,216-byte post-quantum key share typically splits the ClientHello across two packets, whereas classical X25519 required only 32 bytes.',
+      'Cloudflare reports that a 1,216-byte post-quantum key share typically splits the ClientHello across two packets, whereas classical X25519 required only 32 B.',
       'Cloudflare explains that some middleboxes and load balancers tacitly assume the ClientHello always fits in one packet and fail to track partial messages across packets.',
       'RFC 9958 adds that larger post-quantum key exchange messages spanning more network packets increase packet loss probability and handshake latency on lossy links.',
     ],
