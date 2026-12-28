@@ -61,6 +61,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
               accepted).
             </li>
           </ul>
+          <SectionQuestions section="est-protocol" />
         </div>
 
         <div id="cmp-protocol" data-section-id="cmp-protocol" className="glass-panel p-4 space-y-2">
@@ -110,9 +111,8 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
               .
             </li>
           </ul>
+          <SectionQuestions section="cmp-protocol" />
         </div>
-        <SectionQuestions section="cmp-protocol" />
-        <SectionQuestions section="est-protocol" />
       </section>
 
       <section id="pqc-enrollment" data-section-id="pqc-enrollment" className="space-y-3">
