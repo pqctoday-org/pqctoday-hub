@@ -322517,5 +322517,499 @@
       }
     ],
     "euccObservedAt": "2026-12-13T15:54:36+00:00"
+  },
+  {
+    "id": "A8838",
+    "source": "NIST",
+    "type": "ACVP",
+    "productCategory": "Algorithm Implementation",
+    "status": "Validated",
+    "vendor": "WiSECURE Technologies Corporation",
+    "productName": "CRYptographic STandard Algorithm Library (CRYSTAL)",
+    "date": "2026-08-06",
+    "link": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=21670",
+    "pqcCoverage": "LMS, ML-DSA, ML-KEM, SLH-DSA",
+    "cavpFirstValidated": "2026-08-06",
+    "cavpProductUrl": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=21670",
+    "cavpImplementationVersion": "0.8.10",
+    "cavpImplementationType": "FIRMWARE",
+    "cavpCapabilities": [
+      {
+        "algorithm": "LMS KeyGen",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Capabilities: LMS Modes: LMS_SHA256_M24_H10, LMS_SHA256_M24_H15, LMS_SHA256_M24_H20, LMS_SHA256_M24_H25, LMS_SHA256_M24_H5, LMS_SHA256_M32_H10, LMS_SHA256_M32_H15, LMS_SHA256_M32_H20, LMS_SHA256_M32_H25, LMS_SHA256_M32_H5, LMS_SHAKE_M24_H10, LMS_SHAKE_M24_H15, LMS_SHAKE_M24_H20, LMS_SHAKE_M24_H25, LMS_SHAKE_M24_H5, LMS_SHAKE_M32_H10, LMS_SHAKE_M32_H15, LMS_SHAKE_M32_H20, LMS_SHAKE_M32_H25, LMS_SHAKE_M32_H5",
+          "LMOTS Modes: LMOTS_SHA256_N24_W1, LMOTS_SHA256_N24_W2, LMOTS_SHA256_N24_W4, LMOTS_SHA256_N24_W8, LMOTS_SHA256_N32_W1, LMOTS_SHA256_N32_W2, LMOTS_SHA256_N32_W4, LMOTS_SHA256_N32_W8, LMOTS_SHAKE_N24_W1, LMOTS_SHAKE_N24_W2, LMOTS_SHAKE_N24_W4, LMOTS_SHAKE_N24_W8, LMOTS_SHAKE_N32_W1, LMOTS_SHAKE_N32_W2, LMOTS_SHAKE_N32_W4, LMOTS_SHAKE_N32_W8"
+        ]
+      },
+      {
+        "algorithm": "LMS SigGen (SP800-208)",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Capabilities: LMS Modes: LMS_SHA256_M24_H10, LMS_SHA256_M24_H15, LMS_SHA256_M24_H20, LMS_SHA256_M24_H25, LMS_SHA256_M24_H5, LMS_SHA256_M32_H10, LMS_SHA256_M32_H15, LMS_SHA256_M32_H20, LMS_SHA256_M32_H25, LMS_SHA256_M32_H5, LMS_SHAKE_M24_H10, LMS_SHAKE_M24_H15, LMS_SHAKE_M24_H20, LMS_SHAKE_M24_H25, LMS_SHAKE_M24_H5, LMS_SHAKE_M32_H10, LMS_SHAKE_M32_H15, LMS_SHAKE_M32_H20, LMS_SHAKE_M32_H25, LMS_SHAKE_M32_H5",
+          "LMOTS Modes: LMOTS_SHA256_N24_W1, LMOTS_SHA256_N24_W2, LMOTS_SHA256_N24_W4, LMOTS_SHA256_N24_W8, LMOTS_SHA256_N32_W1, LMOTS_SHA256_N32_W2, LMOTS_SHA256_N32_W4, LMOTS_SHA256_N32_W8, LMOTS_SHAKE_N24_W1, LMOTS_SHAKE_N24_W2, LMOTS_SHAKE_N24_W4, LMOTS_SHAKE_N24_W8, LMOTS_SHAKE_N32_W1, LMOTS_SHAKE_N32_W2, LMOTS_SHAKE_N32_W4, LMOTS_SHAKE_N32_W8",
+          "Message Length: 8-65536 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "LMS SigVer (SP800-208)",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Capabilities: LMS Modes: LMS_SHA256_M24_H10, LMS_SHA256_M24_H15, LMS_SHA256_M24_H20, LMS_SHA256_M24_H25, LMS_SHA256_M24_H5, LMS_SHA256_M32_H10, LMS_SHA256_M32_H15, LMS_SHA256_M32_H20, LMS_SHA256_M32_H25, LMS_SHA256_M32_H5, LMS_SHAKE_M24_H10, LMS_SHAKE_M24_H15, LMS_SHAKE_M24_H20, LMS_SHAKE_M24_H25, LMS_SHAKE_M24_H5, LMS_SHAKE_M32_H10, LMS_SHAKE_M32_H15, LMS_SHAKE_M32_H20, LMS_SHAKE_M32_H25, LMS_SHAKE_M32_H5",
+          "LMOTS Modes: LMOTS_SHA256_N24_W1, LMOTS_SHA256_N24_W2, LMOTS_SHA256_N24_W4, LMOTS_SHA256_N24_W8, LMOTS_SHA256_N32_W1, LMOTS_SHA256_N32_W2, LMOTS_SHA256_N32_W4, LMOTS_SHA256_N32_W8, LMOTS_SHAKE_N24_W1, LMOTS_SHAKE_N24_W2, LMOTS_SHAKE_N24_W4, LMOTS_SHAKE_N24_W8, LMOTS_SHAKE_N32_W1, LMOTS_SHAKE_N32_W2, LMOTS_SHAKE_N32_W4, LMOTS_SHAKE_N32_W8",
+          "Message Length: 8-65536 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-DSA SigGen (FIPS204-tr1)",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: preHash, pure",
+          "Deterministic: Yes, No",
+          "External Mu: Yes, No",
+          "Key Formats: expanded, seed",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-DSA SigVer",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: preHash, pure",
+          "External Mu: Yes, No",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [
+          "decapsulation",
+          "decapsulationKeyCheck",
+          "encapsulation",
+          "encapsulationKeyCheck"
+        ],
+        "details": ["Key Formats: expanded, seed"]
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA KeyGen",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [
+          "SLH-DSA-SHA2-128f",
+          "SLH-DSA-SHA2-128s",
+          "SLH-DSA-SHA2-192f",
+          "SLH-DSA-SHA2-192s",
+          "SLH-DSA-SHA2-256f",
+          "SLH-DSA-SHA2-256s",
+          "SLH-DSA-SHAKE-128f",
+          "SLH-DSA-SHAKE-128s",
+          "SLH-DSA-SHAKE-192f",
+          "SLH-DSA-SHAKE-192s",
+          "SLH-DSA-SHAKE-256f",
+          "SLH-DSA-SHAKE-256s"
+        ],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA SigGen",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Deterministic: Yes, No",
+          "Signature Interfaces: external, internal",
+          "Pre Hash: preHash, pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "SLH-DSA SigVer",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: preHash, pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      }
+    ],
+    "cavpDetailsFetchedAt": "2026-12-28T20:21:09+00:00"
+  },
+  {
+    "id": "A9234",
+    "source": "NIST",
+    "type": "ACVP",
+    "productCategory": "Algorithm Implementation",
+    "status": "Validated",
+    "vendor": "WiSECURE Technologies Corporation",
+    "productName": "CRYptographic STandard Algorithm Library (CRYSTAL) with Hardware Acceleration",
+    "date": "2026-11-13",
+    "link": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=22097",
+    "pqcCoverage": "ML-DSA, ML-KEM, SLH-DSA",
+    "cavpFirstValidated": "2026-11-13",
+    "cavpProductUrl": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=22097",
+    "cavpImplementationVersion": "0.8.10",
+    "cavpImplementationType": "HARDWARE",
+    "cavpCapabilities": [
+      {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-DSA SigGen (FIPS204-tr1)",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: preHash, pure",
+          "Deterministic: Yes, No",
+          "External Mu: No",
+          "Key Formats: expanded, seed",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-DSA SigVer",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: preHash, pure",
+          "External Mu: No",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [
+          "decapsulation",
+          "decapsulationKeyCheck",
+          "encapsulation",
+          "encapsulationKeyCheck"
+        ],
+        "details": ["Key Formats: expanded, seed"]
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA KeyGen",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [
+          "SLH-DSA-SHA2-128f",
+          "SLH-DSA-SHA2-128s",
+          "SLH-DSA-SHA2-192f",
+          "SLH-DSA-SHA2-192s",
+          "SLH-DSA-SHA2-256f",
+          "SLH-DSA-SHA2-256s",
+          "SLH-DSA-SHAKE-128f",
+          "SLH-DSA-SHAKE-128s",
+          "SLH-DSA-SHAKE-192f",
+          "SLH-DSA-SHAKE-192s",
+          "SLH-DSA-SHAKE-256f",
+          "SLH-DSA-SHAKE-256s"
+        ],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA SigGen",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Deterministic: Yes, No",
+          "Signature Interfaces: external, internal",
+          "Pre Hash: preHash, pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "SLH-DSA SigVer",
+        "operatingEnvironment": "Zynq UltraScale+ MPSoC",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: preHash, pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-224, SHA2-256, SHA2-384, SHA2-512, SHA2-512/224, SHA2-512/256, SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      }
+    ],
+    "cavpDetailsFetchedAt": "2026-12-28T20:21:20+00:00"
+  },
+  {
+    "id": "A9392",
+    "source": "NIST",
+    "type": "ACVP",
+    "productCategory": "Algorithm Implementation",
+    "status": "Validated",
+    "vendor": "Amazon Web Services, Inc.",
+    "productName": "Amazon Linux OpenSSL FIPS Provider (PQC)",
+    "date": "2026-12-17",
+    "link": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=22276",
+    "pqcCoverage": "ML-DSA, ML-KEM",
+    "cavpFirstValidated": "2026-12-17",
+    "cavpProductUrl": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=22276",
+    "cavpImplementationVersion": "3.5.8-3aa3b6f1f6c71501",
+    "cavpImplementationType": "SOFTWARE",
+    "cavpCapabilities": [
+      {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 c7a.metal bare metal on AMD Genoa AMD EPYC 4th Generation",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 r8g.metal-24xl bare metal on Amazon Graviton4 AWS Graviton",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-DSA SigGen (FIPS204-tr1)",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 c7a.metal bare metal on AMD Genoa AMD EPYC 4th Generation",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Deterministic: Yes, No",
+          "External Mu: Yes, No",
+          "Key Formats: expanded",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-DSA SigGen (FIPS204-tr1)",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 r8g.metal-24xl bare metal on Amazon Graviton4 AWS Graviton",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Deterministic: Yes, No",
+          "External Mu: Yes, No",
+          "Key Formats: expanded",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-DSA SigVer",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 c7a.metal bare metal on AMD Genoa AMD EPYC 4th Generation",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "External Mu: Yes, No",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-DSA SigVer",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 r8g.metal-24xl bare metal on Amazon Graviton4 AWS Graviton",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "External Mu: Yes, No",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 c7a.metal bare metal on AMD Genoa AMD EPYC 4th Generation",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": ["decapsulation", "encapsulation"],
+        "details": ["Key Formats: expanded"]
+      },
+      {
+        "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 c7a.metal bare metal on AMD Genoa AMD EPYC 4th Generation",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": ["decapsulationKeyCheck", "encapsulationKeyCheck"],
+        "details": ["Key Formats: expanded"]
+      },
+      {
+        "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 r8g.metal-24xl bare metal on Amazon Graviton4 AWS Graviton",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": ["decapsulation", "encapsulation"],
+        "details": ["Key Formats: expanded"]
+      },
+      {
+        "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 r8g.metal-24xl bare metal on Amazon Graviton4 AWS Graviton",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": ["decapsulationKeyCheck", "encapsulationKeyCheck"],
+        "details": ["Key Formats: expanded"]
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 c7a.metal bare metal on AMD Genoa AMD EPYC 4th Generation",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "Amazon Linux 2023 on EC2 r8g.metal-24xl bare metal on Amazon Graviton4 AWS Graviton",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      }
+    ],
+    "cavpDetailsFetchedAt": "2026-12-28T20:21:30+00:00"
+  },
+  {
+    "id": "A9433",
+    "source": "NIST",
+    "type": "ACVP",
+    "productCategory": "Algorithm Implementation",
+    "status": "Validated",
+    "vendor": "Security Platform Inc.",
+    "productName": "AxioCrypto",
+    "date": "2026-12-23",
+    "link": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=22338",
+    "pqcCoverage": "ML-DSA, ML-KEM",
+    "cavpFirstValidated": "2026-12-23",
+    "cavpProductUrl": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=22338",
+    "cavpImplementationVersion": "3.0.0",
+    "cavpImplementationType": "FIRMWARE",
+    "cavpCapabilities": [
+      {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "Renesass RA8M2",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-DSA SigGen (FIPS204-tr1)",
+        "operatingEnvironment": "Renesass RA8M2",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external",
+          "Pre Hash: preHash, pure",
+          "Deterministic: No",
+          "Key Formats: expanded, seed",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-256, SHA2-384, SHA2-512, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-DSA SigVer",
+        "operatingEnvironment": "Renesass RA8M2",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external",
+          "Pre Hash: preHash, pure",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Hash Algorithms: SHA2-256, SHA2-384, SHA2-512, SHA3-256, SHA3-384, SHA3-512, SHAKE-128, SHAKE-256",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
+        "operatingEnvironment": "Renesass RA8M2",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [
+          "decapsulation",
+          "decapsulationKeyCheck",
+          "encapsulation",
+          "encapsulationKeyCheck"
+        ],
+        "details": ["Key Formats: expanded, seed"]
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "Renesass RA8M2",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      }
+    ],
+    "cavpDetailsFetchedAt": "2026-12-28T20:21:41+00:00"
   }
 ]
