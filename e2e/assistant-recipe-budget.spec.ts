@@ -86,12 +86,15 @@ for (const [name, viewport, budget] of [
         }
 
         // The whole card is inside the list's visible area: nothing to scroll to reach it.
-        const list = (await drawer.getByTestId(LIST).boundingBox())!
-        const card = (await answer.boundingBox())!
-        expect(card.y).toBeGreaterThanOrEqual(list.y - 1)
-        expect(card.y + card.height, `card of "${question}"`).toBeLessThanOrEqual(
-          list.y + list.height + 1
-        )
+        // The card fits its resource to the room left once its parts have arrived, so it is measured until it has settled.
+        await expect(async () => {
+          const list = (await drawer.getByTestId(LIST).boundingBox())!
+          const card = (await answer.boundingBox())!
+          expect(card.y).toBeGreaterThanOrEqual(list.y - 1)
+          expect(card.y + card.height, `card of "${question}"`).toBeLessThanOrEqual(
+            list.y + list.height + 1
+          )
+        }).toPass({ timeout: 5_000 })
         expect(isPhone(page)).toBe(viewport.width < 1024)
         await expect(drawerOf(page)).toBeVisible()
       })

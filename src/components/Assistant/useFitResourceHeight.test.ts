@@ -9,7 +9,8 @@ describe('fittingHeight', () => {
   })
   it('stops at the tallest height, at the shortest for a card a little too tall, and leaves a long card alone', () => {
     expect(fittingHeight(110, 600)).toBe(278)
-    expect(fittingHeight(510, 600)).toBe(152)
+    expect(fittingHeight(450, 600)).toBe(150)
+    expect(fittingHeight(510, 600)).toBe(140)
     expect(fittingHeight(1510, 600)).toBeNull()
   })
 })
