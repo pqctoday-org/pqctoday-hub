@@ -4077,15 +4077,33 @@
         ]
       },
       {
+        "algorithm": "ML-DSA SigGen (FIPS204-tr1)",
+        "operatingEnvironment": "Intel Core i7-6700T",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Deterministic: Yes, No",
+          "External Mu: Yes, No",
+          "Key Formats: expanded, seed",
+          "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-2040 Increment 8"
+        ]
+      },
+      {
         "algorithm": "ML-DSA SigVer",
         "operatingEnvironment": "Intel Core i7-6700T",
         "parameterSets": [],
         "functions": [],
         "details": [
-          "Signature Interfaces: internal",
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
           "External Mu: Yes, No",
           "Capabilities: Parameter Sets: ML-DSA-44, ML-DSA-65, ML-DSA-87",
-          "Message Length: 8-65536 Increment 8"
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-2040 Increment 8"
         ]
       },
       {
@@ -4094,6 +4112,18 @@
         "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
         "functions": ["Decapsulation", "Encapsulation"],
         "details": []
+      },
+      {
+        "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
+        "operatingEnvironment": "Intel Core i7-6700T",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [
+          "decapsulation",
+          "decapsulationKeyCheck",
+          "encapsulation",
+          "encapsulationKeyCheck"
+        ],
+        "details": ["Key Formats: expanded, seed"]
       },
       {
         "algorithm": "ML-KEM KeyGen",
@@ -4150,7 +4180,7 @@
         ]
       }
     ],
-    "cavpDetailsFetchedAt": "2026-12-13T13:55:16+00:00"
+    "cavpDetailsFetchedAt": "2026-12-28T20:29:22+00:00"
   },
   {
     "id": "A7637",
@@ -320450,6 +320480,41 @@
     "cavpImplementationType": "SOFTWARE",
     "cavpCapabilities": [
       {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on AMD EPYC Embedded 3251 (Zen)",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on AMD Ryzen Embedded V3C48 (Zen 3)",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on Intel Atom C3758 (Goldmont)",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on Intel Xeon D-1548 (Broadwell)",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on Marvell OCTEON TX2 CN9130 (Cortex-A72)",
+        "parameterSets": ["ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+        "functions": [],
+        "details": []
+      },
+      {
         "algorithm": "ML-DSA SigGen (FIPS204-tr1)",
         "operatingEnvironment": "SR Linux 26 on AMD EPYC Embedded 3251 (Zen)",
         "parameterSets": [],
@@ -320603,36 +320668,210 @@
         "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
         "operatingEnvironment": "SR Linux 26 on AMD EPYC Embedded 3251 (Zen)",
         "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
-        "functions": ["decapsulation"],
-        "details": ["Key Formats: seed"]
+        "functions": [
+          "decapsulation",
+          "decapsulationKeyCheck",
+          "encapsulation",
+          "encapsulationKeyCheck"
+        ],
+        "details": ["Key Formats: expanded"]
       },
       {
         "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
         "operatingEnvironment": "SR Linux 26 on AMD Ryzen Embedded V3C48 (Zen 3)",
         "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
-        "functions": ["decapsulation"],
-        "details": ["Key Formats: seed"]
+        "functions": [
+          "decapsulation",
+          "decapsulationKeyCheck",
+          "encapsulation",
+          "encapsulationKeyCheck"
+        ],
+        "details": ["Key Formats: expanded"]
       },
       {
         "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
         "operatingEnvironment": "SR Linux 26 on Intel Atom C3758 (Goldmont)",
         "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
-        "functions": ["decapsulation"],
-        "details": ["Key Formats: seed"]
+        "functions": [
+          "decapsulation",
+          "decapsulationKeyCheck",
+          "encapsulation",
+          "encapsulationKeyCheck"
+        ],
+        "details": ["Key Formats: expanded"]
       },
       {
         "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
         "operatingEnvironment": "SR Linux 26 on Intel Xeon D-1548 (Broadwell)",
         "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
-        "functions": ["decapsulation"],
-        "details": ["Key Formats: seed"]
+        "functions": [
+          "decapsulation",
+          "decapsulationKeyCheck",
+          "encapsulation",
+          "encapsulationKeyCheck"
+        ],
+        "details": ["Key Formats: expanded"]
       },
       {
         "algorithm": "ML-KEM EncapDecap (FIPS203-tr1)",
         "operatingEnvironment": "SR Linux 26 on Marvell OCTEON TX2 CN9130 (Cortex-A72)",
         "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
-        "functions": ["decapsulation"],
-        "details": ["Key Formats: seed"]
+        "functions": [
+          "decapsulation",
+          "decapsulationKeyCheck",
+          "encapsulation",
+          "encapsulationKeyCheck"
+        ],
+        "details": ["Key Formats: expanded"]
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "SR Linux 26 on AMD EPYC Embedded 3251 (Zen)",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "SR Linux 26 on AMD Ryzen Embedded V3C48 (Zen 3)",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "SR Linux 26 on Intel Atom C3758 (Goldmont)",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "SR Linux 26 on Intel Xeon D-1548 (Broadwell)",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "ML-KEM KeyGen",
+        "operatingEnvironment": "SR Linux 26 on Marvell OCTEON TX2 CN9130 (Cortex-A72)",
+        "parameterSets": ["ML-KEM-1024", "ML-KEM-512", "ML-KEM-768"],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on AMD EPYC Embedded 3251 (Zen)",
+        "parameterSets": [
+          "SLH-DSA-SHA2-128f",
+          "SLH-DSA-SHA2-128s",
+          "SLH-DSA-SHA2-192f",
+          "SLH-DSA-SHA2-192s",
+          "SLH-DSA-SHA2-256f",
+          "SLH-DSA-SHA2-256s",
+          "SLH-DSA-SHAKE-128f",
+          "SLH-DSA-SHAKE-128s",
+          "SLH-DSA-SHAKE-192f",
+          "SLH-DSA-SHAKE-192s",
+          "SLH-DSA-SHAKE-256f",
+          "SLH-DSA-SHAKE-256s"
+        ],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on AMD Ryzen Embedded V3C48 (Zen 3)",
+        "parameterSets": [
+          "SLH-DSA-SHA2-128f",
+          "SLH-DSA-SHA2-128s",
+          "SLH-DSA-SHA2-192f",
+          "SLH-DSA-SHA2-192s",
+          "SLH-DSA-SHA2-256f",
+          "SLH-DSA-SHA2-256s",
+          "SLH-DSA-SHAKE-128f",
+          "SLH-DSA-SHAKE-128s",
+          "SLH-DSA-SHAKE-192f",
+          "SLH-DSA-SHAKE-192s",
+          "SLH-DSA-SHAKE-256f",
+          "SLH-DSA-SHAKE-256s"
+        ],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on Intel Atom C3758 (Goldmont)",
+        "parameterSets": [
+          "SLH-DSA-SHA2-128f",
+          "SLH-DSA-SHA2-128s",
+          "SLH-DSA-SHA2-192f",
+          "SLH-DSA-SHA2-192s",
+          "SLH-DSA-SHA2-256f",
+          "SLH-DSA-SHA2-256s",
+          "SLH-DSA-SHAKE-128f",
+          "SLH-DSA-SHAKE-128s",
+          "SLH-DSA-SHAKE-192f",
+          "SLH-DSA-SHAKE-192s",
+          "SLH-DSA-SHAKE-256f",
+          "SLH-DSA-SHAKE-256s"
+        ],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on Intel Xeon D-1548 (Broadwell)",
+        "parameterSets": [
+          "SLH-DSA-SHA2-128f",
+          "SLH-DSA-SHA2-128s",
+          "SLH-DSA-SHA2-192f",
+          "SLH-DSA-SHA2-192s",
+          "SLH-DSA-SHA2-256f",
+          "SLH-DSA-SHA2-256s",
+          "SLH-DSA-SHAKE-128f",
+          "SLH-DSA-SHAKE-128s",
+          "SLH-DSA-SHAKE-192f",
+          "SLH-DSA-SHAKE-192s",
+          "SLH-DSA-SHAKE-256f",
+          "SLH-DSA-SHAKE-256s"
+        ],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA KeyGen",
+        "operatingEnvironment": "SR Linux 26 on Marvell OCTEON TX2 CN9130 (Cortex-A72)",
+        "parameterSets": [
+          "SLH-DSA-SHA2-128f",
+          "SLH-DSA-SHA2-128s",
+          "SLH-DSA-SHA2-192f",
+          "SLH-DSA-SHA2-192s",
+          "SLH-DSA-SHA2-256f",
+          "SLH-DSA-SHA2-256s",
+          "SLH-DSA-SHAKE-128f",
+          "SLH-DSA-SHAKE-128s",
+          "SLH-DSA-SHAKE-192f",
+          "SLH-DSA-SHAKE-192s",
+          "SLH-DSA-SHAKE-256f",
+          "SLH-DSA-SHAKE-256s"
+        ],
+        "functions": [],
+        "details": []
+      },
+      {
+        "algorithm": "SLH-DSA SigGen",
+        "operatingEnvironment": "SR Linux 26 on AMD EPYC Embedded 3251 (Zen)",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Deterministic: Yes, No",
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-248 Increment 8"
+        ]
       },
       {
         "algorithm": "SLH-DSA SigGen",
@@ -320647,9 +320886,116 @@
           "Message Length: 8-65536 Increment 8",
           "Context Length: 0-248 Increment 8"
         ]
+      },
+      {
+        "algorithm": "SLH-DSA SigGen",
+        "operatingEnvironment": "SR Linux 26 on Intel Atom C3758 (Goldmont)",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Deterministic: Yes, No",
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-248 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "SLH-DSA SigGen",
+        "operatingEnvironment": "SR Linux 26 on Intel Xeon D-1548 (Broadwell)",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Deterministic: Yes, No",
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-248 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "SLH-DSA SigGen",
+        "operatingEnvironment": "SR Linux 26 on Marvell OCTEON TX2 CN9130 (Cortex-A72)",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Deterministic: Yes, No",
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-248 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "SLH-DSA SigVer",
+        "operatingEnvironment": "SR Linux 26 on AMD EPYC Embedded 3251 (Zen)",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-248 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "SLH-DSA SigVer",
+        "operatingEnvironment": "SR Linux 26 on AMD Ryzen Embedded V3C48 (Zen 3)",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-248 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "SLH-DSA SigVer",
+        "operatingEnvironment": "SR Linux 26 on Intel Atom C3758 (Goldmont)",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-248 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "SLH-DSA SigVer",
+        "operatingEnvironment": "SR Linux 26 on Intel Xeon D-1548 (Broadwell)",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-248 Increment 8"
+        ]
+      },
+      {
+        "algorithm": "SLH-DSA SigVer",
+        "operatingEnvironment": "SR Linux 26 on Marvell OCTEON TX2 CN9130 (Cortex-A72)",
+        "parameterSets": [],
+        "functions": [],
+        "details": [
+          "Signature Interfaces: external, internal",
+          "Pre Hash: pure",
+          "Capabilities: Parameter Sets: SLH-DSA-SHA2-128f, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-192f, SLH-DSA-SHA2-192s, SLH-DSA-SHA2-256f, SLH-DSA-SHA2-256s, SLH-DSA-SHAKE-128f, SLH-DSA-SHAKE-128s, SLH-DSA-SHAKE-192f, SLH-DSA-SHAKE-192s, SLH-DSA-SHAKE-256f, SLH-DSA-SHAKE-256s",
+          "Message Length: 8-65536 Increment 8",
+          "Context Length: 0-248 Increment 8"
+        ]
       }
     ],
-    "cavpDetailsFetchedAt": "2026-12-13T13:58:30+00:00"
+    "cavpDetailsFetchedAt": "2026-12-28T21:27:41+00:00"
   },
   {
     "id": "A9338",
