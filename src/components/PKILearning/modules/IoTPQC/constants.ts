@@ -583,7 +583,8 @@ export const IOT_PROTOCOLS: IoTProtocol[] = [
     sizeFact:
       'IPv6 minimum MTU 1,280 B; low-power radios such as IEEE 802.15.4 only support small frame sizes, e.g., 127 B.',
     publicKeyCrypto: 'ECDHE + ECDSA certificates or raw public keys (RFC 7250)',
-    pqcPath: 'Hybrid or ML-KEM key share and ML-DSA certificates — every flight fragments.',
+    pqcPath:
+      'Hybrid or ML-KEM key share and ML-DSA certificates — every flight (a group of handshake messages sent together) is split into fragments.',
     status: 'fragment',
   },
   {
@@ -600,7 +601,7 @@ export const IOT_PROTOCOLS: IoTProtocol[] = [
     name: 'MQTT 5.0 over TLS 1.3',
     layer: 'TCP',
     sizeFact:
-      'Maximum packet size 268,435,455 B (variable-length integer); TCP segments any TLS flight.',
+      'Maximum Remaining Length 268,435,455 B (variable-length integer), not counting the fixed header of up to 5 B; TCP segments any TLS flight.',
     publicKeyCrypto: 'TLS 1.3 (ECDHE + certificates)',
     pqcPath:
       'Same as web TLS: X25519MLKEM768 today, ML-DSA certificates later. Size is a bandwidth cost, not a limit.',
@@ -611,7 +612,8 @@ export const IOT_PROTOCOLS: IoTProtocol[] = [
     layer: 'CoAP',
     sizeFact: 'Inherits CoAP/DTLS fragmentation; bootstrap can use EST-coaps (RFC 9148).',
     publicKeyCrypto: 'PSK, raw public key or certificate modes',
-    pqcPath: 'Follows the DTLS 1.3 or EDHOC path underneath; PSK mode has no Shor exposure.',
+    pqcPath:
+      "Follows the DTLS 1.3 or EDHOC path underneath; PSK mode is not exposed to Shor's algorithm, the quantum attack that can break public-key schemes like RSA and ECC.",
     status: 'fragment',
   },
   {

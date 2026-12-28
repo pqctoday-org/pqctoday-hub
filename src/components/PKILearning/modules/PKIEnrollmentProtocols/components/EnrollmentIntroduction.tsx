@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { ArrowRight, ExternalLink, FileText } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -18,8 +19,8 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
       <section id="enrollment-overview" data-section-id="enrollment-overview">
         <h2 className="type-section-title">PKI Enrollment Protocols</h2>
         <p className="mt-3 text-muted-foreground">
-          When an end-entity needs an X.509 certificate, it doesn't just hand a self-signed key to
-          the CA — the request is wrapped in a structured <strong>enrollment protocol</strong>
+          When an end-entity needs an X.509 certificate, it doesn't just hand a public key to the CA
+          — the request is wrapped in a structured <strong>enrollment protocol</strong>
           that carries the public key, attribute requests, proof-of-possession (POP), and
           authentication. Four enrollment protocols matter when an organization moves its PKI to
           PQC: <strong>EST</strong> (RFC 7030), <strong>CMPv3</strong> (RFC 9810, July 2025, which
@@ -27,6 +28,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
           Lightweight CMP Profile), <strong>SCEP</strong> (RFC 8894), and <strong>ACME</strong> (RFC
           8555).
         </p>
+        <SectionQuestions section="enrollment-overview" />
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -36,7 +38,8 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             <em>Enrollment over Secure Transport</em> — HTTPS-based, designed to be simple. Client
             POSTs a base64-encoded PKCS#10 CSR to{' '}
             <code className="text-xs">/.well-known/est/simpleenroll</code>; server returns a
-            base64-encoded PKCS#7 degenerate SignedData containing the issued cert.
+            base64-encoded PKCS#7 degenerate SignedData (a container that carries certificates but
+            has no signers) with the issued cert.
           </p>
           <ul className="text-xs text-muted-foreground space-y-1 list-disc ml-4">
             <li>Transport: HTTPS (TLS 1.2+; mutual TLS, or HTTP Basic/Digest over TLS)</li>
@@ -78,16 +81,17 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             <li>
               POP: <code>POPOSigningKey</code> for signature keys (ML-DSA), <code>POPOPrivKey</code>{' '}
               <code>subsequentMessage</code> (<code>encrCert</code> or <code>challengeResp</code>,
-              RFC 4211 / RFC 9810 §5.2.8) for KEM keys (ML-KEM). <code>raVerified</code> is only for
-              a Registration Authority (RA); an end entity must not use it
+              RFC 4211 / RFC 9810 §5.2.8) for KEM keys (ML-KEM). <code>raVerified</code> means that
+              a Registration Authority (RA) has already checked possession of the key; an end entity
+              must not use it
             </li>
             <li>
-              Keyfactor&apos;s EJBCA 9.4.2 PQC guide says CMP <code>encrCert</code> POP for ML-KEM
-              is supported as of EJBCA 9.1. Its EJBCA 9.6.2 algorithm table lists ML-DSA via ACME,
-              EST, and CMP. These are version-specific product claims; verify your deployed version,
+              Keyfactor&apos;s EJBCA 9.9 PQC guide says CMP <code>encrCert</code> POP for ML-KEM is
+              supported as of EJBCA 9.1. Its EJBCA 9.9 algorithm table lists ML-DSA via ACME, EST,
+              and CMP. These are version-specific product claims; verify your deployed version,
               edition, CA profile, and HSM support. See the{' '}
               <a
-                href="https://docs.keyfactor.com/ejbca/9.4.2/post-quantum-cryptography-keys-and-signatures"
+                href="https://docs.keyfactor.com/ejbca/latest/post-quantum-cryptography-keys-and-signatures"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary underline"
@@ -96,7 +100,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
               </a>{' '}
               and{' '}
               <a
-                href="https://docs.keyfactor.com/ejbca/9.6.2/supported-algorithms"
+                href="https://docs.keyfactor.com/ejbca/latest/supported-algorithms"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary underline"
@@ -107,6 +111,8 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             </li>
           </ul>
         </div>
+        <SectionQuestions section="cmp-protocol" />
+        <SectionQuestions section="est-protocol" />
       </section>
 
       <section id="pqc-enrollment" data-section-id="pqc-enrollment" className="space-y-3">
@@ -146,12 +152,14 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
             identifiers. It does not require every CA or validator to support them. The separate
             Composite ML-KEM document is still an Internet-Draft: revision 24, dated December 4,
             2026, submitted to the RFC Editor queue as a Proposed Standard. It has no RFC number
-            yet. Before adopting Composite ML-DSA, review RFC 10073&apos;s security caveat: it
-            provides EUF-CMA but not SUF-CMA security against quantum adversaries, and is not
-            recommended unless EUF-CMA is shown to be acceptable for the application. The workshop
-            demonstrates separate parallel certificates; it does not create a composite certificate.
+            yet. Before adopting Composite ML-DSA, review RFC 10073&apos;s security caveat: against
+            quantum adversaries it prevents a forged signature on a new message (EUF-CMA) but not a
+            second valid signature on an already signed message (SUF-CMA), and is not recommended
+            unless EUF-CMA is shown to be acceptable for the application. The workshop demonstrates
+            separate parallel certificates; it does not create a composite certificate.
           </li>
         </ol>
+        <SectionQuestions section="pqc-enrollment" />
       </section>
 
       <ReaderSection sectionId="workshop-tools" kind="end" bare className="space-y-2">

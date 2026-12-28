@@ -54,7 +54,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-A29': {
     id: 'ALG-A29',
-    text: "NIST SP 800-227 requires that an encapsulating party obtaining another party's static encapsulation key have assurance of the other party's ownership before or during key establishment, such as from a trusted party like a certificate authority or from proof of possession combined with verification of real-world identity.",
+    text: "NIST SP 800-227 requires that an encapsulating party obtaining another party's static encapsulation key (one reused for many connections over time) have assurance of the other party's ownership before or during key establishment, such as from a trusted party like a certificate authority or from proof of possession combined with verification of real-world identity.",
     sourceId: 'NIST SP 800-227',
     edition: 'Recommendations for Key-Encapsulation Mechanisms, 2025-09',
     locator: 'Section 4.2 Conditions for Using KEMs Securely, PDF page 26',
@@ -226,7 +226,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-A39': {
     id: 'ALG-A39',
-    text: 'FIPS 203 says that the step from its inner scheme K-PKE to ML-KEM is crucial for reaching IND-CCA2 security, and that K-PKE must not be used on its own.',
+    text: 'FIPS 203 says that the step from its inner public-key encryption scheme, K-PKE, to ML-KEM is crucial for reaching IND-CCA2 security, and that K-PKE, which lacks that security, must not be used on its own.',
     sourceId: 'FIPS 203',
     edition: 'Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM), 2024-08',
     locator: 'Section 3.2 The ML-KEM Scheme, PDF page 23',
@@ -261,7 +261,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-A15': {
     id: 'ALG-A15',
-    text: 'In FIPS 203, when a re-encrypted ciphertext does not match the provided ciphertext, decapsulation performs an implicit rejection and outputs a hash of the ciphertext with a secret random value.',
+    text: 'In FIPS 203, when a re-encrypted ciphertext does not match the provided ciphertext, decapsulation performs an implicit rejection: instead of reporting an error, it outputs a hash of the ciphertext with a secret random value as the shared secret key.',
     sourceId: 'FIPS 203',
     edition: 'Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM), 2024-08',
     locator: 'Section 6.3 Internal Decapsulation, PDF page 42',
@@ -445,7 +445,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-B12': {
     id: 'ALG-B12',
-    text: "By default, FIPS 204 specifies a hedged signing variant that uses both fresh signing-time randomness to help mitigate side-channel attacks and precomputed randomness to protect against flaws in the signer's random number generator.",
+    text: "By default, FIPS 204 specifies a hedged signing variant that uses both fresh signing-time randomness to help mitigate side-channel attacks and precomputed randomness stored in the private key to protect against flaws in the signer's random number generator.",
     sourceId: 'FIPS 204',
     edition: 'Module-Lattice-Based Digital Signature Standard (ML-DSA), 2024-08',
     locator: 'Section 3.4 Hedged and Deterministic Signing, PDF page 21',
@@ -557,7 +557,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-C16': {
     id: 'ALG-C16',
-    text: 'NIST SP 800-208 states that stateful hash-based signature schemes are not suitable for general use because they require careful state management that is often difficult to assure.',
+    text: 'NIST SP 800-208 states that stateful hash-based signature schemes are not suitable for general use because they require careful state management (never using a one-time key for a second message) that is often difficult to assure.',
     sourceId: 'NIST SP 800-208',
     edition: 'Recommendation for Stateful Hash-Based Signature Schemes, 2020-10',
     locator: 'Section 1.1 (Intended Applications for Stateful HBS Schemes), PDF page 10',
@@ -594,7 +594,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-C06': {
     id: 'ALG-C06',
-    text: 'FIPS 205 states that parameter sets with n = 16 are claimed to be in security category 1, those with n = 24 in category 3, and those with n = 32 in category 5.',
+    text: 'FIPS 205 states that parameter sets with n = 16 (the security parameter, in bytes) are claimed to be in security category 1, those with n = 24 in category 3, and those with n = 32 in category 5.',
     sourceId: 'FIPS 205',
     edition: 'Stateless Hash-Based Digital Signature Standard (SLH-DSA), 2024-08',
     locator: 'Section 11 (Parameter Sets), PDF page 54',
@@ -766,7 +766,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-A30': {
     id: 'ALG-A30',
-    text: 'FIPS 203 lists differences between CRYSTALS-KYBER and ML-KEM that change input-output behavior, including fixing the shared secret key to 256 bits and no longer including a hash of the ciphertext in ML-KEM.Encaps’s shared-secret derivation.',
+    text: 'FIPS 203 lists differences between CRYSTALS-KYBER and ML-KEM that change input-output behavior and make the two incompatible, including fixing the shared secret key to 256 bits and no longer including a hash of the ciphertext in ML-KEM.Encaps’s shared-secret derivation.',
     sourceId: 'FIPS 203',
     edition: 'Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM), 2024-08',
     locator: 'Appendix C (Section C.1), PDF page 56',
@@ -788,7 +788,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-B24': {
     id: 'ALG-B24',
-    text: 'Compared with CRYSTALS-DILITHIUM Version 3.1, ML-DSA increases tr to 512 bits and c-tilde to 384 and 512 bits for ML-DSA-65 and ML-DSA-87; the final standard also adds direct-versus-pre-hash domain separation.',
+    text: 'Compared with CRYSTALS-DILITHIUM Version 3.1, ML-DSA increases tr (the hash of the public key) to 512 bits and c-tilde (the commitment hash in the signature) to 384 and 512 bits for ML-DSA-65 and ML-DSA-87; the final standard also adds direct-versus-pre-hash domain separation.',
     sourceId: 'FIPS 204',
     edition: 'Module-Lattice-Based Digital Signature Standard (ML-DSA), 2024-08',
     locator:
@@ -810,7 +810,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-C13': {
     id: 'ALG-C13',
-    text: 'NIST SP 800-208 says that signatures on two messages using one OTS key make forgery computationally feasible; if the private key is stored in nonvolatile memory, its state must mark that OTS key unavailable before its signature is exported.',
+    text: 'NIST SP 800-208 says that signatures on two messages using the same one-time signature (OTS) key make forgery computationally feasible; if the private key is stored in nonvolatile memory, its state must mark that OTS key unavailable before its signature is exported.',
     sourceId: 'NIST SP 800-208',
     edition: 'Recommendation for Stateful Hash-Based Signature Schemes, 2020-10',
     locator: 'Section 9.1 (One-Time Signature Key Reuse), PDF page 39',

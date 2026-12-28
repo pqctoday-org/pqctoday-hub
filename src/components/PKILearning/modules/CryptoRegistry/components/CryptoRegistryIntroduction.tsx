@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import type { FC } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { BookOpen, ListTree, Atom, Globe, Wrench } from 'lucide-react'
@@ -35,6 +36,7 @@ const Section: FC<{
       <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm text-foreground/90 leading-relaxed">{children}</div>
+    <SectionQuestions section={id} />
   </section>
 )
 
@@ -70,11 +72,12 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
         <p>
           <Badge kind="view" />
           Closely related mechanisms get a different name from every angle you look at them —{' '}
-          <code>CKM_ECDSA_SHA256</code> to an HSM, OID <code>1.2.840.10045.4.3.2</code> to a
-          certificate (both ECDSA with SHA-256, curve not fixed), <code>ES256</code> to a JWT, code
-          point <code>0x0403</code> to TLS 1.3 (both pin P-256 as well). A CBOM (or any inventory)
-          built from several discovery tools inherits all of these inconsistent names — and nothing
-          lines up until you normalize them.
+          <code>CKM_ECDSA_SHA256</code> to a hardware security module (HSM), object identifier (OID){' '}
+          <code>1.2.840.10045.4.3.2</code> to a certificate (both ECDSA with SHA-256, curve not
+          fixed), <code>ES256</code> to a JSON Web Token (JWT), code point <code>0x0403</code> to
+          TLS 1.3 (both pin P-256 as well). A CBOM (or any inventory) built from several discovery
+          tools inherits all of these inconsistent names — and nothing lines up until you normalize
+          them.
         </p>
         <p>
           <Badge kind="std" />
@@ -88,14 +91,17 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
       <Section id="registry-scope" icon={ListTree} title="What's inside: families and curves">
         <p>
           <Badge kind="std" />
-          <strong>{ALGORITHM_FAMILIES.length} algorithm families</strong> across {primitiveCount}{' '}
-          primitive types — signatures, key encapsulation, key agreement, block and stream ciphers,
-          authenticated encryption, MACs, hashes, XOFs, KDFs, key-wrap and DRBGs — each with
-          naming-pattern templates for its variants, and most with a reference. ECDSA&apos;s pattern
-          is <code>{'ECDSA[-{ellipticCurve}][-{hashAlgorithm}]'}</code>: square brackets mark
-          optional parts and curly brackets mark values you fill in. In a CycloneDX CBOM, a
-          component name such as <code>RSA-PKCS1-1.5-SHA-256-2048</code> follows the pattern and
-          names its family, <code>RSASSA-PKCS1</code>, separately.
+          <strong>{ALGORITHM_FAMILIES.length} algorithm families</strong> in the copy published in
+          February 2026 (104 in the project&rsquo;s repository in December 2026) across{' '}
+          {primitiveCount} primitive types — signatures, public-key encryption, key encapsulation,
+          key agreement, block and stream ciphers, authenticated encryption, message authentication
+          codes (MACs), hashes, extendable-output functions (XOFs), key derivation functions (KDFs),
+          key-wrap, random bit generators (DRBGs) and “other” — each with naming-pattern templates
+          for its variants, and most with a reference. ECDSA&apos;s pattern is{' '}
+          <code>{'ECDSA[-{ellipticCurve}][-{hashAlgorithm}]'}</code>: square brackets mark optional
+          parts and curly brackets mark values you fill in. In a CycloneDX CBOM, a component name
+          such as <code>RSA-PKCS1-1.5-SHA-256-2048</code> follows the pattern and names its family,{' '}
+          <code>RSASSA-PKCS1</code>, separately.
         </p>
         <p>
           <Badge kind="std" />
@@ -123,10 +129,12 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
         <p>
           <Badge kind="std" />
           <strong>ML-KEM, ML-DSA, SLH-DSA, XMSS</strong> and <strong>LMS</strong> are registered
-          algorithm families alongside RSA, ECDSA and AES — not a separate or bolted-on list. For a
-          PQC-readiness review, the registry gives the family name; whether that family is
-          quantum-safe is your policy&apos;s judgment, because the registry has no quantum-safety
-          field. FN-DSA, HQC, FrodoKEM and Classic McEliece have no entry in this copy.
+          algorithm families alongside RSASSA-PKCS1 (RSA signatures), ECDSA and AES — not a separate
+          or bolted-on list. For a PQC-readiness review, the registry gives the family name; whether
+          that family is quantum-safe is your policy&apos;s judgment, because the registry has no
+          quantum-safety field. FN-DSA, HQC, FrodoKEM and Classic McEliece have no entry in the copy
+          published in February 2026; in December 2026 the project&rsquo;s repository added HQC,
+          FrodoKEM, Classic McEliece and Falcon, the scheme behind FN-DSA.
         </p>
         <p>
           <Badge kind="view" />
@@ -144,15 +152,17 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
       >
         <p>
           <Badge kind="std" />
-          The registry ships as its own <strong>JSON data + JSON Schema</strong>, maintained
-          separately from the CycloneDX specification — it can add a new algorithm family without
-          waiting for the next CycloneDX version.
+          The registry ships as its own <strong>JSON data + JSON Schema</strong> (the rules a tool
+          uses to check that a name is valid), maintained separately from the CycloneDX
+          specification — it can add a new algorithm family without waiting for the next CycloneDX
+          version.
         </p>
         <p>
           <Badge kind="view" />
-          It is explicitly designed for use <em>outside</em> CBOM or CycloneDX entirely: an
-          SPDX-based scanner, a homegrown inventory format, or a compliance dashboard can all adopt
-          the same canonical names — CBOM is simply CycloneDX&apos;s own consumer of it.
+          It is explicitly designed for use <em>outside</em> CBOM or CycloneDX entirely: a scanner
+          based on SPDX (another bill of materials standard), a homegrown inventory format, or a
+          compliance dashboard can all adopt the same canonical names — CBOM is simply
+          CycloneDX&apos;s own consumer of it.
         </p>
       </Section>
 

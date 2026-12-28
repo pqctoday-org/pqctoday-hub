@@ -39,7 +39,7 @@ export const NERC_CIP_STANDARDS: NERCCIPStandard[] = [
     id: 'CIP-005-7',
     title: 'Electronic Security Perimeter(s)',
     scope:
-      'R1 perimeters and access points; R2 Interactive Remote Access through an intermediate system with encryption and multi-factor authentication; R3 vendor remote access management for EACMS and PACS.',
+      'In force until CIP-005-8, approved by FERC in March 2026, takes effect on 1 July 2028. R1 perimeters and access points; R2 Interactive Remote Access through an intermediate system with encryption and multi-factor authentication; R3 vendor remote access management for electronic access control or monitoring systems (EACMS) and physical access control systems (PACS).',
     pqcRelevance:
       'Encrypted remote-access sessions (R2) are named, but no algorithm is. VPN / jump-host key exchange is an HNDL target.',
   },
@@ -47,7 +47,7 @@ export const NERC_CIP_STANDARDS: NERCCIPStandard[] = [
     id: 'CIP-010-4',
     title: 'Configuration Change Management and Vulnerability Assessments',
     scope:
-      'R1.6: before a baseline change on high and medium impact systems, verify the identity of the software source and the integrity of the software, when the software source provides a way to do so.',
+      'In force until CIP-010-5, approved by FERC in March 2026, takes effect on 1 July 2028. R1.6: before a baseline change on high and medium impact systems, verify the identity of the software source and the integrity of the software, when the software source provides a way to do so.',
     pqcRelevance:
       'In practice R1.6 rests on vendor code-signing signatures — the firmware forgery exposure a CRQC creates.',
   },
@@ -63,14 +63,14 @@ export const NERC_CIP_STANDARDS: NERCCIPStandard[] = [
     id: 'CIP-013-2',
     title: 'Supply Chain Risk Management',
     scope:
-      'Supply-chain risk management plans for vendor products and services, including software integrity and authenticity.',
+      'In force until CIP-013-3, approved by FERC in March 2026, takes effect on 1 July 2028. Supply-chain risk management plans for vendor products and services, including software integrity and authenticity.',
     pqcRelevance: 'The contractual lever for asking vendors for PQC firmware signing and roadmaps.',
   },
   {
     id: 'CIP-015-1',
     title: 'Internal Network Security Monitoring',
     scope:
-      'Monitoring of network activity inside the Electronic Security Perimeter of high and medium impact systems.',
+      'Enforceable from 1 October 2028, starting with control centers. Monitoring of network activity inside the Electronic Security Perimeter of high impact systems, and of medium impact systems with external routable connectivity.',
     pqcRelevance:
       'Monitoring has to keep working when the traffic it inspects moves to PQC handshakes.',
   },
@@ -101,9 +101,9 @@ export const IEC_62351_PARTS: IEC62351Part[] = [
     part: 5,
     title: 'Security for IEC 60870-5 and derivatives',
     scope:
-      'Authentication for IEC 60870-5-101/-104 and DNP3 — the same HMAC challenge-response design as DNP3 SAv5.',
+      'Authentication for IEC 60870-5-101/-104 and derivatives such as DNP3. The 2023 edition removed the challenge-response design known from DNP3 SAv5 and added authenticated encryption.',
     quantumExposure:
-      'None for the symmetric default; only the optional asymmetric update-key change.',
+      'None for the symmetric message protection. The exposure sits in the update-key change: the 2023 edition removed the symmetric method and kept an asymmetric one.',
   },
   {
     part: 6,
@@ -127,7 +127,8 @@ export const IEC_62351_PARTS: IEC62351Part[] = [
   {
     part: 14,
     title: 'Cyber security event logging',
-    scope: 'Security-event log content, transported over syslog with TLS.',
+    scope:
+      'Still a draft (sent out for vote in December 2025). Security-event log content, transported over syslog with TLS.',
     quantumExposure: 'Syslog/TLS handshake (HNDL) and certificates (forgery).',
   },
 ]
