@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { EmptyState, Expander, roleButtonClass } from '@/components/grammar'
+import { ClosedSection, EmptyState, Expander, roleButtonClass } from '@/components/grammar'
 import { findLibraryItemByRef } from '@/data/libraryData'
 import { QA_INTENTS, lessonQaAnchor, lessonQaFor, type LessonQa } from '@/data/lessonQa'
 import { formatDate } from '@/lib/format'
@@ -61,7 +61,7 @@ function Answer({ qa, onOpenSection }: { qa: LessonQa } & Pick<ModuleQaTabProps,
 
 /**
  * The Q&A tab: questions people ask about the lesson's subject, grouped by what they want to know, each with a short answer
- * and the way to the section that explains it in full. `#q-<name>` opens one question.
+ * and the way to the section that explains it in full. A group is open on arrival and can be folded. `#q-<name>` opens one question.
  */
 export function ModuleQaTab({ moduleId, onOpenSection }: ModuleQaTabProps) {
   const [linked] = useState(() => window.location.hash.replace(/^#/, ''))
@@ -72,15 +72,19 @@ export function ModuleQaTab({ moduleId, onOpenSection }: ModuleQaTabProps) {
   }, [linked])
   if (all.length === 0) return <EmptyState thing="questions" reason="not-reviewed" />
   return (
-    <div className="flex flex-col gap-6" data-testid="lesson-qa">
+    <div className="flex flex-col gap-2" data-testid="lesson-qa">
       {QA_INTENTS.map(({ id, label }) => {
         const group = all.filter((qa) => qa.intent === id)
         if (group.length === 0) return null
         return (
-          <section key={id} aria-labelledby={`qa-group-${id}`} className="flex flex-col gap-2">
-            <h2 id={`qa-group-${id}`} className="type-section-title text-heading">
-              {label} ({group.length})
-            </h2>
+          <ClosedSection
+            key={id}
+            id={`qa-group-${id}`}
+            title={label}
+            count={`${group.length} ${group.length === 1 ? 'question' : 'questions'}`}
+            defaultOpen
+            printOpen
+          >
             {group.map((qa) => {
               const anchor = lessonQaAnchor(qa.id)
               return (
@@ -91,7 +95,7 @@ export function ModuleQaTab({ moduleId, onOpenSection }: ModuleQaTabProps) {
                 </div>
               )
             })}
-          </section>
+          </ClosedSection>
         )
       })}
     </div>

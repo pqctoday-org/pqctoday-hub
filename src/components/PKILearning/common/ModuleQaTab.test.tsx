@@ -64,18 +64,39 @@ describe('the Q&A tab', () => {
     show()
     const all = lessonQaFor('vpn-pqc')
     const groups = QA_INTENTS.map((g) => ({
-      label: g.label,
+      ...g,
       questions: all.filter((q) => q.intent === g.id).map((q) => q.question),
     })).filter((g) => g.questions.length > 0)
     expect(groups.length).toBeGreaterThan(2)
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(
-      groups.map((g) => `${g.label} (${g.questions.length})`)
-    )
-    for (const g of groups) {
-      const region = screen.getByRole('region', { name: `${g.label} (${g.questions.length})` })
-      for (const q of g.questions)
-        expect(within(region).getByRole('button', { name: q })).toBeInTheDocument()
-    }
+    const headings = screen.getAllByRole('heading', { level: 2 })
+    expect(headings).toHaveLength(groups.length)
+    groups.forEach((g, i) => {
+      const n = g.questions.length
+      expect(headings[i]).toHaveTextContent(g.label)
+      expect(headings[i]).toHaveTextContent(`${n} ${n === 1 ? 'question' : 'questions'}`)
+      const panel = document.getElementById(`qa-group-${g.id}-panel`)!
+      expect(
+        within(panel)
+          .getAllByRole('button')
+          .map((b) => b.textContent)
+      ).toEqual(g.questions)
+    })
+  })
+
+  it('shows every group open, and folds and opens one without touching the others', () => {
+    show()
+    const rows = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((h) => within(h).getByRole('button'))
+    const states = () => rows.map((r) => r.getAttribute('aria-expanded'))
+    expect(new Set(states())).toEqual(new Set(['true']))
+    const question = lessonQaFor('vpn-pqc').find((q) => q.intent === 'understand')!.question
+    expect(screen.getByRole('button', { name: question })).toBeVisible()
+    fireEvent.click(rows[0])
+    expect(states()).toEqual(rows.map((_, i) => String(i !== 0)))
+    expect(screen.queryByRole('button', { name: question })).toBeNull()
+    fireEvent.click(rows[0])
+    expect(screen.getByRole('button', { name: question })).toBeVisible()
   })
 
   it('lists the questions closed, and opens one to its answer and its section', () => {
