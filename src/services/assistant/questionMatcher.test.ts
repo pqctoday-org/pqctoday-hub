@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import data from './data/questionMatcher.generated.json'
-import { sameSort } from './engine/questionFrame'
+import { onlyExplains, sameSort } from './engine/questionFrame'
 import { isSure, offers, QuestionMatcher, readingsOf } from './engine/questionMatcher'
 
 /** Two stored questions, about pumps and about valves, and a table that knows one word of each. */
@@ -49,6 +49,17 @@ describe('question matcher', () => {
 
   it('does not take a how-to for a yes or a no', () => {
     expect(sameSort('Is a pump safe?', 'How do I make a pump safe?')).toBe(false)
+    // what a word means does not tell how to check a thing, unless the question also asks how
+    expect(onlyExplains('How do I check that a pump is sealed?', 'What does sealed mean?')).toBe(
+      true
+    )
+    expect(
+      onlyExplains(
+        'How do I check that a pump is sealed?',
+        'What does sealed mean and how is it tested?'
+      )
+    ).toBe(false)
+    expect(onlyExplains('What is a sealed pump?', 'What does sealed mean?')).toBe(false)
     expect(
       sameSort(
         'What is the deadline, and what happens if we miss it?',

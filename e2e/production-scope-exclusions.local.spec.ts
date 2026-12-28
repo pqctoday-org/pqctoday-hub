@@ -20,7 +20,7 @@ const cases = [
     'media-drm-pqc',
     /DRM license service/,
     'MEDIA-8 covers content signing without a license service',
-    'C2PA 2.4 Content Credentials',
+    'C2PA 2.5 Content Credentials',
   ],
   [
     'trust-services-pqc',
