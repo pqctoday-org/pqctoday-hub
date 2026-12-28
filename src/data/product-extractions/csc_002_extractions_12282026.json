@@ -53,5 +53,58 @@
       "backend": "remote",
       "generated_at": "2026-12-28"
     }
+  },
+  {
+    "platform_name": "wolfHSM",
+    "category": "Hardware Security Module (HSM) Software",
+    "product_name": "wolfHSM",
+    "product_brief": "Runs a wolfCrypt-backed server on an isolated HSM core, protecting ML-DSA, ML-KEM, LMS, and XMSS keys for automotive and industrial MCUs.",
+    "pqc_support": "Partial — press release only: claims wolfHSM supports ML-DSA, ML-KEM, LMS, and XMSS via wolfCrypt on an isolated HSM core",
+    "pqc_capability_description": "wolfHSM runs a wolfCrypt-backed server on an isolated HSM core, protecting ML-DSA, ML-KEM, LMS, and XMSS. It stores stateful LMS and XMSS private keys and counters persistently inside the HSM and signs and verifies there.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "ML-DSA, ML-KEM, LMS, XMSS",
+    "key_management_model": "HSM-backed",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "HSM-based",
+    "infrastructure_layer": "Security Stack, Hardware",
+    "license_type": "Open Source",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "FIPS 140-3 certificate #4718 (via wolfCrypt; new certificate for PQC algorithms in process)",
+    "primary_platforms": "Infineon AURIX TC3xx, Infineon AURIX TC4xx, ST SPC58NN, Arm TrustZone-M (Cortex-M33)",
+    "target_industries": "Automotive, Industrial",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "A new FIPS 140-3 certificate bringing the post-quantum algorithms inside the validated boundary is in process.",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "ML-DSA, LMS, XMSS",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Stateful key reuse risk (LMS and XMSS private keys carry state that must never be reused; wolfHSM stores the key and counter persistently inside the HSM)",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "NIST CAVP certificate #A8437 (validates wolfCrypt ML-KEM, ML-DSA, and SLH-DSA implementations and LMS and XMSS verification)",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Runs on automotive and industrial MCUs (Infineon AURIX TC3xx/TC4xx, ST SPC58NN) and Cortex-M33 isolated by Arm TrustZone-M with no discrete HSM coprocessor",
+    "supply_chain_&_vendor_risk": "Open source",
+    "deployment_&_migration_complexity": "The hardware stays the same; wolfBoot can offload its cryptography and key storage to wolfHSM",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "Because the server is wolfCrypt, the HSM core protects every algorithm wolfCrypt supports, including ML-DSA, ML-KEM, LMS, and XMSS .",
+      "PQC Capability Description": "wolfHSM stores the key and counter persistently inside the HSM and signs and verifies there.",
+      "FIPS Validated": "FIPS 140-3: wolfCrypt holds FIPS 140-3 certificate #4718. A new certificate that brings the post-quantum algorithms inside the validated boundary is in process",
+      "Crypto Primitives": "including ML-DSA, ML-KEM, LMS, and XMSS .",
+      "Signature Schemes": "Automotive or industrial MCU with an HSM core: run wolfHSM and keep LMS, XMSS, ML-DSA, and ML-KEM keys inside it.",
+      "PQC Roadmap Details": "A new certificate that brings the post-quantum algorithms inside the validated boundary is in process , and you can integrate and evaluate PQC-enabled FIPS configurations now."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
   }
 ]
