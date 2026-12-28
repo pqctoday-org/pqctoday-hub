@@ -279,7 +279,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     answer: [
       'OpenID Connect deployments can adopt ML-DSA-65 for general token signing or ML-DSA-44 where smaller tokens matter, rather than waiting for FN-DSA.',
       'The UK National Cyber Security Centre recommends ML-DSA-65 for most use cases, noting that smaller parameter sets use less bandwidth with lower security margins.',
-      'IETF RFC 9964 already registers ML-DSA for JSON Web Tokens, whereas FN-DSA remains an unpublished NIST standard in FIPS 206 with only an Internet-Draft for JOSE.',
+      'IETF RFC 9964 already registers ML-DSA for JSON Web Tokens, whereas NIST has not yet published its FN-DSA standard, and FN-DSA for JOSE exists only as an Internet-Draft.',
       'Cloudflare notes that FN-DSA has smaller keys and signatures than ML-DSA, but its floating-point arithmetic makes signing difficult to implement safely.',
     ],
   },
