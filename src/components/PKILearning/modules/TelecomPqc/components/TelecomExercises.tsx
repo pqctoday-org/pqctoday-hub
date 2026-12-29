@@ -23,10 +23,7 @@ export const TelecomExercises: FC<{ onOpenStep: (step: number) => void }> = ({ o
           <ExerciseStepButton stepIndex={ex.step} onClick={() => onOpenStep(ex.step)} />
         </div>
         <p className="type-body text-foreground/90">{ex.scenario}</p>
-        <p className="type-body text-foreground">
-          <strong>Your decision: </strong>
-          {ex.question}
-        </p>
+        <p className="type-body font-semibold text-foreground">{ex.question}</p>
         <Expander compact title="Compare with the checklist">
           <div className="mt-3 space-y-3 type-body">
             <ul className="list-disc space-y-1.5 pl-5 text-foreground/90">
