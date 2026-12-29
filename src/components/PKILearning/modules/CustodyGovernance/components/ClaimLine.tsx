@@ -23,6 +23,8 @@ const FORCE_LABELS: Record<(typeof SOURCE_CLAIMS)[SourceClaimId]['force'], strin
   'assurance-standard': 'Assurance Standard',
   'market-practice-broker': 'Market Practice (Insurer / Broker)',
   'technical-research': 'Technical Research',
+  'proposed-rule': 'Proposed Rule (Not in Force)',
+  'enacted-change': 'Enacted Change (Check the Start Date)',
 }
 
 /** A sourced statement bound to a single Library document with edition and locator. */

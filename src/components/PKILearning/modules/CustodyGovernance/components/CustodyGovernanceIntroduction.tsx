@@ -302,6 +302,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <ClaimLine id="DA-18.10a" chip="JP · Payment Services Act" />
               <ClaimLine id="DA-18.10b" chip="JP · Cabinet Office Order" />
+              <ClaimLine id="DA-18.10c" chip="JP · 2026 change of act" />
               <ClaimLine id="DA-18.11a" chip="CH · DEBA Art. 242a" />
               <ClaimLine id="DA-18.11b" chip="CH · Banking Act" />
               <ClaimLine id="DA-18.11c" chip="CH · FINMA 08/2023 (Staking)" />
@@ -343,6 +344,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                   />
                 ))}
               </div>
+              <ClaimLine id="DA-18.9e" chip="Not yet a rule · SEC custody proposal" />
             </div>
           </ReaderSubsection>
 

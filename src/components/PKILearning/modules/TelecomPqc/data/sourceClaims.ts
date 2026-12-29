@@ -11,18 +11,6 @@ export const EXTERNAL_SOURCES = {
     title: 'GSMA, Post-Quantum Cryptography Documents',
     url: 'https://www.gsma.com/solutions-and-impact/technologies/security/post-quantum-cryptography-documents/',
   },
-  'ATIS-CBOM': {
-    title: 'ATIS 3GPP 5G Architecture CBOM profile',
-    url: 'https://atis.org/initiatives/quantum/cbom/',
-  },
-  'ATIS-playbook-page': {
-    title: 'ATIS, 5G Telecommunication PQC Migration Playbook',
-    url: 'https://atis.org/resources/5g-telecommunication-pqc-migration-playbook/',
-  },
-  'ORAN-page': {
-    title: 'O-RAN Alliance, new and updated technical documents',
-    url: 'https://www.o-ran.org/blog/76-new-or-updated-o-ran-technical-documents-released-since-july-2025',
-  },
 } as const
 
 export interface SourceClaim {
@@ -169,16 +157,14 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'who-publishes-what',
     claim:
       'According to its public page, the ATIS playbook provides guidance on cryptographic inventory and Cryptographic Bills of Materials (CBOMs), risk assessment, migration prioritization, hybrid cryptography, trust infrastructure readiness, and vendor and inter-operator coordination.',
-    sources: [],
-    external: 'ATIS-playbook-page',
+    sources: ['ATIS-5G-PQC-Migration-Playbook'],
   },
   {
     id: 'WP9',
     section: 'who-publishes-what',
     claim:
       'ATIS also publishes a 3GPP 5G Architecture CBOM profile built on CycloneDX 1.7 and the ATIS telecom5g property taxonomy.',
-    sources: [],
-    external: 'ATIS-CBOM',
+    sources: ['ATIS-Telecom-CBOM'],
   },
   {
     id: 'WP10',
@@ -198,8 +184,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'who-publishes-what',
     claim:
       'Its public page describes the O-RAN Study on Post-Quantum Cryptography as a study—not a standard—intended to aid migration to quantum-safe cryptography for the long-term security and resilience of O-RAN networks.',
-    sources: [],
-    external: 'ORAN-page',
+    sources: ['O-RAN-76-Technical-Documents-Released'],
   },
   {
     id: 'WP13',
@@ -394,8 +379,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     id: 'RL14',
     section: 'radio-links',
     claim: 'O-RAN also has a study on post-quantum cryptography.',
-    sources: [],
-    external: 'ORAN-page',
+    sources: ['O-RAN-76-Technical-Documents-Released'],
   },
   {
     id: 'CO1',
@@ -668,16 +652,14 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     section: 'planning',
     claim:
       'In the ATIS 5G CBOM profile, a vendor CBOM describes what a product or entity supports, and supported capability must not be treated as evidence that the cryptography is enabled, negotiated, or active in a deployment.',
-    sources: [],
-    external: 'ATIS-CBOM',
+    sources: ['ATIS-Telecom-CBOM'],
   },
   {
     id: 'PL11',
     section: 'planning',
     claim:
       'By contrast, a deployed CBOM describes the cryptographic state for a specific deployment, where only values meeting the effective-state definition are marked as effective.',
-    sources: [],
-    external: 'ATIS-CBOM',
+    sources: ['ATIS-Telecom-CBOM'],
   },
   {
     id: 'PL12',

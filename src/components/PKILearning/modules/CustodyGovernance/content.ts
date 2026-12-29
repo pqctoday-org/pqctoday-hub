@@ -38,6 +38,7 @@ export const content: ModuleContent = {
     // Japan: PSA & Cabinet Office Order
     getStandard('Japan-Payment-Services-Act'),
     getStandard('Japan-Cabinet-Office-Order-Cryptoasset'),
+    getStandard('Japan-FIEA-PSA-Amendment-Act-2026'),
     // Switzerland: DEBA, Banking Act, FINMA
     getStandard('Swiss-DEBA-SR-281-1'),
     getStandard('Swiss-Banking-Act-SR-952-0'),
@@ -45,6 +46,7 @@ export const content: ModuleContent = {
     // US Federal Context Band (Accounting / Permissibility only)
     getStandard('SEC-SAB-121'),
     getStandard('SEC-SAB-122'),
+    getStandard('SEC-Proposed-Crypto-Custody-Rules-2026'),
     getStandard('OCC-Interpretive-Letter-1170'),
     getStandard('OCC-Interpretive-Letter-1184'),
     // International Policy & Industry Standards

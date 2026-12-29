@@ -28,6 +28,8 @@ export interface SourceClaim {
     | 'assurance-standard'
     | 'market-practice-broker'
     | 'technical-research'
+    | 'proposed-rule'
+    | 'enacted-change'
 }
 
 export interface AnalysisClaim {
@@ -197,6 +199,14 @@ export const SOURCE_CLAIMS = {
     locator: 'Clarification on bank custody & sub-custodian outsourcing',
     force: 'permissibility-context',
   },
+  'DA-18.9e': {
+    id: 'DA-18.9e',
+    text: 'On 1 October 2026 the SEC proposed changes to the custody rules for registered investment advisers and regulated funds. The proposal would let State trust companies hold crypto assets for them. It is not a rule in force: comments were due by 7 December 2026. If it is adopted, staff views that are inconsistent with it would be superseded, and the SEC lists the September 2025 no-action letter among the staff statements on this topic.',
+    sourceId: 'SEC-Proposed-Crypto-Custody-Rules-2026',
+    edition: '91 FR 63870, proposed rule (6 October 2026)',
+    locator: 'Summary; Dates; section II.K (Existing Staff No-Action Letters)',
+    force: 'proposed-rule',
+  },
   'DA-18.10a': {
     id: 'DA-18.10a',
     text: 'Japan’s Payment Services Act (Act No. 59 of 2009, as amended) establishes registration, information security, and user-property management obligations for Cryptoasset Exchange Service Providers, requiring customer crypto-assets to be managed separately from proprietary assets using reliable methods specified by Cabinet Office Order.',
@@ -212,6 +222,14 @@ export const SOURCE_CLAIMS = {
     edition: 'Japan Cabinet Office Order No. 7 of 2017 (English translation as amended 2021)',
     locator: 'Cold-wallet management, hot-wallet matching & audit provisions',
     force: 'binding-statute',
+  },
+  'DA-18.10c': {
+    id: 'DA-18.10c',
+    text: 'On 15 July 2026 Japan passed an act that removes the crypto-asset trading rules from the Payment Services Act and regulates that trading under the Financial Instruments and Exchange Act. That part of the act starts on a date set by cabinet order, within one year of promulgation. Check which act applies on the date you need before relying on the Payment Services Act provisions in this lesson.',
+    sourceId: 'Japan-FIEA-PSA-Amendment-Act-2026',
+    edition: 'Outline of the bill, in Japanese (submitted 10 April 2026, passed 15 July 2026)',
+    locator: 'Parts 1, 2 and 3 (effective dates)',
+    force: 'enacted-change',
   },
   'DA-18.11a': {
     id: 'DA-18.11a',
