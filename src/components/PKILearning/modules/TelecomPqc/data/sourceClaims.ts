@@ -527,8 +527,15 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     id: 'CE5',
     section: 'certificates-esim',
     claim:
-      'Post-quantum capabilities for Certificate Revocation Lists (CRLs) and Online Certificate Status Protocol (OCSP) must also be developed and standardized.',
+      'In June 2025, GSMA said that post-quantum capabilities for Certificate Revocation Lists (CRLs) and the Online Certificate Status Protocol (OCSP) must also be developed and standardized.',
     sources: ['GSMA-PQ05'],
+  },
+  {
+    id: 'CE16',
+    section: 'certificates-esim',
+    claim:
+      'RFC 9881, published in October 2025, defines how to use ML-DSA signatures in X.509 certificates and in CRLs.',
+    sources: ['RFC 9881'],
   },
   {
     id: 'CE6',
