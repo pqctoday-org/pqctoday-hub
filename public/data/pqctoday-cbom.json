@@ -26721,7 +26721,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/kpqc-cryptocon/HAETAE"
+          "url": "https://kpqc.cryptolab.co.kr/haetae"
         },
         {
           "type": "website",
@@ -26827,7 +26827,7 @@
           "primitive": "kem"
         }
       },
-      "description": "Reference C implementation of NTRU+ KEM (KpqC 2025 Final Winner, South Korea). Provides ntruplus-768 (Level 1), ntruplus-1152 (Level 3), ntruplus-1277 (Level 5) parameter sets. NTRU lattice variant. For research pending Korean national standardization.",
+      "description": "Official implementations of the NTRU+ KEM (KpqC 2025 final winner, South Korea): reference C, optimized C, AVX2 and ARMv8-A NEON. The final NTRU+ specification defines three parameter sets: NTRU+-768, NTRU+-864 and NTRU+-1152. NTRU lattice variant. For research pending Korean national standardization.",
       "externalReferences": [
         {
           "type": "vcs",
@@ -27311,7 +27311,7 @@
       "externalReferences": [
         {
           "type": "vcs",
-          "url": "https://github.com/world-of-crytek/hbs-lms"
+          "url": "https://github.com/Fraunhofer-AISEC/hbs-lms-rust"
         },
         {
           "type": "website",
