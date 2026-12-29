@@ -436,8 +436,10 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                     firmware and software integrity as soon as possible. The related Minimum
                     Requirements document (version 4.0) lists ML-KEM-1024 for stand-alone key
                     establishment and says that entities liable under the Cyber Security Act must
-                    take NÚKIB&apos;s recommendations into account. We found no 2027 migration
-                    deadline in either document.
+                    take NÚKIB&apos;s recommendations into account. NÚKIB&apos;s practical overview
+                    for organizations (December 2026) adds an orientation roadmap: preparation by
+                    the end of 2027, high-risk areas by the end of 2030, and completion in most
+                    systems, where practically feasible, by 2035.
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">

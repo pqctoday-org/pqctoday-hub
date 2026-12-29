@@ -82,7 +82,9 @@ describe('Compliance Strategy: country table', () => {
       /First EU member state to set a specific encryption migration deadline/
     )
     expect(text).toMatch(/estimates the end of 2030 as the appropriate completion date/)
-    expect(text).toMatch(/We found no 2027 migration deadline in either document/)
+    expect(text).toMatch(
+      /orientation roadmap: preparation by the end of 2027, high-risk areas by the end of 2030/
+    )
   })
 
   it('does not present a Taiwanese semiconductor 2027 target as established', () => {

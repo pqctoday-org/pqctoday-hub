@@ -144,7 +144,7 @@ export const REGION_CONTEXT: Record<RegionBloc, { title: string; body: string }>
   },
   'Europe (non-EU)': {
     title: 'Europe (non-EU)',
-    body: 'Mixed landscape: UK NCSC, Switzerland and Norway track EU PQC guidance closely. Russia operates a separate national crypto regime (GOST via TC 26) with no Western PQC adoption. Turkey aligns partially with EU (KVKK / GDPR) but cryptography is BTK-regulated.',
+    body: 'Mixed landscape: UK NCSC and Switzerland track EU PQC guidance closely. Norway (NSM) published a national roadmap in December 2026 with deadlines before 2028, 2031 and 2035 for entities under its security laws. Russia operates a separate national crypto regime (GOST via TC 26) with no Western PQC adoption. Turkey aligns partially with EU (KVKK / GDPR) but cryptography is BTK-regulated.',
   },
   'United Kingdom': {
     title: 'United Kingdom',
@@ -152,7 +152,7 @@ export const REGION_CONTEXT: Record<RegionBloc, { title: string; body: string }>
   },
   'Asia-Pacific': {
     title: 'Asia-Pacific',
-    body: 'Heterogeneous: Australia (ASD ISPEC 1) and Japan (METI/CRYPTREC) have explicit PQC tracks. South Korea (KISA) is developing national PQC profiles. Singapore (CSA), India (CERT-In), Indonesia (BSSN), Thailand (NCSA), Vietnam (MIC), Philippines (NPC) anchor to ISO 27001 + NIST. China and Hong Kong run separate national crypto regimes.',
+    body: 'Heterogeneous: Australia (ASD ISPEC 1) and Japan (METI/CRYPTREC) have explicit PQC tracks. South Korea (NIS) targets 2031 for critical systems. New Zealand (NZISM v4.0) requires government agencies to complete migration by 2035. Singapore (CSA), India (CERT-In), Indonesia (BSSN), Thailand (NCSA), Vietnam (MIC), Philippines (NPC) anchor to ISO 27001 + NIST. China and Hong Kong run separate national crypto regimes.',
   },
   'Middle East': {
     title: 'Middle East',
@@ -164,7 +164,7 @@ export const REGION_CONTEXT: Record<RegionBloc, { title: string; body: string }>
   },
   'Latin America': {
     title: 'Latin America',
-    body: 'Data-protection laws dominate (LGPD in Brazil, Habeas Data 1581 in Colombia, Law 29733 in Peru, Law 18.331 in Uruguay, AAIP in Argentina) — most align with GDPR-style technical security obligations. Uruguay holds an EU adequacy decision. PQC mandates are not yet in force anywhere in the region; tracking is via national CERTs and digital-government agencies.',
+    body: 'Data-protection laws dominate (LGPD in Brazil, Habeas Data 1581 in Colombia, Law 29733 in Peru, Law 18.331 in Uruguay, AAIP in Argentina) — most align with GDPR-style technical security obligations. Uruguay holds an EU adequacy decision. PQC mandates are not yet in force anywhere in the region; Brazil (ABIN) recommends protecting critical assets by the end of 2029 and completing the transition by 2035; tracking is via national CERTs and digital-government agencies.',
   },
   Global: {
     title: 'Global instruments',

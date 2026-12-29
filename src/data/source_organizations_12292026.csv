@@ -144,3 +144,8 @@ us-white-house-nsc-cisa,White House NSC and CISA,"White House / NSC, operational
 us-white-house-nsc,White House National Security Council,White House/NSC,government_agency,United States,national,,https://bidenwhitehouse.archives.gov/nsc/,2026-10-17,
 uk-boe-pra-fca,"Bank of England, PRA and FCA",Bank of England; PRA; FCA,regulator,United Kingdom,national,,https://www.bankofengland.co.uk/prudential-regulation,2026-12-21,
 ch-finma,Swiss Financial Market Supervisory Authority (FINMA),FINMA,regulator,Switzerland,national,,https://www.finma.ch/en/finma/finma-an-overview/,2026-12-21,
+cn-iccs,Institute of Commercial Cryptography Standards (ICCS),ICCS|ICCS China,standards_body,China,national,,https://www.niccs.org.cn/,2026-12-24,
+de-bafin,Federal Financial Supervisory Authority (BaFin),BaFin|Bundesanstalt für Finanzdienstleistungsaufsicht,regulator,Germany,national,,https://www.bafin.de/,2026-12-29,
+dk-samsik,Danish Agency for Societal Security (SAMSIK),SAMSIK|Styrelsen for Samfundssikkerhed,government_agency,Denmark,national,,https://samsik.dk/,2026-12-29,
+sk-nbu,National Security Authority of Slovakia (NBÚ),NBÚ|Národný bezpečnostný úrad,government_agency,Slovakia,national,,https://www.nbu.gov.sk/,2026-12-29,
+br-abin,Brazilian Intelligence Agency (ABIN),ABIN|Agência Brasileira de Inteligência,government_agency,Brazil,national,,https://www.gov.br/abin/,2026-12-29,

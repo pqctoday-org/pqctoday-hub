@@ -363,7 +363,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
     region: 'Asia-Pacific',
     founded: '2021',
     mission:
-      "Research group set up in 2021 by the National Security Research Institute (NSR) and the National Intelligence Service (NIS), with experts from industry, academia, government and research institutes. It ran the KpqC national PQC competition (first round from November 2022; final algorithms announced 16 January 2025): HAETAE and AIMer (signatures), SMAUG-T and NTRU+ (KEMs). KISA, the Korea Internet & Security Agency, sits on its advisory committees. The July 2023 master plan of NIS and the Ministry of Science and ICT sets 2035 as the target for spreading post-quantum cryptography through Korea's cryptographic systems. In April 2026 the group reported that Korean Standard (KS) proposals for the two KEMs had been submitted and the two signature algorithms were under review; no standardization date is published.",
+      "Research group set up in 2021 by the National Security Research Institute (NSR) and the National Intelligence Service (NIS), with experts from industry, academia, government and research institutes. It ran the KpqC national PQC competition (first round from November 2022; final algorithms announced 16 January 2025): HAETAE and AIMer (signatures), SMAUG-T and NTRU+ (KEMs). KISA, the Korea Internet & Security Agency, sits on its advisory committees. The July 2023 master plan of NIS and the Ministry of Science and ICT set 2035 as the target for spreading post-quantum cryptography through Korea's cryptographic systems. In April 2026 the group reported that Korean Standard (KS) proposals for the two KEMs had been submitted and the two signature algorithms were under review; no standardization date is published. In November 2026 NIS said the target for critical systems, such as those holding state secrets or running infrastructure, had been brought forward from 2035 to 2031.",
     decisionMaking:
       'Parallel to NIST — Korean algorithms are not the same as FIPS 203/204/205. Multinational organizations in Korea may need to support both Korean and NIST-standardized algorithms.',
     keyPqcOutputs: [
@@ -768,7 +768,11 @@ export const COVERAGE_GRID: Record<RegionKey, Record<OrgTypeKey, CoverageCell>> 
       note: 'JISEC is Japan’s Common Criteria certification scheme, run by IPA',
     },
     'compliance-framework': {
-      orgs: ['Korea KpqC master plan (2035 target)', 'China SM algorithm mandate', 'MAS TRM'],
+      orgs: [
+        'Korea PQC master plan (2035; critical systems 2031)',
+        'China SM algorithm mandate',
+        'MAS TRM',
+      ],
       note: 'China mandates OSCCA-approved SM algorithms in regulated sectors',
     },
     'regulatory-agency': {
