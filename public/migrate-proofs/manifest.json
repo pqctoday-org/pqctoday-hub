@@ -45718,6 +45718,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "citadel-pqcrypto",
+      "refId": "citadel-pqcrypto",
+      "file": "citadel-pqcrypto-599f2889.html",
+      "sizeBytes": 543258,
+      "content_type": "text/html",
+      "url": "https://github.com/Avarok-Cybersecurity/Citadel-Protocol",
+      "sha256": "e235c94e48ecf0d4ae7bfe4158cc2aa315a8c12c5a77111ce5ca65019747286f",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T21:29:04.789445+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
