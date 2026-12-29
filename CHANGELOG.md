@@ -29,6 +29,12 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.260.0] - 2026-12-29
+
+### Added
+
+- **A flat map when the 3D City runs slowly** [view:/world] [persona:curious] [persona:executive]: on a computer that struggles with the 3D view, the City offers a flat map with the same places and stories, and a way back to 3D.
+
 ## [4.259.0] - 2026-12-28
 
 Twenty-two more lessons gain a checked Q&A tab, every Q&A tab is now grouped by what you want to know, 22 lesson videos are remade, Migrate lists 104 more products, and outdated facts in lessons, product records and eight technical posters are corrected to December 2026.
