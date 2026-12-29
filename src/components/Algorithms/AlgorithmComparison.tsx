@@ -35,7 +35,7 @@ import { SpacedMissingAwareText } from './MissingValueCue'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { jurisdictionStanceForRegion, type JurisdictionStance } from './cnsa20'
 import { isCertifiedTier } from '../../data/algorithmStatusTier'
-import { tierChip } from './algorithmChips'
+import { pairingNote, tierChip } from './algorithmChips'
 import { transitionConsequence } from '@/data/algorithmConsequence'
 import {
   DATE_SOURCE_NOT_RECORDED_NOTE,
@@ -118,6 +118,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
   const consequence = transitionConsequence(t.classical, pqcName)
   const stance = HYBRID_FUNCTIONS.has(t.function) ? jurisdictionStanceForRegion(t.region) : null
   const source = transitionDateSource(t.deprecationDate, t.region, t.function)
+  const pairing = pairingNote(t.region)
   return {
     status: t.status ? tierChip(t.statusTier, t.region) : undefined,
     omitFacts: [
@@ -156,6 +157,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
     detail: (
       <div className="flex flex-col gap-2">
         {consequence && <p className="type-small text-muted-foreground">{consequence.sentence}</p>}
+        {pairing && <p className="type-small text-muted-foreground">{pairing}</p>}
         {stance && (
           <Chip
             family="category"

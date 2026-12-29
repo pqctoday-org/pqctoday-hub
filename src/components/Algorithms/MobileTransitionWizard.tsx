@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { AlgoCtaStrip } from './AlgoCtaStrip'
 import { isCertifiedTier } from '../../data/algorithmStatusTier'
-import { tierChip } from './algorithmChips'
+import { pairingNote, tierChip } from './algorithmChips'
 import { Chip } from '@/components/grammar'
 
 type Priority = 'keysize' | 'standardization'
@@ -291,6 +291,7 @@ export function MobileTransitionWizard({
             candidates.map((row) => {
               const pqcName = row.pqc.split(/\s*\(/)[0].trim()
               const detail = pqcDetailMap.get(pqcName.toLowerCase())
+              const pairing = pairingNote(row.region)
               return (
                 <div key={pqcName} className="glass-panel p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
@@ -319,6 +320,7 @@ export function MobileTransitionWizard({
                       </div>
                     )}
                   </div>
+                  {pairing && <p className="type-small text-muted-foreground">{pairing}</p>}
                   <AlgoCtaStrip algoName={pqcName} />
                   {detail && <AlgorithmCheckButton algorithm={detail} />}
                 </div>

@@ -36,3 +36,13 @@ export function tierChip(tier: AlgorithmStatusTier, region: string): ChipProps {
     return { family: 'lifecycle', word: 'Draft', title: badge?.tooltip }
   return { family: 'category', word: badge?.label ?? tier, title: badge?.tooltip }
 }
+
+/**
+ * Korea publishes no table that maps a classical algorithm and key size to a KpqC parameter
+ * set, so the pairing shown on those rows is this site's own guide. Null for every other region.
+ */
+export function pairingNote(region: string): string | null {
+  return region === 'KpqC' || region === 'KR'
+    ? 'This pairing is indicative. The KpqC specifications do not say which parameter set replaces which classical key size.'
+    : null
+}
