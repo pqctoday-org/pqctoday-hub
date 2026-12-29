@@ -110,7 +110,8 @@ Operators use digital certificates to protect roaming links and rely on Remote S
 - Building the roaming trust framework takes time, so immediate work must be carried out on the Public Key Infrastructure (PKI) for authentication and authorization.
 - Roaming entities must gain quantum-safe certificates, such as Module-Lattice-Based Digital Signature Algorithm (ML-DSA) certificates, along with matching signature generation and verification capabilities.
 - In a hybrid environment, certificate lifecycle management must include certificates for both ML-DSA and traditional algorithms such as Elliptic Curve Digital Signature Algorithm (ECDSA) and Elliptic Curve Diffie-Hellman (ECDH).
-- Post-quantum capabilities for Certificate Revocation Lists (CRLs) and Online Certificate Status Protocol (OCSP) must also be developed and standardized.
+- In June 2025, GSMA said that post-quantum capabilities for Certificate Revocation Lists (CRLs) and the Online Certificate Status Protocol (OCSP) must also be developed and standardized.
+- RFC 9881, published in October 2025, defines how to use ML-DSA signatures in X.509 certificates and in CRLs.
 - In study conclusions rather than finalized standards, it is agreed to consider Internet Engineering Task Force (IETF) Request for Comments (RFC) 9802 for hash-based signatures and IETF RFC 9881 for ML-DSA in normative PKI certificate work.
 - In RSP, a leaked profile remains a problem even after a device is discarded because it allows decrypting all data the device sent and received during its lifespan.
 - When GSMA (the GSM Association) published its guide in October 2024, the then-current SGP.02, SGP.22, and SGP.32 RSP specifications used Diffie-Hellman for key exchange.

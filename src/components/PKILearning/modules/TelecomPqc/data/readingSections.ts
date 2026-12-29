@@ -429,8 +429,12 @@ export const READING_SECTIONS: readonly ReadingSection[] = [
             claims: ['CE4'],
           },
           {
-            text: 'Post-quantum capabilities for Certificate Revocation Lists (CRLs) and Online Certificate Status Protocol (OCSP) must also be developed and standardized.',
+            text: 'In June 2025, GSMA said that post-quantum capabilities for Certificate Revocation Lists (CRLs) and the Online Certificate Status Protocol (OCSP) must also be developed and standardized.',
             claims: ['CE5'],
+          },
+          {
+            text: 'The CRL signature part is now covered: IETF RFC 9881, published in October 2025, defines how to use ML-DSA signatures in X.509 certificates and in CRLs.',
+            claims: ['CE16'],
           },
           {
             text: 'In study conclusions rather than finalized standards, it is agreed to consider Internet Engineering Task Force (IETF) Request for Comments (RFC) 9802 for hash-based signatures and IETF RFC 9881 for ML-DSA in normative PKI certificate work.',
