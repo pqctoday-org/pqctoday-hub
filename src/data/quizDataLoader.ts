@@ -548,6 +548,11 @@ const CATEGORY_CONFIG: Record<QuizCategory, { label?: string; description: strin
         'Qualified Trust Service Providers, qualified electronic signatures and seals, long-term archival preservation, and post-quantum migration under eIDAS and ETSI trust-service standards.',
       icon: 'FileCheck',
     },
+    'telecom-pqc': {
+      description:
+        'Roaming and interconnect, radio links to the core, core network and remote SIM, vendor evidence, and planning a rolling post-quantum migration for operators.',
+      icon: 'Radio',
+    },
   }
 
 /**

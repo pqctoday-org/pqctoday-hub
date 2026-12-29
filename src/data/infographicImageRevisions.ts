@@ -87,6 +87,7 @@ export const INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'vpn-pqc': '6e480d56624e7379',
   'web-crypto-pqc': '71681453d3ac70a7',
   'web-gateway-pqc': '68308708ad282307',
+  'telecom-pqc': '8003d993fe6a33aa',
 }
 
 export const NONTECH_INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
@@ -177,4 +178,5 @@ export const NONTECH_INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'vpn-pqc': 'b4d06388eee2f428',
   'web-crypto-pqc': '2f352c03b2d523f7',
   'web-gateway-pqc': 'f5207e15c5ca3342',
+  'telecom-pqc': '494e68656fb40f2f',
 }

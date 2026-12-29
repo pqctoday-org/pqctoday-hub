@@ -69,6 +69,7 @@ export const LEARN_PHASES: Record<string, PhaseResource> = {
   'custody-pqc-migration': { phasesServed: ['p5'], legs: ['learn', 'practice', 'reference'] },
   'custody-governance': { phasesServed: ['p5'], legs: ['learn', 'practice', 'reference'] },
   '5g-security': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
+  'telecom-pqc': { phasesServed: ['p5'], legs: ['learn', 'practice', 'reference'] },
   'digital-id': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   // Added 'p1' 07082026 — required by P1 Activity 1.6 (continuous discovery)
   // but tagged 'foundations'-only, so it was invisible in P1's own Learn column.

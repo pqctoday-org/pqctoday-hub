@@ -103,6 +103,8 @@ export const QUIZ_CATEGORIES = [
   'ai-crypto-threats',
   // 12-18: Trust Services (eIDAS / ETSI) post-quantum migration.
   'trust-services-pqc',
+  // 12-29: LM-091, Telecom Industry PQC.
+  'telecom-pqc',
 ] as const
 
 export type QuizCategory = (typeof QUIZ_CATEGORIES)[number]

@@ -430,7 +430,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
     },
   },
 
-  // ── Industries (15) ────────────────────────────────────────────────────────
+  // ── Industries (16) ────────────────────────────────────────────────────────
   '5g-security': {
     decision:
       'How to plan post-quantum upgrades for 3GPP SUCI concealment, 5G-AKA provisioning, and core-network TLS/IPsec interfaces.',
@@ -440,6 +440,17 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
       hubStep: { label: 'Run the 5G SUCI Flow playground', href: '/playground/suci-flow' },
       ownToolsStep:
         'Inventory 5G core SBA TLS endpoints, SIM/eSIM provisioning roots, and roaming IPX links to separate immediate core PQ upgrades from 3GPP Release-dependent air-interface changes.',
+    },
+  },
+  'telecom-pqc': {
+    decision:
+      'How to sequence a rolling post-quantum cryptography (PQC) migration across roaming partners, radio access links, core networks, and vendor roadmaps.',
+    takeaway:
+      'A telecom post-quantum cryptography (PQC) transition starts with an inventory and shared roadmaps, because partners, legacy systems, and vendor tools update at different speeds.',
+    nextAction: {
+      hubStep: { label: 'Plan your roaming partners', href: '/learn/telecom-pqc?tab=workshop' },
+      ownToolsStep:
+        'Map your actual roaming partners, IPX providers, and certificate authorities in your own inventory and start joint roadmap discussions.',
     },
   },
   'aerospace-pqc': {

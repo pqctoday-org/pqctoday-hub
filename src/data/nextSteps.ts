@@ -502,6 +502,11 @@ export const NEXT_STEPS: Record<string, NextStep> = {
     label: 'Next module: Web Gateway PQC',
     why: 'Web Gateway PQC follows this module in the Software Infrastructure track and covers the TLS side of the same web stack.',
   },
+  '/learn/telecom-pqc': {
+    to: '/business/tools/deployment-playbook',
+    label: 'Produce the artifact: Deployment Playbook',
+    why: 'This module belongs to phase 5 (Pilots & Migration); Deployment Playbook produces a deliverable of that phase in the Command Center.',
+  },
   '/learn/web-gateway-pqc': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Produce the artifact: Infrastructure Modernization Planner',
