@@ -4393,7 +4393,7 @@
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
       "identity": "MATCH",
-      "unified": "current",
+      "unified": "converted",
       "admittedAt": "2026-12-29",
       "admittedBy": "evidence admission (existing copy)",
       "stampedAt": "2026-12-29T11:06:11.438894+00:00"
@@ -4411,7 +4411,7 @@
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
       "identity": "MATCH",
-      "unified": "current",
+      "unified": "converted",
       "admittedAt": "2026-12-29",
       "admittedBy": "evidence admission (existing copy)",
       "stampedAt": "2026-12-29T11:06:11.438894+00:00"
@@ -4429,7 +4429,7 @@
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
       "identity": "MATCH",
-      "unified": "current",
+      "unified": "converted",
       "admittedAt": "2026-12-29",
       "admittedBy": "evidence admission (existing copy)",
       "stampedAt": "2026-12-29T11:06:11.438894+00:00"
@@ -5347,7 +5347,7 @@
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
       "identity": "MATCH",
-      "unified": "current",
+      "unified": "converted",
       "admittedAt": "2026-12-29",
       "admittedBy": "evidence admission (existing copy)",
       "stampedAt": "2026-12-29T11:06:28.082918+00:00"
@@ -5365,7 +5365,7 @@
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
       "identity": "MATCH",
-      "unified": "current",
+      "unified": "converted",
       "admittedAt": "2026-12-29",
       "admittedBy": "evidence admission (existing copy)",
       "stampedAt": "2026-12-29T11:06:28.082918+00:00"
@@ -5383,7 +5383,7 @@
       "verifiedAt": "2026-12-29",
       "artefact": "SOURCE",
       "identity": "MATCH",
-      "unified": "current",
+      "unified": "converted",
       "admittedAt": "2026-12-29",
       "admittedBy": "evidence admission (existing copy)",
       "stampedAt": "2026-12-29T11:06:28.082918+00:00"
