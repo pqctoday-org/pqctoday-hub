@@ -56,7 +56,7 @@ The last 22 lessons gain a checked Q&A tab with corrected facts, posters and vid
 
 - **Maker and licence of hbs-lms corrected** [view:/migrate] [persona:developer]: its Migrate entry now names the right maker and licence.
 - **Marvell LiquidSecurity 2 now shows its post-quantum certificate** [view:/migrate] [view:/learn] [persona:architect] [persona:cert-engineer]: its Migrate entry and two lessons name FIPS 140-3 certificate #5588, which approves ML-KEM and ML-DSA for that certificate's firmware.
-- **Titles of two GSMA documents corrected** [view:/library] [persona:architect] [persona:ops]: NG.116 and FS.50 now carry their exact titles.
+- **Two GSMA entries in the Library renamed** [view:/library] [persona:architect] [persona:ops]: each now has the name of the page or document it opens.
 - **The site's own cryptography inventory leaves out retired products** [view:/migrate] [persona:ops] [persona:cert-engineer]: products no longer in the catalog are no longer listed in the downloadable inventory.
 - **Custody rules that are about to change are named** [view:/learn] [persona:grc] [persona:executive]: the Custody Governance lesson now covers the SEC's October 2026 proposal, which is not yet a rule, and Japan's July 2026 act, which moves crypto-asset trading rules to another law.
 - **Links from algorithms to products repaired** [view:/algorithms] [view:/migrate] [persona:developer] [persona:researcher]: links to the code of NTRU+, AIMer, HAETAE, Aigis, pqcrypto and hbs-lms open the right page again.
