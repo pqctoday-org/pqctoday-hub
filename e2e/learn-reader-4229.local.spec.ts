@@ -431,25 +431,26 @@ test.describe('links land on the section, below the map', () => {
     })
   }
 
-  test('every section the 4.229 lessons declare lands from its ?section= link', async ({
-    page,
-  }) => {
-    test.setTimeout(600_000)
-    await seedHub(page, { persona: 'developer' })
-    const changed = JSON.parse(
-      readFileSync(
-        join(ROOT, 'src/components/PKILearning/manifest/__golden__/readerSections4229.json'),
-        'utf8'
-      )
-    ) as Record<string, { id: string; optional?: boolean }[]>
-    for (const [slug, sections] of Object.entries(changed)) {
+  const changed = JSON.parse(
+    readFileSync(
+      join(ROOT, 'src/components/PKILearning/manifest/__golden__/readerSections4229.json'),
+      'utf8'
+    )
+  ) as Record<string, { id: string; optional?: boolean }[]>
+  // One test per lesson, so a slow machine cannot run all of them into one shared time limit.
+  for (const [slug, sections] of Object.entries(changed)) {
+    test(`${slug}: every section the 4.229 lessons declare lands from its ?section= link`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000)
+      await seedHub(page, { persona: 'developer' })
       if (slug === 'vpn-ssh-pqc') {
         // Two lessons since 20 Dec: each old link opens the lesson that now holds its section.
         for (const s of sections) {
           await openLesson(page, slug, `?section=${s.id}`)
           await lands(page, s.id)
         }
-        continue
+        return
       }
       await openLesson(page, slug)
       for (const s of sections) {
@@ -459,8 +460,8 @@ test.describe('links land on the section, below the map', () => {
         }, s.id)
         await lands(page, s.id)
       }
-    }
-  })
+    })
+  }
 })
 
 test.describe('one notice line replaces the product-coverage box', () => {
