@@ -190,10 +190,11 @@ export const IAM_PROTOCOLS: IAMProtocol[] = [
     name: 'OIDC ID Token',
     tokenType: 'OIDC',
     signingAlgorithm: 'RS256 or ES256',
-    pqcReplacement: 'ML-DSA-65 (algorithm: "ML-DSA-65" in JOSE header)',
+    pqcReplacement: 'ML-DSA-65 ("alg": "ML-DSA-65" in the JOSE header)',
     signatureSize: { classical: 256, pqc: 3309 },
     quantumRisk: 'high',
-    notes: 'OIDC discovery doc (/.well-known/openid-configuration) must expose PQC JWKS',
+    notes:
+      'The JWKS that the OIDC discovery doc (/.well-known/openid-configuration) links to through jwks_uri must publish the PQC public keys',
   },
   {
     id: 'kerberos-ticket',
@@ -275,7 +276,7 @@ export const DIRECTORY_SERVICES: DirectoryService[] = [
     migrationPath:
       'Planning target: assess post-quantum token signing when Microsoft documents the algorithm and deployment path; the published 2033 target covers the full Entra authentication transition, not a confirmed token-signing release date. Enable hybrid TLS for MSAL SDK connections only where the client, service and TLS path support and negotiate it.',
     vendorTimeline:
-      'Microsoft Entra (checked 2026-11-18): Microsoft says passkeys are not fully quantum safe today, and targets a full transition of Entra authentication, including passkeys, by 2033. The FAQ does not give a separate token-signing algorithm release date. Source: https://learn.microsoft.com/en-us/entra/identity/authentication/passkey-faq',
+      'Microsoft Entra (checked 2026-12-28): Microsoft says passkeys are not fully quantum safe today, and targets a full transition of Entra authentication, including passkeys, by 2033. On 18 December 2026 Microsoft moved its company-wide target for critical products and services from 2029 to the end of 2027 (https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/), without giving a date for Entra; it plans an update of its roadmap in late January 2027. The FAQ does not give a separate token-signing algorithm release date. Source: https://learn.microsoft.com/en-us/entra/identity/authentication/passkey-faq',
   },
 ]
 
@@ -299,7 +300,7 @@ export const ZERO_TRUST_LAYERS: ZeroTrustLayer[] = [
     currentCrypto: 'TPM 2.0 RSA or ECC endorsement keys; RSA or ECDSA attestation signatures',
     quantumRisk: 'high',
     pqcApproach:
-      'TPM firmware with PQC support once your TPM vendor offers it (not verified here; check the vendor and the TCG specifications); interim: hybrid RSA+ML-DSA device certificates',
+      'A TPM that implements the ML-KEM and ML-DSA support now in the TCG TPM 2.0 Library specification (v1.85), once your TPM vendor offers it; interim: hybrid RSA+ML-DSA device certificates',
     migrationComplexity: 'high',
     description:
       'Device attestation certificates must migrate to PQC. A hardware replacement cycle (this sample plan assumes 5-7 years; use your own fleet data) makes this a long-lead item, and some devices may not be replaced within the four-year sample plan. Prioritize high-value endpoint fleet.',
@@ -311,7 +312,7 @@ export const ZERO_TRUST_LAYERS: ZeroTrustLayer[] = [
     currentCrypto: 'TLS 1.3 with ECDH P-256 or X25519 key exchange',
     quantumRisk: 'high',
     pqcApproach:
-      'Hybrid TLS 1.3 with ML-KEM-768 + X25519; enforce PFS; update session token signing to ML-DSA',
+      'Hybrid TLS 1.3 with ML-KEM-768 + X25519; require a fresh ephemeral key exchange in every session (forward secrecy); update session token signing to ML-DSA',
     migrationComplexity: 'medium',
     description:
       'TLS sessions carrying identity tokens need a quantum-resistant key exchange. Hybrid key exchange protects the confidentiality of the session only when the client, the server and every TLS-terminating proxy or load balancer on the path support and negotiate a hybrid group (OpenSSL 3.5 offers X25519MLKEM768 by default; test each hop). It does not change authentication: certificates and signatures stay classical until PQC certificates are deployed.',
@@ -326,7 +327,7 @@ export const ZERO_TRUST_LAYERS: ZeroTrustLayer[] = [
       'ML-DSA-44 for policy token signing; HMAC-SHA256 for enforcement (already quantum-safe at 256-bit)',
     migrationComplexity: 'medium',
     description:
-      'Authorization tokens (JWTs, Macaroons, capability tokens) need PQC signing. API gateway enforcement via HMAC is already quantum-safe if 256-bit keys are used.',
+      'Authorization tokens signed with a public-key algorithm (such as RS256 or ES256 JWTs) need PQC signing. Macaroons are built on HMAC, so they do not. API gateway enforcement via HMAC is already quantum-safe if 256-bit keys are used.',
   },
   {
     id: 'audit',
@@ -335,7 +336,7 @@ export const ZERO_TRUST_LAYERS: ZeroTrustLayer[] = [
     currentCrypto: 'RSA-2048 / ECDSA P-256 for log signing; HMAC for integrity',
     quantumRisk: 'medium',
     pqcApproach:
-      'SLH-DSA or ML-DSA for tamper-evident log signing; existing HMAC chains may be sufficient',
+      'SLH-DSA or ML-DSA for tamper-evident log signing; existing HMAC chains may be sufficient where you need integrity but not non-repudiation',
     migrationComplexity: 'low',
     description:
       'Audit log signing ensures non-repudiation. SLH-DSA signatures are large and slow to generate, so they suit low-frequency signing such as periodic log-root anchoring rather than per-entry signing at high volume. HMAC-based integrity chains (256-bit) are already quantum-safe.',

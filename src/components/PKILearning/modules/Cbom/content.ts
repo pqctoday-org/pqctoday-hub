@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'cbom',
   version: '1.0.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-27',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('OWASP-CycloneDX-CBOM-Guide'),

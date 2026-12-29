@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import {
   Cpu,
@@ -72,15 +73,16 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
               Dividing secret-dependent intermediate values by <code>q = 3329</code> in{' '}
               <code>Compress_d</code> may compile to a variable-time division (<code>DIV</code>/
               <code>SDIV</code>), depending on the compiler, its options and the target. Replace
-              divisions with constant-time Barrett or Montgomery multiply-shift reductions and check
-              the compiled binary with disassembly gates in CI.
+              divisions with a constant-time multiplication and shift (Barrett style) and check the
+              compiled binary with disassembly gates in CI.
             </p>
           </div>
           <div className="space-y-2">
             <h3 className="type-block-title">ML-DSA Norm-Check Branches</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              In FIPS 204 signing, it is safe to reveal which check failed (on <code>||z||_∞</code>,{' '}
-              <code>||r0||_∞</code>, or <code>||ct0||_∞</code>) and at which coefficient, because
+              In FIPS 204 signing, it is safe to reveal which check failed (the limits on the
+              largest absolute coefficient of z, r0 or ct0, written <code>||z||_∞</code>,{' '}
+              <code>||r0||_∞</code> and <code>||ct0||_∞</code>) and at which coefficient, because
               each coefficient&rsquo;s rejection probability does not depend on the secret
               (Dilithium specification §5.5). What must not leak is the value or sign of the
               secret-dependent coefficient being tested, so compute the absolute value without a
@@ -111,6 +113,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             change.
           </p>
         </div>
+        <SectionQuestions section="constant-time-pqc" />
       </section>
 
       {/* Section 2: Fujisaki-Okamoto Transform & Implicit Rejection */}
@@ -141,7 +144,8 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
               <li>
                 Decrypts ciphertext <code>c</code> to candidate message <code>m&prime;</code> and
-                derives <code>(K&prime;, r&prime;) = G(m&prime; || h)</code>.
+                derives <code>(K&prime;, r&prime;) = G(m&prime; || h)</code>, where <code>h</code>{' '}
+                is the hash of the encapsulation key stored in the decapsulation key.
               </li>
               <li>
                 Always computes the pseudorandom fallback key <code>K̄ = J(z || c)</code> from the
@@ -181,6 +185,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           should resist timing attacks with constant-time code, which is why the comparison and the
           key selection must not branch.
         </p>
+        <SectionQuestions section="fo-implicit-rejection" />
       </section>
 
       {/* Section 3: Hardware Masking & Fault-Injection Defenses */}
@@ -209,15 +214,16 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
           <div className="space-y-2">
             <h3 className="type-block-title">Linear vs. Non-Linear Masking Costs</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              The Number Theoretic Transform (<code>NTT</code>) is linear over <code>Z_q</code>, so
-              splitting polynomials into <code>d + 1</code> arithmetic shares scales roughly
-              linearly. The real cost bottleneck lies in <strong>non-linear operations</strong>:
-              Arithmetic-to-Boolean (<code>A2B</code>/<code>B2A</code>) conversions for ML-KEM
-              compression and ML-DSA norm checks, plus the non-linear Chi (<code>χ</code>) step in{' '}
-              <code>Keccak / SHAKE</code> (FIPS 202), which consumes substantial fresh,
-              unpredictable randomness. Masking raises the cost of an attack but does not end it:
-              published research (PROACT 2025) reports that masked, shuffled and higher-order masked
-              implementations may still be vulnerable, so test the real device.
+              Masking splits each secret into random shares. The Number Theoretic Transform (
+              <code>NTT</code>) is linear over <code>Z_q</code>, so splitting polynomials into{' '}
+              <code>d + 1</code> arithmetic shares scales roughly linearly. The real cost bottleneck
+              lies in <strong>non-linear operations</strong>: Arithmetic-to-Boolean (
+              <code>A2B</code>/<code>B2A</code>) conversions for ML-KEM compression and ML-DSA norm
+              checks, plus the non-linear Chi (<code>χ</code>) step in <code>Keccak / SHAKE</code>{' '}
+              (FIPS 202), which consumes substantial fresh, unpredictable randomness. Masking raises
+              the cost of an attack but does not end it: lecture slides from the PROACT 2025
+              training school report that masked, shuffled and higher-order masked implementations
+              may still be vulnerable, so test the real device.
             </p>
           </div>
           <div className="space-y-2">
@@ -241,6 +247,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             </p>
           </div>
         </div>
+        <SectionQuestions section="masking-and-faults" />
       </section>
 
       {/* Section 4: TVLA, FIPS 140-3 & EUCC Certification Evidence */}
@@ -324,6 +331,7 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             <ArrowRight size={14} className="ml-1.5" />
           </RoleButton>
         </div>
+        <SectionQuestions section="tvla-and-certification" />
       </section>
 
       <ReadingCompleteButton />

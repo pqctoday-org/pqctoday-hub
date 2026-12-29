@@ -5,6 +5,18 @@
  */
 import { loadLatestCSV } from './csvUtils'
 
+/** What someone wants to get out of asking. The Q&A tab shows the questions under these headings, in this order. */
+export const QA_INTENTS = [
+  { id: 'understand', label: 'Understand it' },
+  { id: 'why', label: 'Why it matters' },
+  { id: 'choose', label: 'Compare and choose' },
+  { id: 'do', label: 'Do it' },
+  { id: 'products', label: 'Products and support' },
+  { id: 'rules', label: 'Rules and dates' },
+] as const
+export type QaIntent = (typeof QA_INTENTS)[number]['id']
+const isIntent = (v: string): v is QaIntent => QA_INTENTS.some((i) => i.id === v)
+
 export interface LessonQa {
   /** `LM-009/q:is-vpn-traffic-at-risk` */
   id: string
@@ -15,6 +27,7 @@ export interface LessonQa {
   /** The lesson the section stands in, when it is another one. */
   sectionModuleId: string
   question: string
+  intent: QaIntent
   /** Other ways to ask it. */
   wordings: string[]
   answer: string
@@ -30,6 +43,7 @@ interface RawLessonQa {
   section_module_id: string
   section_id: string
   question: string
+  intent: string
   wordings: string
   answer: string
   library_refs: string
@@ -60,6 +74,7 @@ const { data } = loadLatestCSV<RawLessonQa, LessonQa>(
           sectionId: r.section_id,
           sectionModuleId: r.section_module_id || r.module_id,
           question: r.question,
+          intent: isIntent(r.intent) ? r.intent : 'understand',
           wordings: list(r.wordings),
           answer: r.answer,
           libraryRefs: list(r.library_refs),

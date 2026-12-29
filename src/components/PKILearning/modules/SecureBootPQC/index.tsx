@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Shield, FileCode, Key, BarChart3, CheckCircle, ExternalLink, Timer } from 'lucide-react'
 import { Link } from 'react-router'
@@ -108,6 +109,7 @@ const PARTS: WorkshopPart[] = [
 export const SecureBootPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Migrate UEFI Secure Boot, firmware signing, and hardware root of trust to post-quantum cryptography. Covers ML-DSA-65 firmware signatures, TPM 2.0 key hierarchies, UEFI db/KEK/PK migration, and BIOS vendor roadmaps."
     learn={(api) => <SecureBootIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

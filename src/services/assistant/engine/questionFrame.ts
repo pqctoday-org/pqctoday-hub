@@ -99,11 +99,17 @@ export function kindOf(question: string): FrameKind {
 /** Kinds that ask for one particular sort of answer: another sort does not answer them. */
 const STRICT = new Set<FrameKind>(['howto', 'which', 'when', 'howmany', 'who', 'why', 'compare'])
 const CLOSED = new Set<FrameKind>(['yesno', 'safe', 'support', 'worth', 'need'])
+/** Asks only what a word means, with no second question about using or judging it. */
+const MEANING_ONLY = /^what (?:do|does|did) (?![^?]*\band (?:how|what|why|when|which)\b)[^?,]*\bmeans?\b[^?,]*\??$/i
+/** The visitor asks how to check a thing, and the stored question only what a word means: explaining it is no answer. */
+export const onlyExplains = (asked: string, stored: string): boolean =>
+  kindOf(asked) === 'check' && (kindOf(stored) === 'define' || MEANING_ONLY.test(stored.trim()))
 /** Whether the answer to a stored question is the sort of answer the visitor asks for. */
 export function sameSort(asked: string, stored: string): boolean {
   const a = kindOf(asked)
   const b = kindOf(stored)
   if (a === b || COMPATIBLE[a]?.includes(b)) return true
+  if (onlyExplains(asked, stored)) return false
   // how to do it, how it works or why is not yet a yes or a no
   return !STRICT.has(a) && !(CLOSED.has(a) && STRICT.has(b))
 }

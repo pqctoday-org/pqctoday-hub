@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'iam-pqc',
   version: '1.0.3',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('FIPS 203'),
@@ -48,6 +48,23 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('RFC-9964'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('A-Post-Quantum-Hybrid-Commitment-Certificate-Extension-PQCHC'),
+    getStandard('CISA-Quantum-Readiness-Roadmap'),
+    getStandard('Cloudflare-PQ-Internet-2025'),
+    getStandard('FIDO-Alliance-Passkeys-Passkey-Authentication'),
+    getStandard('NIST-Statement-on-the-Implications-of-Recent-Research-for-Cr'),
+    getStandard('RFC 7515'),
+    getStandard('RFC 8725'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-6265-HTTP-State-Management-Mechanism'),
+    getStandard('RFC-8032'),
+    getStandard('RFC-9700-Best-Current-Practice-for-OAuth-2-0-Security'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('RFC-9958'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
+    getStandard('W3C WebAuthn'),
+    getStandard('draft-ietf-kitten-pkinit-pqc-00'),
   ],
 
   algorithms: [

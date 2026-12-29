@@ -46,7 +46,9 @@ test('KMIP3.0 Command Lab + Policy plane render cleanly on the refreshed bundle'
 
   // Policy plane
   await page.getByRole('tab', { name: 'Policy' }).click()
-  await expect(page.getByText(/policy/i).first()).toBeVisible({ timeout: 10000 })
+  await expect(page.getByRole('heading', { name: /^Policy library/ })).toBeVisible({
+    timeout: 10000,
+  })
 
   // 2026-09-02 redesign: the old KMIP3.0 sub-tabs are top-level tabs now
   // (Learn · Policy · Operate · Inspect · Dev · Migration Estate) and

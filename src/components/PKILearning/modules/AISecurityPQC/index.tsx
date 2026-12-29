@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import {
   Database,
@@ -131,6 +132,7 @@ const PARTS: WorkshopPart[] = [
 export const AISecurityPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Quantum threats to AI systems — data pipeline protection, model weight security, agent authentication, agentic commerce, and encryption at scale."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

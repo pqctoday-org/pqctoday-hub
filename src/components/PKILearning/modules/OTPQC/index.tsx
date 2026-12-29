@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import { useState, type FC } from 'react'
 import { Network, Layers, Factory, AlertTriangle, Map, FileSignature } from 'lucide-react'
 import { OTPQCIntroduction } from './components/OTPQCIntroduction'
@@ -199,6 +200,7 @@ const OTPQCWorkshop: FC<{
 export const OTPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="PQC for operational technology across energy, water, rail, manufacturing and building automation: why forged commands and firmware matter more than harvested data, IEC 62443 zones and conduits, the native security of OT protocols, safety-critical timing, PLC firmware and project signing, and the regulations that apply."
     learn={(api) => <OTPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

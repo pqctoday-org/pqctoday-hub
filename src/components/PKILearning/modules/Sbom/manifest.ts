@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
+import { withQaTab, type ModuleManifest } from '@/components/PKILearning/manifest/types'
 
 const manifest: ModuleManifest = {
   id: 'sbom',
@@ -26,6 +26,7 @@ const manifest: ModuleManifest = {
   // Sim-embeddable since 2026-09-28 (user decision D1): a P2 tree step.
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.SbomModule })),
+  tabs: withQaTab(),
 }
 
 export default manifest

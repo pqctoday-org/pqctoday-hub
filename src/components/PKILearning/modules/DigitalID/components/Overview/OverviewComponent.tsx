@@ -257,9 +257,9 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           they are ready&rdquo;. NIST has standardized{' '}
           <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> and{' '}
           <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> as post-quantum signatures. ETSI TS
-          119 312 V2.1.1 says that where protection against quantum attacks is required, ECDSA shall
-          be used in a hybrid signature scheme (classical and post-quantum together) or be replaced
-          by a quantum-safe algorithm.
+          119 312 V2.2.1 says that where protection against quantum attacks is required, ECDSA shall
+          not be used alone: it has to be part of a hybrid signature (classical and post-quantum
+          together) or be replaced by a post-quantum algorithm.
         </p>
         <div className="mb-3">
           <div className="text-xs font-bold text-foreground mb-1">
@@ -287,9 +287,11 @@ export const OverviewComponent: React.FC<OverviewComponentProps> = ({ onNavigate
           </p>
         </div>
         <p className="text-xs text-muted-foreground">
-          This simulation uses classical algorithms such as ECDSA. ETSI says its cryptographic
-          suites specification (TS 119 312 V2.1.1) is incomplete for the EUDI Wallet, with an update
-          in preparation.
+          This simulation uses classical algorithms such as ECDSA. The December 2026 edition of
+          ETSI&apos;s cryptographic suites specification (TS 119 312 V2.2.1) adds clauses on the
+          EUDI Wallet: one on privacy-preserving techniques such as zero-knowledge proofs, one on
+          secure elements in phones. Which proof system a credential format uses is left to the
+          wallet&apos;s own technical specifications.
         </p>
       </section>
 

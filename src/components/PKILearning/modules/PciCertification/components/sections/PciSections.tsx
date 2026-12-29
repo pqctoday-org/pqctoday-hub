@@ -208,9 +208,10 @@ const anchorName = `${ANCHOR_SCENARIO.name} (${ANCHOR_SCENARIO.fictionalLabel})`
 export const PciPtsApproval = () => (
   <Prose>
     <p>
-      This lesson covers four PCI programs: PTS HSM, PIN Security, P2PE and key management
-      operations. It does not cover PTS POI, card production and provisioning, 3-D Secure, or MPoC
-      and CPoC.
+      This lesson covers four PCI programs: PTS HSM (approval of hardware security modules), PIN
+      Security, P2PE (point-to-point encryption) and KMO (key management and operations). It does
+      not cover PTS POI (devices at the point of interaction, such as payment terminals), card
+      production and provisioning, 3-D Secure, or MPoC and CPoC.
     </p>
     <p>
       PCI has two very different kinds of evidence, and most mistakes about payment HSMs come from
@@ -622,7 +623,8 @@ export const PciOperatingStack = () => (
     </p>
     <p>
       One fact that is not PCI’s may matter when you do: NIST’s CMVP schedule moved all FIPS 140-2
-      certificates to the Historical List on 21/22 September 2026.{' '}
+      certificates to the Historical List on 21/22 September 2026, so US federal agencies should not
+      include those modules in new systems but can still buy them for legacy systems.{' '}
       <PciCite refKey="fips140Historical" label="NIST CMVP transition" />
     </p>
     <p>
@@ -674,7 +676,7 @@ export const PciPinSecurity = () => (
     <p className="text-xs text-muted-foreground">
       This section uses only what public PCI SSC pages say about PIN Security: the v3.1
       announcement, the Key Blocks 101 post and the PTS listing definitions. The requirement text
-      itself is not a public PCI SSC page and is not used here.
+      itself is in the PCI SSC Document Library, not on an open web page, and is not used here.
     </p>
 
     <h3 className="type-block-title">What matters for an HSM vendor</h3>
@@ -705,11 +707,13 @@ export const PciPinSecurity = () => (
           <>
             The Standard requires implementation of Key Blocks, “a standard way of protecting the
             integrity of cryptographic keys and of associating them with their intended use”, usable
-            for both TDEA and AES keys. <PciPlainCite sourceKey="keyBlocks101" /> v3.1 incorporated
-            revised effective dates for key block implementations, announced in July 2020 in
-            response to stakeholder feedback about the impact of COVID-19; take dates from the
-            current Standard and PCI’s bulletin “Revisions to the Implementation Date for PCI PIN
-            Security Requirement 18-3”, not from this table. <PciPlainCite sourceKey="pin31Blog" />
+            for both Triple DES (TDEA, also written TDES) and AES keys. They prevent misuse of a key
+            and make it hard to change or substitute it. <PciPlainCite sourceKey="keyBlocks101" />{' '}
+            v3.1 incorporated revised effective dates for key block implementations, announced in
+            July 2020 in response to stakeholder feedback about the impact of COVID-19; take dates
+            from the current Standard and PCI’s bulletin “Revisions to the Implementation Date for
+            PCI PIN Security Requirement 18-3”, not from this table.{' '}
+            <PciPlainCite sourceKey="pin31Blog" />
           </>,
         ],
         [
@@ -778,9 +782,9 @@ export const PciP2peKif = () => (
         through 31 December 2025 and had to complete quality review by 31 March 2026; from 1 January
         2026 all new submissions and reassessments must comply with v3.2, and existing v3.1
         validations are unaffected. <PciPlainCite sourceKey="p2pe32Blog" />{' '}
-        <PciPlainCite sourceKey="documentLibrary" /> The P2PE standard documents are not public PCI
-        SSC pages, so this module does not describe their structure or requirement numbers: check
-        the current version.
+        <PciPlainCite sourceKey="documentLibrary" /> The P2PE standard documents are in the PCI SSC
+        Document Library, not on open web pages, so this module does not describe their structure or
+        requirement numbers: check the current version.
       </p>
     </Panel>
 
@@ -863,11 +867,11 @@ export const PciKmo = () => (
 
     <h3 className="type-block-title">What stays open</h3>
     <p>
-      The KMO standard document is not a public PCI SSC page and is not used here. The
-      announcement’s consolidation language does not by itself say what becomes of the existing PIN
-      and P2PE key-management requirements, and the KMO page leaves the question of who must
-      validate to “organizations that manage compliance programs, such as a payment brand, acquirer,
-      or other entity”. <PciPlainCite sourceKey="kmoProgramPage" />
+      The KMO standard document is in the PCI SSC Document Library, not on an open web page, and is
+      not used here. The announcement’s consolidation language does not by itself say what becomes
+      of the existing PIN and P2PE key-management requirements, and the KMO page leaves the question
+      of who must validate to “organizations that manage compliance programs, such as a payment
+      brand, acquirer, or other entity”. <PciPlainCite sourceKey="kmoProgramPage" />
     </p>
     <OpenQ id="kmo-vs-annex-b" />
   </Prose>

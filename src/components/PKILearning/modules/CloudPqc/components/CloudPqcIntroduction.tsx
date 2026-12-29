@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import {
   Cloud,
@@ -98,6 +99,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             </ul>
           </div>
         </div>
+        <SectionQuestions section="shared-responsibility" />
       </section>
 
       {/* Section 2: Edge, CDN & Origin TLS */}
@@ -137,8 +139,9 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
               CDN-to-origin pools, API gateways, and cross-region service meshes (Envoy/Istio) are
               configured independently. An external scanner showing{' '}
               <code className="text-xs">0x11EC</code> at the CDN does not verify the origin leg. As
-              of December 2026 CloudFront cannot use hybrid key exchange to origins, and Google load
-              balancers offer it on client connections only, so record those legs as gaps.
+              of December 2026 CloudFront cannot use hybrid key exchange to origins, Google load
+              balancers offer it on client connections only, and Azure Front Door’s key exchange
+              policy does not configure the origin connection, so record those legs as gaps.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
@@ -152,6 +155,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             </p>
           </div>
         </div>
+        <SectionQuestions section="edge-and-tls" />
       </section>
 
       {/* Section 3: Cloud KMS, BYOK & Storage */}
@@ -219,11 +223,12 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
               key (2048, 3072, or 4096 bits), with no documented KMIP endpoint. As of December 2026,
               Microsoft’s key-type pages for both list RSA, EC and symmetric keys, but no ML-KEM,
               ML-DSA or SLH-DSA. Across all three clouds, verify active FIPS 140-3 CMVP
-              certificates: NIST moved FIPS 140-2 validations to Historical status in September
-              2026.
+              certificates: NIST moved FIPS 140-2 validations to its Historical list in September
+              2026, so federal agencies may keep using those modules in existing systems only.
             </p>
           </div>
         </div>
+        <SectionQuestions section="kms-byok-storage" />
       </section>
 
       {/* Section 4: SaaS, Federation & Evidence */}
@@ -274,6 +279,7 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             <ArrowRight size={14} className="ml-1.5" />
           </RoleButton>
         </div>
+        <SectionQuestions section="saas-and-governance" />
       </section>
 
       <ReadingCompleteButton />

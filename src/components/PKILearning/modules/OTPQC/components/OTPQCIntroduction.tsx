@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -160,8 +161,8 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             <Card title="Recertification cost">
               <p>
                 Changing crypto in a safety-related device can mean re-testing a protection scheme,
-                re-running a SIL assessment or re-opening a rail safety case — far more than a
-                software update.
+                re-running a safety integrity level (SIL) assessment or re-opening a rail safety
+                case — far more than a software update.
               </p>
             </Card>
           </div>
@@ -195,8 +196,9 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           </div>
           <p className="text-xs text-muted-foreground">
             The typical lives above are this module&apos;s illustrative figures, not values from a
-            standard. For comparison, the Applied Quantum PQC Migration Framework (version 2.1, June
-            2026) says OT systems (SCADA, PLCs, RTUs) often have 15&ndash;25 year lifecycles.
+            standard. For comparison, the Applied Quantum PQC Migration Framework (version 3.0,
+            September 2026) says OT systems (SCADA, PLCs, RTUs) often have 15&ndash;25 year
+            lifecycles.
           </p>
           <p className="text-xs text-muted-foreground">
             Smart meters, AMI head-ends and RF-mesh networks are covered in{' '}
@@ -206,6 +208,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             , which deals with fleets of constrained devices.
           </p>
         </div>
+        <SectionQuestions section="why-ot" />
       </LearnSection>
 
       {/* 2 ─ Architecture ───────────────────────────────────────────────── */}
@@ -223,7 +226,10 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             <strong>zone</strong>, and every communication path between zones is a{' '}
             <strong>conduit</strong> with its own controls.
           </p>
-          <p>Each zone carries three security levels (SL 1–4):</p>
+          <p>
+            Each zone carries three security levels, each on a scale from SL 1 up to SL 4
+            (protection against sophisticated attackers with extended resources):
+          </p>
           <ul className="list-disc pl-5 space-y-1 text-xs">
             <li>
               <strong>SL-T</strong> (target) — what the zone needs, from the risk assessment.
@@ -279,14 +285,15 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           </div>
           <p>
             With its default settings, the Zone &amp; Conduit Planner ranks IIoT &amp; cloud
-            connectors, Remote &amp; vendor access and the Industrial DMZ first (
-            {zone('remote-access').priority}, driven by HNDL), and Basic control and the SIS next (
-            {zone('control').priority}, driven by firmware and project-signing forgery) — ahead of
-            the Enterprise zone ({zone('enterprise').priority}). An HNDL-only view would have put
-            Level 0–1 last. The ranking says where a quantum computer hurts most; the next section
-            shows how attackers get there.
+            connectors, Remote &amp; vendor access and the Industrial DMZ first (priority score{' '}
+            {zone('remote-access').priority}, driven by harvest now, decrypt later, or HNDL), and
+            Basic control and the SIS next ({zone('control').priority}, driven by firmware and
+            project-signing forgery) — ahead of the Enterprise zone ({zone('enterprise').priority}).
+            An HNDL-only view would have put Level 0–1 last. The ranking says where a quantum
+            computer hurts most; the next section shows how attackers get there.
           </p>
         </div>
+        <SectionQuestions section="architecture" />
       </LearnSection>
 
       {/* 2b ─ Attack surface ─────────────────────────────────────────────── */}
@@ -350,11 +357,12 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
                 critical instances&rdquo;, through its links with IT platforms or its own use of
                 public-key cryptography, including for identity and access management (
                 <LibLink id="US-CISA-PQC-OT-2024">CISA</LibLink>). Corporate PKI, identity providers
-                and Active Directory trust vouch for every hop, so a CRQC that forges them makes
-                lateral movement quiet. Migrating the IT side is part of protecting OT. NIST SP
-                800-82r3 asks for separate OT accounts and a monitored DMZ &ldquo;to avoid
-                compromises that allow attackers to pivot to the OT environment&rdquo; (
-                <LibLink id="NIST SP 800-82 Rev. 3">SP 800-82r3</LibLink>; see also{' '}
+                and Active Directory trust vouch for every hop, so a cryptographically relevant
+                quantum computer (CRQC) that forges them makes lateral movement quiet. Migrating the
+                IT side is part of protecting OT. NIST SP 800-82r3 asks for separate OT accounts and
+                a monitored DMZ &ldquo;to avoid compromises that allow attackers to pivot to the OT
+                environment&rdquo; (<LibLink id="NIST SP 800-82 Rev. 3">SP 800-82r3</LibLink>; see
+                also{' '}
                 <LibLink id="CISA-OT-Primary-Mitigations-2025">
                   CISA&rsquo;s primary OT mitigations
                 </LibLink>
@@ -412,6 +420,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             </p>
           </div>
         </div>
+        <SectionQuestions section="attack-surface" />
       </LearnSection>
 
       {/* 3 ─ OT protocols ───────────────────────────────────────────────── */}
@@ -451,8 +460,10 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
                 wrap plus HMAC-SHA-256) the <strong>default</strong> and the asymmetric methods,
                 which use RSA and DSA, optional. IEEE SA lists IEEE 1815-2012 as an
                 Inactive-Reserved standard (inactivated 30 March 2023) and lists a P1815 project
-                that would supersede it; the documents we hold describe no revision named
-                &ldquo;SAv6&rdquo;. IEC 104 uses IEC 62351-3 TLS and IEC 62351-5 authentication.
+                that would supersede it. The DNP Users Group calls the successor to SAv5 the DNP3
+                Security Layer (DNP3-SL, formerly SAv6): it drops the challenge-response and pre-set
+                keys, and will use post-quantum cryptography to establish associations. IEC 104 uses
+                IEC 62351-3 TLS and IEC 62351-5 authentication.
               </p>
             </Card>
             <Card title="OPC UA">
@@ -471,7 +482,8 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
                 <LibLink id="PI-PROFINET-Security-Whitepaper-V105-2019">PROFINET</LibLink> defines
                 Security Class 1 (robustness, e.g. signed GSD files), Class 2 (integrity and
                 authenticity via device certificates and a MAC over cyclic frames) and Class 3 (adds
-                confidentiality of the traffic itself). The 2019 white paper is a release candidate.
+                confidentiality of the traffic itself). Version 2.5 of the PROFINET specification
+                brings in comprehensive security mechanisms.
               </p>
             </Card>
             <Card title="Modbus/TCP Security and BACnet/SC">
@@ -533,6 +545,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             <LibLink id="PNNL-29313-RADIANCE">PNNL-29313 (RADIANCE)</LibLink>.
           </p>
         </div>
+        <SectionQuestions section="ot-protocols" />
       </LearnSection>
 
       {/* 4 ─ Safety-critical timing ─────────────────────────────────────── */}
@@ -555,9 +568,11 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           <p>
             That is why <strong>PQC stays out of the trip path</strong>. A{' '}
             {lmsH20Bytes.toLocaleString()}
-            -byte LMS or {mldsa87Bytes.toLocaleString()} B ML-DSA-87 signature on every GOOSE frame
-            is neither needed nor practical: where a symmetric MAC is in use, it is already
-            quantum-safe. The PQC work goes into key distribution, firmware and the boundary.
+            -byte single-level HSS (one LMS tree) or {mldsa87Bytes.toLocaleString()} B ML-DSA-87
+            signature on every GOOSE frame is neither needed nor practical: neither fits the 1,500 B
+            a standard Ethernet frame usually carries, and where a symmetric MAC is in use, it is
+            already quantum-safe. The PQC work goes into key distribution, firmware and the
+            boundary.
           </p>
           <p>
             Time sync matters too. Substation PTP uses the IEC 61850-9-3 power profile, and its
@@ -584,6 +599,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             </p>
           </div>
         </div>
+        <SectionQuestions section="safety-timing" />
       </LearnSection>
 
       {/* 5 ─ Firmware & project signing ─────────────────────────────────── */}
@@ -627,9 +643,9 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             <Card title="LMS / HSS (stateful)">
               <p>
                 Small public key, fast verification, conservative hash-only security — but every
-                signature uses a one-time key from a fixed budget, and the counter must never
-                repeat. SP 800-208 requires signing in hardware modules that do not let the state be
-                cloned.
+                signature uses a one-time key from a fixed budget, and the counter (the state) must
+                never repeat, because reusing a one-time key lets an attacker forge signatures. SP
+                800-208 requires signing in hardware modules that do not let the state be cloned.
               </p>
             </Card>
             <Card title="ML-DSA (stateless)">
@@ -640,11 +656,13 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             </Card>
           </div>
           <p>
-            In the Signing Lab, an LMS H10 tree used for project signing at 5,000 signatures a year
-            is exhausted after {signingProjectLms.yearsToExhaustion} years. The usual split: LMS or
-            HSS in a vendor HSM for rare firmware releases, ML-DSA for high-volume project signing.
+            In the Signing Lab, an LMS H10 tree (height 10, so 1,024 one-time keys) used for project
+            signing at 5,000 signatures a year is exhausted after{' '}
+            {signingProjectLms.yearsToExhaustion} years. The usual split: LMS or HSS in a vendor HSM
+            for rare firmware releases, ML-DSA for high-volume project signing.
           </p>
         </div>
+        <SectionQuestions section="firmware-project-signing" />
       </LearnSection>
 
       {/* 6 ─ Remote access & boundaries ─────────────────────────────────── */}
@@ -697,6 +715,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             </li>
           </ul>
         </div>
+        <SectionQuestions section="remote-access" />
       </LearnSection>
 
       {/* 7 ─ Sectors ─────────────────────────────────────────────────────── */}
@@ -737,10 +756,11 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
           </Card>
           <Card title="Rail and transit">
             <p>
-              In this module&apos;s typical figures, signaling has a 25–40-year life. The Applied
-              Quantum PQC Migration Framework says any change to OT cryptography must go through
-              safety case recertification in many jurisdictions. ERTMS/ETCS distributes keys through
-              a Key Management Centre specified in{' '}
+              In this module&apos;s typical figures, signaling has a 25–40-year life. The OT
+              extension of the Applied Quantum PQC Migration Framework (version 3.0, September 2026)
+              says whether a cryptographic change reopens the safety case is decided per change,
+              with the safety authority. ERTMS/ETCS distributes keys through a Key Management Centre
+              specified in{' '}
               <LibLink id="UNISIG-SUBSET-137-ERTMS-ETCS-On-line-Key-Management-FFFIS">
                 UNISIG SUBSET-137
               </LibLink>
@@ -752,11 +772,14 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               and the TS 103 765 series), names no algorithm. Its security is layered: a TLS-backed,
               mutually authenticated Local Binding links applications to the On-Board FRMCS or the
               Trackside Gateway, and the transport and service layers defer to 3GPP security
-              specifications. US Positive Train Control (
+              specifications. The US Positive Train Control rules (
               <LibLink id="49-CFR-Part-236-Subpart-I-Positive-Train-Control-Systems">
                 49 CFR Part 236 Subpart I
               </LibLink>
-              ) is a safety-performance rule and names no algorithm either.
+              ) name no algorithm either, but § 236.1033 requires cryptographic message integrity
+              and authentication on wireless links. Keys must use an algorithm approved by NIST or a
+              similar recognized body, and be revoked when that algorithm reaches the end of its
+              lifespan.
             </p>
           </Card>
           <Card title="Manufacturing and process">
@@ -779,6 +802,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             </p>
           </Card>
         </div>
+        <SectionQuestions section="sectors" />
       </LearnSection>
 
       {/* 8 ─ Retrofit ────────────────────────────────────────────────────── */}
@@ -788,7 +812,10 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
         icon={<Wrench size={24} className="text-primary" />}
       >
         <div className="space-y-3 text-sm text-foreground/80">
-          <p>Four options, from least to most disruptive:</p>
+          <p>
+            Four options, roughly from the smallest to the largest change in equipment. Even a
+            firmware update needs a planned maintenance window and a recovery plan:
+          </p>
           <ol className="list-decimal pl-5 space-y-1 text-xs">
             <li>
               <strong>Firmware update</strong> — where the device has the CPU, memory and vendor
@@ -813,6 +840,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             controller that still verifies firmware with an RSA key needs option 1 or 4 eventually.
           </p>
         </div>
+        <SectionQuestions section="retrofit" />
       </LearnSection>
 
       {/* 9 ─ Regulations ─────────────────────────────────────────────────── */}
@@ -834,7 +862,8 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               <strong>
                 <LibLink id="NIST SP 800-82 Rev. 3">NIST SP 800-82 Rev. 3</LibLink>
               </strong>{' '}
-              — the US OT security guide. It does not mention quantum computing at all; see{' '}
+              — the US OT security guide. It does not mention quantum computing, but the draft of
+              Rev. 4 (September 2026) adds a section on post-quantum cryptography; see{' '}
               <LibLink id="US-CISA-PQC-OT-2024">CISA&rsquo;s PQC considerations for OT</LibLink> for
               the quantum angle.
             </li>
@@ -931,6 +960,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
             </table>
           </div>
         </div>
+        <SectionQuestions section="regulations" />
       </LearnSection>
 
       {/* Workshop CTA */}

@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'web-crypto-pqc',
   version: '0.1.0',
   // lastReviewed is left unset: it is written together with the module's review record.
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('Modern-Algorithms-in-the-Web-Cryptography-API-WICG-draft'),
@@ -34,6 +34,12 @@ export const content: ModuleContent = {
     getStandard('draft-irtf-cfrg-concrete-hybrid-kems-04'),
     getStandard('draft-ietf-hpke-pq'),
     getStandard('RFC-9964'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('Content-Security-Policy-script-src-directive'),
+    getStandard('Crypto-getRandomValues-method-Web-APIs-MDN'),
+    getStandard('RFC 10042'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('UK-NCSC-PQC-Whitepaper-2024'),
   ],
 
   algorithms: [

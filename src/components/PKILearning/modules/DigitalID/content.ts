@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'digital-id',
   version: '1.0.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('eIDAS-2-Regulation'),

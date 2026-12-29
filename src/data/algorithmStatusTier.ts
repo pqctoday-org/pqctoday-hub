@@ -22,7 +22,7 @@ export const ALGORITHM_STATUS_TIERS = [
   'round2-candidate', // NIST additional signatures candidate, Round 3 since 14 May 2026 (MAYO, UOV, SNOVA, SQIsign, FAEST, ...); id kept for compatibility
   'round4-not-selected', // concluded and not selected (BIKE)
   'eliminated', // publicly broken, withdrawn, or a lost national competition (LAC)
-  'regional', // final within its own jurisdiction (KpqC/BSI winners), not FIPS-Certified
+  'regional', // national selection or recommendation (KpqC, BSI, SM2); not always a published standard
   'placeholder', // a program track name with no algorithm selected yet (NGCC)
   // Not part of WS-A's original 9-tier list — added because the raw CSV
   // status 'To Be Checked' / 'Research' means "not yet fact-checked", a

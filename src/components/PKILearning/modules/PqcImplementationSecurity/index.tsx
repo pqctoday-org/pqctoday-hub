@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Timer, ShieldAlert, Cpu, ClipboardCheck } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
@@ -76,6 +77,7 @@ const PARTS: WorkshopPart[] = [
 export const PqcImplementationSecurityModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Identify and mitigate timing, cache, power/EM, and fault-injection side channels across ML-KEM, ML-DSA, and SLH-DSA, and scope verifiable TVLA, FIPS 140-3, and EUCC evaluation evidence."
     learn={(api) => <ImplSecurityIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

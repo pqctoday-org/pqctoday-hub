@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { UserCheck, Key, Database, BarChart3, Shield, ArrowRightLeft } from 'lucide-react'
 import { IAMPQCIntroduction } from './components/IAMPQCIntroduction'
@@ -103,6 +104,7 @@ const PARTS: WorkshopPart[] = [
 export const IAMPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Migrate enterprise IAM systems to quantum-safe cryptography: JWT/SAML token signing, Active Directory, LDAP, vendor roadmaps, and zero trust identity architecture."
     learn={(api) => <IAMPQCIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

@@ -12,4 +12,4 @@ The text of eIDAS 2.0 and of the EUDI wallet Architecture and Reference Framewor
 
 ### How Digital ID is changing in practice
 
-The eIDAS 2.0 framework requires all 27 EU member states to deploy EUDI Wallets by 2026. As of October 2026, quantum-safe signatures (ML-DSA and SLH-DSA) are not required, and ETSI says its cryptographic suites specification (TS 119 312 V2.1.1, June 2026) is incomplete for the EUDI Wallet, with an update in preparation.
+The eIDAS 2.0 framework requires all 27 EU member states to deploy EUDI Wallets by 2026. As of October 2026, quantum-safe signatures (ML-DSA and SLH-DSA) are not required. The December 2026 edition of ETSI's cryptographic suites specification (TS 119 312 V2.2.1) adds clauses on the EUDI Wallet: one on privacy-preserving techniques such as zero-knowledge proofs, one on secure elements in phones. Which proof system a credential format uses is left to the wallet's own technical specifications.

@@ -11,7 +11,7 @@ import { BINANCE_INCIDENT_SOURCE_IDS } from '@/data/canonicalBinanceIncident'
 export const content: ModuleContent = {
   moduleId: 'custody-threats-controls',
   version: '1.0.0',
-  lastEdited: '2026-12-24',
+  lastEdited: '2026-12-28',
 
   standards: [
     getStandard('IETF RFC 6979'),
@@ -71,6 +71,12 @@ export const content: ModuleContent = {
     getStandard('Confidential-Computing-Consortium-A-Technical-Analysis-of-Co'),
     getStandard('NIST IR 8320E'),
     getStandard('Google-Cloud-Multi-Party-Compute-Custody-Architecture-with-C'),
+    // Sources of the answers in the "Common questions" blocks and the Q&A tab.
+    getStandard('CCSS-v9-0'),
+    getStandard('NIST-SP-800-204D'),
+    getStandard('NISTIR-8214A-NIST-Roadmap-Toward-Criteria-for-Threshold-Sche'),
+    getStandard('SFC-VATP-Guidelines'),
+    getStandard('SLIP-0039'),
   ],
 
   algorithms: [

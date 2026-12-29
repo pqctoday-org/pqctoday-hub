@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import {
   Zap,
@@ -93,8 +94,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
                 substation LANs?
               </li>
               <li>
-                <strong>HIL relay &amp; gateway testbeds:</strong> Can you benchmark handshake
-                fragmentation and trip latency before touching energized BES assets?
+                <strong>Hardware-in-the-loop (HIL) relay &amp; gateway testbeds:</strong> Can you
+                benchmark handshake fragmentation and trip latency before touching energized Bulk
+                Electric System (BES) assets?
               </li>
               <li>
                 <strong>Limitation:</strong> A paper architecture diagram or vendor brochure never
@@ -103,6 +105,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             </ul>
           </div>
         </div>
+        <SectionQuestions section="grid-threat-model" />
       </section>
 
       {/* Section 2: Substation & SCADA Protocols */}
@@ -136,11 +139,12 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             <p className="text-xs text-muted-foreground leading-relaxed">
               Keep a symmetric MAC (<strong>AES-GMAC</strong> or <strong>HMAC-SHA-256</strong>) on
               the GOOSE/SV data plane. Move MMS supervisory TLS sessions to hybrid{' '}
-              <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip> where products support it.
-              GDOI group key distribution has no standard post-quantum option yet: it runs over an
-              IKEv1-style exchange, not TLS, and IEC 62351 has no post-quantum profile yet. Ask
-              vendors and IEC TC57 for the path (the IETF’s successor is the IKEv2-based G-IKEv2,
-              RFC 9838).
+              <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip> where products support it. The
+              symmetric MACs are not the quantum weak point; the exchange that hands out their group
+              keys is. That protocol, the Group Domain of Interpretation (GDOI), has no standard
+              post-quantum option yet: it runs over an IKEv1-style exchange, not TLS, and IEC 62351
+              has no post-quantum profile yet. Ask vendors and IEC TC57 for the path (the IETF’s
+              successor is the IKEv2-based G-IKEv2, RFC 9838).
             </p>
           </div>
           <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
@@ -163,6 +167,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             </p>
           </div>
         </div>
+        <SectionQuestions section="substation-and-scada" />
       </section>
 
       {/* Section 3: AMI & Field Lifecycles */}
@@ -180,8 +185,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
         </div>
 
         <p className="text-sm leading-relaxed text-foreground/85">
-          Protection relays, RTUs, smart meters (DLMS/COSEM over IEEE 802.15.4g RF-mesh or NB-IoT),
-          and utility-scale DER inverters routinely remain energized for{' '}
+          Protection relays, remote terminal units (RTUs), smart meters (which use the DLMS/COSEM
+          metering standard over IEEE 802.15.4g RF-mesh or NB-IoT radio), and utility-scale
+          distributed energy resource (DER) inverters routinely remain energized for{' '}
           <strong>15 to 25 years</strong>. An asset installed today will still operate well past
           2040, so compare three numbers (Mosca’s rule). If the years you must protect an asset plus
           the years it takes to replace the fleet are more than the years until a quantum computer
@@ -195,8 +201,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             <p className="text-xs text-muted-foreground leading-relaxed">
               Terminate hybrid ML-KEM-768 VPN/TLS tunnels at ruggedized substation routers, AMI
               collectors, and DER site gateways. On constrained RF-mesh meters, use the meter’s
-              symmetric DLMS/COSEM protection (AES-GCM/GMAC; AES-256 needs Security Suite 2) with
-              diversified keys instead of pushing multi-kilobyte PQC certificate chains over
+              symmetric DLMS/COSEM protection (AES-GCM/GMAC; AES-256 needs Security Suite 2), which
+              quantum computers do not significantly weaken, with diversified keys (a different key
+              for each meter) instead of pushing multi-kilobyte PQC certificate chains over
               narrowband radio. Classic IEEE 802.15.4 frames hold 127 B; 802.15.4g / Wi-SUN frames
               can reach 2,047 B, but the data rate stays low.
             </p>
@@ -204,14 +211,16 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-2">
             <h3 className="type-block-title">Next-Generation Procurement &amp; Firmware Roots</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Every new IED, RTU, smart-meter, and inverter RFP issued now should require
-              crypto-agile bootloaders supporting hash-based firmware verification (
-              <InlineTooltip term="LMS">LMS-SHA256</InlineTooltip> under NIST SP 800-208 or{' '}
+              Every new intelligent electronic device (IED), RTU, smart-meter, and inverter RFP
+              issued now should require crypto-agile bootloaders supporting hash-based firmware
+              verification (<InlineTooltip term="LMS">LMS-SHA256</InlineTooltip> under NIST SP
+              800-208, where the signer must never reuse a one-time key, or{' '}
               <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip>) or ML-DSA-44/65 where flash and
               RAM allow, alongside active FIPS 140-3 validated cryptographic modules.
             </p>
           </div>
         </div>
+        <SectionQuestions section="ami-and-field-lifecycles" />
       </section>
 
       {/* Section 4: Regulatory Scope & Verifiable Evidence */}
@@ -256,10 +265,11 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             <h3 className="type-block-title">NIST IR 8547 &amp; EO 14412</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               <InlineTooltip term="NIST IR 8547">NIST IR 8547</InlineTooltip> (final October 2026)
-              sets 2030 classical deprecation and 2035 disallowance targets. EO 14412 and OMB
-              M-26-15 apply to the high-value assets and high-impact systems of US federal civilian
-              agencies (such as federal power marketing administrations), targeting 2030 key
-              establishment and 2031 signatures.
+              deprecates quantum-vulnerable public-key cryptography after 2030 and disallows it
+              after 2035. NIST said on 3 December 2026 that it will soon release a revised, more
+              aggressive deprecation timeline. EO 14412 and OMB M-26-15 apply to the high-value
+              assets and high-impact systems of US federal civilian agencies (such as federal power
+              marketing administrations), targeting 2030 key establishment and 2031 signatures.
             </p>
           </div>
         </div>
@@ -273,8 +283,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             When an IED, RTU, AMI, or DER vendor leaves a PQC supply-chain question blank, replies
             “on roadmap”, or cites a Historical FIPS 140-2 certificate (retired September 2026),
             classify that control as <strong>Unverified / Evidence Gap</strong> — never as low
-            exposure. Demand verifiable <InlineTooltip term="CBOM">CBOM</InlineTooltip> artifacts,
-            active CMVP FIPS 140-3 IDs, and lab test outputs.
+            exposure. Demand a verifiable Cryptographic Bill of Materials (
+            <InlineTooltip term="CBOM">CBOM</InlineTooltip>), active FIPS 140-3 certificate numbers
+            from NIST&apos;s Cryptographic Module Validation Program (CMVP), and lab test outputs.
           </p>
         </div>
 
@@ -291,6 +302,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
             <ArrowRight size={14} className="ml-1.5" />
           </RoleButton>
         </div>
+        <SectionQuestions section="regulatory-and-migration" />
       </section>
 
       <ReadingCompleteButton />

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Radio, Cpu, Clock, ClipboardCheck } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
@@ -76,6 +77,7 @@ const PARTS: WorkshopPart[] = [
 export const EnergyUtilitiesPqcModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="Plan and verify post-quantum migration across power generation, transmission substations, SCADA control centers, AMI smart-meter meshes, and DER edge gateways under real-time latency, MTU, and 15–25 year field-lifecycle constraints."
     learn={(api) => <EnergyUtilitiesIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

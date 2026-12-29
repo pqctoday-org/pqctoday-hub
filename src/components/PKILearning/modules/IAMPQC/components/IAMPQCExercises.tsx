@@ -72,7 +72,7 @@ export const IAMPQCExercises: React.FC<IAMPQCExercisesProps> = ({
       badge: 'Vendor PQC',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'Windows exposes ML-KEM and ML-DSA through platform cryptography APIs, and AD CS currently supports ML-DSA certificate issuance on specified updated Windows Server versions. That platform support does not establish that Microsoft Entra has deployed PQC token signing. Microsoft publishes a 2033 target for the full Entra authentication transition; check vendor announcements for feature-specific availability and GA dates.',
+        'Windows exposes ML-KEM and ML-DSA through platform cryptography APIs, and AD CS currently supports ML-DSA certificate issuance on specified updated Windows Server versions. That platform support does not establish that Microsoft Entra has deployed PQC token signing. Microsoft’s passkey FAQ gives a 2033 target for the full Entra authentication transition, and in December 2026 Microsoft moved its company-wide target for critical products and services from 2029 to the end of 2027; check vendor announcements for feature-specific availability and GA dates.',
       config: { step: 3 },
     },
     {

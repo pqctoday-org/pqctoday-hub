@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Lock, PenLine, Ruler } from 'lucide-react'
 import { PQCAlgorithmsIntroduction } from './components/PQCAlgorithmsIntroduction'
@@ -60,6 +61,7 @@ const PARTS: WorkshopPart[] = [
 export const PQCAlgorithmsModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="The standardized post-quantum algorithms read from their documents: ML-KEM and ML-DSA in full, hash-based signatures in brief, what named bodies say about choosing, and a workshop that runs ML-KEM and ML-DSA in the browser."
     learn={(api) => <PQCAlgorithmsIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (

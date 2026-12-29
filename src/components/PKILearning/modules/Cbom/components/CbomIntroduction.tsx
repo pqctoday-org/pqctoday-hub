@@ -116,8 +116,8 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           Two widely used BOM specifications have different stewards and CBOM coverage:{' '}
           <strong>CycloneDX</strong> (OWASP; <strong>ECMA-424</strong>, 2nd edition, current spec
-          v1.7) and <strong>SPDX</strong> (Linux Foundation; <strong>ISO/IEC 5962:2021</strong> for
-          v2.2.1; released v3.0.1).
+          v1.7) and <strong>SPDX</strong> (Linux Foundation; <strong>ISO/IEC 5962:2026</strong> for
+          v3.0, which replaced ISO/IEC 5962:2021 for v2.2.1; released v3.0.1).
         </p>
         <p>
           For a native, interoperable CBOM today, CycloneDX is the more complete released

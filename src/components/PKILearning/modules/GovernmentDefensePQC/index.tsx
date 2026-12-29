@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { ShieldCheck, Landmark, FileBadge } from 'lucide-react'
 import { GovernmentDefenseIntroduction } from './components/GovernmentDefenseIntroduction'
@@ -60,6 +61,7 @@ const PARTS: WorkshopPart[] = [
 export const GovernmentDefensePQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     description="CNSA 2.0 and its dated mandates, National Security Systems and CSfC, Federal PKI and the draft post-quantum certificate profile, and the procurement rules that push all of it down the supply chain."
     learn={(api) => (
       <GovernmentDefenseIntroduction onNavigateToWorkshop={() => api.goToWorkshop(1)} />

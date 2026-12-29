@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
@@ -40,6 +41,7 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children
   <section data-section-id={sectionId} className="border-b border-border pb-6 scroll-mt-24">
     <h2 className="type-section-title mb-3 text-heading">{title}</h2>
     <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+    {sectionId && <SectionQuestions section={sectionId} />}
   </section>
 )
 

@@ -9,6 +9,7 @@
 import { describe, it, expect } from 'vitest'
 import { getAlgorithm } from '@/data/algorithmProperties'
 import { getStandard } from '@/data/standardsRegistry'
+import { lessonQaFor } from '@/data/lessonQa'
 import { SOURCE_CLAIMS } from './data/sourceClaims'
 import { LESSON_OUTLINE } from './data/lessonOutline'
 import {
@@ -41,8 +42,9 @@ describe('source claims', () => {
     }
   })
 
-  it('declares only documents that a claim rests on', () => {
+  it('declares only documents that a claim or a Q&A answer rests on', () => {
     const cited = new Set<string>(Object.values(SOURCE_CLAIMS).map((c) => c.sourceId))
+    for (const qa of lessonQaFor(content.moduleId)) qa.libraryRefs.forEach((id) => cited.add(id))
     for (const s of content.standards) expect(cited.has(s.id), s.id).toBe(true)
   })
 

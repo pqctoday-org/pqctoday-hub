@@ -160,7 +160,7 @@ export const PCI_V5_CHANGES: V5Change[] = [
     blogSays:
       '"support for post-quantum cryptography considerations and new requirements such as Elliptic Curve Schnorr Digital Signature Algorithm (EC-SDSA) for certain use cases."',
     forTheAnchor:
-      'The v5.0 announcement names no PQC algorithm, parameter set or deadline. In this module’s scenario, ML-KEM and ML-DSA in the N7 are a product decision, not a v5.0 requirement the announcement states.',
+      'The v5.0 announcement names no PQC algorithm, parameter set or deadline: EC-SDSA is an elliptic-curve signature algorithm, not a post-quantum one. In this module’s scenario, ML-KEM and ML-DSA in the N7 are a product decision, not a v5.0 requirement the announcement states.',
   },
   {
     area: 'New evaluation modules',
@@ -278,7 +278,7 @@ export const PCI_PQC_FINDINGS: PqcFinding[] = [
   },
   {
     source: 'PCI SSC statement on acceptable cryptography (8 December 2026)',
-    says: 'The acceptable minimums "currently remain unchanged", but "the level of urgency required for plans to migrate to post-quantum cryptography has increased". It says the Cryptography Guidance has a section titled "Quantum Computing and Crypto-Agility" with six recommendations, such as a migration plan, message formats that allow algorithms and key sizes to change, and support for hybrid methods.',
+    says: 'The acceptable minimums "currently remain unchanged", but "the level of urgency required for plans to migrate to post-quantum cryptography has increased". It also recalls that PCI DSS requirement 12.3.3 calls for an up-to-date inventory of cipher suites and protocols, monitoring of their viability, and a documented plan to respond to changes. It says the Cryptography Guidance has a section titled "Quantum Computing and Crypto-Agility" with six recommendations, such as a migration plan, message formats that allow algorithms and key sizes to change, and support for hybrid methods.',
     doesNotSay:
       'Which PQC algorithm or parameter set to use, or a date. The six points are recommendations, not requirements.',
     status: 'read',
@@ -313,7 +313,7 @@ export const PCI_STACK: StackLayer[] = [
     whoAssesses:
       'Independent PCI-recognized laboratories evaluate HSMs; PCI SSC reviews the evaluation reports, approves PTS HSM devices and provides a listing of approved devices',
     artifact:
-      'Listing entry in Approved PTS Devices; the device’s security policy, which states the PQC implementation details',
+      'Listing entry in Approved PTS Devices; the device’s security policy, which also states the PQC implementation details if the device supports PQC',
     listing: 'Approved PTS Devices',
     anchorRole: 'Orrin N7 as a product the vendor has had evaluated',
   },
@@ -326,7 +326,8 @@ export const PCI_STACK: StackLayer[] = [
       'In this module’s reading, an assessment of the entity’s PIN operations rather than of the device; compliance programs for PCI SSC standards are managed by the payment brands, and which entities must validate is for them',
     artifact:
       'Not read here: compliance programs for PCI SSC standards are managed by the payment brands',
-    listing: 'None described in the sources this module reads',
+    listing:
+      'PCI PIN Service Provider List; the PIN Security page says there are no product listings',
     anchorRole: 'Orrin N7 appliances inside a payment processor’s PIN-translation environment',
   },
   {

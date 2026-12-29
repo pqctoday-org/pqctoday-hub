@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -105,6 +106,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             its private key.
           </p>
         </ReadingNote>
+        <SectionQuestions section="signing-authority" />
       </LearnSection>
 
       {/* §2 exfiltration-paths */}
@@ -176,6 +178,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         >
           Test Blind vs Clear Signing in Step 1 <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="exfiltration-paths" />
       </LearnSection>
 
       {/* §2b adversary-model */}
@@ -220,6 +223,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             </tbody>
           </table>
         </div>
+        <SectionQuestions section="adversary-model" />
       </LearnSection>
 
       {/* §2c agent-authority */}
@@ -229,10 +233,11 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         icon={<Bot size={20} className="text-primary" />}
       >
         <p className="text-muted-foreground">
-          AI agents holding payment credentials (such as AP2 mandates or x402 payment channels)
-          introduce a fast-moving variant of the <strong>compromised requester</strong>: prompt
-          injection, coerced tool output, or runaway retry loops can trigger valid signatures unless
-          spend policy sits inside the signing boundary rather than inside the agent&rsquo;s prompt.
+          AI agents holding payment credentials (such as AP2 mandates or x402 payment
+          authorizations) introduce a fast-moving variant of the{' '}
+          <strong>compromised requester</strong>: prompt injection, coerced tool output, or runaway
+          retry loops can trigger valid signatures unless spend policy sits inside the signing
+          boundary rather than inside the agent&rsquo;s prompt.
         </p>
 
         <div className="grid grid-cols-1 divide-y divide-border">
@@ -276,6 +281,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         >
           Configure Agent Wallet Scope in Step 5 <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="agent-authority" />
       </LearnSection>
 
       {/* §3 case-studies */}
@@ -411,6 +417,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             </em>
           </p>
         </div>
+        <SectionQuestions section="case-studies" />
       </LearnSection>
 
       {/* §4 limits-of-the-three */}
@@ -440,15 +447,15 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           <ClaimLine id="DA-13.1" chip="FIPS 140-3 IG Boundary" />
         </div>
         <p className="text-xs text-muted-foreground">
-          Note the FIPS 140-3 Implementation Guidance distinction: CAVP validates an algorithm
-          implementation, not the whole cryptographic module; custom code loaded into a validated
-          module must itself be validated before loading, or the module is no longer running as
-          validated (<strong>Software/Firmware Loading</strong>, IG 10.3.F). Check that the
-          certificate covers it. An <strong>Excluded Component</strong> (IG 2.3.D) is inside the
-          module boundary but excluded from the standard&rsquo;s requirements, and must not be able
-          to compromise secure operation, so code that holds a key share and decides whether to sign
-          does not fit. Also check the <strong>Approved Security Service Indicator</strong> (IG
-          2.4.C).
+          Note the FIPS 140-3 Implementation Guidance distinction: the Cryptographic Algorithm
+          Validation Program (CAVP) validates an algorithm implementation, not the whole
+          cryptographic module; custom code loaded into a validated module must itself be validated
+          before loading, or the module is no longer running as validated (
+          <strong>Software/Firmware Loading</strong>, IG 10.3.F). Check that the certificate covers
+          it. An <strong>Excluded Component</strong> (IG 2.3.D) is inside the module boundary but
+          excluded from the standard&rsquo;s requirements, and must not be able to compromise secure
+          operation, so code that holds a key share and decides whether to sign does not fit. Also
+          check the <strong>Approved Security Service Indicator</strong> (IG 2.4.C).
         </p>
 
         <h3 className="type-block-title pt-2">
@@ -483,9 +490,11 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <p className="text-xs text-muted-foreground">
           Attestation proves a measured image state under vendor endorsement PKI — not code
           correctness, transaction authorization, or freshness without a nonce. Physical DDR4/DDR5
-          interposers (Battering RAM on Scalable SGX &amp; SEV-SNP, not TDX; TEE.fail on TDX &amp;
-          SEV-SNP) show why high-value custody does not rely on a single TEE alone.
+          interposers, small circuit boards placed between the processor and its memory (Battering
+          RAM on Scalable SGX &amp; SEV-SNP, not TDX; TEE.fail on TDX &amp; SEV-SNP) show why
+          high-value custody does not rely on a single TEE alone.
         </p>
+        <SectionQuestions section="limits-of-the-three" />
       </LearnSection>
 
       {/* §5 combinations */}
@@ -528,7 +537,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-13.7" chip="ERC-8176 Expiry & Revocation" />
             <ClaimLine id="DA-3.6" chip="Enclave Policy Engine" />
-            <ClaimLine id="DA-3.7a" chip="Pattern (i) KMS + Attestation" />
+            <ClaimLine id="DA-3.7a" chip="Pattern (ii) KMS + Attestation" />
             <ClaimLine id="DA-3.7b" chip="Nitro Hardware Root" />
           </div>
         </ReaderSubsection>
@@ -612,6 +621,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             </Button>
           </div>
         </ReaderSubsection>
+        <SectionQuestions section="combinations" />
       </LearnSection>
 
       {/* §5b mpc-plus-hsm */}
@@ -718,6 +728,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           Run 2-of-3 RFC 9591 FROST &amp; Share-Location Toggle (Step 3){' '}
           <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="mpc-plus-hsm" />
       </LearnSection>
 
       {/* §9A takeaways */}
@@ -764,6 +775,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <Button onClick={() => onNavigateToWorkshop(0)} className="text-sm">
           Start Workshop: Step 1 (Blind vs Clear Signing) <ArrowRight size={14} className="ml-1" />
         </Button>
+        <SectionQuestions section="takeaways" />
       </LearnSection>
 
       <ReadingCompleteButton />

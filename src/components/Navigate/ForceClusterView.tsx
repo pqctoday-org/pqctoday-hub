@@ -2225,6 +2225,9 @@ export function ForceClusterView() {
         }
       }
       controls.addEventListener('start', controlsStartHandler)
+      // A drag that starts on a floating label never reaches the canvas controls: pressing a label pauses the tour as well.
+      // The layer goes away with the scene, and this listener with it.
+      labelRenderer.domElement.addEventListener('pointerdown', controlsStartHandler)
       // ----------------------------------------------------------------------
 
       const timer = new THREE.Timer()

@@ -41,9 +41,9 @@ for (const width of [1280, 390]) {
       'href',
       'https://www.rfc-editor.org/rfc/rfc4998.html#section-5'
     )
-    await expect(plan.getByRole('link', { name: 'RFC 3161 §4' })).toHaveAttribute(
+    await expect(plan.getByRole('link', { name: 'RFC 3161, Appendix B' })).toHaveAttribute(
       'href',
-      'https://www.rfc-editor.org/rfc/rfc3161.html#section-4'
+      'https://www.rfc-editor.org/rfc/rfc3161.html#page-20'
     )
   })
 }

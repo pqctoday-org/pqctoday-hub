@@ -6,7 +6,7 @@
  */
 import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import { actOf, type Act, type Folder } from './hubText'
-import { frameOf, missingNames, sameQuestion, thingsOf, type QuestionFrame } from './questionFrame'
+import { onlyExplains, frameOf, missingNames, sameQuestion, thingsOf, type QuestionFrame } from './questionFrame'
 
 export interface LessonAnswer {
   /** The section or step it stands in. */
@@ -148,6 +148,6 @@ export class LessonAnswers {
     }
     // first the closest one that asks the same, by kind, subject and object; else the one whose words and meaning are close
     const same = all.find((x) => x.parts.same)
-    return { answer: same ?? (all[0] && answersIt(all[0].parts) ? all[0] : null), near }
+    return { answer: same ?? (all[0] && answersIt(all[0].parts) && !onlyExplains(question, all[0].asked) ? all[0] : null), near }
   }
 }

@@ -20,7 +20,9 @@ describe('PKI enrollment source and support scope', () => {
       screen.getByText(/submitted to the RFC Editor queue as a Proposed Standard/i)
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/it provides EUF-CMA but not SUF-CMA security against quantum adversaries/i)
+      screen.getByText(
+        /against quantum adversaries it prevents a forged signature on a new message \(EUF-CMA\) but not a second valid signature on an already signed message \(SUF-CMA\)/i
+      )
     ).toBeInTheDocument()
     expect(
       screen.getByText(
@@ -38,11 +40,11 @@ describe('PKI enrollment source and support scope', () => {
 
     expect(screen.getByRole('link', { name: 'EJBCA PQC guide' })).toHaveAttribute(
       'href',
-      'https://docs.keyfactor.com/ejbca/9.4.2/post-quantum-cryptography-keys-and-signatures'
+      'https://docs.keyfactor.com/ejbca/latest/post-quantum-cryptography-keys-and-signatures'
     )
     expect(screen.getByRole('link', { name: 'supported-algorithms table' })).toHaveAttribute(
       'href',
-      'https://docs.keyfactor.com/ejbca/9.6.2/supported-algorithms'
+      'https://docs.keyfactor.com/ejbca/latest/supported-algorithms'
     )
     expect(screen.queryByText(/50× larger/i)).not.toBeInTheDocument()
   })

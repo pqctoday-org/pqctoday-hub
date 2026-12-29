@@ -21,7 +21,8 @@ for (const width of [1280, 390]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto('/threats?industry=finance-banking&mode=cards&q=FIN-001')
+    await page.goto('/threats?industry=finance-banking&mode=cards&type=all&q=FIN-001')
+    // The record is a standards and adoption milestone, so the list has to show every record type.
     // The threat is a record row at every width: the whole-row button opens its record.
     const record = page.getByRole('listitem').filter({ hasText: 'FIN-001 · Finance & Banking' })
     await expect(record).toHaveCount(1)

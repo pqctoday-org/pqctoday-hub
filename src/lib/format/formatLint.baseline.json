@@ -365,6 +365,11 @@
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
     }
   },
+  "src/components/PKILearning/modules/IoTPQC/data/sectionQuestions.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
+    }
+  },
   "src/components/PKILearning/modules/KmsPqc/components/KmsPqcIntroduction.tsx": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
@@ -483,6 +488,11 @@
   "src/components/PKILearning/modules/SecureBootPQC/components/SecureBootIntroduction.tsx": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
+    }
+  },
+  "src/components/PKILearning/modules/SecureBootPQC/data/sectionQuestions.ts": {
+    "KB": {
+      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1
     }
   },
   "src/components/PKILearning/modules/SecureBootPQC/data/secureBootConstants.ts": {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { Search, Waypoints } from 'lucide-react'
 import { CryptoRegistryIntroduction } from './components/CryptoRegistryIntroduction'
@@ -42,6 +43,7 @@ const PARTS: WorkshopPart[] = [
 export const CryptoRegistryModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="CycloneDX Cryptography Registry"
     description="Canonical names for algorithm families and elliptic curves — the shared names to map HSM, certificate, protocol and library notations onto."
     learn={(api) => <CryptoRegistryIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

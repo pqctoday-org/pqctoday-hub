@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
@@ -147,6 +148,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             </table>
           </div>
         </div>
+        <SectionQuestions section="iam-crypto-foundations" />
       </LearnSection>
 
       {/* Section 2: Token Migration */}
@@ -224,6 +226,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             </div>
           ))}
         </div>
+        <SectionQuestions section="token-migration" />
       </LearnSection>
 
       {/* Section 3: Directory Services */}
@@ -287,9 +290,10 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
               encryption to the client&rsquo;s public key; both are quantum-vulnerable
             </li>
             <li>
-              &bull; Three different keys are involved: the AS reply key (protects one AS-REP), the
-              TGT session key (carried inside that AS-REP), and the KRBTGT long-term key (encrypts
-              every TGT in the domain)
+              &bull; Three different keys are involved: the AS reply key (protects one login reply,
+              called the AS-REP), the session key of the ticket-granting ticket, or TGT (carried
+              inside that AS-REP), and the long-term key of the KRBTGT account (encrypts every TGT
+              in the domain)
             </li>
             <li>
               &bull; A CRQC that recovers the reply key from a captured exchange gets that
@@ -314,6 +318,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             </li>
           </ul>
         </div>
+        <SectionQuestions section="directory-services" />
       </LearnSection>
 
       {/* Section 4: Vendor Roadmaps */}
@@ -324,9 +329,9 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
       >
         <p>
           IAM vendors are at different stages of PQC adoption. Understanding each vendor&rsquo;s
-          roadmap is critical for procurement decisions and migration planning. Vendors whose
-          catalog status shows post-quantum support can begin pilots today; confirm the exact
-          product and version first.
+          roadmap is critical for procurement decisions and migration planning. None of the four
+          products below has post-quantum support in our catalog yet. When a vendor’s status
+          changes, you can begin a pilot; confirm the exact product and version first.
         </p>
 
         <div className="space-y-3">
@@ -382,6 +387,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             ))}
           </div>
         </div>
+        <SectionQuestions section="vendor-roadmaps" />
       </LearnSection>
 
       {/* Section 5: Zero Trust Identity */}
@@ -459,6 +465,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
             </div>
           </div>
         </div>
+        <SectionQuestions section="zero-trust-identity" />
       </LearnSection>
 
       {/* CTA */}
@@ -483,9 +490,10 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
       >
         <p className="text-muted-foreground">
           Enterprise IAM usually means web SSO. Federated network access is a different problem:
-          EAP-TLS inside RADIUS, across thousands of independently operated institutions, with a
-          supplicant on the far end that may be a decade old. eduroam is the canonical example — one
-          credential authenticating across research and education networks worldwide.
+          EAP-TLS (login with certificates) carried inside RADIUS (the protocol for network access
+          requests), across thousands of independently operated institutions, with a supplicant (the
+          login software on the user’s device) that may be a decade old. eduroam is the canonical
+          example — one credential authenticating across research and education networks worldwide.
         </p>
         <p className="text-muted-foreground">
           Two properties make this harder than web SSO under PQC. EAP fragments over RADIUS, so
@@ -514,7 +522,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
                 to="/library?ref=Post-Quantum-Key-Encapsulation-Mechanisms-PQ-KEMs-in-EAP-AKA"
                 className="text-primary hover:underline"
               >
-                Post-Quantum KEMs in EAP
+                Post-Quantum KEMs in EAP-AKA’
               </Link>
             </li>
             <li>
@@ -535,6 +543,7 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
           for the long-lived-data framing; the federation mechanics live here, because they are an
           IAM problem rather than a sector one.
         </p>
+        <SectionQuestions section="federation-eap" />
       </LearnSection>
 
       <ReadingCompleteButton />

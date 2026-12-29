@@ -27,7 +27,7 @@ export const COMSEC_POLICY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0671-03',
-          text: 'The NSA CNSA 2.0 advisory says that using a cryptographic algorithm the National Manager did not approve is generally not allowed on NSS, and requires a waiver specific to the algorithm, implementation, and use case.',
+          text: 'The NSA CNSA 2.0 advisory says that using a cryptographic algorithm that the National Manager (the Director of NSA) did not approve is generally not allowed on NSS, and requires a waiver specific to the algorithm, implementation, and use case.',
           sourceId: 'NSA CNSA 2.0',
           edition: 'Announcing the Commercial National Security Algorithm Suite 2.0, 2022-09',
           locator: 'PDF p. 1',
@@ -92,7 +92,7 @@ export const COMSEC_POLICY_SECTION: SourcedSectionData = {
         },
         {
           id: 'K0671-11',
-          text: 'NIAP Policy Letter #33 (31 August 2026) states that products not meeting CNSA 2.0 requirements for every cryptographic function will not be accepted into NIAP evaluation from 1 January 2028 and will not be posted to the NIAP PCL from 1 January 2029.',
+          text: 'NIAP Policy Letter #33 (31 August 2026) states that products not meeting CNSA 2.0 requirements for every cryptographic function will not be accepted into NIAP evaluation from 1 January 2028 and will not be posted from 1 January 2029 to the NIAP Product Compliant List (PCL), which makes a product eligible for purchase for NSS. For products that do not meet even the older CNSA 1.0 minimum for every cryptographic function, the dates are earlier: not accepted into evaluation from 1 January 2027 and not posted from 1 July 2027.',
           sourceId: 'NIAP-CCEVS-POLICY-33',
           edition:
             'NIAP CCEVS Policy Letter 33 — Post Quantum Cryptography Implementation, 2026-08',

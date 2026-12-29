@@ -9,9 +9,9 @@
   {
     "vendor": "Amazon Web Services, Inc.",
     "fips": 14,
-    "acvp": 49,
+    "acvp": 50,
     "cc": 0,
-    "total": 63
+    "total": 64
   },
   {
     "vendor": "Cisco Systems, Inc.",
@@ -794,6 +794,13 @@
     "vendor": "The OpenSSL Corporation",
     "fips": 1,
     "acvp": 2,
+    "cc": 0,
+    "total": 3
+  },
+  {
+    "vendor": "WiSECURE Technologies Corporation",
+    "fips": 0,
+    "acvp": 3,
     "cc": 0,
     "total": 3
   },
@@ -2038,13 +2045,6 @@
   },
   {
     "vendor": "Terra Quantum Inc.",
-    "fips": 0,
-    "acvp": 1,
-    "cc": 0,
-    "total": 1
-  },
-  {
-    "vendor": "WiSECURE Technologies Corporation",
     "fips": 0,
     "acvp": 1,
     "cc": 0,
@@ -4523,6 +4523,13 @@
   },
   {
     "vendor": "WisRoot Tech",
+    "fips": 0,
+    "acvp": 1,
+    "cc": 0,
+    "total": 1
+  },
+  {
+    "vendor": "Security Platform Inc.",
     "fips": 0,
     "acvp": 1,
     "cc": 0,

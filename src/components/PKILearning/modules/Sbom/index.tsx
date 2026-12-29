@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SECTION_QUESTIONS } from './data/sectionQuestions'
 import type { FC } from 'react'
 import { FileJson, Hammer } from 'lucide-react'
 import { SbomIntroduction } from './components/SbomIntroduction'
@@ -42,6 +43,7 @@ const PARTS: WorkshopPart[] = [
 export const SbomModule: FC = () => (
   <ModuleShell
     manifest={manifest}
+    questions={SECTION_QUESTIONS}
     title="Software Bill of Materials (SBOM)"
     description="Inventory software components within a stated scope, with versions, supplier or producer details, and dependency relationships."
     learn={(api) => <SbomIntroduction onNavigateToWorkshop={api.goToWorkshop} />}

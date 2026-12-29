@@ -2,7 +2,7 @@
 import { useLayoutEffect, type RefObject } from 'react'
 
 /** The resource is never shorter than this: its tabs, its buttons and a few lines of its text, which scrolls. */
-const SHORTEST = 152
+const SHORTEST = 140
 const TALLEST = 278
 const VARIABLE = '--assistant-step-h'
 

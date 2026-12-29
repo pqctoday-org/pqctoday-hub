@@ -3,6 +3,7 @@
  * The six reading sections. Every factual sentence comes from a checked claim; the claim ids and
  * their Library sources are listed in ../data/sourceClaims.ts.
  */
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import type { FC, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, CheckCircle2, Code2, Cpu, Layers, Scale, ShieldCheck } from 'lucide-react'
@@ -42,7 +43,7 @@ const WEB_LAYERS = [
     eyebrow: 'Layer 2 · Platform API',
     title: 'Web Cryptography API',
     summary:
-      'The browser or JavaScript runtime’s native SubtleCrypto interface for hashing, signing, verifying, encrypting, decrypting, and (in Modern Algorithms) KEMs.',
+      'The browser or JavaScript runtime’s native SubtleCrypto interface for hashing, signing, verifying, encrypting, decrypting, and (in the Modern Algorithms draft) key encapsulation mechanisms (KEMs).',
   },
   {
     eyebrow: 'Layer 3 · App code',
@@ -60,7 +61,7 @@ const SPEC_STAGES = [
       'Standard JavaScript API for classical hashing, signatures, and encryption via SubtleCrypto.',
   },
   {
-    eyebrow: 'First Public Working Draft · 22 Apr 2025',
+    eyebrow: 'W3C Working Draft · 21 Dec 2026 (first published 22 Apr 2025)',
     title: 'Web Cryptography Level 2',
     detail: 'Follow-on W3C specification updating the core SubtleCrypto interface.',
   },
@@ -132,6 +133,7 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
           Apple advertises hybrid quantum-secure TLS 1.3 key exchange in iOS 26, iPadOS 26, macOS
           Tahoe 26 and visionOS 26.
         </p>
+        <SectionQuestions section="three-layers-of-pqc-on-the-web" />
       </ReaderSection>
 
       <ReaderSection sectionId="web-cryptography-api-and-modern-algorithms" className="space-y-4">
@@ -167,6 +169,7 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
             <C>jwk</C> also work. The workshop uses the seed on both paths.
           </p>
         </div>
+        <SectionQuestions section="web-cryptography-api-and-modern-algorithms" />
       </ReaderSection>
 
       <ReaderSection sectionId="what-each-runtime-supports-today" className="space-y-4">
@@ -207,6 +210,7 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
           on the Modern Algorithms draft as a whole is neutral. Step 1 of the workshop asks your own
           browser which algorithms it offers, one name at a time.
         </p>
+        <SectionQuestions section="what-each-runtime-supports-today" />
       </ReaderSection>
 
       <ReaderSection sectionId="native-first-javascript-fallback" className="space-y-4">
@@ -222,8 +226,9 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
           <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
             <h3 className="type-block-title">The native-first pattern</h3>
             <p className="type-body text-foreground/90">
-              Check for the native algorithm first using <C>SubtleCrypto.supports()</C> and load a
-              JavaScript implementation only where it is missing.
+              Check for the native algorithm first using <C>SubtleCrypto.supports?.()</C>, because a
+              browser without this draft lacks the method itself, and load a JavaScript
+              implementation only where native support is missing.
             </p>
             <p className="type-small text-muted-foreground">
               One open-source example is <C>webpqc</C>, a TypeScript project providing packages for
@@ -239,7 +244,8 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
               <li>
                 Check the fallback&apos;s output byte for byte against published{' '}
                 <strong>NIST ACVP</strong> and <strong>Wycheproof</strong> test vectors. Decrypting
-                your own output proves nothing.
+                your own output only shows that your two functions agree with each other, not that
+                they follow the standard.
               </li>
               <li>Pin exact package versions with lockfile integrity hashes.</li>
               <li>
@@ -252,6 +258,7 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
             </p>
           </div>
         </div>
+        <SectionQuestions section="native-first-javascript-fallback" />
       </ReaderSection>
 
       <ReaderSection sectionId="hybrid-kems-hpke-and-tokens" className="space-y-4">
@@ -308,6 +315,7 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
           {formatBytes(COOKIE_LIMIT_BYTES)}. Step 3 of the workshop sets each size against that
           limit.
         </p>
+        <SectionQuestions section="hybrid-kems-hpke-and-tokens" />
       </ReaderSection>
 
       <ReaderSection sectionId="planning-a-web-pqc-change" className="space-y-4">
@@ -368,6 +376,7 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
         <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-1.5">
           Check your runtime in the Workshop <ArrowRight size={14} aria-hidden="true" />
         </RoleButton>
+        <SectionQuestions section="planning-a-web-pqc-change" />
       </ReaderSection>
 
       <ReadingCompleteButton />

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { SectionQuestions } from '@/components/PKILearning/common/SectionQuestions'
 import React from 'react'
 import { Link } from 'react-router'
 import {
@@ -108,7 +109,7 @@ const FamilySummaryTable: React.FC = () => (
               Signer / Key State
             </th>
             <th scope="col" className="py-1.5">
-              Public Key &amp; Wire Size
+              Public Key (pk) &amp; Wire Size (ct = ciphertext, sig = signature)
             </th>
           </tr>
         </thead>
@@ -194,6 +195,7 @@ export const PQCAlgorithmsIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           {section.blocks.map((block) => (
             <Block key={block.heading} block={block} />
           ))}
+          <SectionQuestions section={section.id} />
           <GoDeeper links={section.goDeeper} />
           {i === LESSON_OUTLINE.length - 1 ? (
             <RoleButton
