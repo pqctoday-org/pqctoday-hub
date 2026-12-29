@@ -1,12 +1,12 @@
 product_id,algorithm_name,implementation_name,software_name,implementation_type,implementation_url,verification_status,notes,implementation_url_quality,date_stamp,confidence_score
-aigis-reference-implementation,Aigis-enc-L1,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
-pqmagic-shanghai-jiao-tong-university,Aigis-enc-L1,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
-aigis-reference-implementation,Aigis-enc-L5,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
-pqmagic-shanghai-jiao-tong-university,Aigis-enc-L5,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
-aigis-reference-implementation,Aigis-sig-L1,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
-pqmagic-shanghai-jiao-tong-university,Aigis-sig-L1,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
-aigis-reference-implementation,Aigis-sig-L5,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
-pqmagic-shanghai-jiao-tong-university,Aigis-sig-L5,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
+aigis-reference-implementation,Aigis-enc-2,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
+pqmagic-shanghai-jiao-tong-university,Aigis-enc-2,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
+aigis-reference-implementation,Aigis-enc-4,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
+pqmagic-shanghai-jiao-tong-university,Aigis-enc-4,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
+aigis-reference-implementation,Aigis-sig-2,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
+pqmagic-shanghai-jiao-tong-university,Aigis-sig-2,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
+aigis-reference-implementation,Aigis-sig-3,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
+pqmagic-shanghai-jiao-tong-university,Aigis-sig-3,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
 aimer-reference-implementation,AIMer-128f,AIMer Reference Implementation,AIMer Reference Implementation,Reference,https://github.com/aimergithub/aimer,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,AIMer-128f,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
 aimer-reference-implementation,AIMer-192f,AIMer Reference Implementation,AIMer Reference Implementation,Reference,https://github.com/aimergithub/aimer,Verified,,url_authoritative,2026-05-06,30
@@ -172,11 +172,11 @@ pqcrypto,ML-KEM-768,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/ni
 rustcrypto-ml-kem,ML-KEM-768,RustCrypto ML-KEM,RustCrypto ML-KEM,Library,https://github.com/RustCrypto/KEMs,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
 wolfssl,ML-KEM-768,wolfSSL / wolfCrypt,wolfSSL,Library,https://github.com/wolfSSL/wolfssl,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,NTRU+-1152,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-ntru-reference-implementation,NTRU+-1152,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/crypto-ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
+ntru-reference-implementation,NTRU+-1152,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,NTRU+-864,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-ntru-reference-implementation,NTRU+-864,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/crypto-ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
+ntru-reference-implementation,NTRU+-864,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,NTRU+-768,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-ntru-reference-implementation,NTRU+-768,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/crypto-ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
+ntru-reference-implementation,NTRU+-768,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
 aws-lc,SecP256r1MLKEM768,AWS-LC (s2n-tls),AWS-LC,Library,https://github.com/aws/aws-lc,Verified,,url_authoritative,2026-05-06,30
 circl,SecP256r1MLKEM768,CIRCL (Cloudflare Go),CIRCL,Library,https://github.com/cloudflare/circl,Verified,,url_authoritative,2026-05-06,30
 cloudflare-edge-network,SecP256r1MLKEM768,Cloudflare PQ TLS,,Library,https://blog.cloudflare.com/post-quantum-for-all/,Verified,,url_needs_review,2026-05-06,30
