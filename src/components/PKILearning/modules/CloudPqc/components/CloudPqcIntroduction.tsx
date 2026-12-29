@@ -185,10 +185,9 @@ export const CloudPqcIntroduction: React.FC<CloudPqcIntroductionProps> = ({
             <p className="text-xs text-muted-foreground leading-relaxed">
               AWS KMS offers FIPS 204 <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> signing
               keys (since June 2025) and FIPS 203 ML-KEM key-establishment keys (launched 26 October
-              2026 in commercial and GovCloud Regions; unavailable in China, Middle East UAE, and
-              Middle East Bahrain Regions). Important boundaries: AWS KMS import wrapping is
-              RSA-only (RSA_2048, RSA_3072, or RSA_4096, or SM2 in China Regions) and cannot import
-              material into ML-DSA or ML-KEM keys; AWS KMS has no KMIP endpoint;{' '}
+              2026; not available in the China Regions). Important boundaries: AWS KMS import
+              wrapping is RSA-only (RSA_2048, RSA_3072, or RSA_4096, or SM2 in China Regions) and
+              cannot import material into ML-DSA or ML-KEM keys; AWS KMS has no KMIP endpoint;{' '}
               <code className="text-xs">Decapsulate</code> returns the 32 B ML-KEM shared secret in
               plaintext to the caller; and no KMS key policy condition can require post-quantum TLS
               (TLS group negotiation is a client setting verified via CloudTrail{' '}
