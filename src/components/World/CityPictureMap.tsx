@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The flat map on larger screens: a still picture of the 3D City with every place named and
-// clickable. It takes the 3D view's place under the same controls and panels, and needs no graphics
-// chip. Phones use mobile/MobileCityMap instead.
+// The flat map: a still picture of the 3D City with every place named and clickable, which needs no
+// graphics chip. On larger screens it takes the 3D view's place under the same controls and panels.
+// Phones show it in the Map tab (mobile/MobileCityMap): they start close enough to read the names,
+// and zoom out to the whole City, where a tap zooms back in.
 import {
   useCallback,
   useEffect,
@@ -9,13 +10,14 @@ import {
   useRef,
   useState,
   type MutableRefObject,
+  type PointerEvent,
 } from 'react'
 import { Button } from '@/components/ui/button'
 import type { CityBuilding } from './cityBuildings'
 import type { MachineLink } from './cityLayout'
 import type { CityLink } from './cityLinks'
 import { CITY_PICTURE, mapName, onPicture } from './cityPicture'
-import { MAP_MACHINES } from './mobile/MobileCityMap'
+import { MAP_MACHINES } from './mapMachines'
 import type { BreakMode } from './worldCrypto'
 
 interface Props {
@@ -28,24 +30,21 @@ interface Props {
   isFaded: (b: CityBuilding) => boolean
   onSelectBuilding: (id: string) => void
   onSelectMachine: (machine: MachineLink) => void
-  onHover: (at: { id: string; x: number; y: number } | null) => void
+  onHover?: (at: { id: string; x: number; y: number } | null) => void
   /** Filled in so the City's own zoom buttons, search and tour also move this map. */
   flyToRef: MutableRefObject<((x: number, z: number) => void) | null>
   cameraActionRef: MutableRefObject<{ reset: () => void; zoom: (factor: number) => void } | null>
-}
-
-/** Where each machine's button sits: clear ground near one of them in the picture. */
-const MACHINE_SPOT: Record<string, readonly [number, number]> = {
-  cab: [20, 23],
-  rover: [-30, 45],
-  robot: [50, 51],
-  drone: [30, 57],
+  /** On a phone: no controls lie over the map, and it can zoom out until the names no longer fit. */
+  phone?: boolean
+  showMachines?: boolean
 }
 
 /** The part of the picture that must fit on the screen, and the room the controls need around it. */
 const FIT = { x0: 0.18, x1: 0.89, y0: 0.13, y1: 0.87 }
 const INSET = { top: 112, side: 12, bottom: 12 }
-const MAX_ZOOM = 3
+const MAX_WIDTH = 4500
+/** A phone starts in the middle of town, where all four machine buttons are in view. */
+const PHONE_START = onPicture(10, 0, 20)
 
 interface View {
   /** Pixels per picture width. */
@@ -78,6 +77,14 @@ function fitView(sw: number, sh: number): View {
 /** The distance between two neighbouring places, as a part of the picture's width. */
 const NEXT_DOOR = onPicture(30, 0, -34)[0] - onPicture(10, 0, -34)[0]
 
+/** The whole City across a phone. */
+const phoneWhole = (sw: number): View => ({
+  w: sw / (FIT.x1 - FIT.x0),
+  cx: (FIT.x0 + FIT.x1) / 2,
+  cy: (FIT.y0 + FIT.y1) / 2,
+})
+const phoneStart: View = { w: MIN_WIDTH, cx: PHONE_START[0], cy: PHONE_START[1] }
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 export function CityPictureMap({
@@ -92,12 +99,18 @@ export function CityPictureMap({
   onHover,
   flyToRef,
   cameraActionRef,
+  phone = false,
+  showMachines = true,
 }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   /** Null shows the whole City, also after the window changes size. */
   const [moved, setMoved] = useState<View | null>(null)
-  const drag = useRef<{ x: number; y: number; view: View } | null>(null)
+  /** Fingers or the mouse on the map, and where the view was when the last one came or left. */
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const drag = useRef<{ x: number; y: number; apart: number; view: View; far: boolean } | null>(
+    null
+  )
   const [dragging, setDragging] = useState(false)
 
   useLayoutEffect(() => {
@@ -110,18 +123,23 @@ export function CityPictureMap({
     return () => ro.disconnect()
   }, [])
 
-  const fit = fitView(Math.max(size.w, 320), Math.max(size.h, 320))
+  const sw = Math.max(size.w, 320)
+  const fit = phone ? phoneStart : fitView(sw, Math.max(size.h, 320))
+  const minW = phone ? phoneWhole(sw).w : fit.w
   const view = moved ?? fit
+  /** Too far out to read names or tap a single place: dots only, and a tap zooms in. */
+  const overview = view.w < MIN_WIDTH * 0.9
 
   const zoomBy = useCallback(
     (factor: number) =>
       setMoved((m) => {
         const v = m ?? fit
-        const w = clamp(v.w * factor, fit.w, fit.w * MAX_ZOOM)
-        return w === fit.w ? null : { ...v, w }
+        const w = clamp(v.w * factor, minW, MAX_WIDTH)
+        if (w > minW) return { ...v, w }
+        return phone ? phoneWhole(sw) : null
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `fit` follows from the size alone
-    [size.w, size.h]
+    [size.w, size.h, phone]
   )
 
   const latest = useRef({ fit, size })
@@ -140,14 +158,14 @@ export function CityPictureMap({
     flyToRef.current = (x, z) => {
       const { fit: f, size: s } = latest.current
       const [px, py] = onPicture(x, 0, z)
-      const w = f.w * 1.6
+      const w = phone ? f.w : f.w * 1.6
       // The open panel covers the right side, so the place goes in the middle of what is left.
-      setMoved({ w, cx: px + Math.min(200, s.w / 6) / w, cy: py })
+      setMoved({ w, cx: phone ? px : px + Math.min(200, s.w / 6) / w, cy: py })
     }
     return () => {
       flyToRef.current = null
     }
-  }, [flyToRef])
+  }, [flyToRef, phone])
 
   // The wheel zooms, as it does in 3D. React's own wheel handler cannot stop the page scrolling.
   useEffect(() => {
@@ -170,8 +188,27 @@ export function CityPictureMap({
   const reveal = (px: number, py: number) => {
     const x = left + px * w
     const y = top + py * h
-    if (x < 60 || x > size.w - 60 || y < INSET.top || y > size.h - 60)
+    if (x < 60 || x > size.w - 60 || y < (phone ? 40 : INSET.top) || y > size.h - 60)
       setMoved({ w, cx: px, cy: py })
+  }
+  const grip = () => {
+    const [a, b = a] = [...pointers.current.values()]
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, apart: Math.hypot(a.x - b.x, a.y - b.y) }
+  }
+  /** Start again from here: a finger came or left. */
+  const hold = (far: boolean) => {
+    drag.current = pointers.current.size ? { ...grip(), view, far } : null
+  }
+  const justDragged = useRef(false)
+  const release = (e: PointerEvent<HTMLDivElement>) => {
+    pointers.current.delete(e.pointerId)
+    const far = drag.current?.far ?? false
+    hold(far)
+    if (pointers.current.size) return
+    setDragging(false)
+    justDragged.current = far
+    // Not every drag ends in a click; the next real one must work.
+    if (far) setTimeout(() => (justDragged.current = false), 0)
   }
   const byId = new Map(buildings.map((b) => [b.id, b]))
 
@@ -184,27 +221,50 @@ export function CityPictureMap({
       }`}
       style={{ backgroundColor: CITY_PICTURE.sea }}
       onPointerDown={(e) => {
-        if ((e.target as Element).closest('button')) return
-        drag.current = { x: e.clientX, y: e.clientY, view }
-        e.currentTarget.setPointerCapture(e.pointerId)
-        setDragging(true)
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        hold(false)
       }}
       onPointerMove={(e) => {
         const d = drag.current
-        if (!d) return
+        if (!d || !pointers.current.has(e.pointerId)) return
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        const now = grip()
+        // A few pixels of wobble is still a tap on the place under the finger.
+        if (!d.far && pointers.current.size === 1 && Math.hypot(now.x - d.x, now.y - d.y) < 6)
+          return
+        if (!d.far) {
+          d.far = true
+          setDragging(true)
+          for (const id of pointers.current.keys()) e.currentTarget.setPointerCapture(id)
+        }
+        const nw = clamp(d.apart ? (d.view.w * now.apart) / d.apart : d.view.w, minW, MAX_WIDTH)
+        // The point of the City under the fingers stays under them.
+        const r = e.currentTarget.getBoundingClientRect()
+        const from = { x: d.x - r.left - size.w / 2, y: d.y - r.top - size.h / 2 }
+        const to = { x: now.x - r.left - size.w / 2, y: now.y - r.top - size.h / 2 }
         setMoved({
-          w: d.view.w,
-          cx: clamp(d.view.cx - (e.clientX - d.x) / d.view.w, 0.05, 0.95),
-          cy: clamp(d.view.cy - (e.clientY - d.y) / (d.view.w * ratio), 0.05, 0.95),
+          w: nw,
+          cx: clamp(d.view.cx + from.x / d.view.w - to.x / nw, 0.05, 0.95),
+          cy: clamp(d.view.cy + from.y / (d.view.w * ratio) - to.y / (nw * ratio), 0.05, 0.95),
         })
       }}
-      onPointerUp={() => {
-        drag.current = null
-        setDragging(false)
-      }}
-      onPointerCancel={() => {
-        drag.current = null
-        setDragging(false)
+      onPointerUp={release}
+      onPointerCancel={release}
+      onClickCapture={(e) => {
+        // The click that ends a drag opens nothing. In the overview a tap zooms in where it landed.
+        if (justDragged.current) {
+          justDragged.current = false
+          e.stopPropagation()
+          return
+        }
+        if (!overview || e.detail === 0) return
+        e.stopPropagation()
+        const r = e.currentTarget.getBoundingClientRect()
+        setMoved({
+          w: MIN_WIDTH,
+          cx: (e.clientX - r.left - left) / w,
+          cy: (e.clientY - r.top - top) / h,
+        })
       }}
     >
       <div
@@ -283,11 +343,11 @@ export function CityPictureMap({
                 if (e.currentTarget.matches(':focus-visible')) reveal(px, yTop)
               }}
               onPointerMove={(e) => {
-                if (e.pointerType !== 'mouse') return
+                if (e.pointerType !== 'mouse' || dragging) return
                 const r = box.current!.getBoundingClientRect()
-                onHover({ id: b.id, x: e.clientX - r.left, y: e.clientY - r.top })
+                onHover?.({ id: b.id, x: e.clientX - r.left, y: e.clientY - r.top })
               }}
-              onPointerLeave={() => onHover(null)}
+              onPointerLeave={() => onHover?.(null)}
             >
               <span
                 className={`block w-full rounded-lg border-2 ${
@@ -299,22 +359,29 @@ export function CityPictureMap({
                 }`}
                 style={{ height: (yEnd - yTop) * h }}
               />
-              <span
-                className={`-mt-2 w-max rounded-md border-2 bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground group-focus-visible:ring-2 group-focus-visible:ring-primary ${border} ${
-                  selected ? 'ring-2 ring-primary' : ''
-                }`}
-                style={{ maxWidth: clamp(w * NEXT_DOOR, 72, 92) }}
-              >
-                {mapName(b.name)}
-              </span>
+              {overview ? (
+                <span
+                  className={`-mt-3 h-2.5 w-2.5 rounded-full border-2 bg-card ${border}`}
+                  aria-hidden
+                />
+              ) : (
+                <span
+                  className={`-mt-2 w-max rounded-md border-2 bg-card px-1 text-center text-xs font-semibold leading-tight text-foreground group-focus-visible:ring-2 group-focus-visible:ring-primary ${border} ${
+                    selected ? 'ring-2 ring-primary' : ''
+                  }`}
+                  style={{ maxWidth: clamp(w * NEXT_DOOR, 72, 92) }}
+                >
+                  {mapName(b.name)}
+                </span>
+              )}
             </Button>
           )
         })}
 
         {MAP_MACHINES.map((m) => {
           const owner = byId.get(m.opens.buildingId)
-          if (!owner) return null
-          const [px, py] = onPicture(MACHINE_SPOT[m.id][0], 0, MACHINE_SPOT[m.id][1])
+          if (!owner || !showMachines || overview || (phone && isFaded(owner))) return null
+          const [px, py] = onPicture(m.spot[0], 0, m.spot[1])
           return (
             <Button
               key={m.id}
