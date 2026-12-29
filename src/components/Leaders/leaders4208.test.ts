@@ -90,9 +90,9 @@ describe('Events from <country> links', () => {
       return (leaderTimelineCountry(c) !== null) !== hasEvents
     })
     expect(wrong).toEqual([])
-    expect(leaderTimelineCountry('Ireland')).toBeNull()
+    expect(leaderTimelineCountry('Argentina')).toBeNull()
     expect(leaderTimelineCountry('')).toBeNull()
-    expect(leaderTimelineCountry('Belgium/United States')).toBe('United States')
+    expect(leaderTimelineCountry('Argentina/United States')).toBe('United States')
   })
 })
 

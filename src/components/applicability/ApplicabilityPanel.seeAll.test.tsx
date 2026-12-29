@@ -75,7 +75,16 @@ describe('See all links in the For You panel', () => {
 
   it('offers a link only for a section that hides something', () => {
     // A tiny profile: the executive caps hide nothing from at least one section.
-    const small = { country: 'Australia', industry: 'Government & Defense' }
+    // Found from the data: a fixed profile broke whenever new Timeline entries were added.
+    const small = ['Australia', 'Uruguay', 'Argentina', 'Kenya', 'Jordan']
+      .map((country) => ({ country, industry: 'Government & Defense' }))
+      .find((p) => {
+        const n = SECTIONS.map((s) =>
+          sum(applyLens(allApplicable(p), 'executive').droppedCounts[s.id])
+        )
+        return n.some((x) => x > 0) && n.some((x) => x === 0)
+      })
+    if (!small) throw new Error('no profile has both a full and a shortened section')
     renderTab(small, 'executive')
     const lensed = applyLens(allApplicable(small), 'executive')
     const withLink = SECTIONS.filter((s) => sum(lensed.droppedCounts[s.id]) > 0).map((s) => s.id)

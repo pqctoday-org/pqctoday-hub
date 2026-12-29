@@ -135,7 +135,11 @@ describe('the Hub files the knowledge files were built from', () => {
     for (const [path, sha] of core.meta.inputs) {
       const abs = join(ROOT, path)
       if (!existsSync(abs)) changed.push(`${path} (missing)`)
-      else if (createHash('sha256').update(readFileSync(abs)).digest('hex') !== sha)
+      // a stored hash is the first 32 hex digits (128 bits) or more of the file's sha256
+      else if (
+        sha.length < 32 ||
+        !createHash('sha256').update(readFileSync(abs)).digest('hex').startsWith(sha)
+      )
         changed.push(path)
     }
     expect(changed, 'rebuild the knowledge files').toEqual([])

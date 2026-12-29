@@ -511,7 +511,7 @@ describe('the move changed nothing a page shows', () => {
         'software-supply-chain-pqc',
       ]
       for (const id of REVISED_IN_4259) expected[id] += 1
-      // 4.260.0 revised 48 lessons: 22 gained a Q&A tab and the others were corrected
+      // 4.260.0 revised 50 lessons: 22 gained a Q&A tab and the others were corrected
       // (ssh-pqc and web-crypto-pqc are newer than the snapshot, so they are not in this list).
       const REVISED_IN_4260 = [
         '5g-security',
@@ -520,6 +520,7 @@ describe('the move changed nothing a page shows', () => {
         'ai-security-pqc',
         'api-security-jwt',
         'automotive-pqc',
+        'cc-eucc-certification',
         'cert-quantum-impact',
         'cloud-pqc',
         'compliance-strategy',
@@ -555,6 +556,7 @@ describe('the move changed nothing a page shows', () => {
         'secrets-management-pqc',
         'secure-boot-pqc',
         'soc-implementation-pqc',
+        'standards-bodies',
         'stateful-signatures',
         'talking-about-pqc',
         'trust-services-pqc',
