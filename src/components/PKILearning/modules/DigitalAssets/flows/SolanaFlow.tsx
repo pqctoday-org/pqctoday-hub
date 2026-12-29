@@ -155,7 +155,8 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             </code>
             . The raw 32 B public key is extracted from the last 32 B of this structure.{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">CKA_VALUE</code> is a
-            different attribute (raw key material) — for Ed25519 public keys, PKCS#11 v3.2 mandates{' '}
+            different attribute (raw key material) — PKCS#11 v3.2 stores an Ed25519 public key in
+            CKA_EC_POINT, and this demo reads{' '}
             <code className="text-xs font-mono bg-muted px-1 rounded">CKA_PUBLIC_KEY_INFO</code> for
             portability across HSM vendors.
           </>
@@ -249,7 +250,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <strong>Address Verification:</strong> Always verify the recipient address before
             sending funds. Solana addresses are case-sensitive and{' '}
             <strong>43–44 characters long</strong> (32 B of Ed25519 public key Base58-encoded —
-            never as short as 32 characters).
+            shorter in rare cases, down to 32 characters).
             <CryptoTermsNote terms={['base58']} />
           </>
         ),
@@ -357,7 +358,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             label: 'Recent Blockhash',
             value: transactionData?.recentBlockhash || '...',
             description:
-              'A recent blockhash (max 150 blocks ≈ 60 seconds at ~400ms/block). Prevents replay attacks — a transaction with a stale blockhash is rejected. In durable nonce transactions, a nonce account replaces this field for offline signing workflows.',
+              'A recent blockhash (max 150 blocks, about 30 seconds at the 200ms target slot time). Prevents replay attacks — a transaction with a stale blockhash is rejected. In durable nonce transactions, a nonce account replaces this field for offline signing workflows.',
           },
           {
             label: 'Instructions',
@@ -369,7 +370,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             label: 'System Program',
             value: '11111111111111111111111111111111',
             description:
-              'The native Solana program at address 32 zero bytes (Base58: all 1s). It is the only program that can debit a user-owned account and transfer SOL. Instruction type 2 (Transfer) moves lamports from accounts[0] to accounts[1]. Other System Program instructions: 0=CreateAccount, 1=Assign, 3=CreateAccountWithSeed, 9=AdvanceNonceAccount.',
+              'The native Solana program at address 32 zero bytes (Base58: all 1s). It is the only program that can debit a user-owned account and transfer SOL. Instruction type 2 (Transfer) moves lamports from accounts[0] to accounts[1]. Other System Program instructions: 0=CreateAccount, 1=Assign, 3=CreateAccountWithSeed, 4=AdvanceNonceAccount.',
           },
           {
             label: 'Wire Format (Binary)',
@@ -383,7 +384,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             value:
               '01 00 01 03 [src 32 B] [dst 32 B] [sysprog 32 B] [blockhash 32 B] 01 02 02 00 01 0C 02000000 0065cd1d00000000',
             description:
-              'Breakdown: 01=1 required sig | 00=0 readonly signed | 01=1 readonly unsigned | 03=3 account keys | [3×32 B keys] | [32 B blockhash] | 01=1 instruction | programIdx=02 | 02 account indices=[00,01] | 0C=12 B data | 02000000 0065cd1d00000000. The signed transaction prepends [1 sig slot (64 B)] before the message.',
+              'Breakdown: 01=1 required sig | 00=0 readonly signed | 01=1 readonly unsigned | 03=3 account keys | [3×32 B keys] | [32 B blockhash] | 01=1 instruction | programIdx=02 | 02 account indices=[00,01] | 0C=12 B data | 02000000 0065cd1d00000000. The signed transaction prepends 01 (the signature count) and one 64 B signature before the message.',
           },
           {
             label: 'Modern Solana Features',
@@ -859,7 +860,7 @@ Note: Address derived from the HSM Ed25519 public key.`
           } else if (isValid) {
             result.SoftHSMv3 = `Signature Evaluation: ✅ VALID\nVerified inside WebAssembly SoftHSM via C_Verify.\nTrace in PKCS#11 Log.`
           } else {
-            result.SoftHSMv3 = `Signature Evaluation: ❌ INVALID\nC_Verify returned false — signature does not match.\nTrace in PKCS#11 Log.`
+            result.SoftHSMv3 = `Signature Evaluation: ❌ INVALID\nC_Verify did not return CKR_OK — signature does not match.\nTrace in PKCS#11 Log.`
             throw new Error('C_Verify: signature verification failed')
           }
         } catch (e) {

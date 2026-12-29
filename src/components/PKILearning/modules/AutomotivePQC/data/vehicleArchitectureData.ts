@@ -99,7 +99,7 @@ export const ECU_ZONES: ECUZoneConfig[] = [
     pqcRecommendation: {
       kem: 'ML-KEM-768 (BLE/UWB key agreement)',
       signature: 'ML-DSA-44 (key attestation)',
-      rationale: 'NFC APDU constraint (256 B) requires multi-APDU PQC; BLE/UWB are preferred',
+      rationale: 'Short NFC APDUs (about 256 B) require multi-APDU PQC; BLE/UWB are preferred',
     },
     latencyBudgetMs: 500,
     bandwidthKbps: 20,
@@ -120,7 +120,7 @@ export const ECU_ZONES: ECUZoneConfig[] = [
     quantumVulnerablePoints: [
       'Cloud service TLS (RSA/ECDSA)',
       'App store code signing',
-      'Payment tokenization (ISO 15118)',
+      'EV charging Plug & Charge (ISO 15118)',
     ],
     pqcRecommendation: {
       kem: 'ML-KEM-768 (hybrid TLS, RFC 10024)',
@@ -206,7 +206,7 @@ export const BUS_PROFILES: BusProfile[] = [
   },
   {
     id: 'flexray',
-    name: 'FlexRay (ISO 10681)',
+    name: 'FlexRay (ISO 17458)',
     maxBandwidthMbps: 10,
     maxPayloadBytes: 254,
     authenticationSupport: 'Optional frame-level authentication',

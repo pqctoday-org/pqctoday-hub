@@ -335,10 +335,10 @@ const TOKENIZATION_FLOW_INPUTS: Array<
   },
   {
     id: 'amex-est',
-    name: 'American Express Token Service (EST)',
+    name: 'American Express Token Service (AETS)',
     tsp: 'amex-est',
     description:
-      'Amex\u2019s three-domain model tokenization service. Amex is unique as both the network and issuer for most cards, simplifying the token lifecycle. Illustrative sequence: the six steps below are this module\u2019s simplification, not American Express\u2019s published protocol.',
+      'Amex\u2019s closed-loop (three-party) tokenization service. Amex is unique as both the network and issuer for most cards, simplifying the token lifecycle. Illustrative sequence: the six steps below are this module\u2019s simplification, not American Express\u2019s published protocol.',
     steps: [
       {
         id: 'est-1',
@@ -511,12 +511,12 @@ export const MOBILE_WALLETS: MobileWallet[] = [
       'ECDH (secure channel to SE)',
     ],
     pqcStatus:
-      'Apple PQ3 protocol deployed for iMessage (Feb 2024) but NOT for Apple Pay. Payment tokenization still uses classical ECDSA/RSA. No public PQC payment timeline.',
+      'Apple PQ3 protocol announced for iMessage in Feb 2024 and deployed from iOS 17.4, but NOT for Apple Pay. Payment tokenization still uses classical ECDSA/RSA. No public PQC payment timeline.',
   },
   {
     id: 'google-pay',
     name: 'Google Pay',
-    secureElement: 'Titan M2 chip (Pixel) / StrongBox Keymaster (Android)',
+    secureElement: 'Titan M2 chip (Pixel) / StrongBox KeyMint (Android)',
     tokenProtocol: 'Cloud-based HCE + hardware SE hybrid',
     biometricAuth: ['Fingerprint', 'Face Unlock', 'Device PIN'],
     cryptoCapabilities: [
@@ -526,12 +526,12 @@ export const MOBILE_WALLETS: MobileWallet[] = [
       'RSA-2048 (key transport for cloud credentials)',
     ],
     pqcStatus:
-      'Google Chrome supports ML-KEM hybrid TLS (since 2024) but Google Pay tokenization has not been updated to PQC. Cloud-based model may enable faster migration than hardware SE approaches.',
+      "Google Chrome supports ML-KEM hybrid TLS (since 2024) and Google Pay's push provisioning APIs require integrations to adopt post-quantum OpenPGP encryption (RFC 9980) before the end of 2028. Cloud-based model may enable faster migration than hardware SE approaches.",
   },
   {
     id: 'samsung-pay',
     name: 'Samsung Pay',
-    secureElement: 'Samsung Knox Vault (eSE + TEE)',
+    secureElement: 'Samsung Knox Vault (isolated secure processor and memory)',
     tokenProtocol: 'Hardware SE-based (NFC + MST legacy)',
     biometricAuth: ['Fingerprint', 'Iris Scan', 'Device PIN'],
     cryptoCapabilities: [

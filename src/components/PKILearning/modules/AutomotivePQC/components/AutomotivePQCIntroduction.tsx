@@ -61,8 +61,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           <p>
             <InlineTooltip term="V2X Communication">V2X</InlineTooltip> messages, secured with IEEE
             1609.2, add an external attack surface: vehicles broadcast Basic Safety Messages (BSMs)
-            10 times per second, each signed with ECDSA P-256. A future{' '}
-            <InlineTooltip term="CRQC">CRQC</InlineTooltip> could forge BSMs to cause phantom
+            10 times per second, each signed with ECDSA P-256. A future cryptanalytically relevant
+            quantum computer (<InlineTooltip term="CRQC">CRQC</InlineTooltip>), one powerful enough
+            to break today&rsquo;s public-key cryptography, could forge BSMs to cause phantom
             braking or mask real obstacles &mdash; a direct safety-of-life threat. Transitioning V2X
             to PQC signatures is complicated by the size of PQC signatures (2,420 B for ML-DSA-44)
             relative to the ~300 B BSM payload, and the strict 100 ms end-to-end latency
@@ -158,7 +159,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           <div className="glass-panel p-4 border-l-4 border-primary/50">
             <h3 className="type-block-title mb-2 flex items-center gap-2">
               <AlertTriangle size={14} className="text-primary" />
-              SAE J3016 Autonomy Levels (2021)
+              SAE J3016 Driving Automation Levels (revised September 2026)
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
               <div className="bg-muted/30 rounded p-2">
@@ -172,20 +173,23 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <span className="font-mono font-bold text-primary">L3</span>
                 <span className="text-muted-foreground ml-1">
                   Conditional: system drives in specific conditions (e.g., highway). Driver must
-                  respond to takeover requests (~10 s).
+                  respond to takeover requests (UN Regulation No. 157, for example, gives at least
+                  10 s).
                 </span>
               </div>
               <div className="bg-muted/30 rounded p-2">
                 <span className="font-mono font-bold text-primary">L4</span>
                 <span className="text-muted-foreground ml-1">
-                  High: system drives within a geofenced ODD. No human fallback required. L5 (all
+                  High: system drives within its operational design domain (ODD), the conditions it
+                  was designed for, such as a geofenced area. No human fallback required. L5 (all
                   conditions) does not yet exist in production.
                 </span>
               </div>
             </div>
             <p className="type-small text-muted-foreground mt-2">
               Higher autonomy levels increase quantum attack surface: more ECDSA-authenticated
-              sensor paths, mandatory V2X, and no human fallback if signatures are forged by a CRQC.
+              sensor paths, V2X links where they are fitted, and at L4 and above no human fallback
+              if signatures are forged by a CRQC.
             </p>
           </div>
         </ReaderSubsection>
@@ -214,10 +218,11 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             autonomous driving datasets. Within the projected 10&ndash;20 year CRQC arrival window,
             training data collected today &mdash; including detailed 3D maps of military
             installations, government facilities, and critical infrastructure &mdash; could become
-            decryptable. HD map providers (HERE, TomTom, Google) transmit map updates over TLS with
-            ECDH key exchange; a CRQC could decrypt harvested map data exposing sensitive geospatial
-            intelligence. Given OEM data retention of 5&ndash;10 years, vehicles shipped
-            2024&ndash;2030 face non-zero HNDL risk.
+            decryptable. HD map updates travel over TLS. Where the vehicle and the server still use
+            classical ECDH key exchange instead of a hybrid such as X25519MLKEM768 (RFC 10024), a
+            CRQC could decrypt harvested map data exposing sensitive geospatial intelligence. An
+            attacker keeps the recorded traffic, so this risk depends on how long the data stays
+            sensitive, not on how long the OEM keeps its own copy.
           </p>
 
           <div className="overflow-x-auto">
@@ -250,8 +255,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                     <span className="text-status-warning font-medium">Depends on hashing</span>
                   </td>
                   <td className="py-2 px-3 text-muted-foreground">
-                    Signing each frame also means hashing about 15 MB; measure it against the 100 ms
-                    budget, or batch-sign segments
+                    Signing each frame also means hashing about 15 MB; measure it against this
+                    module’s example latency budget of 100 ms for LiDAR, or batch-sign segments
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -396,7 +401,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               <tbody>
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-3 font-bold text-muted-foreground">QM</td>
-                  <td className="py-2 px-3">No safety function assumed</td>
+                  <td className="py-2 px-3">Quality Management: no safety function assumed</td>
                   <td className="text-right py-2 px-3">No limit assumed</td>
                   <td className="py-2 px-3">Best effort</td>
                   <td className="py-2 px-3">
@@ -525,14 +530,15 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <ShieldCheck size={14} className="text-status-warning" /> V2X SCMS HSM
               </h3>
               <p className="type-small font-medium text-status-warning mb-2">
-                EU C-ITS Certificate Policy 3.0: Common Criteria, EAL4 or higher (SOG-IS). It does
+                EU C-ITS Certificate Policy 3.1: Common Criteria, EAL4 or higher (SOG-IS). It does
                 not name FIPS 140
               </p>
               <p className="text-xs text-muted-foreground mb-2">
                 Backend HSMs in the Security Credential Management System. Issue pseudonym
                 certificates, manage butterfly key expansion, and run misbehavior detection. On the
                 vehicle side, the V2X HSM protection profile BSI-CC-PP-0114 (EAL4 augmented with
-                AVA_VAN.4) specifies ECC operations (ECDSA, ECIES) and no post-quantum algorithm.
+                ALC_FLR.1 and AVA_VAN.4) specifies ECC operations (ECDSA, ECIES) and no post-quantum
+                algorithm.
               </p>
 
               <p className="type-small text-foreground mt-1 flex items-center gap-1">
@@ -545,9 +551,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               <h3 className="type-block-title mb-1 flex items-center gap-2">
                 <ShieldCheck size={14} className="text-status-warning" /> Vehicle Gateway ECU HSM
               </h3>
-              <p className="type-small font-medium text-status-warning mb-2">
-                EVITA Full / SHE 2.0
-              </p>
+              <p className="type-small font-medium text-status-warning mb-2">EVITA Full</p>
               <p className="text-xs text-muted-foreground mb-2">
                 Embedded HSM in the central gateway or zone controller. Handles OTA verification,
                 inter-domain authentication, and diagnostic session security. Usually a hardware
@@ -734,15 +738,15 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           <p>
-            <InlineTooltip term="AUTOSAR">AUTOSAR</InlineTooltip> Adaptive Platform R23-11 includes
-            a Cryptography functional cluster whose CryptoAPI (ara::crypto) covers cryptographic
-            operations, key management and certificate handling through Crypto Providers and a Key
-            Storage Provider. AUTOSAR Classic (used in most ECUs) can map its crypto stack onto the
-            SHE (Secure Hardware Extensions) interface, which on SHE-only ECUs has a fixed AES-128
-            algorithm set with no asymmetric or PQC support. The Classic R23-11 Crypto Driver
-            specification itself defines ECC and RSA algorithm families but no post-quantum family.
-            The Classic-to-Adaptive migration is itself a multi-year effort that must be coordinated
-            with PQC adoption.
+            <InlineTooltip term="AUTOSAR">AUTOSAR</InlineTooltip> Adaptive Platform (current release
+            R26-11) includes a Cryptography functional cluster whose CryptoAPI (ara::crypto) covers
+            cryptographic operations, key management and certificate handling through Crypto
+            Providers and a Key Storage Provider. AUTOSAR Classic (used in most ECUs) can map its
+            crypto stack onto the SHE (Secure Hardware Extensions) interface, which on SHE-only ECUs
+            has a fixed AES-128 algorithm set with no asymmetric or PQC support. The Classic R23-11
+            Crypto Driver specification itself defines ECC and RSA algorithm families but no
+            post-quantum family. The Classic-to-Adaptive migration is itself a multi-year effort
+            that must be coordinated with PQC adoption.
           </p>
         </div>
         <SectionQuestions section="lifecycle-agility" />
@@ -773,8 +777,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <strong>butterfly key expansion</strong> protocol generates pseudonym keys from a single
             seed, allowing the SCMS to issue thousands of certificates without knowing the private
             keys. Transitioning butterfly key expansion from ECDSA to PQC requires careful redesign:
-            ML-DSA public keys are over 20x larger (1,312 B vs 64 B), and the expansion protocol
-            must be adapted for lattice-based algebra.
+            ML-DSA-44 public keys are over 20x larger than uncompressed P-256 keys (1,312 B vs 64
+            B), and the expansion protocol must be adapted for lattice-based algebra.
           </p>
 
           <p>
@@ -881,19 +885,20 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <InlineTooltip term="ISO 15118">ISO 15118</InlineTooltip> Plug &amp; Charge enables
             automatic authentication between electric vehicles and charging stations using X.509
             certificates exchanged over a TLS session. The vehicle presents its contract certificate
-            (issued by the eMobility Service Provider), the charging station verifies it against the
-            Charging Point Operator&rsquo;s (CPO) trust chain, and charging begins &mdash; no RFID
-            card, no app, no user interaction. This entire flow depends on classical RSA/ECDSA
-            certificates that a CRQC would break.
+            (issued by the eMobility Service Provider), the charging station, run by a Charging
+            Point Operator (CPO), verifies it against the eMobility Service Provider’s certificate
+            chain, and charging begins &mdash; no RFID card, no app, no user interaction. This
+            entire flow depends on classical elliptic-curve certificates that a CRQC would break.
           </p>
 
           <p>
-            A related demonstration concerns OCPP. A talk abstract at the PKI Consortium PQC
-            Conference 2025 (Kuala Lumpur) reports that TNO, NXP and Infiniot upgraded OCPP with
-            hybrid quantum-safe cryptography (TLS handshake and X.509 certificates) for electric
-            vehicle charging infrastructure, tested on an NXP i.MX 8 board similar to those in real
-            charging stations. The abstract names no algorithm, so treat it as a reported
-            demonstration rather than an established standard.
+            A related demonstration concerns the Open Charge Point Protocol (OCPP), which connects
+            charging stations to the operator’s central management system. A talk abstract at the
+            PKI Consortium PQC Conference 2025 (Kuala Lumpur) reports that TNO, NXP and Infiniot
+            upgraded OCPP with hybrid quantum-safe cryptography (TLS handshake and X.509
+            certificates) for electric vehicle charging infrastructure, tested on an NXP i.MX 8
+            board similar to those in real charging stations. The abstract names no algorithm, so
+            treat it as a reported demonstration rather than an established standard.
           </p>
 
           <p>
@@ -917,9 +922,10 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
               <h3 className="type-block-title mb-2">2. Charging Station</h3>
               <p className="text-xs text-muted-foreground">
-                Verifies vehicle certificate against CPO trust store. Establishes TLS session for
-                metering data. Sends signed charging schedule. <strong>PQC upgrade:</strong>{' '}
-                ML-KEM-768 TLS handshake + ML-DSA metering signatures.
+                Sets up the TLS session first, then verifies the vehicle’s contract certificate
+                against the eMobility Service Provider’s certificate chain. Sends signed charging
+                schedule. <strong>PQC upgrade:</strong> ML-KEM-768 TLS handshake + ML-DSA metering
+                signatures.
               </p>
             </div>
             <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
@@ -952,8 +958,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                   ISO 15118 Plug &amp; Charge PQC migration requires synchronized upgrades across
                   the entire ecosystem: vehicle OEMs, charging station manufacturers, CPO backend
                   systems, eMobility Service Providers, and the V2G root CA. Any single participant
-                  using classical-only certificates creates a weak link. The ISO 15118-20 revision
-                  process must include PQC algorithm profiles.
+                  using classical-only certificates creates a weak link. ISO 15118-20 was last
+                  amended in July 2026, with an improved security concept; its revision process must
+                  include PQC algorithm profiles.
                 </p>
               </div>
             </div>
@@ -970,10 +977,11 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
       >
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            The Car Connectivity Consortium (CCC) Digital Key 3.0 specification enables smartphones
-            and wearables to unlock and start vehicles using NFC, BLE, and UWB (Ultra-Wideband)
-            transports. The protocol uses ECDH P-256 for key agreement and ECDSA P-256 for
-            authentication &mdash; both quantum-vulnerable. A PQC migration of{' '}
+            The Car Connectivity Consortium (CCC) Digital Key specification (this section describes
+            release 3.0; versions 3.1.6 and 4.1.0 are now offered) enables smartphones and wearables
+            to unlock and start vehicles using NFC, BLE, and UWB (Ultra-Wideband) transports. The
+            protocol uses ECDH P-256 for key agreement and ECDSA P-256 for authentication &mdash;
+            both quantum-vulnerable. A PQC migration of{' '}
             <InlineTooltip term="CCC Digital Key">CCC Digital Key</InlineTooltip> would reach every
             vehicle, phone and wearable that implements the standard.
           </p>
@@ -1015,7 +1023,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-3 font-medium text-foreground">BLE 5.0</td>
-                  <td className="text-right py-2 px-3">512 B/PDU</td>
+                  <td className="text-right py-2 px-3">
+                    512 B per attribute (251 B per link-layer PDU)
+                  </td>
                   <td className="text-right py-2 px-3">&lt;2 s</td>
                   <td className="py-2 px-3">
                     <span className="text-status-warning font-medium">Marginal</span>
@@ -1030,12 +1040,16 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                   <td className="text-right py-2 px-3">127 B</td>
                   <td className="text-right py-2 px-3">&lt;100 ms</td>
                   <td className="py-2 px-3">
-                    <span className="text-status-warning font-medium">Marginal</span>
+                    <span className="text-status-warning font-medium">
+                      Not used for the key exchange
+                    </span>
                   </td>
                   <td className="py-2 px-3 text-muted-foreground">
-                    The 127 B payload is this table&rsquo;s planning value. An ML-KEM-768
-                    encapsulation key (1,184 B) or ciphertext (1,088 B; FIPS 203 Table 3) is larger,
-                    so an exchange would have to be fragmented
+                    In Digital Key, UWB does secure ranging with keys derived from the
+                    authentication handshake and does not carry the key exchange. The 127 B payload
+                    is this table&rsquo;s planning value. An ML-KEM-768 encapsulation key (1,184 B)
+                    or ciphertext (1,088 B; FIPS 203 Table 3) is larger, so an exchange would have
+                    to be fragmented
                   </td>
                 </tr>
               </tbody>
@@ -1049,13 +1063,14 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             resulting ciphertext requires another 1,088 B. A car and phone that support only short
             APDUs need 5 fragments for the key and 5 more for the ciphertext, 10 in all, because the
             two travel as separate messages; APDUs with extended length fields (which ICAO Doc
-            9303-11 requires for large cryptographic objects) avoid the split where both sides
-            support them. Each extra fragment adds time that depends on the phone, the NFC
-            controller and the vehicle, so measure it on your own hardware; it can push the total
-            NFC transaction time beyond the 500 ms planning value used here for &ldquo;tap and
-            go&rdquo; unlock. Solutions under investigation include extended-length APDUs (supported
-            by some NFC controllers but not all smartphones), pre-cached key material, and hybrid
-            protocols where NFC bootstraps a BLE connection for the PQC handshake.
+            9303-11, a standard for electronic passports, requires for large cryptographic objects)
+            avoid the split where both sides support them. Each extra fragment adds time that
+            depends on the phone, the NFC controller and the vehicle, so measure it on your own
+            hardware; it can push the total NFC transaction time beyond the 500 ms planning value
+            used here for &ldquo;tap and go&rdquo; unlock. Solutions under investigation include
+            extended-length APDUs (supported by some NFC controllers but not all smartphones),
+            pre-cached key material, and hybrid protocols where NFC bootstraps a BLE connection for
+            the PQC handshake.
           </p>
 
           <h3 className="type-block-title">Owner-to-Friend Key Sharing Flow</h3>
@@ -1077,9 +1092,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </span>
                 <p>
                   <strong className="text-foreground">Friend&rsquo;s device enrolls</strong> &mdash;
-                  Friend&rsquo;s phone generates an ephemeral key pair, signs an enrollment request,
-                  and sends it to the OEM key server. The server issues a time-limited digital key
-                  credential signed by the OEM CA.
+                  Friend’s phone generates a digital key pair, the owner’s device signs (approves)
+                  the friend’s public key, and the necessary approvals are obtained from the vehicle
+                  OEM server.
                 </p>
               </div>
               <div className="flex items-start gap-3">
@@ -1088,9 +1103,10 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </span>
                 <p>
                   <strong className="text-foreground">Vehicle verifies credential</strong> &mdash;
-                  On first NFC/BLE tap, the vehicle verifies the friend&rsquo;s credential against
-                  the OEM CA chain and the owner&rsquo;s access policy. All signatures must be PQC
-                  to prevent a CRQC from forging shared keys after the fact.
+                  On first NFC/BLE contact, the vehicle verifies the approvals on the friend&rsquo;s
+                  key, including the owner&rsquo;s signature, and the owner&rsquo;s access policy.
+                  All signatures must be PQC, because once a CRQC exists an attacker could forge new
+                  shared keys that the vehicle would still accept.
                 </p>
               </div>
               <div className="flex items-start gap-3">
@@ -1130,17 +1146,18 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             The regulatory backdrop is <strong>UNECE WP.29 R155 / R156</strong>. R155 paragraph
             7.3.1 requires the manufacturer to hold a valid Certificate of Compliance for the Cyber
             Security Management System (CSMS) relevant to the vehicle type being approved, with a
-            carve-out for type approvals before 1 July 2024; R156 paragraph 3.5 requires the
-            Certificate of Compliance for the Software Update Management System (SUMS) to accompany
-            the application for approval. R155 paragraph 7.3.8 requires cryptographic modules to be
-            in line with consensus standards, or the manufacturer to justify their use; it does not
-            mention post-quantum cryptography. These are UN Regulations, and each market applies
-            them through its own type-approval rules. In the EU, for example, Regulation (EU)
-            2019/2144 (Annex II, item D4, &ldquo;Protection of vehicle against cyberattacks&rdquo;)
-            sets 6 July 2022 as the date from which EU type-approval of new vehicle types can be
-            refused on that requirement and 7 July 2024 as the date from which registration of new
-            vehicles that do not comply can be prohibited, for the vehicle categories marked in that
-            table. This module does not state other markets&rsquo; dates: check the type-approval
+            carve-out for type approvals first issued before 1 July 2024 for categories M, N and O,
+            and before 1 July 2029 for category L; R156 paragraph 3.5 requires the Certificate of
+            Compliance for the Software Update Management System (SUMS) to accompany the application
+            for approval. R155 paragraph 7.3.8 requires cryptographic modules to be in line with
+            consensus standards, or the manufacturer to justify their use; it does not mention
+            post-quantum cryptography. These are UN Regulations, and each market applies them
+            through its own type-approval rules. In the EU, for example, Regulation (EU) 2019/2144
+            (Annex II, item D4, &ldquo;Protection of vehicle against cyberattacks&rdquo;) sets 6
+            July 2022 as the date from which EU type-approval of new vehicle types can be refused on
+            that requirement and 7 July 2024 as the date from which registration of new vehicles
+            that do not comply can be prohibited, for the vehicle categories marked in that table.
+            This module does not state other markets&rsquo; dates: check the type-approval
             authority.
           </p>
 
@@ -1153,8 +1170,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             is a self-assessment that TISAX does not use for results, AL 2 is a plausibility check
             and AL 3 is a comprehensive verification (ENX TISAX Participant Handbook). The result is
             issued as labels tied to the assessment objectives a partner asks for, such as
-            information security, data protection or prototype protection; for example, &ldquo;Info
-            high&rdquo; maps to AL 2 and &ldquo;Info very high&rdquo; to AL 3, and labels are valid
+            information security, data protection or prototype protection; for example,
+            “Confidential” maps to AL 2 and “Strictly confidential” to AL 3, and labels are valid
             for three years. Cryptography enters through the ISA catalog&rsquo;s own control (5.1.1
             in ISA2027.1): how the use of cryptographic procedures is managed, with a concept
             covering methods, key strengths and the key lifecycle. ISA2027.1 contains no
@@ -1289,7 +1306,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <li>ISO/SAE 21434:2021 &mdash; Road Vehicles Cybersecurity Engineering</li>
                 <li>ISO 21448 (SOTIF) &mdash; Safety of the Intended Functionality</li>
                 <li>
-                  SAE J3016:2021 &mdash; Levels of Driving Automation (L0&ndash;L5 classification)
+                  SAE J3016 (revised September 2026) — Levels of Driving Automation (L0&ndash;L5
+                  classification)
                 </li>
                 <li>SAE J3101 &mdash; Hardware-Protected Security for Ground Vehicles</li>
               </ul>
@@ -1304,7 +1322,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                   first published September 2022; FAQ version 2.2, October 2026)
                 </li>
                 <li>
-                  EU C-ITS Certificate Policy, Release 3.0 (May 2024) &mdash; Common Criteria
+                  EU C-ITS Certificate Policy, Release 3.1 (June 2026) &mdash; Common Criteria
                   requirements for V2X cryptographic modules
                 </li>
               </ul>
@@ -1313,7 +1331,10 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               <h3 className="type-block-title">In-Vehicle Networks</h3>
               <ul className="space-y-1 list-disc list-inside">
                 <li>ISO 11898-1:2024 &mdash; CAN, CAN FD and CAN XL (up to 2,048 B)</li>
-                <li>ISO 10681:2010 &mdash; FlexRay communication</li>
+                <li>
+                  ISO 17458:2013 — FlexRay communications system; ISO 10681:2010 — FlexRay transport
+                  and network layer
+                </li>
                 <li>IEEE 802.3 100BASE-T1/1000BASE-T1 &mdash; Automotive Ethernet</li>
                 <li>AUTOSAR SecOC &mdash; Secure Onboard Communication</li>
               </ul>
@@ -1342,7 +1363,10 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                   XMSS^MT); authentication of firmware updates for constrained devices is a use that
                   may fit
                 </li>
-                <li>CCC Digital Key 3.0 &mdash; Car Connectivity Consortium</li>
+                <li>
+                  CCC Digital Key (3.0; versions 3.1.6 and 4.1.0 are now offered) &mdash; Car
+                  Connectivity Consortium
+                </li>
                 <li>ISO 14443 &mdash; NFC proximity card standard (car key transport)</li>
               </ul>
             </div>

@@ -13,7 +13,7 @@ export const CRYPTO_TOOLTIPS = {
   ed25519: {
     title: 'Ed25519',
     description:
-      'Modern elliptic curve used by Solana. Offers strong security, fast signature generation, and resistance to side-channel attacks.',
+      'Signature scheme used by Solana, built on the edwards25519 curve. Offers strong security, fast signature generation, and more resilience to side-channel attacks, though implementations still need defenses.',
   },
 
   // Hash Functions
@@ -25,7 +25,7 @@ export const CRYPTO_TOOLTIPS = {
   pbkdf2: {
     title: 'PBKDF2 (Password-Based Key Derivation Function 2)',
     description:
-      'Derives a secure cryptographic key from a password (seed) and salt. It applies a hash function (HMAC-SHA512 in BIP39) many times to slow down brute-force attacks.',
+      'Derives a secure cryptographic key from a password (in BIP39, the mnemonic phrase) and salt. It applies a hash function (HMAC-SHA512 in BIP39) many times to slow down brute-force attacks.',
   },
   ripemd160: {
     title: 'RIPEMD-160',
@@ -59,7 +59,7 @@ export const CRYPTO_TOOLTIPS = {
   bip32: {
     title: 'BIP32',
     description:
-      'Hierarchical Deterministic wallet standard. Allows deriving multiple keys from a single seed using a tree structure.',
+      'Hierarchical Deterministic wallet standard. Allows deriving multiple keys from a single seed using a tree structure. A hardened step, marked with an apostrophe, needs the parent private key; a non-hardened step can also start from the parent public key.',
   },
   bip39: {
     title: 'BIP39',
@@ -74,7 +74,7 @@ export const CRYPTO_TOOLTIPS = {
   slip0010: {
     title: 'SLIP-0010',
     description:
-      "HD wallet key derivation standard for Ed25519 (and other curves). Unlike BIP-32 which was designed for secp256k1, SLIP-0010 supports Ed25519 by using HMAC-SHA512 with hardened derivation only (all path components must use hardened indices, e.g. m/44'/501'/0'/0'). Solana wallets use path m/44'/501'/0'/0' per SLIP-0044. The 64 B HMAC output is split: left 32 B → Ed25519 private key (seed; the signing scalar is derived from it by SHA-512), right 32 B → chain code for further derivation.",
+      "HD wallet key derivation standard for Ed25519 (and other curves). Unlike BIP-32 which was designed for secp256k1, SLIP-0010 supports Ed25519 by using HMAC-SHA512 with hardened derivation only (all path components must use hardened indices, e.g. m/44'/501'/0'/0'). Solana wallets commonly use path m/44'/501'/0'/0', where 501 is the coin type that SLIP-0044 gives to Solana. The 64 B HMAC output is split: left 32 B → Ed25519 private key (seed; the signing scalar is derived from it by SHA-512), right 32 B → chain code for further derivation.",
   },
 
   // Signatures
@@ -130,7 +130,7 @@ export const CRYPTO_TOOLTIPS = {
   recentBlockhash: {
     title: 'Recent Blockhash',
     description:
-      'Recent block hash included in Solana transactions for deduplication and expiration. Transactions expire after ~60 seconds (150 blocks × ~400ms block time). Using a stale blockhash causes the transaction to be rejected by validators.',
+      'Recent block hash included in Solana transactions for deduplication and expiration. Transactions expire after about 30 seconds (150 blocks at the 200ms target slot time; it was 400ms until 2026). Using a stale blockhash causes the transaction to be rejected by validators.',
   },
   pda: {
     title: 'Program-Derived Address (PDA)',
@@ -150,7 +150,7 @@ export const CRYPTO_TOOLTIPS = {
   compactu16: {
     title: 'Compact-u16 Encoding',
     description:
-      "Solana's variable-length integer encoding for counts up to 65,535. Values 0–127 are encoded in 1 byte. Values 128–16,383 use 2 B with the MSB of the first byte set as a continuation flag. Values 16,384–65,535 use 3 B. This is distinct from standard LEB128 — Solana's variant is little-endian with a different bit layout. Used for account key counts, instruction counts, and data lengths in the wire format.",
+      "Solana's variable-length integer encoding for counts up to 65,535. Values 0–127 are encoded in 1 byte. Values 128–16,383 use 2 B with the MSB of the first byte set as a continuation flag. Values 16,384–65,535 use 3 B. It has the same layout as unsigned LEB128, limited to 16-bit values. Used for account key counts, instruction counts, and data lengths in the wire format.",
   },
   anchorDiscriminator: {
     title: 'Anchor Discriminator',

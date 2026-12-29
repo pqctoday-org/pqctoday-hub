@@ -30,7 +30,8 @@ export const SETTLEMENT_RAILS: SettlementRail[] = [
     label: 'Swift messaging (FIN / ISO 20022)',
     description:
       'Cross-border instruction messaging between correspondent institutions. Not itself a settlement system — it moves the instruction, not the money.',
-    classical: 'TLS + PKI-based message authentication; controls 2.1/2.4/2.5A/2.6 of the CSCF',
+    classical:
+      "TLS + PKI-based message authentication; controls 2.1/2.4/2.5A/2.6 of Swift's Customer Security Controls Framework (CSCF)",
     dataLifetime:
       'Instruction metadata is commercially sensitive for years; sanctions and AML records are retained far longer.',
     pqcPosture:
@@ -67,7 +68,7 @@ export const SETTLEMENT_RAILS: SettlementRail[] = [
 export const KEY_BLOCK_FACTS = {
   what: 'A key block wraps a cryptographic key together with its usage attributes, so a key issued for one purpose cannot be repurposed. The attribute binding is the security property — not the encryption alone.',
   controlVector:
-    'Sometimes called a key control vector (CV): every operation outside the declared usage fails. EPC 342-08 notes this only works if all parties use compatible CVs with the same certified TRSMs enforcing the policy.',
+    'The usage information is sometimes called the key control vector (CV): every operation outside the declared usage fails. EPC 342-08 notes that the control vector method only works if all parties use compatible CVs with the same certified tamper-resistant security modules (TRSMs) enforcing the policy.',
   currentStandard: 'ANSI X9.143',
   supersededStandard: 'ANSI X9 TR-31',
   supersessionNote:
@@ -143,7 +144,8 @@ export const SECTOR_BODIES: SectorBody[] = [
     label: 'Europol Quantum Safe Financial Forum',
     jurisdiction: 'European Union',
     libraryRef: 'Europol-QSFF-Call-to-Action-2025',
-    contribution: 'Call to action; convenes European financial institutions and law enforcement.',
+    contribution:
+      'Call to action, followed in 2026 by reports on prioritising migration work and on coordinated sector action; convenes European financial institutions and law enforcement.',
   },
   {
     id: 'fs-isac',
@@ -157,7 +159,8 @@ export const SECTOR_BODIES: SectorBody[] = [
     label: 'MAS Quantum Advisory',
     jurisdiction: 'Singapore',
     libraryRef: 'SG-MAS-Quantum-Advisory-2024',
-    contribution: 'Supervisory advisory on quantum cybersecurity risk.',
+    contribution:
+      'Supervisory advisory (2024) on quantum cybersecurity risk. In November 2026 MAS consulted on migration guidance and timelines, with critical systems to be completed by 31 December 2030.',
   },
   {
     id: 'dora',
@@ -181,7 +184,7 @@ export const SECTOR_BODIES: SectorBody[] = [
     jurisdiction: 'European Union',
     libraryRef: 'EU-NIS-CG-Roadmap-v1.1',
     contribution:
-      'Commission Recommendation-derived roadmap addressed to Member States: national transition strategies by end-2026, high-risk use cases transitioned by end-2030. Horizontal EU policy — the word "financial" does not appear in it — that reaches EU banks through NIS2/DORA rather than as a payments-sector instrument, and sets no algorithm names or dates.',
+      'Commission Recommendation-derived roadmap addressed to Member States: national transition strategies by end-2026, high-risk use cases transitioned by end-2030. Horizontal EU policy — the word "financial" does not appear in it — that reaches EU banks through NIS2/DORA rather than as a payments-sector instrument, and names no algorithms.',
   },
 ]
 
@@ -201,6 +204,6 @@ export const EPC_CITED_EMERGING = [
   // 2026-08-01: it has now been read (local-evidence-cache/library/
   // EU-NIS-CG-Roadmap-v1.1.pdf) and is cited properly in SECTOR_BODIES
   // instead of sitting here as named-but-unread.
-  'US SEC Crypto Task Force — Post-Quantum Financial Infrastructure roadmap',
+  'Public submission to the US SEC Crypto Task Force: Post-Quantum Financial Infrastructure Framework',
   'ETSI TR 103 967 — Impact of Quantum Computing on Symmetric Cryptography',
 ]

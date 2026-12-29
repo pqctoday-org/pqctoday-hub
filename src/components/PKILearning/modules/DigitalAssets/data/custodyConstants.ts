@@ -660,7 +660,7 @@ export const TRANSACTION_FLOW_STEPS: TransactionFlowStep[] = [
     step: 6,
     title: 'Transaction Construction',
     description:
-      'The signed transaction is assembled into the chain-specific format (Bitcoin PSBT, Ethereum RLP, Solana Transaction) with the signature attached. Transaction hash is computed for tracking.',
+      'The signed transaction is assembled into the chain-specific format (a raw Bitcoin transaction taken from the finished PSBT, Ethereum RLP, Solana Transaction) with the signature attached. Transaction hash is computed for tracking.',
     activeLayerId: 'network-broadcast',
     cryptoOperations: [
       'Transaction serialization (RLP/PSBT)',

@@ -489,7 +489,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <li>
             <strong>Phase 3 — MPC &amp; Threshold:</strong> Keep classical threshold for L1 output
             wrapped in Phase 1 PQ channels/backups; evaluate separated ML-DSA member auth or
-            smart-account multisig until NIST IR 8214C / threshold standards mature.
+            smart-account multisig until threshold standards mature (NIST IR 8214C is only the call
+            for such schemes).
           </li>
           <li>
             <strong>Phase 4 — Crypto Agility &amp; Evidence:</strong> Keep algorithm choice in
@@ -572,7 +573,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
               <Link to="/learn/stateful-signatures" className="text-primary hover:underline">
                 Stateful Signatures
               </Link>
-              ) must never be restored twice (RFC 10033).
+              ) must never be restored twice, because signing again with a one-time key that was
+              already used allows forgeries (RFC 10033).
             </p>
           </div>
           <div className="border-t border-border pt-4 space-y-1.5">

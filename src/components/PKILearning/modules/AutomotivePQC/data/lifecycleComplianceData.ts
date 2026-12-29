@@ -168,7 +168,7 @@ export const AUTOMOTIVE_HSM_TIERS: AutomotiveHSMTier[] = [
       'Vendor hardware security profile (SHE-class module): the profile, scope and version come from the SoC vendor, so check its datasheet and certificates',
     fipsLevel: 'N/A (automotive-grade, not FIPS)',
     pqcSupport: 'Limited — depends on SoC vendor (NXP S32G, Infineon AURIX TC4x)',
-    typicalVendors: ['NXP S32G (HSE)', 'Infineon AURIX TC4x (HSM)', 'Renesas R-Car (ICUMHA)'],
+    typicalVendors: ['NXP S32G (HSE)', 'Infineon AURIX TC4x (CSRM/CSS)', 'Renesas R-Car (ICUMHA)'],
     keyTypes: [
       'OTA verification key',
       'Inter-ECU auth keys',

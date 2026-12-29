@@ -577,7 +577,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
           handle: btcLeafHandle,
           family: 'ecdsa',
           role: 'private',
-          label: 'BTC Node (m/44/0/0/0/0)',
+          label: "BTC Node (m/44'/0'/0'/0/0)",
           generatedAt: new Date().toISOString(),
         })
 

@@ -36,10 +36,11 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
         </h2>
         <p className="text-foreground/80 leading-relaxed">
           Blockchains are fundamentally cryptographic systems. Every transaction is authorized by a{' '}
-          <InlineTooltip term="Digital Signature">digital signature</InlineTooltip>, every address
-          is derived from a public key (Bitcoin and Ethereum hash it; Solana uses the key itself),
-          and every wallet generates its keys from elliptic curve mathematics. There is no central
-          authority — cryptography alone establishes ownership and prevents fraud.
+          <InlineTooltip term="Digital Signature">digital signature</InlineTooltip>, a user address
+          normally comes from a public key (Ethereum and older Bitcoin formats hash it; Bitcoin
+          Taproot and Solana show a key directly), and every wallet generates its keys from elliptic
+          curve mathematics. There is no central authority: signatures prove who controls a key, and
+          the rules of the network prevent double spending.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
           <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
@@ -61,7 +62,10 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
             <div className="type-block-title text-warning mb-1">Address Derivation</div>
             <ul className="text-xs text-muted-foreground space-y-1">
-              <li>Bitcoin and Ethereum hash the public key; Solana&apos;s address is the key</li>
+              <li>
+                Ethereum and older Bitcoin addresses hash the public key; Bitcoin Taproot and Solana
+                addresses show a key directly
+              </li>
               <li>Each chain uses a different derivation pipeline</li>
               <li>HD wallets generate unlimited addresses from one seed</li>
             </ul>
@@ -79,8 +83,8 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           Blockchain private keys are random 256-bit numbers. The corresponding public key is
           derived via scalar multiplication on an{' '}
           <InlineTooltip term="Elliptic Curve Cryptography">elliptic curve</InlineTooltip> — a
-          one-way trapdoor function that is easy to compute forward but computationally infeasible
-          to reverse. Two curves dominate:
+          one-way function that is easy to compute forward but computationally infeasible to
+          reverse. Two curves dominate:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
@@ -89,9 +93,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
             </div>
             <p className="text-xs text-muted-foreground">
               Used by Bitcoin and Ethereum. Defined in SEC 2 (Certicom, 2010). 128-bit security
-              level. Public keys are 33 B (compressed) or 65 B (uncompressed). Signatures use{' '}
-              <CryptoTerm term="ecdsa" />; Bitcoin Taproot (P2TR) spends use Schnorr signatures
-              (BIP-340) on the same curve.
+              level. Public keys are 33 B (compressed), 65 B (uncompressed), or 32 B (x coordinate
+              only) in Bitcoin Taproot. Signatures use <CryptoTerm term="ecdsa" />; Bitcoin Taproot
+              (P2TR) spends use Schnorr signatures (BIP-340) on the same curve.
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
@@ -99,10 +103,11 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
               <CryptoTerm term="ed25519" />
             </div>
             <p className="text-xs text-muted-foreground">
-              Used by Solana. Defined in RFC 8032. Twisted Edwards curve with 128-bit security. 32 B
-              public keys. Signatures use <CryptoTerm term="eddsa" />, which derives each
-              signature&apos;s nonce by hashing a secret part of the key together with the message,
-              so signing needs no random number generator.
+              Used by Solana. Defined in RFC 8032. Signature scheme on the twisted Edwards curve
+              edwards25519, with about 128-bit security. 32 B public keys. Signatures use{' '}
+              <CryptoTerm term="eddsa" />, which derives each signature&apos;s nonce by hashing a
+              secret part of the key together with the message, so signing needs no random number
+              generator.
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
@@ -128,9 +133,10 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           <Wallet size={20} /> Address Derivation Across Chains
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
-          The same mathematical operation (private key &times; generator point = public key) is just
-          the first step. Each blockchain then applies a different hashing and encoding pipeline to
-          derive the final address:
+          The same mathematical operation (private key &times; generator point = public key, where
+          Ed25519 first hashes the private key to get the multiplier) is just the first step. Each
+          blockchain then applies a different hashing and encoding pipeline to derive the final
+          address:
         </p>
         <div className="bg-muted/50 rounded-lg p-4 border border-border font-mono text-sm space-y-3">
           <div>
@@ -157,8 +163,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           </div>
         </div>
         <p className="text-xs text-muted-foreground mt-3">
-          Bitcoin uses a double-hash (SHA-256 then RIPEMD-160) to produce a 20 B hash before
-          encoding. Ethereum uses Keccak-256 (note: this is the original Keccak submission, not the
+          Bitcoin addresses that start with 1 hash the key twice (SHA-256, then RIPEMD-160) to get a
+          20 B hash before encoding, while Taproot addresses (bc1p) encode a 32 B public key
+          directly. Ethereum uses Keccak-256 (note: this is the original Keccak submission, not the
           NIST SHA3-256 standard — they differ in padding). Solana is the simplest: the 32 B Ed25519
           public key is directly Base58-encoded as the address.
         </p>
@@ -182,9 +189,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           <div className="flex items-start gap-2">
             <span className="text-muted-foreground font-mono text-xs mt-0.5">1.</span>
             <span className="text-foreground/80">
-              <strong className="text-primary">Hash the message</strong> — Bitcoin: double SHA-256.
-              Ethereum: Keccak-256. Solana (Ed25519): the message is signed directly (hashing is
-              internal to EdDSA).
+              <strong className="text-primary">Hash the message</strong> — Bitcoin: double SHA-256
+              for ECDSA, or a tagged SHA-256 hash for Taproot. Ethereum: Keccak-256. Solana
+              (Ed25519): the message is signed directly (hashing is internal to EdDSA).
             </span>
           </div>
           <div className="flex items-start gap-2">
@@ -211,8 +218,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
               <strong className="text-accent">Ethereum special case</strong> — ECDSA signatures
               include a <CryptoTerm term="recoveryParam" />, allowing the signer&apos;s public key
               (and therefore address) to be recovered from the signature itself. This is why
-              Ethereum transactions don&apos;t need to include the sender&apos;s public key. EIP-155
-              also puts the chain ID into v, to stop replay on another chain.
+              Ethereum transactions don&apos;t need to include the sender&apos;s public key. In
+              older transactions EIP-155 also puts the chain ID into v, to stop replay on another
+              chain; newer typed transactions carry the chain ID in its own field.
             </span>
           </div>
         </div>
@@ -229,9 +237,9 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
           Rather than managing separate private keys for each address,{' '}
           <InlineTooltip term="HD Wallet">Hierarchical Deterministic (HD) wallets</InlineTooltip>{' '}
           derive an unlimited number of keys from a single seed. The <CryptoTerm term="bip39" />{' '}
-          standard converts random entropy into a 24-word mnemonic phrase for human-readable backup.{' '}
-          <CryptoTerm term="bip32" /> defines the tree derivation, and <CryptoTerm term="bip44" />{' '}
-          standardizes the path structure across chains.
+          standard converts random entropy into a mnemonic phrase of 12 to 24 words for
+          human-readable backup. <CryptoTerm term="bip32" /> defines the tree derivation, and{' '}
+          <CryptoTerm term="bip44" /> standardizes the path structure across chains.
         </p>
 
         <HDWalletFlowDiagram />
@@ -259,7 +267,10 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
                   {DERIVATION_PATH_EXPLANATIONS.bitcoin.path}
                 </td>
                 <td className="p-2">BIP-32 / BIP-44</td>
-                <td className="p-2 text-xs">Coin type 0, supports non-hardened child keys</td>
+                <td className="p-2 text-xs">
+                  Coin type 0, supports non-hardened child keys. This path is for older addresses
+                  (1...); SegWit addresses (bc1q) use BIP-84 paths that start with m/84&apos;
+                </td>
               </tr>
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium text-foreground">Ethereum</td>
@@ -278,7 +289,7 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
                   <CryptoTerm term="slip0010" />
                 </td>
                 <td className="p-2 text-xs">
-                  All segments hardened — Ed25519 does not support non-hardened derivation
+                  All segments hardened — SLIP-0010 supports only hardened derivation for Ed25519
                 </td>
               </tr>
             </tbody>

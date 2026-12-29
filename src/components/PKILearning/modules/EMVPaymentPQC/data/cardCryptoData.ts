@@ -260,7 +260,7 @@ export const CERT_CHAIN_COMPARISONS: CertChainComparison[] = [
     algorithm: 'fn-dsa-512',
     label: 'FN-DSA-512 (FIPS 206 in development)',
     description:
-      'Hash-and-sign lattice scheme with compact signatures, giving the smallest footprint of the post-quantum chains compared here. In its March 2024 position statement EMVCo named no post-quantum algorithm for EMV cards; the card-side evidence is research (IDEMIA, 2022: Falcon or Dilithium in the certificates of a banking-card prototype). NIST lists FIPS 206 as in development (checked 29 October 2026). The certificate sizes here are estimates for key, signature and other fields; EMV has not defined a post-quantum certificate format.',
+      'Hash-and-sign lattice scheme with compact signatures, giving the smallest footprint of the post-quantum chains compared here. In its March 2024 position statement EMVCo named no post-quantum algorithm for EMV cards; early card-side evidence was research (IDEMIA, 2022: Falcon or Dilithium in the certificates of a banking-card prototype), and in October 2026 IDEMIA announced a first EMVCo-certified card platform with post-quantum algorithms. NIST lists FIPS 206 as in development (checked 29 October 2026). The certificate sizes here are estimates for key, signature and other fields; EMV has not defined a post-quantum certificate format.',
     fipsStatus: 'FIPS 206 (in development \u2014 not yet published)',
     levels: [
       {
@@ -382,7 +382,7 @@ export const CARD_CHIP_FINDINGS: CardChipFinding[] = [
     id: 'emvco-position',
     label: 'EMVCo named no algorithm in 2024',
     statement:
-      'EMVCo’s position statement (8 March 2024, published September 2024) names no post-quantum algorithm. Its Security Working Group says it will monitor and support standards development of quantum-resistant solutions. It published a second statement on 24 August 2026, which this lesson has not reviewed.',
+      'EMVCo’s position statement (8 March 2024, published September 2024) names no post-quantum algorithm. Its Security Working Group says it will monitor and support standards development of quantum-resistant solutions. Its second statement, of 24 August 2026, looks deeper at the quantum timeline.',
     libraryRef: 'EMVCo-Quantum-Position-Statement',
     source: 'EMVCo Position Statement: Quantum Computing and EMV Chip Cryptography',
   },

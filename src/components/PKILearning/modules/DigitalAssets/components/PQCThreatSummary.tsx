@@ -49,7 +49,7 @@ export const PQCThreatSummary: React.FC = () => {
                 </td>
                 <td className="p-3">
                   Shor's algorithm breaks ECDLP, and with it both ECDSA and Schnorr signatures.
-                  Every early P2PK output shows its public key on-chain.
+                  Every early P2PK (pay to public key) output shows its public key on-chain.
                 </td>
                 <td className="p-3 space-y-1">
                   <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-warning/20 text-warning">
@@ -64,8 +64,8 @@ export const PQCThreatSummary: React.FC = () => {
                 <td className="p-3 font-medium text-foreground">Ethereum</td>
                 <td className="p-3 font-mono text-xs">secp256k1 ECDSA + BLS12-381</td>
                 <td className="p-3">
-                  All accounts that have transacted expose public keys. Validator BLS signatures
-                  also vulnerable.
+                  All ordinary accounts that have sent a transaction expose their public keys.
+                  Validator BLS signatures also vulnerable.
                 </td>
                 <td className="p-3 space-y-1">
                   <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-accent/20 text-accent">
@@ -82,8 +82,9 @@ export const PQCThreatSummary: React.FC = () => {
                 <td className="p-3 font-medium text-foreground">Solana</td>
                 <td className="p-3 font-mono text-xs">Ed25519 EdDSA</td>
                 <td className="p-3">
-                  Shor's algorithm breaks Ed25519. A keypair wallet's address is its public key, so
-                  it is always exposed.
+                  Shor&apos;s algorithm breaks Ed25519, and also the BLS12-381 signatures that
+                  validators vote with. A keypair wallet's address is its public key, so it is
+                  always exposed.
                 </td>
                 <td className="p-3 space-y-1">
                   <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-warning/20 text-warning">
@@ -172,9 +173,9 @@ export const PQCThreatSummary: React.FC = () => {
               the underlying secp256k1 key retains authority. The Ethereum Foundation&apos;s
               post-quantum plan (as of 23 December 2026) targets the first half of 2027: validators
               sign with hash-based XMSS in place of BLS on test networks, accounts would sign with
-              the hash-based leanSPHINCS inside EIP-8141 frame transactions, hash-based leanDA
-              commitments would replace KZG, and EIP-7851, a draft scheduled for the Hegotá upgrade,
-              would let accounts retire their ECDSA keys.
+              the hash-based leanSPHINCS inside EIP-8141 frame transactions, and EIP-7851, a draft
+              scheduled for the Hegotá upgrade, would let accounts retire their ECDSA keys.
+              Hash-based leanDA commitments would replace KZG in a later fork.
             </p>
             <div className="flex flex-wrap gap-2">
               <a
@@ -224,13 +225,15 @@ export const PQCThreatSummary: React.FC = () => {
             <p className="text-xs text-muted-foreground leading-relaxed">
               The core challenge is structural: Solana addresses <em>are</em> Ed25519 public keys —
               there is no hash layer to hide behind. The Solana Foundation&apos;s plan (3 December
-              2026) targets 31 March 2027 for post-quantum asset security: a native program where
-              holders pre-register recovery keys under Falcon-512, ML-DSA-44 or SLH-DSA-128s, and
-              Ed25519-PoKoS, a zero-knowledge proof of ownership for seed-derived keys that stays
-              usable after a curve break. Quantumglow, a hash-based consensus upgrade replacing
-              BLS12-381, is targeted for the end of 2027. An earlier Falcon syscall proposal,
-              SIMD-0461, was closed by its author on 2026-06-17. The recovery-key code is public but
-              is still an unaudited demo; the PQC Defense workshop step shows how it works.
+              2026, sped up on 17 December) targets February 2027 for ML-DSA-44 signatures on
+              mainnet and for a first layer of post-quantum consensus safety (SIMD-0772, a draft).
+              It also includes a native program where holders pre-register recovery keys under
+              Falcon-512, ML-DSA-44 or SLH-DSA-128s, and Ed25519-PoKoS, a zero-knowledge proof of
+              ownership for seed-derived keys that stays usable after a curve break. Quantumglow, a
+              hash-based consensus upgrade replacing BLS12-381, is targeted for the end of 2027. An
+              earlier Falcon syscall proposal, SIMD-0461, was closed by its author on 2026-06-17.
+              The recovery-key code is public but is still an unaudited demo; the PQC Defense
+              workshop step shows how it works.
             </p>
             <div className="flex flex-wrap gap-2">
               <a

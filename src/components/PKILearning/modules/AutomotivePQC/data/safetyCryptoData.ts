@@ -47,7 +47,7 @@ export const AUTOMOTIVE_FUNCTIONS: AutomotiveFunctionProfile[] = [
     quantumRisk:
       'Compromised steering ECU firmware could cause unintended steering input at speed.',
     pqcConstraint:
-      'Similar to braking — ML-DSA-44 verification fits timing. Torque command path uses symmetric auth (AES-CMAC), not affected by quantum.',
+      'Similar to braking — ML-DSA-44 verification fits timing. Torque command path uses symmetric auth (AES-CMAC), much less vulnerable to quantum attacks than public-key cryptography.',
     pqcDesignPattern:
       'PQC for firmware integrity (boot-time), AES-CMAC for real-time torque commands (quantum-safe symmetric).',
   },

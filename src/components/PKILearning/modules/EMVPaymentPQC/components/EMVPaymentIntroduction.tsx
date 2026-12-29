@@ -159,7 +159,9 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-3 text-center">
-            Every transaction traverses this chain. Cryptography protects each link.
+            The four parties are the cardholder, the merchant, the acquirer (the merchant&apos;s
+            bank) and the issuer (the cardholder&apos;s bank); the network connects them. Every
+            transaction traverses this chain. Cryptography protects each link.
           </p>
         </div>
         <SectionQuestions section="emv-ecosystem" />
@@ -180,15 +182,16 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           verifies the chain up to it, so it can authenticate the card without contacting the
           issuer. In SDA the card presents Signed Static Application Data, signed once by the issuer
           and identical on every transaction; in DDA and CDA the card signs fresh data with its own
-          key, and in CDA that signed data is the Signed Dynamic Application Data (SDAD).
+          key to produce the Signed Dynamic Application Data (SDAD), and in CDA that signature also
+          covers the transaction details.
         </p>
         <p className="text-sm text-muted-foreground border-l-2 border-border pl-3">
           <strong className="text-foreground">Scope of this model.</strong> The workshops use an RSA
           profile as a modeling simplification, at EMV&rsquo;s limit of 1984 bits (248 B). EMV is
           not RSA-only: EMV Book 2 v4.4 adds XDA (Extended Data Authentication), an elliptic-curve
           method for contact cards (EC-SDSA, a Schnorr signature, on curve P-256), and the
-          contactless Kernel 8 in Book E uses elliptic-curve key agreement (blinded Diffie-Hellman)
-          with an AES-based MAC (
+          contactless Kernel 8 (specified in Book C-8, with its cryptography in Book E) uses
+          elliptic-curve key agreement (blinded Diffie-Hellman) with an AES-based MAC (
           <Link to="/library?ref=EMVCo-JCF-Webinar-2024" className="text-primary hover:underline">
             EMVCo, 2024
           </Link>
@@ -253,8 +256,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           acquirer and network to the issuer. The issuer verifies and responds with an{' '}
           <InlineTooltip term="ARPC">
             <strong className="text-foreground">ARPC</strong>
-          </InlineTooltip>
-          .
+          </InlineTooltip>{' '}
+          (Authorization Response Cryptogram).
         </p>
 
         <div className="glass-panel p-4 space-y-3">
@@ -314,7 +317,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <strong className="text-foreground">Token Service Provider (TSP)</strong>
           </InlineTooltip>
           . Each major network operates its own TSP: Visa Token Service (VTS), Mastercard MDES, and
-          Amex EST.
+          American Express Token Service (AETS).
         </p>
 
         <div className="glass-panel p-4">
@@ -355,17 +358,18 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <p className="text-muted-foreground">
           Card-not-present (CNP) transactions transmit card data over TLS to payment gateways.{' '}
           <InlineTooltip term="3-D Secure">
-            <strong className="text-foreground">3-D Secure 2.0</strong>
+            <strong className="text-foreground">EMV 3-D Secure 2.x</strong>
           </InlineTooltip>{' '}
-          (Visa Secure, Mastercard Identity Check) adds cardholder authentication: the merchant
-          sends the issuer data about the transaction, payment method and device, and the issuer may
-          require a challenge such as a one-time passcode, knowledge-based questions or biometrics
-          (EMVCo&rsquo;s public EMV 3DS overview). That overview names no cryptographic algorithm.
-          This module does not verify the signing details; open sources describe an issuer-signed
-          token that may use ES256 (ECDSA P-256) or PS256 (RSA-PSS), a P-256 Diffie-Hellman key
-          agreement for the challenge channel, and device information encrypted to the directory
-          server&apos;s public key. PCI SSC lists a separate PCI 3DS Core standard among its
-          standards; this module does not state what it covers or requires.
+          (current specification 2.3.1; Visa Secure, Mastercard Identity Check) adds cardholder
+          authentication: the merchant sends the issuer data about the transaction, payment method
+          and device, and the issuer may require a challenge such as a one-time passcode,
+          knowledge-based questions or biometrics (EMVCo&rsquo;s public EMV 3DS overview). That
+          overview names no cryptographic algorithm. This module does not verify the signing
+          details; open sources describe an issuer-signed token that may use ES256 (ECDSA P-256) or
+          PS256 (RSA-PSS), a P-256 Diffie-Hellman key agreement for the challenge channel, and
+          device information encrypted to the directory server&apos;s public key. PCI SSC lists a
+          separate PCI 3DS Core standard among its standards; this module does not state what it
+          covers or requires.
         </p>
 
         <div className="glass-panel p-4 space-y-2">
@@ -451,7 +455,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <div className="p-3 rounded-lg bg-status-error/10 border border-status-error/20">
           <p className="text-sm text-status-error">
             <strong>Illustrative vulnerability:</strong> The DUKPT symmetric derivation chain is
-            quantum-safe. In the fictional RSA-based remote key loading case this module models at{' '}
+            quantum-safe when it uses AES; older 3DES chains should move to AES. In the fictional
+            RSA-based remote key loading case this module models at{' '}
             <InlineTooltip term="KIF">
               <strong>Key Injection Facilities</strong>
             </InlineTooltip>
@@ -465,7 +470,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <p className="text-sm text-muted-foreground">
           <strong className="text-foreground">What certifies the device.</strong> PCI SSC assigns
-          and lists PTS approvals for HSMs and for POI devices (
+          and lists PIN Transaction Security (PTS) approvals for HSMs and for point-of-interaction
+          (POI) devices (
           <Link
             to="/library?ref=PCI-PTS-Listing-Field-Definitions"
             className="text-primary hover:underline"
@@ -605,8 +611,9 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
       >
         <p className="text-muted-foreground">
           No single authority sets the financial sector&rsquo;s post-quantum timetable. The nine
-          bodies below include global, regional and national ones, and which of them binds a given
-          institution depends on where it is regulated — not on where it operates.
+          bodies below include global, regional and national ones, and most of them issue guidance
+          that binds nobody, so which rules bind a given institution depends on where it is
+          regulated — not on where it operates.
         </p>
         <div className="space-y-2">
           {SECTOR_BODIES.map((b) => (
@@ -635,12 +642,12 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           <strong className="text-foreground">transition expectation</strong> for EU Member States —
           high-risk use cases transitioned by end-2030 — that reaches EU-regulated banks indirectly
           through NIS2 and DORA&rsquo;s cryptography rules, which expect firms to keep up with
-          advances in cryptanalysis. It is a Commission Recommendation, not a law, and it names no
-          algorithm. The Nacha roadmap (above) is a recommendation, not a mandate: an industry
-          alliance project team recommends that all requests for information and proposals require
-          vendors to be quantum-safe by 2030. Otherwise, the sector&rsquo;s pressure comes from
-          operational-resilience regulation and from harvest-now-decrypt-later exposure, not from a
-          compliance cliff.
+          advances in cryptanalysis. It is a roadmap of the NIS Cooperation Group that follows a
+          Commission Recommendation, not a law, and it names no algorithm. The Nacha roadmap (above)
+          is a recommendation, not a mandate: an industry alliance project team recommends that all
+          requests for information and proposals require vendors to be quantum-safe by 2030.
+          Otherwise, the sector&rsquo;s pressure comes from operational-resilience regulation and
+          from harvest-now-decrypt-later exposure, not from a compliance cliff.
         </p>
         <p className="text-sm text-muted-foreground border-l-2 border-border pl-3">
           <strong className="text-foreground">Out of scope.</strong> This module covers card
@@ -686,8 +693,8 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           for limited access to balances and recent transactions, and for low-value contactless
           payments), so SCA is not applied in every case. This describes the texts as adopted; the
           RTS has since been amended (for example by Delegated Regulation (EU) 2022/2360 on
-          account-information access) and EU payment-services legislation is under revision, so
-          check the current consolidated text.
+          account-information access) and the EU Payment Services Regulation that will replace part
+          of these rules was signed on 16 December 2026, so check the current consolidated text.
         </p>
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
           <h4 className="type-block-title">
@@ -787,7 +794,9 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4">
-          <h3 className="type-block-title mb-3">Payment Component Risk Summary</h3>
+          <h3 className="type-block-title mb-3">
+            Payment Component Risk Summary (years show the illustrative migration timeline)
+          </h3>
           <div className="divide-y divide-border">
             {MIGRATION_VECTORS.filter((v) => v.severity === 'critical' || v.severity === 'high')
               .slice(0, 6)
@@ -819,7 +828,9 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             <div className="type-stat text-status-warning">
               {MIGRATION_VECTORS.filter((v) => v.hndlExposure).length}
             </div>
-            <div className="text-xs text-muted-foreground">HNDL Exposed</div>
+            <div className="text-xs text-muted-foreground">
+              HNDL Exposed (of the 10 components in the Workshop)
+            </div>
           </div>
           <div className="glass-panel p-3 text-center">
             <div className="type-stat text-primary">
@@ -864,10 +875,11 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               <strong className="text-foreground">FN-DSA (Falcon, FIPS 206 in development):</strong>{' '}
               Compact signatures (666 B, a fixed padded size, vs ML-DSA&apos;s 2,420 B) make it
               attractive for constrained card chips on size alone. EMVCo&apos;s March 2024 position
-              statement named no post-quantum algorithm for EMV cards. It published a second
-              statement on 24 August 2026, which this lesson has not reviewed. The card-side
-              evidence is research, such as a 2022 IDEMIA prototype that tried Falcon and Dilithium
-              on a banking card
+              statement named no post-quantum algorithm for EMV cards. Its second statement, of 24
+              August 2026, looks deeper at the quantum timeline. Early card-side evidence was
+              research, such as a 2022 IDEMIA prototype that tried Falcon and Dilithium on a banking
+              card; in October 2026 IDEMIA Secure Transactions announced the first EMVCo-certified
+              payment card platform with access to post-quantum algorithms
             </li>
             <li>
               <strong className="text-foreground">Hybrid approach:</strong> Dual-signature cards

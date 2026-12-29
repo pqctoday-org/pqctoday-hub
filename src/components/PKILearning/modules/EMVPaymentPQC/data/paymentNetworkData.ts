@@ -53,7 +53,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
     },
     pqcPosture: 'published-guidance',
     pqcStance:
-      'Published guidance only: Visa Research lists quantum-safe payments as a focus area, and its stablecoin guidance calls for cryptographic inventory, agile key management, standards coordination and non-production testing. No card-network rollout commitment has been published.',
+      'Published guidance only: Visa says that where it still uses asymmetric encryption it is moving to quantum-resistant alternatives, and it has published a practical roadmap for its clients. Its stablecoin guidance calls for cryptographic inventory, agile key management, standards coordination and non-production testing. No card-network rollout commitment has been published.',
     pqcInitiatives: [
       'Visa Research lists quantum-safe payments as a Quantum Security focus area',
       'The guidance calls for cryptographic inventory, algorithm evaluation, agile key management, standards coordination and non-production testing',
@@ -257,7 +257,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       },
     },
     offlineAuthSupported: true,
-    tokenizationPlatform: 'American Express Token Service (EST)',
+    tokenizationPlatform: 'American Express Token Service (AETS)',
     emvcoMember: true,
     currentCrypto: {
       offlineAuth: ['RSA, up to 1984 bits (CDA)'],
@@ -265,7 +265,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       keyManagement: ['RSA-2048 key transport'],
       ecommerce: [
         'TLS 1.2/1.3 ((EC)DHE key exchange, RSA/ECDSA certificate signatures)',
-        'SafeKey 2.0 (3DS-based)',
+        'SafeKey 2.x (3DS-based)',
       ],
     },
     pqcPosture: 'readiness-program',
@@ -430,7 +430,7 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       },
     },
     offlineAuthSupported: true,
-    tokenizationPlatform: 'Discover Network Token Service',
+    tokenizationPlatform: 'Discover Digital Exchange (DDX) tokenization',
     emvcoMember: true,
     currentCrypto: {
       offlineAuth: ['RSA, up to 1984 bits (DDA primarily)'],
