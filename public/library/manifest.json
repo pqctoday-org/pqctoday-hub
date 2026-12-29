@@ -34549,6 +34549,42 @@
       "unified": "converted",
       "admittedAt": "2026-12-29T05:12:46.329162+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "CRYPTREC-LS-0001-2026-List-of-Ciphers-to-be-Referred-to-for-",
+      "filename": "CRYPTREC-LS-0001-2026-List-of-Ciphers-to-be-Referred-to-for-.pdf",
+      "sizeBytes": 256728,
+      "contentType": "application/pdf",
+      "url": "https://www.cryptrec.go.jp/list/cryptrec-ls-0001-2026.pdf",
+      "sha256": "c6cdc8003bd8f652091d488fd923e3e74dfe8908771d2b82276cc7837ab4fd2b",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T08:33:26.126532+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "UNCONFIRMED",
+      "file": "library/CRYPTREC-LS-0001-2026-List-of-Ciphers-to-be-Referred-to-for-.pdf",
+      "status": "downloaded",
+      "replacedAt": "2026-12-29T08:33:25.548943+00:00",
+      "replacedBy": "evidence replacement",
+      "replaceReason": "first filing of the document this new row cites"
+    },
+    {
+      "refId": "ACN-Italy-Linee-Guida-Funzioni-Crittografiche-Firme-Digitali",
+      "filename": "ACN-Italy-Linee-Guida-Funzioni-Crittografiche-Firme-Digitali.pdf",
+      "sizeBytes": 7372634,
+      "contentType": "application/pdf",
+      "url": "https://www.acn.gov.it/portale/documents/20119/85999/ACN_LG_Firme_Digitali_v1.0.pdf/aa1b3d8e-38d9-984c-97ef-0c855b0278e8",
+      "sha256": "2bb6caff58666ed0babe991cdf1278c7b9db780e7b9b051d15b6cbd48cfe09a1",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T08:34:58.132250+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "UNCONFIRMED",
+      "file": "library/ACN-Italy-Linee-Guida-Funzioni-Crittografiche-Firme-Digitali.pdf",
+      "status": "downloaded",
+      "replacedAt": "2026-12-29T08:34:02.798547+00:00",
+      "replacedBy": "evidence replacement",
+      "replaceReason": "first filing of the document this new row cites"
     }
   ],
   "archivedEntries": [
