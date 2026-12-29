@@ -1,7 +1,7 @@
 ---
 generated: 2026-12-29
 collection: library
-documents_processed: 6
+documents_processed: 1
 enrichment_method: automated extraction
 ---
 
@@ -41733,39 +41733,39 @@ enrichment_method: automated extraction
 - **Publication Date**: 2026-01-30
 - **Last Updated**: 2026-01-30
 - **Document Status**: KpqC Selected
-- **Main Topic**: Specification and security evaluation of AIMer (version 2.0), a post-quantum digital signature scheme based on the BN++ MPC-in-the-Head proof system and the AIM2 symmetric one-way function.
-- **PQC Algorithms Covered**: AIMer; Picnic; BBQ; Banquet; SPHINCS+; CRYSTALS-Dilithium; Falcon; CRYSTALS-Kyber
-- **Quantum Threats Addressed**: Grover's algorithm; Quantum algebraic attacks (GroverXL, QuantumBooleanSolve, HHL); Simon's period finding algorithm; Quantum hash collision
+- **Main Topic**: Specification, formal security analysis, cryptanalytic evaluation, and key/signature sizes of the AIMer version 2.0 post-quantum digital signature scheme based on the BN++ MPC-in-the-Head proof system and the AIM2 symmetric one-way function.
+- **PQC Algorithms Covered**: AIMer; CRYSTALS-Dilithium; FALCON; SPHINCS+; CRYSTALS-Kyber; Picnic
+- **Quantum Threats Addressed**: Grover's algorithm; Simon's period finding algorithm; Offline Simon's algorithm; GroverXL; QuantumBooleanSolve; Harrow-Hassidim-Lloyd (HHL) algorithm; Quantum hash collision attacks
 - **Migration Timeline Info**: None detected
 - **Applicable Regions / Bodies**: Regions: Korea; Bodies: KpqC, NIST
-- **Leaders Contributions Mentioned**: Jihoon Cho, Jincheol Ha, Seongkwang Kim, Jihoon Kwon, Byeonghak Lee, Joohee Lee, Jooyoung Lee, Sangyub Lee, Dukjae Moon, Mincheol Son, Hyojin Yoon (AIMer authors); Kim et al. (proposed AIM2); Kales and Zaverucha (proposed BN++); Saarinen (proposed brute-force attack on AIM)
-- **PQC Products Mentioned**: liboqs (Open Quantum Safe); AIMer Reference Code
+- **Leaders Contributions Mentioned**: Jihoon Cho, Jincheol Ha, Seongkwang Kim, Jihoon Kwon, Byeonghak Lee, Joohee Lee, Jooyoung Lee, Sangyub Lee, Dukjae Moon, Mincheol Son, Hyojin Yoon (AIMer authors); Kim et al. (proposed AIM2); Kales and Zaverucha (proposed BN++ proof system); Saarinen (proposed LFSR brute-force attack on AIM); Liu et al. (demonstrated fast exhaustive search attack on AIM); Zhang et al. (proposed linearization attack on AIM); Dinur (proposed polynomial-method equation-solving algorithm); Sun et al. (proposed resultant-based algebraic attacks on AIM2); Song et al. (proposed quantum implementation of AIM2)
+- **PQC Products Mentioned**: liboqs (Open Quantum Safe project); AIMer Reference Code
 - **Protocols Covered**: TLS 1.3; X.509
 - **Infrastructure Layers**: PKI
-- **Standardization Bodies**: NIST
+- **Standardization Bodies**: NIST; KpqC
 - **Compliance Frameworks Referenced**: None detected
-- **Classical Algorithms Referenced**: AES-128; AES-192; AES-256; SHAKE128; SHAKE256; ECDH (p256/p384/p521); SHA-256
-- **Key Takeaways**: AIMer v2.0 replaces AIM with AIM2 using inverse Mersenne S-boxes and distinct AddConst constants to mitigate algebraic attacks while preserving small key and signature sizes; AIMer achieves EUF-CMA security in the random oracle model reduced to the one-wayness of AIM2, with per-user randomized linear layers derived from iv mitigating multi-target attacks; Parameter sets AIMer-128f/s, AIMer-192f/s, and AIMer-256f/s target NIST security levels L1, L3, and L5 with 32 to 64 byte public keys and 4,160 to 25,120 byte signatures; AIMer-signed X.509 certificates are experimentally compatible with TLS 1.3 connections in liboqs without message fragmentation, though constant-time execution and side-channel countermeasures are required
-- **Security Levels & Parameters**: L1 (AES-128); L3 (AES-192); L5 (AES-256); AIMer-128f; AIMer-128s; AIMer-192f; AIMer-192s; AIMer-256f; AIMer-256s; AIM2-I; AIM2-III; AIM2-V; ECDH p256/p384/p521; CRYSTALS-Kyber 512/768/1024
-- **Hybrid & Transition Approaches**: Hybrid key exchange with ECDH (p256/p384/p521) and CRYSTALS-Kyber (512/768/1024) in TLS 1.3 (experimental compatibility test)
+- **Classical Algorithms Referenced**: AES (AES-128, AES-192, AES-256); SHA-256; SHAKE128; SHAKE256; ECDH (p256, p384, p521)
+- **Key Takeaways**: AIMer v2.0 replaces AIM with AIM2 using inverse Mersenne S-boxes and distinct AddConst constants to mitigate algebraic and linearization attacks; AIMer's EUF-CMA security reduces solely to the one-wayness of AIM2 and the security of SHAKE128/SHAKE256 in the random oracle model; Parameter sets AIMer-128f/s, AIMer-192f/s, and AIMer-256f/s target NIST L1, L3, and L5 security with public keys of 32-64 bytes and signatures of 4,160-25,120 bytes; AIMer X.509 certificates were experimentally verified with liboqs to establish TLS 1.3 connections without message fragmentation using hybrid ECDH+Kyber key exchange; Constant-time execution and single-pass secret-key field additions/first-operand table lookups are required to mitigate timing, power, and cache side-channel attacks
+- **Security Levels & Parameters**: L1 (AIMer-128f, AIMer-128s; λ=128, n=128, ℓ=2, N=16/256, τ=33/17); L3 (AIMer-192f, AIMer-192s; λ=192, n=192, ℓ=2, N=16/256, τ=49/25); L5 (AIMer-256f, AIMer-256s; λ=256, n=256, ℓ=3, N=16/256, τ=65/33); AES-128, AES-192, AES-256 equivalent
+- **Hybrid & Transition Approaches**: Experimental TLS 1.3 compatibility tested with hybrid ECDH (p256/p384/p521) and CRYSTALS-Kyber (512/768/1024) key exchange in OQS
 - **Pure PQC KEM Support**: Not Applicable
 - **Pure PQC KEM Evidence**: None detected
 - **Hybrid PQC KEM Support**: Not Applicable
 - **Hybrid PQC KEM Evidence**: None detected
 - **Pure PQC Signature Support**: Yes
-- **Pure PQC Signature Evidence**: "The AIMer signature scheme Π = (AIMer_keygen, AIMer_sign, AIMer_verify) consists of key generation, signing, and verification" (§4.2) (paraphrase — not found verbatim in the document)
+- **Pure PQC Signature Evidence**: The AIMer signature scheme Π = (AIMer keygen, AIMer sign, AIMer verify) (§4.2); X.509 certificates signed with AIMer (§8.2)
 - **Hybrid PQC Signature Support**: No
 - **Hybrid PQC Signature Evidence**: None detected
 - **PQC Heatmap Protocols Covered**: None applicable
 - **PQC Heatmap Protocols Evidence**: None detected
-- **Lifecycle State**: Draft
-- **Performance & Size Considerations**: AIMer-128f: pk 32 bytes, sk 48 bytes, sig 5,888 bytes; AIMer-128s: pk 32 bytes, sk 48 bytes, sig 4,160 bytes; AIMer-192f: pk 48 bytes, sk 72 bytes, sig 13,056 bytes; AIMer-192s: pk 48 bytes, sk 72 bytes, sig 9,120 bytes; AIMer-256f: pk 64 bytes, sk 96 bytes, sig 25,120 bytes; AIMer-256s: pk 64 bytes, sk 96 bytes, sig 17,056 bytes
+- **Lifecycle State**: None detected
+- **Performance & Size Considerations**: AIMer-128f: public key 32 bytes, secret key 48 bytes, signature 5,888 bytes; AIMer-128s: public key 32 bytes, secret key 48 bytes, signature 4,160 bytes; AIMer-192f: public key 48 bytes, secret key 72 bytes, signature 13,056 bytes; AIMer-192s: public key 48 bytes, secret key 72 bytes, signature 9,120 bytes; AIMer-256f: public key 64 bytes, secret key 96 bytes, signature 25,120 bytes; AIMer-256s: public key 64 bytes, secret key 96 bytes, signature 17,056 bytes; Signing and verification are slower compared to standardized lattice-based schemes
 - **Target Audience**: Researcher; Security Architect; Developer
-- **Implementation Prerequisites**: SHAKE128 / SHAKE256 (FIPS PUB 202); constant-time implementation; liboqs (for TLS 1.3 and X.509 integration)
-- **Relevant PQC Today Features**: Algorithms; pqc-candidates; pki-workshop; tls-basics
-- **Implementation Attack Surface**: simple power attacks; timing attacks; differential power analysis; correlation power analysis; electromagnetic radiation attacks; fault-injection attacks; cache-timing attacks; machine learning side-channel attacks
+- **Implementation Prerequisites**: SHAKE128 (for L1) or SHAKE256 (for L3/L5) XOF implementation; Constant-time execution for key generation and signing; AVX2 optimization and Open Quantum Safe (liboqs) for tested TLS 1.3/X.509 integration
+- **Relevant PQC Today Features**: Algorithms; pqc-candidates; pki-workshop
+- **Implementation Attack Surface**: Simple power attacks (SPA); Differential power analysis (DPA); Correlation power analysis (CPA); Timing attacks; Electromagnetic radiation (EMA) attacks; Fault-injection attacks; Cache-timing attacks; Machine learning side-channel attacks
 - **Cryptographic Discovery & Inventory**: None detected
-- **Testing & Validation Methods**: Isolated deterministic internal algorithms for testing; experimental interoperability testing with liboqs (TLS 1.3 and X.509)
+- **Testing & Validation Methods**: Isolated deterministic internal algorithms (AIMer_keygen_internal, AIMer_sign_internal, AIMer_verify_internal) for testing purposes; Interoperability testing with Open Quantum Safe (liboqs) using AIMer-signed X.509 certificates over TLS 1.3
 - **QKD Protocols & Quantum Networking**: None detected
 - **QRNG & Entropy Sources**: None detected
 - **Constrained Device & IoT Suitability**: None detected
@@ -41774,9 +41774,9 @@ enrichment_method: automated extraction
 - **Financial & Business Impact**: None detected
 - **Organizational Readiness**: None detected
 - **Math Family**: MPC-in-the-Head; Symmetric
-- **PQC Round**: Draft
+- **PQC Round**: None detected
 - **Source Document**: KpqC-AIMer.pdf (541,843 bytes, 137,366 extracted chars)
-- **Extraction Timestamp**: 2026-12-29T09:52:37
+- **Extraction Timestamp**: 2026-12-29T09:59:57
 - **Evidence SHA-256**: 786cf8879f9914ade0f8fe00a12351be5c10b307e5180daa808fd9164d1ba10f
 - **Generation Model**: automated extraction
 - **Evidence SHA256**: 786cf8879f9914ad
