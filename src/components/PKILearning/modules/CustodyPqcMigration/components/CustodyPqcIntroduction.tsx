@@ -402,7 +402,8 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             Solana&apos;s planned key registry (public code, unaudited demo as of December 2026)
             lets a wallet register several backup keys. If the network later switches to those keys
             after a quantum break, any one of them could spend alone. Registering one key per MPC
-            party would turn a threshold wallet into a 1-of-n wallet.
+            party would turn a threshold wallet into a 1-of-n wallet. Solana&apos;s 17 December 2026
+            plan targets February 2027 for ML-DSA-44 signatures on the network.
           </p>
           <p>
             The{' '}

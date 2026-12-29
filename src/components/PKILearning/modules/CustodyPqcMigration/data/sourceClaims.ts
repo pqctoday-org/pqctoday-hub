@@ -89,7 +89,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST-IR-8214C-NIST-First-Call-for-Multi-Party-Threshold-Sche',
     edition: 'NIST IR 8214C (Final, January 2026)',
     locator: '§1 Purpose & Submission Phases',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
     asOfDate: '2026-11-20',
     isNegativeOrAnalysis: true,
@@ -145,7 +145,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST IR 8547',
     edition: 'NIST IR 8547 (Final, October 2026)',
     locator: 'Transition Timeline & Risk Prioritization',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'DELTA',
   },
   'DA-3.16a': {
@@ -154,7 +154,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'RFC 9334',
     edition: 'IETF RFC 9334 (Informational, January 2023)',
     locator: '§3 Architectural Overview & Roles',
-    maturity: 'standard',
+    maturity: 'published',
     lm045Overlap: 'NEW',
   },
   'DA-3.16b': {
@@ -781,7 +781,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'NIST CSWP 39',
     edition: 'NIST CSWP 39-upd1 (Final, 2025-12-19; includes updates as of 2026-06-29)',
     locator: 'Crypto-Agility Design Principles',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.3a': {
@@ -817,7 +817,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'HKMA-FINTECH-BLUEPRINT-2026',
     edition: 'HKMA Fintech Promotion Blueprint (2026-02-03)',
     locator: 'Quantum Preparedness Pillar',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.6': {
@@ -826,7 +826,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'BIS-Paper-158',
     edition: 'BIS Paper 158 (July 2025)',
     locator: 'Financial System Migration Roadmap',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.7': {
@@ -835,7 +835,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'ASC-X9-PQC-Readiness-2025',
     edition: 'ASC X9 Readiness Assessment (2025-08-05)',
     locator: 'Scope of the needs assessment',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.8': {
@@ -844,7 +844,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'CISA-Quantum-Readiness-Roadmap',
     edition: 'CISA/NSA/NIST Quantum-Readiness (2023-08-21)',
     locator: 'Discovery & Vendor Engagement Steps',
-    maturity: 'standard',
+    maturity: 'guidance',
     lm045Overlap: 'NEW',
   },
   'DA-11.9': {
@@ -920,7 +920,7 @@ export const SOURCE_CLAIMS = {
     sourceId: 'RFC-10033-Hash-Based-Signatures-State-and-Backup-Management',
     edition: 'IETF RFC 10033 (Informational, September 2026)',
     locator: 'State & Backup Management Guidance',
-    maturity: 'standard',
+    maturity: 'published',
     lm045Overlap: 'NEW',
   },
   'DA-21.8b': {
