@@ -105,6 +105,7 @@ export const content: ModuleContent = {
     getStandard('PCI-SSC-Blog-Publishes-PTS-HSM-v5-0'),
     getStandard('PCI-PTS-Listing-Field-Definitions'),
     getStandard('PCI-SSC-P2PE-Program-Page'),
+    getStandard('MAS-P019-2026-PQC-Consultation'),
     getStandard('NIST IR 8547'),
     getStandard('FRB-FEDS-2025093-Blockchain-PQC'),
   ],

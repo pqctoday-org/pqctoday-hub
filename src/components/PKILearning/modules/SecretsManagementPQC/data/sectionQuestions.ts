@@ -294,9 +294,7 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     question: 'What does crypto-agility mean for a secrets management platform in business terms?',
     answer: [
       'In business terms, crypto-agility means a secrets platform can swap encryption, signing, and wrapping algorithms through policy and configuration without interrupting running applications.',
-      'NIST defines crypto agility as the capability to replace and adapt cryptographic algorithms across protocols, software, hardware, and infrastructures without interrupting a running system.',
-      'In practice, NIST states that agile organizations can turn off weak algorithms quickly and adopt new ones without making major infrastructure changes.',
-      'NIST notes that designing systems up front for larger key sizes is generally more cost-effective than replacing rigid hardware or software later.',
+      'NIST defines crypto agility as the capabilities needed to replace and adapt cryptographic algorithms in protocols, applications, software and hardware while preserving security and ongoing operations.',
     ],
   },
   {

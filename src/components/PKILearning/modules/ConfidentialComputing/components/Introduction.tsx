@@ -37,15 +37,22 @@ import {
 interface CollapsibleSectionProps {
   id: string
   title: string
+  /** Section whose common questions close this part. */
+  questions: string
   defaultOpen?: boolean
   children: React.ReactNode
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ id, title, children }) => (
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
+  id,
+  title,
+  questions,
+  children,
+}) => (
   <section id={id} className="border-b border-border pb-6 scroll-mt-24">
     <h2 className="type-section-title mb-3 text-heading">{title}</h2>
     <div className="space-y-4 px-4 pb-2 pt-2">{children}</div>
-    <SectionQuestions section={id} />
+    <SectionQuestions section={questions} />
   </section>
 )
 
@@ -63,6 +70,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 1: TEE Fundamentals & Threat Model ──────────────────── */}
       <div data-section-id="tee-fundamentals" className="scroll-mt-20">
         <CollapsibleSection
+          questions="tee-fundamentals"
           id="cc-intro-tee-fundamentals-threat-model"
           title="TEE Fundamentals & Threat Model"
           defaultOpen={true}
@@ -201,7 +209,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       {/* ── Section 2: Vendor Architectures ─────────────────────────────── */}
       <div data-section-id="vendor-architectures" className="scroll-mt-20">
-        <CollapsibleSection id="cc-intro-vendor-architectures" title="Vendor Architectures">
+        <CollapsibleSection
+          questions="vendor-architectures"
+          id="cc-intro-vendor-architectures"
+          title="Vendor Architectures"
+        >
           <div className="space-y-4 text-sm text-foreground/80">
             <p>
               Seven TEE architectures are compared here (one of them, RISC-V Keystone, is no longer
@@ -300,6 +312,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 3: Remote Attestation & Trust Chains ─────────────────── */}
       <div data-section-id="attestation" className="scroll-mt-20">
         <CollapsibleSection
+          questions="attestation"
           id="cc-intro-remote-attestation-trust-chains"
           title="Remote Attestation & Trust Chains"
         >
@@ -422,6 +435,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 4: Memory Encryption & Data-in-Use Protection ────────── */}
       <div data-section-id="memory-encryption" className="scroll-mt-20">
         <CollapsibleSection
+          questions="memory-encryption"
           id="cc-intro-memory-encryption-data-in-use-protection"
           title="Memory Encryption & Data-in-Use Protection"
         >
@@ -552,6 +566,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 5: TEE-HSM Trusted Communication ────────────────────── */}
       <div data-section-id="tee-hsm" className="scroll-mt-20">
         <CollapsibleSection
+          questions="tee-hsm"
           id="cc-intro-tee-hsm-trusted-communication"
           title="TEE-HSM Trusted Communication"
         >
@@ -664,6 +679,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 6: Quantum Threats to Confidential Computing ─────────── */}
       <div data-section-id="quantum-threats" className="scroll-mt-20">
         <CollapsibleSection
+          questions="quantum-threats"
           id="cc-intro-quantum-threats-to-confidential-computing"
           title="Quantum Threats to Confidential Computing"
         >

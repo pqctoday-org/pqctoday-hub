@@ -3,8 +3,7 @@
  * Streaming: what the held sources say, and no more.
  *
  *  - RFC 10024 (library `RFC-10024`), Standards Track, August 2026
- *  - Cloudflare, “State of the Post-Quantum Internet in 2025” (library
- *    `Cloudflare-PQ-Internet-2025`)
+ *  - Cloudflare, “Project Quantum Leap” (Migrate product pages, December 2026)
  *  - Rafi, Shepherd and Markantonakis, “A First Look at Digital Rights Management Systems for
  *    Secure Mobile Content Delivery” (arXiv 2308.00437, August 2023; library
  *    `A-First-Look-at-Digital-Rights-Management-Systems-for-Secure`)
@@ -22,7 +21,7 @@ export const RFC_10024 = {
 }
 
 export const CLOUDFLARE_REPORT = {
-  title: 'Cloudflare, State of the Post-Quantum Internet in 2025',
+  title: 'Cloudflare, Project Quantum Leap',
   text: 'In December 2026 Cloudflare reported that 73% of human connections to its network use post-quantum encryption. That is a vendor’s measurement of its own traffic.',
 }
 

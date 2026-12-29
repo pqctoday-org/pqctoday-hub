@@ -303,13 +303,11 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
               <tr className="border-b border-border/50">
                 <td className="p-2 font-medium">Micius (QUESS)</td>
                 <td className="p-2">China</td>
-                <td className="p-2 text-xs">CAS / USTC</td>{' '}
+                <td className="p-2 text-xs">CAS / USTC</td>
                 <td className="p-2">
-                  {' '}
                   <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
-                    {' '}
-                    Ended, January 2026{' '}
-                  </span>{' '}
+                    Ended, January 2026
+                  </span>
                 </td>
                 <td className="p-2 text-xs hidden sm:table-cell">
                   First satellite QKD; intercontinental key exchange (2017)

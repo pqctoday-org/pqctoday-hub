@@ -733,11 +733,11 @@ const SolanaHardProblem: React.FC = () => (
         <li className="flex items-start gap-1.5">
           <ArrowRight size={12} className="text-primary mt-0.5 shrink-0" />
           <span>
-            <strong className="text-foreground">Recovery keys</strong>: a new native program
-            (planned for the first quarter of 2027) where users pre-register backup keys under
-            several post-quantum signature schemes. If one scheme breaks, the network stops
-            accepting it and moves to a key the user still holds. Exchanges and custodians are asked
-            to plan backup-key registration for the accounts they manage.
+            <strong className="text-foreground">Recovery keys</strong>: a new native program (on the
+            plan for December 2026) where users pre-register backup keys under several post-quantum
+            signature schemes. If one scheme breaks, the network stops accepting it and moves to a
+            key the user still holds. Exchanges and custodians are asked to plan backup-key
+            registration for the accounts they manage.
           </span>
         </li>
         <li className="flex items-start gap-1.5">
@@ -982,8 +982,8 @@ const SolanaHardProblem: React.FC = () => (
             </td>
             <td className="p-3 text-status-warning">
               Solana Foundation plan (December 2026): ML-DSA-44 signatures and a first layer of
-              consensus safety by February 2027, recovery keys in the first quarter of 2027,
-              SIMD-0579, and Quantumglow consensus by the end of 2027. SIMD-0759 (ML-DSA-44
+              consensus safety by February 2027, a registry for recovery keys (planned for December
+              2026), SIMD-0579, and Quantumglow consensus by the end of 2027. SIMD-0759 (ML-DSA-44
               addresses) has the status Idea. SIMD-0461 (Falcon syscall) closed in June 2026.
             </td>
           </tr>

@@ -56,6 +56,8 @@ export const content: ModuleContent = {
     getStandard('PKCS11-V32-OS-OASIS'),
     getStandard('Solana-PQ-Key-Registry-Protocol-v1'),
     getStandard('SIMD-0759-Typed-Transaction-Signers'),
+    getStandard('SIMD-0772-Post-Quantum-Consensus-Safety'),
+    getStandard('Solana-Accelerates-Post-Quantum-to-February-Including-Consen'),
     getStandard('Ethereum-EIP8051'),
     getStandard('Ethereum-EIP8052'),
     getStandard('Ethereum-EIP8355'),
