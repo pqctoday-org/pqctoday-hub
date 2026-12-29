@@ -4811,7 +4811,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA'],
     taxonomyStandards: ['FIPS 203', 'FIPS 204', 'RFC 9370'],
-    contentVersion: 2,
+    contentVersion: 3,
     workInProgress: true,
     seoTitle: 'Telecom Industry PQC: Roaming, Radio Links and Core | PQC Today',
     seoDescription:

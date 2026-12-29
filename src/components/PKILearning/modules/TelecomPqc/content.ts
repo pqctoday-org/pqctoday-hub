@@ -38,6 +38,7 @@ export const content: ModuleContent = {
     getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
     getStandard('RFC 9802'),
     getStandard('RFC 9881'),
+    getStandard('RFC-9909'),
     getStandard('RFC-9964'),
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
