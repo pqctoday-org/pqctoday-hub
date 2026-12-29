@@ -326,6 +326,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'pqc-grc',
       'compliance-strategy',
       'energy-utilities-pqc',
+      'telecom-pqc',
       'government-defense-pqc',
       'standards-bodies',
       'pqc-governance',
@@ -359,6 +360,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'pqc-grc' },
       { type: 'module', moduleId: 'compliance-strategy' },
       { type: 'module', moduleId: 'energy-utilities-pqc' },
+      { type: 'module', moduleId: 'telecom-pqc' },
       { type: 'module', moduleId: 'government-defense-pqc' },
       {
         type: 'checkpoint',
@@ -424,7 +426,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       },
       { type: 'module', moduleId: 'quiz' },
     ],
-    estimatedMinutes: 1446,
+    estimatedMinutes: 1506,
     essentials: [
       'pqc-101',
       'ai-crypto-attacks',
@@ -760,6 +762,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'iot-pqc',
       'ot-pqc',
       'energy-utilities-pqc',
+      'telecom-pqc',
       'automotive-pqc',
       'media-drm-pqc',
       'emv-payment-pqc',
@@ -887,6 +890,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'iot-pqc' },
       { type: 'module', moduleId: 'ot-pqc' },
       { type: 'module', moduleId: 'energy-utilities-pqc' },
+      { type: 'module', moduleId: 'telecom-pqc' },
       { type: 'module', moduleId: 'automotive-pqc' },
       { type: 'module', moduleId: 'media-drm-pqc' },
       { type: 'module', moduleId: 'emv-payment-pqc' },
@@ -907,7 +911,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       },
       { type: 'module', moduleId: 'quiz' },
     ],
-    estimatedMinutes: 3296,
+    estimatedMinutes: 3356,
     essentials: [
       'pqc-101',
       'arch-quantum-impact',
@@ -1030,6 +1034,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'emv-payment-pqc',
       'ot-pqc',
       'energy-utilities-pqc',
+      'telecom-pqc',
       'healthcare-pqc',
       'automotive-pqc',
       'aerospace-pqc',
@@ -1179,6 +1184,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'emv-payment-pqc' },
       { type: 'module', moduleId: 'ot-pqc' },
       { type: 'module', moduleId: 'energy-utilities-pqc' },
+      { type: 'module', moduleId: 'telecom-pqc' },
       { type: 'module', moduleId: 'healthcare-pqc' },
       { type: 'module', moduleId: 'automotive-pqc' },
       { type: 'module', moduleId: 'aerospace-pqc' },
@@ -1223,7 +1229,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     // The sum of researcher's OWN recommendedPath (guarded by
     // learningPersonas.test.ts), not a whole-catalogue sum: researcher's path
     // leaves out some modules that are not part of its curriculum.
-    estimatedMinutes: 3819,
+    estimatedMinutes: 3879,
     essentials: [
       'pqc-101',
       'research-quantum-impact',
@@ -1420,6 +1426,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'iot-pqc',
       'ot-pqc',
       'energy-utilities-pqc',
+      'telecom-pqc',
       'ai-security-pqc',
       'custody-threats-controls',
       'custody-pqc-migration',
@@ -1536,6 +1543,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'iot-pqc' },
       { type: 'module', moduleId: 'ot-pqc' },
       { type: 'module', moduleId: 'energy-utilities-pqc' },
+      { type: 'module', moduleId: 'telecom-pqc' },
       { type: 'module', moduleId: 'ai-security-pqc' },
       { type: 'module', moduleId: 'custody-threats-controls' },
       { type: 'module', moduleId: 'custody-pqc-migration' },
@@ -1549,7 +1557,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       },
       { type: 'module', moduleId: 'quiz' },
     ],
-    estimatedMinutes: 2771,
+    estimatedMinutes: 2831,
     essentials: [
       'pqc-101',
       'ops-quantum-impact',

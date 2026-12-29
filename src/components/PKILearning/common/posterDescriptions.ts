@@ -485,6 +485,12 @@ export const POSTER_DESCRIPTIONS: Record<string, { technical: string; plain: str
     plain:
       'What to say about quantum safety without overstating it, for sales, marketing, procurement and press. The risk is real, replacement standards were published in August 2024, and applying them takes years. Say what is protected today, what is planned and the evidence. Nobody knows when a code-breaking quantum computer will arrive.',
   },
+  'telecom-pqc': {
+    technical:
+      'Which telecom links need a new key exchange first. It covers direct TLS and PRINS roaming, other partner links, the tunnel from radio sites to the security gateway, GSMA test figures, systems inside the operator, vendor and deployed CBOMs, and the standards that a 3GPP study lists for later work. GSMA puts quantum-safe key exchange on N32 first.',
+    plain:
+      'Whether a telecom operator can become quantum-safe on its own. It cannot, because roaming partners, suppliers and standards bodies have to move as well. Traffic recorded today could be decrypted later. Make an inventory, set your own priorities, agree on shared plans, and test on your own network. Some old equipment may need a quantum-safe tunnel.',
+  },
   'tls-basics': {
     technical:
       'What changes in the TLS 1.3 handshake for post-quantum key exchange. It shows the message flow, hybrid key share sizes, key derivation, sample handshake sizes, forced fallback, retries, early data and testing. In captured samples, post-quantum certificates account for most of the growth. A client that retries without post-quantum can be downgraded.',

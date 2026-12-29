@@ -381,7 +381,7 @@ describe('the move changed nothing a page shows', () => {
   // these comparisons; their facts come from their own data row, checked by the tests above and below.
   // The former VPN/IPsec & SSH lesson was split into vpn-pqc and ssh-pqc on 20 December 2026, so the
   // old id is left out of the snapshot side as well.
-  const ADDED_AFTER_MOVE = ['web-crypto-pqc', 'vpn-pqc', 'ssh-pqc', 'vpn-ssh-pqc']
+  const ADDED_AFTER_MOVE = ['telecom-pqc', 'web-crypto-pqc', 'vpn-pqc', 'ssh-pqc', 'vpn-ssh-pqc']
   const isAdded = (v: unknown): boolean =>
     typeof v === 'string'
       ? ADDED_AFTER_MOVE.includes(v) || ADDED_AFTER_MOVE.some((id) => v === `/learn/${id}`)

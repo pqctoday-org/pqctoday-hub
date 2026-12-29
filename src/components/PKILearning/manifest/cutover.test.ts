@@ -193,6 +193,18 @@ const postCutoverWebCryptoPqcCatalog = {
   workInProgress: true,
 }
 
+const postCutoverTelecomPqcCatalog = {
+  id: 'telecom-pqc',
+  lm_id: 'LM-091',
+  title: 'Telecom Industry PQC',
+  description:
+    'Learn how telecom operators plan a rolling post-quantum cryptography (PQC) migration across roaming links, base station security gateways, core networks, and vendor roadmaps.',
+  duration: '60 min',
+  difficulty: 'intermediate',
+  frameworkPhase: 'p5',
+  workInProgress: true,
+}
+
 const postCutoverPqcAlgorithmsCatalog = {
   id: 'pqc-algorithms',
   lm_id: 'LM-088',
@@ -394,6 +406,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           'ai-crypto-attacks': postCutoverAICryptoAttacksCatalog,
           'pqc-algorithms': postCutoverPqcAlgorithmsCatalog,
           'web-crypto-pqc': postCutoverWebCryptoPqcCatalog,
+          'telecom-pqc': postCutoverTelecomPqcCatalog,
         })
       )
     )
@@ -413,6 +426,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'ai-crypto-attacks': 5,
       'pqc-algorithms': 3,
       'web-crypto-pqc': 3,
+      'telecom-pqc': 4,
       'tls-basics': 5,
       // 2026-11-27: the MLS workshop is one step per tool (the two tools that sat below the
       // visualizer became steps after the earlier two, whose numbers are unchanged).
@@ -528,6 +542,16 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           },
           { id: 'defences', label: 'Defenses, Verification Boundaries & PQC Migration Hygiene' },
           { id: 'takeaways', label: 'Layer Takeaways & Executive Verdict (As-of 2026-12-05)' },
+        ],
+        'telecom-pqc': [
+          { id: 'not-alone', label: 'Why operators cannot migrate alone' },
+          { id: 'who-publishes-what', label: 'Who publishes what' },
+          { id: 'roaming', label: 'Roaming and interconnect' },
+          { id: 'radio-links', label: 'Radio links to the core' },
+          { id: 'core', label: 'Core network and operations' },
+          { id: 'certificates-esim', label: 'Certificates and remote SIM' },
+          { id: 'planning', label: 'Planning the migration' },
+          { id: 'fixed-and-business', label: 'Cable and business services' },
         ],
         'web-crypto-pqc': [
           { id: 'three-layers-of-pqc-on-the-web', label: 'Three layers of PQC on the web' },
@@ -682,6 +706,12 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         { id: 'claim-sorter', label: 'Claim & Rubric Sorter' },
         { id: 'defence-planner', label: 'Layered Defense Planner' },
       ],
+      'telecom-pqc': [
+        { id: 'roaming-partner-planner', label: 'Roaming Partner Planner' },
+        { id: 'read-test-result', label: 'Read the Test Result' },
+        { id: 'priority-board', label: 'Operator Priority Board' },
+        { id: 'vendor-evidence-checklist', label: 'Vendor Evidence Checklist' },
+      ],
       'web-crypto-pqc': [
         { id: 'feature-detection', label: 'Check Your Runtime' },
         { id: 'native-or-fallback', label: 'Native or Fallback, Same Result' },
@@ -765,6 +795,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
             omitDescription(postCutoverCustodyLifecycleOpsCatalog),
             omitDescription(postCutoverCustodyPqcMigrationCatalog),
             omitDescription(postCutoverCustodyGovernanceCatalog),
+            omitDescription(postCutoverTelecomPqcCatalog),
           ],
         }
       }
@@ -932,6 +963,10 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           'NSA CNSA 2.0',
           'PKCS#11',
         ],
+      },
+      'telecom-pqc': {
+        algorithms: ['ML-KEM', 'ML-DSA'],
+        standards: ['FIPS 203', 'FIPS 204', 'RFC 9370', 'RFC 9954'],
       },
       'web-crypto-pqc': {
         algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'X25519'],
