@@ -32,7 +32,7 @@ export const DATA_FILENAMES: GeneratedDataFilenames = {
   threats: 'quantum_threats_hsm_industries_12242026.csv',
   leaders: 'leaders_12212026.csv',
   compliance: 'compliance_12242026_r2.csv',
-  algorithms: 'algorithms_transitions_11252026.csv',
+  algorithms: 'algorithms_transitions_12292026_r18.csv',
   authoritativeSources: 'trusted_sources_12262026.csv',
   certificationXref: 'migrate_certification_xref_12282026_r5.csv',
   hsmCapabilityXref: 'migrate_hsm_capability_xref_12262026.csv',

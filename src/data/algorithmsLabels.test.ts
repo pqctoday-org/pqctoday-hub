@@ -259,7 +259,17 @@ describe('renamed additional-signature rows keep their history', () => {
   ).data
   const id = (r: Record<string, string>) =>
     [r.classical_algorithm, r.key_size, r.pqc_replacement, r.Function, r.Region].join(':')
-  const deprecated = rows.filter((r) => r.status === 'deprecated')
+  const retired = rows.filter((r) => r.status === 'deprecated')
+  // The rename of 28 October 2026. Rows retired later for other reasons are checked below.
+  const deprecated = retired.filter((r) => / \(NIST Sig Round 2 /.test(r.pqc_replacement))
+
+  it('gives every retired row a reason and a real date', () => {
+    expect(retired.length).toBeGreaterThan(deprecated.length)
+    for (const r of retired) {
+      expect(r.deprecated_reason.trim(), id(r)).not.toBe('')
+      expect(r.deprecated_at, id(r)).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    }
+  })
 
   it('keeps the eight Round 2 rows as deprecated, each with a reason and a date', () => {
     expect(deprecated.map((r) => r.pqc_replacement).sort()).toEqual(
