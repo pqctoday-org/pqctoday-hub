@@ -747,7 +747,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 {[
                   {
                     vendor: 'Intel (TDX, from Diamond Rapids)',
-                    year: 'No date',
+                    year: '2027',
                     status: 'announced' as const,
                   },
                   { vendor: 'ARM (CCA)', year: '2028', status: 'module-estimate' as const },
