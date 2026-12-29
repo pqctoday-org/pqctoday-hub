@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'iam-pqc',
   version: '1.0.3',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-28',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 203'),

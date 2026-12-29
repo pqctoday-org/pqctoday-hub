@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'pki-enrollment-protocols',
   version: '0.1.2',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-28',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('IETF-RFC-7030-EST'),

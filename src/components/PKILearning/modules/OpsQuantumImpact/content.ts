@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'ops-quantum-impact',
   version: '1.0.1',
   lastReviewed: '2026-12-24',
-  lastEdited: '2026-12-27',
+  lastEdited: '2026-12-29',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Five entries, so all are sampled. RFC 4253 leads because SSH host-key

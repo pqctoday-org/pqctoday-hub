@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'pki-workshop',
   version: '1.1.1',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-12-27',
+  lastEdited: '2026-12-29',
 
   standards: [
     getStandard('FIPS 204'),
