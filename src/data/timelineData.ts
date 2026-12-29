@@ -124,6 +124,9 @@ interface RawTimelineRow {
   // validate_timeline). The two coexist: the label list stays useful for
   // display, the key is what cross-page navigation and scoring can trust.
   library_refs?: string
+  // Newer timeline records that update this one, as ";"-delimited event_ids. The older
+  // record stays active while it is still partly right; the viewer links the two.
+  updated_by?: string
   entity_type?: string
   // Tags the ONE row per country that is its canonical PQC migration deadline for
   // the sim. Consumed by scripts/gen-timeline-facts.mjs (the single-source codegen).
@@ -412,6 +415,7 @@ export function parseTimelineCSV(
       lastVerified: row.last_verified || undefined,
       bindingForce: (row.binding_force?.trim() as TimelineEvent['bindingForce']) || undefined,
       libraryRefs: splitList(row.library_refs),
+      updatedBy: splitList(row.updated_by),
       relatedStandards: splitList(row.related_standards),
       industries: splitList(row.industries),
       moduleIds: splitList(row.module_ids),

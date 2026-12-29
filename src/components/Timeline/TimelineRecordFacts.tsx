@@ -15,6 +15,7 @@ import { BookOpen, GraduationCap, ShieldCheck } from 'lucide-react'
 import type { TimelineEvent } from '@/types/timeline'
 import { complianceFrameworks } from '@/data/complianceData'
 import { LEARN_MODULE_BY_ID } from '@/data/generated/learnModules.generated'
+import { timelineData } from '@/data/timelineData'
 import { timelineLibraryLinks } from '@/data/timelineEnrichmentData'
 import { ReviewedBadge } from '@/components/ui/ReviewedBadge'
 import { RevisionDrilldownPanel } from '@/components/ui/RevisionDrilldownPanel'
@@ -44,6 +45,7 @@ type FactsEvent = Pick<
   | 'bindingForce'
   | 'reviewStatus'
   | 'libraryRefs'
+  | 'updatedBy'
   | 'sourceUrl'
   | 'complianceRefs'
   | 'moduleIds'
@@ -122,6 +124,63 @@ export function TimelineDocumentLinks({
           </div>
         )
       })}
+    </div>
+  )
+}
+
+/** Every timeline record by event_id, and the older records each one updates. */
+const recordById = new Map<string, TimelineEvent>()
+const olderById = new Map<string, TimelineEvent[]>()
+for (const country of timelineData) {
+  for (const body of country.bodies) {
+    for (const e of body.events) if (e.eventId) recordById.set(e.eventId, e)
+  }
+}
+for (const e of recordById.values()) {
+  for (const id of e.updatedBy ?? []) olderById.set(id, [...(olderById.get(id) ?? []), e])
+}
+
+type SuccessionEvent = Pick<TimelineEvent, 'eventId' | 'updatedBy'>
+
+/** The newer records that update this one, and the older records it updates. Only records that
+ *  are on the Timeline are returned, so no link can lead nowhere. */
+function successionOf(event: SuccessionEvent) {
+  return {
+    newer: (event.updatedBy ?? []).flatMap((id) => recordById.get(id) ?? []),
+    older: event.eventId ? (olderById.get(event.eventId) ?? []) : [],
+  }
+}
+
+export function hasTimelineSuccession(event: SuccessionEvent): boolean {
+  const { newer, older } = successionOf(event)
+  return newer.length + older.length > 0
+}
+
+/** Links between an older timeline record and the newer record that updates it, both ways. */
+export function TimelineSuccessionLinks({ event }: { event: SuccessionEvent }) {
+  if (!hasTimelineSuccession(event)) return null
+  const { newer, older } = successionOf(event)
+  return (
+    <div className="space-y-2 type-small" data-testid="timeline-succession-links">
+      {[
+        { heading: 'Updated by', records: newer },
+        { heading: 'Updates', records: older },
+      ]
+        .filter((g) => g.records.length > 0)
+        .map((g) => (
+          <div key={g.heading} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="type-eyebrow text-muted-foreground font-medium">{g.heading}</span>
+            {g.records.map((r) => (
+              <SafeLink
+                key={r.eventId}
+                to={timelineRecordSharePath(r.eventId ?? '')}
+                className="inline-flex items-center text-primary hover:underline"
+              >
+                {r.title} ({r.sourceDate?.slice(0, 4) || r.startYear})
+              </SafeLink>
+            ))}
+          </div>
+        ))}
     </div>
   )
 }
@@ -271,6 +330,7 @@ export function TimelineRecordFacts({ event }: { event: FactsEvent }) {
         <TimelineRevisionAccess event={event} />
       </div>
 
+      <TimelineSuccessionLinks event={event} />
       <TimelineDocumentLinks event={event} />
       <TimelineLearnModuleLinks event={event} />
       <TimelineComplianceLinks event={event} />
