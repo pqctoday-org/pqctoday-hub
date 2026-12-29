@@ -4,7 +4,7 @@
 // ?ref=, ?protocol=, ?mechanism=, ?industry=).
 // Used by both desktop WorldScene and phone MobileWorldView so every shared link and cross-page
 // deep link resolves identically on all screen sizes.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
@@ -44,6 +44,17 @@ export function keepWorldMode(prev: URLSearchParams, next: URLSearchParams): URL
 
 export function useWorldParams() {
   const [params, setParams] = useSearchParams()
+  // The open place and its service can change in the same moment. The router hands both changes the
+  // address from before the first one, so each starts from the last address written here instead.
+  const written = useRef(params)
+  written.current = params
+  const rewrite = useCallback(
+    (change: (prev: URLSearchParams) => URLSearchParams) => {
+      written.current = change(written.current)
+      setParams(written.current, { replace: true })
+    },
+    [setParams]
+  )
   const rawLevel = params.get('level')
   const level: WorldLevel = isLevel(rawLevel) ? rawLevel : 'city'
   const rawBuilding = params.get('building')
@@ -89,36 +100,26 @@ export function useWorldParams() {
   const selectBuilding = useCallback(
     (id: string | null) => {
       setResolvedRoomId(null)
-      setParams(
-        (prev) => {
-          const p = new URLSearchParams({ level: 'city' })
-          if (id) p.set('building', id)
-          return keepWorldMode(prev, p)
-        },
-        { replace: true }
-      )
+      rewrite((prev) => {
+        const p = new URLSearchParams({ level: 'city' })
+        if (id) p.set('building', id)
+        return keepWorldMode(prev, p)
+      })
     },
-    [setParams]
+    [rewrite]
   )
 
   const selectUseCase = useCallback(
     (useCaseId: string | null) => {
-      setParams(
-        (prev) => {
-          const p = new URLSearchParams(prev)
-          if (useCaseId) {
-            p.set('usecase', useCaseId)
-            p.delete('useCase')
-          } else {
-            p.delete('usecase')
-            p.delete('useCase')
-          }
-          return p
-        },
-        { replace: true }
-      )
+      rewrite((prev) => {
+        const p = new URLSearchParams(prev)
+        p.delete('useCase')
+        if (useCaseId) p.set('usecase', useCaseId)
+        else p.delete('usecase')
+        return p
+      })
     },
-    [setParams]
+    [rewrite]
   )
 
   useEffect(() => {

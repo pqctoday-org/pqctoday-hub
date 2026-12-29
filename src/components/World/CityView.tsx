@@ -6,7 +6,7 @@
 //
 // Memory: this file is its own lazily loaded chunk, and everything it creates on the GPU (geometries,
 // materials, textures, the WebGL context) is released when the city is left.
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -39,12 +39,10 @@ import {
   type QuantumFocus,
 } from './worldCrypto'
 import { personaBuildingIds, roleDecisionForBuilding } from './worldPersona'
+import { CityPictureMap } from './CityPictureMap'
 import { createSpeedCheck, readCityChoice, saveCityChoice, type CityChoice } from './citySpeed'
 import { buildWorldSearchIndex, type WorldSearchEntry } from './worldSearch'
 
-const MobileCityMap = lazy(() =>
-  import('./mobile/MobileCityMap').then((m) => ({ default: m.MobileCityMap }))
-)
 import {
   AIRPORT_ROAD_X,
   BRIDGE_MODELS,
@@ -276,6 +274,11 @@ export function CityView({
     return new Set(selectedId ? [selectedId] : [])
   }, [tourDone, tourStops, showLinks, selectedId])
 
+  const pictureLinks = useMemo(
+    () => facts.links.filter((l) => linkedIds.has(l.from) || l.to === selectedId),
+    [facts.links, linkedIds, selectedId]
+  )
+
   const viewRef = useRef<{
     filter: GroupFilter
     linkedIds: Set<string>
@@ -356,10 +359,11 @@ export function CityView({
     const pmrem = new THREE.PMREMGenerator(renderer)
     const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04)
     scene.environment = envTarget.texture
-    scene.environmentIntensity = 0.45
+    // Sun, sky and reflections together stay below full brightness, or pale colours turn plain white.
+    scene.environmentIntensity = 0.15
     pmrem.dispose()
 
-    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.5))
+    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.15))
     const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 1.6)
     sun.position.set(40, 85, 30)
     sun.castShadow = true
@@ -1717,45 +1721,32 @@ export function CityView({
     : null
 
   return (
-    <div
-      className={`relative h-full w-full overflow-hidden ${flatMap ? 'flex flex-col pt-16' : ''}`}
-    >
+    <div className="relative h-full w-full overflow-hidden">
       {flatMap ? (
-        <div
-          className={`order-2 flex min-h-0 flex-1 flex-col overflow-y-auto bg-background ${
-            explainer ? 'mt-14' : 'mt-2'
-          }`}
-        >
-          {webglFallback && (
-            <p className="mx-auto mb-2 max-w-xl rounded-xl border border-border bg-card px-3 py-1.5 text-center text-xs text-fg2">
-              3D WebGL view is unavailable on this device — showing the interactive 2D city map.
-            </p>
-          )}
-          <Suspense
-            fallback={
-              <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
-                Loading 2D city map…
-              </div>
-            }
-          >
-            <MobileCityMap
-              buildings={ALL_BUILDINGS}
-              links={facts.links}
-              exposure={facts.exposure}
-              mode={mode}
-              selectedId={selectedId}
-              highlightIds={highlightIds}
-              onSelectBuilding={(id) => {
-                setSelectedId(id)
-                setUseCaseId(null)
-              }}
-              onSelectMachine={(machine) => {
-                setSelectedId(machine.buildingId)
-                setUseCaseId(machine.useCaseId)
-              }}
-            />
-          </Suspense>
-        </div>
+        <CityPictureMap
+          buildings={ALL_BUILDINGS}
+          links={pictureLinks}
+          exposure={facts.exposure}
+          mode={mode}
+          selectedId={selectedId}
+          isFaded={(b) =>
+            (filter !== 'all' && b.group !== filter && b.group !== 'shared') ||
+            (highlightIds !== null && !highlightIds.has(b.id))
+          }
+          onSelectBuilding={(id) => {
+            setHover(null)
+            setSelectedId(id)
+            setUseCaseId(null)
+          }}
+          onSelectMachine={(machine) => {
+            setHover(null)
+            setSelectedId(machine.buildingId)
+            setUseCaseId(machine.useCaseId)
+          }}
+          onHover={setHover}
+          flyToRef={flyToRef}
+          cameraActionRef={cameraActionRef}
+        />
       ) : (
         <div ref={mountRef} className="absolute inset-0" />
       )}
@@ -1783,13 +1774,9 @@ export function CityView({
           data-testid="city-context-banner"
           data-building-open={selected ? 'true' : 'false'}
           className={
-            flatMap
-              ? `pointer-events-none z-30 order-1 flex shrink-0 flex-col items-center gap-1.5 pl-32 ${
-                  selected ? 'pr-[calc(min(390px,92vw)+1.5rem)]' : 'pr-32'
-                }`
-              : selected
-                ? 'pointer-events-none absolute left-16 right-[calc(min(390px,92vw)+1.5rem)] top-16 z-30 flex flex-col items-center gap-1.5'
-                : 'pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5'
+            selected
+              ? 'pointer-events-none absolute left-16 right-[calc(min(390px,92vw)+1.5rem)] top-16 z-30 flex flex-col items-center gap-1.5'
+              : 'pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5'
           }
         >
           <p className="glass-panel pointer-events-auto flex max-w-[740px] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
@@ -1919,29 +1906,9 @@ export function CityView({
           )}
         </div>
       )}
-      {flatMap && !webglFallback && (
-        <div className="glass-panel absolute left-3 top-[4.25rem] z-30 p-1">
-          <Button
-            variant="outline"
-            size="sm"
-            type="button"
-            className="min-h-touch"
-            ref={(el) => {
-              // The button that was pressed is gone, so focus moves to the way back.
-              if (el && focusBackTo3d.current) {
-                focusBackTo3d.current = false
-                el.focus()
-              }
-            }}
-            onClick={() => chooseView('3d')}
-          >
-            Back to 3D
-          </Button>
-        </div>
-      )}
-      {!flatMap && (
+      <div className="pointer-events-none absolute left-3 top-[4.25rem] z-30 flex flex-col gap-1.5 *:pointer-events-auto">
         <div
-          className="glass-panel absolute left-3 top-[4.25rem] z-30 flex flex-col gap-1 p-1"
+          className="glass-panel flex flex-col gap-1 self-start p-1"
           role="group"
           aria-label="Camera controls"
         >
@@ -1979,6 +1946,31 @@ export function CityView({
             <RotateCcw className="h-4 w-4" aria-hidden />
           </Button>
         </div>
+        {flatMap && !webglFallback && (
+          <div className="glass-panel p-1">
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className="min-h-touch"
+              ref={(el) => {
+                // The button that was pressed is gone, so focus moves to the way back.
+                if (el && focusBackTo3d.current) {
+                  focusBackTo3d.current = false
+                  el.focus()
+                }
+              }}
+              onClick={() => chooseView('3d')}
+            >
+              Back to 3D
+            </Button>
+          </div>
+        )}
+      </div>
+      {webglFallback && !selected && (
+        <p className="glass-panel pointer-events-none absolute bottom-3 right-3 z-20 px-3 py-1 text-xs text-fg2">
+          3D is not available on this computer, so this is a picture of the City.
+        </p>
       )}
       <Legend
         key={flatMap ? 'flat' : '3d'}
