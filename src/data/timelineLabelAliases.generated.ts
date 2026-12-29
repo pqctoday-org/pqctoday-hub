@@ -55,6 +55,12 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'Israel:BOI — Banking System Preparedness for Quantum Computing Cyber Risks',
     'Israel:Bank of Israel — Banking System Preparedness for Quantum Computing Cyber Risks',
   ],
+  'belgium-bipt-belgium-telecom-operators-roll-out-pqc': [
+    'Belgium:BIPT — Belgium: Telecom Operators Roll Out PQC',
+  ],
+  'belgium-bipt-bipt-sets-a-post-quantum-roadmap-for-telecom-operators': [
+    'Belgium:BIPT — BIPT Sets a Post-Quantum Roadmap for Telecom Operators',
+  ],
   'belgium-ccb-ccb-calls-for-urgent-action-without-panic': [
     'Belgium:CCB — CCB Calls for Urgent Action Without Panic',
   ],
@@ -525,6 +531,13 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'hong-kong-legco-critical-infrastructure-cybersecurity-ordinance': [
     'Hong Kong:LegCo — Critical Infrastructure Cybersecurity Ordinance',
   ],
+  'hungary-mnb-mnb-tells-financial-firms-to-prepare-for-post-quantum-security': [
+    'Hungary:MNB — MNB Sees Post-Quantum Preparation Coming to the Fore',
+    'Hungary:MNB — MNB Tells Financial Firms to Prepare for Post-Quantum Security',
+  ],
+  'hungary-national-assembly-hungarys-cybersecurity-act-includes-post-quantum-encryption-duti': [
+    'Hungary:National Assembly — Hungary’s Cybersecurity Act Includes Post-Quantum Encryption Duties',
+  ],
   'iceland-cert-is-cert-is-speeding-up-pqc-adoption-is-important': [
     'Iceland:CERT-IS — CERT-IS: Speeding Up PQC Adoption Is Important',
   ],
@@ -688,6 +701,21 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'latvia-ministry-of-defence-latvia-urges-faster-preparation-for-the-pqc-transition': [
     'Latvia:Ministry of Defence — Latvia Urges Faster Preparation for the PQC Transition',
   ],
+  'latvia-national-cyber-security-centre-latvias-cryptography-guidelines-add-post-quantum-dat': [
+    'Latvia:National Cyber Security Centre — Latvia’s Cryptography Guidelines Add Post-Quantum Dates',
+  ],
+  'lithuania-government-of-lithuania-lithuania-covered-systems-use-pqc': [
+    'Lithuania:Government of Lithuania — Lithuania: Covered Systems Use PQC',
+  ],
+  'lithuania-government-of-lithuania-lithuania-cryptographic-inventory-and-pqc-plan-ready': [
+    'Lithuania:Government of Lithuania — Lithuania: Cryptographic Inventory and PQC Plan Ready',
+  ],
+  'lithuania-government-of-lithuania-lithuania-high-risk-systems-use-pqc': [
+    'Lithuania:Government of Lithuania — Lithuania: High-Risk Systems Use PQC',
+  ],
+  'lithuania-government-of-lithuania-lithuania-sets-post-quantum-dates-in-law': [
+    'Lithuania:Government of Lithuania — Lithuania Sets Post-Quantum Dates in Law',
+  ],
   'malaysia-cybersecurity-malaysia-cybersecurity-malaysia-advises-faster-pqc-migration': [
     'Malaysia:CyberSecurity Malaysia — CyberSecurity Malaysia Advises Faster PQC Migration',
   ],
@@ -777,6 +805,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'pakistan-pkcert-pkcert-advisory-on-ai-encryption-and-pqc-readiness': [
     'Pakistan:PKCERT — PKCERT Advisory on AI, Encryption and PQC Readiness',
+  ],
+  'philippines-doe-philippine-energy-department-calls-for-pqc-preparation-now': [
+    'Philippines:DOE — Philippine Energy Department Calls for PQC Preparation Now',
   ],
   'poland-ministry-of-digital-affairs-poland-pqc-deployed-by-essential-and-important-entities': [
     'Poland:Ministry of Digital Affairs — Poland: PQC Deployed by Essential and Important Entities',
@@ -933,6 +964,12 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'sweden-ncsc-national-recommendations-for-quantum-safe-crypto': [
     'Sweden:NCSC Sweden — National Recommendations for the Transition to Quantum-Safe Cryptography',
+  ],
+  'sweden-ncsc-sweden-ncsc-se-accelerate-the-move-to-quantum-safe-cryptography': [
+    'Sweden:NCSC Sweden — NCSC-SE: Accelerate the Move to Quantum-Safe Cryptography',
+  ],
+  'sweden-riksbank-riksbank-backs-the-call-to-move-faster': [
+    'Sweden:Riksbank — Riksbank Backs the Call to Move Faster',
   ],
   'switzerland-federal-council-swiss-federal-council-makes-pqc-a-2027-priority': [
     'Switzerland:Federal Council — Swiss Federal Council Makes PQC a 2027 Priority',
