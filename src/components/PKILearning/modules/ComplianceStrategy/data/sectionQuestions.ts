@@ -101,9 +101,9 @@ export const SECTION_QUESTIONS: readonly SectionQuestion[] = [
     id: 'eu-nis2-dora-compare-us-fedramp-cmmc',
     question: 'How do EU NIS2 and DORA compare to US FedRAMP and CMMC on post-quantum rules?',
     answer: [
-      'None of the four frameworks sets its own standalone post-quantum deadline, as European rules focus on updated policies while American rules require NIST-validated modules.',
+      'None of the four frameworks sets its own standalone post-quantum deadline, as European rules focus on updated policies while American rules require modules validated under NIST’s Cryptographic Module Validation Program (CMVP).',
       'Under EU NIS2 rules, relevant entities must review and, where appropriate, update cryptography policies considering the state of the art, while DORA supervision is risk based.',
-      'Under FedRAMP, the federal cloud security program, providers protecting federal data must use NIST-validated cryptographic modules, while agencies follow the FIPS 140-3 module standard.',
+      'Under FedRAMP, the federal cloud security program, providers protecting federal data must use CMVP-validated cryptographic modules, while agencies follow the FIPS 140-3 module standard.',
       'Under the Cybersecurity Maturity Model Certification (CMMC) program, defense contractors protecting Controlled Unclassified Information must use FIPS-validated cryptography under NIST SP 800-171.',
     ],
   },
