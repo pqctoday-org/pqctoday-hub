@@ -1,17 +1,17 @@
 product_id,algorithm_name,implementation_name,software_name,implementation_type,implementation_url,verification_status,notes,implementation_url_quality,date_stamp,confidence_score
-aigis-reference-implementation,Aigis-enc-2,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
+aigis-reference-implementation,Aigis-enc-2,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
 pqmagic-shanghai-jiao-tong-university,Aigis-enc-2,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
-aigis-reference-implementation,Aigis-enc-4,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
+aigis-reference-implementation,Aigis-enc-4,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
 pqmagic-shanghai-jiao-tong-university,Aigis-enc-4,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
-aigis-reference-implementation,Aigis-sig-2,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
+aigis-reference-implementation,Aigis-sig-2,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
 pqmagic-shanghai-jiao-tong-university,Aigis-sig-2,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
-aigis-reference-implementation,Aigis-sig-3,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/Aigis,Verified,,url_authoritative,2026-05-06,30
+aigis-reference-implementation,Aigis-sig-3,Aigis Reference (CACR 2020),Aigis Reference Implementation,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
 pqmagic-shanghai-jiao-tong-university,Aigis-sig-3,PQMagic (Shanghai Jiao Tong University),,Reference,https://github.com/pqcrypto-cn/PQMagic,Verified,,url_authoritative,2026-05-06,30
-aimer-reference-implementation,AIMer-128f,AIMer Reference Implementation,AIMer Reference Implementation,Reference,https://github.com/aimergithub/aimer,Verified,,url_authoritative,2026-05-06,30
+aimer-reference-implementation,AIMer-128f,AIMer Reference Implementation,AIMer Reference Implementation,Reference,https://github.com/samsungsds-opensource/AIMer,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,AIMer-128f,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-aimer-reference-implementation,AIMer-192f,AIMer Reference Implementation,AIMer Reference Implementation,Reference,https://github.com/aimergithub/aimer,Verified,,url_authoritative,2026-05-06,30
+aimer-reference-implementation,AIMer-192f,AIMer Reference Implementation,AIMer Reference Implementation,Reference,https://github.com/samsungsds-opensource/AIMer,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,AIMer-192f,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-aimer-reference-implementation,AIMer-256f,AIMer Reference Implementation,AIMer Reference Implementation,Reference,https://github.com/aimergithub/aimer,Verified,,url_authoritative,2026-05-06,30
+aimer-reference-implementation,AIMer-256f,AIMer Reference Implementation,AIMer Reference Implementation,Reference,https://github.com/samsungsds-opensource/AIMer,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,AIMer-256f,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
 bouncy-castle-java,Classic-McEliece-348864,Bouncy Castle (Java/C#),Bouncy Castle,Library,https://www.bouncycastle.org/,Verified,,url_needs_review,2026-05-06,30
 classic-mceliece-reference,Classic-McEliece-348864,Classic McEliece Reference,,Reference,https://classic.mceliece.org/,Verified,,url_needs_review,2026-05-06,30
@@ -52,11 +52,11 @@ bouncy-castle-java,FrodoKEM-976,Bouncy Castle (Java/C#),Bouncy Castle,Library,ht
 liboqs,FrodoKEM-976,liboqs (Open Quantum Safe),liboqs,Library,https://github.com/open-quantum-safe/liboqs,Verified,,url_authoritative,2026-05-06,30
 microsoft-pqcrypto-lweke,FrodoKEM-976,Microsoft PQCrypto-LWEKE,,Reference,https://github.com/microsoft/PQCrypto-LWEKE,Verified,,url_authoritative,2026-05-06,30
 oqs-provider,FrodoKEM-976,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https://github.com/open-quantum-safe/oqs-provider,Verified,,url_authoritative,2026-05-06,30
-haetae-reference-implementation,HAETAE-2,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://github.com/kpqc-cryptocraft/HAETAE,Verified,,url_authoritative,2026-05-06,30
+haetae-reference-implementation,HAETAE-2,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://github.com/kpqc-cryptocon/HAETAE,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,HAETAE-2,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-haetae-reference-implementation,HAETAE-3,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://github.com/kpqc-cryptocraft/HAETAE,Verified,,url_authoritative,2026-05-06,30
+haetae-reference-implementation,HAETAE-3,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://github.com/kpqc-cryptocon/HAETAE,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,HAETAE-3,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-haetae-reference-implementation,HAETAE-5,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://github.com/kpqc-cryptocraft/HAETAE,Verified,,url_authoritative,2026-05-06,30
+haetae-reference-implementation,HAETAE-5,HAETAE Reference Implementation,HAETAE Reference Implementation,Reference,https://github.com/kpqc-cryptocon/HAETAE,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,HAETAE-5,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
 hawk-reference-implementation,HAWK-1024,HAWK Reference Implementation,,Reference,https://hawk-sign.info/,Verified,,url_needs_review,2026-05-06,30
 hawk-reference-implementation,HAWK-512,HAWK Reference Implementation,,Reference,https://hawk-sign.info/,Verified,,url_needs_review,2026-05-06,30
@@ -77,7 +77,7 @@ oqs-provider,HQC-256,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https:
 pqclean,HQC-256,PQClean,PQClean,Library,https://github.com/PQClean/PQClean,Verified,,url_authoritative,2026-05-06,30
 bouncy-castle-java,LMS-SHA256 (H20/W8),Bouncy Castle (Java/C#),Bouncy Castle,Library,https://www.bouncycastle.org/,Verified,,url_needs_review,2026-05-06,30
 hash-sigs,LMS-SHA256 (H20/W8),hash-sigs (Cisco reference),,Reference,https://github.com/cisco/hash-sigs,Verified,,url_authoritative,2026-05-06,30
-hbs-lms,LMS-SHA256 (H20/W8),hbs-lms,hbs-lms,Library,https://github.com/world-of-crytek/hbs-lms,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
+hbs-lms,LMS-SHA256 (H20/W8),hbs-lms,hbs-lms,Library,https://github.com/Fraunhofer-AISEC/hbs-lms-rust,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
 liboqs,LMS-SHA256 (H20/W8),liboqs (Open Quantum Safe),liboqs,Library,https://github.com/open-quantum-safe/liboqs,Verified,,url_authoritative,2026-05-06,30
 microsoft-symcrypt,LMS-SHA256 (H20/W8),Microsoft SymCrypt,Microsoft SymCrypt,Library,https://github.com/microsoft/SymCrypt,Verified,Ships in Windows 11 + Windows Server 2025,url_authoritative,2026-05-06,30
 wolfssl,LMS-SHA256 (H20/W8),wolfSSL / wolfCrypt LMS,wolfSSL,Library,https://github.com/wolfSSL/wolfssl,Verified,,url_authoritative,2026-05-06,30
@@ -103,7 +103,7 @@ openssl,ML-DSA-44,OpenSSL 3.5+,OpenSSL,Library,https://github.com/openssl/openss
 oqs-provider,ML-DSA-44,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https://github.com/open-quantum-safe/oqs-provider,Verified,,url_authoritative,2026-05-06,30
 crystals-reference-implementations,ML-DSA-44,PQCL (NIST reference),,Reference,https://github.com/pq-crystals/dilithium,Verified,,url_authoritative,2026-05-06,30
 pqclean,ML-DSA-44,PQClean,PQClean,Library,https://github.com/PQClean/PQClean,Verified,,url_authoritative,2026-05-06,30
-pqcrypto,ML-DSA-44,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/nicgrobler/pqcrypto,Verified,,url_authoritative,2026-05-06,30
+pqcrypto,ML-DSA-44,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/rustpq/pqcrypto,Verified,,url_authoritative,2026-05-06,30
 rustcrypto-ml-dsa,ML-DSA-44,RustCrypto ML-DSA,RustCrypto ML-DSA,Library,https://github.com/RustCrypto/signatures,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
 wolfssl,ML-DSA-44,wolfSSL / wolfCrypt,wolfSSL,Library,https://github.com/wolfSSL/wolfssl,Verified,,url_authoritative,2026-05-06,30
 aws-lc,ML-DSA-65,AWS-LC (FIPS 140-3 validated),AWS-LC,Library,https://github.com/aws/aws-lc,Verified,,url_authoritative,2026-05-06,30
@@ -116,7 +116,7 @@ openssl,ML-DSA-65,OpenSSL 3.5+,OpenSSL,Library,https://github.com/openssl/openss
 oqs-provider,ML-DSA-65,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https://github.com/open-quantum-safe/oqs-provider,Verified,,url_authoritative,2026-05-06,30
 crystals-reference-implementations,ML-DSA-65,PQCL (NIST reference),,Reference,https://github.com/pq-crystals/dilithium,Verified,,url_authoritative,2026-05-06,30
 pqclean,ML-DSA-65,PQClean,PQClean,Library,https://github.com/PQClean/PQClean,Verified,,url_authoritative,2026-05-06,30
-pqcrypto,ML-DSA-65,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/nicgrobler/pqcrypto,Verified,,url_authoritative,2026-05-06,30
+pqcrypto,ML-DSA-65,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/rustpq/pqcrypto,Verified,,url_authoritative,2026-05-06,30
 rustcrypto-ml-dsa,ML-DSA-65,RustCrypto ML-DSA,RustCrypto ML-DSA,Library,https://github.com/RustCrypto/signatures,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
 wolfssl,ML-DSA-65,wolfSSL / wolfCrypt,wolfSSL,Library,https://github.com/wolfSSL/wolfssl,Verified,,url_authoritative,2026-05-06,30
 aws-lc,ML-DSA-87,AWS-LC (FIPS 140-3 validated),AWS-LC,Library,https://github.com/aws/aws-lc,Verified,,url_authoritative,2026-05-06,30
@@ -129,7 +129,7 @@ openssl,ML-DSA-87,OpenSSL 3.5+,OpenSSL,Library,https://github.com/openssl/openss
 oqs-provider,ML-DSA-87,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https://github.com/open-quantum-safe/oqs-provider,Verified,,url_authoritative,2026-05-06,30
 crystals-reference-implementations,ML-DSA-87,PQCL (NIST reference),,Reference,https://github.com/pq-crystals/dilithium,Verified,,url_authoritative,2026-05-06,30
 pqclean,ML-DSA-87,PQClean,PQClean,Library,https://github.com/PQClean/PQClean,Verified,,url_authoritative,2026-05-06,30
-pqcrypto,ML-DSA-87,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/nicgrobler/pqcrypto,Verified,,url_authoritative,2026-05-06,30
+pqcrypto,ML-DSA-87,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/rustpq/pqcrypto,Verified,,url_authoritative,2026-05-06,30
 rustcrypto-ml-dsa,ML-DSA-87,RustCrypto ML-DSA,RustCrypto ML-DSA,Library,https://github.com/RustCrypto/signatures,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
 wolfssl,ML-DSA-87,wolfSSL / wolfCrypt,wolfSSL,Library,https://github.com/wolfSSL/wolfssl,Verified,,url_authoritative,2026-05-06,30
 aws-lc,ML-KEM-1024,AWS-LC (FIPS 140-3 validated),AWS-LC,Library,https://github.com/aws/aws-lc,Verified,,url_authoritative,2026-05-06,30
@@ -142,7 +142,7 @@ openssl,ML-KEM-1024,OpenSSL 3.5+,OpenSSL,Library,https://github.com/openssl/open
 oqs-provider,ML-KEM-1024,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https://github.com/open-quantum-safe/oqs-provider,Verified,,url_authoritative,2026-05-06,30
 crystals-reference-implementations,ML-KEM-1024,PQCL (NIST reference),,Reference,https://github.com/pq-crystals/kyber,Verified,,url_authoritative,2026-05-06,30
 pqclean,ML-KEM-1024,PQClean,PQClean,Library,https://github.com/PQClean/PQClean,Verified,,url_authoritative,2026-05-06,30
-pqcrypto,ML-KEM-1024,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/nicgrobler/pqcrypto,Verified,,url_authoritative,2026-05-06,30
+pqcrypto,ML-KEM-1024,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/rustpq/pqcrypto,Verified,,url_authoritative,2026-05-06,30
 rustcrypto-ml-kem,ML-KEM-1024,RustCrypto ML-KEM,RustCrypto ML-KEM,Library,https://github.com/RustCrypto/KEMs,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
 wolfssl,ML-KEM-1024,wolfSSL / wolfCrypt,wolfSSL,Library,https://github.com/wolfSSL/wolfssl,Verified,,url_authoritative,2026-05-06,30
 aws-lc,ML-KEM-512,AWS-LC (FIPS 140-3 validated),AWS-LC,Library,https://github.com/aws/aws-lc,Verified,,url_authoritative,2026-05-06,30
@@ -155,7 +155,7 @@ openssl,ML-KEM-512,OpenSSL 3.5+,OpenSSL,Library,https://github.com/openssl/opens
 oqs-provider,ML-KEM-512,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https://github.com/open-quantum-safe/oqs-provider,Verified,,url_authoritative,2026-05-06,30
 crystals-reference-implementations,ML-KEM-512,PQCL (NIST reference),,Reference,https://github.com/pq-crystals/kyber,Verified,,url_authoritative,2026-05-06,30
 pqclean,ML-KEM-512,PQClean,PQClean,Library,https://github.com/PQClean/PQClean,Verified,,url_authoritative,2026-05-06,30
-pqcrypto,ML-KEM-512,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/nicgrobler/pqcrypto,Verified,,url_authoritative,2026-05-06,30
+pqcrypto,ML-KEM-512,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/rustpq/pqcrypto,Verified,,url_authoritative,2026-05-06,30
 rustcrypto-ml-kem,ML-KEM-512,RustCrypto ML-KEM,RustCrypto ML-KEM,Library,https://github.com/RustCrypto/KEMs,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
 wolfssl,ML-KEM-512,wolfSSL / wolfCrypt,wolfSSL,Library,https://github.com/wolfSSL/wolfssl,Verified,,url_authoritative,2026-05-06,30
 aws-lc,ML-KEM-768,AWS-LC (FIPS 140-3 validated),AWS-LC,Library,https://github.com/aws/aws-lc,Verified,,url_authoritative,2026-05-06,30
@@ -168,15 +168,15 @@ openssl,ML-KEM-768,OpenSSL 3.5+,OpenSSL,Library,https://github.com/openssl/opens
 oqs-provider,ML-KEM-768,oqs-provider (OpenSSL 3 plugin),oqs-provider,Library,https://github.com/open-quantum-safe/oqs-provider,Verified,,url_authoritative,2026-05-06,30
 crystals-reference-implementations,ML-KEM-768,PQCL (NIST reference),,Reference,https://github.com/pq-crystals/kyber,Verified,,url_authoritative,2026-05-06,30
 pqclean,ML-KEM-768,PQClean,PQClean,Library,https://github.com/PQClean/PQClean,Verified,,url_authoritative,2026-05-06,30
-pqcrypto,ML-KEM-768,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/nicgrobler/pqcrypto,Verified,,url_authoritative,2026-05-06,30
+pqcrypto,ML-KEM-768,pqcrypto (Rust crate),pqcrypto,Library,https://github.com/rustpq/pqcrypto,Verified,,url_authoritative,2026-05-06,30
 rustcrypto-ml-kem,ML-KEM-768,RustCrypto ML-KEM,RustCrypto ML-KEM,Library,https://github.com/RustCrypto/KEMs,Verified,Used in app SBOM,url_authoritative,2026-05-06,30
 wolfssl,ML-KEM-768,wolfSSL / wolfCrypt,wolfSSL,Library,https://github.com/wolfSSL/wolfssl,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,NTRU+-1152,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-ntru-reference-implementation,NTRU+-1152,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/crypto-ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
+ntru-reference-implementation,NTRU+-1152,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,NTRU+-864,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-ntru-reference-implementation,NTRU+-864,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/crypto-ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
+ntru-reference-implementation,NTRU+-864,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
 kpqclean-korean-reference,NTRU+-768,KpqClean (Korean reference),,Reference,https://github.com/kpqc-cryptocraft/KpqClean,Verified,,url_authoritative,2026-05-06,30
-ntru-reference-implementation,NTRU+-768,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/crypto-ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
+ntru-reference-implementation,NTRU+-768,NTRU+ Reference Implementation,NTRU+ Reference Implementation,Reference,https://github.com/ntruplus/ntruplus,Verified,,url_authoritative,2026-05-06,30
 aws-lc,SecP256r1MLKEM768,AWS-LC (s2n-tls),AWS-LC,Library,https://github.com/aws/aws-lc,Verified,,url_authoritative,2026-05-06,30
 circl,SecP256r1MLKEM768,CIRCL (Cloudflare Go),CIRCL,Library,https://github.com/cloudflare/circl,Verified,,url_authoritative,2026-05-06,30
 cloudflare-edge-network,SecP256r1MLKEM768,Cloudflare PQ TLS,,Library,https://blog.cloudflare.com/post-quantum-for-all/,Verified,,url_needs_review,2026-05-06,30

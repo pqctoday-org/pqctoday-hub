@@ -45629,7 +45629,7 @@
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
     },
-      {
+    {
       "product_id": "microsoft-entra-id",
       "refId": "microsoft-entra-id",
       "file": "microsoft-entra-id-429e3ba8-28917619.html",
@@ -45640,6 +45640,51 @@
       "artefact": "SOURCE",
       "unified": "converted",
       "admittedAt": "2026-12-29T10:25:31.724108+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "hbs-lms",
+      "refId": "hbs-lms",
+      "file": "hbs-lms-0693396a.html",
+      "sizeBytes": 249232,
+      "content_type": "text/html",
+      "url": "https://github.com/Fraunhofer-AISEC/hbs-lms-rust",
+      "sha256": "ddee8475ead33026b42a3c8b7aef7e558fb23ad4bb6923827acdb94d93c95a8f",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T20:01:20.271496+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "haetae-reference-implementation",
+      "refId": "haetae-reference-implementation",
+      "file": "haetae-reference-implementation-aa56a2a4-3dc68309.html",
+      "sizeBytes": 179808,
+      "content_type": "text/html",
+      "url": "https://kpqc.cryptolab.co.kr/haetae",
+      "sha256": "3dc68309bc0c0c362f9f23d7a6a5ee391b01decd388dc2c0b7a49c4ef484fdb4",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T20:04:14.019161+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "ntru-reference-implementation",
+      "refId": "ntru-reference-implementation",
+      "file": "ntru-reference-implementation-a8e11084.html",
+      "sizeBytes": 224875,
+      "content_type": "text/html",
+      "url": "https://github.com/ntruplus/ntruplus",
+      "sha256": "95910140be96ab1187f929975f481e4e6f1ddd698c8381498c097a27f9100cd5",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-29T20:08:28.994143+00:00",
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
