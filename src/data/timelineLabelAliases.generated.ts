@@ -85,6 +85,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'bulgaria-cert-bulgaria-cert-bulgaria-passes-on-the-nsa-call-to-move-to-pqc': [
     'Bulgaria:CERT Bulgaria — CERT Bulgaria Passes On the NSA Call to Move to PQC',
   ],
+  'bulgaria-fsc-bulgarian-financial-supervisor-links-pqc-preparation-to-dora': [
+    'Bulgaria:FSC — Bulgarian Financial Supervisor Links PQC Preparation to DORA',
+  ],
   'canada-bank-of-canada-bank-of-canada-letter-to-payment-service-providers': [
     'Canada:Bank of Canada — Bank of Canada Letter to Payment Service Providers',
   ],
@@ -138,6 +141,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
     'China:ICCS — NGCC Financial-Sector PQC Migration Phase',
   ],
   'china-iccs-ngcc-program-launched': ['China:ICCS — NGCC Program Launched'],
+  'colombia-crc-colombian-telecom-regulator-says-the-quantum-transition-must-start-now': [
+    'Colombia:CRC — Colombian Telecom Regulator Says the Quantum Transition Must Start Now',
+  ],
   'croatia-zsis-croatia-publishes-pqc-transition-recommendations': [
     'Croatia:ZSIS — Croatia Publishes PQC Transition Recommendations',
   ],
@@ -716,6 +722,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'lithuania-government-of-lithuania-lithuania-sets-post-quantum-dates-in-law': [
     'Lithuania:Government of Lithuania — Lithuania Sets Post-Quantum Dates in Law',
   ],
+  'luxembourg-government-of-luxembourg-luxembourg-plans-a-national-pqc-roadmap': [
+    'Luxembourg:Government of Luxembourg — Luxembourg Plans a National PQC Roadmap',
+  ],
   'malaysia-cybersecurity-malaysia-cybersecurity-malaysia-advises-faster-pqc-migration': [
     'Malaysia:CyberSecurity Malaysia — CyberSecurity Malaysia Advises Faster PQC Migration',
   ],
@@ -806,6 +815,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'pakistan-pkcert-pkcert-advisory-on-ai-encryption-and-pqc-readiness': [
     'Pakistan:PKCERT — PKCERT Advisory on AI, Encryption and PQC Readiness',
   ],
+  'peru-sgtd-peru-says-a-quantum-safe-transition-plan-will-follow': [
+    'Peru:SGTD — Peru Says a Quantum-Safe Transition Plan Will Follow',
+  ],
   'philippines-doe-philippine-energy-department-calls-for-pqc-preparation-now': [
     'Philippines:DOE — Philippine Energy Department Calls for PQC Preparation Now',
   ],
@@ -820,6 +832,9 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'portugal-cncs-cncs-alert-on-the-pqc-transition': [
     'Portugal:CNCS — CNCS Alert on the PQC Transition',
+  ],
+  'portugal-ministry-of-the-presidency-portugal-discusses-bringing-forward-its-pqc-transition': [
+    'Portugal:Ministry of the Presidency — Portugal Discusses Bringing Forward Its PQC Transition Plan',
   ],
   'rbi-india-q-safe-expert-committee-on-quantum-technology-risk': [
     'India:RBI — Q-SAFE Expert Committee on Quantum Technology Risk',
