@@ -99,5 +99,54 @@
       "backend": "remote",
       "generated_at": "2026-12-28"
     }
+  },
+  {
+    "platform_name": "PQChat",
+    "category": "Secure Messaging and Communication",
+    "product_name": "PQChat",
+    "product_brief": "Secure messaging, voice and video you own, running on self-hosted infrastructure with quantum-safe protection.",
+    "pqc_support": "Partial — press release only: claims PQChat is production-ready and protected with hybrid classical and quantum-safe algorithms.",
+    "pqc_capability_description": "Claims production-ready hybrid design combining proven classical and quantum-safe algorithms together, running in real operations today on self-hosted infrastructure to protect against quantum computer attacks.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Application",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Unknown",
+    "target_industries": "Enterprise, Defense",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "Hybrid by design: proven classical and quantum-safe algorithms together, updated as standards and research move on.",
+      "PQC Capability Description": "Each one runs on infrastructure you own, so nothing passes through us or anyone else. And each is protected now against the attacks quantum computers will make possible."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-28"
+    }
   }
 ]
