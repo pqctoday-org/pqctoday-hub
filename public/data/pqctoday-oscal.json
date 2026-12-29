@@ -2906,7 +2906,7 @@
               },
               {
                 "name": "reviewer-display",
-                "value": "unreviewed",
+                "value": "PQC Today maintainer",
                 "class": "trust-engine"
               },
               {
@@ -11100,7 +11100,7 @@
               },
               {
                 "name": "reviewer-display",
-                "value": "unreviewed",
+                "value": "PQC Today maintainer",
                 "class": "trust-engine"
               },
               {
@@ -12801,7 +12801,7 @@
               },
               {
                 "name": "reviewer-display",
-                "value": "unreviewed",
+                "value": "PQC Today maintainer",
                 "class": "trust-engine"
               },
               {
