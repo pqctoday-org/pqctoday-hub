@@ -2886,58 +2886,58 @@ enrichment_method: automated extraction
 - **Reference ID**: ACN-Italy-Linee-Guida-Funzioni-Crittografiche-Transport-Laye
 - **Title**: ACN (Italy) - Linee Guida Funzioni Crittografiche - Transport Layer Security (TLS) v2.0
 - **Authors**: ACN (Agenzia per la Cybersicurezza Nazionale)
-- **Publication Date**: 2026-05-12
-- **Last Updated**: Not specified
+- **Publication Date**: 2025-02-26
+- **Last Updated**: 2026-05-12
 - **Document Status**: Technical Guideline
-- **Main Topic**: Guidelines from the Agenzia per la Cybersicurezza Nazionale (ACN) providing recommendations on secure Transport Layer Security (TLS) protocol versions, cryptographic suites, attack mitigations, and configurations.
-- **PQC Algorithms Covered**: None detected
-- **Quantum Threats Addressed**: None detected
-- **Migration Timeline Info**: 2021: TLS 1.0 and TLS 1.1 considered obsolete; 26/02/2025: Guidelines v1.0 first publication; 12/05/2026: Guidelines v2.0 publication introducing post-quantum solutions
-- **Applicable Regions / Bodies**: Regions: Italy; Bodies: Agenzia per la Cybersicurezza Nazionale (ACN), Centro Nazionale di Crittografia, Garante per la protezione dei dati personali
+- **Main Topic**: Guidelines from Italy's Agenzia per la Cybersicurezza Nazionale (ACN) providing cryptographic recommendations for Transport Layer Security (TLS), including TLS 1.3 and TLS 1.2 cipher suites, attack mitigations, and post-quantum hybrid key exchange.
+- **PQC Algorithms Covered**: ML-KEM; ML-DSA; SLH-DSA; LMS; XMSS; HSS
+- **Quantum Threats Addressed**: Harvest now, decrypt later; Quantum computer attacks on key exchange
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: Agenzia per la Cybersicurezza Nazionale (ACN), Centro Nazionale di Crittografia, Garante per la protezione dei dati personali
 - **Leaders Contributions Mentioned**: None detected
 - **PQC Products Mentioned**: None detected
-- **Protocols Covered**: TLS 1.0; TLS 1.1; TLS 1.2; TLS 1.3; SSL; X.509
-- **Infrastructure Layers**: PKI (Certification Authority, X.509 digital certificates); Networks; Applications; Digital Services
-- **Standardization Bodies**: IANA
-- **Compliance Frameworks Referenced**: Law 28 June 2024, n. 90 (Article 9); Decree-Law 21 September 2019, n. 105 (converted by Law 18 November 2019, n. 133); Legislative Decree 18 May 2018, n. 65; ACN and Garante per la protezione dei dati personali guidelines on cryptography and password storage
-- **Classical Algorithms Referenced**: Diffie-Hellman (DH); ECDH; HKDF; HMAC; AEAD
-- **Key Takeaways**: Entities subject to Law 28 June 2024, n. 90 must verify that their IT and electronic communication applications using cryptography comply with ACN and Garante per la protezione dei dati personali guidelines; Security officers of target information systems must evaluate and validate the applicability of proposed configurations before implementation; TLS 1.0 and TLS 1.1 are obsolete as of 2021 and have been superseded by TLS 1.2 and TLS 1.3; In TLS 1.2, server-initiated renegotiation with the dedicated extension is recommended while client-initiated renegotiation is discouraged to mitigate attacks; TLS 1.3 improves security and handshake speed by removing renegotiation, deprecating schemes without Perfect Forward Secrecy (PFS), and mandating AEAD and HKDF
-- **Security Levels & Parameters**: None detected
-- **Hybrid & Transition Approaches**: None detected
+- **Protocols Covered**: TLS 1.3; TLS 1.2; X.509; SSL 2.0; SSL 3.0; TLS 1.0; TLS 1.1
+- **Infrastructure Layers**: PKI; Certification Authorities (CA); X.509 Digital Certificates
+- **Standardization Bodies**: IETF; NIST; IANA; ITU-T
+- **Compliance Frameworks Referenced**: Law 28 June 2024, n. 90 (Article 9); Decree-Law 21 September 2019, n. 105 (Article 1, paragraph 2-bis); Legislative Decree 18 May 2018, n. 65
+- **Classical Algorithms Referenced**: RSA; DH; DHE; ECDH; ECDHE; DSA; ECDSA; EdDSA; AES; 3DES; Camellia; ARIA; SEED; ChaCha20-Poly1305; SHA-256; SHA-384; SHA-512; HKDF; HMAC
+- **Key Takeaways**: Prefer TLS 1.3 over TLS 1.2 and avoid all SSL versions as well as TLS 1.0 and 1.1; Adopt hybrid post-quantum key exchange in TLS 1.3 using X25519MLKEM768, SecP256r1MLKEM768, or SecP384r1MLKEM1024 to mitigate harvest-now-decrypt-later attacks; Use recommended TLS 1.3 AEAD cipher suites and disable 0-RTT; When TLS 1.2 is required for backward compatibility, enforce Encrypt-then-MAC, extended master secret, and server-initiated renegotiation_info while disabling Heartbeat, Truncated HMAC, and TLS compression
+- **Security Levels & Parameters**: ML-KEM-768; ML-KEM-1024; X25519MLKEM768; SecP256r1MLKEM768; SecP384r1MLKEM1024; AES-128; AES-256; SHA-256; SHA-384; SHA-512; RSA >= 3072-bit (TLS 1.3); RSA >= 2048-bit (TLS 1.2); DHE >= 2048-bit (TLS 1.2); ffdhe3072; ffdhe4096; ffdhe6144; ffdhe8192; secp256r1; secp384r1; secp521r1; brainpoolP256r1; brainpoolP384r1; brainpoolP512r1; x25519; x448; ed25519; ed448
+- **Hybrid & Transition Approaches**: Hybrid key exchange in TLS 1.3 concatenating classical ECDHE with ML-KEM (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024); Backward-compatible TLS 1.2 configurations for legacy systems
 - **Pure PQC KEM Support**: No
 - **Pure PQC KEM Evidence**: None detected
-- **Hybrid PQC KEM Support**: No
-- **Hybrid PQC KEM Evidence**: None detected
+- **Hybrid PQC KEM Support**: Yes
+- **Hybrid PQC KEM Evidence**: "we recommend using hybrid schemes, namely X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024" (§5.1, Table 2) (paraphrase — not found verbatim in the document)
 - **Pure PQC Signature Support**: No
 - **Pure PQC Signature Evidence**: None detected
 - **Hybrid PQC Signature Support**: No
 - **Hybrid PQC Signature Evidence**: None detected
 - **PQC Heatmap Protocols Covered**: TLS-1.2; TLS-1.3
-- **PQC Heatmap Protocols Evidence**: TLS-1.2: "2.1 Handshake with TLS 1.2" (§2.1); TLS-1.3: "2.2 Handshake with TLS 1.3" (§2.2) (paraphrase — not found verbatim in the document)
+- **PQC Heatmap Protocols Evidence**: TLS-1.2: "acceptable to add version 1.2 of TLS with the cipher suites collected in Table 3" (§5.2); TLS-1.3: "recommended to use TLS 1.3 with the cipher suites collected in Table 1" (§5.1) (paraphrase — not found verbatim in the document)
 - **Lifecycle State**: Released
-- **Performance & Size Considerations**: None detected
-- **Target Audience**: Developer; CISO; Security Architect; Compliance Officer
-- **Implementation Prerequisites**: Prior evaluation and validation by target information system security officers
-- **Relevant PQC Today Features**: tls-basics; Compliance; compliance-strategy
-- **Implementation Attack Surface**: Padding oracle attack; Downgrade attacks; Compression attacks; Renegotiation attack; Exhaustion attack
-- **Cryptographic Discovery & Inventory**: None detected
+- **Performance & Size Considerations**: TLS_AES_128_CCM_8_SHA256 truncates authentication tag to 8 bytes; Truncated HMAC uses first 80 bits of MAC
+- **Target Audience**: Developer; Security Architect; CISO; Compliance Officer; Operations
+- **Implementation Prerequisites**: TLS libraries with recommended extensions enabled and deprecated extensions disabled; prior evaluation and validation by information system security officers
+- **Relevant PQC Today Features**: tls-basics; hybrid-crypto; Algorithms; Compliance; pqc-governance
+- **Implementation Attack Surface**: Padding oracle attacks (ROBOT, Lucky Thirteen, POODLE); side-channel timing attacks (Lucky Thirteen, TIME); compression side-channel attacks (CRIME, TIME, BREACH); Heartbleed memory disclosure
+- **Cryptographic Discovery & Inventory**: Verification of cryptographic solutions in programs and electronic communication applications against ACN guidelines (Law 90/2024 Art. 9)
 - **Testing & Validation Methods**: None detected
 - **QKD Protocols & Quantum Networking**: None detected
 - **QRNG & Entropy Sources**: None detected
 - **Constrained Device & IoT Suitability**: None detected
 - **Supply Chain & Vendor Risk**: None detected
-- **Deployment & Migration Complexity**: System-specific adaptations required depending on target information systems; backward-compatible configurations addressed in §5.2
+- **Deployment & Migration Complexity**: Balancing security with backward compatibility via TLS 1.2 fallback (§5.2); waiting for PQC signature hybridization standards (§3.2)
 - **Financial & Business Impact**: None detected
-- **Organizational Readiness**: Prior evaluation and validation by security officers; compliance verification by designated public and private entities under Law 90/2024
+- **Organizational Readiness**: Prior evaluation and validation by security officers of target information systems; compliance verification under Law 90/2024 Art. 9
 - **Math Family**: None detected
 - **PQC Round**: Not Applicable
-- **Source Document**: ACN-Italy-Linee-Guida-Funzioni-Crittografiche-Transport-Laye.pdf (6,894,440 bytes, 20,000 extracted chars)
-- **Extraction Timestamp**: 2026-12-29T09:44:14
+- **Source Document**: ACN-Italy-Linee-Guida-Funzioni-Crittografiche-Transport-Laye.pdf (6,894,440 bytes, 56,044 extracted chars)
+- **Extraction Timestamp**: 2026-12-29T09:54:22
 - **Evidence SHA-256**: 063d511a6a1352da84bfe0d7b117b5cb0b1e95425ed661f8c1e1c250e7b757ad
 - **Generation Model**: automated extraction
 - **Evidence SHA256**: 063d511a6a1352da
-- **Reader**: unified/5 head
-- **Window Chars**: 20000
+- **Reader**: unified/5 full
+- **Window Chars**: 56044
 
 ---
 
@@ -41729,59 +41729,59 @@ enrichment_method: automated extraction
 
 - **Reference ID**: KpqC-AIMer
 - **Title**: AIMer: KpqC Post-Quantum Digital Signature Scheme
-- **Authors**: KISA; NIS Korea
+- **Authors**: Samsung SDS; KAIST; CryptoLab Inc.; Sungshin Women’s University
 - **Publication Date**: 2026-01-30
 - **Last Updated**: 2026-01-30
 - **Document Status**: KpqC Selected
-- **Main Topic**: Specification of the AIMer post-quantum digital signature scheme based on the MPC-in-the-Head paradigm and the symmetric primitive AIM2.
-- **PQC Algorithms Covered**: AIMer; CRYSTALS-Dilithium; Falcon; SPHINCS+; CRYSTALS-Kyber; Picnic
-- **Quantum Threats Addressed**: Parallel quantum multi-target preimage attacks
+- **Main Topic**: Specification and security evaluation of AIMer (version 2.0), a post-quantum digital signature scheme based on the BN++ MPC-in-the-Head proof system and the AIM2 symmetric one-way function.
+- **PQC Algorithms Covered**: AIMer; Picnic; BBQ; Banquet; SPHINCS+; CRYSTALS-Dilithium; Falcon; CRYSTALS-Kyber
+- **Quantum Threats Addressed**: Grover's algorithm; Quantum algebraic attacks (GroverXL, QuantumBooleanSolve, HHL); Simon's period finding algorithm; Quantum hash collision
 - **Migration Timeline Info**: None detected
 - **Applicable Regions / Bodies**: Regions: Korea; Bodies: KpqC, NIST
-- **Leaders Contributions Mentioned**: Jihoon Cho, Jincheol Ha, Seongkwang Kim, Jihoon Kwon, Byeonghak Lee, Joohee Lee, Jooyoung Lee, Sangyub Lee, Dukjae Moon, Mincheol Son, Hyojin Yoon (Authors of The AIMer Signature Scheme); Ishai et al. (proposed the MPC-in-the-Head paradigm)
+- **Leaders Contributions Mentioned**: Jihoon Cho, Jincheol Ha, Seongkwang Kim, Jihoon Kwon, Byeonghak Lee, Joohee Lee, Jooyoung Lee, Sangyub Lee, Dukjae Moon, Mincheol Son, Hyojin Yoon (AIMer authors); Kim et al. (proposed AIM2); Kales and Zaverucha (proposed BN++); Saarinen (proposed brute-force attack on AIM)
 - **PQC Products Mentioned**: liboqs (Open Quantum Safe); AIMer Reference Code
 - **Protocols Covered**: TLS 1.3; X.509
 - **Infrastructure Layers**: PKI
-- **Standardization Bodies**: KpqC; NIST
+- **Standardization Bodies**: NIST
 - **Compliance Frameworks Referenced**: None detected
-- **Classical Algorithms Referenced**: ECDH; SHA-256; SHAKE256
-- **Key Takeaways**: AIMer's security reduces solely to the one-wayness of the symmetric primitive AIM2 in the random oracle model rather than lattices; AIMer features small public and secret key sizes suitable for PKI applications with multi-chain certificates or frequent certificate transmission; AIMer provides fast and simple key generation with a parameter trade-off between execution time and signature size; AIMer mitigates multi-target and key substitution attacks using random iv and salt, domain separation, and appending the public key to the message before hashing; AVX2-optimized AIMer X.509 certificates establish TLS 1.3 connections in liboqs without message fragmentation
-- **Security Levels & Parameters**: AIMer-128f; AIMer-128s; AIMer-192f; AIMer-192s; AIMer-256f; AIMer-256s; CRYSTALS-Kyber 512/768/1024; ECDH p256/p384/p521; SPHINCS+ L5
-- **Hybrid & Transition Approaches**: Hybrid key exchange with ECDH (p256/p384/p521) and CRYSTALS-Kyber (512/768/1024) in TLS 1.3
+- **Classical Algorithms Referenced**: AES-128; AES-192; AES-256; SHAKE128; SHAKE256; ECDH (p256/p384/p521); SHA-256
+- **Key Takeaways**: AIMer v2.0 replaces AIM with AIM2 using inverse Mersenne S-boxes and distinct AddConst constants to mitigate algebraic attacks while preserving small key and signature sizes; AIMer achieves EUF-CMA security in the random oracle model reduced to the one-wayness of AIM2, with per-user randomized linear layers derived from iv mitigating multi-target attacks; Parameter sets AIMer-128f/s, AIMer-192f/s, and AIMer-256f/s target NIST security levels L1, L3, and L5 with 32 to 64 byte public keys and 4,160 to 25,120 byte signatures; AIMer-signed X.509 certificates are experimentally compatible with TLS 1.3 connections in liboqs without message fragmentation, though constant-time execution and side-channel countermeasures are required
+- **Security Levels & Parameters**: L1 (AES-128); L3 (AES-192); L5 (AES-256); AIMer-128f; AIMer-128s; AIMer-192f; AIMer-192s; AIMer-256f; AIMer-256s; AIM2-I; AIM2-III; AIM2-V; ECDH p256/p384/p521; CRYSTALS-Kyber 512/768/1024
+- **Hybrid & Transition Approaches**: Hybrid key exchange with ECDH (p256/p384/p521) and CRYSTALS-Kyber (512/768/1024) in TLS 1.3 (experimental compatibility test)
 - **Pure PQC KEM Support**: Not Applicable
 - **Pure PQC KEM Evidence**: None detected
 - **Hybrid PQC KEM Support**: Not Applicable
 - **Hybrid PQC KEM Evidence**: None detected
 - **Pure PQC Signature Support**: Yes
-- **Pure PQC Signature Evidence**: "creating X.509 certificates signed with AIMer, we were able to establish TLS 1.3 connections" (Section 8.2)
+- **Pure PQC Signature Evidence**: "The AIMer signature scheme Π = (AIMer_keygen, AIMer_sign, AIMer_verify) consists of key generation, signing, and verification" (§4.2) (paraphrase — not found verbatim in the document)
 - **Hybrid PQC Signature Support**: No
 - **Hybrid PQC Signature Evidence**: None detected
 - **PQC Heatmap Protocols Covered**: None applicable
 - **PQC Heatmap Protocols Evidence**: None detected
-- **Lifecycle State**: None detected
-- **Performance & Size Considerations**: AIMer-128f: public key 32 bytes, secret key 48 bytes, signature 5,888 bytes; AIMer-128s: public key 32 bytes, secret key 48 bytes, signature 4,160 bytes; AIMer-192f: public key 48 bytes, secret key 72 bytes, signature 13,056 bytes; AIMer-192s: public key 48 bytes, secret key 72 bytes, signature 9,120 bytes; AIMer-256f: public key 64 bytes, secret key 96 bytes, signature 25,120 bytes; AIMer-256s: public key 64 bytes, secret key 96 bytes, signature 17,056 bytes
+- **Lifecycle State**: Draft
+- **Performance & Size Considerations**: AIMer-128f: pk 32 bytes, sk 48 bytes, sig 5,888 bytes; AIMer-128s: pk 32 bytes, sk 48 bytes, sig 4,160 bytes; AIMer-192f: pk 48 bytes, sk 72 bytes, sig 13,056 bytes; AIMer-192s: pk 48 bytes, sk 72 bytes, sig 9,120 bytes; AIMer-256f: pk 64 bytes, sk 96 bytes, sig 25,120 bytes; AIMer-256s: pk 64 bytes, sk 96 bytes, sig 17,056 bytes
 - **Target Audience**: Researcher; Security Architect; Developer
-- **Implementation Prerequisites**: AVX2-optimized AIMer implementation; Open Quantum Safe (liboqs) for TLS 1.3 compatibility testing
-- **Relevant PQC Today Features**: Algorithms; pqc-candidates; pki-workshop
-- **Implementation Attack Surface**: Side-channel attacks (simple power attacks, timing attacks); key substitution attacks (KSA); multi-target preimage search attacks (time/memory/data trade-off attacks, parallel quantum multi-target preimage attacks)
+- **Implementation Prerequisites**: SHAKE128 / SHAKE256 (FIPS PUB 202); constant-time implementation; liboqs (for TLS 1.3 and X.509 integration)
+- **Relevant PQC Today Features**: Algorithms; pqc-candidates; pki-workshop; tls-basics
+- **Implementation Attack Surface**: simple power attacks; timing attacks; differential power analysis; correlation power analysis; electromagnetic radiation attacks; fault-injection attacks; cache-timing attacks; machine learning side-channel attacks
 - **Cryptographic Discovery & Inventory**: None detected
-- **Testing & Validation Methods**: Interoperability testing of AVX2-optimized AIMer X.509 certificates with TLS 1.3 connections in liboqs
+- **Testing & Validation Methods**: Isolated deterministic internal algorithms for testing; experimental interoperability testing with liboqs (TLS 1.3 and X.509)
 - **QKD Protocols & Quantum Networking**: None detected
 - **QRNG & Entropy Sources**: None detected
 - **Constrained Device & IoT Suitability**: None detected
 - **Supply Chain & Vendor Risk**: None detected
-- **Deployment & Migration Complexity**: Larger signature size and slower signing and verification compared to standardized lattice-based schemes; compatible with TLS 1.3 without message fragmentation
+- **Deployment & Migration Complexity**: None detected
 - **Financial & Business Impact**: None detected
 - **Organizational Readiness**: None detected
 - **Math Family**: MPC-in-the-Head; Symmetric
-- **PQC Round**: None detected
-- **Source Document**: KpqC-AIMer.pdf (541,843 bytes, 20,192 extracted chars)
-- **Extraction Timestamp**: 2026-12-29T09:42:12
+- **PQC Round**: Draft
+- **Source Document**: KpqC-AIMer.pdf (541,843 bytes, 137,366 extracted chars)
+- **Extraction Timestamp**: 2026-12-29T09:52:37
 - **Evidence SHA-256**: 786cf8879f9914ade0f8fe00a12351be5c10b307e5180daa808fd9164d1ba10f
 - **Generation Model**: automated extraction
 - **Evidence SHA256**: 786cf8879f9914ad
-- **Reader**: unified/5 selection
-- **Window Chars**: 20192
+- **Reader**: unified/5 full
+- **Window Chars**: 137366
 
 ---
 
@@ -41844,58 +41844,58 @@ enrichment_method: automated extraction
 - **Reference ID**: KpqC-HAETAE
 - **Title**: HAETAE: KpqC Post-Quantum Digital Signature Scheme
 - **Authors**: CryptoLab Inc.; KISA; NIS Korea
-- **Publication Date**: 2026-01-30
-- **Last Updated**: 2026-01-30
+- **Publication Date**: 2026-02-04
+- **Last Updated**: 2026-02-04
 - **Document Status**: KpqC Selected
-- **Main Topic**: HAETAE (Hyperball bimodAl modulE rejecTion signAture schemE) is a lattice-based post-quantum digital signature scheme based on the Fiat-Shamir with Aborts paradigm designed for compact signature and verification key sizes.
-- **PQC Algorithms Covered**: HAETAE; Dilithium; FALCON
+- **Main Topic**: Specification, theoretical security analysis, parameter sets, and constant-time implementation of HAETAE, a lattice-based post-quantum digital signature scheme using bimodal hyperball rejection sampling.
+- **PQC Algorithms Covered**: HAETAE; CRYSTALS-Dilithium; Falcon; BLISS; Mitaka
 - **Quantum Threats Addressed**: None detected
 - **Migration Timeline Info**: None detected
-- **Applicable Regions / Bodies**: Regions: None detected; Bodies: NIST
-- **Leaders Contributions Mentioned**: Fabian Giesen (rANS encoding implementation)
-- **PQC Products Mentioned**: None detected
+- **Applicable Regions / Bodies**: Regions: Korea; Bodies: NIST, KpqC
+- **Leaders Contributions Mentioned**: Jung Hee Cheon, Hyeongmin Choe, Julien Devevey, Tim Güneysu, Dongyeon Hong, Minhyeok Kang, Taekyung Kim, Jeongbeen Ko, Markus Krausz, Georg Land, Marc Möller, Junbum Shin, Damien Stehlé, MinJune Yi (HAETAE authors); Fabian Giesen (rANS encoding implementation)
+- **PQC Products Mentioned**: HAETAE Reference Code (github.com/CryptoLabInc/HAETAE); GALACTICS toolbox; leaky LWE estimator
 - **Protocols Covered**: None detected
 - **Infrastructure Layers**: None detected
 - **Standardization Bodies**: NIST
-- **Compliance Frameworks Referenced**: None detected
-- **Classical Algorithms Referenced**: SHA-256; SHA-3
-- **Key Takeaways**: HAETAE reduces verification key sizes by 20% to 25% and signature sizes by 29% to 39% compared to Dilithium so signatures fit into one TCP or UDP datagram; HAETAE targets NIST PQC security levels 2, 3, and 5 using module lattices over a fixed polynomial ring; Constant-time reference, AVX2-optimized, and reduced-stack Cortex-M4 implementations are provided alongside side-channel protection guidance for IoT and embedded systems; Pre-computation with a designated signing key reduces online signing time to an estimated 12% of full deterministic signing
-- **Security Levels & Parameters**: NIST PQC security levels 2, 3, and 5; HAETAE-120; HAETAE-180; HAETAE-260; Falcon-1024
+- **Compliance Frameworks Referenced**: FIPS 202
+- **Classical Algorithms Referenced**: SHA-256; SHAKE256; SHA-3
+- **Key Takeaways**: HAETAE achieves 29% to 39% smaller signatures and 20% to 25% smaller verification keys than Dilithium at comparable NIST security levels (2, 3, and 5); Using bimodal rejection sampling over discretized hyperballs enables fixed-point arithmetic and simpler masking against side-channel attacks; Key generation and signing are slower than Dilithium in the reference C implementation primarily due to key rejection FFTs and SHAKE256 randomness generation; Randomized HAETAE supports two-level offline pre-computation that reduces online signing to roughly 12% of full deterministic signing time; Sharing the 16-bit modulus q = 64513 across all parameter sets allows a single optimized NTT implementation and dense storage on embedded devices
+- **Security Levels & Parameters**: NIST security levels 2, 3, and 5; HAETAE-120 (Level 2, security 120, n=256, (k, l)=(2, 4), q=64513); HAETAE-180 (Level 3, security 180, n=256, (k, l)=(3, 6), q=64513); HAETAE-260 (Level 5, security 260, n=256, (k, l)=(4, 7), q=64513)
 - **Hybrid & Transition Approaches**: None detected
 - **Pure PQC KEM Support**: Not Applicable
 - **Pure PQC KEM Evidence**: None detected
 - **Hybrid PQC KEM Support**: Not Applicable
 - **Hybrid PQC KEM Evidence**: None detected
 - **Pure PQC Signature Support**: Yes
-- **Pure PQC Signature Evidence**: Section 4.2: "We now give the full description of the signature scheme HAETAE in Figure 8"
+- **Pure PQC Signature Evidence**: "We introduce HAETAE, a new post-quantum digital signature scheme" (§1) (paraphrase — not found verbatim in the document)
 - **Hybrid PQC Signature Support**: No
 - **Hybrid PQC Signature Evidence**: None detected
 - **PQC Heatmap Protocols Covered**: None applicable
 - **PQC Heatmap Protocols Evidence**: None detected
 - **Lifecycle State**: None detected
-- **Performance & Size Considerations**: Verification keys 20% (HAETAE-260) to 25% (HAETAE-120 and HAETAE-180) smaller than Dilithium; Signatures 29% to 39% smaller than Dilithium; Secret key sizes almost half the size of Dilithium; Falcon-1024 signature less than half the size of HAETAE-260 and verification key about 14% smaller; Signature rejection threshold less than 0.1% of cases; Online signing with designated signing key pre-computation estimated at 12% of full deterministic signing running time
-- **Target Audience**: Researcher; Developer; Security Architect
-- **Implementation Prerequisites**: None detected
-- **Relevant PQC Today Features**: Algorithms; pqc-candidates; iot-ot-pqc
-- **Implementation Attack Surface**: Side-channel analysis (branch tracing, electromagnetic emanations, subnormal floating-point timing)
+- **Performance & Size Considerations**: HAETAE-120: vk 992 bytes, signature 1,474 bytes, sk 1,408 bytes, KeyGen 1,403,402 / Sign 6,039,674 / Verify 376,486 median cycles; HAETAE-180: vk 1,472 bytes, signature 2,349 bytes, sk 2,112 bytes, KeyGen 2,368,038 / Sign 9,161,312 / Verify 691,652 median cycles; HAETAE-260: vk 2,080 bytes, signature 2,948 bytes, sk 2,752 bytes, KeyGen 3,101,280 / Sign 11,444,678 / Verify 895,098 median cycles; 29% to 39% smaller signatures and 20% to 25% smaller verification keys than Dilithium
+- **Target Audience**: Researcher; Security Architect; Developer
+- **Implementation Prerequisites**: AVX2 instructions (for optimized implementation); Cortex-M4 (for reduced stack size implementation); SHAKE256 extendable output function; constant-time fixed-point integer arithmetic
+- **Relevant PQC Today Features**: Algorithms; pqc-candidates; iot-ot-pqc; entropy-randomness
+- **Implementation Attack Surface**: Side-channel analysis (power side-channel attacks, data-dependent floating-point execution timing); masking vulnerabilities
 - **Cryptographic Discovery & Inventory**: None detected
-- **Testing & Validation Methods**: None detected
+- **Testing & Validation Methods**: Benchmarked 1,000 executions on one core of an Intel Core i7-10700k with TurboBoost and hyperthreading disabled; internal and external algorithm separation for implementation validation
 - **QKD Protocols & Quantum Networking**: None detected
 - **QRNG & Entropy Sources**: None detected
-- **Constrained Device & IoT Suitability**: Targets IoT and embedded systems; signatures fit into one TCP or UDP datagram; reduced stack size implementation for Cortex-M4; portable constant-time reference implementation
+- **Constrained Device & IoT Suitability**: Suitable for IoT and embedded systems; 16-bit modulus q=64513 allows dense storage on embedded devices; reduced stack size implementation for Cortex-M4; fixed-point arithmetic avoids floating-point units; signatures fit into one TCP or UDP datagram
 - **Supply Chain & Vendor Risk**: None detected
 - **Deployment & Migration Complexity**: None detected
 - **Financial & Business Impact**: None detected
 - **Organizational Readiness**: None detected
 - **Math Family**: Lattice
 - **PQC Round**: None detected
-- **Source Document**: KpqC-HAETAE.pdf (445,450 bytes, 20,002 extracted chars)
-- **Extraction Timestamp**: 2026-12-29T09:43:48
+- **Source Document**: KpqC-HAETAE.pdf (445,450 bytes, 100,604 extracted chars)
+- **Extraction Timestamp**: 2026-12-29T09:53:52
 - **Evidence SHA-256**: 80d28b3af9af2a27dba0eb4746f9b5755e05cb9a86bb6596f45fda06c605f3f6
 - **Generation Model**: automated extraction
 - **Evidence SHA256**: 80d28b3af9af2a27
-- **Reader**: unified/5 selection
-- **Window Chars**: 20002
+- **Reader**: unified/5 full
+- **Window Chars**: 100604
 
 ---
 
@@ -41907,24 +41907,24 @@ enrichment_method: automated extraction
 - **Publication Date**: 2026-01-30
 - **Last Updated**: 2026-01-30
 - **Document Status**: KpqC Selected
-- **Main Topic**: NTRU+ is a compact NTRU-based post-quantum key encapsulation mechanism constructed using ACWC2, a Fujisaki-Okamoto transform variant without re-encryption, SOTP message encoding, and NTT-friendly cyclotomic trinomial rings.
-- **PQC Algorithms Covered**: NTRU+; NTRU; KYBER; Saber
+- **Main Topic**: NTRU+ is a post-quantum key encapsulation mechanism built on NTRU lattices over NTT-friendly cyclotomic trinomial rings, using the ACWC2 transformation with SOTP encoding and a re-encryption-free FO-equivalent transformation.
+- **PQC Algorithms Covered**: NTRU+; NTRU; KYBER; Saber; NTTRU; NTRU-B; NTRUEncrypt
 - **Quantum Threats Addressed**: None detected
 - **Migration Timeline Info**: None detected
-- **Applicable Regions / Bodies**: Regions: Korea; Bodies: NIST, KpqC
-- **Leaders Contributions Mentioned**: Jong Hwan Park (co-author of NTRU+); Jonghyun Kim (co-author of NTRU+); Hoffstein, Pipher, and Silverman (introduced the NTRU encryption scheme in 1998)
+- **Applicable Regions / Bodies**: Regions: Korea; Bodies: KpqC, NIST
+- **Leaders Contributions Mentioned**: Jong Hwan Park (co-author of NTRU+); Jonghyun Kim (co-author of NTRU+); Hoffstein, Pipher, and Silverman (introduced NTRU in 1998); Lyubashevsky et al. (proposed NTTRU in 2019); Duman et al. (proposed ACWC0 and ACWC transformations in 2021); Lee et al. (analyzed NTRU+ against combinatorial Meet-LWE attack)
 - **PQC Products Mentioned**: None detected
 - **Protocols Covered**: None detected
 - **Infrastructure Layers**: None detected
-- **Standardization Bodies**: NIST
+- **Standardization Bodies**: NIST; KpqC; KS
 - **Compliance Frameworks Referenced**: None detected
-- **Classical Algorithms Referenced**: SHA-256
-- **Key Takeaways**: NTRU+ addresses classical NTRU limitations by achieving a negligible worst-case correctness error using ACWC2 and chosen-ciphertext security without re-encryption via an FO-equivalent transform; NTRU+ uses a semi-generalized one-time pad (SOTP) to support messages from natural bit-string spaces with arbitrary distributions and NTT-friendly cyclotomic trinomial rings; NTRU+768, NTRU+864, and NTRU+1152 are estimated at 156, 179, and 248 bits of classical security and 139, 160, and 222 bits of quantum security against LWE; NTRU+ outperforms finalist NTRU and KYBER in key generation, encapsulation, and decapsulation cycle counts in both optimized C and AVX2 implementations while requiring almost twice the secret-key storage of NTRU
-- **Security Levels & Parameters**: NTRU+768 (n=768, q=3457, 156-bit classical / 139-bit quantum LWE security, 164-bit classical / 144-bit quantum NTRU security); NTRU+864 (n=864, q=3457, 179-bit classical / 160-bit quantum LWE security, 189-bit classical / 166-bit quantum NTRU security); NTRU+1152 (n=1152, q=3457, 248-bit classical / 222-bit quantum LWE security, 266-bit classical / 233-bit quantum NTRU security)
+- **Classical Algorithms Referenced**: SHA-256; SHAKE-256
+- **Key Takeaways**: NTRU+ achieves IND-CCA security in both ROM and QROM using the ACWC2 transformation with SOTP encoding and a re-encryption-free FO-equivalent transform; NTRU+ instantiates NTT-friendly cyclotomic trinomial rings with q = 3457 and n in {768, 864, 1152} for fast polynomial arithmetic; SOTP enables sampling messages from {0, 1}^n with arbitrary distributions and constant-time centered binomial sampling without rejection sampling; NTRU+ outperforms finalist NTRU and KYBER in optimized C and AVX2 execution times at comparable security levels while requiring roughly twice the secret key storage of NTRU
+- **Security Levels & Parameters**: NTRU+768 (n=768, q=3457, 156-bit classical LWE / 164-bit classical NTRU, 139-bit quantum LWE / 144-bit quantum NTRU); NTRU+864 (n=864, q=3457, 179-bit classical LWE / 189-bit classical NTRU, 160-bit quantum LWE / 166-bit quantum NTRU); NTRU+1152 (n=1152, q=3457, 248-bit classical LWE / 266-bit classical NTRU, 222-bit quantum LWE / 233-bit quantum NTRU)
 - **Hybrid & Transition Approaches**: None detected
-- **Pure PQC KEM Support**: Not Applicable
-- **Pure PQC KEM Evidence**: None detected
-- **Hybrid PQC KEM Support**: Not Applicable
+- **Pure PQC KEM Support**: Yes
+- **Pure PQC KEM Evidence**: "We specify the key encapsulation mechanism NTRU+." (§6.3)
+- **Hybrid PQC KEM Support**: No
 - **Hybrid PQC KEM Evidence**: None detected
 - **Pure PQC Signature Support**: Not Applicable
 - **Pure PQC Signature Evidence**: None detected
@@ -41933,11 +41933,11 @@ enrichment_method: automated extraction
 - **PQC Heatmap Protocols Covered**: None applicable
 - **PQC Heatmap Protocols Evidence**: None detected
 - **Lifecycle State**: None detected
-- **Performance & Size Considerations**: NTRU+768: pk 1152 bytes, ct 1152 bytes, sk 2336 bytes, optimized C Gen 99K / Encap 75K / Decap 78K cycles, AVX2 Gen 27K / Encap 31K / Decap 19K cycles; NTRU+864: pk 1296 bytes, ct 1296 bytes, sk 2624 bytes, bandwidth 2592 bytes, optimized C Gen 111K / Encap 87K / Decap 90K cycles, AVX2 Gen 29K / Encap 36K / Decap 24K cycles; NTRU+1152: pk 1728 bytes, ct 1728 bytes, sk 3488 bytes, optimized C Gen 176K / Encap 118K / Decap 126K cycles, AVX2 Gen 44K / Encap 45K / Decap 30K cycles; Benchmarked on Intel Core i7-8700K at 3.7 GHz with 64 GB RAM
-- **Target Audience**: Researcher, Security Architect, Developer
-- **Implementation Prerequisites**: gcc version 11.4.0; AVX2 support (for optimized SIMD implementation)
+- **Performance & Size Considerations**: NTRU+768 pk 1152 bytes, ct 1152 bytes, sk 2336 bytes, AVX2 Gen/Encap/Decap 27K/31K/19K cycles; NTRU+864 pk 1296 bytes, ct 1296 bytes, sk 2624 bytes, AVX2 Gen/Encap/Decap 29K/36K/24K cycles; NTRU+1152 pk 1728 bytes, ct 1728 bytes, sk 3488 bytes, AVX2 Gen/Encap/Decap 44K/45K/30K cycles; optimized C cycles 75K-176K across parameter sets; benchmarked on Intel Core i7-8700K 3.7 GHz
+- **Target Audience**: Researcher, Developer, Security Architect
+- **Implementation Prerequisites**: SHAKE-256 symmetric primitive; AVX2 instruction support (for optimized implementation); gcc 11.4.0 (used in reference benchmarks)
 - **Relevant PQC Today Features**: Algorithms; pqc-candidates
-- **Implementation Attack Surface**: None detected
+- **Implementation Attack Surface**: side-channel leakage (mitigated via Fermat's Little Theorem for modular inversion instead of extended Euclidean algorithm); decryption failure attacks; reaction attacks
 - **Cryptographic Discovery & Inventory**: None detected
 - **Testing & Validation Methods**: None detected
 - **QKD Protocols & Quantum Networking**: None detected
@@ -41949,13 +41949,13 @@ enrichment_method: automated extraction
 - **Organizational Readiness**: None detected
 - **Math Family**: Lattice
 - **PQC Round**: None detected
-- **Source Document**: KpqC-NTRU-Plus.pdf (558,936 bytes, 20,724 extracted chars)
-- **Extraction Timestamp**: 2026-12-29T09:39:09
+- **Source Document**: KpqC-NTRU-Plus.pdf (558,936 bytes, 116,867 extracted chars)
+- **Extraction Timestamp**: 2026-12-29T09:51:31
 - **Evidence SHA-256**: 144e123f9abbcf865b05c9c206c5dacddf0bbcacac5493fe6b47ad0ed6964a50
 - **Generation Model**: automated extraction
 - **Evidence SHA256**: 144e123f9abbcf86
-- **Reader**: unified/5 selection
-- **Window Chars**: 20724
+- **Reader**: unified/5 full
+- **Window Chars**: 116867
 
 ---
 
@@ -41964,26 +41964,26 @@ enrichment_method: automated extraction
 - **Reference ID**: KpqC-SMAUG-T
 - **Title**: SMAUG-T: KpqC Post-Quantum Key Encapsulation Mechanism
 - **Authors**: CryptoLab Inc.; KISA; NIS Korea
-- **Publication Date**: 2026-01-30
-- **Last Updated**: 2026-01-30
+- **Publication Date**: 2026-02-04
+- **Last Updated**: 2026-02-04
 - **Document Status**: KpqC Selected
-- **Main Topic**: Specification of SMAUG-T, a lattice-based post-quantum key encapsulation mechanism based on Module-LWE and Module-LWR selected in the KpqC competition.
-- **PQC Algorithms Covered**: SMAUG-T; SMAUG; TiGER; TiMER; ML-KEM; ML-DSA; FrodoKEM; HAETAE; Saber; NewHope
+- **Main Topic**: Specification, security analysis, parameter sets, performance benchmarks, and side-channel countermeasures for SMAUG-T, a lattice-based post-quantum key encapsulation mechanism based on Module-LWE and Module-LWR.
+- **PQC Algorithms Covered**: SMAUG-T; ML-KEM; ML-DSA; FrodoKEM; Kyber; Saber; NewHope; NTRU; HAETAE; BLISS
 - **Quantum Threats Addressed**: None detected
-- **Migration Timeline Info**: January 2026: final specification; April 2026: KS proposals for the two KEMs submitted in Korea
-- **Applicable Regions / Bodies**: Regions: Korea; Bodies: KpqC, NIST, KS
-- **Leaders Contributions Mentioned**: Jung Hee Cheon, Hyeongmin Choe, Joongeun Choi, Dongyeon Hong, Jeongdae Hong, Chi-Gon Jung, Honggoo Kang, Minhyeok Kang, Taekyung Kim (Contact), Jeongbeen Ko, Janghyun Lee, Seonghyuck Lim, Aesun Park, Seunghwan Park, Jungjoo Seo, Hyoeun Seong, Junbum Shin, MinJune Yi (Authors of SMAUG-T)
-- **PQC Products Mentioned**: leaky-LWE-Estimator
+- **Migration Timeline Info**: None detected
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: NIST, KpqC
+- **Leaders Contributions Mentioned**: None detected
+- **PQC Products Mentioned**: None detected
 - **Protocols Covered**: None detected
 - **Infrastructure Layers**: None detected
-- **Standardization Bodies**: KpqC; NIST; KS
+- **Standardization Bodies**: NIST; KpqC
 - **Compliance Frameworks Referenced**: None detected
-- **Classical Algorithms Referenced**: SHA-256
-- **Key Takeaways**: SMAUG-T merges SMAUG and TiGER using Module-LWE and Module-LWR with sparse secrets to achieve up to 14% smaller ciphertexts and 19% smaller public keys than Kyber; Constant-time C and AVX2 implementations of SMAUG-T encapsulation run up to 60% and 70% faster than Kyber, respectively; The TiMER parameter set uses D2 encoding with power-of-2 moduli and error reconciliation for IoT environments while avoiding non-constant-time Barrett reduction; SMAUG-T incorporates countermeasures in its dGaussian_sigma sampler against Power/EM side-channel attacks and recommends a TRNG for sampling message mu; Korea has not yet published SMAUG-T as a national standard, with KS proposals submitted in April 2026 and algorithms subject to change
-- **Security Levels & Parameters**: Target security levels 1, 3, 5 (NIST categories 1, 3, 5); Parameter sets: TiMER (128/Level 1, n=256, k=2, q=1024, p=256, p'=8), SMAUG-T Mode 1 (128/Level 1, n=256, k=2, q=1024, p=256, p'=32), SMAUG-T Mode 3 (192/Level 3, n=256, k=3, q=2048, p=512, p'=16), SMAUG-T Mode 5 (256/Level 5, n=256, k=4, q=2048, p=512, p'=128)
+- **Classical Algorithms Referenced**: SHA-256; SHA3-256; SHAKE128; SHAKE256
+- **Key Takeaways**: SMAUG-T achieves up to 14% smaller ciphertexts and 19% smaller public keys than Kyber by combining MLWE for secret keys with MLWR for ciphertexts; The TiMER parameter set uses D2 encoding and error reconciliation to reduce ciphertext size to 608 bytes for IoT environments while limiting Encap/Decap counts is recommended; Constant-time implementations use fixed-weight shuffling HWT, boolean-based spCBD, and bit-operation dGaussian samplers to prevent timing side-channel attacks; Fisher-Yates shuffling is applied to dGaussian error loops to mitigate power/EM differential side-channel analysis during key generation
+- **Security Levels & Parameters**: NIST Level 1, 3, 5; TiMER (L1, n=256, k=2, q=1024, p=256, p'=8, sk=832B, pk=672B, ct=608B); SMAUG-T128 / Mode 1 (L1, n=256, k=2, q=1024, p=256, p'=32, sk=832B, pk=672B, ct=672B); SMAUG-T192 / Mode 3 (L3, n=256, k=3, q=2048, p=512, p'=16, sk=1312B, pk=1088B, ct=992B); SMAUG-T256 / Mode 5 (L5, n=256, k=4, q=2048, p=512, p'=128, sk=1728B, pk=1440B, ct=1376B)
 - **Hybrid & Transition Approaches**: None detected
 - **Pure PQC KEM Support**: Yes
-- **Pure PQC KEM Evidence**: SMAUG-T is an efficient post-quantum Key Encapsulation Mechanism (KEM) (§1)
+- **Pure PQC KEM Evidence**: "SMAUG-T is an efficient post-quantum Key Encapsulation Mechanism (KEM)" (§1)
 - **Hybrid PQC KEM Support**: No
 - **Hybrid PQC KEM Evidence**: None detected
 - **Pure PQC Signature Support**: Not Applicable
@@ -41993,29 +41993,29 @@ enrichment_method: automated extraction
 - **PQC Heatmap Protocols Covered**: None applicable
 - **PQC Heatmap Protocols Evidence**: None detected
 - **Lifecycle State**: None detected
-- **Performance & Size Considerations**: TiMER: secret key 832 bytes, public key 672 bytes, ciphertext 608 bytes; SMAUG-T Mode 1: secret key 832 bytes, public key 672 bytes, ciphertext 672 bytes; SMAUG-T Mode 3: secret key 1312 bytes, public key 1088 bytes, ciphertext 992 bytes; SMAUG-T Mode 5: secret key 1728 bytes, public key 1440 bytes, ciphertext 1376 bytes; Ciphertext up to 14% smaller and public key up to 19% smaller than Kyber; Encapsulation up to 60% faster than Kyber in constant-time C and up to 70% faster in AVX2
+- **Performance & Size Considerations**: Up to 14% smaller ciphertext and 19% smaller public key than Kyber; Up to 60% faster encapsulation than Kyber in constant-time C and up to 70% in AVX2; TiMER sk 832 bytes, pk 672 bytes, ct 608 bytes; SMAUG-T Mode 1 sk 832 bytes, pk 672 bytes, ct 672 bytes; SMAUG-T Mode 3 sk 1312 bytes, pk 1088 bytes, ct 992 bytes; SMAUG-T Mode 5 sk 1728 bytes, pk 1440 bytes, ct 1376 bytes; Median ref kilocycles (KeyGen/Encap/Decap): Mode 1 110/100/136, Mode 3 219/204/253, Mode 5 357/334/414; Median AVX2 kilocycles: Mode 1 38/23/35, Mode 3 57/46/61, Mode 5 77/65/86
 - **Target Audience**: Researcher; Developer; Security Architect
-- **Implementation Prerequisites**: Constant-time C or AVX2 implementation; True Random Number Generator (TRNG) recommended for sampling message mu in non-cryptographic RNG environments
-- **Relevant PQC Today Features**: Algorithms; pqc-candidates; entropy-randomness; iot-ot-pqc
-- **Implementation Attack Surface**: Side-channel attacks (SCA) including Power/EM-based SCA on dGaussian_sigma sampler; Decapsulation failure leakage; Non-constant-time modulus reduction in D2 encoding (mitigated in TiMER via power-of-2 shift operations)
+- **Implementation Prerequisites**: Constant-time C reference implementation or AVX2 intrinsics; TRNG recommended for sampling message in non-cryptographic RNG systems
+- **Relevant PQC Today Features**: Algorithms; pqc-candidates; iot-ot-pqc; entropy-randomness
+- **Implementation Attack Surface**: Side-channel attacks (timing attacks, power/EM-based SCA, chosen-ciphertext clustering attacks, decryption failure attacks)
 - **Cryptographic Discovery & Inventory**: None detected
-- **Testing & Validation Methods**: Separation of KEM.KeyGen, KEM.Encap, and KEM.Decap into internal and external algorithms for implementation validation
+- **Testing & Validation Methods**: Seed-based deterministic internal/external interface separation for implementation validation
 - **QKD Protocols & Quantum Networking**: None detected
-- **QRNG & Entropy Sources**: True Random Number Generator (TRNG) recommended to sample message mu; 256-bit seeds for KEM.KeyGen and KEM.Encap (128-bit randomness space for mu in TiMER)
-- **Constrained Device & IoT Suitability**: TiMER (Tiny SMAUG using Error Reconciliation) parameter set suitable for the IoT environment, with 608-byte ciphertext and 672-byte public key
+- **QRNG & Entropy Sources**: True Random Number Generator (TRNG) recommended for sampling message μ in devices with non-cryptographic RNGs
+- **Constrained Device & IoT Suitability**: Designed for restricted environments such as embedded or IoT devices with small secret keys (832 bytes at Level 1); TiMER parameter set targets IoT with 608-byte ciphertext and low-memory bit-operation dGaussian sampler
 - **Supply Chain & Vendor Risk**: None detected
 - **Deployment & Migration Complexity**: None detected
 - **Financial & Business Impact**: None detected
 - **Organizational Readiness**: None detected
 - **Math Family**: Lattice
 - **PQC Round**: None detected
-- **Source Document**: KpqC-SMAUG-T.pdf (371,643 bytes, 20,208 extracted chars)
-- **Extraction Timestamp**: 2026-12-29T09:41:41
+- **Source Document**: KpqC-SMAUG-T.pdf (371,643 bytes, 82,666 extracted chars)
+- **Extraction Timestamp**: 2026-12-29T09:52:05
 - **Evidence SHA-256**: 8a7df2bffd838059b62344d295816c51e5aa402b0a63df0368e0e4c424c59255
 - **Generation Model**: automated extraction
 - **Evidence SHA256**: 8a7df2bffd838059
-- **Reader**: unified/5 selection
-- **Window Chars**: 20208
+- **Reader**: unified/5 full
+- **Window Chars**: 82666
 
 ---
 
@@ -100242,55 +100242,55 @@ enrichment_method: automated extraction
 - **Publication Date**: 2026-05-12
 - **Last Updated**: Not specified
 - **Document Status**: Technical Guideline
-- **Main Topic**: Guidelines on cryptographic functions for digital signatures issued by Agenzia per la Cybersicurezza Nazionale (ACN), covering classical and post-quantum signature schemes, quantum threats, and recommended parameters.
-- **PQC Algorithms Covered**: ML-DSA; SLH-DSA; LMS; HSS; XMSS
-- **Quantum Threats Addressed**: Shor's algorithm; Quantum computers; Grover's algorithm
-- **Migration Timeline Info**: January 2026: minimum RSA public key size recommended to increase from 2048 bits to 3072 bits; classical schemes recommended to be replaced as soon as possible with quantum-resistant alternatives
-- **Applicable Regions / Bodies**: Regions: None detected; Bodies: Agenzia per la Cybersicurezza Nazionale (ACN)
+- **Main Topic**: Guidelines from Italy's Agenzia per la Cybersicurezza Nazionale (ACN) providing recommendations on classical, post-quantum, and hybrid digital signature schemes and their parameters.
+- **PQC Algorithms Covered**: ML-DSA; SLH-DSA; LMS; HSS; XMSS; FALCON
+- **Quantum Threats Addressed**: Shor's Algorithm; Grover's Algorithm
+- **Migration Timeline Info**: Milestones: January 2026: RSA-2048 obsolete and minimum RSA key size increased to 3072 bits; May 12, 2026: Guidelines v1.0 published; Classical schemes accepted only for intermediate transition phases and must be replaced as soon as possible
+- **Applicable Regions / Bodies**: Regions: None detected; Bodies: Agenzia per la Cybersicurezza Nazionale (ACN), Centro Nazionale di Crittografia, Garante per la protezione dei dati personali
 - **Leaders Contributions Mentioned**: None detected
-- **PQC Products Mentioned**: None detected
-- **Protocols Covered**: X.509; SSL/TLS
-- **Infrastructure Layers**: Certification Authority (CA); Digital certificates; Certificate Revocation List (CRL); Key management; Dedicated hardware components
-- **Standardization Bodies**: ITU-T; NIST; IETF; ISO; BSI
-- **Compliance Frameworks Referenced**: None detected
-- **Classical Algorithms Referenced**: RSA; RSASSA-PSS; ECDSA; EdDSA; Ed25519; Ed448; DSA; Diffie-Hellman; SHA-256; SHA-512; SHAKE256
-- **Key Takeaways**: Replace classical signature schemes vulnerable to Shor's algorithm with quantum-resistant alternatives as soon as possible; Increase RSA public key lengths from 2048 bits to a minimum of 3072 bits starting from January 2026; Adopt recommended post-quantum signature schemes SLH-DSA and ML-DSA with optional or recommended hybridization; Account for complex key management and dedicated hardware components when using accepted stateful hash-based schemes LMS and XMSS at 192-bit or 256-bit security levels
-- **Security Levels & Parameters**: RSA-2048 (112-bit); RSA-3072 (128-bit); RSA-4096 (192-bit); RSA-15360 (256-bit); Ed25519 (128-bit); Ed448 (224-bit); secp256r1 (128-bit); secp384r1 (192-bit); secp521r1 (256-bit); brainpoolP256r1 (128-bit); brainpoolP384r1 (192-bit); brainpoolP512r1 (256-bit); Curve25519 (128-bit); Curve448 (224-bit); SLH-DSA SHA2-128s, SHA2-128f, SHAKE-128s, SHAKE-128f (128-bit); ML-DSA (4, 4) (128-bit*); LMS SHA-256/192 and SHAKE256/192 (192-bit); LMS SHA-256 and SHAKE256 (256-bit); XMSS SHA-256/192 and SHAKE256/192 (192-bit); XMSS SHA-256 and SHAKE256 (256-bit)
-- **Hybrid & Transition Approaches**: Optional hybridization; Recommended hybridization for post-quantum signature schemes; Hybrid signature spectrums
+- **PQC Products Mentioned**: OpenSSL
+- **Protocols Covered**: SSL/TLS; X.509
+- **Infrastructure Layers**: PKI; Certification Authority (CA); Certificate Revocation List (CRL); Hardware components
+- **Standardization Bodies**: NIST; IETF; ISO; ITU-T; BSI
+- **Compliance Frameworks Referenced**: Law 28 June 2024, n. 90 (Article 9); Decree-Law 21 September 2019, n. 105 (Article 1, paragraph 2-bis); Legislative Decree 18 May 2018, n. 65; FIPS 186-5; FIPS 204; FIPS 205; SP 800-208; SP 800-186; ISO/IEC 9796-2; ISO/IEC 14888-3; ISO/IEC 14888-4
+- **Classical Algorithms Referenced**: RSA; RSASSA-PSS; RSASSA-PKCS1-v1.5; DSA; ECDSA; EdDSA; Ed25519; Ed448; EC-KCDSA; ECGDSA; ElGamal; Schnorr; SHA-1; SHA-256; SHA-512; SHAKE256; AES; HMAC
+- **Key Takeaways**: Replace all classical signature schemes (RSASSA-PSS, ECDSA, EdDSA) as soon as possible with post-quantum alternatives, as RSA-2048 is obsolete from January 2026 and minimum RSA key length is 3072 bits; Adopt SLH-DSA (192-bit or 256-bit parameters) or ML-DSA (parameter sets 6,5 for 192-bit or 8,7 for 256-bit) as recommended post-quantum signature schemes, avoiding sub-192-bit configurations due to costly migration; Pair ML-DSA with a classical signature scheme at the same security level in a hybrid configuration because lattice-based assumptions are newer; Use stateful hash-based schemes LMS and XMSS (single-tree versions) only as accepted alternatives with dedicated key state management; Plan for hardware replacements when deploying ML-DSA, as dedicated Number Theoretic Transform (NTT) and vector sampling components are required
+- **Security Levels & Parameters**: 112-bit (RSA-2048, obsolete from January 2026); 128-bit (RSA-3072, secp256r1, brainpoolP256r1, Curve25519/Ed25519, SLH-DSA SHA2/SHAKE-128s/128f); >128-bit / between 128 and 192-bit (ML-DSA 4,4); 192-bit (RSA-4096, secp384r1, brainpoolP384r1, SLH-DSA SHA2/SHAKE-192s/192f, ML-DSA 6,5, LMS/XMSS SHA-256/192 and SHAKE256/192); 224-bit (Curve448/Ed448); 256-bit (RSA-15360, secp521r1, brainpoolP512r1, SLH-DSA SHA2/SHAKE-256s/256f, ML-DSA 8,7, LMS/XMSS SHA-256 and SHAKE256)
+- **Hybrid & Transition Approaches**: Hybrid signature schemes using one post-quantum scheme and one classical scheme simultaneously at the same security level; Hybridization recommended for ML-DSA and optional for hash-based schemes (SLH-DSA, LMS, XMSS); Classical schemes (RSASSA-PSS n >= 3072, ECDSA, EdDSA) accepted only for intermediate transition phases and for pairing in hybrid schemes
 - **Pure PQC KEM Support**: Not Applicable
 - **Pure PQC KEM Evidence**: None detected
 - **Hybrid PQC KEM Support**: Not Applicable
 - **Hybrid PQC KEM Evidence**: None detected
-- **Pure PQC Signature Support**: No
-- **Pure PQC Signature Evidence**: None detected
-- **Hybrid PQC Signature Support**: No
-- **Hybrid PQC Signature Evidence**: None detected
+- **Pure PQC Signature Support**: Yes
+- **Pure PQC Signature Evidence**: English: "In both cases [SLH-DSA small and fast], hybridization is optional." (§7.1)
+- **Hybrid PQC Signature Support**: Yes
+- **Hybrid PQC Signature Evidence**: English: "hybrid signature schemes obtained by using a post-quantum scheme and a classical one simultaneously" (§5.4)
 - **PQC Heatmap Protocols Covered**: None applicable
 - **PQC Heatmap Protocols Evidence**: None detected
 - **Lifecycle State**: Released
-- **Performance & Size Considerations**: ML-DSA sizes 1312, 1952, 2592 at 128, 192, 256-bit; SLH-DSA sizes 32, 48, 64; LMS sizes 48, 56; HSS sizes 52, 60; XMSS sizes 52, 68; ML-DSA uses Number Theoretic Transform (NTT) and drops 13 least significant bits of vector t for performance optimization; relative metrics vs RSASSA-PSS (1.00) include SLH-DSA (SHA2-s) 3.66 to 621.76, SLH-DSA (SHA2-f) 233.83 to 9868.07, and ML-DSA 1552.95* to 101707.38
-- **Target Audience**: Security Architect, Developer, CISO, Compliance Officer, Policy Maker
-- **Implementation Prerequisites**: Dedicated hardware components; Complex key management for stateful hash-based schemes; Secure random number generator
-- **Relevant PQC Today Features**: Algorithms; stateful-signatures; hybrid-crypto; compliance-strategy
-- **Implementation Attack Surface**: Timing attacks; Remote timing attacks; Scheme implementation attacks
-- **Cryptographic Discovery & Inventory**: None detected
+- **Performance & Size Considerations**: Public key sizes (128/192/256-bit): ML-DSA 1312/1952/2592 bytes, SLH-DSA 32/48/64 bytes, LMS 48/56 bytes, HSS 52/60 bytes, XMSS and XMSS-MT 52/68 bytes, RSASSA-PSS 416/992/1952 bytes, ECDSA 32/48/64 bytes; Signature sizes (128/192/256-bit): ML-DSA 2420/3309/4627 bytes, SLH-DSA (s) 7856/16224/29792 bytes, SLH-DSA (f) 17088/35664/49856 bytes, LMS 780-5436/1292-9324 bytes, XMSS 1492-2932/2500-4932 bytes; OpenSSL v3.5.5 normalized speed ratios: ML-DSA keygen 1552.95x-101707.38x vs RSASSA-PSS, ML-DSA signing 593.46x-753.12x vs SLH-DSA (s), ML-DSA verify 5.73x-8.77x vs SLH-DSA (f)
+- **Target Audience**: Developer; Security Architect; CISO; Compliance Officer
+- **Implementation Prerequisites**: OpenSSL v3.5.5 (used for benchmarking; lacks LMS/XMSS); dedicated Number Theoretic Transform (NTT) hardware component and vector sampling functions for ML-DSA hardware implementations; dedicated key state management for LMS and XMSS; cryptographically secure random number generator
+- **Relevant PQC Today Features**: Algorithms; Migrate; Compliance; hybrid-crypto; stateful-signatures
+- **Implementation Attack Surface**: Side-channel timing attacks (including CRT-optimized RSA and Branch Prediction Unit attacks); fault injection attacks; insecure pseudorandom number generators; nonce reuse or leaked nonce bits in DSA/ECDSA; Bleichenbacher padding attack on RSASSA-PKCS1-v1.5; signature malleability without encoding function
+- **Cryptographic Discovery & Inventory**: Verification that IT and electronic communication programs and applications in use comply with ACN cryptography guidelines and introduce no known vulnerabilities (Law 28 June 2024, n. 90, Article 9)
 - **Testing & Validation Methods**: None detected
 - **QKD Protocols & Quantum Networking**: None detected
-- **QRNG & Entropy Sources**: Secure random number generator for private key generation
-- **Constrained Device & IoT Suitability**: None detected
+- **QRNG & Entropy Sources**: None detected
+- **Constrained Device & IoT Suitability**: Hardware implementations of ML-DSA require vector sampling functions and a dedicated NTT component, which existing hardware components in some specific contexts lack and must replace
 - **Supply Chain & Vendor Risk**: None detected
-- **Deployment & Migration Complexity**: Complex key management for stateful schemes; Dedicated hardware components; Transition from RSA-2048 to minimum 3072 bits from January 2026
+- **Deployment & Migration Complexity**: Post-quantum configurations below 192-bit security are not recommended because replacement and integration are costly; classical schemes are accepted only for intermediate transition phases; stateful schemes (LMS, XMSS) require complex key state management; hardware replacement required where NTT is unsupported
 - **Financial & Business Impact**: None detected
-- **Organizational Readiness**: None detected
+- **Organizational Readiness**: Security managers and cybersecurity officers of public and private entities must evaluate and validate solution relevance and verify compliance of in-use systems with ACN cryptographic guidelines under Law 90/2024 Article 9
 - **Math Family**: Lattice; Hash-based; Hybrid
 - **PQC Round**: Not Applicable
-- **Source Document**: ACN-Italy-Linee-Guida-Funzioni-Crittografiche-Firme-Digitali.pdf (7,372,634 bytes, 20,764 extracted chars)
-- **Extraction Timestamp**: 2026-12-29T09:43:11
+- **Source Document**: ACN-Italy-Linee-Guida-Funzioni-Crittografiche-Firme-Digitali.pdf (7,372,634 bytes, 112,132 extracted chars)
+- **Extraction Timestamp**: 2026-12-29T09:53:18
 - **Evidence SHA-256**: 2bb6caff58666ed0babe991cdf1278c7b9db780e7b9b051d15b6cbd48cfe09a1
 - **Generation Model**: automated extraction
 - **Evidence SHA256**: 2bb6caff58666ed0
-- **Reader**: unified/5 selection
-- **Window Chars**: 20764
+- **Reader**: unified/5 full
+- **Window Chars**: 112132
 
 ---
 
