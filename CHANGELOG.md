@@ -38,7 +38,7 @@ first time (don't ship dev-speak and reformat later):
 
 ### Fixed
 
-- **The City shows its colors again** [view:/world] [persona:curious] [persona:executive]: the light was too strong, so sand, lawns and pale roofs all looked plain white.
+- **The City shows its colors again** [view:/world] [persona:curious] [persona:executive]: the light was too strong, so sand, lawns and pale roofs all looked plain white. The open land around the City is now a soft green.
 - **Places open with one click while a service is open** [view:/world] [persona:curious] [persona:executive]: in the City, clicking another place or machine could close the open service without opening the new one.
 
 ## [4.259.0] - 2026-12-28

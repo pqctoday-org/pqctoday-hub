@@ -1010,6 +1010,8 @@ export function CityView({
         if (!alive) return
         src.traverse((o) => {
           o.receiveShadow = true
+          const land = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+          if (land?.name === 'IslandTurf') land.color.set(PALETTE.ground)
         })
         scene.add(src)
       })

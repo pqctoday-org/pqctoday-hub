@@ -3,10 +3,14 @@
 // not a CSS class, and cannot read the theme tokens, so these stay literal here. Anything drawn
 // in the page itself (panels, legend, labels) uses theme tokens instead.
 
+/** Links from the office tower, and from any building with no link colour of its own. */
+const LINK_VIOLET = '#8a75ae'
+
 /** The scene: ground, roads, water, rail, and the Protected / Quantum tints. */
 export const PALETTE = {
   sky: '#dde9ee',
-  ground: '#dfe5d6',
+  /** The open land around the City. */
+  ground: '#c2d4b0',
   road: '#8f9ba6',
   dash: '#f3f4ef',
   kerb: '#c9d0d3',
@@ -14,6 +18,8 @@ export const PALETTE = {
   yard: '#d9d6cc',
   island: '#d8dcc8',
   water: '#a8c9da',
+  /** The sea as it looks in the flat map picture, to carry on around its edges. */
+  pictureSea: '#adcedf',
   rail: '#b9aea0',
   sleeper: '#8a6f57',
   steel: '#7d8894',
@@ -22,12 +28,12 @@ export const PALETTE = {
   quantum: '#ad6d64',
   protected: '#4b9a8c',
   link: {
-    'office-tower-every-organisation': '#8a75ae',
+    'office-tower-every-organisation': LINK_VIOLET,
     'telecom-mast-exchange': '#528ab1',
     'data-centre': '#d5a35e',
   } as Record<string, string>,
   /** A link to a building with no colour of its own. */
-  linkDefault: '#8a75ae',
+  linkDefault: LINK_VIOLET,
 }
 
 /** Lights: a white sky over a green-grey ground, and a white sun. */
