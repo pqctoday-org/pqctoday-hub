@@ -549,7 +549,7 @@ export const QUANTUM_THREAT_VECTORS: QuantumThreatVector[] = [
     severity: 'critical',
     migrationPriority: 1,
     pqcSolution:
-      'Hybrid ML-KEM-768 + ECDH P-256 for the TLS key exchange.3 key exchange (forward secrecy). Requires PQC-capable TLS stacks on both TEE and HSM sides.',
+      'Hybrid ML-KEM-768 + ECDH P-256 for the TLS key exchange (forward secrecy). Requires PQC-capable TLS stacks on both TEE and HSM sides.',
     vendorTimeline: 'OpenSSL 3.5+ (2025), wolfSSL (available), BoringSSL (available)',
     hndlExposure: true,
     migrationEffort: 3,

@@ -666,7 +666,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             <div className="bg-background rounded p-3 border border-border text-xs font-mono space-y-1">
               <div className="text-muted-foreground">Mechanism: CKM_SP800_108_COUNTER_KDF</div>
               <div>PRF: CKM_SHA256_HMAC (HMAC-SHA-256)</div>
-              <div>K_IN: &amp;lt;imported_qkd_key_handle&amp;gt;</div>
+              <div>K_IN: &lt;imported_qkd_key_handle&gt;</div>
               <div>Label: &quot;session-key-v1&quot;</div>
               <div>Context: 16 session-ID bytes, displayed in hex</div>
               <div>L: 256 bits, encoded as a 32-bit big-endian integer</div>
