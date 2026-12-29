@@ -483,7 +483,7 @@ export const TEE_HSM_INTEGRATIONS: TEEHSMIntegration[] = [
       'TD sends attestation quote to a key broker → broker verifies via Intel PCS → TLS 1.3 channel → broker calls the HSM through PKCS#11 → wrapped keys are provisioned to the TD',
     migrationComplexity: 'medium',
     notes:
-      "Marvell's LiquidSecurity 2 product brief lists PKCS#11, Java JCA/JCE, Microsoft CNG/KSP and an OpenSSL engine as client APIs, and says the adapter supports post-quantum algorithms in non-FIPS mode. The security policy of CMVP certificate 4703 lists ML-KEM and ML-DSA as non-compliant services. TDX attestation shares DCAP infrastructure with SGX — PQC migration coupled. GCP C3 instances with Intel TDX went generally available in September 2024.",
+      "Marvell's LiquidSecurity 2 product brief lists PKCS#11, Java JCA/JCE, Microsoft CNG/KSP and an OpenSSL engine as client APIs, and says the adapter supports post-quantum algorithms in non-FIPS mode. The security policy of CMVP certificate 4703 lists ML-KEM and ML-DSA as non-compliant services. Marvell's separate certificate 5588 (16 November 2026) approves both for its own validated firmware, so check which firmware your HSM runs. TDX attestation shares DCAP infrastructure with SGX — PQC migration coupled. GCP C3 instances with Intel TDX went generally available in September 2024.",
   },
 ]
 

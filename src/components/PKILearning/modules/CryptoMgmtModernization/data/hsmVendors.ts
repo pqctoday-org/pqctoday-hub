@@ -175,7 +175,7 @@ const HSM_VENDOR_SCENARIOS: Omit<HsmVendorRecord, 'pqcSupport'>[] = [
     lastVerified: '2026-09-24',
     posture: 'yellow',
     notes:
-      'GCP Cloud HSM uses Marvell LS2 (LiquidSecurity 2) hardware; Marvell\u2019s LS2 certificates are #4703 and #5502, neither listing a PQC algorithm as approved (#5220 is a JISA Softech LS2 certificate). #5502\u2019s Security Policy cites ESV E231 (Marvell OCTEON TRNG). Neither Security Policy names this record’s firmware 3.4.5 (both list 10.x builds), so its status is shown as Unknown. PQC integration pending.',
+      'GCP Cloud HSM uses Marvell LS2 (LiquidSecurity 2) hardware; Marvell\u2019s LS2 certificates #4703 and #5502 list no PQC algorithm as approved, while its separate #5588 (16 November 2026) approves ML-KEM and ML-DSA for its own validated firmware (#5220 is a JISA Softech LS2 certificate). #5502\u2019s Security Policy cites ESV E231 (Marvell OCTEON TRNG). The Security Policies of #4703 and #5502 do not name this record’s firmware 3.4.5 (both list 10.x builds), so its status is shown as Unknown. PQC integration pending.',
   },
 ]
 
